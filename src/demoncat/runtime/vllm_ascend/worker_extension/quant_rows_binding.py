@@ -81,3 +81,19 @@ def request_effects(events):
         row['last_ordinal'] = e['ordinal']
     return dict(qualification_granted=False, observed=len(events), eligible=len(calls),
                 calls=calls, ineligible_groups=list(excluded.values()))
+
+
+def compact_observation(result, events):
+    """31/34-only lossless dictionary encoding; retain all eligible call proofs."""
+    effect=request_effects(events)
+    forwards=result.pop('actual_forward_calls')
+    sites=sorted({e['site'] for e in events}|{k for row in forwards for k in row})
+    reasons=sorted({e['reason'] for e in events if e.get('reason')})
+    si={s:i for i,s in enumerate(sites)};ri={r:i for i,r in enumerate(reasons)}
+    groups=effect.pop('ineligible_groups')
+    effect.update(schema='quant_rows.calls.v2',site_names=sites,reason_names=reasons,
+        forward_calls=[[[si[k],v] for k,v in row.items()] for row in forwards],
+        ineligible_rows=[[si[g['site']],g['shape'],ri[g['reason']],g['observed'],g['first_ordinal'],g['last_ordinal']] for g in groups])
+    result['quant_rows_effect']=effect
+    # Detailed site/reason/shape membership remains losslessly encoded above.
+    result['inapplicable_reasons']=[dict(reason=r,observed=sum(g['observed'] for g in groups if g['reason']==r)) for r in reasons]

@@ -22,7 +22,7 @@ def bootstrap(wrapper, action, mechanism, options):
                 assert isinstance(out,torch.Tensor)
                 worker._rows3134_readonly_rows.append(dict(kind=kind,sha256=fingerprint(out),finite=bool(torch.isfinite(out).all().item())))
             return capture
-        worker._rows3134_readonly_hooks=[model.register_forward_hook(hook('hidden')),model.logits_processor.register_forward_hook(hook('logits'))]
+        worker._rows3134_readonly_hooks=[model.register_forward_hook(hook('hidden')),(getattr(model,'language_model',model)).logits_processor.register_forward_hook(hook('logits'))]
         return dict(readonly=True,hooks=2)
     if action=='observe_clear':
         worker._rows3134_readonly_rows=[];return dict(cleared=True)

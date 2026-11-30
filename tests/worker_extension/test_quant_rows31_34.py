@@ -169,6 +169,20 @@ class ReceiptBudget(unittest.TestCase):
         self.assertLess(len(json.dumps(result).encode()),40000)
         self.assertEqual(len(events),336)
 
+    def test_qwen38_dictionary_encoding_preserves_every_observed_call(self):
+        import json
+        from demoncat.runtime.vllm_ascend.worker_extension.quant_rows_binding import compact_observation
+        events=[dict(site='language_model.model.layers.'+str(i%304)+'.mlp.gate_up_proj',shape=[201 if i<304 else 1,17408],
+                     ordinal=i+1,eligible=i%304==150,reason=None if i%304==150 else 'LAYER_NOT_SELECTED') for i in range(1216)]
+        forwards=[{e['site']:1 for e in events[j:j+304]} for j in range(0,1216,304)]
+        row=dict(actual_forward_calls=forwards,inapplicable_reasons=[])
+        compact_observation(row,events);effect=row['quant_rows_effect'];names=effect['site_names']
+        decoded=[{names[k]:v for k,v in f} for f in effect['forward_calls']]
+        self.assertEqual(decoded,forwards)
+        self.assertEqual(sum(g[3] for g in effect['ineligible_rows'])+len(effect['calls']),1216)
+        self.assertEqual(sum(x['observed'] for x in row['inapplicable_reasons']),1212)
+        self.assertLess(len(json.dumps(row).encode()),60000)
+
     def test_residual_shape_wrapper_is_not_value_consumer(self):
         library=torch.library.Library('vllm','FRAGMENT')
         library.define('maybe_chunk_residual(Tensor x, Tensor residual) -> Tensor')

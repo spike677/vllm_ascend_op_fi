@@ -14,10 +14,25 @@ def observations(value):
             yield from observations(child)
 
 
+def expand_effect(effect):
+    if effect.get('schema')!='quant_rows.calls.v2':return effect
+    names=effect['site_names'];reasons=effect['reason_names']
+    groups=[dict(site=names[s],shape=shape,reason=reasons[r],observed=count,first_ordinal=first,last_ordinal=last)
+            for s,shape,r,count,first,last in effect['ineligible_rows']]
+    forwards=[{names[s]:count for s,count in row} for row in effect['forward_calls']]
+    return dict(effect,ineligible_groups=groups,expanded_forward_calls=forwards)
+
+
 def review(path):
     raw=Path(path).read_bytes(); doc=json.loads(gzip.decompress(raw) if str(path).endswith('.gz') else raw)
     if doc.get('acceptance_scope')=='PRODUCT_FACADE_NONMATCHING_REAL_REQUEST':
         return review_nonmatching(doc,raw)
+    if doc.get('tp',1)>1:
+        return review_multirank(doc,raw)
+    return review_document(doc,raw)
+
+
+def review_document(doc,raw):
     results=[]; issues=[]
     if doc.get('status')!='PUBLIC_TWO_SCOPES_COMPLETED_PENDING_INDEPENDENT_REVIEW':
         issues.append('PUBLIC_PROTOCOL_NOT_COMPLETE')
@@ -40,7 +55,8 @@ def review(path):
         item['resources_zero']=all(r.get('resources')==dict(leases=0,hooks=0,inflight=0) for r in rows.values())
         item['bytes_restored']=all(r.get('bytes_restored') is True for r in rows.values())
         if not item['resources_zero'] or not item['bytes_restored']:item['issues'].append('RESTORATION_UNPROVEN')
-        effect=f['quant_rows_effect'];calls=effect['calls']
+        effect=expand_effect(f['quant_rows_effect']);calls=effect['calls']
+        if effect.get('schema')=='quant_rows.calls.v2' and sum(sum(row.values()) for row in effect['expanded_forward_calls'])!=c['observed']:item['issues'].append('FORWARD_COUNTS_INCONSISTENT')
         if effect.get('observed')!=c['observed'] or effect.get('eligible')!=c['eligible'] or sum(x['observed'] for x in effect.get('ineligible_groups',[]))+len(calls)!=c['observed']:
             item['issues'].append('COMPRESSED_COVERAGE_INCONSISTENT')
         if sum(int(x.get('changed',0)>0) for x in calls)!=c['changed']:item['issues'].append('CHANGED_COUNT_INCONSISTENT')
@@ -71,32 +87,64 @@ def review(path):
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=issues,mechanism=doc.get('mechanism'),scopes=results,source_manifest_sha256=doc.get('source_manifest_sha256'),receipt_sha256=hashlib.sha256(raw).hexdigest(),receipt_bytes=len(raw),qualification_granted=False)
 
 
+def review_multirank(doc,raw):
+    expected=list(range(doc['tp']));issues=[];reviews=[]
+    if sorted(x.get('rank',-1) for x in doc.get('actual_model_inventory',[]))!=expected:
+        issues.append('ACTUAL_RANK_INVENTORY_MISMATCH')
+    for rank in expected:
+        scopes=[]
+        for scope in doc.get('scopes',[]):
+            if len(scope.get('negative_missing_permit',[]))!=len(expected) or sorted(x.get('rank',-1) for x in scope.get('negative_missing_permit_creation',[]))!=expected:
+                issues.append('ALL_RANK_NEGATIVES_REQUIRED')
+            requests=[]
+            for request in scope.get('requests',[]):
+                ranks=request['result'].get('ranks',{})
+                if sorted(ranks)!=[str(x) for x in expected]:issues.append('ALL_RANK_RESPONSES_REQUIRED')
+                value=ranks.get(str(rank),{})
+                if value.get('worker',{}).get('rank')!=rank or value.get('owner')!=scope['owner']:
+                    issues.append('RANK_OWNER_IDENTITY_MISMATCH')
+                requests.append(dict(request,result=value))
+            if sorted(x.get('rank',-1) for x in scope.get('cleanup',[]))!=expected:
+                issues.append('ALL_RANK_CLEANUP_REQUIRED')
+            scopes.append(dict(scope,requests=requests))
+        result=review_document(dict(doc,scopes=scopes),raw)
+        reviews.append(dict(rank=rank,review=result))
+        issues.extend('rank'+str(rank)+':'+x for x in result['issues'])
+    return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=issues,rank_reviews=reviews,
+        mechanism=doc.get('mechanism'),tp=doc['tp'],qualification_granted=False,
+        source_manifest_sha256=doc.get('source_manifest_sha256'),receipt_sha256=hashlib.sha256(raw).hexdigest(),receipt_bytes=len(raw))
+
+
 def review_nonmatching(doc, raw):
     # This is solely the explicitly required M!=201 negative case. It does not
     # relax the positive split-K error gate or qualify the mechanism.
     issues=[];rows=[]
     if doc.get('status')!='PRODUCT_NONMATCHING_TWO_SCOPES_PASSED':issues.append('NEGATIVE_PROTOCOL_INCOMPLETE')
     if len(doc.get('prompt_token_ids',[]))!=200 or doc['quant_options'][0]['options']['token_count']!=201:issues.append('NEGATIVE_SHAPE_NOT_BOUND')
+    expected=list(range(doc.get('tp',1)))
     scopes=doc.get('scopes',[])
     if len(scopes)!=2 or len({x['owner'] for x in scopes})!=2:issues.append('TWO_DISTINCT_OWNERS_REQUIRED')
     for i,scope in enumerate(scopes):
         local=[];requests=scope['status']['requests']
-        if len(requests)!=1 or len(requests[0]['ranks'])!=1:local.append('TP1_REQUEST_SET_MISMATCH')
-        rank=requests[0]['ranks'][0];c=rank['coverage']
-        if not (c['observed']>0 and all(c[k]==0 for k in ('eligible','attempted','applied','changed','consumed','restored','failed'))):local.append('NONMATCHING_WROTE')
-        effect=rank['quant_rows_effect'];excluded=effect['ineligible_groups']
-        if effect['calls'] or sum(x['observed'] for x in excluded)!=c['observed'] or not any(x['reason']=='TOKEN_COUNT_NOT_MATCHED' for x in excluded):local.append('NONMATCHING_REASON_UNPROVEN')
+        if len(requests)!=1 or sorted(r['rank'] for r in requests[0]['ranks'])!=expected:local.append('REQUEST_RANK_SET_MISMATCH')
+        per_rank=[]
+        for rank in requests[0]['ranks']:
+            c=rank['coverage']
+            if not (c['observed']>0 and all(c[k]==0 for k in ('eligible','attempted','applied','changed','consumed','restored','failed'))):local.append('NONMATCHING_WROTE')
+            effect=expand_effect(rank['quant_rows_effect']);excluded=effect['ineligible_groups']
+            if effect['calls'] or sum(x['observed'] for x in excluded)!=c['observed'] or not any(x['reason']=='TOKEN_COUNT_NOT_MATCHED' for x in excluded):local.append('NONMATCHING_REASON_UNPROVEN')
+            per_rank.append(dict(rank=rank['rank'],coverage=c,resources=rank['resources']))
         exact=scope['baseline_outputs']==scope['enabled_outputs']==scope['health_outputs']
-        finite=all(len(r)==8 and all(x['finite'] for x in r) for r in scope['baseline_outputs'])
+        finite=len(scope['baseline_outputs'])==len(expected) and all(len(r)==8 and all(x['finite'] for x in r) for r in scope['baseline_outputs'])
         if not exact or not finite:local.append('FULL_HIDDEN_LOGITS_NOT_EXACT_FINITE')
         top5=scope['baseline']['logprobs']==scope['user_request']['logprobs']==scope['health']['logprobs']
         if not top5:local.append('TOP5_NOT_EXACT')
         recovery=scope['disable'].get('recovery',{})
-        clean=all(x==dict(leases=0,owners=0,bindings=0,permit_remaining=False) for x in scope['cleanup'])
-        if recovery.get('restored') is not True or not clean or rank['resources']!=dict(leases=0,hooks=0,inflight=0):local.append('RECOVERY_UNPROVEN')
-        rows.append(dict(owner=scope['owner'],coverage=c,hidden_logits_exact=exact,top5_exact=top5,resources_zero=clean,recovery=recovery,issues=local))
+        clean=len(scope['cleanup'])==len(expected) and all(x==dict(leases=0,owners=0,bindings=0,permit_remaining=False) for x in scope['cleanup'])
+        if recovery.get('restored') is not True or not clean or any(r['resources']!=dict(leases=0,hooks=0,inflight=0) for r in per_rank):local.append('RECOVERY_UNPROVEN')
+        rows.append(dict(owner=scope['owner'],ranks=per_rank,hidden_logits_exact=exact,top5_exact=top5,resources_zero=clean,recovery=recovery,issues=local))
         issues += [str(i)+':'+x for x in local]
-    if doc.get('observer_cleanup')!=[dict(readonly_hooks=0)]:issues.append('READONLY_OBSERVER_NOT_REMOVED')
+    if doc.get('observer_cleanup')!=[dict(readonly_hooks=0) for _ in expected]:issues.append('READONLY_OBSERVER_NOT_REMOVED')
     return dict(status='NEGATIVE_CASE_PASSED' if not issues else 'NOT_PASSED',case='M_200_DOES_NOT_MATCH_201',positive_acceptance=False,
         mechanism=doc['mechanism'],qualification_granted=False,issues=issues,scopes=rows,source_manifest_sha256=doc['source_manifest_sha256'],
         receipt_sha256=hashlib.sha256(raw).hexdigest(),receipt_bytes=len(raw))

@@ -1,0 +1,148 @@
+[
+  {
+    "rank": 0,
+    "calls": [
+      {
+        "site": "language_model.model.layers.31.mlp.gate_up_proj",
+        "shape": [
+          201,
+          17408
+        ],
+        "forward": 1,
+        "ordinal": 151,
+        "consumer_operator": "npu::npu_swiglu"
+      },
+      {
+        "site": "language_model.model.layers.31.mlp.gate_up_proj",
+        "shape": [
+          1,
+          17408
+        ],
+        "forward": 2,
+        "ordinal": 455,
+        "consumer_operator": "npu::npu_swiglu"
+      },
+      {
+        "site": "language_model.model.layers.31.mlp.gate_up_proj",
+        "shape": [
+          1,
+          17408
+        ],
+        "forward": 3,
+        "ordinal": 759,
+        "consumer_operator": "npu::npu_swiglu"
+      },
+      {
+        "site": "language_model.model.layers.31.mlp.gate_up_proj",
+        "shape": [
+          1,
+          17408
+        ],
+        "forward": 4,
+        "ordinal": 1063,
+        "consumer_operator": "npu::npu_swiglu"
+      }
+    ],
+    "targets": [
+      {
+        "path": "language_model.model.layers.31.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 2,
+        "weight_shape": [
+          5120,
+          17408
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "weight_scale_finite": true,
+        "weight_scale_min": 0.00023555755615234375,
+        "weight_scale_zeros": 0,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      }
+    ],
+    "ineligible_reasons": [
+      {
+        "observed": 700,
+        "reason": "LAYER_NOT_SELECTED"
+      },
+      {
+        "observed": 512,
+        "reason": "ROW_COLLECTIVE_DEVICE_COMPLETION_UNPROVEN"
+      }
+    ]
+  },
+  {
+    "rank": 1,
+    "calls": [
+      {
+        "site": "language_model.model.layers.31.mlp.gate_up_proj",
+        "shape": [
+          201,
+          17408
+        ],
+        "forward": 1,
+        "ordinal": 151,
+        "consumer_operator": "npu::npu_swiglu"
+      },
+      {
+        "site": "language_model.model.layers.31.mlp.gate_up_proj",
+        "shape": [
+          1,
+          17408
+        ],
+        "forward": 2,
+        "ordinal": 455,
+        "consumer_operator": "npu::npu_swiglu"
+      },
+      {
+        "site": "language_model.model.layers.31.mlp.gate_up_proj",
+        "shape": [
+          1,
+          17408
+        ],
+        "forward": 3,
+        "ordinal": 759,
+        "consumer_operator": "npu::npu_swiglu"
+      },
+      {
+        "site": "language_model.model.layers.31.mlp.gate_up_proj",
+        "shape": [
+          1,
+          17408
+        ],
+        "forward": 4,
+        "ordinal": 1063,
+        "consumer_operator": "npu::npu_swiglu"
+      }
+    ],
+    "targets": [
+      {
+        "path": "language_model.model.layers.31.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 2,
+        "weight_shape": [
+          5120,
+          17408
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "weight_scale_finite": true,
+        "weight_scale_min": 0.000247955322265625,
+        "weight_scale_zeros": 0,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      }
+    ],
+    "ineligible_reasons": [
+      {
+        "observed": 700,
+        "reason": "LAYER_NOT_SELECTED"
+      },
+      {
+        "observed": 512,
+        "reason": "ROW_COLLECTIVE_DEVICE_COMPLETION_UNPROVEN"
+      }
+    ]
+  }
+]

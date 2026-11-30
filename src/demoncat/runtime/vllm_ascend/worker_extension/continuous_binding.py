@@ -399,8 +399,8 @@ class ContinuousRequest:
             effect=result['native_memory_effect']
             effect['region_proofs']=compact_content_regions(effect.pop('regions'))
         if self.binding.mechanism in ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast'):
-            from .quant_rows_binding import request_effects
-            result['quant_rows_effect']=request_effects(events)
+            from .quant_rows_binding import compact_observation
+            compact_observation(result,events)
         ref=result['quant_reference']
         ref['q_sample_difference_fraction']=(ref['q_sample_differences']/ref['sampled_elements']
                                             if ref['sampled_elements'] else None)

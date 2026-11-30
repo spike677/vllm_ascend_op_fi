@@ -1,4 +1,4 @@
-"""Development-only 31/34 real-model TP1 acceptance; derived from public probe. Trusted bootstrap only installs inert bindings.
+"""Development-only 31/34 real-model TP1/TP2 acceptance; derived from public probe. Trusted bootstrap only installs inert bindings.
 
 Inference remains llm.enqueue/wait_for_completion. No experiment injection RPC
 is used. Raw receipts remain local; this script grants no deployment record.
@@ -16,7 +16,7 @@ def bootstrap(wrapper,action,mechanism,options=None):
         authority_for,configure_deployment_acceptance,install_deployment_acceptance_permit,
         remove_deployment_acceptance_permit)
     if action=='inventory':
-        import torch_npu,inspect
+        import torch,torch_npu,inspect
         rows=[]
         for name,module in worker.model_runner.model.named_modules():
             scheme=getattr(getattr(module,'quant_method',None),'quant_method',None)
@@ -24,7 +24,8 @@ def bootstrap(wrapper,action,mechanism,options=None):
             w=module.weight
             rows.append(dict(path=name,module_class=type(module).__module__+'.'+type(module).__qualname__,
                 tp_size=getattr(module,'tp_size',None),weight_shape=list(w.shape),weight_dtype=str(w.dtype),
-                weight_format=torch_npu.get_npu_format(w),scheme_class=type(scheme).__name__,
+                weight_format=torch_npu.get_npu_format(w),weight_scale_finite=bool(torch.isfinite(module.weight_scale).all().item()),
+                weight_scale_min=float(module.weight_scale.min().item()),weight_scale_zeros=int((module.weight_scale==0).sum().item()),scheme_class=type(scheme).__name__,
                 scheme_sha256=hashlib.sha256(Path(inspect.getsourcefile(type(scheme))).read_bytes()).hexdigest()))
         return dict(rank=worker.rank,model_class=type(worker.model_runner.model).__qualname__,layers=rows)
     if action=='quant_options':
@@ -93,9 +94,9 @@ def main():
     p.add_argument('--paged-length',type=int,choices=(768,2304),default=768)
     p.add_argument('--paged-control',choices=('legacy','splitfuse_a2'),default='legacy')
     p.add_argument('--paged-fault-block',type=int,choices=(8,16,32),default=32)
-    p.add_argument('--tp',type=int,choices=(1,),default=1)
+    p.add_argument('--tp',type=int,choices=(1,2),default=1)
     p.add_argument('--reference-mode',choices=('immediate','forward'),default='immediate')
-    p.add_argument('--model-family',choices=('qwen3',),default='qwen3')
+    p.add_argument('--model-family',choices=('qwen3','qwen35'),default='qwen3')
     p.add_argument('--arithmetic-device',choices=('input','cpu'),default='input')
     p.add_argument('--model',default='/model');p.add_argument('--evidence',default='/evidence')
     p.add_argument('--source-manifest',default='/source/source_manifest.json')
@@ -111,7 +112,7 @@ def main():
         raise RuntimeError('RC3_PREVIEW_OUTSIDE_DELIVERY_SCOPE:'+mechanism)
     batch=8 if a.mechanism=='batch' else 1
     report=dict(status='STARTED',mechanism=mechanism,scopes=[],warmup=[],qualification_granted=False,
-        acceptance_scope='PUBLIC_WORKER_RUNTIME',arithmetic_device=a.arithmetic_device,reference_mode=a.reference_mode)
+        acceptance_scope='PUBLIC_WORKER_RUNTIME',tp=a.tp,model_family=a.model_family,arithmetic_device=a.arithmetic_device,reference_mode=a.reference_mode)
     evidence=Path(a.evidence);evidence.mkdir(parents=True,exist_ok=True)
     out=evidence/'continuous_public.json.gz'
     if out.exists():raise RuntimeError('EVIDENCE_MUST_NOT_BE_OVERWRITTEN')
@@ -194,6 +195,22 @@ def main():
             return dict(seconds=elapsed,tokens=[list(o.outputs[0].token_ids) for o in outputs],text=[o.outputs[0].text for o in outputs],logprobs=[ [{str(k):dict(logprob=float(v.logprob),rank=v.rank) for k,v in step.items()} for step in o.outputs[0].logprobs] for o in outputs])
         report['actual_model_inventory']=rpc('inventory')
         report['quant_options']=rpc('quant_options',json.loads(a.quant_options))
+        if a.model_family=='qwen35':
+            from quant_rows_nonmatching import bootstrap as readonly_bootstrap
+            def readonly(action):return llm.collective_rpc(readonly_bootstrap,args=(action,mechanism,None),timeout=120)
+            readonly('observe_start');previous=None;report['uninjected_preflight']=[]
+            try:
+                for attempt in range(6):
+                    readonly('observe_clear');ids,mapping=enqueue();timing=run(mapping,warmup=True)
+                    values=readonly('observe_read')
+                    finite=all(len(rows)==8 and all(x['finite'] for x in rows) for rows in values)
+                    stable=finite and values==previous
+                    report['uninjected_preflight'].append(dict(attempt=attempt,outputs=values,finite=finite,stable=stable,seconds=timing['seconds']))
+                    save()
+                    if stable:break
+                    previous=values if finite else None
+                else:raise RuntimeError('UNINJECTED_BASELINE_NOT_STABLE_IN_SIX')
+            finally:report['preflight_observer_cleanup']=readonly('observe_stop');save()
         if a.nonmatching_only:
             assert mechanism=='34.shape_splitk_cast' and a.prompt_tokens!=201
             from quant_rows_nonmatching import run as run_nonmatching
