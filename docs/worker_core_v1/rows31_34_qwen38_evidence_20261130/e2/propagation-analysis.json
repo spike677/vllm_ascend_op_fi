@@ -1,0 +1,126 @@
+{
+  "case": "e2",
+  "options": {
+    "partial_dtype": "fp32",
+    "splits": 4,
+    "order": "reverse",
+    "target_count": 3
+  },
+  "status": "NOT_PASSED",
+  "cause": "CONTINUOUS_NO_MODEL_PROPAGATION",
+  "uninjected_preflight": [
+    {
+      "attempt": 0,
+      "finite": false,
+      "stable": false
+    },
+    {
+      "attempt": 1,
+      "finite": true,
+      "stable": false
+    },
+    {
+      "attempt": 2,
+      "finite": true,
+      "stable": true
+    }
+  ],
+  "fault_diagnostic": [
+    {
+      "rank": 0,
+      "read_only": true,
+      "providers": [
+        {
+          "error": "None",
+          "session_error": "None",
+          "samples": 4,
+          "events": 1216,
+          "eligible": 1,
+          "applied": 1,
+          "consumed": 1,
+          "restored": 1,
+          "changed_calls": 1,
+          "partition_changed": 0,
+          "selected_changed": 0,
+          "reasons": {
+            "LAYER_NOT_SELECTED": 700,
+            "ROW_COLLECTIVE_DEVICE_COMPLETION_UNPROVEN": 512,
+            "TOKEN_COUNT_NOT_MATCHED": 3
+          }
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "read_only": true,
+      "providers": [
+        {
+          "error": "None",
+          "session_error": "None",
+          "samples": 4,
+          "events": 1216,
+          "eligible": 1,
+          "applied": 1,
+          "consumed": 1,
+          "restored": 1,
+          "changed_calls": 1,
+          "partition_changed": 0,
+          "selected_changed": 0,
+          "reasons": {
+            "LAYER_NOT_SELECTED": 700,
+            "ROW_COLLECTIVE_DEVICE_COMPLETION_UNPROVEN": 512,
+            "TOKEN_COUNT_NOT_MATCHED": 3
+          }
+        }
+      ]
+    }
+  ],
+  "failure_diagnostic": [
+    {
+      "rank": 0,
+      "read_only": true,
+      "providers": [
+        {
+          "error": "ContextRefused('CONTINUOUS_NO_MODEL_PROPAGATION')",
+          "session_error": "None",
+          "samples": null,
+          "events": 0,
+          "eligible": 0,
+          "applied": 0,
+          "consumed": 0,
+          "restored": 0,
+          "changed_calls": 0,
+          "partition_changed": 0,
+          "selected_changed": 0,
+          "reasons": {}
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "read_only": true,
+      "providers": [
+        {
+          "error": "None",
+          "session_error": "None",
+          "samples": 4,
+          "events": 1216,
+          "eligible": 1,
+          "applied": 1,
+          "consumed": 1,
+          "restored": 1,
+          "changed_calls": 1,
+          "partition_changed": 0,
+          "selected_changed": 0,
+          "reasons": {
+            "LAYER_NOT_SELECTED": 700,
+            "ROW_COLLECTIVE_DEVICE_COMPLETION_UNPROVEN": 512,
+            "TOKEN_COUNT_NOT_MATCHED": 3
+          }
+        }
+      ]
+    }
+  ],
+  "receipt_sha256": "aa5cf6d11a0947a3f2c5d734c13ee98bcfccd671e9e59d7f9276b116f991a467",
+  "interpretation": "Local writes were consumed and restored on both ranks. Rank 0 did not prove hidden/logits propagation; the public guard refused before a complete two-owner result. This run is not acceptance evidence."
+}

@@ -88,7 +88,7 @@ def review_document(doc,raw):
 
 
 def review_multirank(doc,raw):
-    expected=list(range(doc['tp']));issues=[];reviews=[]
+    expected=list(range(doc['tp']));issues=[];reviews=[];worker_ids={rank:set() for rank in expected}
     if sorted(x.get('rank',-1) for x in doc.get('actual_model_inventory',[]))!=expected:
         issues.append('ACTUAL_RANK_INVENTORY_MISMATCH')
     for rank in expected:
@@ -103,6 +103,7 @@ def review_multirank(doc,raw):
                 value=ranks.get(str(rank),{})
                 if value.get('worker',{}).get('rank')!=rank or value.get('owner')!=scope['owner']:
                     issues.append('RANK_OWNER_IDENTITY_MISMATCH')
+                if value.get('worker'):worker_ids[rank].add(json.dumps(value['worker'],sort_keys=True))
                 requests.append(dict(request,result=value))
             if sorted(x.get('rank',-1) for x in scope.get('cleanup',[]))!=expected:
                 issues.append('ALL_RANK_CLEANUP_REQUIRED')
@@ -110,7 +111,10 @@ def review_multirank(doc,raw):
         result=review_document(dict(doc,scopes=scopes),raw)
         reviews.append(dict(rank=rank,review=result))
         issues.extend('rank'+str(rank)+':'+x for x in result['issues'])
+    if any(len(v)!=1 for v in worker_ids.values()):issues.append('SAME_WORKERS_ACROSS_OWNERS_UNPROVEN')
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=issues,rank_reviews=reviews,
+        same_workers_across_owners=all(len(v)==1 for v in worker_ids.values()),
+        worker_identity_sha256={rank:[hashlib.sha256(v.encode()).hexdigest() for v in sorted(values)] for rank,values in worker_ids.items()},
         mechanism=doc.get('mechanism'),tp=doc['tp'],qualification_granted=False,
         source_manifest_sha256=doc.get('source_manifest_sha256'),receipt_sha256=hashlib.sha256(raw).hexdigest(),receipt_bytes=len(raw))
 
@@ -126,6 +130,7 @@ def review_nonmatching(doc, raw):
     if len(scopes)!=2 or len({x['owner'] for x in scopes})!=2:issues.append('TWO_DISTINCT_OWNERS_REQUIRED')
     for i,scope in enumerate(scopes):
         local=[];requests=scope['status']['requests']
+        if doc.get('tp',1)>1 and (sorted(x.get('rank',-1) for x in scope.get('members',[]))!=expected or scope.get('members')!=scopes[0].get('members')):local.append('SAME_WORKERS_ACROSS_OWNERS_UNPROVEN')
         if len(requests)!=1 or sorted(r['rank'] for r in requests[0]['ranks'])!=expected:local.append('REQUEST_RANK_SET_MISMATCH')
         per_rank=[]
         for rank in requests[0]['ranks']:

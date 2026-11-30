@@ -1,0 +1,777 @@
+{
+  "case": "e4",
+  "options": {
+    "partial_dtype": "fp32",
+    "target_count": 21,
+    "splits": 4,
+    "order": "reverse",
+    "token_count": 201
+  },
+  "status": "NOT_PASSED",
+  "issues": [
+    "rank0:0:SPLITK_SMALL_ERROR_GATE_UNMET",
+    "rank0:1:SPLITK_SMALL_ERROR_GATE_UNMET",
+    "rank1:0:SPLITK_SMALL_ERROR_GATE_UNMET",
+    "rank1:1:SPLITK_SMALL_ERROR_GATE_UNMET"
+  ],
+  "observations": [
+    {
+      "site": "language_model.model.layers.28.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0012690355329949238,
+      "changed_elements": 265,
+      "mse": 7.187551248621915e-11,
+      "q_sha256": "a12786d110f2f136e74a037940ddff6147a267fa75d91e789f590252a49c219a",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 265,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": -3.725290298461914e-09,
+            "before": 0.0,
+            "flat_index": 9829
+          },
+          {
+            "after": -1.1175870895385742e-08,
+            "before": 0.0,
+            "flat_index": 23961
+          },
+          {
+            "after": 7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 27325
+          },
+          {
+            "after": 1.862645149230957e-09,
+            "before": 0.0,
+            "flat_index": 40379
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.29.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0012953367875647669,
+      "changed_elements": 226,
+      "mse": 1.0045574788675182e-10,
+      "q_sha256": "87863d5f6498116bb02011812ea862394d6f885082cdab0484f9a42558cb154a",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 226,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": -9.313225746154785e-10,
+            "before": 0.0,
+            "flat_index": 4950
+          },
+          {
+            "after": -0.2412109375,
+            "before": -0.2421875,
+            "flat_index": 5844
+          },
+          {
+            "after": 7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 13030
+          },
+          {
+            "after": -0.0002117156982421875,
+            "before": -0.00021266937255859375,
+            "flat_index": 91652
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.30.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0004734848484848485,
+      "changed_elements": 234,
+      "mse": 4.963214561559681e-11,
+      "q_sha256": "467438d7c0b9a53c3a7432c4083bdbff73c0cf2dd90059774813c90fa12cb619",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 234,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.00390625,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": 7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 36267
+          },
+          {
+            "after": 4.470348358154297e-08,
+            "before": 0.0,
+            "flat_index": 42141
+          },
+          {
+            "after": -0.4296875,
+            "before": -0.431640625,
+            "flat_index": 55836
+          },
+          {
+            "after": -0.031982421875,
+            "before": -0.03173828125,
+            "flat_index": 64509
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.31.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0005630630630630631,
+      "changed_elements": 222,
+      "mse": 1.9347030921768038e-11,
+      "q_sha256": "a32c564c41f53694ecb73f357d84c280b80e164200b9f0fe070a9d777e16adf0",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 222,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.00390625,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": 0.000179290771484375,
+            "before": 0.00018024444580078125,
+            "flat_index": 2120
+          },
+          {
+            "after": -7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 3500
+          },
+          {
+            "after": 0.162109375,
+            "before": 0.1611328125,
+            "flat_index": 12003
+          },
+          {
+            "after": -3.259629011154175e-09,
+            "before": 0.0,
+            "flat_index": 13515
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.32.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0011737089201877935,
+      "changed_elements": 229,
+      "mse": 4.906585207575809e-11,
+      "q_sha256": "d5efd473651b7f6bdddd4f7bfda526e62ffa4c0490627df569eba03846559df3",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 229,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": -2.2351741790771484e-08,
+            "before": 0.0,
+            "flat_index": 433
+          },
+          {
+            "after": -0.0010223388671875,
+            "before": -0.00102996826171875,
+            "flat_index": 3249
+          },
+          {
+            "after": -7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 4788
+          },
+          {
+            "after": 3.725290298461914e-09,
+            "before": 0.0,
+            "flat_index": 5348
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.33.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0015060240963855422,
+      "changed_elements": 253,
+      "mse": 5.804700123346329e-11,
+      "q_sha256": "0625108a9b37102f6aa704b7b0759f46a46a3ff718d16a230efdcc429fdce74a",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 253,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": 3.725290298461914e-09,
+            "before": 0.0,
+            "flat_index": 3175
+          },
+          {
+            "after": 3.725290298461914e-09,
+            "before": 0.0,
+            "flat_index": 10798
+          },
+          {
+            "after": -5.587935447692871e-09,
+            "before": 0.0,
+            "flat_index": 11897
+          },
+          {
+            "after": 2.9802322387695312e-08,
+            "before": 0.0,
+            "flat_index": 29533
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.34.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0006720430107526882,
+      "changed_elements": 234,
+      "mse": 9.046054183503571e-11,
+      "q_sha256": "7d6fdffd5c7d9352e7edc1442b680f7e97f0f415ca7b90ef656306ed71d69a0f",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 234,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": -1.862645149230957e-09,
+            "before": 0.0,
+            "flat_index": 1574
+          },
+          {
+            "after": 7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 2431
+          },
+          {
+            "after": -7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 4662
+          },
+          {
+            "after": -5.029141902923584e-08,
+            "before": 0.0,
+            "flat_index": 6772
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.28.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.001072961373390558,
+      "changed_elements": 219,
+      "mse": 7.092060966273905e-11,
+      "q_sha256": "a12786d110f2f136e74a037940ddff6147a267fa75d91e789f590252a49c219a",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 219,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": 0.00010347366333007812,
+            "before": 0.000102996826171875,
+            "flat_index": 8936
+          },
+          {
+            "after": -3.725290298461914e-09,
+            "before": 0.0,
+            "flat_index": 12351
+          },
+          {
+            "after": 2.9802322387695312e-08,
+            "before": 0.0,
+            "flat_index": 75095
+          },
+          {
+            "after": -1.4901161193847656e-08,
+            "before": 0.0,
+            "flat_index": 109771
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.29.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0010964912280701754,
+      "changed_elements": 228,
+      "mse": 5.678485459625904e-11,
+      "q_sha256": "87863d5f6498116bb02011812ea862394d6f885082cdab0484f9a42558cb154a",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 228,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": -4.656612873077393e-10,
+            "before": 0.0,
+            "flat_index": 14013
+          },
+          {
+            "after": -0.0054931640625,
+            "before": -0.005462646484375,
+            "flat_index": 42917
+          },
+          {
+            "after": 0.00091552734375,
+            "before": 0.000919342041015625,
+            "flat_index": 61849
+          },
+          {
+            "after": -1.4901161193847656e-08,
+            "before": 0.0,
+            "flat_index": 117362
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.30.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0013812154696132596,
+      "changed_elements": 233,
+      "mse": 7.879311786362919e-11,
+      "q_sha256": "467438d7c0b9a53c3a7432c4083bdbff73c0cf2dd90059774813c90fa12cb619",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 233,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": -0.43359375,
+            "before": -0.431640625,
+            "flat_index": 6960
+          },
+          {
+            "after": -9.313225746154785e-10,
+            "before": 0.0,
+            "flat_index": 17366
+          },
+          {
+            "after": -0.2197265625,
+            "before": -0.21875,
+            "flat_index": 20535
+          },
+          {
+            "after": -5.960464477539063e-08,
+            "before": 0.0,
+            "flat_index": 31821
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.31.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0014619883040935672,
+      "changed_elements": 225,
+      "mse": 8.553393410215548e-11,
+      "q_sha256": "a32c564c41f53694ecb73f357d84c280b80e164200b9f0fe070a9d777e16adf0",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 225,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": 1.862645149230957e-09,
+            "before": 0.0,
+            "flat_index": 793
+          },
+          {
+            "after": -2.60770320892334e-08,
+            "before": 0.0,
+            "flat_index": 3966
+          },
+          {
+            "after": 7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 15922
+          },
+          {
+            "after": 0.00146484375,
+            "before": 0.00147247314453125,
+            "flat_index": 23615
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.32.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0012315270935960591,
+      "changed_elements": 220,
+      "mse": 4.852073604011409e-11,
+      "q_sha256": "d5efd473651b7f6bdddd4f7bfda526e62ffa4c0490627df569eba03846559df3",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 220,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": 9.313225746154785e-09,
+            "before": 0.0,
+            "flat_index": 9075
+          },
+          {
+            "after": -7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 10601
+          },
+          {
+            "after": -7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 16130
+          },
+          {
+            "after": -0.056884765625,
+            "before": -0.056640625,
+            "flat_index": 21304
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.33.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0012437810945273632,
+      "changed_elements": 225,
+      "mse": 4.838268674589585e-11,
+      "q_sha256": "0625108a9b37102f6aa704b7b0759f46a46a3ff718d16a230efdcc429fdce74a",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 225,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": -7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 2514
+          },
+          {
+            "after": -3.725290298461914e-09,
+            "before": 0.0,
+            "flat_index": 3348
+          },
+          {
+            "after": -4.6566128730773926e-09,
+            "before": 0.0,
+            "flat_index": 15433
+          },
+          {
+            "after": -0.404296875,
+            "before": -0.40625,
+            "flat_index": 27729
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    },
+    {
+      "site": "language_model.model.layers.34.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0010162601626016261,
+      "changed_elements": 268,
+      "mse": 9.508545339986796e-11,
+      "q_sha256": "7d6fdffd5c7d9352e7edc1442b680f7e97f0f415ca7b90ef656306ed71d69a0f",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 268,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.0078125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": 7.450580596923828e-09,
+            "before": 0.0,
+            "flat_index": 3954
+          },
+          {
+            "after": 0.1044921875,
+            "before": 0.10498046875,
+            "flat_index": 4103
+          },
+          {
+            "after": 5.587935447692871e-09,
+            "before": 0.0,
+            "flat_index": 4971
+          },
+          {
+            "after": 0.000213623046875,
+            "before": 0.00021457672119140625,
+            "flat_index": 5852
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      }
+    }
+  ],
+  "receipt_sha256": "fe707fed30561d6b7e1f387c10a88a97558d8e2cd5c926637be5d3a63d80112f",
+  "interpretation": "The expanded selection produces real hidden/logits and top5 propagation on both ranks and both owners. Every eligible call is consumed/restored. Some actual BF16 call errors still exceed the unchanged 1e-3 bound. This is not a passed deployment."
+}

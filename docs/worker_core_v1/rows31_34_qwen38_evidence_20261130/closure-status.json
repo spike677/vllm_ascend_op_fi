@@ -1,0 +1,67 @@
+{
+  "schema": "demoncat.rows3134.closure.v1",
+  "combination": {
+    "hardware": "A2 Ascend910B4",
+    "physical_cards": [
+      2,
+      5
+    ],
+    "tp": 2,
+    "model": "Eco-Tech/Qwen3.8-27B-w8a8",
+    "vllm": "0.26.0+empty",
+    "vllm_ascend": "0.26.0rc1",
+    "cann": "9.1.0"
+  },
+  "qualification_granted": false,
+  "overall_acceptance_complete": false,
+  "row31": {
+    "four_configurations_passed": true,
+    "cases": [
+      "a3",
+      "b1",
+      "c2",
+      "d1"
+    ],
+    "same_workers_two_owners": true
+  },
+  "row34": {
+    "complete_acceptance": false,
+    "delivery_enabled": false,
+    "functional_consumer_recovery_proofs": [
+      "e1",
+      "e4"
+    ],
+    "nonmatching_passed": [
+      "f1",
+      "f4"
+    ],
+    "failed_configurations": {
+      "e1": "FP16 partial: actual BF16 relative_max_error exceeds 1e-3",
+      "e2": "FP32 partial with one actual target: CONTINUOUS_NO_MODEL_PROPAGATION",
+      "e4": "FP32 partial with seven actual targets: propagation/restoration pass, relative_max_error still exceeds 1e-3"
+    },
+    "threshold_changed": false
+  },
+  "environment_failure_not_counted": [
+    "c1",
+    "e3"
+  ],
+  "cpu": {
+    "mechanism_and_compaction_passed": 17,
+    "reviewer_passed": 8,
+    "historical_full_suite_debt_cleared": false
+  },
+  "current_window_cases": [
+    "c2",
+    "d1",
+    "e1",
+    "f1",
+    "e2",
+    "e3",
+    "e4",
+    "f4"
+  ],
+  "sum_container_wall_seconds_not_device_compute_time": 2928.314179,
+  "isolation_restored": true,
+  "source_runtime_changed_in_this_commit": false
+}

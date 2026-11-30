@@ -1,0 +1,124 @@
+{
+  "kind": "SPLITK_FP16_BF16_OUTPUT_GATE_FAILURE",
+  "case": "e1",
+  "default_options": {
+    "splits": 4,
+    "partial_dtype": "fp16",
+    "order": "reverse",
+    "token_count": 201
+  },
+  "observations": [
+    {
+      "site": "language_model.model.layers.31.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.0022935779816513763,
+      "changed_elements": 269893,
+      "mse": 2.518910378057626e-07,
+      "q_sha256": "b9b0ffb30e2894c4fbadd2d6f54a62ab2cc13629cee42b07b94eb98fa83f8909",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 269893,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.015625,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": 0.0166015625,
+            "before": 0.0164794921875,
+            "flat_index": 16
+          },
+          {
+            "after": 0.1220703125,
+            "before": 0.12255859375,
+            "flat_index": 27
+          },
+          {
+            "after": 0.1064453125,
+            "before": 0.10595703125,
+            "flat_index": 59
+          },
+          {
+            "after": -0.2099609375,
+            "before": -0.2109375,
+            "flat_index": 65
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      },
+      "reference_max_abs_derived": 6.8125
+    },
+    {
+      "site": "language_model.model.layers.31.mlp.gate_up_proj",
+      "shape": [
+        201,
+        17408
+      ],
+      "relative_max_error": 0.005813953488372093,
+      "changed_elements": 269169,
+      "mse": 2.510755052753666e-07,
+      "q_sha256": "b9b0ffb30e2894c4fbadd2d6f54a62ab2cc13629cee42b07b94eb98fa83f8909",
+      "numeric_change": {
+        "after_nonfinite": 0,
+        "before_nonfinite": 0,
+        "causal_attribution": "REQUIRES_ADAPTER_REQUEST_PHASE_POSITION_BINDING",
+        "changed_elements": 269169,
+        "dtype": "torch.bfloat16",
+        "elements": 3499008,
+        "finite_difference_overflow": 0,
+        "finite_pair_elements": 3499008,
+        "finite_to_nan": 0,
+        "finite_to_negative_inf": 0,
+        "finite_to_positive_inf": 0,
+        "max_abs_diff_finite": 0.03125,
+        "nonfinite_to_finite": 0,
+        "qualification_granted": false,
+        "samples": [
+          {
+            "after": 0.1279296875,
+            "before": 0.126953125,
+            "flat_index": 8
+          },
+          {
+            "after": -0.022705078125,
+            "before": -0.0228271484375,
+            "flat_index": 20
+          },
+          {
+            "after": -0.103515625,
+            "before": -0.10302734375,
+            "flat_index": 29
+          },
+          {
+            "after": 0.028564453125,
+            "before": 0.0284423828125,
+            "flat_index": 34
+          }
+        ],
+        "schema": "demoncat.effect.numeric_change.v1",
+        "shape": [
+          201,
+          17408
+        ]
+      },
+      "reference_max_abs_derived": 5.375
+    }
+  ],
+  "conclusion": "Both ranks exceed the unchanged 0 < relative_max_error < 0.001 bound on actual BF16 QMM outputs. Consumer and recovery proofs pass. FP32 CPU arithmetic does not qualify this BF16 configuration.",
+  "receipt_sha256": "78a986944a1edb0cc15cb7afe7551a6f390937b7b2bb47cb2bf4f465b5b8f799"
+}

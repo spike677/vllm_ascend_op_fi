@@ -55,7 +55,9 @@ def run(llm,mechanism,tokens,source_sha,rpc,enqueue,infer,report,save):
         row=dict(owner=client.identity.owner,baseline=baseline,baseline_outputs=baseline_rows)
         report['scopes'].append(row);save()
         rpc('permit',dict(attempt='nonmatching-'+str(scope),source_manifest_sha256=source_sha,source='BLUE_COMBINATION'))
-        row['attach']=client.attach();row['enable']=client.enable()
+        row['attach']=client.attach();row['members']=client.members
+        if scope:assert row['members']==report['scopes'][0]['members'],'NONMATCHING_WORKER_CHANGED'
+        row['enable']=client.enable()
         control('observe_clear');row['user_request']=request();row['enabled_outputs']=control('observe_read');row['status']=client.status()
         assert row['status']['enabled'] and len(row['status']['requests'])==1
         for r in row['status']['requests'][0]['ranks']:
