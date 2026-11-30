@@ -1,0 +1,507 @@
+{
+  "archive_sha256": "2713ed28cbb3a3f4719a137cb333668d76626505f6fd9fe8a8176b8deba114ec",
+  "ranks": [
+    {
+      "rank": 0,
+      "nodes": [
+        176,
+        176,
+        176
+      ],
+      "node_set_equal": true,
+      "first_api_stat_difference": "_C_ascend.npu_causal_conv1d_custom.23.forward",
+      "differing_api_nodes": 57,
+      "dynamic_quant_nodes": 14,
+      "quant_matmul_nodes": 14,
+      "recovery_stat_differences": 5,
+      "first_difference": {
+        "baseline": {
+          "input_args": [
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 8.75,
+              "Min": -7.59375,
+              "Mean": 0.02099609375,
+              "Norm": 215.0
+            },
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 8.75,
+              "Min": -7.59375,
+              "Mean": 0.02099609375,
+              "Norm": 215.0
+            },
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                4,
+                5120
+              ],
+              "Max": 0.57421875,
+              "Min": -0.484375,
+              "Mean": 0.0003299713134765625,
+              "Norm": 5.875
+            }
+          ],
+          "input_kwargs": {
+            "conv_state": {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                191,
+                3,
+                5120
+              ],
+              "Max": 12.4375,
+              "Min": -9.6875,
+              "Mean": 0.0020599365234375,
+              "Norm": 764.0
+            },
+            "bias_opt": null,
+            "query_start_loc_opt": {
+              "type": "torch.Tensor",
+              "dtype": "torch.int32",
+              "shape": [
+                9
+              ],
+              "Max": 8,
+              "Min": 0,
+              "Mean": null,
+              "Norm": null
+            },
+            "cache_indices_opt": {
+              "type": "torch.Tensor",
+              "dtype": "torch.int32",
+              "shape": [
+                8,
+                1
+              ],
+              "Max": 32,
+              "Min": 4,
+              "Mean": null,
+              "Norm": null
+            },
+            "initial_state_mode_opt": null,
+            "num_accepted_tokens_opt": null,
+            "activation_mode": {
+              "type": "int",
+              "value": 1
+            },
+            "pad_slot_id": {
+              "type": "int",
+              "value": -1
+            },
+            "run_mode": {
+              "type": "int",
+              "value": 1
+            }
+          },
+          "output": [
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 2.859375,
+              "Min": -0.279296875,
+              "Mean": 0.0037689208984375,
+              "Norm": 13.75
+            }
+          ]
+        },
+        "fault": {
+          "input_args": [
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 8.75,
+              "Min": -7.59375,
+              "Mean": 0.02099609375,
+              "Norm": 215.0
+            },
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 8.75,
+              "Min": -7.59375,
+              "Mean": 0.02099609375,
+              "Norm": 215.0
+            },
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                4,
+                5120
+              ],
+              "Max": 0.57421875,
+              "Min": -0.484375,
+              "Mean": 0.0003299713134765625,
+              "Norm": 5.875
+            }
+          ],
+          "input_kwargs": {
+            "conv_state": {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                191,
+                3,
+                5120
+              ],
+              "Max": 12.4375,
+              "Min": -9.6875,
+              "Mean": 0.0020599365234375,
+              "Norm": 764.0
+            },
+            "bias_opt": null,
+            "query_start_loc_opt": {
+              "type": "torch.Tensor",
+              "dtype": "torch.int32",
+              "shape": [
+                9
+              ],
+              "Max": 8,
+              "Min": 0,
+              "Mean": null,
+              "Norm": null
+            },
+            "cache_indices_opt": {
+              "type": "torch.Tensor",
+              "dtype": "torch.int32",
+              "shape": [
+                8,
+                1
+              ],
+              "Max": 29,
+              "Min": 1,
+              "Mean": null,
+              "Norm": null
+            },
+            "initial_state_mode_opt": null,
+            "num_accepted_tokens_opt": null,
+            "activation_mode": {
+              "type": "int",
+              "value": 1
+            },
+            "pad_slot_id": {
+              "type": "int",
+              "value": -1
+            },
+            "run_mode": {
+              "type": "int",
+              "value": 1
+            }
+          },
+          "output": [
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 2.859375,
+              "Min": -0.279296875,
+              "Mean": 0.0037689208984375,
+              "Norm": 13.75
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "target_local": {
+        "dynamic_quant": "NPU.npu_dynamic_quant.151.forward",
+        "qmm": "NPU.npu_quant_matmul.151.forward",
+        "input_statistics_equal": true,
+        "quantized_output_statistics_changed": true,
+        "qmm_output_statistics_changed": true,
+        "recovery_statistics_exact": true,
+        "fault_scale_statistics": {
+          "type": "torch.Tensor",
+          "dtype": "torch.float32",
+          "shape": [
+            8
+          ],
+          "Max": 0.02854330837726593,
+          "Min": 0.02854330837726593,
+          "Mean": 0.02854330837726593,
+          "Norm": 0.08073266595602036
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "nodes": [
+        176,
+        176,
+        176
+      ],
+      "node_set_equal": true,
+      "first_api_stat_difference": "_C_ascend.npu_causal_conv1d_custom.23.forward",
+      "differing_api_nodes": 59,
+      "dynamic_quant_nodes": 14,
+      "quant_matmul_nodes": 14,
+      "recovery_stat_differences": 5,
+      "first_difference": {
+        "baseline": {
+          "input_args": [
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 8.5,
+              "Min": -8.0625,
+              "Mean": 0.0145263671875,
+              "Norm": 188.0
+            },
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 8.5,
+              "Min": -8.0625,
+              "Mean": 0.0145263671875,
+              "Norm": 188.0
+            },
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                4,
+                5120
+              ],
+              "Max": 0.57421875,
+              "Min": -0.60546875,
+              "Mean": -3.528594970703125e-05,
+              "Norm": 6.1875
+            }
+          ],
+          "input_kwargs": {
+            "conv_state": {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                191,
+                3,
+                5120
+              ],
+              "Max": 11.0625,
+              "Min": -13.0,
+              "Mean": 0.00125885009765625,
+              "Norm": 720.0
+            },
+            "bias_opt": null,
+            "query_start_loc_opt": {
+              "type": "torch.Tensor",
+              "dtype": "torch.int32",
+              "shape": [
+                9
+              ],
+              "Max": 8,
+              "Min": 0,
+              "Mean": null,
+              "Norm": null
+            },
+            "cache_indices_opt": {
+              "type": "torch.Tensor",
+              "dtype": "torch.int32",
+              "shape": [
+                8,
+                1
+              ],
+              "Max": 32,
+              "Min": 4,
+              "Mean": null,
+              "Norm": null
+            },
+            "initial_state_mode_opt": null,
+            "num_accepted_tokens_opt": null,
+            "activation_mode": {
+              "type": "int",
+              "value": 1
+            },
+            "pad_slot_id": {
+              "type": "int",
+              "value": -1
+            },
+            "run_mode": {
+              "type": "int",
+              "value": 1
+            }
+          },
+          "output": [
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 1.734375,
+              "Min": -0.279296875,
+              "Mean": 0.0019989013671875,
+              "Norm": 12.0625
+            }
+          ]
+        },
+        "fault": {
+          "input_args": [
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 8.5,
+              "Min": -8.0625,
+              "Mean": 0.0145263671875,
+              "Norm": 188.0
+            },
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 8.5,
+              "Min": -8.0625,
+              "Mean": 0.0145263671875,
+              "Norm": 188.0
+            },
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                4,
+                5120
+              ],
+              "Max": 0.57421875,
+              "Min": -0.60546875,
+              "Mean": -3.528594970703125e-05,
+              "Norm": 6.1875
+            }
+          ],
+          "input_kwargs": {
+            "conv_state": {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                191,
+                3,
+                5120
+              ],
+              "Max": 11.0625,
+              "Min": -13.0,
+              "Mean": 0.00125885009765625,
+              "Norm": 720.0
+            },
+            "bias_opt": null,
+            "query_start_loc_opt": {
+              "type": "torch.Tensor",
+              "dtype": "torch.int32",
+              "shape": [
+                9
+              ],
+              "Max": 8,
+              "Min": 0,
+              "Mean": null,
+              "Norm": null
+            },
+            "cache_indices_opt": {
+              "type": "torch.Tensor",
+              "dtype": "torch.int32",
+              "shape": [
+                8,
+                1
+              ],
+              "Max": 29,
+              "Min": 1,
+              "Mean": null,
+              "Norm": null
+            },
+            "initial_state_mode_opt": null,
+            "num_accepted_tokens_opt": null,
+            "activation_mode": {
+              "type": "int",
+              "value": 1
+            },
+            "pad_slot_id": {
+              "type": "int",
+              "value": -1
+            },
+            "run_mode": {
+              "type": "int",
+              "value": 1
+            }
+          },
+          "output": [
+            {
+              "type": "torch.Tensor",
+              "dtype": "torch.bfloat16",
+              "shape": [
+                8,
+                5120
+              ],
+              "Max": 1.734375,
+              "Min": -0.279296875,
+              "Mean": 0.0019989013671875,
+              "Norm": 12.0625
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "target_local": {
+        "dynamic_quant": "NPU.npu_dynamic_quant.151.forward",
+        "qmm": "NPU.npu_quant_matmul.151.forward",
+        "input_statistics_equal": true,
+        "quantized_output_statistics_changed": true,
+        "qmm_output_statistics_changed": true,
+        "recovery_statistics_exact": true,
+        "fault_scale_statistics": {
+          "type": "torch.Tensor",
+          "dtype": "torch.float32",
+          "shape": [
+            8
+          ],
+          "Max": 0.026451772078871727,
+          "Min": 0.026451772078871727,
+          "Mean": 0.026451772078871727,
+          "Norm": 0.07481691241264343
+        }
+      }
+    }
+  ],
+  "scope": "ordinary msprobe statistics, not a complete tensor equality claim",
+  "passed": false
+}

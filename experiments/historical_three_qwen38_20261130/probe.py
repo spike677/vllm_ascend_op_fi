@@ -1,10 +1,11 @@
-"""Isolated historical-mechanism study. No product admission changes or msprobe.
+"""Isolated historical-mechanism study. Optional explicitly gated msprobe.
 
 The Batch backend is copied byte-for-byte from the 20261027 experiment.
 Only the 0.26 scheduler adapter and answer assessment are new.
 """
-import hashlib,json,os,time,types,traceback
+import hashlib,json,os,time,types,traceback,sys
 from pathlib import Path
+if os.environ.get('HIST_MSPROBE')=='1':sys.path.append('/observerdeps')
 
 ROOT=Path('/evidence')
 TARGET='language_model.model.layers.31.mlp.down_proj'
@@ -49,6 +50,16 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
         assert pc.prefill_context_parallel_size==1 and pc.decode_context_parallel_size==1
         modules=dict(r.model.named_modules());layer=modules[TARGET];method=layer.quant_method
         s={'stage':None,'fault':False,'rows':None,'hit':None,'logits':[],'apis':{},'views':{},'selected':False,'backend':BackendControl()}
+        s.update(observer=None,observer_active=False,captured=False,first_logits=None,baseline_logits=None)
+        if os.environ.get('HIST_MSPROBE')=='1':
+            from msprobe.pytorch import PrecisionDebugger
+            scope_modules=['language_model.model.layers.31.mlp.gate_up_proj',TARGET]
+            scopes=[f'Module.{name}.{type(modules[name]).__name__}.forward.0' for name in scope_modules]
+            config={'task':'statistics','level':'mix','rank':[],'step':[],
+                'dump_path':str(ROOT/f'msprobe_rank{w.rank}'),'async_dump':False,
+                'statistics':{'scope':scopes,'list':[],'data_mode':['all'],'summary_mode':'statistics'}}
+            path=ROOT/f'msprobe_config_rank{w.rank}.json';path.write_text(json.dumps(config,indent=2))
+            s['observer']=PrecisionDebugger(config_path=str(path))
         r._hist=s
         old_prepare=r._prepare_inputs;old_apply=method.apply;old_logits=r.model.compute_logits
         s['originals']=(old_prepare,old_apply,old_logits)
@@ -66,6 +77,11 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
             s['rows']={'ids':ids,'counts':counts,'computed':computed,'lengths':lengths,
                        'decode':all(n==1 and c>=p for n,c,p in zip(counts,computed,lengths)),
                        'prompts':[hashlib.sha256(json.dumps(r.requests[x].prompt_token_ids).encode()).hexdigest() for x in ids]}
+            if (s['stage'] and s['stage'].startswith('capture_') and not s['selected']
+                and s['rows']['decode'] and len(ids)==8):
+                assert s['observer'] is not None and not s['observer_active']
+                s['observer'].start(model=r.model)
+                s['observer_active']=True
             return result
         def apply(module,*args,**kwargs):
             x=args[0] if args else kwargs['x'];rows=s['rows']
@@ -81,7 +97,18 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
             return y
         def logits(*args,**kwargs):
             value=old_logits(*args,**kwargs)
+            if s['observer_active']:
+                s['observer'].stop();s['observer'].step();s['observer_active']=False;s['captured']=True
             if s['stage'] and value is not None:
+                if s['selected'] and s['first_logits'] is None:
+                    cpu=value.detach().float().cpu()
+                    if s['stage']=='baseline':s['baseline_logits']=cpu.clone()
+                    ref=s['baseline_logits']
+                    if ref is not None and ref.shape==cpu.shape:
+                        diff=(cpu-ref).abs()
+                        s['first_logits']={'changed_elements':int((cpu!=ref).sum()),'elements':cpu.numel(),
+                            'max_abs':float(diff.max()),'mean_abs':float(diff.mean()),
+                            'changed_per_row':(cpu!=ref).sum(-1).tolist()}
                 hidden=args[0] if args else kwargs.get('hidden_states')
                 s['logits'].append({'sha256':sha(value),'finite':bool(torch.isfinite(value).all().item()),
                     'hidden_sha256':sha(hidden) if isinstance(hidden,torch.Tensor) else None,
@@ -114,12 +141,13 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
     s=r._hist
     if action=='stage':
         if reference and 'by_rank' in reference:reference=reference['by_rank'][w.rank]
-        s.update(stage=stage,fault=fault,reference=reference,selected=False,hit=None,logits=[],apis={},views={})
+        s.update(stage=stage,fault=fault,reference=reference,selected=False,hit=None,logits=[],apis={},views={},first_logits=None,captured=False)
         return {'rank':w.rank,'stage':stage}
     if action=='result':
-        return {'rank':w.rank,**{k:s[k] for k in ('stage','fault','hit','logits','apis','views')}}
+        return {'rank':w.rank,**{k:s[k] for k in ('stage','fault','hit','logits','apis','views','first_logits','captured')}}
     if action=='remove':
         import torch,torch_npu
+        if s['observer_active']:s['observer'].stop();s['observer'].step();s['observer_active']=False
         r._prepare_inputs,dict(r.model.named_modules())[TARGET].quant_method.apply,r.model.compute_logits=s['originals']
         torch.as_strided=s['as_strided']
         for name,orig in s['api_originals'].items():setattr(torch_npu,name,orig)
@@ -174,6 +202,16 @@ def main():
         f,f2=report['runs'][-3:-1]
         report['answer_anomaly_indices']=[i for i in range(8) if b['correct'][i] and b2['correct'][i] and not f['correct'][i] and not f2['correct'][i] and f['outputs'][i]['text']==f2['outputs'][i]['text'] and recovery['correct'][i] and report['recovery_exact']]
         report['status']='ANSWER_ANOMALY_PROVEN' if report['answer_anomaly_indices'] else 'NO_FINAL_ANSWER_ANOMALY_IN_TESTED_CORPUS'
+        if os.environ.get('HIST_MSPROBE')=='1':
+            from review import review
+            report['capture_gate']=review(report,allow_logits_fallback=True);save()
+            assert report['capture_gate']['msprobe_allowed'],'CAPTURE_GATE_FAILED'
+            report['msprobe_started']=True;save()
+            for label,enabled,expected in [('capture_baseline',False,b),('capture_fault',True,f),('capture_recovery',False,recovery)]:
+                captured=run(label,enabled,{'by_rank':refs} if enabled else None)
+                assert all(rank['captured'] for rank in captured['ranks']),'CAPTURE_NOT_HIT'
+                assert [rank['logits'] for rank in captured['ranks']]==[rank['logits'] for rank in expected['ranks']],'OBSERVER_CHANGED_LOGITS'
+            report['observer_transparent']=True
         report['removed']=llm.collective_rpc(rpc,args=('remove',));save()
     except Exception:
         report['status']='FAILED';report['error']=traceback.format_exc();save();raise

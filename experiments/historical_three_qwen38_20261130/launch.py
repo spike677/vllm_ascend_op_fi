@@ -2,7 +2,7 @@
 import base64,hashlib,json,pathlib,subprocess,sys
 HERE=pathlib.Path(__file__).resolve().parent
 OLD=HERE/'native_20261027'
-files={p.name:p.read_bytes() for p in [HERE/'probe.py',OLD/'native_backend.cpp',OLD/'backend_control.py']}
+files={p.name:p.read_bytes() for p in [HERE/'probe.py',HERE/'review.py',OLD/'native_backend.cpp',OLD/'backend_control.py']}
 payload={n:base64.b64encode(b).decode() for n,b in files.items()}
 program=r'''
 import pathlib,subprocess,json,base64,hashlib,datetime,shlex
@@ -24,10 +24,15 @@ args=['docker','run','--rm','--runtime','runc','--name',name,'--label','dcat.tas
 for d in ['davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc']:args+=['--device','/dev/'+d]
 for src,dest,mode in [('/usr/local/Ascend/driver','/usr/local/Ascend/driver','ro'),('/usr/local/dcmi','/usr/local/dcmi','ro'),('/dev/null','/etc/ld.so.preload','ro'),(str(source),'/study','ro'),(str(ev),'/evidence','rw'),('/home/models/Eco-Tech/Qwen3.8-27B-w8a8','/model','ro')]:args+=['-v',src+':'+dest+':'+mode]
 env=dict(PYTHONPATH='/study',PYTHONDONTWRITEBYTECODE='1',VLLM_WORKER_MULTIPROC_METHOD='spawn',VLLM_ALLOW_INSECURE_SERIALIZATION='1',VLLM_HOST_IP='127.0.0.1',GLOO_SOCKET_IFNAME='lo',HCCL_CONNECT_TIMEOUT='120',HCCL_EXEC_TIMEOUT='120',OMP_NUM_THREADS='4',TASK_QUEUE_ENABLE='0',HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',TOKENIZERS_PARALLELISM='false',DCAT_DQ_V2_ENABLE='1',DCAT_REAL_OPAPI='/usr/local/Ascend/cann/opp/built-in/op_impl/ai_core/tbe/op_api/lib/linux/aarch64/libopapi.so',ASCEND_CUSTOM_OPP_PATH='/study/runtime/vendor:/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer')
+if CAPTURE_ENABLED:
+    env['PYTHONPATH']='/study:/msprobe_packages'
+    env['HIST_MSPROBE']='1'
+    args+=['-v','/home/batch-scale-dynamic-msprobe-20261023/python_packages/msprobe:/msprobe_packages/msprobe:ro',
+           '-v','/home/dcat-historical-three-20261130/msprobe-deps:/observerdeps:ro']
 for k,v in env.items():args+=['-e',k+'='+v]
 args+=['-e','HIST_CORPUS='+STUDY_CORPUS]
 args+=['--entrypoint','bash',image,'-ec','source /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\nexec python -u /study/probe.py']
-(root/'launch.json').write_text(json.dumps({'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'cards':[2,5],'command':args,'msprobe':False},indent=2))
+(root/'launch.json').write_text(json.dumps({'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'cards':[2,5],'command':args,'msprobe_requested':CAPTURE_ENABLED},indent=2))
 controller="""import subprocess,pathlib,json,datetime
 p=pathlib.Path(ROOT)
 try:
@@ -43,7 +48,7 @@ compile(controller,'controller.py','exec')
 (root/'controller.py').write_text(controller)
 p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(root/'controller.py')],stdout=(root/'controller.log').open('w'),stderr=subprocess.STDOUT,start_new_session=True)
 print(json.dumps({'pid':p.pid,'root':str(root),'manifest':manifest}))
-'''.replace('ATTEMPT',repr(sys.argv[1])).replace('STUDY_CORPUS',repr(sys.argv[2] if len(sys.argv)>2 else 'short')).replace('PAYLOAD',repr(payload))
+'''.replace('ATTEMPT',repr(sys.argv[1])).replace('STUDY_CORPUS',repr(sys.argv[2] if len(sys.argv)>2 else 'short')).replace('CAPTURE_ENABLED',repr('--capture' in sys.argv)).replace('PAYLOAD',repr(payload))
 compile(program,'remote_launch.py','exec')
 r=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=program,text=True,capture_output=True)
 print(r.stdout);print(r.stderr);r.check_returncode()

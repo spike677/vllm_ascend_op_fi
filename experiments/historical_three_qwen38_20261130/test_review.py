@@ -42,5 +42,27 @@ class Gates(unittest.TestCase):
     def test_missing_logits(self):
         r=fixture();r['runs'][2]['ranks'][0]['logits']=[]
         self.assertFalse(review(r)['msprobe_allowed'])
+    def fallback_fixture(self):
+        r=fixture()
+        for row in r['runs']:
+            row['correct']=[True]*8
+            for o in row['outputs']:o.update(text='correct',token_ids=[1,2,3])
+            for rank in row['ranks']:
+                rank['hit']['contract']={'input_sha256':'same','prompts':['same']}
+                rank['hit']['qmm_output_sha256']='fault' if row['stage'].startswith('fault') else 'healthy'
+        return r
+    def test_fallback_explicit_only(self):
+        r=self.fallback_fixture()
+        self.assertFalse(review(r)['msprobe_allowed'])
+        self.assertEqual(review(r,allow_logits_fallback=True)['criterion_used'],'LOGITS_CHANGE_ONLY')
+    def test_fallback_rejects_context_drift(self):
+        r=self.fallback_fixture();r['runs'][2]['ranks'][0]['hit']['contract']['input_sha256']='other'
+        self.assertFalse(review(r,allow_logits_fallback=True)['msprobe_allowed'])
+    def test_fallback_rejects_baseline_noise(self):
+        r=self.fallback_fixture();r['runs'][1]['ranks'][0]['logits'][0]['sha256']='other'
+        self.assertFalse(review(r,allow_logits_fallback=True)['msprobe_allowed'])
+    def test_fallback_rejects_unaligned_tokens(self):
+        r=self.fallback_fixture();r['runs'][2]['outputs'][0]['token_ids']=[2,3]
+        self.assertFalse(review(r,allow_logits_fallback=True)['msprobe_allowed'])
 
 if __name__=='__main__':unittest.main()
