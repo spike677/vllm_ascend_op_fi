@@ -1,0 +1,147 @@
+{
+  "versions": {
+    "vllm": "0.26.0+empty",
+    "vllm-ascend": "0.26.0rc1",
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post4"
+  },
+  "sources": [
+    {
+      "path": "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/quantization/methods/w8a8_dynamic.py",
+      "sha256": "3314bba76317196e52a32506d29436bd5d88922cc4b68443d3878ea111ed04cf"
+    },
+    {
+      "path": "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/quantization/methods/w8a8_static.py",
+      "sha256": "14be9247e3fac4592e911eaa6062b5f87a655eb86b0038a350b4d19b521328c5"
+    },
+    {
+      "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+      "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+    },
+    {
+      "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8_static.py",
+      "sha256": "27999b67a9c2c24822fb3057d087550ac0d10a85f0ec19f1e1d3296d3facec92"
+    }
+  ],
+  "image_id": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+  "npu_mapped": false,
+  "qwen3_source_sha256": "44b1ebbb85a9701cdf754af554af2952f3a9a25d94da219d8ecfd0b7b01dda21",
+  "models": [
+    {
+      "path": "/home/models/Eco-Tech/Qwen3.8-27B-w8a8/config.json",
+      "sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+      "model_type": "qwen3_5",
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "hidden_size": null,
+      "intermediate_size": null,
+      "quant_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+      "quant_types": {
+        "FLOAT": 585,
+        "W8A8_DYNAMIC": 1843,
+        "1.0.0": 1
+      }
+    },
+    {
+      "path": "/home/17-fault-c2c3-20261117/product-qwen06-w8a8-cpu-a4/model/config.json",
+      "sha256": "9e7fe511a941c0b6d8a3cd6e611945632b00723ff167c9d42ae26f042d221a15",
+      "model_type": "qwen3",
+      "hidden_size": 1024,
+      "intermediate_size": 3072,
+      "num_hidden_layers": 28,
+      "files": [
+        "tokenizer.json",
+        "quant_model_description_w8a8_dynamic.json",
+        "tokenizer_config.json",
+        "config.json",
+        "generation_config.json"
+      ],
+      "quantization_config": {
+        "group_size": 0,
+        "kv_quant_type": null,
+        "fa_quant_type": null,
+        "w_bit": 8,
+        "a_bit": 8,
+        "dev_type": "cpu",
+        "fraction": 0.01,
+        "act_method": 1,
+        "co_sparse": false,
+        "anti_method": "",
+        "disable_level": "L0",
+        "do_smooth": false,
+        "use_sigma": false,
+        "sigma_factor": 3.0,
+        "is_lowbit": false,
+        "mm_tensor": false,
+        "w_sym": true,
+        "open_outlier": true,
+        "is_dynamic": true
+      }
+    },
+    {
+      "path": "/home/17-fault-c2c3-20261117/product-qwen06-w8a8-cpu-a4/input/config.json",
+      "sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+      "model_type": "qwen3",
+      "hidden_size": 1024,
+      "intermediate_size": 3072,
+      "num_hidden_layers": 28,
+      "files": [
+        "tokenizer.json",
+        "vocab.json",
+        "tokenizer_config.json",
+        "config.json",
+        "generation_config.json"
+      ]
+    },
+    {
+      "path": "/home/17-fault-c2c3-20261117/product-qwen06-w8a8-cpu-a5/model/config.json",
+      "sha256": "bf644c8607476632c4ece502205dbd5b4793723025471c375fe9626688a19816",
+      "model_type": "qwen3",
+      "hidden_size": 1024,
+      "intermediate_size": 3072,
+      "num_hidden_layers": 28,
+      "files": [
+        "tokenizer.json",
+        "quant_model_description_w8a8_dynamic.json",
+        "tokenizer_config.json",
+        "config.json",
+        "generation_config.json"
+      ],
+      "quant_types": {
+        "W8A8_DYNAMIC": 505,
+        "FLOAT": 143
+      }
+    },
+    {
+      "path": "/home/17-fault-c2c3-20261117/product-qwen06-w8a8-cpu-a2/input/config.json",
+      "sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+      "model_type": "qwen3",
+      "hidden_size": 1024,
+      "intermediate_size": 3072,
+      "num_hidden_layers": 28,
+      "files": [
+        "tokenizer.json",
+        "vocab.json",
+        "tokenizer_config.json",
+        "config.json",
+        "generation_config.json"
+      ]
+    },
+    {
+      "path": "/home/17-fault-c2c3-20261117/product-qwen06-w8a8-cpu-a3/input/config.json",
+      "sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+      "model_type": "qwen3",
+      "hidden_size": 1024,
+      "intermediate_size": 3072,
+      "num_hidden_layers": 28,
+      "files": [
+        "tokenizer.json",
+        "vocab.json",
+        "tokenizer_config.json",
+        "config.json",
+        "generation_config.json"
+      ]
+    }
+  ]
+}

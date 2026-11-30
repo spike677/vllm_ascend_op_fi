@@ -10,7 +10,7 @@ from pathlib import Path
 from .serving_context import require
 
 ATTRIBUTE='_demoncat_continuous_bindings'
-SUPPORTED=('15.alias_detach','20.buffer_substitute','26.fia_destination','41.tail_column','17.spatial_padding','33.paged_decode','28.fia.denominator_replay','quant.batch_shared_scale','39.output_proxy','39.matmul_range','18.api_half','18.variance_over4','18.variance_under4','22.wrong_row','8.restore_offset')
+SUPPORTED=('15.alias_detach','20.buffer_substitute','26.fia_destination','41.tail_column','17.spatial_padding','33.paged_decode','28.fia.denominator_replay','quant.batch_shared_scale','39.output_proxy','39.matmul_range','18.api_half','18.variance_over4','18.variance_under4','22.wrong_row','8.restore_offset') + ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast')
 
 
 def digest(value):
@@ -94,6 +94,9 @@ def install_continuous_binding(worker,*,mechanism,prompts,group_contract,arithme
     if mechanism=='17.spatial_padding' or external is not None and external.stage=='vision':
         from .continuous_vision17 import validate_visual_model
         family=validate_visual_model(runner)
+    elif mechanism in ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast'):
+        from .quant_rows_binding import validate_model
+        family=validate_model(worker,mechanism,{'pending-'+str(i):p for i,p in enumerate(prompts)})
     else:family=validate_continuous_model(runner,{'pending-'+str(i):p for i,p in enumerate(prompts)})
     require(family!='deepseek_v2' or mechanism in ('28.fia.denominator_replay','8.restore_offset','18.api_half','39.output_proxy','22.wrong_row'),'MLA_CONTINUOUS_SITE_NOT_ADAPTED')
     require(not model.training and not runner.vllm_config.cache_config.enable_prefix_caching
@@ -244,7 +247,10 @@ class ContinuousRequest:
     def install_site(self):
         """Shared source-bound sites; request selection belongs to the observer."""
         import torch
-        if self.binding.mechanism.startswith('external.'):
+        if self.binding.mechanism in ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast'):
+            from .quant_rows_binding import make_site
+            self.site=make_site(self.binding,fault=self.phase=='fault')
+        elif self.binding.mechanism.startswith('external.'):
             from .external_provider import make_external_site
             from fault_injection.engines.region_lease import RegionLeases
             def complete(stream):
@@ -320,7 +326,7 @@ class ContinuousRequest:
         require(self.inside==0 and self.samples==4 and self.error is None,'CONTINUOUS_REQUEST_NOT_COMPLETE')
         events=self.site.events
         actual_sites={e['site'] for e in events}
-        if self.binding.mechanism in ('39.output_proxy','39.matmul_range','18.api_half','18.variance_over4','18.variance_under4','22.wrong_row','8.restore_offset'):
+        if self.binding.mechanism in ('31.scale_transfer_break','31.dequant_requant_path','34.shape_splitk_cast','39.output_proxy','39.matmul_range','18.api_half','18.variance_over4','18.variance_under4','22.wrong_row','8.restore_offset'):
             calls=self.site.forward_calls
             require(len(calls)==4 and all(calls) and sum(sum(c.values()) for c in calls)==len(events),
                     'CONTINUOUS_ACTUAL_FORWARD_COVERAGE_INCOMPLETE')
@@ -392,6 +398,9 @@ class ContinuousRequest:
             from fault_injection.engines.native_evidence import compact_content_regions
             effect=result['native_memory_effect']
             effect['region_proofs']=compact_content_regions(effect.pop('regions'))
+        if self.binding.mechanism in ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast'):
+            from .quant_rows_binding import request_effects
+            result['quant_rows_effect']=request_effects(events)
         ref=result['quant_reference']
         ref['q_sample_difference_fraction']=(ref['q_sample_differences']/ref['sampled_elements']
                                             if ref['sampled_elements'] else None)

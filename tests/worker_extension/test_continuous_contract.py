@@ -19,7 +19,7 @@ def receipt(hits=3):
 
 class ContinuousContractTests(unittest.TestCase):
     def test_scope_and_plans(self):
-        self.assertEqual(len(MECHANISMS),12)
+        self.assertEqual(len(MECHANISMS),15)
         for mechanism in MECHANISMS:
             plan=continuous_request_plan(mechanism, batch_size=3 if mechanism.startswith('quant.') else 1)
             self.assertEqual([p['phase'] for p in plan['phases']], ['normal','fault','off','health'])

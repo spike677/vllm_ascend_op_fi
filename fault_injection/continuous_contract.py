@@ -6,7 +6,7 @@ Evidence is supplied by sites; this module cannot establish device completion.
 from copy import deepcopy
 from .request_plan import FOUR
 
-MECHANISMS = ('18.api_half', '22.wrong_row', '39.output_proxy', '39.matmul_range',
+MECHANISMS = ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast', '18.api_half', '22.wrong_row', '39.output_proxy', '39.matmul_range',
     'quant.batch_shared_scale', '41.tail_column', '17.spatial_padding',
     '8.restore_offset', '28.fia.denominator_replay', '20.buffer_substitute',
     '26.fia_destination', '33.paged_decode')

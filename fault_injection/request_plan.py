@@ -9,6 +9,7 @@ KV41 = ('normal', 'normal_repeat', 'lossless', 'fault', 'off', 'health')
 BATCH = ('normal', 'reference', 'lossless', 'calibration_off', 'fault', 'off')
 _PHASES = {name: FOUR for name in ('8.restore_offset','17.spatial_padding',
     '18.api_half','22.wrong_row','39.output_proxy')}
+_PHASES.update({name: FOUR for name in ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast')})
 _PHASES.update({'41.tail_column': KV41, 'quant.batch_shared_scale': BATCH})
 
 def phases(mechanism):

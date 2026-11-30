@@ -3,6 +3,9 @@ from copy import deepcopy
 import importlib
 
 _TENSOR = (
+    ('31.scale_transfer_break', ['torch_npu.npu_dynamic_quant', 'torch_npu.npu_quant_matmul']),
+    ('31.dequant_requant_path', ['torch_npu.npu_quant_matmul']),
+    ('34.shape_splitk_cast', ['torch_npu.npu_quant_matmul']),
     ('8.restore_offset', ['torch_npu.npu_moe_token_unpermute']),
     ('15.alias_detach', ['aten.as_strided', 'aten.copy_', 'base_consumer']),
     ('17.spatial_padding', ['torch.nn.Conv3d']),

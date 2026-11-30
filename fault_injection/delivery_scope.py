@@ -11,6 +11,15 @@ INTEGRATION_STATUS = 'INNER_FRAMEWORK_INTEGRATION_PENDING'
 # State, declared deployment, next concrete step. Historical evidence stays in
 # the existing catalog/reports; these decisions never rewrite C2/C3 results.
 _SCOPES = {
+    '31.scale_transfer_break': ('DEVELOPMENT_NOT_ACCEPTED',
+        ['source_pinned_quant_call', 'explicit_acceptance_permit', 'same_worker_consumer_and_recovery'],
+        'Await free-card A2 window; no inherited qualification.'),
+    '31.dequant_requant_path': ('DEVELOPMENT_NOT_ACCEPTED',
+        ['source_pinned_quant_call', 'explicit_acceptance_permit', 'same_worker_consumer_and_recovery'],
+        'Await free-card A2 window; no inherited qualification.'),
+    '34.shape_splitk_cast': ('DEVELOPMENT_NOT_ACCEPTED',
+        ['source_pinned_quant_call', 'explicit_acceptance_permit', 'same_worker_consumer_and_recovery'],
+        'Await free-card A2 window; no inherited qualification.'),
     '18.variance_over4': ('DEVELOPMENT_NOT_ACCEPTED',
         ['source_bound_continuous_binding', 'scoped_acceptance_permit', 'full_output_consumer'],
         'Complete A2 TP2 two-owner product acceptance; no api_half evidence is inherited.'),

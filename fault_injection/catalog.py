@@ -33,6 +33,15 @@ class Capability:
 
 
 CAPABILITIES = (
+    Capability('31.scale_transfer_break', 'actual source-pinned W8A8 QMM', 'continuous_product_only',
+        'CPU development; NPU qualification pending', 'Root-cause simulation limited to scale argument transfer; dynamic W8A8 has no zero_point.',
+        'fault_injection/sites/quant_call.py', None, None, ('NATIVE_VALIDATION_PENDING',), None),
+    Capability('31.dequant_requant_path', 'actual source-pinned W8A8 QMM', 'continuous_product_only',
+        'CPU development; NPU qualification pending', 'Mechanism simulation of explicit FP32 dequantization and erroneous INT8 requantization.',
+        'fault_injection/sites/quant_call.py', None, None, ('NATIVE_VALIDATION_PENDING',), None),
+    Capability('34.shape_splitk_cast', 'actual source-pinned W8A8 QMM', 'continuous_product_only',
+        'CPU development; NPU qualification pending', 'Mechanism-equivalent local split-K cast simulation; not the 310P compiler fusion pass.',
+        'fault_injection/sites/quant_call.py', None, None, ('NATIVE_VALIDATION_PENDING',), None),
     Capability('18.variance_over4', 'whole RMSNorm output fixed gain proxy', 'continuous_product_only',
         'CPU development; no inherited NPU qualification',
         'RMS mean-square k=4 gain=0.5 proxy; not centered variance or exact epsilon-dependent kernel replay',
