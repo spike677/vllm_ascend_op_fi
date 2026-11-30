@@ -1,0 +1,169 @@
+"""Isolated historical-mechanism study. No product admission changes or msprobe.
+
+The Batch backend is copied byte-for-byte from the 20261027 experiment.
+Only the 0.26 scheduler adapter and answer assessment are new.
+"""
+import hashlib,json,os,time,types,traceback
+from pathlib import Path
+
+ROOT=Path('/evidence')
+TARGET='language_model.model.layers.31.mlp.down_proj'
+TASKS=[
+ ('Compute 17 + 28. Reply with only the integer.', '45'),
+ ('Compute 19 * 7. Reply with only the integer.', '133'),
+ ('Count the letter a in banana. Reply with only the integer.', '3'),
+ ('How many even integers are in [3, 8, 14, 7, 20, 11, 42]? Reply with only the integer.', '4'),
+ ('Return the largest number in [81, 19, 74, 63, 92, 8]. Reply with only the integer.', '92'),
+ ('A box has 47 red balls and 28 blue balls. 19 red balls are removed. How many balls remain? Reply with only the integer.', '56'),
+ ('Find the median of [9, 2, 7, 4, 6]. Reply with only the integer.', '6'),
+ ('Record: Alice=7321; Bob=9846; Carol=2158; Dave=6403. What is Carol\'s number? Reply with only the integer.', '2158'),
+]
+
+def sha(t):
+    import torch
+    return hashlib.sha256(t.detach().contiguous().cpu().view(torch.uint8).numpy().tobytes()).hexdigest()
+
+def rpc(wrapper,action,stage=None,fault=False,reference=None):
+    from vllm.v1.worker.worker_base import WorkerWrapperBase
+    w=wrapper.worker if isinstance(wrapper,WorkerWrapperBase) else wrapper
+    r=w.model_runner
+    if action=='install':
+        import torch,torch_npu,inspect,functools
+        from backend_control import BackendControl
+        assert hashlib.sha256(Path(inspect.getsourcefile(type(r))).read_bytes()).hexdigest()=='4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a'
+        assert r.model_config.enforce_eager and not r.use_async_scheduling and r.speculative_config is None
+        pc=r.parallel_config
+        assert pc.tensor_parallel_size==2 and pc.pipeline_parallel_size==1 and pc.data_parallel_size==1
+        assert pc.prefill_context_parallel_size==1 and pc.decode_context_parallel_size==1
+        modules=dict(r.model.named_modules());layer=modules[TARGET];method=layer.quant_method
+        s={'stage':None,'fault':False,'rows':None,'hit':None,'logits':[],'apis':{},'views':{},'selected':False,'backend':BackendControl()}
+        r._hist=s
+        old_prepare=r._prepare_inputs;old_apply=method.apply;old_logits=r.model.compute_logits
+        s['originals']=(old_prepare,old_apply,old_logits)
+        def prepare(*args,**kwargs):
+            result=old_prepare(*args,**kwargs)
+            scheduler=args[0] if args else kwargs['scheduler_output']
+            ids=list(r.input_batch.req_ids);b=r.input_batch
+            counts=[int(scheduler.num_scheduled_tokens[x]) for x in ids]
+            computed=[int(x) for x in b.num_computed_tokens_cpu[:len(ids)]]
+            lengths=[int(x) for x in b.num_prompt_tokens[:len(ids)]]
+            total=int(scheduler.total_num_scheduled_tokens)
+            indices=[int(x) for x in r.req_indices.np[:total]]
+            assert indices==[i for i,n in enumerate(counts) for _ in range(n)]
+            assert sum(counts)==total==int(result[2]) and result[1] is None
+            s['rows']={'ids':ids,'counts':counts,'computed':computed,'lengths':lengths,
+                       'decode':all(n==1 and c>=p for n,c,p in zip(counts,computed,lengths)),
+                       'prompts':[hashlib.sha256(json.dumps(r.requests[x].prompt_token_ids).encode()).hexdigest() for x in ids]}
+            return result
+        def apply(module,*args,**kwargs):
+            x=args[0] if args else kwargs['x'];rows=s['rows']
+            selected=s['stage'] and not s['stage'].startswith('warmup') and not s['selected'] and rows and rows['decode'] and len(rows['ids'])==8 and module is layer
+            if not selected:return old_apply(module,*args,**kwargs)
+            assert list(x.shape)[0]==8
+            contract={'input_sha256':sha(x),'shape':list(x.shape),'dtype':str(x.dtype),'prompts':rows['prompts'],'computed':rows['computed']}
+            if s['fault']:assert contract==s['reference'],'HEALTHY_CONTEXT_DRIFT'
+            BackendControl.validate_input(x);s['backend'].arm_validated(x,s['fault'])
+            y=old_apply(module,*args,**kwargs)
+            record=s['backend'].finish();s['selected']=True
+            s['hit']={'contract':contract,'native':record,'qmm_output_sha256':sha(y),'rows':rows}
+            return y
+        def logits(*args,**kwargs):
+            value=old_logits(*args,**kwargs)
+            if s['stage'] and value is not None:
+                hidden=args[0] if args else kwargs.get('hidden_states')
+                s['logits'].append({'sha256':sha(value),'finite':bool(torch.isfinite(value).all().item()),
+                    'hidden_sha256':sha(hidden) if isinstance(hidden,torch.Tensor) else None,
+                    'hidden_finite':bool(torch.isfinite(hidden).all().item()) if isinstance(hidden,torch.Tensor) else None})
+            return value
+        r._prepare_inputs=prepare;method.apply=apply;r.model.compute_logits=logits
+        def describe(t):
+            return {'shape':list(t.shape),'dtype':str(t.dtype),'format':torch_npu.get_npu_format(t),'stride':list(t.stride()),'offset':t.storage_offset()}
+        s['api_originals']={}
+        for name in ('npu_incre_flash_attention','npu_fused_infer_attention_score','npu_fusion_attention'):
+            orig=getattr(torch_npu,name,None)
+            if orig is None:continue
+            s['api_originals'][name]=orig
+            def observed(*a,_name=name,_orig=orig,**kw):
+                if s['stage']:
+                    key=_name+(' decode' if s['rows'] and s['rows']['decode'] else ' prefill')
+                    e=s['apis'].setdefault(key,{'calls':0,'examples':[]});e['calls']+=1
+                    if len(e['examples'])<2:e['examples'].append({'inputs':[describe(x) for x in a if isinstance(x,torch.Tensor)][:3],'options':{k:v for k,v in kw.items() if isinstance(v,(str,int,float,bool,type(None)))}})
+                return _orig(*a,**kw)
+            setattr(torch_npu,name,observed)
+        s['as_strided']=torch.as_strided
+        def view(*a,**kw):
+            y=s['as_strided'](*a,**kw)
+            if s['stage']:
+                x=a[0] if a else kw['input'];key=json.dumps(describe(x),sort_keys=True)
+                s['views'][key]=s['views'].get(key,0)+1
+            return y
+        torch.as_strided=view
+        return {'rank':w.rank,'model':type(r.model).__qualname__,'target':TARGET,'resolver':s['backend'].resolver_checks}
+    s=r._hist
+    if action=='stage':
+        if reference and 'by_rank' in reference:reference=reference['by_rank'][w.rank]
+        s.update(stage=stage,fault=fault,reference=reference,selected=False,hit=None,logits=[],apis={},views={})
+        return {'rank':w.rank,'stage':stage}
+    if action=='result':
+        return {'rank':w.rank,**{k:s[k] for k in ('stage','fault','hit','logits','apis','views')}}
+    if action=='remove':
+        import torch,torch_npu
+        r._prepare_inputs,dict(r.model.named_modules())[TARGET].quant_method.apply,r.model.compute_logits=s['originals']
+        torch.as_strided=s['as_strided']
+        for name,orig in s['api_originals'].items():setattr(torch_npu,name,orig)
+        del r._hist
+        return {'rank':w.rank,'removed':True}
+    raise ValueError(action)
+
+def main():
+    from vllm import LLM,SamplingParams
+    report={'status':'STARTED','msprobe_started':False,'criterion':'repeatable incorrect final answer; baseline correct and recovery exact','tasks':TASKS,'runs':[]}
+    ROOT.mkdir(exist_ok=True);save=lambda:(ROOT/'report.json').write_text(json.dumps(report,indent=2))
+    save();llm=None
+    try:
+        llm=LLM(model='/model',dtype='bfloat16',quantization='ascend',tensor_parallel_size=2,
+            distributed_executor_backend='mp',enforce_eager=True,enable_prefix_caching=False,
+            async_scheduling=False,enable_chunked_prefill=True,max_num_batched_tokens=2048,
+            max_model_len=1024,max_num_seqs=8,gpu_memory_utilization=.8,seed=42,
+            speculative_config=None,kv_transfer_config=None,trust_remote_code=True,
+            limit_mm_per_prompt={'image':0,'video':0})
+        report['install']=llm.collective_rpc(rpc,args=('install',));save()
+        tok=llm.get_tokenizer()
+        prompts=[tok.apply_chat_template([{'role':'user','content':p}],tokenize=False,add_generation_prompt=True,enable_thinking=False) for p,_ in TASKS]
+        report['rendered_prompts']=prompts;save()
+        def run(stage,fault=False,reference=None,max_tokens=64):
+            llm.collective_rpc(rpc,args=('stage',stage,fault,reference))
+            started=time.monotonic()
+            result=llm.generate(prompts,SamplingParams(temperature=0,seed=42,logprobs=5,max_tokens=max_tokens),use_tqdm=False)
+            ranks=llm.collective_rpc(rpc,args=('result',))
+            outputs=[{'request_id':o.request_id,'text':o.outputs[0].text,'token_ids':list(o.outputs[0].token_ids),'finish_reason':o.outputs[0].finish_reason,
+                'logprobs':[{str(k):v.logprob for k,v in step.items()} for step in o.outputs[0].logprobs]} for o in result]
+            row={'stage':stage,'seconds':time.monotonic()-started,'ranks':ranks,'outputs':outputs,
+                'correct':[o['text'].strip()==task[1] for o,task in zip(outputs,TASKS)]}
+            report['runs'].append(row);save();print(json.dumps({'stage':stage,'seconds':row['seconds'],'correct':row['correct'],'answers':[x['text'] for x in outputs]}),flush=True)
+            return row
+        previous=None
+        for i in range(6):
+            row=run('warmup'+str(i),max_tokens=8)
+            identity=[[x for x in r['logits']] for r in row['ranks']]
+            finite=all(x['finite'] and x['hidden_finite'] for rr in identity for x in rr)
+            if finite and identity==previous:break
+            previous=identity if finite else None
+        else:raise RuntimeError('BASELINE_UNSTABLE')
+        b=run('baseline');b2=run('baseline_repeat')
+        assert [r['logits'] for r in b['ranks']]==[r['logits'] for r in b2['ranks']],'BASELINE_FULL_ANSWER_DRIFT'
+        assert all(r['hit'] for r in b['ranks']),'NO_B8_DECODE_TARGET'
+        # References are rank-local, configured explicitly before every fault run.
+        refs=[r['hit']['contract'] for r in b['ranks']]
+        for label in ('fault','fault_repeat'):
+            row=run(label,True,{'by_rank':refs})
+        recovery=run('recovery')
+        report['recovery_exact']=[r['logits'] for r in b['ranks']]==[r['logits'] for r in recovery['ranks']]
+        f,f2=report['runs'][-3:-1]
+        report['answer_anomaly_indices']=[i for i in range(8) if b['correct'][i] and b2['correct'][i] and not f['correct'][i] and not f2['correct'][i] and f['outputs'][i]['text']==f2['outputs'][i]['text'] and recovery['correct'][i] and report['recovery_exact']]
+        report['status']='ANSWER_ANOMALY_PROVEN' if report['answer_anomaly_indices'] else 'NO_FINAL_ANSWER_ANOMALY_IN_TESTED_CORPUS'
+        report['removed']=llm.collective_rpc(rpc,args=('remove',));save()
+    except Exception:
+        report['status']='FAILED';report['error']=traceback.format_exc();save();raise
+
+if __name__=='__main__':main()
