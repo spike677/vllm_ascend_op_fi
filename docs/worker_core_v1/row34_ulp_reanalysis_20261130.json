@@ -1,0 +1,2211 @@
+{
+  "schema": "demoncat.row34.ulp_reanalysis.v1",
+  "purpose": "Historical evidence inventory and sample diagnostics only; prospective confirmation required",
+  "gate_definition": "abs(actual-reference)/ULP_at_reference_dtype_magnitude <= 1 for every changed finite element",
+  "full_reanalysis_complete": false,
+  "acceptance_granted": false,
+  "cases": [
+    {
+      "case": "e1",
+      "source": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-rows31-34-20261130\\.codex-tmp\\rows31_34_qwen38_raw\\e1\\receipt.json.gz",
+      "remote_original": "/home/dcat-rows3134-qwen38-20261130/e1/evidence/continuous_public.json.gz",
+      "receipt_sha256": "78a986944a1edb0cc15cb7afe7551a6f390937b7b2bb47cb2bf4f465b5b8f799",
+      "receipt_bytes": 32200838,
+      "historical_review_sha256": "0f956c333fbbfa2712276f7c80aa9c216c7d249cf6bdf76d4438bbb055d7a0ac",
+      "historical_status": "NOT_PASSED",
+      "full_reanalysis_complete": false,
+      "acceptance_granted": false,
+      "calls": [
+        {
+          "owner": "worker-group-a9af5f5b07044f6ca45629b962724896",
+          "rank": 0,
+          "site": "language_model.model.layers.31.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 151,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 269893,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3229115,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 4,
+              ">1": 0,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 0.0166015625,
+                "before": 0.0164794921875,
+                "flat_index": 16,
+                "reference_ulp": 0.0001220703125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 0.1220703125,
+                "before": 0.12255859375,
+                "flat_index": 27,
+                "reference_ulp": 0.00048828125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 0.1064453125,
+                "before": 0.10595703125,
+                "flat_index": 59,
+                "reference_ulp": 0.00048828125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -0.2099609375,
+                "before": -0.2109375,
+                "flat_index": 65,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 1.0
+          },
+          "relative_max_error_recorded": 0.0022935779816513763,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.015625,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a9af5f5b07044f6ca45629b962724896",
+          "rank": 1,
+          "site": "language_model.model.layers.31.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 151,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 269169,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3229839,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 4,
+              ">1": 0,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 0.1279296875,
+                "before": 0.126953125,
+                "flat_index": 8,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -0.022705078125,
+                "before": -0.0228271484375,
+                "flat_index": 20,
+                "reference_ulp": 0.0001220703125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -0.103515625,
+                "before": -0.10302734375,
+                "flat_index": 29,
+                "reference_ulp": 0.00048828125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 0.028564453125,
+                "before": 0.0284423828125,
+                "flat_index": 34,
+                "reference_ulp": 0.0001220703125,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 1.0
+          },
+          "relative_max_error_recorded": 0.005813953488372093,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.03125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-661affc8f0504079bc26dc94b1f54dfc",
+          "rank": 0,
+          "site": "language_model.model.layers.31.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 151,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 269893,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3229115,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 4,
+              ">1": 0,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 0.0166015625,
+                "before": 0.0164794921875,
+                "flat_index": 16,
+                "reference_ulp": 0.0001220703125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 0.1220703125,
+                "before": 0.12255859375,
+                "flat_index": 27,
+                "reference_ulp": 0.00048828125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 0.1064453125,
+                "before": 0.10595703125,
+                "flat_index": 59,
+                "reference_ulp": 0.00048828125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -0.2099609375,
+                "before": -0.2109375,
+                "flat_index": 65,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 1.0
+          },
+          "relative_max_error_recorded": 0.0022935779816513763,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.015625,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-661affc8f0504079bc26dc94b1f54dfc",
+          "rank": 1,
+          "site": "language_model.model.layers.31.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 151,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 269169,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3229839,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 4,
+              ">1": 0,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 0.1279296875,
+                "before": 0.126953125,
+                "flat_index": 8,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -0.022705078125,
+                "before": -0.0228271484375,
+                "flat_index": 20,
+                "reference_ulp": 0.0001220703125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -0.103515625,
+                "before": -0.10302734375,
+                "flat_index": 29,
+                "reference_ulp": 0.00048828125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 0.028564453125,
+                "before": 0.0284423828125,
+                "flat_index": 34,
+                "reference_ulp": 0.0001220703125,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 1.0
+          },
+          "relative_max_error_recorded": 0.005813953488372093,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.03125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        }
+      ]
+    },
+    {
+      "case": "e4",
+      "source": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-rows31-34-20261130\\.codex-tmp\\rows31_34_qwen38_raw\\e4\\receipt.json.gz",
+      "remote_original": "/home/dcat-rows3134-qwen38-20261130/e4/evidence/continuous_public.json.gz",
+      "receipt_sha256": "fe707fed30561d6b7e1f387c10a88a97558d8e2cd5c926637be5d3a63d80112f",
+      "receipt_bytes": 34301201,
+      "historical_review_sha256": "854cf65f22a5dba588f411b18b65c7c22e959ade0d9ad709f425092b4df5aa7f",
+      "historical_status": "NOT_PASSED",
+      "full_reanalysis_complete": false,
+      "acceptance_granted": false,
+      "calls": [
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 0,
+          "site": "language_model.model.layers.28.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 137,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 265,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498743,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 0,
+              ">1": 4,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 9829,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": -1.1175870895385742e-08,
+                "before": 0.0,
+                "flat_index": 23961,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.2169445762191002e+32
+              },
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 27325,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 1.862645149230957e-09,
+                "before": 0.0,
+                "flat_index": 40379,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.028240960365167e+31
+              }
+            ],
+            "max_ulp": 1.2169445762191002e+32
+          },
+          "relative_max_error_recorded": 0.0012690355329949238,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 0,
+          "site": "language_model.model.layers.29.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 142,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 226,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498782,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -9.313225746154785e-10,
+                "before": 0.0,
+                "flat_index": 4950,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.0141204801825835e+31
+              },
+              {
+                "after": -0.2412109375,
+                "before": -0.2421875,
+                "flat_index": 5844,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 13030,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -0.0002117156982421875,
+                "before": -0.00021266937255859375,
+                "flat_index": 91652,
+                "reference_ulp": 9.5367431640625e-07,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 8.112963841460668e+31
+          },
+          "relative_max_error_recorded": 0.0012953367875647669,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 0,
+          "site": "language_model.model.layers.30.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 147,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 234,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498774,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 36267,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 4.470348358154297e-08,
+                "before": 0.0,
+                "flat_index": 42141,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.867778304876401e+32
+              },
+              {
+                "after": -0.4296875,
+                "before": -0.431640625,
+                "flat_index": 55836,
+                "reference_ulp": 0.001953125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -0.031982421875,
+                "before": -0.03173828125,
+                "flat_index": 64509,
+                "reference_ulp": 0.000244140625,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 4.867778304876401e+32
+          },
+          "relative_max_error_recorded": 0.0004734848484848485,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.00390625,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 0,
+          "site": "language_model.model.layers.31.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 151,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 222,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498786,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 0.000179290771484375,
+                "before": 0.00018024444580078125,
+                "flat_index": 2120,
+                "reference_ulp": 9.5367431640625e-07,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 3500,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 0.162109375,
+                "before": 0.1611328125,
+                "flat_index": 12003,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -3.259629011154175e-09,
+                "before": 0.0,
+                "flat_index": 13515,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 3.5494216806390423e+31
+              }
+            ],
+            "max_ulp": 8.112963841460668e+31
+          },
+          "relative_max_error_recorded": 0.0005630630630630631,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.00390625,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 0,
+          "site": "language_model.model.layers.32.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 156,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 229,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498779,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -2.2351741790771484e-08,
+                "before": 0.0,
+                "flat_index": 433,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.4338891524382005e+32
+              },
+              {
+                "after": -0.0010223388671875,
+                "before": -0.00102996826171875,
+                "flat_index": 3249,
+                "reference_ulp": 7.62939453125e-06,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 4788,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 5348,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              }
+            ],
+            "max_ulp": 2.4338891524382005e+32
+          },
+          "relative_max_error_recorded": 0.0011737089201877935,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 0,
+          "site": "language_model.model.layers.33.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 161,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 253,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498755,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 0,
+              ">1": 4,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 3175,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": 3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 10798,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": -5.587935447692871e-09,
+                "before": 0.0,
+                "flat_index": 11897,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 6.084722881095501e+31
+              },
+              {
+                "after": 2.9802322387695312e-08,
+                "before": 0.0,
+                "flat_index": 29533,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 3.2451855365842673e+32
+              }
+            ],
+            "max_ulp": 3.2451855365842673e+32
+          },
+          "relative_max_error_recorded": 0.0015060240963855422,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 0,
+          "site": "language_model.model.layers.34.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 166,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 234,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498774,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 0,
+              ">1": 4,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -1.862645149230957e-09,
+                "before": 0.0,
+                "flat_index": 1574,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.028240960365167e+31
+              },
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 2431,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 4662,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -5.029141902923584e-08,
+                "before": 0.0,
+                "flat_index": 6772,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 5.476250592985951e+32
+              }
+            ],
+            "max_ulp": 5.476250592985951e+32
+          },
+          "relative_max_error_recorded": 0.0006720430107526882,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 1,
+          "site": "language_model.model.layers.28.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 137,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 219,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498789,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 0.00010347366333007812,
+                "before": 0.000102996826171875,
+                "flat_index": 8936,
+                "reference_ulp": 4.76837158203125e-07,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 12351,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": 2.9802322387695312e-08,
+                "before": 0.0,
+                "flat_index": 75095,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 3.2451855365842673e+32
+              },
+              {
+                "after": -1.4901161193847656e-08,
+                "before": 0.0,
+                "flat_index": 109771,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.6225927682921336e+32
+              }
+            ],
+            "max_ulp": 3.2451855365842673e+32
+          },
+          "relative_max_error_recorded": 0.001072961373390558,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 1,
+          "site": "language_model.model.layers.29.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 142,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 228,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498780,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -4.656612873077393e-10,
+                "before": 0.0,
+                "flat_index": 14013,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 5.070602400912918e+30
+              },
+              {
+                "after": -0.0054931640625,
+                "before": -0.005462646484375,
+                "flat_index": 42917,
+                "reference_ulp": 3.0517578125e-05,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 0.00091552734375,
+                "before": 0.000919342041015625,
+                "flat_index": 61849,
+                "reference_ulp": 3.814697265625e-06,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -1.4901161193847656e-08,
+                "before": 0.0,
+                "flat_index": 117362,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.6225927682921336e+32
+              }
+            ],
+            "max_ulp": 1.6225927682921336e+32
+          },
+          "relative_max_error_recorded": 0.0010964912280701754,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 1,
+          "site": "language_model.model.layers.30.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 147,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 233,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498775,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -0.43359375,
+                "before": -0.431640625,
+                "flat_index": 6960,
+                "reference_ulp": 0.001953125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -9.313225746154785e-10,
+                "before": 0.0,
+                "flat_index": 17366,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.0141204801825835e+31
+              },
+              {
+                "after": -0.2197265625,
+                "before": -0.21875,
+                "flat_index": 20535,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -5.960464477539063e-08,
+                "before": 0.0,
+                "flat_index": 31821,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 6.490371073168535e+32
+              }
+            ],
+            "max_ulp": 6.490371073168535e+32
+          },
+          "relative_max_error_recorded": 0.0013812154696132596,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 1,
+          "site": "language_model.model.layers.31.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 151,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 225,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498783,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 1.862645149230957e-09,
+                "before": 0.0,
+                "flat_index": 793,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.028240960365167e+31
+              },
+              {
+                "after": -2.60770320892334e-08,
+                "before": 0.0,
+                "flat_index": 3966,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.839537344511234e+32
+              },
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 15922,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 0.00146484375,
+                "before": 0.00147247314453125,
+                "flat_index": 23615,
+                "reference_ulp": 7.62939453125e-06,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 2.839537344511234e+32
+          },
+          "relative_max_error_recorded": 0.0014619883040935672,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 1,
+          "site": "language_model.model.layers.32.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 156,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 220,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498788,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 9.313225746154785e-09,
+                "before": 0.0,
+                "flat_index": 9075,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.0141204801825835e+32
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 10601,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 16130,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -0.056884765625,
+                "before": -0.056640625,
+                "flat_index": 21304,
+                "reference_ulp": 0.000244140625,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 1.0141204801825835e+32
+          },
+          "relative_max_error_recorded": 0.0012315270935960591,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 1,
+          "site": "language_model.model.layers.33.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 161,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 225,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498783,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 2514,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 3348,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": -4.6566128730773926e-09,
+                "before": 0.0,
+                "flat_index": 15433,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 5.070602400912918e+31
+              },
+              {
+                "after": -0.404296875,
+                "before": -0.40625,
+                "flat_index": 27729,
+                "reference_ulp": 0.001953125,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 8.112963841460668e+31
+          },
+          "relative_max_error_recorded": 0.0012437810945273632,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-a4c9f8b6aa6e43669132f83579069176",
+          "rank": 1,
+          "site": "language_model.model.layers.34.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 166,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 268,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498740,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 3954,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 0.1044921875,
+                "before": 0.10498046875,
+                "flat_index": 4103,
+                "reference_ulp": 0.00048828125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 5.587935447692871e-09,
+                "before": 0.0,
+                "flat_index": 4971,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 6.084722881095501e+31
+              },
+              {
+                "after": 0.000213623046875,
+                "before": 0.00021457672119140625,
+                "flat_index": 5852,
+                "reference_ulp": 9.5367431640625e-07,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 8.112963841460668e+31
+          },
+          "relative_max_error_recorded": 0.0010162601626016261,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 0,
+          "site": "language_model.model.layers.28.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 137,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 265,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498743,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 0,
+              ">1": 4,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 9829,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": -1.1175870895385742e-08,
+                "before": 0.0,
+                "flat_index": 23961,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.2169445762191002e+32
+              },
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 27325,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 1.862645149230957e-09,
+                "before": 0.0,
+                "flat_index": 40379,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.028240960365167e+31
+              }
+            ],
+            "max_ulp": 1.2169445762191002e+32
+          },
+          "relative_max_error_recorded": 0.0012690355329949238,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 0,
+          "site": "language_model.model.layers.29.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 142,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 226,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498782,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -9.313225746154785e-10,
+                "before": 0.0,
+                "flat_index": 4950,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.0141204801825835e+31
+              },
+              {
+                "after": -0.2412109375,
+                "before": -0.2421875,
+                "flat_index": 5844,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 13030,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -0.0002117156982421875,
+                "before": -0.00021266937255859375,
+                "flat_index": 91652,
+                "reference_ulp": 9.5367431640625e-07,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 8.112963841460668e+31
+          },
+          "relative_max_error_recorded": 0.0012953367875647669,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 0,
+          "site": "language_model.model.layers.30.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 147,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 234,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498774,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 36267,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 4.470348358154297e-08,
+                "before": 0.0,
+                "flat_index": 42141,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.867778304876401e+32
+              },
+              {
+                "after": -0.4296875,
+                "before": -0.431640625,
+                "flat_index": 55836,
+                "reference_ulp": 0.001953125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -0.031982421875,
+                "before": -0.03173828125,
+                "flat_index": 64509,
+                "reference_ulp": 0.000244140625,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 4.867778304876401e+32
+          },
+          "relative_max_error_recorded": 0.0004734848484848485,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.00390625,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 0,
+          "site": "language_model.model.layers.31.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 151,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 222,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498786,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 0.000179290771484375,
+                "before": 0.00018024444580078125,
+                "flat_index": 2120,
+                "reference_ulp": 9.5367431640625e-07,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 3500,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 0.162109375,
+                "before": 0.1611328125,
+                "flat_index": 12003,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -3.259629011154175e-09,
+                "before": 0.0,
+                "flat_index": 13515,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 3.5494216806390423e+31
+              }
+            ],
+            "max_ulp": 8.112963841460668e+31
+          },
+          "relative_max_error_recorded": 0.0005630630630630631,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.00390625,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 0,
+          "site": "language_model.model.layers.32.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 156,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 229,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498779,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -2.2351741790771484e-08,
+                "before": 0.0,
+                "flat_index": 433,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.4338891524382005e+32
+              },
+              {
+                "after": -0.0010223388671875,
+                "before": -0.00102996826171875,
+                "flat_index": 3249,
+                "reference_ulp": 7.62939453125e-06,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 4788,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 5348,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              }
+            ],
+            "max_ulp": 2.4338891524382005e+32
+          },
+          "relative_max_error_recorded": 0.0011737089201877935,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 0,
+          "site": "language_model.model.layers.33.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 161,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 253,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498755,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 0,
+              ">1": 4,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 3175,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": 3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 10798,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": -5.587935447692871e-09,
+                "before": 0.0,
+                "flat_index": 11897,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 6.084722881095501e+31
+              },
+              {
+                "after": 2.9802322387695312e-08,
+                "before": 0.0,
+                "flat_index": 29533,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 3.2451855365842673e+32
+              }
+            ],
+            "max_ulp": 3.2451855365842673e+32
+          },
+          "relative_max_error_recorded": 0.0015060240963855422,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 0,
+          "site": "language_model.model.layers.34.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 166,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 234,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498774,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 0,
+              ">1": 4,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -1.862645149230957e-09,
+                "before": 0.0,
+                "flat_index": 1574,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.028240960365167e+31
+              },
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 2431,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 4662,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -5.029141902923584e-08,
+                "before": 0.0,
+                "flat_index": 6772,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 5.476250592985951e+32
+              }
+            ],
+            "max_ulp": 5.476250592985951e+32
+          },
+          "relative_max_error_recorded": 0.0006720430107526882,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 1,
+          "site": "language_model.model.layers.28.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 137,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 219,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498789,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 0.00010347366333007812,
+                "before": 0.000102996826171875,
+                "flat_index": 8936,
+                "reference_ulp": 4.76837158203125e-07,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 12351,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": 2.9802322387695312e-08,
+                "before": 0.0,
+                "flat_index": 75095,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 3.2451855365842673e+32
+              },
+              {
+                "after": -1.4901161193847656e-08,
+                "before": 0.0,
+                "flat_index": 109771,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.6225927682921336e+32
+              }
+            ],
+            "max_ulp": 3.2451855365842673e+32
+          },
+          "relative_max_error_recorded": 0.001072961373390558,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 1,
+          "site": "language_model.model.layers.29.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 142,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 228,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498780,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -4.656612873077393e-10,
+                "before": 0.0,
+                "flat_index": 14013,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 5.070602400912918e+30
+              },
+              {
+                "after": -0.0054931640625,
+                "before": -0.005462646484375,
+                "flat_index": 42917,
+                "reference_ulp": 3.0517578125e-05,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 0.00091552734375,
+                "before": 0.000919342041015625,
+                "flat_index": 61849,
+                "reference_ulp": 3.814697265625e-06,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -1.4901161193847656e-08,
+                "before": 0.0,
+                "flat_index": 117362,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.6225927682921336e+32
+              }
+            ],
+            "max_ulp": 1.6225927682921336e+32
+          },
+          "relative_max_error_recorded": 0.0010964912280701754,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 1,
+          "site": "language_model.model.layers.30.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 147,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 233,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498775,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -0.43359375,
+                "before": -0.431640625,
+                "flat_index": 6960,
+                "reference_ulp": 0.001953125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -9.313225746154785e-10,
+                "before": 0.0,
+                "flat_index": 17366,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.0141204801825835e+31
+              },
+              {
+                "after": -0.2197265625,
+                "before": -0.21875,
+                "flat_index": 20535,
+                "reference_ulp": 0.0009765625,
+                "ulp_error": 1.0
+              },
+              {
+                "after": -5.960464477539063e-08,
+                "before": 0.0,
+                "flat_index": 31821,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 6.490371073168535e+32
+              }
+            ],
+            "max_ulp": 6.490371073168535e+32
+          },
+          "relative_max_error_recorded": 0.0013812154696132596,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 1,
+          "site": "language_model.model.layers.31.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 151,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 225,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498783,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 1.862645149230957e-09,
+                "before": 0.0,
+                "flat_index": 793,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.028240960365167e+31
+              },
+              {
+                "after": -2.60770320892334e-08,
+                "before": 0.0,
+                "flat_index": 3966,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 2.839537344511234e+32
+              },
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 15922,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 0.00146484375,
+                "before": 0.00147247314453125,
+                "flat_index": 23615,
+                "reference_ulp": 7.62939453125e-06,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 2.839537344511234e+32
+          },
+          "relative_max_error_recorded": 0.0014619883040935672,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 1,
+          "site": "language_model.model.layers.32.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 156,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 220,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498788,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 9.313225746154785e-09,
+                "before": 0.0,
+                "flat_index": 9075,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 1.0141204801825835e+32
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 10601,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 16130,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -0.056884765625,
+                "before": -0.056640625,
+                "flat_index": 21304,
+                "reference_ulp": 0.000244140625,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 1.0141204801825835e+32
+          },
+          "relative_max_error_recorded": 0.0012315270935960591,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 1,
+          "site": "language_model.model.layers.33.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 161,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 225,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498783,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 1,
+              ">1": 3,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": -7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 2514,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": -3.725290298461914e-09,
+                "before": 0.0,
+                "flat_index": 3348,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 4.056481920730334e+31
+              },
+              {
+                "after": -4.6566128730773926e-09,
+                "before": 0.0,
+                "flat_index": 15433,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 5.070602400912918e+31
+              },
+              {
+                "after": -0.404296875,
+                "before": -0.40625,
+                "flat_index": 27729,
+                "reference_ulp": 0.001953125,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 8.112963841460668e+31
+          },
+          "relative_max_error_recorded": 0.0012437810945273632,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        },
+        {
+          "owner": "worker-group-10c94d0582a44d6191bb76d651551c4e",
+          "rank": 1,
+          "site": "language_model.model.layers.34.mlp.gate_up_proj",
+          "forward": 1,
+          "ordinal": 166,
+          "shape": [
+            201,
+            17408
+          ],
+          "dtype": "torch.bfloat16",
+          "elements": 3499008,
+          "changed_elements": 268,
+          "full_tensor_available": false,
+          "pre_output_cast_fp32_values_available": false,
+          "full_histogram": {
+            "0": 3498740,
+            "(0,1]": null,
+            ">1": null
+          },
+          "sample_analysis": {
+            "scope": "STORED_SAMPLES_ONLY_NOT_FULL_TENSOR",
+            "histogram": {
+              "0": 0,
+              "(0,1]": 2,
+              ">1": 2,
+              "nonfinite": 0
+            },
+            "samples": [
+              {
+                "after": 7.450580596923828e-09,
+                "before": 0.0,
+                "flat_index": 3954,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 8.112963841460668e+31
+              },
+              {
+                "after": 0.1044921875,
+                "before": 0.10498046875,
+                "flat_index": 4103,
+                "reference_ulp": 0.00048828125,
+                "ulp_error": 1.0
+              },
+              {
+                "after": 5.587935447692871e-09,
+                "before": 0.0,
+                "flat_index": 4971,
+                "reference_ulp": 9.183549615799121e-41,
+                "ulp_error": 6.084722881095501e+31
+              },
+              {
+                "after": 0.000213623046875,
+                "before": 0.00021457672119140625,
+                "flat_index": 5852,
+                "reference_ulp": 9.5367431640625e-07,
+                "ulp_error": 1.0
+              }
+            ],
+            "max_ulp": 8.112963841460668e+31
+          },
+          "relative_max_error_recorded": 0.0010162601626016261,
+          "mean_relative_error": null,
+          "fp16_same_inputs_relative_error": null,
+          "max_abs_diff_recorded": 0.0078125,
+          "argmax_reference_value": null,
+          "argmax_after_value": null,
+          "unavailable_reason": "Only four sampled output pairs and aggregates were recorded; parameter hashes do not reconstruct operands or full outputs. BF16 samples cannot reconstruct pre-cast FP32 values."
+        }
+      ]
+    }
+  ]
+}
