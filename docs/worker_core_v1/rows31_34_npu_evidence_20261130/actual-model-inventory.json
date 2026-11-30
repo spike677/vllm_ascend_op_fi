@@ -1,0 +1,1100 @@
+[
+  {
+    "rank": 0,
+    "model_class": "Qwen3ForCausalLM",
+    "layers": [
+      {
+        "path": "model.layers.0.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.0.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.0.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.1.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.1.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.1.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.2.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.2.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.2.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.3.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.3.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.3.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.4.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.4.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.4.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.5.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.5.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.5.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.6.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.6.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.6.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.7.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.7.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.7.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.8.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.8.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.8.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.9.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.9.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.9.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.10.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.10.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.10.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.11.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.11.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.11.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.12.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.12.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.12.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.13.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.13.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.13.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.14.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.14.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.14.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.15.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.15.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.15.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.16.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.16.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.16.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.17.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.17.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.17.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.18.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.18.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.18.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.19.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.19.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.19.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.20.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.20.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.20.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.21.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.21.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.21.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.22.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.22.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.22.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.23.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.23.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.23.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.24.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.24.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.24.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.25.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.25.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.25.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.26.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.26.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.26.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.27.self_attn.qkv_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          4096
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.27.self_attn.o_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendRowParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          2048,
+          1024
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      },
+      {
+        "path": "model.layers.27.mlp.gate_up_proj",
+        "module_class": "vllm_ascend.ops.linear.AscendMergedColumnParallelLinear",
+        "tp_size": 1,
+        "weight_shape": [
+          1024,
+          6144
+        ],
+        "weight_dtype": "torch.int8",
+        "weight_format": 29,
+        "scheme_class": "AscendW8A8DynamicLinearMethod",
+        "scheme_sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de"
+      }
+    ]
+  }
+]

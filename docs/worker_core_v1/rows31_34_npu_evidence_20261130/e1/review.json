@@ -1,0 +1,120 @@
+{
+  "status": "NOT_PASSED",
+  "issues": [
+    "0:SPLITK_SMALL_ERROR_GATE_UNMET",
+    "1:SPLITK_SMALL_ERROR_GATE_UNMET"
+  ],
+  "mechanism": "34.shape_splitk_cast",
+  "scopes": [
+    {
+      "owner": "worker-group-39902857a3224b05bbaf11386e6e0062",
+      "phases": [
+        "normal",
+        "fault",
+        "off",
+        "health"
+      ],
+      "issues": [
+        "SPLITK_SMALL_ERROR_GATE_UNMET"
+      ],
+      "coverage": {
+        "applied": 3,
+        "attempted": 3,
+        "changed": 3,
+        "consumed": 3,
+        "eligible": 3,
+        "failed": 0,
+        "observed": 336,
+        "restored": 3
+      },
+      "off_health_exact": true,
+      "fault_output_changed": true,
+      "resources_zero": true,
+      "bytes_restored": true,
+      "consumers": [
+        "_C_ascend::npu_add_rms_norm_bias",
+        "npu::npu_swiglu"
+      ],
+      "mse_range": [
+        1.876579318604854e-07,
+        6.508684009531862e-07
+      ],
+      "saturation_range": null,
+      "relative_max_error_range": [
+        0.0018115942028985507,
+        0.004545454545454545
+      ],
+      "fault_text_changed": false,
+      "fault_top5_changed": true,
+      "off_health_top5_exact": true,
+      "negative_controls_passed": true,
+      "cleanup": [
+        {
+          "rank": 0,
+          "status": "REMOVED",
+          "permit_remaining": false,
+          "runtime_leases": 0,
+          "runtime_tenants": 0
+        }
+      ],
+      "fault_time_ratio": 1.5780956362216707
+    },
+    {
+      "owner": "worker-group-519790a387b741558cb215e98289c938",
+      "phases": [
+        "normal",
+        "fault",
+        "off",
+        "health"
+      ],
+      "issues": [
+        "SPLITK_SMALL_ERROR_GATE_UNMET"
+      ],
+      "coverage": {
+        "applied": 3,
+        "attempted": 3,
+        "changed": 3,
+        "consumed": 3,
+        "eligible": 3,
+        "failed": 0,
+        "observed": 336,
+        "restored": 3
+      },
+      "off_health_exact": true,
+      "fault_output_changed": true,
+      "resources_zero": true,
+      "bytes_restored": true,
+      "consumers": [
+        "_C_ascend::npu_add_rms_norm_bias",
+        "npu::npu_swiglu"
+      ],
+      "mse_range": [
+        1.876579318604854e-07,
+        6.508684009531862e-07
+      ],
+      "saturation_range": null,
+      "relative_max_error_range": [
+        0.0018115942028985507,
+        0.004545454545454545
+      ],
+      "fault_text_changed": false,
+      "fault_top5_changed": true,
+      "off_health_top5_exact": true,
+      "negative_controls_passed": true,
+      "cleanup": [
+        {
+          "rank": 0,
+          "status": "REMOVED",
+          "permit_remaining": false,
+          "runtime_leases": 0,
+          "runtime_tenants": 0
+        }
+      ],
+      "fault_time_ratio": 1.2230415620961799
+    }
+  ],
+  "source_manifest_sha256": "27d206e58f8bad5fd22d54173f07d50fc288cae58a9384ab3accabba79dc9fd7",
+  "receipt_sha256": "2d9c19cc42bf874c935e92baccd95065dfee9fc2f44d17fdffd4da61bde4a875",
+  "receipt_bytes": 11506320,
+  "qualification_granted": false
+}

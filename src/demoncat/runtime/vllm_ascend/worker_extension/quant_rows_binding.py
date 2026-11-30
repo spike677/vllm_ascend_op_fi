@@ -69,4 +69,15 @@ def request_effects(events):
             'changed_elements', 'consumed', 'restored', 'failed', 'consumer_operator',
             'parameter_sha256_before', 'parameter_sha256_after', 'mse', 'saturation_fraction',
             'relative_max_error', 'effect', 'actual_request_effect', 'qmm_boundary')
-    return dict(qualification_granted=False, calls=[{k: e[k] for k in keys if k in e} for e in events])
+    calls = [{k: e[k] for k in keys if k in e} for e in events if e.get('eligible')]
+    excluded = {}
+    for e in events:
+        if e.get('eligible'):
+            continue
+        key = (e['site'], tuple(e['shape']), e.get('reason'))
+        row = excluded.setdefault(key, dict(site=e['site'], shape=e['shape'], reason=e.get('reason'),
+            observed=0, first_ordinal=e['ordinal'], last_ordinal=e['ordinal']))
+        row['observed'] += 1
+        row['last_ordinal'] = e['ordinal']
+    return dict(qualification_granted=False, observed=len(events), eligible=len(calls),
+                calls=calls, ineligible_groups=list(excluded.values()))

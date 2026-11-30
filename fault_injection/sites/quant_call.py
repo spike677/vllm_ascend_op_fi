@@ -29,7 +29,9 @@ class WholeOutputConsumerMode(ProjectionConsumerMode):
         view = any(r.alias_info is not None for r in schema.returns) and not schema.is_mutable
         metadata = schema.name in ('aten::empty_like', 'aten::zeros_like', 'aten::ones_like',
             'aten::full_like', 'aten::new_empty', 'aten::new_empty_strided',
-            'aten::new_zeros', 'aten::new_ones', 'aten::new_full', 'aten::is_pinned')
+            'aten::new_zeros', 'aten::new_ones', 'aten::new_full', 'aten::is_pinned',
+            # Ascend uses x only for shape; returning residual is not an x value read.
+            'vllm::maybe_chunk_residual')
         matched = []
         for lease in self.pending:
             region = lease['region']

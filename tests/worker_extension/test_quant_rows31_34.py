@@ -151,5 +151,43 @@ class Boundaries(unittest.TestCase):
         self.assertTrue(exact(value, original))
 
 
+
+
+class ReceiptBudget(unittest.TestCase):
+    def test_all_calls_accounted_without_repeating_ineligible_evidence(self):
+        import json
+        from demoncat.runtime.vllm_ascend.worker_extension.quant_rows_binding import request_effects
+        events=[dict(site='layer'+str(i%84),shape=[201 if i<84 else 1,1024],ordinal=i+1,
+                     eligible=i%84==40,reason=None if i%84==40 else 'LAYER_NOT_SELECTED',
+                     applied=i%84==40,changed=int(i%84==40),consumed=i%84==40,restored=i%84==40)
+                for i in range(336)]
+        result=request_effects(events)
+        self.assertEqual(result['observed'],336)
+        self.assertEqual(result['eligible'],4)
+        self.assertEqual(sum(x['observed'] for x in result['ineligible_groups'])+len(result['calls']),336)
+        self.assertEqual([x['ordinal'] for x in result['calls']],[41,125,209,293])
+        self.assertLess(len(json.dumps(result).encode()),40000)
+        self.assertEqual(len(events),336)
+
+    def test_residual_shape_wrapper_is_not_value_consumer(self):
+        library=torch.library.Library('vllm','FRAGMENT')
+        library.define('maybe_chunk_residual(Tensor x, Tensor residual) -> Tensor')
+        library.impl('maybe_chunk_residual',lambda x,residual:residual,'CPU')
+        leases=RegionLeases('owner',1,stream=lambda:'cpu',complete=lambda stream:None)
+        mode=WholeOutputConsumerMode(leases)
+        value=torch.arange(12.).reshape(3,4);original=value.clone();residual=torch.ones_like(value)
+        event=dict(request_ids=['r'],ordinal=1,forward=1,path='layer',q_sha256='fixture')
+        with mode:
+            mode.watch(value,event,replacement=lambda x:x+7)
+            torch.ops.vllm.maybe_chunk_residual(value,residual)
+            self.assertFalse(event.get('consumed',False))
+            self.assertEqual(leases.count(),1)
+            output=value*2
+        self.assertTrue(exact(output,(original+7)*2))
+        self.assertTrue(exact(value,original))
+        self.assertTrue(event['consumed'] and event['restored'])
+        self.assertEqual(leases.count(),0)
+
+
 if __name__ == '__main__':
     unittest.main()
