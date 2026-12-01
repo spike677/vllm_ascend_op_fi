@@ -71,3 +71,5 @@
 - under4首轮整体失败（375.93秒），失败点为效果工具`API_TOP5_REQUIRED`，不是两owner产品恢复失败。fault API以解码文本作top-logprob字典键，多枚特殊token均解码为空串，导致部分位置仅1–4个键；已由固定镜像completion/serving.py的实际字典构造源码确认，SHA见`api-token-id-source-audit.json`。原件与失败审查`public18under4-first-review.json`保留。两rank审计归零、health200。
 - 最小工具修正：仅公开效果请求增加镜像真实支持的`return_tokens_as_token_ids=true`，数值采样参数、命名变体和top5数量门限不变；原始text照常保存。不从残缺旧响应补造token或概率。加载模型前验证真实CompletionRequest字段；相关CPU26项通过，待A2复测。
 - under4首轮窗口2026-12-01T20:01:05.778808Z结束并解除隔离，排队Batch未运行。独立新窗口`p1-1796155337070437384`执行Batch与17；其快照早于token-ID工具修正，不能混称修正版验证。
+
+- 视觉三层效果补齐：开发工具增加真实 chat/completions 图片请求的 baseline/fault/off 概率采集，保留每份原始API响应、token-ID概率键和图片像素SHA，不把图片转成纯文本。33项针对性CPU检查通过（cpu-1796155884536378900.json）。当前运行中的旧视觉快照不含此改动，需另跑A2；不追认旧记录。

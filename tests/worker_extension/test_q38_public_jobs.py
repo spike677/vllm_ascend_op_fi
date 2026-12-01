@@ -27,8 +27,7 @@ class PublicJobs(unittest.TestCase):
         batch = CASES['public_batch']
         self.assertEqual(batch[batch.index('--mechanism') + 1], 'batch')
         self.assertIn('--batch-canary-negative', batch)
-        self.assertEqual(CASES['public_vision'][-2:], ['--mechanism', '17'])
-        self.assertNotIn('--effect-probe', CASES['public_vision'])
+        self.assertEqual(CASES['public_vision'][-3:], ['--mechanism', '17','--effect-probe'])
 
     def test_does_not_reintroduce_denominator_or_paged_variant(self):
         for name, command in CASES.items():

@@ -37,6 +37,26 @@ def effect_payload(prompts,sampling):
                 min_tokens=sampling['max_tokens'],ignore_eos=True,return_tokens_as_token_ids=True)
 
 
+def visual_effect_payload(prompt,image,sampling):
+    payload=effect_payload(None,sampling)
+    payload.pop('prompt')
+    payload.update(logprobs=True,top_logprobs=sampling['logprobs'],messages=[
+        dict(role='user',content=[dict(type='image_url',image_url={'url':image}),
+                                  dict(type='text',text=prompt)])])
+    return payload
+
+
+def visual_effect_reply(ex,prompts,sampling,images):
+    # Preserve each real API reply. The aggregate index only records request order.
+    replies=[];choices=[]
+    for index,prompt in enumerate(prompts):
+        reply=ex.post('/v1/chat/completions',visual_effect_payload(prompt,images[1+index%2],sampling))
+        if len(reply.get('choices',[]))!=1:raise ValueError('VISUAL_SINGLE_CHOICE_REQUIRED')
+        replies.append(reply)
+        choices.append(dict(reply['choices'][0],index=index))
+    return dict(choices=choices,raw_api_replies=replies,aggregation='SERIAL_IMAGE_REQUEST_ORDER')
+
+
 class HTTPExecutor:
     def __init__(self,base):self.base=base
     def post(self,path,payload,timeout=900):
@@ -295,16 +315,18 @@ def main():
             if a.effect_probe:
                 from tools.product_effect_probe import run as effect_run,summarize,canonical,verify
                 from tools.product_effect_adapter import ProductAdapter
-                assert not visual and not a.external_sampling,'Use the trusted image/sampling adapter for those sites'
+                assert not a.external_sampling,'Use the trusted sampling adapter for that site'
                 ex.collective_rpc('demoncat_acceptance_bootstrap',args=('permit',dict(mechanisms=[mechanism],attempt='effect',source_manifest_sha256=source_sha)))
                 actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
                 from tools.extract_registration_record import DEPLOYMENT
                 identity={k:actual.get(k) for k in DEPLOYMENT}
                 identity.update(mechanism=mechanism,source_manifest_sha256=source_sha,api_logprob_keys='token_id')
+                if visual:identity['effect_image_pixel_sha256']=report['image_pixel_sha256'][1:]
                 def factory():
                     return ProductClient.from_deployment(ex,paths[key],operator='product-acceptance',
                         run_canary=lambda spec:[inference(p) for p in spec['prompt']] if batch else inference(spec['prompt']),drain=lambda:None,timeout=120)
                 def send_effect(prompts,sampling):
+                    if visual:return visual_effect_reply(ex,prompts,sampling,images)
                     return ex.post('/v1/completions',effect_payload(prompts,sampling))
                 prompts=['Name a city with a river.','Explain how a bicycle moves.','What is seven plus six?']
                 if batch:prompts=['Explain briefly '+t for t in ['weather','cities','plants','rivers','physics','music','bikes','oceans']]

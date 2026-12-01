@@ -46,6 +46,14 @@ def main():
             req=CompletionRequest(model='acceptance',prompt='probe',max_tokens=4,logprobs=5,
                                   return_tokens_as_token_ids=True)
             assert req.model_dump()['return_tokens_as_token_ids'] is True
+            if os.environ.get('DCAT_JOB_CASE')=='public_vision':
+                from vllm.entrypoints.openai.chat_completion.protocol import ChatCompletionRequest
+                from product_http_probe import visual_effect_payload
+                image='data:image/png;base64,AA=='
+                chat=ChatCompletionRequest(**visual_effect_payload('probe',image,
+                    dict(temperature=0,seed=42,max_tokens=4,logprobs=5)))
+                assert chat.model_dump()['return_tokens_as_token_ids'] is True
+                assert chat.top_logprobs==5 and chat.logprobs is True
             return dict(return_tokens_as_token_ids=True,logprobs=5,model_loaded=False)
         check('effect_api_token_id_contract',token_id_api)
     def quant_routes():
