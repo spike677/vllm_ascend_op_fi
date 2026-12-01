@@ -1,0 +1,48 @@
+{
+  "schema": "demoncat.dcat.frontparse.v1",
+  "vectors": [
+    {
+      "input": "inject 18.api_half",
+      "expected": "inject m31382e6170695f68616c66"
+    },
+    {
+      "input": "show external.row31_fake_faulty_requant",
+      "expected": "show m65787465726e616c2e726f7733315f66616b655f6661756c74795f72657175616e74"
+    },
+    {
+      "input": "query 18.api_half where scale = 0.5",
+      "expected": "query m31382e6170695f68616c66 where scale = 0.5"
+    },
+    {
+      "input": "inject 18.api_half (path) values ('a.b (x), =')",
+      "expected": "inject m31382e6170695f68616c66 (path) values ('a.b (x), =')"
+    },
+    {
+      "input": "inject '18.api_half'",
+      "expected": "inject '18.api_half'"
+    },
+    {
+      "input": "list fault (class) values (A.quant)",
+      "expected": "list fault (class) values (A.quant)"
+    },
+    {
+      "input": "list capabilities",
+      "expected": "list capabilities"
+    },
+    {
+      "input": "query fault",
+      "expected": "query fault"
+    },
+    {
+      "input": "INJECT 18",
+      "expected": "INJECT m3138"
+    }
+  ],
+  "exit_codes": {
+    "0": 0,
+    "2": 2,
+    "4": 4,
+    "101": 4,
+    "255": 5
+  }
+}

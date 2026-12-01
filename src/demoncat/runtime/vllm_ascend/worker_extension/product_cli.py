@@ -64,7 +64,7 @@ class TrustedProductSession:
                     self.active=client
                     return response(0,result=client.enable())
                 if self.active is None:raise ValueError('PRODUCT_SESSION_NOT_ACTIVE')
-                if action=='status':return response(0,result=self.active.status())
+                if action=='status':return response(0,mechanism=self.active.config.mechanism,result=self.active.status())
                 recovery=self.active.disable();detached=self.active.detach()
                 self.active=None
                 return response(0,recovery=recovery,detach=detached)

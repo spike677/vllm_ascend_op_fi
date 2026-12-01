@@ -1,0 +1,48 @@
+"""One immutable job.env, generated cmd.sh; no auto retries or job-local source copies."""
+import argparse,hashlib,json,os,shlex,subprocess,time
+from pathlib import Path
+CASES={'smoke18':['python','-u','/source/experiments/worker_core_v11_20261118/product_http_probe.py','--mechanism','18','--effect-probe'], 'smoke38':['python','-u','/source/experiments/blue_rows14_40_38_20261201/row38_product.py']}
+CASES['wave_quant']=['python','-u','/source/experiments/q38_a2_full_20261201/wave_quant.py']
+def read_env(path):
+    result={}
+    for line in path.read_text().splitlines():
+        if not line.strip() or line.lstrip().startswith('#'):continue
+        key,sep,value=line.partition('=')
+        if not sep or key in result:raise ValueError('JOB_ENV_INVALID')
+        parts=shlex.split(value);assert len(parts)==1
+        result[key]=parts[0]
+    assert set(result)=={'CASE','IMAGE','SOURCE','MODEL','CARDS','TIMEOUT_SECONDS'}
+    assert result['CASE'] in CASES and result['CARDS']=='2,5'
+    assert result['IMAGE'].startswith('sha256:') and len(result['IMAGE'])==71
+    assert 60<=int(result['TIMEOUT_SECONDS'])<=3600
+    for k in ('SOURCE','MODEL'):assert Path(result[k]).is_absolute() and Path(result[k]).is_dir()
+    return result
+
+def execute(job):
+    cfg=read_env(job/'job.env');ev=job/'evidence';ev.mkdir(exist_ok=False)
+    script='set -euo pipefail\nsource /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\n'
+    script+='python /source/experiments/q38_a2_full_20261201/image_preflight.py\n'
+    script+='torchrun --nnodes=1 --node-rank=0 --master-addr=127.0.0.1 --master-port=29451 --nproc-per-node=2 /source/experiments/q38_a2_full_20261201/hccl_check.py\n'
+    if cfg['CASE']=='smoke38':
+        script+='g++ -std=c++17 -shared -fPIC -O2 -I/usr/local/Ascend/cann/aarch64-linux/include /source/experiments/blue_rows14_40_38_20261201/hccl_observe.cpp -ldl -o /evidence/libhccl_observe.so\n'
+        script+='sha256sum /evidence/libhccl_observe.so > /evidence/native-sha.txt\nexport LD_PRELOAD=/evidence/libhccl_observe.so\n'
+    script+='exec '+shlex.join(CASES[cfg['CASE']])+'\n'
+    with (job/'cmd.sh').open('x') as f:f.write(script)
+    name='dcat-q38-'+job.parent.name+'-'+job.name
+    args=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=q38-full','--network','none','--cpus','12','--memory','64g','--shm-size','4g']
+    for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):args+=['--device','/dev/'+dev]
+    for src,dst,mode in [(cfg['SOURCE'],'/source','ro'),(cfg['MODEL'],'/model','ro'),(str(ev),'/evidence','rw'),(str(job/'cmd.sh'),'/cmd.sh','ro'),('/usr/local/Ascend/driver','/usr/local/Ascend/driver','ro'),('/usr/local/dcmi','/usr/local/dcmi','ro'),('/dev/null','/etc/ld.so.preload','ro')]:args+=['-v',src+':'+dst+':'+mode]
+    env={'DCAT_JOB_CASE':cfg['CASE'],'PYTHONPATH':'/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201','PYTHONDONTWRITEBYTECODE':'1','VLLM_WORKER_MULTIPROC_METHOD':'spawn','VLLM_ALLOW_INSECURE_SERIALIZATION':'1','VLLM_HOST_IP':'127.0.0.1','GLOO_SOCKET_IFNAME':'lo','HCCL_CONNECT_TIMEOUT':'120','HCCL_EXEC_TIMEOUT':'120','OMP_NUM_THREADS':'4','TASK_QUEUE_ENABLE':'0','VLLM_SERVER_DEV_MODE':'1','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','BLUE_HCCL_AUDIT_DIR':'/evidence','DCAT_ROW38_EVIDENCE':'/evidence'}
+    for k,v in env.items():args+=['-e',k+'='+v]
+    args+=['--entrypoint','bash',cfg['IMAGE'],'/cmd.sh']
+    started=time.time();result={'command':args,'started_epoch':started,'job_env_sha256':hashlib.sha256((job/'job.env').read_bytes()).hexdigest()}
+    try:
+        with (job/'process.log').open('x') as log:result['exit_code']=subprocess.run(args,stdout=log,stderr=subprocess.STDOUT,timeout=int(cfg['TIMEOUT_SECONDS'])).returncode
+    except Exception as e:result['error']=repr(e)
+    finally:
+        subprocess.run(['docker','stop','--time','15',name],capture_output=True,timeout=40)
+        result['seconds']=time.time()-started
+        (job/'exit.json').write_text(json.dumps(result,indent=2))
+    return result
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--job',type=Path,required=True);a=p.parse_args();r=execute(a.job.resolve());print(json.dumps(r));raise SystemExit(r.get('exit_code',1))

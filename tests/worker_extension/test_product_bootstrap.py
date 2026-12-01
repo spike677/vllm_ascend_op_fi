@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 from demoncat.runtime.vllm_ascend.worker_extension import product_bootstrap as b
-from demoncat.runtime.vllm_ascend.worker_extension import product_cli_entry as cli
+from dcatpfi_tools import product as cli
 
 class BootstrapTests(unittest.TestCase):
     def make(self):

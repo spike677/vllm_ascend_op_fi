@@ -1,0 +1,42 @@
+# 集成检查点：不是最终 A2 v1
+
+分支：`codex/blue-q38-a2-full-20261201`。以 r2.1 a5d155c2 为起点，合入31分支 bcb01198 与 r1说明 c4b06d09。不合入main，不改任何冻结标签或包。未读取黄区实现。
+
+## P0
+
+`spec-matrix.json/.md` 保存41行的原文来源、覆盖语义、处理决定和实现波次。四部分黄区文字、11-24原文及第12行原文的路径/完整SHA在 `input-index.json`。历史编号不等于公共机制编号；库28/35是query_partition_proxy，库8/13转V4，33/34暂缓，25不执行。
+
+## P1 A2 冒烟
+
+固定快照：`17cdb9d083d03ff3d25fd955e53099a92e4ea131bfaf95e32bc1b8725279eb08`。
+
+组合：124卡2/5，A2，Qwen3.8社区W8A8，vLLM0.26/vllm-ascend0.26rc1/CANN9.1，TP2。源模型类经无模型检查为Qwen3_5ForConditionalGeneration。两个rank的最小HCCL all-reduce先通过。
+
+|检查|结果|边界|
+|---|---|---|
+|18.api_half|产品HTTP两个作用域已通过review_product_mode|该快照证据；不是后续开发代码的最终资格|
+|38通信入口|同组Worker两owner，逐rank各2064次applied，16个位置的概率变化，OFF/health逐位恢复，审计清零|独立审查唯一缺项为缺rank HCCL负例；冒烟通过，完整资格仍未通过|
+
+18原件SHA：`8141fe8bc8aa644de4e4f786465301a96221fa0ac0ffe9a0a0d9ce6c514fe5bb`。
+38原件SHA：`9c1862d7ad4599cd82ac72040ce098c8af02b61ecc03b5c06b5d229dca84d042`。
+
+远端原件：`/home/dcat-q38-full-20261201/p1-1796139689465605135/`；本地原件在本工作树 `experiments/q38_a2_full_20261201/evidence/`，不提交大体积原件。小型审查与隔离记录随代码提交。
+
+本窗口北京时间12-01 23:41:29至23:54:02。18约368秒、38约371秒（含预检、加载和清理，不是纯算子耗时）。未停止外部容器；只在窗口内监视仅映射卡2/5的非本项目容器；结束后监视已撤销，未改派发器。先前启动依赖遗漏等失败记录保留，不算机制通过。
+
+## P2 与公共接线改动
+
+新增 `dcatpfi_tools`：名称/库行解析、登记摘要、两份cfe、session、registry九个命令、Python dcat兼容层。CLI transport迁出Worker目录；旧import仅转发。可信宿主status增加活动mechanism，避免按错误名称关闭。没有登记任何正式组合。
+
+L3正式门禁核查文件SHA、冻结身份、逐rank两个owner、八计数、真实请求/消费者、区域字节恢复、OFF/health、资源/审计和负例；不能用单个PASSED字段代替。所有未核实协议分支保持拒绝。开发者旧执行入口在蓝区不存在，尚未伪造对接。
+
+CPU最近一轮203项，201通过、2项既有废弃研究入口带理由跳过；原始输出与逐文件SHA见 `experiments/q38_a2_full_20261201/cpu-*.json`。其中包含真实Unix socket/subprocess往返、会话权限/身份漂移负例，以及公共路径回归。随后dcat兼容层退出码修正另经24项本地工具测试通过。
+
+## P3 开发状态与剩余
+
+- A.quant公共引擎：真实scale除法、局部round/trunc、clip、int8与反量化参考；复用quant_call配对和RegionLeases。饱和候选明确以当前scale×0.5，无历史默认值声明。量化输入/scale在真实QMM完成后恢复；配对输出和最终概率单独记录。
+- A.precision/视觉：真实Conv3d生产者/消费者移为一个共享模块；compute_fp16与precision_bits复用它，不复制视觉状态机。CPU通过，尚无新精度变体NPU通过记录。
+- P3其余波次、所有机制最终身份回归、缺rank负例、L3正式登记、完整dcat用户路径、最终包均未完成。
+- 当前等待的问题见 `issues-and-plan.md`，不把未决项默认开放。
+
+所有新增接线都会纳入P4最终身份回归；本检查点不能交作最终v1。

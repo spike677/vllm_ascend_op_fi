@@ -4,7 +4,8 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent
 
 def review(root,negative):
-    p=root/'evidence/report.json';d=json.loads(p.read_bytes());issues=[]
+    evidence=root/'evidence' if (root/'evidence').is_dir() else root
+    p=evidence/'report.json';d=json.loads(p.read_bytes());issues=[]
     def require(ok,label):
         if not ok:issues.append(label)
     require(d.get('status')=='TWO_OWNERS_COMPLETE_MISSING_RANK_NEGATIVE_PENDING','PRODUCT_RUN_NOT_COMPLETE')
@@ -15,7 +16,7 @@ def review(root,negative):
     require({r.get('rank') for r in controls}=={0,1} and all(r.get('wrong_layer')=='ROW38_TARGET_LAYER_UNREVIEWED' and r.get('unknown_mode')=='ROW38_UNKNOWN_MODE' for r in controls),'SITE_NEGATIVES')
     rank_events={}
     for rank in [0,1]:
-        sidecar=root/('evidence/row38-rank'+str(rank)+'.jsonl')
+        sidecar=evidence/('row38-rank'+str(rank)+'.jsonl')
         rank_events[rank]=[json.loads(s) for s in sidecar.read_text().splitlines()] if sidecar.exists() else []
         require(len(rank_events[rank])==2,'TWO_FAULT_REQUEST_SIDECARS_RANK'+str(rank))
     summary=[]

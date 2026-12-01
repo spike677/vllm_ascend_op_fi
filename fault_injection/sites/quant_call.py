@@ -93,12 +93,16 @@ class QuantCallSite:
         require(len(counts) == 1, 'QUANT_ROWS_ACTUAL_TOKEN_METADATA_UNPROVEN')
         return counts.pop()
 
+    def candidate_types(self):
+        from vllm.model_executor.layers.linear import ColumnParallelLinear, RowParallelLinear
+        return (ColumnParallelLinear, RowParallelLinear)
+
     def install(self):
         import torch_npu
         from vllm.model_executor.layers.linear import ColumnParallelLinear, RowParallelLinear, QKVParallelLinear
         candidates, seen = [], set()
         for name, module in self.model.named_modules():
-            if not isinstance(module, (ColumnParallelLinear, RowParallelLinear)):
+            if not isinstance(module, self.candidate_types()):
                 continue
             scheme = getattr(getattr(module, 'quant_method', None), 'quant_method', None)
             if type(scheme).__name__ != 'AscendW8A8DynamicLinearMethod':
