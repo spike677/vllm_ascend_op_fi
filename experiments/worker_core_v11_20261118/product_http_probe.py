@@ -241,9 +241,11 @@ def main():
                 rejected.run_canary=lambda:[inference(p) for p in canary_text]
             for index in range(2):
                 recovery_trace=None
+                batch_recovery_trace=None
                 if a.full_recovery_trace:
                     from public_trace import stable_baseline
                     recovery_trace=stable_baseline(ex,inference,canary_text)
+                    if batch:batch_recovery_trace=stable_baseline(ex,inference,canary_text,batched=True)
                 ex.collective_rpc('demoncat_acceptance_bootstrap',args=('permit',dict(mechanisms=[mechanism],attempt='http-'+str(index),source_manifest_sha256=source_sha)))
                 if a.external_example or a.external_sampling or a.external_vision or a.external_input:
                     from demoncat.runtime.vllm_ascend.worker_extension.external_provider import ExternalFaultConfig
@@ -254,6 +256,7 @@ def main():
                 if (a.negative_regression or a.batch_canary_negative) and index==0:client=rejected
                 scope=dict(scope=index,requests=[]);report['scopes'].append(scope)
                 if recovery_trace is not None:scope['recovery_trace']=recovery_trace
+                if batch_recovery_trace is not None:scope['batch_recovery_trace']=batch_recovery_trace
                 scope['attach']=negative['attach'] if (a.negative_regression or a.batch_canary_negative) and index==0 else client.attach();scope['workers']=client.members;scope['capabilities']=client.capabilities();scope['enable']=client.enable();save()
                 if a.negative_regression and index==0:
                     scope['duplicate_enable']=product_control_reply(client.enable)
@@ -310,6 +313,8 @@ def main():
                 if a.full_recovery_trace:
                     from public_trace import finish_recovery
                     finish_recovery(scope['recovery_trace'],ex,inference,canary_text)
+                    if batch_recovery_trace is not None:
+                        finish_recovery(scope['batch_recovery_trace'],ex,inference,canary_text)
                     save()
             report['status']='HTTP_PRODUCT_TWO_SCOPES_PENDING_REVIEW';save()
             if a.effect_probe:

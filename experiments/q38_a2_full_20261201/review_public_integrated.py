@@ -76,6 +76,11 @@ def closure(data):
         if scope.get('recovery_trace') is not None:
             from public_trace import verify
             verify(scope['recovery_trace'])
+        if scope.get('batch_recovery_trace') is not None:
+            from public_trace import verify
+            require(scope['batch_recovery_trace'].get('request_mode')=='B8_REQUEST_LIST',
+                    'BATCH_RECOVERY_REQUEST_MODE_INVALID')
+            verify(scope['batch_recovery_trace'])
         canary = scope['disable']['canary']
         before = sorted(canary['before'], key=lambda r: r['rank'])
         after = sorted(canary['after'], key=lambda r: r['rank'])

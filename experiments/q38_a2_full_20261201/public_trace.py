@@ -19,30 +19,37 @@ def validate(trace, steps, *, finite=True):
                         raise ValueError('RECOVERY_TRACE_FULL_TENSOR_REQUIRED')
 
 
-def capture(ex,inference,prompts,phase):
+def capture(ex,inference,prompts,phase,*,batched=False):
     prompts=prompts if isinstance(prompts,list) else [prompts]
     ex.collective_rpc('rows_control',args=('trace_start',dict(phase=phase)))
     try:
-        for prompt in prompts:inference(prompt)
+        if batched:
+            reply=inference(prompts)
+            if len(prompts)!=8 or sorted(c.get('index') for c in reply.get('choices',[]))!=list(range(8)):
+                raise ValueError('B8_REAL_REQUEST_CHOICES_REQUIRED')
+        else:
+            for prompt in prompts:inference(prompt)
     finally:
         trace=ex.collective_rpc('rows_control',args=('trace_stop',{}))
-    validate(trace,4*len(prompts),finite=False)
+    validate(trace,4 if batched else 4*len(prompts),finite=False)
     return trace
 
 
-def stable_baseline(ex,inference,prompts):
+def stable_baseline(ex,inference,prompts,*,batched=False):
     history=[]
     for _ in range(6):
-        history.append(capture(ex,inference,prompts,'normal'))
+        history.append(capture(ex,inference,prompts,'normal',batched=batched))
         all_finite=all(t['finite'] is True for r in history[-1] for k in ('hidden','logits') for step in r[k] for t in step)
         if len(history)>=2 and all_finite and history[-1]==history[-2]:
-            return dict(warmup=history,normal=history[-1],steps=4*(len(prompts) if isinstance(prompts,list) else 1))
+            return dict(warmup=history,normal=history[-1],steps=4 if batched else 4*(len(prompts) if isinstance(prompts,list) else 1),
+                        request_mode='B8_REQUEST_LIST' if batched else 'SERIAL_REQUESTS')
     raise ValueError('PUBLIC_FULL_BASELINE_UNSTABLE')
 
 
 def finish_recovery(record,ex,inference,prompts):
-    record['off']=capture(ex,inference,prompts,'off')
-    record['health']=capture(ex,inference,prompts,'health')
+    batched=record.get('request_mode')=='B8_REQUEST_LIST'
+    record['off']=capture(ex,inference,prompts,'off',batched=batched)
+    record['health']=capture(ex,inference,prompts,'health',batched=batched)
     record['exact']=record['normal']==record['off']==record['health']
     if not record['exact']:raise ValueError('PUBLIC_FULL_RECOVERY_NOT_EXACT')
 

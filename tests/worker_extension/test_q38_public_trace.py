@@ -17,6 +17,23 @@ class Executor:
 
 
 class TraceTests(unittest.TestCase):
+    def test_b8_is_one_real_batch_not_eight_serial_canaries(self):
+        ex=Executor([trace(),trace()]);calls=[]
+        def infer(prompts):
+            calls.append(prompts)
+            return dict(choices=[dict(index=i) for i in range(8)])
+        prompts=['prompt-'+str(i) for i in range(8)]
+        result=stable_baseline(ex,infer,prompts,batched=True)
+        self.assertEqual(calls,[prompts,prompts])
+        self.assertEqual(result['steps'],4)
+        self.assertEqual(result['request_mode'],'B8_REQUEST_LIST')
+
+    def test_missing_b8_response_still_removes_hooks(self):
+        ex=Executor([trace()])
+        with self.assertRaisesRegex(ValueError,'B8_REAL_REQUEST_CHOICES_REQUIRED'):
+            capture(ex,lambda p:dict(choices=[dict(index=0)]),['p']*8,'normal',batched=True)
+        self.assertEqual(ex.actions,['trace_start','trace_stop'])
+
     def test_nonfinite_first_warmup_does_not_abort_stable_baseline(self):
         ex=Executor([trace(finite=False),trace(),trace()])
         result=stable_baseline(ex,lambda p:None,'hello')

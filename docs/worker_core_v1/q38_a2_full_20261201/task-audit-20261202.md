@@ -73,3 +73,6 @@
 - under4首轮窗口2026-12-01T20:01:05.778808Z结束并解除隔离，排队Batch未运行。独立新窗口`p1-1796155337070437384`执行Batch与17；其快照早于token-ID工具修正，不能混称修正版验证。
 
 - 视觉三层效果补齐：开发工具增加真实 chat/completions 图片请求的 baseline/fault/off 概率采集，保留每份原始API响应、token-ID概率键和图片像素SHA，不把图片转成纯文本。33项针对性CPU检查通过（cpu-1796155884536378900.json）。当前运行中的旧视觉快照不含此改动，需另跑A2；不追认旧记录。
+
+- Batch开发审查通过，697.25秒，源码清单cb39e5f31bb955a06fca820c84fcc0f35e8153947ac978940b2e8c44e3f3f688：同组Worker两个owner，每owner/rank applied912、failed0，rank1 changed911；token/text/top5均变化，串行金丝雀及独立完整OFF/health精确恢复。非串行金丝雀负例exit4且health200、审计清零。见public-batch-full-proof-review.json。
+- 上述Batch恢复采集是8个B1顺序请求，不能代替真实B8基线稳定性。已额外加入单个API请求列表8项的完整hidden/logits预热（上限6轮、连续两轮有限且精确一致）及B8 OFF/health；串行金丝雀仍保留。32项CPU通过，待新快照实机验证。没有修改GDN kernel，也不把旧开发回执追认为真实B8基线验证。
