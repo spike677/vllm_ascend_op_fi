@@ -1,0 +1,81 @@
+"""Experimental continuous arming of the unchanged historical Native backend."""
+import gzip,hashlib,json,pathlib,inspect
+
+class ContinuousBatch:
+    def __init__(self,runner,state,level,rank,sha):
+        self.runner=runner;self.state=state;self.level=level;self.rank=rank;self.sha=sha
+        self.methods=[];self.log=None;self.counts={};self.stage=None
+        import torch_npu
+        self.api=torch_npu;self.current=None;self.original_qmm=torch_npu.npu_quant_matmul
+        def qmm(*args,**kwargs):
+            context=self.current
+            if context is not None:
+                q=args[0] if args else kwargs.get('x1',kwargs.get('x'))
+                context.append({'quantized_input_sha256':sha(q)})
+            result=self.original_qmm(*args,**kwargs)
+            if context is not None:context[-1]['qmm_result_sha256']=sha(result)
+            return result
+        torch_npu.npu_quant_matmul=qmm
+        assert level in ('L1','L2','L3')
+        for name,module in runner.model.named_modules():
+            method=getattr(module,'quant_method',None)
+            scheme=getattr(method,'quant_method',None)
+            if method is None or 'w8a8_dynamic' not in type(scheme).__module__:continue
+            assert hashlib.sha256(pathlib.Path(inspect.getsourcefile(type(scheme))).read_bytes()).hexdigest()=='ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de','SCHEME_SOURCE_DRIFT'
+            if level=='L1' and name!='language_model.model.layers.31.mlp.down_proj':continue
+            if level=='L2' and not name.endswith('.mlp.down_proj'):continue
+            original=method.apply
+            def apply(mod,*args,_name=name,_original=original,**kwargs):
+                rows=state['rows'];active=self.stage and not self.stage.startswith('warmup')
+                if not active or rows is None or (level!='L3' and not rows['decode']):return _original(mod,*args,**kwargs)
+                x=args[0] if args else kwargs['x'];self.counts['eligible']+=1
+                try:
+                    state['backend'].validate_input(x)
+                    # Native ABI is deliberately unchanged: never split a call to evade its limits.
+                    assert x.shape[0]<=64 and x.numel()<=1048576,'HISTORICAL_NATIVE_INPUT_LIMIT'
+                    input_sha=sha(x)
+                    assert self.current is None,'NESTED_QUANT_CALL'
+                    self.current=[]
+                    state['backend'].arm_validated(x,state['fault'])
+                    y=_original(mod,*args,**kwargs)
+                    native=state['backend'].finish()
+                    assert native['prepare_hits']==native['execute_hits']==1
+                    assert native['fault_executions']==int(state['fault'])
+                    assert native['prepare_errors']==native['execution_errors']==0
+                    output_sha=sha(y)
+                    assert len(self.current)==1,'EXACTLY_ONE_QMM_REQUIRED'
+                    self.counts['native_hits']+=1;self.counts['qmm_consumed']+=1
+                    event={'ordinal':self.counts['eligible'],'site':_name,'shape':list(x.shape),
+                           'rows':rows,'input_sha256':input_sha,'qmm_output_sha256':output_sha,'native':native,'actual_qmm':self.current}
+                    if not state['selected']:
+                        state['selected']=True;state['hit']=event
+                    if not state['fault']:
+                        scales=x.detach().float().abs().amax(-1).cpu()/127
+                        event['per_token_scales']=scales.tolist()
+                        spread=float(scales.max()/scales.min())
+                        if spread>self.counts['max_scale_ratio']:
+                            self.counts['max_scale_ratio']=spread;self.counts['outlier_example']=event
+                    self.log.write(json.dumps(event)+'\n')
+                    return y
+                except Exception:
+                    self.counts['failed']+=1;raise
+                finally:self.current=None
+            method.apply=apply;self.methods.append((method,original))
+        assert self.methods,'NO_DYNAMIC_QUANT_TARGETS'
+
+    def begin(self,stage):
+        self.finish();self.stage=stage
+        self.counts=dict(rank=self.rank,eligible=0,native_hits=0,qmm_consumed=0,failed=0,max_scale_ratio=0)
+        self.path=pathlib.Path('/evidence')/f'calls-rank{self.rank}-{stage}.jsonl.gz'
+        self.log=gzip.open(self.path,'wt',encoding='utf-8')
+
+    def finish(self):
+        if self.log is not None:self.log.close();self.log=None
+        if self.stage is None:return None
+        return {**self.counts,'path':self.path.name,'sha256':hashlib.sha256(self.path.read_bytes()).hexdigest()}
+
+    def close(self):
+        self.finish()
+        for method,original in self.methods:method.apply=original
+        self.methods.clear()
+        self.api.npu_quant_matmul=self.original_qmm

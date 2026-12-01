@@ -1,0 +1,3573 @@
+{
+  "status": "FAILED",
+  "msprobe_started": false,
+  "corpus": "long",
+  "criterion": "repeatable incorrect final answer; baseline correct and recovery exact",
+  "tasks": [
+    [
+      "List the integers from 21 through 40 in increasing order, separated by commas, with no other text.",
+      "21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40"
+    ],
+    [
+      "List the first 20 positive even integers in increasing order, separated by commas, with no other text.",
+      "2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40"
+    ],
+    [
+      "List the integers from 40 down to 21 in decreasing order, separated by commas, with no other text.",
+      "40,39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21"
+    ],
+    [
+      "List 1 squared through 12 squared in order, separated by commas, with no other text.",
+      "1,4,9,16,25,36,49,64,81,100,121,144"
+    ],
+    [
+      "Output this exact code, without quotes or explanation: 709315826440982173650048291736",
+      "709315826440982173650048291736"
+    ],
+    [
+      "Output this exact code, without quotes or explanation: 184920735660291847350018295764",
+      "184920735660291847350018295764"
+    ],
+    [
+      "Compute each sum in order: 17+28,19+44,38+57,61+29,48+36,72+19,83+27,56+68. Reply only with the eight results separated by commas.",
+      "45,63,95,90,84,91,110,124"
+    ],
+    [
+      "Sort these numbers from smallest to largest: 73,12,48,96,31,85,24,67,59,42,18,90. Reply only with the sorted numbers separated by commas.",
+      "12,18,24,31,42,48,59,67,73,85,90,96"
+    ]
+  ],
+  "runs": [
+    {
+      "stage": "warmup0",
+      "seconds": 54.226583197014406,
+      "ranks": [
+        {
+          "rank": 0,
+          "continuous": {
+            "rank": 0,
+            "eligible": 0,
+            "native_hits": 0,
+            "qmm_consumed": 0,
+            "failed": 0,
+            "max_scale_ratio": 0,
+            "path": "calls-rank0-warmup0.jsonl.gz",
+            "sha256": "004036960768c2ccb867ff457145eeeba1e4dc5263572a3a8885c1d74717a5a4"
+          },
+          "alias": null,
+          "stage": "warmup0",
+          "fault": false,
+          "hit": null,
+          "logits": [
+            {
+              "sha256": "d3f4a77595974a689300a08722eb4f91cf714b1c74830978ef3f87effba218ce",
+              "finite": true,
+              "hidden_sha256": "7a72eb90f81c227c055096ff414d566511b7f3ccaeefd9733746c3da218924f2",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "7177a1743fa00fd24597e936a40201f9226a18e8be60a6fa987b12a5d6d38383",
+              "finite": true,
+              "hidden_sha256": "e08760f79a7db3522064c66109643bd7caba6088dae5d248a1c72875a8eee3d6",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "0fdc3185b89912e9354a9e17b9e913b8a7680575ca00cf0cbe809b09e5e722db",
+              "finite": true,
+              "hidden_sha256": "e89e166414fa8b09fb6d1b32de606f587eb195198bc57122ff06485f82f7c9db",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "79577cca18763be4ef42cb1a5fc2522c1a60595212cac26e13fc0bb9b7bc6a3a",
+              "finite": true,
+              "hidden_sha256": "4b30d7a1b7e81ef29c5ba64cfe993921817ae8023dd73c006b53f16e597bc87d",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "02d5b5f03f69e6b1e83e1b6cf444f2b2b0226a9888b9bd1131cb5f672cf16f55",
+              "finite": true,
+              "hidden_sha256": "643446a74561e34d1041e053f3fa3eeb70800adb6dd4da74b517683e72beb346",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "130d7800d0e99bab833e15d9dc79c147c42a8ed18b3fc28f707e0c8360370296",
+              "finite": true,
+              "hidden_sha256": "1d3531706cfbb19aa2532303022cab3e3ab8483969a14e644132a3c36e5649eb",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "9f2bacf68cd5d865bfd06ac6363495122dd4ca4087067566753eead264f03a2a",
+              "finite": true,
+              "hidden_sha256": "d257190f78042885c02f163d58e5e9efcb2e8332e93e30d23a7caab46e2f3094",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "f02a679b2097636f91eef39ad1c1ad90cbd9cedc570926f9e22119babfabf7ef",
+              "finite": true,
+              "hidden_sha256": "45f560dda3525dcd1eb28c780dacba0c836653b84c0b71632cafb1de373c5cd5",
+              "hidden_finite": true
+            }
+          ],
+          "apis": {
+            "npu_fused_infer_attention_score prefill": {
+              "calls": 16,
+              "examples": [
+                {
+                  "inputs": [],
+                  "tensor_kwargs": {
+                    "query": {
+                      "shape": [
+                        390,
+                        12,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        3072,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "key": {
+                      "shape": [
+                        390,
+                        2,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        512,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "value": {
+                      "shape": [
+                        390,
+                        2,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        512,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "atten_mask": {
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "dtype": "torch.int8",
+                      "format": 2,
+                      "stride": [
+                        2048,
+                        1
+                      ],
+                      "offset": 0
+                    }
+                  },
+                  "options": {
+                    "num_key_value_heads": 2,
+                    "num_heads": 12,
+                    "scale": 0.0625,
+                    "block_table": null,
+                    "input_layout": "TND",
+                    "block_size": 128,
+                    "sparse_mode": 3
+                  }
+                },
+                {
+                  "inputs": [],
+                  "tensor_kwargs": {
+                    "query": {
+                      "shape": [
+                        390,
+                        12,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        3072,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "key": {
+                      "shape": [
+                        390,
+                        2,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        512,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "value": {
+                      "shape": [
+                        390,
+                        2,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        512,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "atten_mask": {
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "dtype": "torch.int8",
+                      "format": 2,
+                      "stride": [
+                        2048,
+                        1
+                      ],
+                      "offset": 0
+                    }
+                  },
+                  "options": {
+                    "num_key_value_heads": 2,
+                    "num_heads": 12,
+                    "scale": 0.0625,
+                    "block_table": null,
+                    "input_layout": "TND",
+                    "block_size": 128,
+                    "sparse_mode": 3
+                  }
+                }
+              ]
+            }
+          },
+          "views": {},
+          "first_logits": null,
+          "captured": false,
+          "schedule": [
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "computed": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": false,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                37,
+                35,
+                38,
+                34,
+                54,
+                54,
+                78,
+                68
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                38,
+                36,
+                39,
+                35,
+                55,
+                55,
+                79,
+                69
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                39,
+                37,
+                40,
+                36,
+                56,
+                56,
+                80,
+                70
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                40,
+                38,
+                41,
+                37,
+                57,
+                57,
+                81,
+                71
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                41,
+                39,
+                42,
+                38,
+                58,
+                58,
+                82,
+                72
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                42,
+                40,
+                43,
+                39,
+                59,
+                59,
+                83,
+                73
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            }
+          ],
+          "layer_trace": []
+        },
+        {
+          "rank": 1,
+          "continuous": {
+            "rank": 1,
+            "eligible": 0,
+            "native_hits": 0,
+            "qmm_consumed": 0,
+            "failed": 0,
+            "max_scale_ratio": 0,
+            "path": "calls-rank1-warmup0.jsonl.gz",
+            "sha256": "5a5265f0a6f3c533b5e9e6211eb40006048eedea5f7ddd00dbf9979dac0bc868"
+          },
+          "alias": null,
+          "stage": "warmup0",
+          "fault": false,
+          "hit": null,
+          "logits": [
+            {
+              "sha256": "d3f4a77595974a689300a08722eb4f91cf714b1c74830978ef3f87effba218ce",
+              "finite": true,
+              "hidden_sha256": "7a72eb90f81c227c055096ff414d566511b7f3ccaeefd9733746c3da218924f2",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "7177a1743fa00fd24597e936a40201f9226a18e8be60a6fa987b12a5d6d38383",
+              "finite": true,
+              "hidden_sha256": "e08760f79a7db3522064c66109643bd7caba6088dae5d248a1c72875a8eee3d6",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "0fdc3185b89912e9354a9e17b9e913b8a7680575ca00cf0cbe809b09e5e722db",
+              "finite": true,
+              "hidden_sha256": "e89e166414fa8b09fb6d1b32de606f587eb195198bc57122ff06485f82f7c9db",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "79577cca18763be4ef42cb1a5fc2522c1a60595212cac26e13fc0bb9b7bc6a3a",
+              "finite": true,
+              "hidden_sha256": "4b30d7a1b7e81ef29c5ba64cfe993921817ae8023dd73c006b53f16e597bc87d",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "02d5b5f03f69e6b1e83e1b6cf444f2b2b0226a9888b9bd1131cb5f672cf16f55",
+              "finite": true,
+              "hidden_sha256": "643446a74561e34d1041e053f3fa3eeb70800adb6dd4da74b517683e72beb346",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "130d7800d0e99bab833e15d9dc79c147c42a8ed18b3fc28f707e0c8360370296",
+              "finite": true,
+              "hidden_sha256": "1d3531706cfbb19aa2532303022cab3e3ab8483969a14e644132a3c36e5649eb",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "9f2bacf68cd5d865bfd06ac6363495122dd4ca4087067566753eead264f03a2a",
+              "finite": true,
+              "hidden_sha256": "d257190f78042885c02f163d58e5e9efcb2e8332e93e30d23a7caab46e2f3094",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "f02a679b2097636f91eef39ad1c1ad90cbd9cedc570926f9e22119babfabf7ef",
+              "finite": true,
+              "hidden_sha256": "45f560dda3525dcd1eb28c780dacba0c836653b84c0b71632cafb1de373c5cd5",
+              "hidden_finite": true
+            }
+          ],
+          "apis": {
+            "npu_fused_infer_attention_score prefill": {
+              "calls": 16,
+              "examples": [
+                {
+                  "inputs": [],
+                  "tensor_kwargs": {
+                    "query": {
+                      "shape": [
+                        390,
+                        12,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        3072,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "key": {
+                      "shape": [
+                        390,
+                        2,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        512,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "value": {
+                      "shape": [
+                        390,
+                        2,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        512,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "atten_mask": {
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "dtype": "torch.int8",
+                      "format": 2,
+                      "stride": [
+                        2048,
+                        1
+                      ],
+                      "offset": 0
+                    }
+                  },
+                  "options": {
+                    "num_key_value_heads": 2,
+                    "num_heads": 12,
+                    "scale": 0.0625,
+                    "block_table": null,
+                    "input_layout": "TND",
+                    "block_size": 128,
+                    "sparse_mode": 3
+                  }
+                },
+                {
+                  "inputs": [],
+                  "tensor_kwargs": {
+                    "query": {
+                      "shape": [
+                        390,
+                        12,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        3072,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "key": {
+                      "shape": [
+                        390,
+                        2,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        512,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "value": {
+                      "shape": [
+                        390,
+                        2,
+                        256
+                      ],
+                      "dtype": "torch.bfloat16",
+                      "format": 2,
+                      "stride": [
+                        512,
+                        256,
+                        1
+                      ],
+                      "offset": 0
+                    },
+                    "atten_mask": {
+                      "shape": [
+                        2048,
+                        2048
+                      ],
+                      "dtype": "torch.int8",
+                      "format": 2,
+                      "stride": [
+                        2048,
+                        1
+                      ],
+                      "offset": 0
+                    }
+                  },
+                  "options": {
+                    "num_key_value_heads": 2,
+                    "num_heads": 12,
+                    "scale": 0.0625,
+                    "block_table": null,
+                    "input_layout": "TND",
+                    "block_size": 128,
+                    "sparse_mode": 3
+                  }
+                }
+              ]
+            }
+          },
+          "views": {},
+          "first_logits": null,
+          "captured": false,
+          "schedule": [
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "computed": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": false,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                37,
+                35,
+                38,
+                34,
+                54,
+                54,
+                78,
+                68
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                38,
+                36,
+                39,
+                35,
+                55,
+                55,
+                79,
+                69
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                39,
+                37,
+                40,
+                36,
+                56,
+                56,
+                80,
+                70
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                40,
+                38,
+                41,
+                37,
+                57,
+                57,
+                81,
+                71
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                41,
+                39,
+                42,
+                38,
+                58,
+                58,
+                82,
+                72
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "0-9f9b57c3",
+                "1-a2ec1c67",
+                "2-bebf463f",
+                "3-affe8196",
+                "4-b6402691",
+                "5-b4617f52",
+                "6-bb02acb6",
+                "7-96abc101"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                42,
+                40,
+                43,
+                39,
+                59,
+                59,
+                83,
+                73
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            }
+          ],
+          "layer_trace": []
+        }
+      ],
+      "outputs": [
+        {
+          "request_id": "0",
+          "text": "21, 22, ",
+          "token_ids": [
+            17,
+            16,
+            11,
+            220,
+            17,
+            17,
+            11,
+            220
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "17": -0.00033825874561443925,
+              "248046": -8.125338554382324,
+              "16": -12.375338554382324,
+              "248069": -12.375338554382324,
+              "760": -12.750338554382324
+            },
+            {
+              "16": -4.0768743929220363e-05,
+              "17": -10.500041007995605,
+              "11": -12.062541007995605,
+              "15": -12.437541007995605,
+              "248046": -13.500041007995605
+            },
+            {
+              "11": -7.271739832503954e-06,
+              "248046": -12.375007629394531,
+              "17": -13.000007629394531,
+              "198": -15.437507629394531,
+              "220": -15.500007629394531
+            },
+            {
+              "220": -0.008615585044026375,
+              "17": -4.758615493774414,
+              "198": -14.821115493774414,
+              "18": -15.321115493774414,
+              "248046": -16.008615493774414
+            },
+            {
+              "17": -1.1920920996999484e-06,
+              "18": -14.375000953674316,
+              "248046": -14.750000953674316,
+              "16": -15.812500953674316,
+              "19": -16.062501907348633
+            },
+            {
+              "17": -1.168244216387393e-05,
+              "248046": -12.250011444091797,
+              "18": -12.562511444091797,
+              "16": -13.250011444091797,
+              "19": -14.312511444091797
+            },
+            {
+              "11": -5.960446742392378e-06,
+              "248046": -12.062505722045898,
+              "13": -16.5000057220459,
+              "17": -16.9375057220459,
+              "26": -17.8750057220459
+            },
+            {
+              "220": -3.4570632578834193e-06,
+              "248046": -12.687503814697266,
+              "17": -15.687503814697266,
+              "58317": -16.687503814697266,
+              "198": -17.250003814697266
+            }
+          ]
+        },
+        {
+          "request_id": "1",
+          "text": "2, 4, 6,",
+          "token_ids": [
+            17,
+            11,
+            220,
+            19,
+            11,
+            220,
+            21,
+            11
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "17": -0.0006581762572750449,
+              "248046": -7.75065803527832,
+              "15": -10.12565803527832,
+              "760": -10.18815803527832,
+              "16": -10.56315803527832
+            },
+            {
+              "11": -3.755022044060752e-05,
+              "248046": -10.37503719329834,
+              "19": -12.93753719329834,
+              "13": -14.00003719329834,
+              "198": -14.06253719329834
+            },
+            {
+              "220": -0.47408750653266907,
+              "19": -0.9740874767303467,
+              "248046": -12.224087715148926,
+              "21": -13.661587715148926,
+              "18": -14.224087715148926
+            },
+            {
+              "19": -8.106198947643861e-06,
+              "21": -13.187507629394531,
+              "16": -13.437507629394531,
+              "18": -13.562507629394531,
+              "23": -13.562507629394531
+            },
+            {
+              "11": -1.919251008075662e-05,
+              "248046": -10.875019073486328,
+              "13": -16.375019073486328,
+              "21": -16.500019073486328,
+              "271": -17.000019073486328
+            },
+            {
+              "220": -1.6927575416048057e-05,
+              "248046": -11.062517166137695,
+              "21": -14.437517166137695,
+              "58317": -15.312517166137695,
+              "2423": -16.125017166137695
+            },
+            {
+              "21": -1.0371154530730564e-05,
+              "23": -12.25001049041748,
+              "20": -12.75001049041748,
+              "16": -13.75001049041748,
+              "248046": -14.43751049041748
+            },
+            {
+              "11": -6.9141146923357155e-06,
+              "248046": -11.875006675720215,
+              "23": -17.62500762939453,
+              "13": -17.87500762939453,
+              "271": -18.81250762939453
+            }
+          ]
+        },
+        {
+          "request_id": "2",
+          "text": "40, 39, ",
+          "token_ids": [
+            19,
+            15,
+            11,
+            220,
+            18,
+            24,
+            11,
+            220
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "19": -0.0008378094644285738,
+              "248046": -7.938337802886963,
+              "20": -9.625838279724121,
+              "18": -9.938338279724121,
+              "16": -10.250838279724121
+            },
+            {
+              "15": -0.00011085849109804258,
+              "24": -10.125110626220703,
+              "16": -10.500110626220703,
+              "18": -11.750110626220703,
+              "17": -11.937610626220703
+            },
+            {
+              "11": -0.00023326536756940186,
+              "248046": -8.87523365020752,
+              "18": -10.00023365020752,
+              "220": -11.12523365020752,
+              "198": -11.87523365020752
+            },
+            {
+              "220": -0.2812120318412781,
+              "18": -1.4062120914459229,
+              "19": -9.906211853027344,
+              "248046": -13.218711853027344,
+              "16": -13.718711853027344
+            },
+            {
+              "18": -6.270212179515511e-05,
+              "19": -9.750062942504883,
+              "24": -13.437562942504883,
+              "17": -13.875062942504883,
+              "16": -13.937562942504883
+            },
+            {
+              "24": -1.4185804502631072e-05,
+              "23": -11.375014305114746,
+              "22": -14.000014305114746,
+              "16": -14.687514305114746,
+              "21": -14.750014305114746
+            },
+            {
+              "11": -1.4662634384876583e-05,
+              "248046": -11.312514305114746,
+              "13": -14.062514305114746,
+              "18": -14.875014305114746,
+              "1116": -15.500014305114746
+            },
+            {
+              "220": -5.8412379075889476e-06,
+              "248046": -12.437505722045898,
+              "58317": -14.625005722045898,
+              "18": -14.750005722045898,
+              "2423": -14.875005722045898
+            }
+          ]
+        },
+        {
+          "request_id": "3",
+          "text": "1, 4, 9,",
+          "token_ids": [
+            16,
+            11,
+            220,
+            19,
+            11,
+            220,
+            24,
+            11
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "16": -0.0010838593589141965,
+              "248046": -7.376083850860596,
+              "760": -8.876084327697754,
+              "19": -9.751084327697754,
+              "15": -10.001084327697754
+            },
+            {
+              "11": -0.00018082413589581847,
+              "248046": -8.875181198120117,
+              "19": -11.437681198120117,
+              "220": -11.625181198120117,
+              "13": -11.937681198120117
+            },
+            {
+              "220": -0.016042323783040047,
+              "19": -4.141042232513428,
+              "248046": -13.266042709350586,
+              "24": -13.328542709350586,
+              "16": -13.641042709350586
+            },
+            {
+              "19": -9.07141511561349e-05,
+              "24": -10.500090599060059,
+              "16": -10.875090599060059,
+              "17": -10.875090599060059,
+              "18": -11.125090599060059
+            },
+            {
+              "11": -0.00012718822108581662,
+              "248046": -9.000126838684082,
+              "24": -13.062626838684082,
+              "13": -14.250126838684082,
+              "271": -15.375126838684082
+            },
+            {
+              "220": -2.0384579329402186e-05,
+              "248046": -11.562520027160645,
+              "24": -11.625020027160645,
+              "271": -15.250020027160645,
+              "471": -15.656270027160645
+            },
+            {
+              "24": -6.103329360485077e-05,
+              "16": -10.62506103515625,
+              "23": -11.43756103515625,
+              "21": -11.62506103515625,
+              "17": -12.25006103515625
+            },
+            {
+              "11": -7.545662811025977e-05,
+              "248046": -9.500075340270996,
+              "271": -15.250075340270996,
+              "13": -15.500075340270996,
+              "16": -16.375076293945312
+            }
+          ]
+        },
+        {
+          "request_id": "4",
+          "text": "70931582",
+          "token_ids": [
+            22,
+            15,
+            24,
+            18,
+            16,
+            20,
+            23,
+            17
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "22": -0.006107714027166367,
+              "760": -7.068607807159424,
+              "40": -7.256107807159424,
+              "71093": -8.193607330322266,
+              "1919": -8.443607330322266
+            },
+            {
+              "15": -0.00021205084340181202,
+              "248046": -8.625211715698242,
+              "13": -12.125211715698242,
+              "18": -12.187711715698242,
+              "24": -12.250211715698242
+            },
+            {
+              "24": -7.462222856702283e-05,
+              "248046": -9.75007438659668,
+              "23": -12.68757438659668,
+              "15": -13.00007438659668,
+              "18": -13.06257438659668
+            },
+            {
+              "18": -0.0001754606782924384,
+              "248046": -8.812675476074219,
+              "16": -12.187675476074219,
+              "17": -12.562675476074219,
+              "15": -13.000175476074219
+            },
+            {
+              "16": -0.0003022690652869642,
+              "248046": -8.1878023147583,
+              "17": -12.4378023147583,
+              "220": -12.8753023147583,
+              "15": -12.9378023147583
+            },
+            {
+              "20": -0.0001382732152706012,
+              "248046": -9.125138282775879,
+              "23": -12.187638282775879,
+              "21": -12.312638282775879,
+              "15": -12.812638282775879
+            },
+            {
+              "23": -8.201262244256213e-05,
+              "248046": -9.687582015991211,
+              "22": -12.375082015991211,
+              "24": -12.687582015991211,
+              "15": -13.187582015991211
+            },
+            {
+              "17": -5.698041422874667e-05,
+              "248046": -10.062557220458984,
+              "19": -12.812557220458984,
+              "16": -13.187557220458984,
+              "18": -13.250057220458984
+            }
+          ]
+        },
+        {
+          "request_id": "5",
+          "text": "18492073",
+          "token_ids": [
+            16,
+            23,
+            19,
+            24,
+            17,
+            15,
+            22,
+            18
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "16": -0.005330041982233524,
+              "760": -7.1303300857543945,
+              "71093": -7.3803300857543945,
+              "40": -7.6303300857543945,
+              "58": -8.317830085754395
+            },
+            {
+              "23": -9.536288416711614e-05,
+              "248046": -10.00009536743164,
+              "13": -10.75009536743164,
+              "15": -11.93759536743164,
+              "24": -12.18759536743164
+            },
+            {
+              "19": -5.745722592109814e-05,
+              "248046": -10.312557220458984,
+              "20": -12.125057220458984,
+              "17": -12.937557220458984,
+              "18": -13.000057220458984
+            },
+            {
+              "24": -3.218598794774152e-05,
+              "248046": -10.875032424926758,
+              "23": -13.000032424926758,
+              "22": -13.062532424926758,
+              "220": -13.812532424926758
+            },
+            {
+              "17": -8.356221951544285e-05,
+              "248046": -10.187583923339844,
+              "220": -11.562583923339844,
+              "22": -12.000083923339844,
+              "18": -12.437583923339844
+            },
+            {
+              "15": -4.279521817807108e-05,
+              "248046": -10.625042915344238,
+              "24": -12.312542915344238,
+              "18": -13.125042915344238,
+              "22": -13.125042915344238
+            },
+            {
+              "22": -6.23445157543756e-05,
+              "248046": -10.812561988830566,
+              "17": -11.375061988830566,
+              "18": -12.312561988830566,
+              "24": -12.312561988830566
+            },
+            {
+              "18": -5.125867755850777e-05,
+              "248046": -11.187551498413086,
+              "20": -11.312551498413086,
+              "15": -12.312551498413086,
+              "17": -12.500051498413086
+            }
+          ]
+        },
+        {
+          "request_id": "6",
+          "text": "45,63,95",
+          "token_ids": [
+            19,
+            20,
+            11,
+            21,
+            18,
+            11,
+            24,
+            20
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "19": -0.0028973526787012815,
+              "16": -6.377897262573242,
+              "248046": -9.065397262573242,
+              "9764": -9.190397262573242,
+              "21": -9.252897262573242
+            },
+            {
+              "20": -0.0002641328901518136,
+              "21": -9.125264167785645,
+              "19": -10.125264167785645,
+              "22": -10.437764167785645,
+              "17": -10.937764167785645
+            },
+            {
+              "11": -0.00015722468378953636,
+              "248046": -9.250157356262207,
+              "220": -11.125157356262207,
+              "198": -11.187657356262207,
+              "271": -11.375157356262207
+            },
+            {
+              "21": -0.28134825825691223,
+              "220": -1.4063482284545898,
+              "22": -9.90634822845459,
+              "20": -10.03134822845459,
+              "19": -10.40634822845459
+            },
+            {
+              "18": -0.0001382732152706012,
+              "19": -10.125138282775879,
+              "17": -10.500138282775879,
+              "16": -10.750138282775879,
+              "20": -10.875138282775879
+            },
+            {
+              "11": -5.7099616242339835e-05,
+              "248046": -9.937557220458984,
+              "24": -13.312557220458984,
+              "13": -13.437557220458984,
+              "26": -13.687557220458984
+            },
+            {
+              "24": -0.00013279033009894192,
+              "16": -10.25013256072998,
+              "23": -10.50013256072998,
+              "22": -10.68763256072998,
+              "21": -10.93763256072998
+            },
+            {
+              "20": -0.00012432756193447858,
+              "19": -10.625123977661133,
+              "21": -10.625123977661133,
+              "18": -10.937623977661133,
+              "16": -11.000123977661133
+            }
+          ]
+        },
+        {
+          "request_id": "7",
+          "text": "12,18,24",
+          "token_ids": [
+            16,
+            17,
+            11,
+            16,
+            23,
+            11,
+            17,
+            19
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "16": -0.004798919428139925,
+              "220": -5.629798889160156,
+              "248046": -8.692298889160156,
+              "22": -8.879798889160156,
+              "9764": -8.942298889160156
+            },
+            {
+              "17": -8.570780482841656e-05,
+              "11": -10.625085830688477,
+              "23": -10.625085830688477,
+              "16": -11.000085830688477,
+              "15": -11.187585830688477
+            },
+            {
+              "11": -3.528532761265524e-05,
+              "16": -11.625035285949707,
+              "248046": -11.750035285949707,
+              "198": -12.125035285949707,
+              "220": -12.312535285949707
+            },
+            {
+              "16": -0.02976800501346588,
+              "220": -3.5297679901123047,
+              "17": -11.404767990112305,
+              "22": -12.904767990112305,
+              "18": -13.154767990112305
+            },
+            {
+              "23": -2.145764938177308e-06,
+              "22": -13.500001907348633,
+              "19": -15.000001907348633,
+              "21": -15.750001907348633,
+              "20": -16.187501907348633
+            },
+            {
+              "11": -2.0265558760002023e-06,
+              "17": -14.062501907348633,
+              "13": -14.937501907348633,
+              "248046": -15.250001907348633,
+              "3709": -15.437501907348633
+            },
+            {
+              "17": -5.483612312673358e-06,
+              "18": -12.500005722045898,
+              "16": -13.875005722045898,
+              "220": -14.125005722045898,
+              "19": -16.6250057220459
+            },
+            {
+              "19": -5.960462772236497e-07,
+              "18": -15.062500953674316,
+              "248046": -16.125,
+              "16": -16.5,
+              "15": -17.4375
+            }
+          ]
+        }
+      ],
+      "correct": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "stage": "warmup1",
+      "seconds": 3.2264104220084846,
+      "ranks": [
+        {
+          "rank": 0,
+          "continuous": {
+            "rank": 0,
+            "eligible": 0,
+            "native_hits": 0,
+            "qmm_consumed": 0,
+            "failed": 0,
+            "max_scale_ratio": 0,
+            "path": "calls-rank0-warmup1.jsonl.gz",
+            "sha256": "1a610ff14e8aa82784a6a67ed7216ffc3c31021b2f076283846999590c0916c0"
+          },
+          "alias": null,
+          "stage": "warmup1",
+          "fault": false,
+          "hit": null,
+          "logits": [
+            {
+              "sha256": "d3f4a77595974a689300a08722eb4f91cf714b1c74830978ef3f87effba218ce",
+              "finite": true,
+              "hidden_sha256": "7a72eb90f81c227c055096ff414d566511b7f3ccaeefd9733746c3da218924f2",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "7177a1743fa00fd24597e936a40201f9226a18e8be60a6fa987b12a5d6d38383",
+              "finite": true,
+              "hidden_sha256": "e08760f79a7db3522064c66109643bd7caba6088dae5d248a1c72875a8eee3d6",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "0fdc3185b89912e9354a9e17b9e913b8a7680575ca00cf0cbe809b09e5e722db",
+              "finite": true,
+              "hidden_sha256": "e89e166414fa8b09fb6d1b32de606f587eb195198bc57122ff06485f82f7c9db",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "79577cca18763be4ef42cb1a5fc2522c1a60595212cac26e13fc0bb9b7bc6a3a",
+              "finite": true,
+              "hidden_sha256": "4b30d7a1b7e81ef29c5ba64cfe993921817ae8023dd73c006b53f16e597bc87d",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "02d5b5f03f69e6b1e83e1b6cf444f2b2b0226a9888b9bd1131cb5f672cf16f55",
+              "finite": true,
+              "hidden_sha256": "643446a74561e34d1041e053f3fa3eeb70800adb6dd4da74b517683e72beb346",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "130d7800d0e99bab833e15d9dc79c147c42a8ed18b3fc28f707e0c8360370296",
+              "finite": true,
+              "hidden_sha256": "1d3531706cfbb19aa2532303022cab3e3ab8483969a14e644132a3c36e5649eb",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "9f2bacf68cd5d865bfd06ac6363495122dd4ca4087067566753eead264f03a2a",
+              "finite": true,
+              "hidden_sha256": "d257190f78042885c02f163d58e5e9efcb2e8332e93e30d23a7caab46e2f3094",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "f02a679b2097636f91eef39ad1c1ad90cbd9cedc570926f9e22119babfabf7ef",
+              "finite": true,
+              "hidden_sha256": "45f560dda3525dcd1eb28c780dacba0c836653b84c0b71632cafb1de373c5cd5",
+              "hidden_finite": true
+            }
+          ],
+          "apis": {},
+          "views": {},
+          "first_logits": null,
+          "captured": false,
+          "schedule": [
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "computed": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": false,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                37,
+                35,
+                38,
+                34,
+                54,
+                54,
+                78,
+                68
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                38,
+                36,
+                39,
+                35,
+                55,
+                55,
+                79,
+                69
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                39,
+                37,
+                40,
+                36,
+                56,
+                56,
+                80,
+                70
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                40,
+                38,
+                41,
+                37,
+                57,
+                57,
+                81,
+                71
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                41,
+                39,
+                42,
+                38,
+                58,
+                58,
+                82,
+                72
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                42,
+                40,
+                43,
+                39,
+                59,
+                59,
+                83,
+                73
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            }
+          ],
+          "layer_trace": []
+        },
+        {
+          "rank": 1,
+          "continuous": {
+            "rank": 1,
+            "eligible": 0,
+            "native_hits": 0,
+            "qmm_consumed": 0,
+            "failed": 0,
+            "max_scale_ratio": 0,
+            "path": "calls-rank1-warmup1.jsonl.gz",
+            "sha256": "5804fb996a2f6e4a86851bc9f1c90f0414889d6b1b46dfa15636bebd821fc501"
+          },
+          "alias": null,
+          "stage": "warmup1",
+          "fault": false,
+          "hit": null,
+          "logits": [
+            {
+              "sha256": "d3f4a77595974a689300a08722eb4f91cf714b1c74830978ef3f87effba218ce",
+              "finite": true,
+              "hidden_sha256": "7a72eb90f81c227c055096ff414d566511b7f3ccaeefd9733746c3da218924f2",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "7177a1743fa00fd24597e936a40201f9226a18e8be60a6fa987b12a5d6d38383",
+              "finite": true,
+              "hidden_sha256": "e08760f79a7db3522064c66109643bd7caba6088dae5d248a1c72875a8eee3d6",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "0fdc3185b89912e9354a9e17b9e913b8a7680575ca00cf0cbe809b09e5e722db",
+              "finite": true,
+              "hidden_sha256": "e89e166414fa8b09fb6d1b32de606f587eb195198bc57122ff06485f82f7c9db",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "79577cca18763be4ef42cb1a5fc2522c1a60595212cac26e13fc0bb9b7bc6a3a",
+              "finite": true,
+              "hidden_sha256": "4b30d7a1b7e81ef29c5ba64cfe993921817ae8023dd73c006b53f16e597bc87d",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "02d5b5f03f69e6b1e83e1b6cf444f2b2b0226a9888b9bd1131cb5f672cf16f55",
+              "finite": true,
+              "hidden_sha256": "643446a74561e34d1041e053f3fa3eeb70800adb6dd4da74b517683e72beb346",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "130d7800d0e99bab833e15d9dc79c147c42a8ed18b3fc28f707e0c8360370296",
+              "finite": true,
+              "hidden_sha256": "1d3531706cfbb19aa2532303022cab3e3ab8483969a14e644132a3c36e5649eb",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "9f2bacf68cd5d865bfd06ac6363495122dd4ca4087067566753eead264f03a2a",
+              "finite": true,
+              "hidden_sha256": "d257190f78042885c02f163d58e5e9efcb2e8332e93e30d23a7caab46e2f3094",
+              "hidden_finite": true
+            },
+            {
+              "sha256": "f02a679b2097636f91eef39ad1c1ad90cbd9cedc570926f9e22119babfabf7ef",
+              "finite": true,
+              "hidden_sha256": "45f560dda3525dcd1eb28c780dacba0c836653b84c0b71632cafb1de373c5cd5",
+              "hidden_finite": true
+            }
+          ],
+          "apis": {},
+          "views": {},
+          "first_logits": null,
+          "captured": false,
+          "schedule": [
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "computed": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": false,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                37,
+                35,
+                38,
+                34,
+                54,
+                54,
+                78,
+                68
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                38,
+                36,
+                39,
+                35,
+                55,
+                55,
+                79,
+                69
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                39,
+                37,
+                40,
+                36,
+                56,
+                56,
+                80,
+                70
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                40,
+                38,
+                41,
+                37,
+                57,
+                57,
+                81,
+                71
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                41,
+                39,
+                42,
+                38,
+                58,
+                58,
+                82,
+                72
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            },
+            {
+              "ids": [
+                "8-ba163d27",
+                "9-be841b1f",
+                "10-bf5e756f",
+                "11-9daa5c9f",
+                "12-bc2ce871",
+                "13-a88bcc10",
+                "14-8e3ef8a9",
+                "15-b6015ac6"
+              ],
+              "counts": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "computed": [
+                42,
+                40,
+                43,
+                39,
+                59,
+                59,
+                83,
+                73
+              ],
+              "lengths": [
+                36,
+                34,
+                37,
+                33,
+                53,
+                53,
+                77,
+                67
+              ],
+              "decode": true,
+              "prompts": [
+                "0633eaa1407f00174557af87fbf83a115aca7cc7e4fe8e7153febae3400504c4",
+                "359dd49a78b54606f6bcb150931ef9e06b4062998e4fa6280651fcdb18bd8b62",
+                "735dc730293aae5cd5a0c2aff2913c5d8fdf97a28fd50828206514f53a1cca2d",
+                "765eeeaa690b183b89a880b789b560f45960821d6214c5a669e1fd8577c57f29",
+                "ede76afcae91b08dbf693cc696e664b76cced47691ba03cf5d5bc46fb365ef06",
+                "23ad312c404939bb5c47dc9370dedf3b8ce6ea7f1752cfb3be14ad36571ceac2",
+                "61416bb86db53f8b0578ba8e9e339dca8b02f80b168c6b53a49b5ec49c7bd481",
+                "8466f77ae366440eb1e8911157c8e07759044bad5f672603a82a0097a58f5108"
+              ]
+            }
+          ],
+          "layer_trace": []
+        }
+      ],
+      "outputs": [
+        {
+          "request_id": "8",
+          "text": "21, 22, ",
+          "token_ids": [
+            17,
+            16,
+            11,
+            220,
+            17,
+            17,
+            11,
+            220
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "17": -0.00033825874561443925,
+              "248046": -8.125338554382324,
+              "16": -12.375338554382324,
+              "248069": -12.375338554382324,
+              "760": -12.750338554382324
+            },
+            {
+              "16": -4.0768743929220363e-05,
+              "17": -10.500041007995605,
+              "11": -12.062541007995605,
+              "15": -12.437541007995605,
+              "248046": -13.500041007995605
+            },
+            {
+              "11": -7.271739832503954e-06,
+              "248046": -12.375007629394531,
+              "17": -13.000007629394531,
+              "198": -15.437507629394531,
+              "220": -15.500007629394531
+            },
+            {
+              "220": -0.008615585044026375,
+              "17": -4.758615493774414,
+              "198": -14.821115493774414,
+              "18": -15.321115493774414,
+              "248046": -16.008615493774414
+            },
+            {
+              "17": -1.1920920996999484e-06,
+              "18": -14.375000953674316,
+              "248046": -14.750000953674316,
+              "16": -15.812500953674316,
+              "19": -16.062501907348633
+            },
+            {
+              "17": -1.168244216387393e-05,
+              "248046": -12.250011444091797,
+              "18": -12.562511444091797,
+              "16": -13.250011444091797,
+              "19": -14.312511444091797
+            },
+            {
+              "11": -5.960446742392378e-06,
+              "248046": -12.062505722045898,
+              "13": -16.5000057220459,
+              "17": -16.9375057220459,
+              "26": -17.8750057220459
+            },
+            {
+              "220": -3.4570632578834193e-06,
+              "248046": -12.687503814697266,
+              "17": -15.687503814697266,
+              "58317": -16.687503814697266,
+              "198": -17.250003814697266
+            }
+          ]
+        },
+        {
+          "request_id": "9",
+          "text": "2, 4, 6,",
+          "token_ids": [
+            17,
+            11,
+            220,
+            19,
+            11,
+            220,
+            21,
+            11
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "17": -0.0006581762572750449,
+              "248046": -7.75065803527832,
+              "15": -10.12565803527832,
+              "760": -10.18815803527832,
+              "16": -10.56315803527832
+            },
+            {
+              "11": -3.755022044060752e-05,
+              "248046": -10.37503719329834,
+              "19": -12.93753719329834,
+              "13": -14.00003719329834,
+              "198": -14.06253719329834
+            },
+            {
+              "220": -0.47408750653266907,
+              "19": -0.9740874767303467,
+              "248046": -12.224087715148926,
+              "21": -13.661587715148926,
+              "18": -14.224087715148926
+            },
+            {
+              "19": -8.106198947643861e-06,
+              "21": -13.187507629394531,
+              "16": -13.437507629394531,
+              "18": -13.562507629394531,
+              "23": -13.562507629394531
+            },
+            {
+              "11": -1.919251008075662e-05,
+              "248046": -10.875019073486328,
+              "13": -16.375019073486328,
+              "21": -16.500019073486328,
+              "271": -17.000019073486328
+            },
+            {
+              "220": -1.6927575416048057e-05,
+              "248046": -11.062517166137695,
+              "21": -14.437517166137695,
+              "58317": -15.312517166137695,
+              "2423": -16.125017166137695
+            },
+            {
+              "21": -1.0371154530730564e-05,
+              "23": -12.25001049041748,
+              "20": -12.75001049041748,
+              "16": -13.75001049041748,
+              "248046": -14.43751049041748
+            },
+            {
+              "11": -6.9141146923357155e-06,
+              "248046": -11.875006675720215,
+              "23": -17.62500762939453,
+              "13": -17.87500762939453,
+              "271": -18.81250762939453
+            }
+          ]
+        },
+        {
+          "request_id": "10",
+          "text": "40, 39, ",
+          "token_ids": [
+            19,
+            15,
+            11,
+            220,
+            18,
+            24,
+            11,
+            220
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "19": -0.0008378094644285738,
+              "248046": -7.938337802886963,
+              "20": -9.625838279724121,
+              "18": -9.938338279724121,
+              "16": -10.250838279724121
+            },
+            {
+              "15": -0.00011085849109804258,
+              "24": -10.125110626220703,
+              "16": -10.500110626220703,
+              "18": -11.750110626220703,
+              "17": -11.937610626220703
+            },
+            {
+              "11": -0.00023326536756940186,
+              "248046": -8.87523365020752,
+              "18": -10.00023365020752,
+              "220": -11.12523365020752,
+              "198": -11.87523365020752
+            },
+            {
+              "220": -0.2812120318412781,
+              "18": -1.4062120914459229,
+              "19": -9.906211853027344,
+              "248046": -13.218711853027344,
+              "16": -13.718711853027344
+            },
+            {
+              "18": -6.270212179515511e-05,
+              "19": -9.750062942504883,
+              "24": -13.437562942504883,
+              "17": -13.875062942504883,
+              "16": -13.937562942504883
+            },
+            {
+              "24": -1.4185804502631072e-05,
+              "23": -11.375014305114746,
+              "22": -14.000014305114746,
+              "16": -14.687514305114746,
+              "21": -14.750014305114746
+            },
+            {
+              "11": -1.4662634384876583e-05,
+              "248046": -11.312514305114746,
+              "13": -14.062514305114746,
+              "18": -14.875014305114746,
+              "1116": -15.500014305114746
+            },
+            {
+              "220": -5.8412379075889476e-06,
+              "248046": -12.437505722045898,
+              "58317": -14.625005722045898,
+              "18": -14.750005722045898,
+              "2423": -14.875005722045898
+            }
+          ]
+        },
+        {
+          "request_id": "11",
+          "text": "1, 4, 9,",
+          "token_ids": [
+            16,
+            11,
+            220,
+            19,
+            11,
+            220,
+            24,
+            11
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "16": -0.0010838593589141965,
+              "248046": -7.376083850860596,
+              "760": -8.876084327697754,
+              "19": -9.751084327697754,
+              "15": -10.001084327697754
+            },
+            {
+              "11": -0.00018082413589581847,
+              "248046": -8.875181198120117,
+              "19": -11.437681198120117,
+              "220": -11.625181198120117,
+              "13": -11.937681198120117
+            },
+            {
+              "220": -0.016042323783040047,
+              "19": -4.141042232513428,
+              "248046": -13.266042709350586,
+              "24": -13.328542709350586,
+              "16": -13.641042709350586
+            },
+            {
+              "19": -9.07141511561349e-05,
+              "24": -10.500090599060059,
+              "16": -10.875090599060059,
+              "17": -10.875090599060059,
+              "18": -11.125090599060059
+            },
+            {
+              "11": -0.00012718822108581662,
+              "248046": -9.000126838684082,
+              "24": -13.062626838684082,
+              "13": -14.250126838684082,
+              "271": -15.375126838684082
+            },
+            {
+              "220": -2.0384579329402186e-05,
+              "248046": -11.562520027160645,
+              "24": -11.625020027160645,
+              "271": -15.250020027160645,
+              "471": -15.656270027160645
+            },
+            {
+              "24": -6.103329360485077e-05,
+              "16": -10.62506103515625,
+              "23": -11.43756103515625,
+              "21": -11.62506103515625,
+              "17": -12.25006103515625
+            },
+            {
+              "11": -7.545662811025977e-05,
+              "248046": -9.500075340270996,
+              "271": -15.250075340270996,
+              "13": -15.500075340270996,
+              "16": -16.375076293945312
+            }
+          ]
+        },
+        {
+          "request_id": "12",
+          "text": "70931582",
+          "token_ids": [
+            22,
+            15,
+            24,
+            18,
+            16,
+            20,
+            23,
+            17
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "22": -0.006107714027166367,
+              "760": -7.068607807159424,
+              "40": -7.256107807159424,
+              "71093": -8.193607330322266,
+              "1919": -8.443607330322266
+            },
+            {
+              "15": -0.00021205084340181202,
+              "248046": -8.625211715698242,
+              "13": -12.125211715698242,
+              "18": -12.187711715698242,
+              "24": -12.250211715698242
+            },
+            {
+              "24": -7.462222856702283e-05,
+              "248046": -9.75007438659668,
+              "23": -12.68757438659668,
+              "15": -13.00007438659668,
+              "18": -13.06257438659668
+            },
+            {
+              "18": -0.0001754606782924384,
+              "248046": -8.812675476074219,
+              "16": -12.187675476074219,
+              "17": -12.562675476074219,
+              "15": -13.000175476074219
+            },
+            {
+              "16": -0.0003022690652869642,
+              "248046": -8.1878023147583,
+              "17": -12.4378023147583,
+              "220": -12.8753023147583,
+              "15": -12.9378023147583
+            },
+            {
+              "20": -0.0001382732152706012,
+              "248046": -9.125138282775879,
+              "23": -12.187638282775879,
+              "21": -12.312638282775879,
+              "15": -12.812638282775879
+            },
+            {
+              "23": -8.201262244256213e-05,
+              "248046": -9.687582015991211,
+              "22": -12.375082015991211,
+              "24": -12.687582015991211,
+              "15": -13.187582015991211
+            },
+            {
+              "17": -5.698041422874667e-05,
+              "248046": -10.062557220458984,
+              "19": -12.812557220458984,
+              "16": -13.187557220458984,
+              "18": -13.250057220458984
+            }
+          ]
+        },
+        {
+          "request_id": "13",
+          "text": "18492073",
+          "token_ids": [
+            16,
+            23,
+            19,
+            24,
+            17,
+            15,
+            22,
+            18
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "16": -0.005330041982233524,
+              "760": -7.1303300857543945,
+              "71093": -7.3803300857543945,
+              "40": -7.6303300857543945,
+              "58": -8.317830085754395
+            },
+            {
+              "23": -9.536288416711614e-05,
+              "248046": -10.00009536743164,
+              "13": -10.75009536743164,
+              "15": -11.93759536743164,
+              "24": -12.18759536743164
+            },
+            {
+              "19": -5.745722592109814e-05,
+              "248046": -10.312557220458984,
+              "20": -12.125057220458984,
+              "17": -12.937557220458984,
+              "18": -13.000057220458984
+            },
+            {
+              "24": -3.218598794774152e-05,
+              "248046": -10.875032424926758,
+              "23": -13.000032424926758,
+              "22": -13.062532424926758,
+              "220": -13.812532424926758
+            },
+            {
+              "17": -8.356221951544285e-05,
+              "248046": -10.187583923339844,
+              "220": -11.562583923339844,
+              "22": -12.000083923339844,
+              "18": -12.437583923339844
+            },
+            {
+              "15": -4.279521817807108e-05,
+              "248046": -10.625042915344238,
+              "24": -12.312542915344238,
+              "18": -13.125042915344238,
+              "22": -13.125042915344238
+            },
+            {
+              "22": -6.23445157543756e-05,
+              "248046": -10.812561988830566,
+              "17": -11.375061988830566,
+              "18": -12.312561988830566,
+              "24": -12.312561988830566
+            },
+            {
+              "18": -5.125867755850777e-05,
+              "248046": -11.187551498413086,
+              "20": -11.312551498413086,
+              "15": -12.312551498413086,
+              "17": -12.500051498413086
+            }
+          ]
+        },
+        {
+          "request_id": "14",
+          "text": "45,63,95",
+          "token_ids": [
+            19,
+            20,
+            11,
+            21,
+            18,
+            11,
+            24,
+            20
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "19": -0.0028973526787012815,
+              "16": -6.377897262573242,
+              "248046": -9.065397262573242,
+              "9764": -9.190397262573242,
+              "21": -9.252897262573242
+            },
+            {
+              "20": -0.0002641328901518136,
+              "21": -9.125264167785645,
+              "19": -10.125264167785645,
+              "22": -10.437764167785645,
+              "17": -10.937764167785645
+            },
+            {
+              "11": -0.00015722468378953636,
+              "248046": -9.250157356262207,
+              "220": -11.125157356262207,
+              "198": -11.187657356262207,
+              "271": -11.375157356262207
+            },
+            {
+              "21": -0.28134825825691223,
+              "220": -1.4063482284545898,
+              "22": -9.90634822845459,
+              "20": -10.03134822845459,
+              "19": -10.40634822845459
+            },
+            {
+              "18": -0.0001382732152706012,
+              "19": -10.125138282775879,
+              "17": -10.500138282775879,
+              "16": -10.750138282775879,
+              "20": -10.875138282775879
+            },
+            {
+              "11": -5.7099616242339835e-05,
+              "248046": -9.937557220458984,
+              "24": -13.312557220458984,
+              "13": -13.437557220458984,
+              "26": -13.687557220458984
+            },
+            {
+              "24": -0.00013279033009894192,
+              "16": -10.25013256072998,
+              "23": -10.50013256072998,
+              "22": -10.68763256072998,
+              "21": -10.93763256072998
+            },
+            {
+              "20": -0.00012432756193447858,
+              "19": -10.625123977661133,
+              "21": -10.625123977661133,
+              "18": -10.937623977661133,
+              "16": -11.000123977661133
+            }
+          ]
+        },
+        {
+          "request_id": "15",
+          "text": "12,18,24",
+          "token_ids": [
+            16,
+            17,
+            11,
+            16,
+            23,
+            11,
+            17,
+            19
+          ],
+          "finish_reason": "length",
+          "logprobs": [
+            {
+              "16": -0.004798919428139925,
+              "220": -5.629798889160156,
+              "248046": -8.692298889160156,
+              "22": -8.879798889160156,
+              "9764": -8.942298889160156
+            },
+            {
+              "17": -8.570780482841656e-05,
+              "11": -10.625085830688477,
+              "23": -10.625085830688477,
+              "16": -11.000085830688477,
+              "15": -11.187585830688477
+            },
+            {
+              "11": -3.528532761265524e-05,
+              "16": -11.625035285949707,
+              "248046": -11.750035285949707,
+              "198": -12.125035285949707,
+              "220": -12.312535285949707
+            },
+            {
+              "16": -0.02976800501346588,
+              "220": -3.5297679901123047,
+              "17": -11.404767990112305,
+              "22": -12.904767990112305,
+              "18": -13.154767990112305
+            },
+            {
+              "23": -2.145764938177308e-06,
+              "22": -13.500001907348633,
+              "19": -15.000001907348633,
+              "21": -15.750001907348633,
+              "20": -16.187501907348633
+            },
+            {
+              "11": -2.0265558760002023e-06,
+              "17": -14.062501907348633,
+              "13": -14.937501907348633,
+              "248046": -15.250001907348633,
+              "3709": -15.437501907348633
+            },
+            {
+              "17": -5.483612312673358e-06,
+              "18": -12.500005722045898,
+              "16": -13.875005722045898,
+              "220": -14.125005722045898,
+              "19": -16.6250057220459
+            },
+            {
+              "19": -5.960462772236497e-07,
+              "18": -15.062500953674316,
+              "248046": -16.125,
+              "16": -16.5,
+              "15": -17.4375
+            }
+          ]
+        }
+      ],
+      "correct": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "install": [
+    {
+      "rank": 0,
+      "model": "Qwen3_5ForConditionalGeneration",
+      "target": "language_model.model.layers.31.mlp.down_proj",
+      "resolver": {
+        "aclnnDynamicQuantV2GetWorkspaceSize": true,
+        "aclnnDynamicQuantV2": true,
+        "CanUsePTACache": true
+      }
+    },
+    {
+      "rank": 1,
+      "model": "Qwen3_5ForConditionalGeneration",
+      "target": "language_model.model.layers.31.mlp.down_proj",
+      "resolver": {
+        "aclnnDynamicQuantV2GetWorkspaceSize": true,
+        "aclnnDynamicQuantV2": true,
+        "CanUsePTACache": true
+      }
+    }
+  ],
+  "rendered_prompts": [
+    "<|im_start|>user\nList the integers from 21 through 40 in increasing order, separated by commas, with no other text.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nList the first 20 positive even integers in increasing order, separated by commas, with no other text.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nList the integers from 40 down to 21 in decreasing order, separated by commas, with no other text.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nList 1 squared through 12 squared in order, separated by commas, with no other text.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nOutput this exact code, without quotes or explanation: 709315826440982173650048291736<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nOutput this exact code, without quotes or explanation: 184920735660291847350018295764<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nCompute each sum in order: 17+28,19+44,38+57,61+29,48+36,72+19,83+27,56+68. Reply only with the eight results separated by commas.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nSort these numbers from smallest to largest: 73,12,48,96,31,85,24,67,59,42,18,90. Reply only with the sorted numbers separated by commas.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+  ],
+  "level": "L1",
+  "alias_target": null,
+  "error": "Traceback (most recent call last):\n  File \"/study/probe.py\", line 313, in main\n    b=run('baseline',max_tokens=512);b2=run('baseline_repeat',max_tokens=512)\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/study/probe.py\", line 255, in run\n    else:result=llm.generate(prompts,params,use_tqdm=False)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/entrypoints/llm.py\", line 465, in generate\n    return self._run_completion(\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/entrypoints/offline_utils.py\", line 349, in _run_completion\n    return self._run_engine(use_tqdm=use_tqdm, output_type=output_type)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/entrypoints/offline_utils.py\", line 595, in _run_engine\n    step_outputs = self.llm_engine.step()\n                   ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/engine/llm_engine.py\", line 304, in step\n    outputs = self.engine_core.get_output()\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/engine/core_client.py\", line 290, in get_output\n    outputs, model_executed = self.engine_core.step_fn()\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/engine/core.py\", line 594, in step\n    model_output = future.result()\n                   ^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/executor/multiproc_executor.py\", line 91, in result\n    return super().result()\n           ^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/vllm-workspace/vllm/vllm/v1/executor/multiproc_executor.py\", line 95, in _wait_for_response\n    response = self.aggregate(self.get_response())\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/executor/multiproc_executor.py\", line 394, in get_response\n    raise RuntimeError(\nRuntimeError: Worker failed with error 'EXACTLY_ONE_QMM_REQUIRED', please check the stack trace above for the root cause\n"
+}

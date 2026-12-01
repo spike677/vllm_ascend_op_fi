@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "utc": "2026-12-01T04:26:01.985412+00:00",
+      "holders": [
+        {
+          "name": "/pt-930-pointwise-precisioncompare-d5",
+          "image": "cann:9.3.0-910b-ttk",
+          "devices": [
+            "/dev/davinci5"
+          ],
+          "exclusive_to_2_5": true
+        },
+        {
+          "name": "/gyl_test",
+          "image": "quay.io/ascend/vllm-ascend:v0.18.0",
+          "devices": [
+            "/dev/davinci2",
+            "/dev/davinci5"
+          ],
+          "exclusive_to_2_5": false
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-01T04:26:03.101933+00:00",
+      "holders": [
+        {
+          "name": "/gyl_test",
+          "image": "quay.io/ascend/vllm-ascend:v0.18.0",
+          "devices": [
+            "/dev/davinci2",
+            "/dev/davinci5"
+          ],
+          "exclusive_to_2_5": false
+        }
+      ]
+    }
+  ],
+  "holders": [
+    {
+      "name": "/gyl_test",
+      "image": "quay.io/ascend/vllm-ascend:v0.18.0",
+      "devices": [
+        "/dev/davinci2",
+        "/dev/davinci5"
+      ],
+      "exclusive_to_2_5": false
+    }
+  ]
+}

@@ -1,14 +1,217 @@
 {
-  "status": "PENDING_STEP0_AND_DEVICE_ACCESS",
-  "qualified_chains": [],
-  "no_trigger_path_conclusion": false,
-  "reason": "g1 failed device initialization before inference; no new natural-view census executed",
-  "allowed_semantics": "ND view write lost, not historical NZ trigger reproduction",
-  "candidate_categories": [
-    "attention output",
-    "KV views",
-    "GDN conv/ssm state",
-    "aten copy_/index_put_/scatter_"
+  "status": "QUALIFIED",
+  "selected_site": "language_model.model.layers.31.self_attn.attn",
+  "sites": {
+    "language_model.model.layers.3.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.7.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.11.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.15.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.19.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.23.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.27.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.31.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.35.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.39.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.43.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.47.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.51.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.55.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.59.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    },
+    "language_model.model.layers.63.self_attn.attn": {
+      "counts": {
+        "round0.rank0": 8,
+        "round0.rank1": 8,
+        "round1.rank0": 8,
+        "round1.rank1": 8
+      },
+      "valid": true,
+      "qualified": true
+    }
+  },
+  "issues": [],
+  "coverage": [
+    {
+      "round": 0,
+      "rank": 0,
+      "aten_view_writes": 176,
+      "opaque_custom_schemas": {
+        "_C_ascend.npu_gemma_rms_norm.default": 8,
+        "_C_ascend.npu_add_rms_norm_bias.default": 1024
+      },
+      "truncated": false
+    },
+    {
+      "round": 0,
+      "rank": 1,
+      "aten_view_writes": 176,
+      "opaque_custom_schemas": {
+        "_C_ascend.npu_gemma_rms_norm.default": 8,
+        "_C_ascend.npu_add_rms_norm_bias.default": 1024
+      },
+      "truncated": false
+    },
+    {
+      "round": 1,
+      "rank": 0,
+      "aten_view_writes": 176,
+      "opaque_custom_schemas": {
+        "_C_ascend.npu_gemma_rms_norm.default": 8,
+        "_C_ascend.npu_add_rms_norm_bias.default": 1024
+      },
+      "truncated": false
+    },
+    {
+      "round": 1,
+      "rank": 1,
+      "aten_view_writes": 176,
+      "opaque_custom_schemas": {
+        "_C_ascend.npu_gemma_rms_norm.default": 8,
+        "_C_ascend.npu_add_rms_norm_bias.default": 1024
+      },
+      "truncated": false
+    }
   ],
-  "old_python_as_strided_absence_not_exhaustive": true
+  "fidelity": "ND view lost-update semantics; not historical NZ reproduction",
+  "safe_health_boundary": "Ephemeral Attention output; hold original and detached storage until real gate and projection device reads complete. No persistent cache writes redirected.",
+  "source_receipt_sha256": "bfc0a231865ac47600ef5d1c990a16dfe403325c72c4d4abfa5ac971d22be302",
+  "generic_census_limitations": [
+    "ATen slice/view consumers in raw generic census only prove storage propagation, not device value reads. They are not used to qualify the selected chain.",
+    "81 of 176 generic writes per rank/round have no subsequent consumer candidate.",
+    "Opaque custom schemas and Triton kernels are not exhaustively attributed. Only the explicit Attention writer/gate/projection chain is qualified."
+  ]
 }

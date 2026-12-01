@@ -1,0 +1,6 @@
+{
+  "source_sha256": "895e635d4674dae95c03869bb9da4d66617519ea056f5e2b4c671bf7e3c9675c",
+  "library_sha256": "d6f5c7c6421cff811fd335e5fafdcfb5564613a5f34dc51a649ef7699a7687fc",
+  "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+  "command": "source /usr/local/Ascend/cann/set_env.sh\nmkdir -p /study/runtime/vendor/op_api/lib\nc++ -std=c++17 -O2 -Wall -Wextra -Werror -fPIC -shared /study/native_backend.cpp -I/usr/local/Ascend/cann/include -L/usr/local/Ascend/cann/lib64 -lascendcl -lnnopbase -ldl -pthread -Wl,-z,defs -Wl,-soname,libcust_opapi.so -o /study/runtime/vendor/op_api/lib/libcust_opapi.so\n"
+}

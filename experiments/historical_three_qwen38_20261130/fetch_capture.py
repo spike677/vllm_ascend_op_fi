@@ -7,7 +7,8 @@ import pathlib,json,hashlib,base64,zipfile,io
 p=pathlib.Path('/home/dcat-historical-three-20261130')/ATTEMPT
 assert json.loads((p/'exit.json').read_text())['exit_code']==0,'RUN_NOT_FINISHED'
 report=json.loads((p/'evidence/report.json').read_text())
-assert report.get('observer_transparent') and report.get('msprobe_started'),'CAPTURE_NOT_VALIDATED'
+diagnostic=report.get('diagnostic_no_injection') is True and all(r.get('fault') is False for run in report['runs'] for r in run.get('ranks',[]))
+assert (report.get('observer_transparent') or diagnostic) and report.get('msprobe_started'),'CAPTURE_NOT_VALIDATED'
 files=[f for f in p.rglob('*') if f.is_file() and '__pycache__' not in f.parts]
 assert sum(f.stat().st_size for f in files)<100*1024*1024,'ARCHIVE_BUDGET'
 inventory={str(f.relative_to(p)):{'bytes':f.stat().st_size,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()} for f in files}

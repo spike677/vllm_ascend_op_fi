@@ -5,10 +5,16 @@ if not attempt.isalnum():raise ValueError('attempt')
 program="""import pathlib,json,base64,hashlib
 p=pathlib.Path('/home/dcat-historical-three-20261130')/ATTEMPT
 out={}
-for n in ['device-preflight.json','source-manifest.json','source/probe.py','source/review.py','source/native_backend.cpp','source/backend_control.py','build.json','build.log','launch.json','exit.json','controller.log','process.log','evidence/report.json']:
+names=['device-preflight.json','source-manifest.json','build.json','build.log','launch.json','exit.json','controller.log','process.log','evidence/report.json']
+names+=['source/'+n for n in json.loads((p/'source-manifest.json').read_text())]
+ledgers=list((p/'evidence').glob('calls-*.jsonl.gz'))
+assert sum(f.stat().st_size for f in ledgers)<200*1024*1024,'LEDGER_FETCH_BUDGET'
+names += [str(f.relative_to(p)) for f in ledgers]
+names += [str(f.relative_to(p)) for f in (p/'evidence').glob('calls-failure-*.json')]
+for n in names:
  f=p/n
  if f.exists():
-  assert f.stat().st_size<8*1024*1024
+  assert f.stat().st_size<64*1024*1024
   out[n]=base64.b64encode(f.read_bytes()).decode()
 model=pathlib.Path('/home/models/Eco-Tech/Qwen3.8-27B-w8a8')
 ident={f.name:{'bytes':f.stat().st_size,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()} for f in model.iterdir() if f.name in ('config.json','quant_model_description.json') or f.name.endswith('.safetensors.index.json')}
@@ -27,5 +33,5 @@ for name,digest in expected.items():
     assert manifest['source/'+name]['sha256']==digest,'SOURCE_SNAPSHOT_HASH_MISMATCH'
 if 'evidence/report.json' in data:
  report=json.loads((root/'evidence/report.json').read_text())
- print(json.dumps({'status':report['status'],'error':report.get('error'),'stages':[x['stage'] for x in report['runs']],'answers':None if '--brief' in sys.argv else [[o['text'] for o in x['outputs']] for x in report['runs']],'ranks':report.get('install'),'capture_gate':report.get('capture_gate'),'observer_transparent':report.get('observer_transparent')},indent=2))
+ print(json.dumps({'status':report['status'],'error':report.get('error'),'stages':[x['stage'] for x in report['runs']],'answers':None if '--brief' in sys.argv else [[o['text'] for o in x['outputs']] for x in report['runs']],'ranks':[{'rank':x['rank'],'model':x.get('model'),'site_count':len(x.get('continuous_sites') or [])} for x in report.get('install',[])] if '--brief' in sys.argv else report.get('install'),'capture_gate':report.get('capture_gate'),'observer_transparent':report.get('observer_transparent')},indent=2))
 else:print(json.dumps({'files':list(data)}))

@@ -1,5 +1,5 @@
 import copy,unittest
-from gates import deterministic_repeats,eligible_alias,continuous_counts,blocksize_attribution
+from gates import deterministic_repeats,eligible_alias,continuous_counts,blocksize_attribution,capture_reference_valid,numeric_answer_correct,eligible_quant_step
 
 class NewGates(unittest.TestCase):
     def test_four_repeats_and_alignment(self):
@@ -26,6 +26,30 @@ class NewGates(unittest.TestCase):
         ranks=[dict(rank=i,eligible=88,native_hits=88,qmm_consumed=88,failed=0) for i in (0,1)]
         self.assertTrue(continuous_counts(ranks));ranks[1]['qmm_consumed']=87
         self.assertFalse(continuous_counts(ranks))
+
+    def test_format_is_not_an_answer_anomaly(self):
+        self.assertTrue(numeric_answer_correct('Result: [1; 2; 3].','1,2,3'))
+        self.assertFalse(numeric_answer_correct('1,2','1,2,3'))
+        self.assertFalse(numeric_answer_correct('1,3,2','1,2,3'))
+        self.assertTrue(numeric_answer_correct('7093158264 4098217365 0048291736','709315826440982173650048291736'))
+
+    def test_capture_cannot_use_failed_or_incomplete_reference(self):
+        good=dict(status='ANSWER_ANOMALY_PROVEN',answer_anomaly_indices=[0],repeat_exact=True,recovery_exact=True,counts_complete=True)
+        self.assertTrue(capture_reference_valid(good))
+        self.assertFalse(capture_reference_valid(dict(good,status='FAILED')))
+        self.assertFalse(capture_reference_valid(dict(good,recovery_exact=False)))
+        self.assertFalse(capture_reference_valid(dict(good,answer_anomaly_indices=[])))
+        fallback=dict(good,status='LOGITS_CHANGE_ONLY',answer_anomaly_indices=[],logits_changed=True)
+        self.assertTrue(capture_reference_valid(fallback))
+        self.assertFalse(capture_reference_valid(dict(fallback,logits_changed=False)))
+
+    def test_mixed_quant_call_contains_decode(self):
+        rows=dict(counts=[1,63],computed=[50,0],lengths=[50,1000])
+        self.assertTrue(eligible_quant_step('L1',rows))
+        self.assertTrue(eligible_quant_step('L2',rows))
+        rows['computed']=[0,0]
+        self.assertFalse(eligible_quant_step('L1',rows))
+        self.assertTrue(eligible_quant_step('L3',rows))
 
     def test_configuration_is_not_operator_size(self):
         a=dict(repeat_exact=True,fia_block_size=128)

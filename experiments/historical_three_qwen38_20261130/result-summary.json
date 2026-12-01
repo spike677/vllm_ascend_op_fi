@@ -356,5 +356,42 @@
       "path": "evidence/g0-source-audit.json",
       "sha256": "4151b682bd04c5dc8727a0bc2ea3cfc37139eca1141446e0f16fa8ebe8184ed8"
     }
+  },
+  "new_task_20261201": {
+    "status": "IN_PROGRESS",
+    "scope": "Qwen3.8 W8A8 / A2 / 0.26 / CANN9.1 / TP2",
+    "recovery_determinism": {
+      "status": "PASSED_TESTED_CONDITIONS",
+      "evidence": [
+        "g2",
+        "g3",
+        "g5"
+      ],
+      "details": "recovery_determinism_20261201.md"
+    },
+    "alias": {
+      "status": "NATURAL_CHAIN_QUALIFIED_EFFECT_PENDING",
+      "site": "language_model.model.layers.31.self_attn.attn",
+      "census": "alias_census_qwen38_20261201.json"
+    },
+    "batch": {
+      "status": "L2_IN_PROGRESS",
+      "completed": [
+        "g8",
+        "g10",
+        "g11",
+        "g14",
+        "g15",
+        "g16"
+      ],
+      "active": "g17",
+      "excluded_scope_control": "g13: mixed prefill/decode calls skipped; superseded by g14"
+    },
+    "fault33": {
+      "status": "BLOCKED_CONFIGURATION_NOT_EXPRESSIBLE",
+      "details": "fault33_blocksize_result_20261201.md"
+    },
+    "run_index": "g-series-summary.json",
+    "isolation": "ACTIVE_BOUNDED_CARDS_2_5"
   }
 }

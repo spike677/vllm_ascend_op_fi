@@ -42,3 +42,26 @@ def blocksize_attribution(a,b):
             and a['fia_block_size']!=b['fia_block_size']
             and b.get('first_difference')=='first_full_attention.fia.output'
             and b.get('fia_inputs_equal') is True and b.get('earlier_layers_equal') is True)
+
+
+def capture_reference_valid(q):
+    if not all(q.get(k) is True for k in ('repeat_exact','recovery_exact','counts_complete')):
+        return False
+    if q.get('status')=='ANSWER_ANOMALY_PROVEN':
+        return bool(q.get('answer_anomaly_indices'))
+    return q.get('status')=='LOGITS_CHANGE_ONLY' and q.get('logits_changed') is True
+
+
+def numeric_answer_correct(text,reference):
+    """Ignore presentation only; preserve ordered numeric content of fixed tasks."""
+    import re
+    expected=re.findall(r'-?\d+',reference)
+    actual=re.findall(r'-?\d+',text)
+    if len(expected)==1 and len(expected[0])>=20:
+        return ''.join(actual)==expected[0]
+    return bool(expected) and actual==expected
+
+
+def eligible_quant_step(level,rows):
+    """A shared-quant call cannot split prefill rows away from decode rows."""
+    return level=='L3' or any(n>0 and c>=p for n,c,p in zip(rows['counts'],rows['computed'],rows['lengths']))
