@@ -1,0 +1,117 @@
+{
+  "schema": "qwen38.abnormal_selection.v1",
+  "cases": [
+    {
+      "case": "C1",
+      "attempt": "h22",
+      "selected_questions": [
+        1
+      ],
+      "source": {
+        "path": "../artifacts/h22-msprobe-mix-prefill-decode1.zip",
+        "sha256": "3572f1e172038e0f1cbe44ce93e3f8ea8bbe94a656da6908be720b59766f1037"
+      },
+      "zip": {
+        "path": "h22-P1-msprobe-mix-prefill-decode1.zip",
+        "bytes": 2709431,
+        "sha256": "8445f27d9a9ad1b9f34c337f530bb7430df764b546b74ffd33bd38775ede701d"
+      },
+      "evidence": "h22-P1-evidence.json",
+      "steps": {
+        "baseline": [
+          0,
+          1
+        ],
+        "fault": [
+          8,
+          9
+        ]
+      },
+      "ranks": [
+        0,
+        1
+      ],
+      "layers": 64
+    },
+    {
+      "case": "C2",
+      "attempt": "h23",
+      "selected_questions": [
+        1
+      ],
+      "source": {
+        "path": "../artifacts/h23-msprobe-mix-prefill-decode1.zip",
+        "sha256": "7e1fd925f3ddfbd98a8ad598a553cb183965470a93d4e9a6f72007c256ec3f33"
+      },
+      "zip": {
+        "path": "h23-P1-msprobe-mix-prefill-decode1.zip",
+        "bytes": 2787354,
+        "sha256": "f283194d5e94700df8a41514d7c7bfb030202049045ad3235f67e3ee01e2b924"
+      },
+      "evidence": "h23-P1-evidence.json",
+      "steps": {
+        "baseline": [
+          0,
+          1
+        ],
+        "fault": [
+          8,
+          9
+        ]
+      },
+      "ranks": [
+        0,
+        1
+      ],
+      "layers": 64
+    },
+    {
+      "case": "C3",
+      "attempt": "h26",
+      "selected_questions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "abnormal_questions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "normal_context_question": 7,
+      "zip": {
+        "path": "../artifacts/h26-msprobe-mix-prefill-decode2.zip",
+        "bytes": 3317657,
+        "sha256": "6e30fb8cfae27585d45f8f860b9ada22a00693595ec412503696893bbd875938"
+      },
+      "reason": "Keep original eight-request execution context and whole-batch statistics; Q7 is context, not an abnormal case.",
+      "steps": {
+        "baseline": [
+          0,
+          1,
+          2
+        ],
+        "fault": [
+          3,
+          4,
+          5
+        ]
+      },
+      "ranks": [
+        0,
+        1
+      ],
+      "layers": 64
+    }
+  ],
+  "originals_unchanged": true
+}
