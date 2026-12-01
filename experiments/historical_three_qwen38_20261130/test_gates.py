@@ -1,5 +1,5 @@
 import copy,unittest
-from gates import deterministic_repeats,eligible_alias,continuous_counts,blocksize_attribution,capture_reference_valid,numeric_answer_correct,eligible_quant_step
+from gates import deterministic_repeats,eligible_alias,continuous_counts,blocksize_attribution,capture_reference_valid,numeric_answer_correct,eligible_quant_step,batch_fallback_coverage
 
 class NewGates(unittest.TestCase):
     def test_four_repeats_and_alignment(self):
@@ -42,6 +42,7 @@ class NewGates(unittest.TestCase):
         fallback=dict(good,status='LOGITS_CHANGE_ONLY',answer_anomaly_indices=[],logits_changed=True)
         self.assertTrue(capture_reference_valid(fallback))
         self.assertFalse(capture_reference_valid(dict(fallback,logits_changed=False)))
+        self.assertFalse(capture_reference_valid(dict(fallback,level='L3')))
 
     def test_mixed_quant_call_contains_decode(self):
         rows=dict(counts=[1,63],computed=[50,0],lengths=[50,1000])
@@ -50,6 +51,14 @@ class NewGates(unittest.TestCase):
         rows['computed']=[0,0]
         self.assertFalse(eligible_quant_step('L1',rows))
         self.assertTrue(eligible_quant_step('L3',rows))
+
+    def test_batch_fallback_requires_all_levels_and_batch_compositions(self):
+        base=dict(status='NO_FINAL_ANSWER_ANOMALY_IN_TESTED_CORPUS',answer_anomaly_indices=[],repeat_exact=True,recovery_exact=True,counts_complete=True)
+        rows=[dict(base,level=l,mixed=m,corpus='long' if m else 'extended') for l in ('L1','L2','L3') for m in (False,True)]
+        self.assertTrue(batch_fallback_coverage(rows))
+        self.assertFalse(batch_fallback_coverage(rows[:-1]))
+        rows[-1]['recovery_exact']=False
+        self.assertFalse(batch_fallback_coverage(rows))
 
     def test_configuration_is_not_operator_size(self):
         a=dict(repeat_exact=True,fia_block_size=128)

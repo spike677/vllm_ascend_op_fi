@@ -49,7 +49,9 @@ def capture_reference_valid(q):
         return False
     if q.get('status')=='ANSWER_ANOMALY_PROVEN':
         return bool(q.get('answer_anomaly_indices'))
-    return q.get('status')=='LOGITS_CHANGE_ONLY' and q.get('logits_changed') is True
+    if q.get('status')!='LOGITS_CHANGE_ONLY' or q.get('logits_changed') is not True:return False
+    if q.get('level') in ('L1','L2','L3') and not batch_fallback_coverage(q.get('fallback_sources',[])):return False
+    return True
 
 
 def numeric_answer_correct(text,reference):
@@ -65,3 +67,17 @@ def numeric_answer_correct(text,reference):
 def eligible_quant_step(level,rows):
     """A shared-quant call cannot split prefill rows away from decode rows."""
     return level=='L3' or any(n>0 and c>=p for n,c,p in zip(rows['counts'],rows['computed'],rows['lengths']))
+
+
+def batch_fallback_coverage(records):
+    required={(level,kind) for level in ('L1','L2','L3') for kind in ('P1','P2','LONG')}
+    covered=set()
+    for r in records:
+        if r.get('status')!='NO_FINAL_ANSWER_ANOMALY_IN_TESTED_CORPUS' or r.get('answer_anomaly_indices'):
+            return False
+        if not all(r.get(k) is True for k in ('repeat_exact','recovery_exact','counts_complete')):
+            return False
+        level=r.get('level')
+        covered.add((level,'P2' if r.get('mixed') else 'P1'))
+        if r.get('corpus','').startswith('extended'):covered.add((level,'LONG'))
+    return required<=covered

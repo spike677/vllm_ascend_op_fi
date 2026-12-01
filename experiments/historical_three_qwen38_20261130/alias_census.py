@@ -82,7 +82,7 @@ class AliasOutputCensus:
                 require(_name in self.pending,'ALIAS_OUTPUT_CONSUMER_WITHOUT_WRITER')
                 state=self.pending[_name];x=args[0];event=state['writer']
                 expected=state.get('gate_result',state['base'])
-                require(storage(x)==storage(expected) and x.numel()==expected.numel(),'ALIAS_CONSUMER_STORAGE_INTERVAL_MISMATCH')
+                require(storage(x)==storage(expected) and x.numel()==expected.numel(),'ALIAS_CONSUMER_STORAGE_INTERVAL_MISMATCH:'+str(dict(gate_observed='gate_result' in state,mul_still_owned=torch.Tensor.__mul__ is self.mul_wrapper,actual_shape=list(x.shape),expected_shape=list(expected.shape),actual_storage=storage(x),expected_storage=storage(expected))))
                 self.complete();event['consumer_sha256']=sha(x)
                 require(event['consumer_sha256']==event.get('gate_result_sha256',event['after_sha256']),'ALIAS_CONSUMER_VALUE_MISMATCH')
                 event['consumer_input_same_storage']=storage(x)==storage(state['base'])

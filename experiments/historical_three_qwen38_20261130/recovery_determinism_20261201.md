@@ -9,7 +9,7 @@
 3. c1其余差异涉及完整conv/ssm/cache存储。KV写入的slot_mapping在两次运行中的最大/最小值由44581/1613变为44578/1589；物理槽位确实变化。完整缓存含非当前请求区域，不能直接要求其所有输入统计恢复。需要按该步的请求→有效槽位映射比较，不能用整个cache的均值证明kernel非确定性。c1模型完整hidden/logits仍精确恢复。
 4. a3冷启动无注入的request0出现`!!!!!!!!`和非有限logits。它保持为独立环境问题，不能计入任何注入效果。现有记录不足以证明其kernel底层原因。
 
-## g1无注入诊断与阻塞
+## g1无注入诊断与阻塞（历史记录，设备阻塞已解除）
 
 新增诊断模式不调用Native arm：记录逐步请求prompt哈希、实际computed/counts、layer30–32输出哈希与状态元数据；计划四轮无观察器、四轮msprobe统计观察，后者只采首个B8纯decode。所有轮次保存完整回答、top-5 logprob和各rank完整hidden/logits哈希。
 
@@ -19,7 +19,7 @@ g1容器窗口为北京时间11:13:52–11:14:30。启动报 `DrvMngGetConsoleLo
 - g1日志SHA：`63ec18e7f33c3c349099b304128624762fc7fbdc0cd73ae61db90570811e93ed`
 - g1退出记录SHA：`2bae3229de06f9f77743bbfe9284930f5d00e396d645a03a40279c4abc1dbfb4`
 
-## 下次实机判定
+## g1 时的历史计划（已由下文 g2/g3/g5 执行）
 
 先以同一参数重跑无注入四轮，按请求与token位置检查调度是否相同，然后比较完整hidden/logits。若调度不同，使用镜像已有的 `VLLM_ENABLE_V1_MULTIPROCESSING=0` 做单变量对照：它令EngineCore使用InprocClient、取消后台busy loop，但TP2 Worker仍使用mp executor。源码已核对，**尚未实测，不能称为已解决条件**。启动器`--inprocess`为该对照提供开关。
 

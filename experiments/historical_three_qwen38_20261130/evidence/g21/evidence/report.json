@@ -1,0 +1,76 @@
+{
+  "status": "FAILED",
+  "msprobe_started": false,
+  "corpus": "long",
+  "criterion": "repeatable incorrect final answer; baseline correct and recovery exact",
+  "tasks": [
+    [
+      "List the integers from 21 through 40 in increasing order, separated by commas, with no other text.",
+      "21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40"
+    ],
+    [
+      "List the first 20 positive even integers in increasing order, separated by commas, with no other text.",
+      "2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40"
+    ],
+    [
+      "List the integers from 40 down to 21 in decreasing order, separated by commas, with no other text.",
+      "40,39,38,37,36,35,34,33,32,31,30,29,28,27,26,25,24,23,22,21"
+    ],
+    [
+      "List 1 squared through 12 squared in order, separated by commas, with no other text.",
+      "1,4,9,16,25,36,49,64,81,100,121,144"
+    ],
+    [
+      "Output this exact code, without quotes or explanation: 709315826440982173650048291736",
+      "709315826440982173650048291736"
+    ],
+    [
+      "Output this exact code, without quotes or explanation: 184920735660291847350018295764",
+      "184920735660291847350018295764"
+    ],
+    [
+      "Compute each sum in order: 17+28,19+44,38+57,61+29,48+36,72+19,83+27,56+68. Reply only with the eight results separated by commas.",
+      "45,63,95,90,84,91,110,124"
+    ],
+    [
+      "Sort these numbers from smallest to largest: 73,12,48,96,31,85,24,67,59,42,18,90. Reply only with the sorted numbers separated by commas.",
+      "12,18,24,31,42,48,59,67,73,85,90,96"
+    ]
+  ],
+  "runs": [],
+  "install": [
+    {
+      "rank": 0,
+      "model": "Qwen3_5ForConditionalGeneration",
+      "target": "language_model.model.layers.31.mlp.down_proj",
+      "resolver": {
+        "aclnnDynamicQuantV2GetWorkspaceSize": true,
+        "aclnnDynamicQuantV2": true,
+        "CanUsePTACache": true
+      },
+      "continuous_sites": null
+    },
+    {
+      "rank": 1,
+      "model": "Qwen3_5ForConditionalGeneration",
+      "target": "language_model.model.layers.31.mlp.down_proj",
+      "resolver": {
+        "aclnnDynamicQuantV2GetWorkspaceSize": true,
+        "aclnnDynamicQuantV2": true,
+        "CanUsePTACache": true
+      },
+      "continuous_sites": null
+    }
+  ],
+  "rendered_prompts": [
+    "<|im_start|>user\nList the integers from 21 through 40 in increasing order, separated by commas, with no other text.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nList the first 20 positive even integers in increasing order, separated by commas, with no other text.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nList the integers from 40 down to 21 in decreasing order, separated by commas, with no other text.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nList 1 squared through 12 squared in order, separated by commas, with no other text.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nOutput this exact code, without quotes or explanation: 709315826440982173650048291736<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nOutput this exact code, without quotes or explanation: 184920735660291847350018295764<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nCompute each sum in order: 17+28,19+44,38+57,61+29,48+36,72+19,83+27,56+68. Reply only with the eight results separated by commas.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "<|im_start|>user\nSort these numbers from smallest to largest: 73,12,48,96,31,85,24,67,59,42,18,90. Reply only with the sorted numbers separated by commas.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+  ],
+  "error": "Traceback (most recent call last):\n  File \"/study/probe.py\", line 295, in main\n    row=run('warmup'+str(i),max_tokens=8)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/study/probe.py\", line 284, in run\n    else:result=llm.generate(prompts,params,use_tqdm=False);id_mapping=None\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/entrypoints/llm.py\", line 465, in generate\n    return self._run_completion(\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/entrypoints/offline_utils.py\", line 349, in _run_completion\n    return self._run_engine(use_tqdm=use_tqdm, output_type=output_type)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/entrypoints/offline_utils.py\", line 595, in _run_engine\n    step_outputs = self.llm_engine.step()\n                   ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/engine/llm_engine.py\", line 304, in step\n    outputs = self.engine_core.get_output()\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/engine/core_client.py\", line 290, in get_output\n    outputs, model_executed = self.engine_core.step_fn()\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/engine/core.py\", line 594, in step\n    model_output = future.result()\n                   ^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/executor/multiproc_executor.py\", line 91, in result\n    return super().result()\n           ^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/vllm-workspace/vllm/vllm/v1/executor/multiproc_executor.py\", line 95, in _wait_for_response\n    response = self.aggregate(self.get_response())\n                              ^^^^^^^^^^^^^^^^^^^\n  File \"/vllm-workspace/vllm/vllm/v1/executor/multiproc_executor.py\", line 394, in get_response\n    raise RuntimeError(\nRuntimeError: Worker failed with error 'ALIAS_CONSUMER_STORAGE_INTERVAL_MISMATCH', please check the stack trace above for the root cause\n"
+}

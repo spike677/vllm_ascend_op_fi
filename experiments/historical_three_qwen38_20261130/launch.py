@@ -6,12 +6,16 @@ files={p.name:p.read_bytes() for p in [HERE/'probe.py',HERE/'review.py',HERE/'al
 for p in (HERE/'action_support').glob('*.py'):files['action_support/'+p.name]=p.read_bytes()
 alias_target=None
 if '--alias-fault' in sys.argv:
-    census=json.loads((HERE/'alias_census_qwen38_20261201.json').read_text())
+    census=json.loads((HERE/'alias_census_qwen38_20261201.json').read_text(encoding='utf-8'))
     assert census['status']=='QUALIFIED','CENSUS_NOT_QUALIFIED'
     alias_target=census['selected_site']
 capture_from=next((a.split('=',1)[1] for a in sys.argv if a.startswith('--capture-from=')),None)
-if capture_from:
-    qualification=(HERE/'evidence'/capture_from/'evidence/report.json').read_bytes()
+capture_reference=next((a.split('=',1)[1] for a in sys.argv if a.startswith('--capture-reference=')),None)
+assert not (capture_from and capture_reference)
+if capture_from or capture_reference:
+    reference_path=(HERE/capture_reference).resolve() if capture_reference else HERE/'evidence'/capture_from/'evidence/report.json'
+    assert reference_path.is_relative_to(HERE.resolve())
+    qualification=reference_path.read_bytes()
     q=json.loads(qualification)
     from gates import capture_reference_valid
     assert capture_reference_valid(q),'QUALIFICATION_FAILED'
@@ -71,7 +75,7 @@ if INPROCESS_ENABLED:env['VLLM_ENABLE_V1_MULTIPROCESSING']='0'
 if ALIAS_CENSUS_ENABLED:env['HIST_ALIAS_CENSUS']='1'
 if LEVEL_OPTION:env['HIST_LEVEL']=LEVEL_OPTION
 if MIXED_ENABLED:env['HIST_MIXED']='1'
-if ALIAS_TARGET:env['HIST_ALIAS_TARGET']=ALIAS_TARGET
+if __ALIAS_TARGET_VALUE__:env['HIST_ALIAS_TARGET']=__ALIAS_TARGET_VALUE__
 for k,v in env.items():args+=['-e',k+'='+v]
 args+=['-e','HIST_CORPUS='+STUDY_CORPUS]
 args+=['--entrypoint','bash',image,'-ec','source /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\nexec python -u /study/probe.py']
@@ -91,7 +95,7 @@ compile(controller,'controller.py','exec')
 (root/'controller.py').write_text(controller)
 p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(root/'controller.py')],stdout=(root/'controller.log').open('w'),stderr=subprocess.STDOUT,start_new_session=True)
 print(json.dumps({'pid':p.pid,'root':str(root),'manifest':manifest}))
-'''.replace('ATTEMPT',repr(sys.argv[1])).replace('STUDY_CORPUS',repr(sys.argv[2] if len(sys.argv)>2 else 'short')).replace('CAPTURE_ENABLED',repr('--capture' in sys.argv)).replace('DIAGNOSTIC_ENABLED',repr('--diagnostic' in sys.argv)).replace('INPROCESS_ENABLED',repr('--inprocess' in sys.argv)).replace('ALIAS_CENSUS_ENABLED',repr('--alias-census' in sys.argv)).replace('MIXED_ENABLED',repr('--mixed' in sys.argv)).replace('LEVEL_OPTION',repr(next((a[8:] for a in sys.argv if a.startswith('--level=')),None))).replace('ALIAS_TARGET',repr(alias_target)).replace('PAYLOAD',repr(payload))
+'''.replace('ATTEMPT',repr(sys.argv[1])).replace('STUDY_CORPUS',repr(sys.argv[2] if len(sys.argv)>2 else 'short')).replace('CAPTURE_ENABLED',repr('--capture' in sys.argv)).replace('DIAGNOSTIC_ENABLED',repr('--diagnostic' in sys.argv)).replace('INPROCESS_ENABLED',repr('--inprocess' in sys.argv)).replace('ALIAS_CENSUS_ENABLED',repr('--alias-census' in sys.argv)).replace('MIXED_ENABLED',repr('--mixed' in sys.argv)).replace('LEVEL_OPTION',repr(next((a[8:] for a in sys.argv if a.startswith('--level=')),None))).replace('__ALIAS_TARGET_VALUE__',repr(alias_target)).replace('PAYLOAD',repr(payload))
 compile(program,'remote_launch.py','exec')
 r=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=program,text=True,capture_output=True)
 print(r.stdout);print(r.stderr);r.check_returncode()

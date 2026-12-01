@@ -57,6 +57,18 @@ if CORPUS=='extended128':
            ('For integers n from 1 through 45, list 3*n+2',(3*x+2 for x in range(1,46))),
            ('List the first 45 positive multiples of 9',(9*x for x in range(1,46)))]
     TASKS=[(prompt+'. Separate terms with commas; output the entire list without ellipses or any explanation.',','.join(map(str,values))) for prompt,values in specs]
+if CORPUS=='extended128compact':
+    # A separate fixed corpus bounds L3's 304-site, six-phase trial to 25 minutes.
+    # The >=128 actual-token and natural-stop gates remain mandatory.
+    specs=[('List integers 1 through 35',range(1,36)),
+           ('List the first 35 positive even integers',range(2,71,2)),
+           ('List integers 35 down to 1',range(35,0,-1)),
+           ('List the squares of integers 1 through 32',(x*x for x in range(1,33))),
+           ('Start at 3, repeatedly add 7; list the first 32 terms',(3+7*x for x in range(32))),
+           ('For each integer n from 1 through 32, list n*(n+1)/2',(x*(x+1)//2 for x in range(1,33))),
+           ('For integers n from 1 through 35, list 3*n+2',(3*x+2 for x in range(1,36))),
+           ('List the first 32 positive multiples of 9',(9*x for x in range(1,33)))]
+    TASKS=[(prompt+'. Separate terms with commas; output the entire list without ellipses or any explanation.',','.join(map(str,values))) for prompt,values in specs]
 if MIXED:
     prompt,answer=TASKS[-1]
     background=os.environ.get('HIST_BACKGROUND','999999999999999999 0.00000000000000001 -999999999999999999 ')
@@ -84,6 +96,14 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
         obj=r._alias_census;obj.close();del r._alias_census
         return {'rank':w.rank,'events':obj.events,'closed':True,'aten_view_writes':views.events,
                 'opaque_custom_schemas':views.opaque,'truncated':views.truncated}
+    if action=='alias_install':
+        import torch,torch_npu
+        from alias_census import AliasOutputCensus
+        s=r._hist
+        s['alias']=AliasOutputCensus(r.model,format_reader=torch_npu.get_npu_format,
+            complete=torch.npu.synchronize,source_sha='4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076',
+            max_calls=2048,target=ALIAS_RUN)
+        return {'rank':w.rank,'sites':s['alias'].install()}
     if action=='install':
         import torch,torch_npu,inspect,functools
         from backend_control import BackendControl
@@ -168,7 +188,7 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
             return y
         def logits(*args,**kwargs):
             value=old_logits(*args,**kwargs)
-            if ALIAS_RUN and s['alias'].events:s['selected']=True
+            if ALIAS_RUN and s.get('alias') and s['alias'].events:s['selected']=True
             if s['observer_active']:
                 s['observer'].stop();s['observer'].step();s['observer_active']=False;s['captured']=True
             if s['stage'] and value is not None:
@@ -212,22 +232,16 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
         if LEVEL:
             from continuous_batch import ContinuousBatch
             s['continuous']=ContinuousBatch(r,s,LEVEL,w.rank,sha)
-        if ALIAS_RUN:
-            from alias_census import AliasOutputCensus
-            s['alias']=AliasOutputCensus(r.model,format_reader=torch_npu.get_npu_format,
-                complete=torch.npu.synchronize,source_sha='4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076',
-                max_calls=2048,target=ALIAS_RUN)
-            s['alias'].install()
         return {'rank':w.rank,'model':type(r.model).__qualname__,'target':TARGET,'resolver':s['backend'].resolver_checks,'continuous_sites':s['continuous'].sites if LEVEL else None}
     s=r._hist
     if action=='stage':
         if reference and 'by_rank' in reference:reference=reference['by_rank'][w.rank]
         s.update(stage=stage,fault=fault,reference=reference,selected=False,hit=None,logits=[],apis={},views={},first_logits=None,captured=False,schedule=[],layer_trace=[])
         if LEVEL:s['continuous'].begin(stage)
-        if ALIAS_RUN:s['alias'].fault=fault;s['alias'].events=[]
+        if ALIAS_RUN and s.get('alias'):s['alias'].fault=fault;s['alias'].events=[]
         return {'rank':w.rank,'stage':stage}
     if action=='result':
-        return {'rank':w.rank,'continuous':s['continuous'].finish() if LEVEL else None,'alias':s['alias'].events if ALIAS_RUN else None,**{k:s[k] for k in ('stage','fault','hit','logits','apis','views','first_logits','captured','schedule','layer_trace')}}
+        return {'rank':w.rank,'continuous':s['continuous'].finish() if LEVEL else None,'alias':s['alias'].events if ALIAS_RUN and s.get('alias') else None,**{k:s[k] for k in ('stage','fault','hit','logits','apis','views','first_logits','captured','schedule','layer_trace')}}
     if action=='remove':
         import torch,torch_npu
         if LEVEL:s['continuous'].close()
@@ -286,6 +300,9 @@ def main():
             if finite and identity==previous:break
             previous=identity if finite else None
         else:raise RuntimeError('BASELINE_UNSTABLE')
+        if ALIAS_RUN:
+            # Install after lazy observer initialization during no-fault warmup.
+            report['alias_install']=llm.collective_rpc(rpc,args=('alias_install',));save()
         if DIAGNOSTIC:
             report['diagnostic_no_injection']=True
             report['engine_multiprocessing']=os.environ.get('VLLM_ENABLE_V1_MULTIPROCESSING','default')

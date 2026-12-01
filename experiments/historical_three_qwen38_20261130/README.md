@@ -1,16 +1,17 @@
-## 2026-12-01：g 系列新任务进度
+## 2026-12-01：g 系列实测结论
 
 本节取代下方历史运行中的待授权/未普查状态，原 a1–a3、c1、c2 原件不改。
 
 - 第 0 步：g2 和 g3 的四轮普通 + 四轮 msprobe 对照均逐位一致；g5 无观察器四轮也一致。后续固定 InprocClient 入队、TP2 mp Worker、eager、prefix cache 关闭、异步调度关闭，每个进程仍独立过预热、重复与恢复门禁。详见 [恢复分析](recovery_determinism_20261201.md)。
+- **alias 已完成 logits 降级采集：** g22 每 rank 512 次自然写入丢失，故障重复、消费者、完整输出恢复及观察器透明均通过。7 题截断，因此不声称最终回答异常验收通过；详见 [alias 结果](alias_result_20261201.md)。
 - alias 普查：g5 找到 16 个 full-attention 层的自然 ND output-view→gate→o_proj 链；每层每 rank 每轮 8 次，两轮稳定、完整 hidden/logits 透明。选择 layer31。原始回执 SHA `bfc0a231865ac47600ef5d1c990a16dfe403325c72c4d4abfa5ac971d22be302`。仅此明确计算链用于资格判定，普通 view/slice 仅为存储关联，不冒充设备消费者。见 [普查记录](alias_census_qwen38_20261201.json)。
-- Batch：新的 `--level=L1/L2/L3` 对每次真实调用使用原 Native 后端，保存 QMM 输入/输出哈希及逐调用 gzip 明细。`--mixed` 用真实引擎请求控制入队，并在无注入候选中实测选择 scale 离群程度最大的背景。g8 短题每rank 4次、g10 原长题每rank 78次均通过计数、故障重复和完整恢复；两组都没有新增回答错误，g11 新增长题每rank 395次也通过完整计数与恢复，实际生成242–396 token。基线4/8正确；第7题由基线69项退化为68项，但要求80项、基线本身不合格，故只记录信号，不放行采集。继续P2/更高覆盖级别。
+- **Batch 已完成：g20 / L3 / P1 出现真实回答错误并完成 msprobe。** 偶数计数题由基线两次 `4` 变为故障两次 `3`，OFF/health 恢复 `4`；统计采集三轮仍为 `4→3→4`。每 rank 2,736 次 Native 命中均有 QMM 消费证据，完整 observed hidden/logits 重复与恢复一致，观察器透明。已停止继续加量。原件 SHA `b22b5f6325938feeae3c4bf00a297c2cb731a9cd3d738c995268bac7c819243d`；统计包 SHA `d5485fdf7bee316df9ee54ff4ce61a01e939d4940c70720e314c708f9f72d5a1`。L1/L2、P2 和长生成的完整记录、统计窗口限制见 [Batch 结果](batch_continuous_result_20261201.md)。
 - 33：公开后端只注册 kernel block size 128；缓存管理块变化不能改变真实 FIA 参数。目前没有第二个合法配置，不做假 A/B、不替换成 28。详见 [配置普查](fault33_blocksize_census_20261201.json)。
-- 隔离：本轮用户授权卡 2/5 独占；只停止设备集合完全位于 2/5 的外部容器，跨其他卡的容器保留。窗口有截止时间，结束解除监控；每次停止均记录时间、名称和镜像。不改 Docker 入口或宿主软件。
+- 隔离已释放：北京时间 14:05:48 结束，确认本任务容器全部退出。[操作记录](evidence/isolation-summary-20261201.json)。本轮用户授权卡 2/5 独占；只停止设备集合完全位于 2/5 的外部容器，跨其他卡的容器保留。窗口有截止时间，结束解除监控；每次停止均记录时间、名称和镜像。不改 Docker 入口或宿主软件。
 
 # 三条历史故障：Qwen3.8 最终回答验证
 
-## 2026-12-01任务调整与当前阻塞
+## 历史快照：g1 时的任务调整与阻塞（已由顶部进度取代）
 
 先完成无注入确定性调查，再依次做Batch L1/L2/L3持续注入、alias自然写入链普查（合格后才允许ND语义注入）、33 blockSize配置级对比。此前a1–a3、c1、c2原件保持原样。新的Batch方案尚未执行，不能把历史单次命中视为持续注入通过。
 
@@ -20,7 +21,7 @@
 
 新门禁CPU测试5项、原采集门禁15项通过。诊断运行入口：`python launch.py g2 long --diagnostic --capture`；必须先核对设备持有者，启动器不会停止外部容器。需要隔离调度变量时下一轮加`--inprocess`，不要复用已有运行编号。实际运行和源代码快照SHA分别保存，未把失败的g1冒充最终代码的成功实测。
 
-## 最新采集阈值（2026-11-30补充）
+## 历史采集阈值（2026-11-30补充）
 
 用户明确允许：“如果一直采不到，退化阈值到logits变化”。因此采用两级判定，优先验证最终回答异常；经过有限、有记录的回答搜索仍未出现时，可显式开启 `--allow-logits-fallback`，结果登记为 `LOGITS_CHANGE_ONLY`。它不代表最终答案质量退化。
 
@@ -58,7 +59,7 @@ msprobe采集使用新作业，先在该进程重新复核上述条件，保留�
 
 历史源位于 `codex/batch-outlier-msprobe-20261027` 的 `experiments/batch_scale_v2_20261027`、`experiments/fault15_alias_detach_allhit_20261028`，以及 `origin/codex/fault33-paged-attention-20261105` 的 `experiments/fault33_paged_tiling_20261105`。运行前 manifest 固定实际复制字节。
 
-## 当前实验
+## 历史实验（单次触发阶段）
 
 `probe.py` 在 A2、0.26、CANN9.1、Qwen3.8 W8A8、TP2 上运行。Batch 保留单个 layer31 down_proj 的首个 B8 decode 调用；两个 rank 各自按本地 batch 归约，不跨 rank 求最大值。先最多六轮不注入预热，要求连续两轮 hidden/logits 全有限、逐字节一致；再 baseline / baseline_repeat / fault / fault_repeat / recovery。未满足基线时停止，不把环境错误归因于故障。
 

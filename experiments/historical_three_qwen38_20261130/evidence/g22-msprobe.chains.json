@@ -1,0 +1,2412 @@
+{
+  "archive_sha256": "9996b478f0ade2202128be404c9147fc5becb66a17d9cae571d70af445efed26",
+  "scope": "Illustrative API statistics, associated by fixed full-attention traversal order; exact storage/consumer identity is separately proven by report alias events.",
+  "ranks": [
+    {
+      "rank": 0,
+      "node_counts": [
+        2116,
+        2119,
+        2116
+      ],
+      "selected_nodes": {
+        "NPU.npu_fused_infer_attention_score.7.forward": [
+          {
+            "input_args": [],
+            "input_kwargs": {
+              "query": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 8.3125,
+                "Min": -11.25,
+                "Mean": -0.012939453125,
+                "Norm": 1256.0
+              },
+              "key": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 23.125,
+                "Min": -12.125,
+                "Mean": 0.00150299072265625,
+                "Norm": 680.0
+              },
+              "value": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 8.0625,
+                "Min": -40.0,
+                "Mean": 0.018310546875,
+                "Norm": 474.0
+              },
+              "num_key_value_heads": {
+                "type": "int",
+                "value": 2
+              },
+              "num_heads": {
+                "type": "int",
+                "value": 12
+              },
+              "scale": {
+                "type": "float",
+                "value": 0.0625
+              },
+              "atten_mask": {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  2048,
+                  2048
+                ],
+                "Max": 1,
+                "Min": 0,
+                "Mean": null,
+                "Norm": null
+              },
+              "block_table": null,
+              "input_layout": {
+                "type": "str",
+                "value": "TND"
+              },
+              "block_size": {
+                "type": "int",
+                "value": 128
+              },
+              "actual_seq_lengths": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "actual_seq_lengths_kv": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "sparse_mode": {
+                "type": "int",
+                "value": 3
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 7.25,
+                "Min": -40.0,
+                "Mean": 0.0026702880859375,
+                "Norm": 992.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  0
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              }
+            ]
+          },
+          {
+            "input_args": [],
+            "input_kwargs": {
+              "query": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 8.3125,
+                "Min": -11.25,
+                "Mean": -0.012939453125,
+                "Norm": 1256.0
+              },
+              "key": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 23.125,
+                "Min": -12.125,
+                "Mean": 0.00150299072265625,
+                "Norm": 680.0
+              },
+              "value": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 8.0625,
+                "Min": -40.0,
+                "Mean": 0.018310546875,
+                "Norm": 474.0
+              },
+              "num_key_value_heads": {
+                "type": "int",
+                "value": 2
+              },
+              "num_heads": {
+                "type": "int",
+                "value": 12
+              },
+              "scale": {
+                "type": "float",
+                "value": 0.0625
+              },
+              "atten_mask": {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  2048,
+                  2048
+                ],
+                "Max": 1,
+                "Min": 0,
+                "Mean": null,
+                "Norm": null
+              },
+              "block_table": null,
+              "input_layout": {
+                "type": "str",
+                "value": "TND"
+              },
+              "block_size": {
+                "type": "int",
+                "value": 128
+              },
+              "actual_seq_lengths": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "actual_seq_lengths_kv": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "sparse_mode": {
+                "type": "int",
+                "value": 3
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 7.25,
+                "Min": -40.0,
+                "Mean": 0.0026702880859375,
+                "Norm": 992.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  0
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              }
+            ]
+          },
+          {
+            "input_args": [],
+            "input_kwargs": {
+              "query": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 8.3125,
+                "Min": -11.25,
+                "Mean": -0.012939453125,
+                "Norm": 1256.0
+              },
+              "key": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 23.125,
+                "Min": -12.125,
+                "Mean": 0.00150299072265625,
+                "Norm": 680.0
+              },
+              "value": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 8.0625,
+                "Min": -40.0,
+                "Mean": 0.018310546875,
+                "Norm": 474.0
+              },
+              "num_key_value_heads": {
+                "type": "int",
+                "value": 2
+              },
+              "num_heads": {
+                "type": "int",
+                "value": 12
+              },
+              "scale": {
+                "type": "float",
+                "value": 0.0625
+              },
+              "atten_mask": {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  2048,
+                  2048
+                ],
+                "Max": 1,
+                "Min": 0,
+                "Mean": null,
+                "Norm": null
+              },
+              "block_table": null,
+              "input_layout": {
+                "type": "str",
+                "value": "TND"
+              },
+              "block_size": {
+                "type": "int",
+                "value": 128
+              },
+              "actual_seq_lengths": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "actual_seq_lengths_kv": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "sparse_mode": {
+                "type": "int",
+                "value": 3
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 7.25,
+                "Min": -40.0,
+                "Mean": 0.0026702880859375,
+                "Norm": 992.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  0
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              }
+            ]
+          }
+        ],
+        "Tensor.__mul__.8.forward": [
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 7.25,
+                "Min": -40.0,
+                "Mean": 0.0026702880859375,
+                "Norm": 992.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 0.98046875,
+                "Min": 5.14984130859375e-05,
+                "Mean": 0.2041015625,
+                "Norm": 274.0
+              }
+            ],
+            "input_kwargs": {},
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 2.484375,
+                "Min": -3.71875,
+                "Mean": 0.004730224609375,
+                "Norm": 184.0
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 35.75,
+                "Min": -11.0625,
+                "Mean": 0.00885009765625,
+                "Norm": 692.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 0.98046875,
+                "Min": 5.14984130859375e-05,
+                "Mean": 0.2041015625,
+                "Norm": 274.0
+              }
+            ],
+            "input_kwargs": {},
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 19.5,
+                "Min": -5.28125,
+                "Mean": 0.0010986328125,
+                "Norm": 165.0
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 7.25,
+                "Min": -40.0,
+                "Mean": 0.0026702880859375,
+                "Norm": 992.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 0.98046875,
+                "Min": 5.14984130859375e-05,
+                "Mean": 0.2041015625,
+                "Norm": 274.0
+              }
+            ],
+            "input_kwargs": {},
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 2.484375,
+                "Min": -3.71875,
+                "Mean": 0.004730224609375,
+                "Norm": 184.0
+              }
+            ]
+          }
+        ],
+        "NPU.npu_dynamic_quant.149.forward": [
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 2.484375,
+                "Min": -3.71875,
+                "Mean": 0.004730224609375,
+                "Norm": 184.0
+              }
+            ],
+            "input_kwargs": {
+              "dst_type": {}
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.0292814951390028,
+                "Min": 0.0063053639605641365,
+                "Mean": 0.011459517292678356,
+                "Norm": 0.23318473994731903
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 19.5,
+                "Min": -5.28125,
+                "Mean": 0.0010986328125,
+                "Norm": 165.0
+              }
+            ],
+            "input_kwargs": {
+              "dst_type": {}
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.15354330837726593,
+                "Min": 0.00430610217154026,
+                "Mean": 0.024878311902284622,
+                "Norm": 0.6259883046150208
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 2.484375,
+                "Min": -3.71875,
+                "Mean": 0.004730224609375,
+                "Norm": 184.0
+              }
+            ],
+            "input_kwargs": {
+              "dst_type": {}
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.0292814951390028,
+                "Min": 0.0063053639605641365,
+                "Mean": 0.011459517292678356,
+                "Norm": 0.23318473994731903
+              }
+            ]
+          }
+        ],
+        "NPU.npu_quant_matmul.149.forward": [
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  3072,
+                  5120
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  5120
+                ],
+                "Max": 0.004730224609375,
+                "Min": 0.00011348724365234375,
+                "Mean": 0.0005340576171875,
+                "Norm": 0.03955078125
+              }
+            ],
+            "input_kwargs": {
+              "pertoken_scale": {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.0292814951390028,
+                "Min": 0.0063053639605641365,
+                "Mean": 0.011459517292678356,
+                "Norm": 0.23318473994731903
+              },
+              "bias": null,
+              "output_dtype": {
+                "type": "torch.dtype",
+                "value": "torch.bfloat16"
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  5120
+                ],
+                "Max": 1.296875,
+                "Min": -6.25,
+                "Mean": 0.0008697509765625,
+                "Norm": 184.0
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  3072,
+                  5120
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  5120
+                ],
+                "Max": 0.004730224609375,
+                "Min": 0.00011348724365234375,
+                "Mean": 0.0005340576171875,
+                "Norm": 0.03955078125
+              }
+            ],
+            "input_kwargs": {
+              "pertoken_scale": {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.15354330837726593,
+                "Min": 0.00430610217154026,
+                "Mean": 0.024878311902284622,
+                "Norm": 0.6259883046150208
+              },
+              "bias": null,
+              "output_dtype": {
+                "type": "torch.dtype",
+                "value": "torch.bfloat16"
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  5120
+                ],
+                "Max": 1.4453125,
+                "Min": -2.203125,
+                "Mean": -0.000335693359375,
+                "Norm": 183.0
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  3072,
+                  5120
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  5120
+                ],
+                "Max": 0.004730224609375,
+                "Min": 0.00011348724365234375,
+                "Mean": 0.0005340576171875,
+                "Norm": 0.03955078125
+              }
+            ],
+            "input_kwargs": {
+              "pertoken_scale": {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.0292814951390028,
+                "Min": 0.0063053639605641365,
+                "Mean": 0.011459517292678356,
+                "Norm": 0.23318473994731903
+              },
+              "bias": null,
+              "output_dtype": {
+                "type": "torch.dtype",
+                "value": "torch.bfloat16"
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  5120
+                ],
+                "Max": 1.296875,
+                "Min": -6.25,
+                "Mean": 0.0008697509765625,
+                "Norm": 184.0
+              }
+            ]
+          }
+        ]
+      },
+      "fia_statistics_equal": true,
+      "gate_input_changed": true,
+      "qmm_output_changed": true,
+      "selected_recovery_statistics_equal": true,
+      "full_window_recovery_difference_nodes": [
+        "_C_ascend.npu_causal_conv1d_custom.0.forward",
+        "Triton.fused_gdn_gating_kernel.0.forward",
+        "Triton._clear_ssm_states_kernel.0.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.0.forward",
+        "Triton.solve_tril_16x16_kernel.0.forward",
+        "Tensor.__setitem__.1.forward",
+        "_C_ascend.npu_causal_conv1d_custom.1.forward",
+        "Triton._clear_ssm_states_kernel.1.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.1.forward",
+        "Tensor.__setitem__.3.forward",
+        "_C_ascend.npu_causal_conv1d_custom.2.forward",
+        "Triton.fused_gdn_gating_kernel.2.forward",
+        "Triton._clear_ssm_states_kernel.2.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.2.forward",
+        "Tensor.__setitem__.5.forward",
+        "Triton.split_qkv_rmsnorm_mrope_kernel.0.forward",
+        "NPU.npu_scatter_pa_kv_cache.0.forward",
+        "_C_ascend.npu_causal_conv1d_custom.3.forward",
+        "Triton._clear_ssm_states_kernel.3.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.3.forward",
+        "Tensor.__setitem__.9.forward",
+        "_C_ascend.npu_causal_conv1d_custom.4.forward",
+        "Triton.fused_gdn_gating_kernel.4.forward",
+        "Triton._clear_ssm_states_kernel.4.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.4.forward",
+        "Tensor.__setitem__.11.forward",
+        "_C_ascend.npu_causal_conv1d_custom.5.forward",
+        "Triton.fused_gdn_gating_kernel.5.forward",
+        "Triton._clear_ssm_states_kernel.5.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.5.forward",
+        "Tensor.__setitem__.13.forward",
+        "NPU.npu_scatter_pa_kv_cache.1.forward",
+        "_C_ascend.npu_causal_conv1d_custom.6.forward",
+        "Triton._clear_ssm_states_kernel.6.forward",
+        "Tensor.__setitem__.17.forward",
+        "_C_ascend.npu_causal_conv1d_custom.7.forward",
+        "Triton.fused_gdn_gating_kernel.7.forward",
+        "Triton._clear_ssm_states_kernel.7.forward",
+        "Tensor.__setitem__.19.forward",
+        "_C_ascend.npu_causal_conv1d_custom.8.forward",
+        "Triton.fused_gdn_gating_kernel.8.forward",
+        "Triton._clear_ssm_states_kernel.8.forward",
+        "Tensor.__setitem__.21.forward",
+        "NPU.npu_scatter_pa_kv_cache.2.forward",
+        "_C_ascend.npu_causal_conv1d_custom.9.forward",
+        "Triton._clear_ssm_states_kernel.9.forward",
+        "Tensor.__setitem__.25.forward",
+        "_C_ascend.npu_causal_conv1d_custom.10.forward",
+        "Triton._clear_ssm_states_kernel.10.forward",
+        "Tensor.__setitem__.27.forward",
+        "_C_ascend.npu_causal_conv1d_custom.11.forward",
+        "Triton._clear_ssm_states_kernel.11.forward",
+        "Tensor.__setitem__.29.forward",
+        "NPU.npu_scatter_pa_kv_cache.3.forward",
+        "_C_ascend.npu_causal_conv1d_custom.12.forward",
+        "Triton._clear_ssm_states_kernel.12.forward",
+        "Tensor.__setitem__.33.forward",
+        "_C_ascend.npu_causal_conv1d_custom.13.forward",
+        "Triton._clear_ssm_states_kernel.13.forward",
+        "Tensor.__setitem__.35.forward",
+        "_C_ascend.npu_causal_conv1d_custom.14.forward",
+        "Triton._clear_ssm_states_kernel.14.forward",
+        "Tensor.__setitem__.37.forward",
+        "NPU.npu_scatter_pa_kv_cache.4.forward",
+        "_C_ascend.npu_causal_conv1d_custom.15.forward",
+        "Triton._clear_ssm_states_kernel.15.forward",
+        "Tensor.__setitem__.41.forward",
+        "_C_ascend.npu_causal_conv1d_custom.16.forward",
+        "Triton._clear_ssm_states_kernel.16.forward",
+        "Tensor.__setitem__.43.forward",
+        "_C_ascend.npu_causal_conv1d_custom.17.forward",
+        "Triton._clear_ssm_states_kernel.17.forward",
+        "Tensor.__setitem__.45.forward",
+        "Triton.split_qkv_rmsnorm_mrope_kernel.5.forward",
+        "NPU.npu_scatter_pa_kv_cache.5.forward",
+        "_C_ascend.npu_causal_conv1d_custom.18.forward",
+        "Triton._clear_ssm_states_kernel.18.forward",
+        "Tensor.__setitem__.49.forward",
+        "_C_ascend.npu_causal_conv1d_custom.19.forward",
+        "Triton._clear_ssm_states_kernel.19.forward",
+        "Tensor.__setitem__.51.forward",
+        "_C_ascend.npu_causal_conv1d_custom.20.forward",
+        "Triton._clear_ssm_states_kernel.20.forward",
+        "Tensor.__setitem__.53.forward",
+        "NPU.npu_scatter_pa_kv_cache.6.forward",
+        "_C_ascend.npu_causal_conv1d_custom.21.forward",
+        "Triton._clear_ssm_states_kernel.21.forward",
+        "Tensor.__setitem__.57.forward",
+        "_C_ascend.npu_causal_conv1d_custom.22.forward",
+        "Triton._clear_ssm_states_kernel.22.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.22.forward",
+        "Tensor.__setitem__.59.forward",
+        "_C_ascend.npu_causal_conv1d_custom.23.forward",
+        "Triton._clear_ssm_states_kernel.23.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.23.forward",
+        "Tensor.__setitem__.61.forward",
+        "NPU.npu_scatter_pa_kv_cache.7.forward",
+        "_C_ascend.npu_causal_conv1d_custom.24.forward",
+        "Triton._clear_ssm_states_kernel.24.forward",
+        "Tensor.__setitem__.65.forward",
+        "_C_ascend.npu_causal_conv1d_custom.25.forward",
+        "Triton._clear_ssm_states_kernel.25.forward",
+        "Tensor.__setitem__.67.forward",
+        "_C_ascend.npu_causal_conv1d_custom.26.forward",
+        "Triton._clear_ssm_states_kernel.26.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.26.forward",
+        "Tensor.__setitem__.69.forward",
+        "NPU.npu_scatter_pa_kv_cache.8.forward",
+        "_C_ascend.npu_causal_conv1d_custom.27.forward",
+        "Triton._clear_ssm_states_kernel.27.forward",
+        "Tensor.__setitem__.73.forward",
+        "_C_ascend.npu_causal_conv1d_custom.28.forward",
+        "Triton._clear_ssm_states_kernel.28.forward",
+        "Tensor.__setitem__.75.forward",
+        "_C_ascend.npu_causal_conv1d_custom.29.forward",
+        "Triton._clear_ssm_states_kernel.29.forward",
+        "Tensor.__setitem__.77.forward",
+        "NPU.npu_scatter_pa_kv_cache.9.forward",
+        "_C_ascend.npu_causal_conv1d_custom.30.forward",
+        "Triton._clear_ssm_states_kernel.30.forward",
+        "Tensor.__setitem__.81.forward",
+        "_C_ascend.npu_causal_conv1d_custom.31.forward",
+        "Triton._clear_ssm_states_kernel.31.forward",
+        "Tensor.__setitem__.83.forward",
+        "_C_ascend.npu_causal_conv1d_custom.32.forward",
+        "Triton._clear_ssm_states_kernel.32.forward",
+        "Tensor.__setitem__.85.forward",
+        "NPU.npu_scatter_pa_kv_cache.10.forward",
+        "_C_ascend.npu_causal_conv1d_custom.33.forward",
+        "Triton._clear_ssm_states_kernel.33.forward",
+        "Tensor.__setitem__.89.forward",
+        "_C_ascend.npu_causal_conv1d_custom.34.forward",
+        "Triton._clear_ssm_states_kernel.34.forward",
+        "Tensor.__setitem__.91.forward",
+        "_C_ascend.npu_causal_conv1d_custom.35.forward",
+        "Triton._clear_ssm_states_kernel.35.forward",
+        "Tensor.__setitem__.93.forward",
+        "NPU.npu_scatter_pa_kv_cache.11.forward",
+        "_C_ascend.npu_causal_conv1d_custom.36.forward",
+        "Triton._clear_ssm_states_kernel.36.forward",
+        "Tensor.__setitem__.97.forward",
+        "_C_ascend.npu_causal_conv1d_custom.37.forward",
+        "Triton._clear_ssm_states_kernel.37.forward",
+        "Tensor.__setitem__.99.forward",
+        "_C_ascend.npu_causal_conv1d_custom.38.forward",
+        "Triton._clear_ssm_states_kernel.38.forward",
+        "Tensor.__setitem__.101.forward",
+        "NPU.npu_scatter_pa_kv_cache.12.forward",
+        "_C_ascend.npu_causal_conv1d_custom.39.forward",
+        "Triton._clear_ssm_states_kernel.39.forward",
+        "Tensor.__setitem__.105.forward",
+        "_C_ascend.npu_causal_conv1d_custom.40.forward",
+        "Triton._clear_ssm_states_kernel.40.forward",
+        "Tensor.__setitem__.107.forward",
+        "_C_ascend.npu_causal_conv1d_custom.41.forward",
+        "Triton._clear_ssm_states_kernel.41.forward",
+        "Tensor.__setitem__.109.forward",
+        "NPU.npu_scatter_pa_kv_cache.13.forward",
+        "_C_ascend.npu_causal_conv1d_custom.42.forward",
+        "Triton._clear_ssm_states_kernel.42.forward",
+        "Tensor.__setitem__.113.forward",
+        "_C_ascend.npu_causal_conv1d_custom.43.forward",
+        "Triton._clear_ssm_states_kernel.43.forward",
+        "Tensor.__setitem__.115.forward",
+        "_C_ascend.npu_causal_conv1d_custom.44.forward",
+        "Triton._clear_ssm_states_kernel.44.forward",
+        "Tensor.__setitem__.117.forward",
+        "NPU.npu_scatter_pa_kv_cache.14.forward",
+        "_C_ascend.npu_causal_conv1d_custom.45.forward",
+        "Triton._clear_ssm_states_kernel.45.forward",
+        "Tensor.__setitem__.121.forward",
+        "_C_ascend.npu_causal_conv1d_custom.46.forward",
+        "Triton._clear_ssm_states_kernel.46.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.46.forward",
+        "Tensor.__setitem__.123.forward",
+        "_C_ascend.npu_causal_conv1d_custom.47.forward",
+        "Triton._clear_ssm_states_kernel.47.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.47.forward",
+        "Tensor.__setitem__.125.forward",
+        "NPU.npu_scatter_pa_kv_cache.15.forward"
+      ]
+    },
+    {
+      "rank": 1,
+      "node_counts": [
+        2116,
+        2119,
+        2116
+      ],
+      "selected_nodes": {
+        "NPU.npu_fused_infer_attention_score.7.forward": [
+          {
+            "input_args": [],
+            "input_kwargs": {
+              "query": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 9.5625,
+                "Min": -9.875,
+                "Mean": -0.01806640625,
+                "Norm": 1320.0
+              },
+              "key": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 12.1875,
+                "Min": -22.125,
+                "Mean": 0.0130615234375,
+                "Norm": 684.0
+              },
+              "value": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 28.375,
+                "Min": -25.625,
+                "Mean": -0.03173828125,
+                "Norm": 494.0
+              },
+              "num_key_value_heads": {
+                "type": "int",
+                "value": 2
+              },
+              "num_heads": {
+                "type": "int",
+                "value": 12
+              },
+              "scale": {
+                "type": "float",
+                "value": 0.0625
+              },
+              "atten_mask": {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  2048,
+                  2048
+                ],
+                "Max": 1,
+                "Min": 0,
+                "Mean": null,
+                "Norm": null
+              },
+              "block_table": null,
+              "input_layout": {
+                "type": "str",
+                "value": "TND"
+              },
+              "block_size": {
+                "type": "int",
+                "value": 128
+              },
+              "actual_seq_lengths": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "actual_seq_lengths_kv": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "sparse_mode": {
+                "type": "int",
+                "value": 3
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 28.375,
+                "Min": -25.625,
+                "Mean": -0.033203125,
+                "Norm": 1096.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  0
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              }
+            ]
+          },
+          {
+            "input_args": [],
+            "input_kwargs": {
+              "query": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 9.5625,
+                "Min": -9.875,
+                "Mean": -0.01806640625,
+                "Norm": 1320.0
+              },
+              "key": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 12.1875,
+                "Min": -22.125,
+                "Mean": 0.0130615234375,
+                "Norm": 684.0
+              },
+              "value": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 28.375,
+                "Min": -25.625,
+                "Mean": -0.03173828125,
+                "Norm": 494.0
+              },
+              "num_key_value_heads": {
+                "type": "int",
+                "value": 2
+              },
+              "num_heads": {
+                "type": "int",
+                "value": 12
+              },
+              "scale": {
+                "type": "float",
+                "value": 0.0625
+              },
+              "atten_mask": {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  2048,
+                  2048
+                ],
+                "Max": 1,
+                "Min": 0,
+                "Mean": null,
+                "Norm": null
+              },
+              "block_table": null,
+              "input_layout": {
+                "type": "str",
+                "value": "TND"
+              },
+              "block_size": {
+                "type": "int",
+                "value": 128
+              },
+              "actual_seq_lengths": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "actual_seq_lengths_kv": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "sparse_mode": {
+                "type": "int",
+                "value": 3
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 28.375,
+                "Min": -25.625,
+                "Mean": -0.033203125,
+                "Norm": 1096.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  0
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              }
+            ]
+          },
+          {
+            "input_args": [],
+            "input_kwargs": {
+              "query": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 9.5625,
+                "Min": -9.875,
+                "Mean": -0.01806640625,
+                "Norm": 1320.0
+              },
+              "key": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 12.1875,
+                "Min": -22.125,
+                "Mean": 0.0130615234375,
+                "Norm": 684.0
+              },
+              "value": {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  2,
+                  256
+                ],
+                "Max": 28.375,
+                "Min": -25.625,
+                "Mean": -0.03173828125,
+                "Norm": 494.0
+              },
+              "num_key_value_heads": {
+                "type": "int",
+                "value": 2
+              },
+              "num_heads": {
+                "type": "int",
+                "value": 12
+              },
+              "scale": {
+                "type": "float",
+                "value": 0.0625
+              },
+              "atten_mask": {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  2048,
+                  2048
+                ],
+                "Max": 1,
+                "Min": 0,
+                "Mean": null,
+                "Norm": null
+              },
+              "block_table": null,
+              "input_layout": {
+                "type": "str",
+                "value": "TND"
+              },
+              "block_size": {
+                "type": "int",
+                "value": 128
+              },
+              "actual_seq_lengths": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "actual_seq_lengths_kv": [
+                {
+                  "type": "int",
+                  "value": 36
+                },
+                {
+                  "type": "int",
+                  "value": 70
+                },
+                {
+                  "type": "int",
+                  "value": 107
+                },
+                {
+                  "type": "int",
+                  "value": 140
+                },
+                {
+                  "type": "int",
+                  "value": 193
+                },
+                {
+                  "type": "int",
+                  "value": 246
+                },
+                {
+                  "type": "int",
+                  "value": 323
+                },
+                {
+                  "type": "int",
+                  "value": 390
+                }
+              ],
+              "sparse_mode": {
+                "type": "int",
+                "value": 3
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  12,
+                  256
+                ],
+                "Max": 28.375,
+                "Min": -25.625,
+                "Mean": -0.033203125,
+                "Norm": 1096.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  0
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              }
+            ]
+          }
+        ],
+        "Tensor.__mul__.8.forward": [
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 28.375,
+                "Min": -25.625,
+                "Mean": -0.033203125,
+                "Norm": 1096.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 0.9609375,
+                "Min": 4.839897155761719e-05,
+                "Mean": 0.1533203125,
+                "Norm": 209.0
+              }
+            ],
+            "input_kwargs": {},
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 4.0625,
+                "Min": -3.484375,
+                "Mean": -0.00311279296875,
+                "Norm": 126.5
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 35.75,
+                "Min": -11.0625,
+                "Mean": 0.00885009765625,
+                "Norm": 692.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 0.9609375,
+                "Min": 4.839897155761719e-05,
+                "Mean": 0.1533203125,
+                "Norm": 209.0
+              }
+            ],
+            "input_kwargs": {},
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 8.875,
+                "Min": -6.9375,
+                "Mean": 0.0009002685546875,
+                "Norm": 118.0
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 28.375,
+                "Min": -25.625,
+                "Mean": -0.033203125,
+                "Norm": 1096.0
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 0.9609375,
+                "Min": 4.839897155761719e-05,
+                "Mean": 0.1533203125,
+                "Norm": 209.0
+              }
+            ],
+            "input_kwargs": {},
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 4.0625,
+                "Min": -3.484375,
+                "Mean": -0.00311279296875,
+                "Norm": 126.5
+              }
+            ]
+          }
+        ],
+        "NPU.npu_dynamic_quant.149.forward": [
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 4.0625,
+                "Min": -3.484375,
+                "Mean": -0.00311279296875,
+                "Norm": 126.5
+              }
+            ],
+            "input_kwargs": {
+              "dst_type": {}
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.03198818862438202,
+                "Min": 0.006243848241865635,
+                "Mean": 0.013027221895754337,
+                "Norm": 0.267488569021225
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 8.875,
+                "Min": -6.9375,
+                "Mean": 0.0009002685546875,
+                "Norm": 118.0
+              }
+            ],
+            "input_kwargs": {
+              "dst_type": {}
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.06988188624382019,
+                "Min": 0.0016993725439533591,
+                "Mean": 0.015909137204289436,
+                "Norm": 0.3772113025188446
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 4.0625,
+                "Min": -3.484375,
+                "Mean": -0.00311279296875,
+                "Norm": 126.5
+              }
+            ],
+            "input_kwargs": {
+              "dst_type": {}
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.03198818862438202,
+                "Min": 0.006243848241865635,
+                "Mean": 0.013027221895754337,
+                "Norm": 0.267488569021225
+              }
+            ]
+          }
+        ],
+        "NPU.npu_quant_matmul.149.forward": [
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  3072,
+                  5120
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  5120
+                ],
+                "Max": 0.004730224609375,
+                "Min": 0.00011348724365234375,
+                "Mean": 0.0005340576171875,
+                "Norm": 0.03955078125
+              }
+            ],
+            "input_kwargs": {
+              "pertoken_scale": {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.03198818862438202,
+                "Min": 0.006243848241865635,
+                "Mean": 0.013027221895754337,
+                "Norm": 0.267488569021225
+              },
+              "bias": null,
+              "output_dtype": {
+                "type": "torch.dtype",
+                "value": "torch.bfloat16"
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  5120
+                ],
+                "Max": 2.171875,
+                "Min": -1.2109375,
+                "Mean": -0.00104522705078125,
+                "Norm": 140.0
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  3072,
+                  5120
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  5120
+                ],
+                "Max": 0.004730224609375,
+                "Min": 0.00011348724365234375,
+                "Mean": 0.0005340576171875,
+                "Norm": 0.03955078125
+              }
+            ],
+            "input_kwargs": {
+              "pertoken_scale": {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.06988188624382019,
+                "Min": 0.0016993725439533591,
+                "Mean": 0.015909137204289436,
+                "Norm": 0.3772113025188446
+              },
+              "bias": null,
+              "output_dtype": {
+                "type": "torch.dtype",
+                "value": "torch.bfloat16"
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  5120
+                ],
+                "Max": 0.7890625,
+                "Min": -0.97265625,
+                "Mean": 0.00011348724365234375,
+                "Norm": 133.0
+              }
+            ]
+          },
+          {
+            "input_args": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  390,
+                  3072
+                ],
+                "Max": 127,
+                "Min": -127,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.int8",
+                "shape": [
+                  3072,
+                  5120
+                ],
+                "Max": null,
+                "Min": null,
+                "Mean": null,
+                "Norm": null
+              },
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  5120
+                ],
+                "Max": 0.004730224609375,
+                "Min": 0.00011348724365234375,
+                "Mean": 0.0005340576171875,
+                "Norm": 0.03955078125
+              }
+            ],
+            "input_kwargs": {
+              "pertoken_scale": {
+                "type": "torch.Tensor",
+                "dtype": "torch.float32",
+                "shape": [
+                  390
+                ],
+                "Max": 0.03198818862438202,
+                "Min": 0.006243848241865635,
+                "Mean": 0.013027221895754337,
+                "Norm": 0.267488569021225
+              },
+              "bias": null,
+              "output_dtype": {
+                "type": "torch.dtype",
+                "value": "torch.bfloat16"
+              }
+            },
+            "output": [
+              {
+                "type": "torch.Tensor",
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  390,
+                  5120
+                ],
+                "Max": 2.171875,
+                "Min": -1.2109375,
+                "Mean": -0.00104522705078125,
+                "Norm": 140.0
+              }
+            ]
+          }
+        ]
+      },
+      "fia_statistics_equal": true,
+      "gate_input_changed": true,
+      "qmm_output_changed": true,
+      "selected_recovery_statistics_equal": true,
+      "full_window_recovery_difference_nodes": [
+        "_C_ascend.npu_causal_conv1d_custom.0.forward",
+        "Triton.fused_gdn_gating_kernel.0.forward",
+        "Triton._clear_ssm_states_kernel.0.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.0.forward",
+        "Triton.solve_tril_16x16_kernel.0.forward",
+        "Tensor.__setitem__.1.forward",
+        "_C_ascend.npu_causal_conv1d_custom.1.forward",
+        "Triton._clear_ssm_states_kernel.1.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.1.forward",
+        "Tensor.__setitem__.3.forward",
+        "_C_ascend.npu_causal_conv1d_custom.2.forward",
+        "Triton.fused_gdn_gating_kernel.2.forward",
+        "Triton._clear_ssm_states_kernel.2.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.2.forward",
+        "Tensor.__setitem__.5.forward",
+        "Triton.split_qkv_rmsnorm_mrope_kernel.0.forward",
+        "NPU.npu_scatter_pa_kv_cache.0.forward",
+        "_C_ascend.npu_causal_conv1d_custom.3.forward",
+        "Triton._clear_ssm_states_kernel.3.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.3.forward",
+        "Tensor.__setitem__.9.forward",
+        "_C_ascend.npu_causal_conv1d_custom.4.forward",
+        "Triton.fused_gdn_gating_kernel.4.forward",
+        "Triton._clear_ssm_states_kernel.4.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.4.forward",
+        "Tensor.__setitem__.11.forward",
+        "_C_ascend.npu_causal_conv1d_custom.5.forward",
+        "Triton.fused_gdn_gating_kernel.5.forward",
+        "Triton._clear_ssm_states_kernel.5.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.5.forward",
+        "Tensor.__setitem__.13.forward",
+        "NPU.npu_scatter_pa_kv_cache.1.forward",
+        "_C_ascend.npu_causal_conv1d_custom.6.forward",
+        "Triton._clear_ssm_states_kernel.6.forward",
+        "Tensor.__setitem__.17.forward",
+        "_C_ascend.npu_causal_conv1d_custom.7.forward",
+        "Triton.fused_gdn_gating_kernel.7.forward",
+        "Triton._clear_ssm_states_kernel.7.forward",
+        "Tensor.__setitem__.19.forward",
+        "_C_ascend.npu_causal_conv1d_custom.8.forward",
+        "Triton.fused_gdn_gating_kernel.8.forward",
+        "Triton._clear_ssm_states_kernel.8.forward",
+        "Tensor.__setitem__.21.forward",
+        "NPU.npu_scatter_pa_kv_cache.2.forward",
+        "_C_ascend.npu_causal_conv1d_custom.9.forward",
+        "Triton._clear_ssm_states_kernel.9.forward",
+        "Tensor.__setitem__.25.forward",
+        "_C_ascend.npu_causal_conv1d_custom.10.forward",
+        "Triton._clear_ssm_states_kernel.10.forward",
+        "Tensor.__setitem__.27.forward",
+        "_C_ascend.npu_causal_conv1d_custom.11.forward",
+        "Triton._clear_ssm_states_kernel.11.forward",
+        "Tensor.__setitem__.29.forward",
+        "NPU.npu_scatter_pa_kv_cache.3.forward",
+        "_C_ascend.npu_causal_conv1d_custom.12.forward",
+        "Triton._clear_ssm_states_kernel.12.forward",
+        "Tensor.__setitem__.33.forward",
+        "_C_ascend.npu_causal_conv1d_custom.13.forward",
+        "Triton._clear_ssm_states_kernel.13.forward",
+        "Tensor.__setitem__.35.forward",
+        "_C_ascend.npu_causal_conv1d_custom.14.forward",
+        "Triton._clear_ssm_states_kernel.14.forward",
+        "Tensor.__setitem__.37.forward",
+        "NPU.npu_scatter_pa_kv_cache.4.forward",
+        "_C_ascend.npu_causal_conv1d_custom.15.forward",
+        "Triton._clear_ssm_states_kernel.15.forward",
+        "Tensor.__setitem__.41.forward",
+        "_C_ascend.npu_causal_conv1d_custom.16.forward",
+        "Triton._clear_ssm_states_kernel.16.forward",
+        "Tensor.__setitem__.43.forward",
+        "_C_ascend.npu_causal_conv1d_custom.17.forward",
+        "Triton._clear_ssm_states_kernel.17.forward",
+        "Tensor.__setitem__.45.forward",
+        "Triton.split_qkv_rmsnorm_mrope_kernel.5.forward",
+        "NPU.npu_scatter_pa_kv_cache.5.forward",
+        "_C_ascend.npu_causal_conv1d_custom.18.forward",
+        "Triton._clear_ssm_states_kernel.18.forward",
+        "Tensor.__setitem__.49.forward",
+        "_C_ascend.npu_causal_conv1d_custom.19.forward",
+        "Triton._clear_ssm_states_kernel.19.forward",
+        "Tensor.__setitem__.51.forward",
+        "_C_ascend.npu_causal_conv1d_custom.20.forward",
+        "Triton._clear_ssm_states_kernel.20.forward",
+        "Tensor.__setitem__.53.forward",
+        "NPU.npu_scatter_pa_kv_cache.6.forward",
+        "_C_ascend.npu_causal_conv1d_custom.21.forward",
+        "Triton._clear_ssm_states_kernel.21.forward",
+        "Tensor.__setitem__.57.forward",
+        "_C_ascend.npu_causal_conv1d_custom.22.forward",
+        "Triton._clear_ssm_states_kernel.22.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.22.forward",
+        "Tensor.__setitem__.59.forward",
+        "_C_ascend.npu_causal_conv1d_custom.23.forward",
+        "Triton._clear_ssm_states_kernel.23.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.23.forward",
+        "Tensor.__setitem__.61.forward",
+        "NPU.npu_scatter_pa_kv_cache.7.forward",
+        "_C_ascend.npu_causal_conv1d_custom.24.forward",
+        "Triton._clear_ssm_states_kernel.24.forward",
+        "Tensor.__setitem__.65.forward",
+        "_C_ascend.npu_causal_conv1d_custom.25.forward",
+        "Triton._clear_ssm_states_kernel.25.forward",
+        "Tensor.__setitem__.67.forward",
+        "_C_ascend.npu_causal_conv1d_custom.26.forward",
+        "Triton._clear_ssm_states_kernel.26.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.26.forward",
+        "Tensor.__setitem__.69.forward",
+        "NPU.npu_scatter_pa_kv_cache.8.forward",
+        "_C_ascend.npu_causal_conv1d_custom.27.forward",
+        "Triton._clear_ssm_states_kernel.27.forward",
+        "Tensor.__setitem__.73.forward",
+        "_C_ascend.npu_causal_conv1d_custom.28.forward",
+        "Triton._clear_ssm_states_kernel.28.forward",
+        "Tensor.__setitem__.75.forward",
+        "_C_ascend.npu_causal_conv1d_custom.29.forward",
+        "Triton._clear_ssm_states_kernel.29.forward",
+        "Tensor.__setitem__.77.forward",
+        "NPU.npu_scatter_pa_kv_cache.9.forward",
+        "_C_ascend.npu_causal_conv1d_custom.30.forward",
+        "Triton._clear_ssm_states_kernel.30.forward",
+        "Tensor.__setitem__.81.forward",
+        "_C_ascend.npu_causal_conv1d_custom.31.forward",
+        "Triton._clear_ssm_states_kernel.31.forward",
+        "Tensor.__setitem__.83.forward",
+        "_C_ascend.npu_causal_conv1d_custom.32.forward",
+        "Triton._clear_ssm_states_kernel.32.forward",
+        "Tensor.__setitem__.85.forward",
+        "NPU.npu_scatter_pa_kv_cache.10.forward",
+        "_C_ascend.npu_causal_conv1d_custom.33.forward",
+        "Triton._clear_ssm_states_kernel.33.forward",
+        "Tensor.__setitem__.89.forward",
+        "_C_ascend.npu_causal_conv1d_custom.34.forward",
+        "Triton._clear_ssm_states_kernel.34.forward",
+        "Tensor.__setitem__.91.forward",
+        "_C_ascend.npu_causal_conv1d_custom.35.forward",
+        "Triton._clear_ssm_states_kernel.35.forward",
+        "Tensor.__setitem__.93.forward",
+        "NPU.npu_scatter_pa_kv_cache.11.forward",
+        "_C_ascend.npu_causal_conv1d_custom.36.forward",
+        "Triton._clear_ssm_states_kernel.36.forward",
+        "Tensor.__setitem__.97.forward",
+        "_C_ascend.npu_causal_conv1d_custom.37.forward",
+        "Triton._clear_ssm_states_kernel.37.forward",
+        "Tensor.__setitem__.99.forward",
+        "_C_ascend.npu_causal_conv1d_custom.38.forward",
+        "Triton._clear_ssm_states_kernel.38.forward",
+        "Tensor.__setitem__.101.forward",
+        "NPU.npu_scatter_pa_kv_cache.12.forward",
+        "_C_ascend.npu_causal_conv1d_custom.39.forward",
+        "Triton._clear_ssm_states_kernel.39.forward",
+        "Tensor.__setitem__.105.forward",
+        "_C_ascend.npu_causal_conv1d_custom.40.forward",
+        "Triton._clear_ssm_states_kernel.40.forward",
+        "Tensor.__setitem__.107.forward",
+        "_C_ascend.npu_causal_conv1d_custom.41.forward",
+        "Triton._clear_ssm_states_kernel.41.forward",
+        "Tensor.__setitem__.109.forward",
+        "NPU.npu_scatter_pa_kv_cache.13.forward",
+        "_C_ascend.npu_causal_conv1d_custom.42.forward",
+        "Triton._clear_ssm_states_kernel.42.forward",
+        "Tensor.__setitem__.113.forward",
+        "_C_ascend.npu_causal_conv1d_custom.43.forward",
+        "Triton._clear_ssm_states_kernel.43.forward",
+        "Tensor.__setitem__.115.forward",
+        "_C_ascend.npu_causal_conv1d_custom.44.forward",
+        "Triton._clear_ssm_states_kernel.44.forward",
+        "Tensor.__setitem__.117.forward",
+        "NPU.npu_scatter_pa_kv_cache.14.forward",
+        "_C_ascend.npu_causal_conv1d_custom.45.forward",
+        "Triton._clear_ssm_states_kernel.45.forward",
+        "Tensor.__setitem__.121.forward",
+        "_C_ascend.npu_causal_conv1d_custom.46.forward",
+        "Triton._clear_ssm_states_kernel.46.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.46.forward",
+        "Tensor.__setitem__.123.forward",
+        "_C_ascend.npu_causal_conv1d_custom.47.forward",
+        "Triton._clear_ssm_states_kernel.47.forward",
+        "Triton.chunk_local_cumsum_scalar_kernel.47.forward",
+        "Tensor.__setitem__.125.forward",
+        "NPU.npu_scatter_pa_kv_cache.15.forward"
+      ]
+    }
+  ]
+}

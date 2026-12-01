@@ -1,5 +1,6 @@
 """Read-only review of fetched continuous experiments; emit derived JSON."""
 import gzip,hashlib,json,pathlib,sys
+from collections import Counter
 from gates import schedule_signature,eligible_quant_step
 P=pathlib.Path(__file__).resolve().parent
 
@@ -35,6 +36,12 @@ def audit(attempt):
      expected=sum(eligible_quant_step(r['level'],s) for s in rank['schedule'])*len(sites)
      item['expected_calls_from_scheduler_and_sites']=expected
      if expected!=len(hits):issues.append(phase+'_CALL_COVERAGE')
+     row_key=lambda s:json.dumps({k:s.get(k) for k in ('ids','counts','computed','lengths','prompts')},sort_keys=True)
+     expected_calls=Counter((site,row_key(step)) for step in rank['schedule'] if eligible_quant_step(r['level'],step) for site in sites)
+     actual_calls=Counter((event['site'],row_key(event['rows'])) for event in hits)
+     item['per_site_scheduler_join_exact']=actual_calls==expected_calls
+     item['calls_by_site']=dict(sorted(Counter(e['site'] for e in hits).items()))
+     if actual_calls!=expected_calls:issues.append(phase+'_SITE_SCHEDULER_COVERAGE')
     if len(hits)!=c['eligible'] or len(hits)!=c['qmm_consumed'] or c['failed']:issues.append(phase+'_COUNT')
     for e in hits:
      q=e['actual_qmm'];n=e['native']

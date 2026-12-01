@@ -1,0 +1,561 @@
+{
+  "archive_sha256": "d5485fdf7bee316df9ee54ff4ce61a01e939d4940c70720e314c708f9f72d5a1",
+  "scope": "Captured DynamicQuant/QMM statistics only; full-window differences retained; hashes in raw receipts prove model-output recovery.",
+  "ranks": [
+    {
+      "rank": 0,
+      "nodes": [
+        391,
+        321,
+        391
+      ],
+      "full_window_recovery_differences": [
+        {
+          "node": "_C_ascend.npu_causal_conv1d_custom.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.fused_gdn_gating_kernel.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.transpose.1.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.stride.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton._clear_ssm_states_kernel.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.merge_16x16_to_64x64_inverse_kernel.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.__setitem__.1.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "_C_ascend.npu_causal_conv1d_custom.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.fused_gdn_gating_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.transpose.14.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.stride.7.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton._clear_ssm_states_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.chunk_local_cumsum_scalar_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.recompute_w_u_fwd_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.__setitem__.3.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton._fused_norm_gate_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.norm.AscendRMSNormGated.forward.0"
+        }
+      ],
+      "chains": [
+        {
+          "site": "Module.language_model.model.layers.0.linear_attn.in_proj_qkvz.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": true,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.39566928148269653,
+            "Min": 0.39566928148269653,
+            "Mean": 0.39566928148269653,
+            "Norm": 3.1653542518615723
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.0.linear_attn.in_proj_ba.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": true,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.39566928148269653,
+            "Min": 0.39566928148269653,
+            "Mean": 0.39566928148269653,
+            "Norm": 3.1653542518615723
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.0.linear_attn.out_proj.AscendRowParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.021284449845552444,
+            "Min": 0.021284449845552444,
+            "Mean": 0.021284449845552444,
+            "Norm": 0.17027559876441956
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.0.mlp.gate_up_proj.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.020054133608937263,
+            "Min": 0.020054133608937263,
+            "Mean": 0.020054133608937263,
+            "Norm": 0.1604330688714981
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.0.mlp.down_proj.AscendRowParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.022145669907331467,
+            "Min": 0.022145669907331467,
+            "Mean": 0.022145669907331467,
+            "Norm": 0.17716535925865173
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.linear_attn.in_proj_qkvz.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.18503937125205994,
+            "Min": 0.18503937125205994,
+            "Mean": 0.18503937125205994,
+            "Norm": 1.4803149700164795
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.linear_attn.in_proj_ba.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.18503937125205994,
+            "Min": 0.18503937125205994,
+            "Mean": 0.18503937125205994,
+            "Norm": 1.4803149700164795
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.linear_attn.out_proj.AscendRowParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.01993110217154026,
+            "Min": 0.01993110217154026,
+            "Mean": 0.01993110217154026,
+            "Norm": 0.15944881737232208
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.mlp.gate_up_proj.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.032234251499176025,
+            "Min": 0.032234251499176025,
+            "Mean": 0.032234251499176025,
+            "Norm": 0.2578740119934082
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.mlp.down_proj.AscendRowParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.015440452843904495,
+            "Min": 0.015440452843904495,
+            "Mean": 0.015440452843904495,
+            "Norm": 0.12352362275123596
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        }
+      ],
+      "target_chain_statistics_passed": true
+    },
+    {
+      "rank": 1,
+      "nodes": [
+        391,
+        321,
+        391
+      ],
+      "full_window_recovery_differences": [
+        {
+          "node": "_C_ascend.npu_causal_conv1d_custom.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.fused_gdn_gating_kernel.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.transpose.1.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.stride.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton._clear_ssm_states_kernel.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.merge_16x16_to_64x64_inverse_kernel.0.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.__setitem__.1.forward",
+          "site": "Module.language_model.model.layers.0.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "_C_ascend.npu_causal_conv1d_custom.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.fused_gdn_gating_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.transpose.14.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.stride.7.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton._clear_ssm_states_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.chunk_local_cumsum_scalar_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton.recompute_w_u_fwd_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Tensor.__setitem__.3.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0"
+        },
+        {
+          "node": "Triton._fused_norm_gate_kernel.1.forward",
+          "site": "Module.language_model.model.layers.1.linear_attn.norm.AscendRMSNormGated.forward.0"
+        }
+      ],
+      "chains": [
+        {
+          "site": "Module.language_model.model.layers.0.linear_attn.in_proj_qkvz.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": true,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.39566928148269653,
+            "Min": 0.39566928148269653,
+            "Mean": 0.39566928148269653,
+            "Norm": 3.1653542518615723
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.0.linear_attn.in_proj_ba.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": true,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.39566928148269653,
+            "Min": 0.39566928148269653,
+            "Mean": 0.39566928148269653,
+            "Norm": 3.1653542518615723
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.0.linear_attn.out_proj.AscendRowParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": false,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.019808070734143257,
+            "Min": 0.019808070734143257,
+            "Mean": 0.019808070734143257,
+            "Norm": 0.15846456587314606
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.0.mlp.gate_up_proj.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.020054133608937263,
+            "Min": 0.020054133608937263,
+            "Mean": 0.020054133608937263,
+            "Norm": 0.1604330688714981
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.0.mlp.down_proj.AscendRowParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.05511811003088951,
+            "Min": 0.05511811003088951,
+            "Mean": 0.05511811003088951,
+            "Norm": 0.4409448802471161
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.linear_attn.in_proj_qkvz.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.18503937125205994,
+            "Min": 0.18503937125205994,
+            "Mean": 0.18503937125205994,
+            "Norm": 1.4803149700164795
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.linear_attn.in_proj_ba.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.18503937125205994,
+            "Min": 0.18503937125205994,
+            "Mean": 0.18503937125205994,
+            "Norm": 1.4803149700164795
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.linear_attn.out_proj.AscendRowParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.010396162047982216,
+            "Min": 0.010396162047982216,
+            "Mean": 0.010396162047982216,
+            "Norm": 0.08316929638385773
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.mlp.gate_up_proj.AscendMergedColumnParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.032234251499176025,
+            "Min": 0.032234251499176025,
+            "Mean": 0.032234251499176025,
+            "Norm": 0.2578740119934082
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        },
+        {
+          "site": "Module.language_model.model.layers.1.mlp.down_proj.AscendRowParallelLinear.forward.0",
+          "input_statistics_equal": false,
+          "quantized_output_changed": true,
+          "qmm_output_changed": true,
+          "q_and_scale_consumed": true,
+          "shared_scale": {
+            "type": "torch.Tensor",
+            "dtype": "torch.float32",
+            "shape": [
+              64
+            ],
+            "Max": 0.014394684694707394,
+            "Min": 0.014394684694707394,
+            "Mean": 0.014394684694707394,
+            "Norm": 0.11515747755765915
+          },
+          "scale_uniform": true,
+          "recovery_statistics_exact": true
+        }
+      ],
+      "target_chain_statistics_passed": true
+    }
+  ],
+  "target_chain_statistics_passed": true
+}

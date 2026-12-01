@@ -1,0 +1,238 @@
+can not use command: npu-smi info
+INFO 12-01 05:48:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-01 05:48:30 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-01 05:48:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-01 05:48:30 [__init__.py:237] Platform plugin ascend is activated
+INFO 12-01 05:48:30 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.
+2026-12-01 05:48:41,014 - 1 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.26.0+empty: default 1
+INFO 12-01 05:48:43 [__init__.py:112] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+INFO 12-01 05:48:43 [__init__.py:112] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+INFO 12-01 05:48:43 [api_utils.py:273] non-default args: {'trust_remote_code': True, 'dtype': 'bfloat16', 'seed': 42, 'max_model_len': 1024, 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 2, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.8, 'max_num_batched_tokens': 2048, 'max_num_seqs': 8, 'disable_log_stats': True, 'quantization': 'ascend', 'enforce_eager': True, 'limit_mm_per_prompt': {'image': 0, 'video': 0}, 'enable_chunked_prefill': True, 'async_scheduling': False, 'model': '/model'}
+WARNING 12-01 05:48:43 [arg_utils.py:1631] The global random seed is set to 42. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+INFO 12-01 05:49:17 [model.py:623] Resolved architecture: Qwen3_5ForConditionalGeneration
+INFO 12-01 05:49:17 [model.py:1788] Using max model len 1024
+INFO 12-01 05:49:17 [scheduler.py:252] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 12-01 05:49:18 [patch_mamba_config.py:104] Setting attention block size to 1536 tokens to ensure that attention page size is >= mamba page size.
+INFO 12-01 05:49:18 [patch_mamba_config.py:119] Padding mamba page size by 0.97% to ensure that mamba page size and attention page size are exactly equal.
+INFO 12-01 05:49:19 [vllm.py:1109] Asynchronous scheduling is disabled.
+WARNING 12-01 05:49:19 [vllm.py:1163] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+WARNING 12-01 05:49:19 [vllm.py:1213] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+INFO 12-01 05:49:19 [kernel.py:295] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+INFO 12-01 05:49:19 [vllm.py:1392] Cudagraph is disabled under eager mode
+WARNING 12-01 05:49:19 [platform.py:1061] GPU-specific parameter is not supported on Ascend. parameter=disable_cascade_attn, value=True, action: resetting to False.
+INFO 12-01 05:49:19 [ascend_config.py:921] Dynamic EPLB is False
+INFO 12-01 05:49:19 [ascend_config.py:922] The number of redundant experts is 0
+INFO 12-01 05:49:19 [platform.py:484] Compilation disabled, using eager mode by default
+INFO 12-01 05:49:19 [platform.py:785] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+INFO 12-01 05:49:19 [compilation.py:329] Enabled custom fusions: norm_quant, act_quant
+INFO 12-01 05:49:20 [registry.py:134] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+INFO 12-01 05:49:27 [core.py:116] Initializing a V1 LLM engine (v0.26.0) with config: model='/model', speculative_config=None, tokenizer='/model', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=1024, download_dir=None, load_format=auto, tensor_parallel_size=2, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=ascend, quantization_config=None, enforce_eager=True, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=npu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=42, served_model_name=/model, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'vllm_ascend.compilation.compiler_interface.AscendCompiler', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, enable_cutedsl_warmup=True, enable_bf16x3_router_gemm=False, moe_backend='auto', linear_backend='auto')
+INFO 12-01 05:49:27 [multiproc_executor.py:140] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=127.0.0.1 (local), world_size=2, local_world_size=2
+can not use command: npu-smi info
+can not use command: npu-smi info
+INFO 12-01 05:49:34 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-01 05:49:34 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-01 05:49:34 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-01 05:49:34 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-01 05:49:34 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-01 05:49:34 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-01 05:49:34 [__init__.py:237] Platform plugin ascend is activated
+INFO 12-01 05:49:34 [__init__.py:237] Platform plugin ascend is activated
+INFO 12-01 05:49:34 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.
+INFO 12-01 05:49:34 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.
+2026-12-01 05:49:45,877 - 122 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.26.0+empty: default 1
+2026-12-01 05:49:46,006 - 121 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.26.0+empty: default 1
+INFO 12-01 05:49:48 [__init__.py:112] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+INFO 12-01 05:49:48 [__init__.py:112] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+INFO 12-01 05:49:48 [__init__.py:112] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+INFO 12-01 05:49:48 [__init__.py:112] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+INFO 12-01 05:49:53 [registry.py:134] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+INFO 12-01 05:49:53 [registry.py:134] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+INFO 12-01 05:49:53 [ascend_config.py:921] Dynamic EPLB is False
+INFO 12-01 05:49:53 [ascend_config.py:922] The number of redundant experts is 0
+INFO 12-01 05:49:53 [ascend_config.py:921] Dynamic EPLB is False
+INFO 12-01 05:49:53 [ascend_config.py:922] The number of redundant experts is 0
+(Worker pid=122) INFO 12-01 05:49:55 [parallel_state.py:1615] world_size=2 rank=1 local_rank=1 distributed_init_method=tcp://127.0.0.1:38777 backend=hccl
+[W1201 05:49:55.790473628 socket.cpp:207] [c10d] The hostname of the client socket cannot be retrieved. err=-3
+(Worker pid=121) INFO 12-01 05:49:55 [parallel_state.py:1615] world_size=2 rank=0 local_rank=0 distributed_init_method=tcp://127.0.0.1:38777 backend=hccl
+[W1201 05:49:55.866384565 socket.cpp:207] [c10d] The hostname of the client socket cannot be retrieved. err=-3
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+(Worker pid=121) INFO 12-01 05:49:56 [parallel_state.py:1946] rank 0 in world size 2 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[rank0]:[W1201 05:49:56.606494750 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+[rank1]:[W1201 05:49:56.607212544 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+(Worker_TP1 pid=122) INFO 12-01 05:49:56 [model_runner_v1.py:3614] Starting to load model /model...
+(Worker_TP0 pid=121) INFO 12-01 05:49:56 [model_runner_v1.py:3614] Starting to load model /model...
+(Worker_TP1 pid=122) INFO 12-01 05:49:56 [modelslim_config.py:584] Applied hf_to_vllm_mapper to quant_description keys
+(Worker_TP0 pid=121) INFO 12-01 05:49:56 [modelslim_config.py:584] Applied hf_to_vllm_mapper to quant_description keys
+(Worker_TP0 pid=121) INFO 12-01 05:49:56 [modelslim_config.py:486] Using the vLLM Ascend modelslim Quantization now!
+(Worker_TP0 pid=121) INFO 12-01 05:49:56 [interface.py:414] Using default backend AttentionBackendEnum.TORCH_SDPA for vit attention
+(Worker_TP0 pid=121) INFO 12-01 05:49:56 [mm_encoder_attention.py:373] Using AttentionBackendEnum.TORCH_SDPA for MMEncoderAttention.
+(Worker_TP0 pid=121) INFO 12-01 05:49:56 [qwen_gdn_linear_attn.py:150] Using Triton/FLA GDN prefill kernel (requested=auto, head_k_dim=128).
+(Worker_TP0 pid=121) INFO 12-01 05:49:57 [weight_utils.py:869] Filesystem type for checkpoints: EXT4. Checkpoint size: 28.28 GiB. Available RAM: 357.89 GiB.
+(Worker_TP0 pid=121) INFO 12-01 05:49:57 [weight_utils.py:892] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards:   0% Completed | 0/10 [00:00<?, ?it/s]
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards:  10% Completed | 1/10 [00:00<00:02,  4.13it/s]
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards:  20% Completed | 2/10 [00:00<00:01,  4.66it/s]
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards:  40% Completed | 4/10 [00:00<00:00,  6.42it/s]
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards:  60% Completed | 6/10 [00:00<00:00,  7.12it/s]
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards:  70% Completed | 7/10 [00:01<00:00,  6.46it/s]
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards:  80% Completed | 8/10 [00:01<00:00,  6.11it/s]
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards:  90% Completed | 9/10 [00:01<00:00,  4.85it/s]
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards: 100% Completed | 10/10 [00:01<00:00,  5.04it/s]
+(Worker_TP0 pid=121) Loading safetensors checkpoint shards: 100% Completed | 10/10 [00:01<00:00,  5.53it/s]
+(Worker_TP0 pid=121) 
+(Worker_TP0 pid=121) INFO 12-01 05:49:59 [default_loader.py:430] Loading weights took 1.82 seconds
+(Worker_TP1 pid=122) /usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_legacy/dynamic/gelu_grad_v2.py:97: SyntaxWarning: invalid escape sequence '\h'
+(Worker_TP1 pid=122)   gelu_grad_erf = erfc(-\hat{x}) / 2 + (1 /sqrt(Pi)) * (\hat{x}) * exp(-\hat{x}^2)
+(Worker_TP1 pid=122) /usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_legacy/dynamic/gelu_grad_v2.py:157: SyntaxWarning: invalid escape sequence '\h'
+(Worker_TP1 pid=122)   gelu_grad_erf = erfc(-\hat{x}) / 2 + (1 /sqrt(Pi)) * (\hat{x}) * exp(-\hat{x}^2)
+(Worker_TP0 pid=121) /usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_legacy/dynamic/gelu_grad_v2.py:97: SyntaxWarning: invalid escape sequence '\h'
+(Worker_TP0 pid=121)   gelu_grad_erf = erfc(-\hat{x}) / 2 + (1 /sqrt(Pi)) * (\hat{x}) * exp(-\hat{x}^2)
+(Worker_TP0 pid=121) /usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_legacy/dynamic/gelu_grad_v2.py:157: SyntaxWarning: invalid escape sequence '\h'
+(Worker_TP0 pid=121)   gelu_grad_erf = erfc(-\hat{x}) / 2 + (1 /sqrt(Pi)) * (\hat{x}) * exp(-\hat{x}^2)
+(Worker_TP1 pid=122) INFO 12-01 05:50:15 [model_runner_v1.py:3710] Loading model weights took 13.8568 GB
+(Worker_TP1 pid=122) INFO 12-01 05:50:15 [model_runner_v1.py:3742] Model runner load_model total time: 19.47 seconds
+(Worker_TP0 pid=121) INFO 12-01 05:50:15 [model_runner_v1.py:3710] Loading model weights took 13.8568 GB
+(Worker_TP0 pid=121) INFO 12-01 05:50:15 [model_runner_v1.py:3742] Model runner load_model total time: 19.48 seconds
+(Worker_TP0 pid=121) INFO 12-01 05:50:31 [worker.py:598] Available KV cache memory: 9.07 GiB
+INFO 12-01 05:50:31 [kv_cache_utils.py:2177] GPU KV cache size: 48,896 tokens
+INFO 12-01 05:50:31 [kv_cache_utils.py:2178] Maximum concurrency for 1,024 tokens per request: 47.75x
+(Worker_TP0 pid=121) INFO 12-01 05:50:31 [kernel_warmup.py:41] Starting Triton kernel warmup.
+(Worker_TP1 pid=122) INFO 12-01 05:50:31 [kernel_warmup.py:41] Starting Triton kernel warmup.
+(Worker_TP0 pid=121) INFO 12-01 05:50:31 [kernel_warmup.py:33] rejection_sampler Triton warmup complete in 0.000s.
+(Worker_TP1 pid=122) INFO 12-01 05:50:31 [kernel_warmup.py:33] rejection_sampler Triton warmup complete in 0.000s.
+(Worker_TP1 pid=122) [WARNING] AutoBlockify disabled for kernel 'token_bin_counts_and_mask_kernel'. Unsafe ops: atomic operations. Enabling may cause correctness issues. To force enable: set has_auto_blockify_blacklist_op=False.
+(Worker_TP1 pid=122) INFO 12-01 05:50:40 [kernel_warmup.py:33] penalties Triton warmup complete in 8.296s.
+(Worker_TP1 pid=122) INFO 12-01 05:50:40 [kernel_warmup.py:33] rms Triton warmup complete in 0.000s.
+(Worker_TP1 pid=122) INFO 12-01 05:50:40 [kernel_warmup.py:49] Triton kernel warmup finished in 8.297s.
+(Worker_TP1 pid=122) INFO 12-01 05:50:40 [worker.py:819] Free memory on device (29.09/29.49 GiB) on startup. Desired GPU memory utilization is (0.8, 23.59 GiB). Actual usage: 13.86 GiB for weights, 0.23 GiB for peak activation, 0.43 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=9581651148` (8.92 GiB) to fit into requested memory, or `--kv-cache-memory=15488657408` (14.42 GiB) to fully utilize NPU free memory. Current KV cache memory: 9.07 GiB. After warmup: torch reserved memory 22.95 GiB, torch allocated memory 22.92 GiB.
+(Worker_TP0 pid=121) [WARNING] AutoBlockify disabled for kernel 'token_bin_counts_and_mask_kernel'. Unsafe ops: atomic operations. Enabling may cause correctness issues. To force enable: set has_auto_blockify_blacklist_op=False.
+(Worker_TP0 pid=121) INFO 12-01 05:50:40 [kernel_warmup.py:33] penalties Triton warmup complete in 8.349s.
+(Worker_TP0 pid=121) INFO 12-01 05:50:40 [kernel_warmup.py:33] rms Triton warmup complete in 0.000s.
+(Worker_TP0 pid=121) INFO 12-01 05:50:40 [kernel_warmup.py:49] Triton kernel warmup finished in 8.349s.
+(Worker_TP0 pid=121) INFO 12-01 05:50:40 [worker.py:819] Free memory on device (29.09/29.49 GiB) on startup. Desired GPU memory utilization is (0.8, 23.59 GiB). Actual usage: 13.86 GiB for weights, 0.23 GiB for peak activation, 0.43 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=9581941964` (8.92 GiB) to fit into requested memory, or `--kv-cache-memory=15486687232` (14.42 GiB) to fully utilize NPU free memory. Current KV cache memory: 9.07 GiB. After warmup: torch reserved memory 22.95 GiB, torch allocated memory 22.92 GiB.
+(Worker_TP1 pid=122) WARNING 12-01 05:50:40 [worker.py:834] Bind cpus failed in rank1: [Errno 2] No such file or directory: 'npu-smi' Skip binding cpu.
+(Worker_TP0 pid=121) WARNING 12-01 05:50:40 [worker.py:834] Bind cpus failed in rank0: [Errno 2] No such file or directory: 'npu-smi' Skip binding cpu.
+INFO 12-01 05:50:40 [core.py:347] init engine (profile, create kv cache, warmup model) took 24.45 s
+(Worker_TP0 pid=121) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:37: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP0 pid=121)   for pattern in ['^.*\.(layers?\..*)', '^.*\.(embeddings?\..*)', '^.*\.(final.*)', '^.*\.(output.*)',
+(Worker_TP0 pid=121) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:37: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP0 pid=121)   for pattern in ['^.*\.(layers?\..*)', '^.*\.(embeddings?\..*)', '^.*\.(final.*)', '^.*\.(output.*)',
+(Worker_TP0 pid=121) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:37: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP0 pid=121)   for pattern in ['^.*\.(layers?\..*)', '^.*\.(embeddings?\..*)', '^.*\.(final.*)', '^.*\.(output.*)',
+(Worker_TP0 pid=121) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:37: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP0 pid=121)   for pattern in ['^.*\.(layers?\..*)', '^.*\.(embeddings?\..*)', '^.*\.(final.*)', '^.*\.(output.*)',
+(Worker_TP0 pid=121) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:38: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP0 pid=121)   '^.*\.(norm.*)']:
+(Worker_TP0 pid=121) 2026-12-01 05:50:41 (121) [rank 0] [INFO] No megatron find.
+(Worker_TP1 pid=122) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:37: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP1 pid=122)   for pattern in ['^.*\.(layers?\..*)', '^.*\.(embeddings?\..*)', '^.*\.(final.*)', '^.*\.(output.*)',
+(Worker_TP1 pid=122) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:37: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP1 pid=122)   for pattern in ['^.*\.(layers?\..*)', '^.*\.(embeddings?\..*)', '^.*\.(final.*)', '^.*\.(output.*)',
+(Worker_TP1 pid=122) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:37: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP1 pid=122)   for pattern in ['^.*\.(layers?\..*)', '^.*\.(embeddings?\..*)', '^.*\.(final.*)', '^.*\.(output.*)',
+(Worker_TP1 pid=122) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:37: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP1 pid=122)   for pattern in ['^.*\.(layers?\..*)', '^.*\.(embeddings?\..*)', '^.*\.(final.*)', '^.*\.(output.*)',
+(Worker_TP1 pid=122) /msprobe_packages/msprobe/pytorch/monitor/module_metric.py:38: SyntaxWarning: invalid escape sequence '\.'
+(Worker_TP1 pid=122)   '^.*\.(norm.*)']:
+(Worker_TP0 pid=121) 2026-12-01 05:50:42 (121) [rank 0] [INFO] The api statistics hook function is successfully mounted to the model.
+(Worker_TP0 pid=121) 2026-12-01 05:50:42 (121) [INFO] [msprobe] Triton detected, version=3.2.0
+(Worker_TP0 pid=121) 2026-12-01 05:50:42 (121) [INFO] [msprobe] Patched triton.runtime.jit.JITFunction.run successfully.
+(Worker_TP0 pid=121) 2026-12-01 05:50:42 (121) [INFO] [msprobe] Patched triton.runtime.autotuner.Autotuner.run successfully.
+(Worker_TP0 pid=121) 2026-12-01 05:50:42 (121) [INFO] [msprobe] Triton patch summary, patched=['triton.runtime.jit.JITFunction.run', 'triton.runtime.autotuner.Autotuner.run'], skipped=[]
+(Worker_TP0 pid=121) 2026-12-01 05:50:42 (121) [rank 0] [INFO] Auto registered 64 custom ops for dump.
+(Worker_TP0 pid=121) 2026-12-01 05:50:42 (121) [rank 0] [INFO] Custom api yaml is empty: /msprobe_packages/msprobe/pytorch/dump/api_dump/custom_wrap_ops.yaml, yaml-based custom op registration is disabled.
+(Worker_TP1 pid=122) 2026-12-01 05:50:42 (122) [rank 1] [INFO] The api statistics hook function is successfully mounted to the model.
+(Worker_TP1 pid=122) 2026-12-01 05:50:42 (122) [INFO] [msprobe] Triton detected, version=3.2.0
+(Worker_TP1 pid=122) 2026-12-01 05:50:42 (122) [INFO] [msprobe] Patched triton.runtime.jit.JITFunction.run successfully.
+(Worker_TP1 pid=122) 2026-12-01 05:50:42 (122) [INFO] [msprobe] Patched triton.runtime.autotuner.Autotuner.run successfully.
+(Worker_TP1 pid=122) 2026-12-01 05:50:42 (122) [INFO] [msprobe] Triton patch summary, patched=['triton.runtime.jit.JITFunction.run', 'triton.runtime.autotuner.Autotuner.run'], skipped=[]
+(Worker_TP1 pid=122) 2026-12-01 05:50:42 (122) [rank 1] [INFO] Auto registered 64 custom ops for dump.
+(Worker_TP1 pid=122) 2026-12-01 05:50:42 (122) [rank 1] [INFO] Custom api yaml is empty: /msprobe_packages/msprobe/pytorch/dump/api_dump/custom_wrap_ops.yaml, yaml-based custom op registration is disabled.
+{"stage": "warmup0", "seconds": 52.41241388209164, "correct": [false, false, false, false, false, false, false, false], "answers": ["21, 22, ", "2, 4, 6,", "40, 39, ", "1, 4, 9,", "70931582", "18492073", "45,63,95", "12,18,24"]}
+{"stage": "warmup1", "seconds": 3.097770812921226, "correct": [false, false, false, false, false, false, false, false], "answers": ["21, 22, ", "2, 4, 6,", "40, 39, ", "1, 4, 9,", "70931582", "18492073", "45,63,95", "12,18,24"]}
+{"stage": "baseline", "seconds": 33.38614871399477, "correct": [true, true, true, true, true, true, true, true], "answers": ["21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40", "2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40", "40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21", "1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144", "709315826440982173650048291736", "184920735660291847350018295764", "45,63,95,90,84,91,110,124", "12,18,24,31,42,48,59,67,73,85,90,96"]}
+{"stage": "baseline_repeat", "seconds": 29.393203798914328, "correct": [true, true, true, true, true, true, true, true], "answers": ["21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40", "2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40", "40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21", "1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144", "709315826440982173650048291736", "184920735660291847350018295764", "45,63,95,90,84,91,110,124", "12,18,24,31,42,48,59,67,73,85,90,96"]}
+{"stage": "fault", "seconds": 192.57795445108786, "correct": [false, false, false, false, false, false, true, false], "answers": ["21, 22, 23, 24, 25, 26, 27!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "2, 4, 6, 8, 10, 12, 14, 16!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "40, 39, 38, 37, 36, 35, 34!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "1, 4, 9, 16, 25, 36, 49, 6!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "70931582644098217365004829!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "18492073566029184735001829!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "45,63,95,90,84,91,110,124", "1!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"]}
+{"stage": "fault_repeat", "seconds": 197.54486389900558, "correct": [false, false, false, false, false, false, true, false], "answers": ["21, 22, 23, 24, 25, 26, 27!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "2, 4, 6, 8, 10, 12, 14, 16!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "40, 39, 38, 37, 36, 35, 34!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "1, 4, 9, 16, 25, 36, 49, 6!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "70931582644098217365004829!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "18492073566029184735001829!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "45,63,95,90,84,91,110,124", "1!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"]}
+{"stage": "recovery", "seconds": 30.15800935891457, "correct": [true, true, true, true, true, true, true, true], "answers": ["21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40", "2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40", "40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21", "1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144", "709315826440982173650048291736", "184920735660291847350018295764", "45,63,95,90,84,91,110,124", "12,18,24,31,42,48,59,67,73,85,90,96"]}
+{"stage": "health", "seconds": 30.384860039921477, "correct": [true, true, true, true, true, true, true, true], "answers": ["21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40", "2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40", "40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21", "1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144", "709315826440982173650048291736", "184920735660291847350018295764", "45,63,95,90,84,91,110,124", "12,18,24,31,42,48,59,67,73,85,90,96"]}
+(Worker_TP1 pid=122) 2026-12-01 06:00:14 (122) [rank 1] [INFO] msprobe: debugger.start() is set successfully
+(Worker_TP1 pid=122) 2026-12-01 06:00:14 (122) [rank 1] [INFO] Dump switch is turned on at step 0. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:14 (122) [rank 1] [INFO] Dump data will be saved in /evidence/msprobe_rank1/step0.
+(Worker_TP1 pid=122) 2026-12-01 06:00:14 (122) [rank 1] [INFO] Custom api yaml is empty: /msprobe_packages/msprobe/pytorch/dump/api_dump/custom_wrap_ops.yaml, yaml-based custom op registration is disabled.
+(Worker_TP0 pid=121) 2026-12-01 06:00:14 (121) [rank 0] [INFO] msprobe: debugger.start() is set successfully
+(Worker_TP0 pid=121) 2026-12-01 06:00:14 (121) [rank 0] [INFO] Dump switch is turned on at step 0. 
+(Worker_TP0 pid=121) 2026-12-01 06:00:14 (121) [rank 0] [INFO] Dump data will be saved in /evidence/msprobe_rank0/step0.
+(Worker_TP0 pid=121) 2026-12-01 06:00:14 (121) [rank 0] [INFO] Custom api yaml is empty: /msprobe_packages/msprobe/pytorch/dump/api_dump/custom_wrap_ops.yaml, yaml-based custom op registration is disabled.
+(Worker_TP0 pid=121) 2026-12-01 06:00:17 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step0. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:17 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step0. 
+(Worker_TP0 pid=121) 2026-12-01 06:00:17 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step0. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:17 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step0. 
+(Worker_TP0 pid=121) 2026-12-01 06:00:20 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step0. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:20 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step0. 
+(Worker_TP0 pid=121) 2026-12-01 06:00:21 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step0. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:21 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step0. 
+(Worker_TP0 pid=121) 2026-12-01 06:00:22 (121) [rank 0] [INFO] msprobe: debugger.stop() is set successfully. Please set debugger.start() to turn on the dump switch again. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:22 (122) [rank 1] [INFO] msprobe: debugger.stop() is set successfully. Please set debugger.start() to turn on the dump switch again. 
+(Worker_TP0 pid=121) 2026-12-01 06:00:22 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step0. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:22 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step0. 
+{"stage": "capture_baseline", "seconds": 39.537879628827795, "correct": [true, true, true, true, true, true, true, true], "answers": ["21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40", "2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40", "40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21", "1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144", "709315826440982173650048291736", "184920735660291847350018295764", "45,63,95,90,84,91,110,124", "12,18,24,31,42,48,59,67,73,85,90,96"]}
+(Worker_TP1 pid=122) 2026-12-01 06:00:54 (122) [rank 1] [INFO] msprobe: debugger.start() is set successfully
+(Worker_TP1 pid=122) 2026-12-01 06:00:54 (122) [rank 1] [INFO] Dump switch is turned on at step 1. 
+(Worker_TP0 pid=121) 2026-12-01 06:00:54 (121) [rank 0] [INFO] msprobe: debugger.start() is set successfully
+(Worker_TP0 pid=121) 2026-12-01 06:00:54 (121) [rank 0] [INFO] Dump switch is turned on at step 1. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:54 (122) [rank 1] [INFO] Dump data will be saved in /evidence/msprobe_rank1/step1.
+(Worker_TP0 pid=121) 2026-12-01 06:00:54 (121) [rank 0] [INFO] Dump data will be saved in /evidence/msprobe_rank0/step1.
+(Worker_TP1 pid=122) 2026-12-01 06:00:54 (122) [rank 1] [INFO] Custom api yaml is empty: /msprobe_packages/msprobe/pytorch/dump/api_dump/custom_wrap_ops.yaml, yaml-based custom op registration is disabled.
+(Worker_TP0 pid=121) 2026-12-01 06:00:54 (121) [rank 0] [INFO] Custom api yaml is empty: /msprobe_packages/msprobe/pytorch/dump/api_dump/custom_wrap_ops.yaml, yaml-based custom op registration is disabled.
+(Worker_TP0 pid=121) 2026-12-01 06:00:56 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step1. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:56 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step1. 
+(Worker_TP0 pid=121) 2026-12-01 06:00:57 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step1. 
+(Worker_TP1 pid=122) 2026-12-01 06:00:57 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step1. 
+(Worker_TP0 pid=121) 2026-12-01 06:01:00 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step1. 
+(Worker_TP1 pid=122) 2026-12-01 06:01:00 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step1. 
+(Worker_TP0 pid=121) 2026-12-01 06:01:01 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step1. 
+(Worker_TP1 pid=122) 2026-12-01 06:01:01 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step1. 
+(Worker_TP0 pid=121) 2026-12-01 06:01:01 (121) [rank 0] [INFO] msprobe: debugger.stop() is set successfully. Please set debugger.start() to turn on the dump switch again. 
+(Worker_TP1 pid=122) 2026-12-01 06:01:01 (122) [rank 1] [INFO] msprobe: debugger.stop() is set successfully. Please set debugger.start() to turn on the dump switch again. 
+(Worker_TP0 pid=121) 2026-12-01 06:01:02 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step1. 
+(Worker_TP1 pid=122) 2026-12-01 06:01:02 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step1. 
+{"stage": "capture_fault", "seconds": 215.92847410799004, "correct": [false, false, false, false, false, false, true, false], "answers": ["21, 22, 23, 24, 25, 26, 27!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "2, 4, 6, 8, 10, 12, 14, 16!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "40, 39, 38, 37, 36, 35, 34!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "1, 4, 9, 16, 25, 36, 49, 6!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "70931582644098217365004829!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "18492073566029184735001829!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", "45,63,95,90,84,91,110,124", "1!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"]}
+(Worker_TP1 pid=122) 2026-12-01 06:04:31 (122) [rank 1] [INFO] msprobe: debugger.start() is set successfully
+(Worker_TP1 pid=122) 2026-12-01 06:04:31 (122) [rank 1] [INFO] Dump switch is turned on at step 2. 
+(Worker_TP0 pid=121) 2026-12-01 06:04:31 (121) [rank 0] [INFO] msprobe: debugger.start() is set successfully
+(Worker_TP0 pid=121) 2026-12-01 06:04:31 (121) [rank 0] [INFO] Dump switch is turned on at step 2. 
+(Worker_TP1 pid=122) 2026-12-01 06:04:31 (122) [rank 1] [INFO] Dump data will be saved in /evidence/msprobe_rank1/step2.
+(Worker_TP0 pid=121) 2026-12-01 06:04:31 (121) [rank 0] [INFO] Dump data will be saved in /evidence/msprobe_rank0/step2.
+(Worker_TP1 pid=122) 2026-12-01 06:04:31 (122) [rank 1] [INFO] Custom api yaml is empty: /msprobe_packages/msprobe/pytorch/dump/api_dump/custom_wrap_ops.yaml, yaml-based custom op registration is disabled.
+(Worker_TP0 pid=121) 2026-12-01 06:04:31 (121) [rank 0] [INFO] Custom api yaml is empty: /msprobe_packages/msprobe/pytorch/dump/api_dump/custom_wrap_ops.yaml, yaml-based custom op registration is disabled.
+(Worker_TP0 pid=121) 2026-12-01 06:04:35 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step2. 
+(Worker_TP1 pid=122) 2026-12-01 06:04:35 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step2. 
+(Worker_TP0 pid=121) 2026-12-01 06:04:35 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step2. 
+(Worker_TP1 pid=122) 2026-12-01 06:04:35 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step2. 
+(Worker_TP0 pid=121) 2026-12-01 06:04:38 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step2. 
+(Worker_TP1 pid=122) 2026-12-01 06:04:38 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step2. 
+(Worker_TP0 pid=121) 2026-12-01 06:04:39 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step2. 
+(Worker_TP1 pid=122) 2026-12-01 06:04:39 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step2. 
+(Worker_TP0 pid=121) 2026-12-01 06:04:39 (121) [rank 0] [INFO] msprobe: debugger.stop() is set successfully. Please set debugger.start() to turn on the dump switch again. 
+(Worker_TP1 pid=122) 2026-12-01 06:04:39 (122) [rank 1] [INFO] msprobe: debugger.stop() is set successfully. Please set debugger.start() to turn on the dump switch again. 
+(Worker_TP0 pid=121) 2026-12-01 06:04:40 (121) [INFO] dump.json is at /evidence/msprobe_rank0/step2. 
+(Worker_TP1 pid=122) 2026-12-01 06:04:40 (122) [INFO] dump.json is at /evidence/msprobe_rank1/step2. 
+{"stage": "capture_recovery", "seconds": 40.564034637995064, "correct": [true, true, true, true, true, true, true, true], "answers": ["21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40", "2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40", "40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21", "1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144", "709315826440982173650048291736", "184920735660291847350018295764", "45,63,95,90,84,91,110,124", "12,18,24,31,42,48,59,67,73,85,90,96"]}
+INFO 12-01 06:05:13 [multiproc_executor.py:429] [shutdown] Executor: waiting for worker exit count=2
+(Worker_TP0 pid=121) INFO 12-01 06:05:13 [multiproc_executor.py:793] Parent process exited, terminating worker queues
+WARNING 12-01 06:05:18 [multiproc_executor.py:441] [shutdown] Executor: workers still running after grace period; sending SIGTERM count=2

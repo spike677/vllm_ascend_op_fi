@@ -355,10 +355,11 @@
     "source_audit": {
       "path": "evidence/g0-source-audit.json",
       "sha256": "4151b682bd04c5dc8727a0bc2ea3cfc37139eca1141446e0f16fa8ebe8184ed8"
-    }
+    },
+    "historical_snapshot": true
   },
   "new_task_20261201": {
-    "status": "IN_PROGRESS",
+    "status": "EXPERIMENTS_CLOSED_WITH_FAULT33_CONFIGURATION_BLOCKER",
     "scope": "Qwen3.8 W8A8 / A2 / 0.26 / CANN9.1 / TP2",
     "recovery_determinism": {
       "status": "PASSED_TESTED_CONDITIONS",
@@ -370,28 +371,41 @@
       "details": "recovery_determinism_20261201.md"
     },
     "alias": {
-      "status": "NATURAL_CHAIN_QUALIFIED_EFFECT_PENDING",
+      "status": "LOGITS_CHANGE_ONLY",
       "site": "language_model.model.layers.31.self_attn.attn",
-      "census": "alias_census_qwen38_20261201.json"
+      "census": "alias_census_qwen38_20261201.json",
+      "active": null,
+      "qualified_run": "g22",
+      "details": "alias_result_20261201.md",
+      "msprobe": "evidence/g22-msprobe.zip"
     },
     "batch": {
-      "status": "L2_IN_PROGRESS",
+      "status": "ANSWER_ANOMALY_PROVEN",
       "completed": [
         "g8",
         "g10",
         "g11",
         "g14",
         "g15",
-        "g16"
+        "g16",
+        "g17",
+        "g18",
+        "g19",
+        "g20"
       ],
-      "active": "g17",
-      "excluded_scope_control": "g13: mixed prefill/decode calls skipped; superseded by g14"
+      "active": null,
+      "excluded_scope_control": "g13: mixed prefill/decode calls skipped; superseded by g14",
+      "qualified_run": "g20",
+      "details": "batch_continuous_result_20261201.md",
+      "msprobe": "evidence/g20-msprobe.zip"
     },
     "fault33": {
       "status": "BLOCKED_CONFIGURATION_NOT_EXPRESSIBLE",
       "details": "fault33_blocksize_result_20261201.md"
     },
     "run_index": "g-series-summary.json",
-    "isolation": "ACTIVE_BOUNDED_CARDS_2_5"
+    "isolation": "RELEASED_2026-12-01T06:05:48.315156Z",
+    "cpu_tests_passed": 24,
+    "publication": "LOCAL_EXPERIMENT_BRANCH_ONLY; PUBLIC_PUSH_REQUIRES_EXPLICIT_EVIDENCE_PUBLICATION_APPROVAL_AFTER_AUTO_REVIEW_REJECTION"
   }
 }
