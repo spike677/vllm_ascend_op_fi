@@ -30,7 +30,7 @@ class RowsExtension(AcceptanceExtension):
             assert not hasattr(self,'_row_trace_hooks')
             self._row_trace={'hidden':[],'logits':[]}
             self._row_trace_phase=options['phase']
-            if self._row_trace_phase=='normal':self._row_reference_ids=[]
+            if self._row_trace_phase=='normal' and options.get('hash_only') is not True:self._row_reference_ids=[]
             def observe(kind):
                 def hook(mod,args,output):
                     values=[output] if torch.is_tensor(output) else list(output) if isinstance(output,(list,tuple)) else []
@@ -38,7 +38,7 @@ class RowsExtension(AcceptanceExtension):
                     for x in values:
                         if not torch.is_tensor(x):continue
                         record=dict(shape=list(x.shape),dtype=str(x.dtype),sha256=fingerprint(x),finite=bool(torch.isfinite(x).all().item()))
-                        if kind=='logits':
+                        if kind=='logits' and options.get('hash_only') is not True:
                             assert x.ndim==2 and x.shape[0]==1,'ROW38_LOGITS_REQUEST_ROW_UNPROVEN'
                             logits=x.detach().float().cpu()[0]
                             if self._row_trace_phase=='normal':

@@ -21,7 +21,7 @@ def validate(trace, steps, *, finite=True):
 
 def capture(ex,inference,prompts,phase,*,batched=False):
     prompts=prompts if isinstance(prompts,list) else [prompts]
-    ex.collective_rpc('rows_control',args=('trace_start',dict(phase=phase)))
+    ex.collective_rpc('rows_control',args=('trace_start',dict(phase=phase,hash_only=batched)))
     try:
         if batched:
             reply=inference(prompts)

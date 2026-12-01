@@ -17,6 +17,41 @@ class Executor:
 
 
 class TraceTests(unittest.TestCase):
+    def test_real_observer_hash_only_accepts_batch_without_weakening_row38_default(self):
+        import sys,torch
+        from types import SimpleNamespace,ModuleType
+        from unittest.mock import patch
+        from row38_product import RowsExtension
+        class Processor(torch.nn.Module):
+            def forward(self,x):return x
+        class Model(torch.nn.Module):
+            def __init__(self):super().__init__();self.processor=Processor()
+            def forward(self,x):return x
+        fake=ModuleType('vllm.model_executor.layers.logits_processor');fake.LogitsProcessor=Processor
+        model=Model();worker=SimpleNamespace(model_runner=SimpleNamespace(model=model),rank=0)
+        with patch.dict(sys.modules,{'vllm.model_executor.layers.logits_processor':fake}):
+            RowsExtension.rows_control(worker,'trace_start',dict(phase='normal'))
+            model.processor(torch.arange(32).float().reshape(1,32))
+            RowsExtension.rows_control(worker,'trace_stop',{})
+            serial_reference=copy.deepcopy(worker._row_reference_ids)
+            RowsExtension.rows_control(worker,'trace_start',dict(phase='normal',hash_only=True))
+            model(torch.ones(8,32));model.processor(torch.ones(8,32))
+            record=RowsExtension.rows_control(worker,'trace_stop',{})
+            self.assertEqual(record['logits'][0][0]['shape'],[8,32])
+            self.assertEqual(len(record['logits'][0][0]['sha256']),64)
+            self.assertNotIn('fixed_token_logprobs',record['logits'][0][0])
+            self.assertEqual(worker._row_reference_ids,serial_reference)
+            RowsExtension.rows_control(worker,'trace_start',dict(phase='off'))
+            model.processor(torch.arange(32).float().reshape(1,32))
+            off=RowsExtension.rows_control(worker,'trace_stop',{})
+            self.assertEqual([r['token_id'] for r in off['logits'][0][0]['fixed_token_logprobs']],serial_reference[0])
+            RowsExtension.rows_control(worker,'trace_start',dict(phase='normal'))
+            try:
+                with self.assertRaisesRegex(AssertionError,'ROW38_LOGITS_REQUEST_ROW_UNPROVEN'):
+                    model.processor(torch.ones(8,32))
+            finally:RowsExtension.rows_control(worker,'trace_stop',{})
+        self.assertFalse(model._forward_hooks);self.assertFalse(model.processor._forward_hooks)
+
     def test_b8_is_one_real_batch_not_eight_serial_canaries(self):
         batch=trace()
         for rank in batch:

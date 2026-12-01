@@ -81,3 +81,9 @@
 
 - under4 token-ID修正版实机开发审查通过：407.31秒，源码清单317bc7e8cd379a979910e87c719ff4ba4b40ca233d777b6bc317a7615a9301da；两个owner每rank applied/changed1932、failed0，token/text/top5均变化，完整OFF/health精确恢复。原始三轮每个位置均有至少5个独立token_id概率键，解决了旧工具的解码文本键冲突。见public18under4-tokenid-proof-review.json；第一轮失败原件不变。
 - 前一Batch/视觉窗口2026-12-01T20:20:27.927629Z结束并解除隔离，无外部停止记录。旧视觉只通过两owner产品恢复审查（381.20秒），不含三层最终概率证据；新窗口正在用真实图片概率采集复测。
+
+- 视觉17真实图片效果审查通过：411.24秒；同组Worker两owner，每owner/rank applied/changed3、failed0、changed_elements55154，top5概率变化，token/text未变，完整OFF/health恢复通过。实际chat/completions原件、两张效果图片像素SHA和每次响应均保留；见public17-image-effect-proof-review.json。审查器另核对效果回执与恢复回执为相同Worker。
+- under4/视觉窗口于2026-12-01T20:35:50.713322Z结束并解除隔离，无外部停止记录。新窗口p1-1796157397685398644单独验证真实B8预热/恢复，源码清单c39481b4406e86abc23f026e1a3ad9ec4b00c12ce8d975c71fe745901d249cdb，上限1800秒；没有把先前串行金丝雀记录改作B8证明。
+
+- 真实B8采集先后发现两个工具接线缺口：复用的row38只读观察器默认限定1行logits；hash-only基线又会清空串行参考ID。分别在作业启动阶段主动停止本项目容器（89.84秒、48.03秒），exit137来自本次docker stop，不是外部kill、OOM或注入失败。operator-abort原件与隔离结束记录均保留。
+- 工具最小修正：仅显式hash_only=true时允许完整多行张量SHA采集，并保留既有串行参考ID；原row38默认单行守卫及固定token概率行为不变。真实Torch夹具覆盖串行normal→B8 normal→串行off和默认多行拒绝，27项CPU通过（cpu-1796157623534998200.json），随后用新快照重跑B8。
