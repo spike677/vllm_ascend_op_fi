@@ -3,6 +3,11 @@ from copy import deepcopy
 import importlib
 
 _TENSOR = (
+    ('20.operator_input_precision_transform', ['torch.nn.functional.conv3d']),
+    ('20.operator_input_precision_transform.bits4', ['torch.nn.functional.conv3d']),
+    ('20.operator_input_precision_transform.bits2', ['torch.nn.functional.conv3d']),
+    ('20.operator_input_precision_transform.to_fp16', ['torch.nn.functional.conv3d']),
+
     ('31.scale_transfer_break', ['torch_npu.npu_dynamic_quant', 'torch_npu.npu_quant_matmul']),
     ('31.dequant_requant_path', ['torch_npu.npu_quant_matmul']),
     ('34.shape_splitk_cast', ['torch_npu.npu_quant_matmul']),

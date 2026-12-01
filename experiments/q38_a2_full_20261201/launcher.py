@@ -6,9 +6,11 @@ CASES['wave_quant']=['python','-u','/source/experiments/q38_a2_full_20261201/wav
 CASES['wave_vision']=CASES['wave_quant']
 CASES['wave_reverse']=CASES['wave_quant']
 CASES['wave_module']=CASES['wave_quant']
-for _case in ('wave_outputs','wave_visual_more','wave_sampling'):CASES[_case]=CASES['wave_quant']
+for _case in ('wave_outputs','wave_visual_more','wave_conv20','wave_sampling'):CASES[_case]=CASES['wave_quant']
 CASES['census']=['python','-u','/source/experiments/worker_core_v11_20261118/external_persistent_census.py']
 CASES['wave_persistent21']=['python','-u','/source/experiments/worker_core_v11_20261118/external_persistent_product_probe.py']
+CASES['wave_persistent12']=CASES['wave_persistent21']
+
 def read_env(path):
     result={}
     for line in path.read_text().splitlines():

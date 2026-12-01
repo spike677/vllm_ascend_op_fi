@@ -22,6 +22,9 @@ class PersistentExampleExtension(CensusExtension):
             if os.environ.get('DCAT_JOB_CASE')=='wave_persistent21':
                 from parameter_provider import Row21Provider
                 provider_factory=Row21Provider;variant='row21_param_perturb'
+            if os.environ.get('DCAT_JOB_CASE')=='wave_persistent12':
+                from lm_head_provider import LMHeadProvider
+                provider_factory=LMHeadProvider;variant='row12_lm_head_weight'
             if os.environ.get('DCAT_V2_KV_PRODUCT')=='1':
                 from external_kv_v2_example import KVProvider
                 provider_factory=KVProvider;region_kind='persistent_kv';variant='kv_value_cell'
@@ -42,7 +45,7 @@ class PersistentExampleExtension(CensusExtension):
             register_persistent_site(self,PersistentSite(self._v2_example_mechanism,region_kind,provider_factory,
                 factory_sha256(provider_factory),actual),authority=authority,operator='v2-example')
             self._v2_canary_rows=[]
-            self._v2_full_trace=variant=='row21_param_perturb'
+            self._v2_full_trace=variant in ('row21_param_perturb','row12_lm_head_weight')
             def observe(module,args,output):
                 require(isinstance(output,torch.Tensor),'V2_EXAMPLE_HIDDEN_TENSOR_REQUIRED')
                 raw=output.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()
@@ -62,7 +65,7 @@ class PersistentExampleExtension(CensusExtension):
         if action=='canary_start':
             if self._v2_full_trace:
                 from row38_product import RowsExtension
-                return RowsExtension.rows_control(self,'trace_start',dict(phase=options.get('phase','normal')))
+                return RowsExtension.rows_control(self,'trace_start',dict(phase=options.get('phase','normal'),extra_token_ids=[10,11,12] if self._v2_example_mechanism=='external.row12_lm_head_weight' else []))
             self._v2_canary_rows=[];return dict(rank=self.rank,status='ARMED')
         if action=='canary_end':
             if self._v2_full_trace:
@@ -156,7 +159,7 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
         require_negative=report['missing_permit']['exit_code']==4
         if not require_negative:raise RuntimeError('MISSING_PERMIT_NOT_STRUCTURED')
         for index in range(2):
-            if variant=='row21_param_perturb':
+            if variant in ('row21_param_perturb','row12_lm_head_weight'):
                 warm=[]
                 for _ in range(6):
                     warm.append(canary())
@@ -166,7 +169,7 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             client=create();row=dict(owner=client.identity.owner);report['scopes'].append(row)
             row['attach']=client.attach();row['enable']=client.enable();save()
             row['baseline']=client.baseline
-            if variant=='row21_param_perturb':row['warmup']=warm
+            if variant in ('row21_param_perturb','row12_lm_head_weight'):row['warmup']=warm
             if variant=='kv_value_cell':
                 def outside_range():
                     with gate.request({'tokens':5}):raise RuntimeError('RANGE_GATE_DID_NOT_REFUSE')
@@ -180,7 +183,7 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             if variant=='kv_value_cell':row['page_audit']=ex.collective_rpc('demoncat_kv_cancel_audit',args=())
             row['disable']=client.disable();row['detach']=client.detach();row['cleanup']=rpc('cleanup');save()
             if not all(r['leases']==r['owners']==0 for r in row['cleanup']):raise RuntimeError('RESOURCES_NOT_ZERO')
-            if variant=='row21_param_perturb':
+            if variant in ('row21_param_perturb','row12_lm_head_weight'):
                 row['off']=canary();row['health']=canary()
                 if row['baseline']!=row['off'] or row['off']!=row['health']:raise RuntimeError('V2_FULL_HIDDEN_LOGITS_RECOVERY_FAILED')
                 save()
@@ -229,4 +232,4 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             except subprocess.TimeoutExpired:server.kill();server.wait(timeout=15)
 
 
-if __name__=='__main__':main(variant='row21_param_perturb' if os.environ.get('DCAT_JOB_CASE')=='wave_persistent21' else 'weight_scale_half')
+if __name__=='__main__':main(variant={'wave_persistent21':'row21_param_perturb','wave_persistent12':'row12_lm_head_weight'}.get(os.environ.get('DCAT_JOB_CASE'),'weight_scale_half'))

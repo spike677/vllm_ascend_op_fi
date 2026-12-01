@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 from .config import FaultConfig
+from .conv20_binding import VARIANTS as CONV20_VARIANTS
 from fault_injection.product_contract import PRODUCT_CANDIDATES
 from .product_native import MECHANISMS as NATIVE_TRIALS, validate_blue_native_library, validate_blue_native_worker
 
@@ -38,7 +39,8 @@ def load_product_deployment(path):
     valid_prompt=(type(canary.get('prompt')) is list and 2<=len(canary['prompt'])<=8 and all(type(t) is str and t for t in canary['prompt']) and len(set(canary['prompt']))==len(canary['prompt'])) if type(canary) is dict and batch else type(canary) is dict and type(canary.get('prompt')) is str and bool(canary['prompt'])
     if type(canary) is not dict or set(canary) != {'prompt','image','max_tokens'} or not valid_prompt or type(canary['max_tokens']) is not int or canary['max_tokens'] != 4:
         raise ValueError('PRODUCT_CANARY_CONFIG_INVALID')
-    if (fault.mechanism == '17.spatial_padding' and not (canary['image'] is None or type(canary['image']) is str and canary['image'])) or (fault.mechanism != '17.spatial_padding' and canary['image'] is not None):
+    visual = fault.mechanism == '17.spatial_padding' or fault.mechanism in CONV20_VARIANTS
+    if (visual and not (canary['image'] is None or type(canary['image']) is str and canary['image'])) or (not visual and canary['image'] is not None):
         raise ValueError('PRODUCT_CANARY_IMAGE_POLICY_INVALID')
     if canary['image'] is not None:
         from fault_injection.vision_input import load_fixed_image

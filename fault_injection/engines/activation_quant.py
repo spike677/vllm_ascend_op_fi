@@ -7,6 +7,21 @@ import math
 import torch
 
 
+def round_clip_int8(ratio,*,rounding='nearest_even',qmin=-127,qmax=127):
+    """Common A.quant code conversion; callers own scale selection/validation.
+
+    Batch keeps its compensated scalar scale and zero-input convention. Row31
+    keeps its original dequantized-output scale source. Sharing conversion must
+    not silently equate these different fault semantics.
+    """
+    if rounding not in ('nearest_even','trunc'):
+        raise ValueError('ACTIVATION_QUANT_ROUNDING_UNKNOWN')
+    if type(qmin) is not int or type(qmax) is not int or not -128<=qmin<qmax<=127:
+        raise ValueError('ACTIVATION_QUANT_INT8_BOUNDS_REQUIRED')
+    rounded=torch.round(ratio) if rounding=='nearest_even' else torch.trunc(ratio)
+    return rounded.clamp(qmin,qmax).to(torch.int8).contiguous(),rounded
+
+
 def quantize(x, scale, *, rounding, qmin=-127, qmax=127):
     if not isinstance(x, torch.Tensor) or not x.is_floating_point() or x.ndim != 2:
         raise ValueError('ACTIVATION_QUANT_FLOAT_MATRIX_REQUIRED')
@@ -22,9 +37,7 @@ def quantize(x, scale, *, rounding, qmin=-127, qmax=127):
     ratio = x.float() / scale.float().reshape(-1, 1)
     if not torch.isfinite(ratio).all().item():
         raise ValueError('ACTIVATION_QUANT_RATIO_NONFINITE')
-    rounded = torch.round(ratio) if rounding == 'nearest_even' else torch.trunc(ratio)
-    clipped = rounded.clamp(qmin, qmax)
-    q = clipped.to(torch.int8).contiguous()
+    q,rounded=round_clip_int8(ratio,rounding=rounding,qmin=qmin,qmax=qmax)
     dequant = q.float() * scale.float().reshape(-1, 1)
     return q, dequant, dict(rounding=rounding, qmin=qmin, qmax=qmax,
         clipped_elements=int(((rounded < qmin) | (rounded > qmax)).sum().item()),

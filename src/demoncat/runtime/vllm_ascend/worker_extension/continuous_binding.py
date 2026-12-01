@@ -8,9 +8,10 @@ from copy import deepcopy
 import hashlib,json,os,threading
 from pathlib import Path
 from .serving_context import require
+from .conv20_binding import VARIANTS as CONV20_VARIANTS
 
 ATTRIBUTE='_demoncat_continuous_bindings'
-SUPPORTED=('15.alias_detach','20.buffer_substitute','26.fia_destination','41.tail_column','17.spatial_padding','33.paged_decode','28.fia.denominator_replay','quant.batch_shared_scale','39.output_proxy','39.matmul_range','18.api_half','18.variance_over4','18.variance_under4','22.wrong_row','8.restore_offset') + ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast')
+SUPPORTED=('15.alias_detach','20.buffer_substitute','26.fia_destination','41.tail_column','17.spatial_padding','33.paged_decode','28.fia.denominator_replay','quant.batch_shared_scale','39.output_proxy','39.matmul_range','18.api_half','18.variance_over4','18.variance_under4','22.wrong_row','8.restore_offset') + ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast') + ('20.operator_input_precision_transform', '20.operator_input_precision_transform.bits4', '20.operator_input_precision_transform.bits2', '20.operator_input_precision_transform.to_fp16')
 
 
 def digest(value):
@@ -252,6 +253,9 @@ class ContinuousRequest:
         if self.binding.mechanism in ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast'):
             from .quant_rows_binding import make_site
             self.site=make_site(self.binding,fault=self.phase=='fault')
+        elif self.binding.mechanism in CONV20_VARIANTS:
+            from .conv20_binding import make_site
+            self.site=make_site(self.binding, fault=self.phase=='fault')
         elif self.binding.mechanism.startswith('external.'):
             from .external_provider import make_external_site
             from fault_injection.engines.region_lease import RegionLeases

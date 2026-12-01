@@ -1,0 +1,104 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796143865560928038",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796143865560928038/wave_visual_more",
+        "exit_code": 0
+      },
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796143865560928038/wave_module",
+        "exit_code": 1
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T17:04:24.484483+00:00"
+  },
+  "jobs": [
+    {
+      "case": "wave_module",
+      "exit": {
+        "started_epoch": 1796144295.5946798,
+        "job_env_sha256": "430f7c2e01d815faa6538d31990ace82f187130ce15c0943d2c544a192a342b8",
+        "exit_code": 1,
+        "seconds": 367.9827961921692
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796143865560928038/wave_module/evidence/report.json",
+        "bytes": 8727326,
+        "sha256": "0a63e916c2d0ed44e2cef615511d5ecababc23e5cc74046e7f8377e90cd3f48a",
+        "status": "FAILED",
+        "error": "Traceback (most recent call last):\n  File \"/source/experiments/q38_a2_full_20261201/wave_quant.py\", line 220, in main\n    assert all(any(p['probability_values_changed'] for p in r['positions']) for r in scope['probability_changes']),'QUANT_FINAL_PROBABILITY_UNCHANGED'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: QUANT_FINAL_PROBABILITY_UNCHANGED\n",
+        "source_manifest_sha256": "fda726d8970136361b6df9c2582ea3a393116d77c2c2fb6d46027b14c0be742c",
+        "scopes": []
+      },
+      "mechanisms": [
+        {
+          "mechanism": "external.module_input_gain",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        },
+        {
+          "mechanism": "external.row19_bf16_reverse_splitk",
+          "status": null,
+          "scopes": 1
+        }
+      ]
+    },
+    {
+      "case": "wave_visual_more",
+      "exit": {
+        "started_epoch": 1796143876.0295327,
+        "job_env_sha256": "1bd04920a4aab3ab9b4fe66008c264032410cc4d06ebba69f77382f8fd8ac72e",
+        "exit_code": 0,
+        "seconds": 419.46870279312134
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796143865560928038/wave_visual_more/evidence/report.json",
+        "bytes": 2413981,
+        "sha256": "9c22becc8c1c12705895095b50b7437f97aa4da4b303ce7f53817b0aa45517b8",
+        "status": "COMPLETE_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "fda726d8970136361b6df9c2582ea3a393116d77c2c2fb6d46027b14c0be742c",
+        "scopes": []
+      },
+      "mechanisms": [
+        {
+          "mechanism": "external.conv3d_internal_recompute",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        },
+        {
+          "mechanism": "external.conv3d_output_gain",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        }
+      ]
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T16:51:06.017713+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T17:04:24.432959+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

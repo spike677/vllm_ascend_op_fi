@@ -491,13 +491,17 @@
       ],
       "aliases": [],
       "parameters": {},
-      "fidelity": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
-      "trigger": "validated real requests only",
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "execution_layer": "PYTHON",
+      "trigger": "one real 64x64 image, TP2, 1-4 tokens; symmetric 8-bit operands",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_files": [
+        "fault_injection/engines/precision_transforms.py",
+        "fault_injection/sites/conv_precision.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
+      ],
+      "implementation_status": "CPU_PASSED_NPU_PENDING"
     },
     {
       "mechanism": "external.row21_param_perturb",
@@ -863,6 +867,75 @@
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
       "implementation_files": [],
       "implementation_status": "PENDING_REVIEW"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "execution_layer": "PYTHON",
+      "trigger": "one real 64x64 image, TP2, 1-4 tokens; symmetric 4-bit operands",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_files": [
+        "fault_injection/engines/precision_transforms.py",
+        "fault_injection/sites/conv_precision.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
+      ],
+      "implementation_status": "CPU_PASSED_NPU_PENDING"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "execution_layer": "PYTHON",
+      "trigger": "one real 64x64 image, TP2, 1-4 tokens; symmetric 2-bit operands",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_files": [
+        "fault_injection/engines/precision_transforms.py",
+        "fault_injection/sites/conv_precision.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
+      ],
+      "implementation_status": "CPU_PASSED_NPU_PENDING"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "execution_layer": "PYTHON",
+      "trigger": "one real 64x64 image, TP2, 1-4 tokens; FP16 input/weight/bias compute; output cast back",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_files": [
+        "fault_injection/engines/precision_transforms.py",
+        "fault_injection/sites/conv_precision.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
+      ],
+      "implementation_status": "CPU_PASSED_NPU_PENDING"
     }
   ]
 }

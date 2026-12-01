@@ -1,7 +1,7 @@
 import argparse,base64,hashlib,io,json,subprocess,tarfile,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
-parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=('smoke18','smoke38','wave_quant','wave_vision','wave_reverse','wave_module','wave_outputs','wave_visual_more','wave_sampling','wave_persistent21','census'),default=['smoke18','smoke38']);args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=('smoke18','smoke38','wave_quant','wave_vision','wave_reverse','wave_module','wave_outputs','wave_visual_more','wave_conv20','wave_sampling','wave_persistent21','wave_persistent12','census'),default=['smoke18','smoke38']);args=parser.parse_args()
 files={}
 for folder in ('src','fault_injection','tools','dcatpfi_tools','experiments/worker_core_v11_20261118','experiments/blue_rows14_40_38_20261201','experiments/q38_a2_full_20261201'):
     for p in (REPO/folder).rglob('*'):

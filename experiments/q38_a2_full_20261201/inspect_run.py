@@ -15,7 +15,7 @@ for job in sorted(root.iterdir()):
  ev=job/'evidence'
  pre=read(ev/'no-model-preflight.json')
  if pre:r['preflight']=dict(status=pre.get('status'),issues=pre.get('issues'))
- for name in ('product_http_18.json','report.json'):
+ for name in ('product_http_18.json','report.json','persistent_census.json','persistent_product.json'):
   file=ev/name
   if not file.exists():continue
   raw=file.read_bytes();data=json.loads(raw)

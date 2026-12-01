@@ -33,6 +33,18 @@ class Capability:
 
 
 CAPABILITIES = (
+    Capability('20.operator_input_precision_transform', 'real Conv3d operands and original output consumer', 'continuous_product_only',
+        'CPU development; NPU qualification pending', 'Qwen3.8 visual Conv3d only; separate from Native buffer substitution',
+        'fault_injection/sites/conv_precision.py', None, None, ('NATIVE_VALIDATION_PENDING',), None),
+    Capability('20.operator_input_precision_transform.bits4', 'real Conv3d operands and original output consumer', 'continuous_product_only',
+        'CPU development; NPU qualification pending', 'Qwen3.8 visual Conv3d only; separate from Native buffer substitution',
+        'fault_injection/sites/conv_precision.py', None, None, ('NATIVE_VALIDATION_PENDING',), None),
+    Capability('20.operator_input_precision_transform.bits2', 'real Conv3d operands and original output consumer', 'continuous_product_only',
+        'CPU development; NPU qualification pending', 'Qwen3.8 visual Conv3d only; separate from Native buffer substitution',
+        'fault_injection/sites/conv_precision.py', None, None, ('NATIVE_VALIDATION_PENDING',), None),
+    Capability('20.operator_input_precision_transform.to_fp16', 'real Conv3d operands and original output consumer', 'continuous_product_only',
+        'CPU development; NPU qualification pending', 'Qwen3.8 visual Conv3d only; separate from Native buffer substitution',
+        'fault_injection/sites/conv_precision.py', None, None, ('NATIVE_VALIDATION_PENDING',), None),
     Capability('31.scale_transfer_break', 'actual source-pinned W8A8 QMM', 'continuous_product_only',
         'CPU development; NPU qualification pending', 'Root-cause simulation limited to scale argument transfer; dynamic W8A8 has no zero_point.',
         'fault_injection/sites/quant_call.py', None, None, ('NATIVE_VALIDATION_PENDING',), None),

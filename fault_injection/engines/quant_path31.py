@@ -3,6 +3,7 @@ import math
 import torch
 from fault_injection.actions import independent_storage
 from .splitk_cast import reference
+from .activation_quant import round_clip_int8
 
 
 def replace_scales(ps, ws, *, mode, previous=None, other_weight=None):
@@ -37,8 +38,7 @@ def dequant_requant(q, w, ps, ws, *, scale_source='input_scale', previous=None,
     wrong_scale = scale.float()[:, None] * strength
     if not torch.isfinite(wrong_scale).all().item() or not (wrong_scale > 0).all().item():
         raise ValueError('REQUANT_INVALID_EFFECTIVE_SCALE')
-    rounded = torch.round(full / wrong_scale)
-    quantized = rounded.clamp(-127, 127).to(torch.int8)
+    quantized,rounded = round_clip_int8(full / wrong_scale)
     result = (quantized.float() * wrong_scale).to(output_dtype)
     return result, dict(saturation_fraction=float((rounded.abs() > 127).float().mean().item()),
                        mse=float((result.float() - full).square().mean().item()),

@@ -10,9 +10,37 @@ from .mla28 import require, fingerprint
 from fault_injection.effect_summary import numeric_change
 
 
+class MlpReadMode(InputReadMode):
+    metadata_operator='vllm::maybe_chunk_residual'
+
+    def audit_metadata_source(self):
+        import hashlib,inspect
+        from pathlib import Path
+        from vllm_ascend.ops import register_custom_ops
+        require(hashlib.sha256(Path(inspect.getsourcefile(register_custom_ops)).read_bytes()).hexdigest()==
+            'ab93899f54889999cd767b0db01334ad46f20e29fca0d96ce0fee31538fe2a52','MLP_METADATA_SOURCE_CHANGED')
+
+    def __torch_dispatch__(self,func,types,args=(),kwargs=None):
+        if self.pending and func._schema.name==self.metadata_operator:
+            # This pinned helper reads x.size(0), not x values. Never consume
+            # or restore the pending MLP output at this apparent Tensor input.
+            self.audit_metadata_source()
+            values={a.name:v for a,v in zip(func._schema.arguments,args)};values.update(kwargs or {})
+            x,residual=values['x'],values['residual']
+            require(x.shape==residual.shape and all(
+                p['region'].untyped_storage()._cdata==x.untyped_storage()._cdata
+                and p['region'].untyped_storage()._cdata!=residual.untyped_storage()._cdata for p in self.pending),
+                'MLP_METADATA_REGION_OR_SHARD_CHANGED')
+            result=func(*args,**(kwargs or {}))
+            require(result is residual,'MLP_METADATA_RETURN_CHANGED')
+            for p in self.pending:p['event']['metadata_only_call_not_consumed']=True
+            return result
+        return super().__torch_dispatch__(func,types,args,kwargs)
+
+
 class MlpOutputRowsSite(BaseSite):
     def __init__(self,*args,**kwargs):
-        super().__init__(*args,**kwargs);self.mode=InputReadMode(self)
+        super().__init__(*args,**kwargs);self.mode=MlpReadMode(self)
 
     def candidate(self,module):
         # Structural discovery is followed by actual return and consumer proof.
@@ -49,7 +77,7 @@ class MlpOutputRowsSite(BaseSite):
 
     def finish_forward(self):
         super().finish_forward()
-        require(all(e.get('consumer_operator') in ('aten::add','npu::npu_add_rms_norm')
+        require(all(e.get('consumer_operator') in ('aten::add','npu::npu_add_rms_norm','_C_ascend::npu_add_rms_norm_bias')
                     for e in self.events),'MLP_RESIDUAL_CONSUMER_UNPROVEN')
 
 

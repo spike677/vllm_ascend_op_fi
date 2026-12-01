@@ -56,3 +56,25 @@ CPU最近一轮218项，216通过、2项既有废弃研究入口带理由跳过�
 - 新增 MLP 最后实际输出行置零、采样配对 score（明确不是概率）、第 21 行持久 scale +0.001 路径；均复用已有租约/生命周期。未完成实机审查的仍关闭。
 - 这些结果使用开发验收工厂，不能登记为最终 L3。P4 需冻结统一身份并重跑，P5 尚未交付。
 
+
+## 最新开发检查点（以本节覆盖上文进行中状态）
+
+组合均为 A2 / Qwen3.8 社区 W8A8 / 0.26 / CANN 9.1 / TP2，以下不是最终 L3 资格。
+
+|项目|最新事实|证据|
+|---|---|---|
+|9 saturation、37 trunc|两个 owner 完整通过开发审查|quant-proof-review.json|
+|16 FP16 Conv3d、internal_recompute、output_gain|三个视觉变体分别两个 owner；真实 encoder 调用与完整恢复通过|vision-proof-review.json、visual-more-proof-review.json|
+|7 input_gain|两个 owner 的真实 QMM 输入、配对输出及恢复通过；所在整批因后续19未通过而保持 NOT_PASSED|module-first-review.json|
+|19 reverse split-K|第一 owner 实际 LM-head 输出改变且完整恢复；top20 没包括目标列，已补显式目标 token 概率观测，等待重跑|module-first-review.json|
+|7 MLP output rows|首次因把 maybe_chunk_residual 的 shape 查询误当数值消费而失败；已固定源码身份、保留租约到真实 add/RMSNorm，CPU 回归通过，等待实机重跑|outputs-first 原件|
+|24 exponential noise|两个 owner、两 rank 各4次命中，failed=0，采样分数消费者、贪心拒绝和恢复通过；约312秒|sampling-proof-review.json|
+|20 precision 四变体|显式公共名单/路由和实际 Conv 接线完成；输入/权重变化与输出变化分开统计，等待实机|test_conv20_route.py|
+|21 scale +0.001|首次在只读普查对CPU辅助scale误调用NPU格式查询而失败，未注入；已修复设备分支并补CPU负例，待重跑|sampling-persistent21-run-summary.json|
+|12 LM-head rows|ND 权重行、词表 owner/守卫、真实 linear/sampler 消费者和全权重恢复实现完成，CPU 两 owner 通过，等待实机|test_lm_head_provider.py|
+
+最近 CPU 门禁295项：293通过、2项既有研究入口带理由跳过（cpu-1796145434300120400.json）。实现、验证工具与回执分别保留各自来源哈希。采样实机使用快照9062ad32d335af2fb740f5db53d93109aefb0594c1bdb05f907f151cd0541aae；不能替代其后修改代码的验证。
+
+尚未完成：第2行私有格式真实权重字节备份/恢复证明、未决语义与产品协议、全部公共与外部能力的最终统一身份回归、缺rank等负例、L3登记和真实dcat整条用户路径、最终ZIP和安装检查。所有未核实组合保持关闭。
+
+普查修复后的CPU门禁：297项，295通过、2项带理由跳过，见cpu-1796145912677032100.json。窗口p1-1796145281131718147已解除隔离，没有停止外部容器。

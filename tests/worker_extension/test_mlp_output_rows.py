@@ -35,3 +35,24 @@ class Rows(unittest.TestCase):
         site=MlpOutputRowsSite(torch.nn.Identity(),None,fault=True,region_leases=leases)
         with self.assertRaisesRegex(RuntimeError,'NO_NATURAL_DENSE_CANDIDATE'):site.install()
         site.close()
+
+class MetadataConsumer(unittest.TestCase):
+    def test_shape_only_helper_is_not_consumer_or_restore_boundary(self):
+        from fault_injection.sites.mlp_output import MlpReadMode
+        from unittest.mock import patch
+        lib=torch.library.Library('dcat_mlp_meta','DEF')
+        lib.define('metadata(Tensor x, Tensor residual) -> Tensor')
+        lib.impl('metadata',lambda x,residual:residual,'CPU')
+        with torch.inference_mode():
+            x=torch.arange(12,dtype=torch.bfloat16).reshape(3,4);original=x.clone();residual=torch.ones_like(x)
+            leases=RegionLeases('meta',1,stream=lambda:0,complete=lambda s:None)
+            site=NS(region_leases=leases,parents=[]);mode=MlpReadMode(site)
+            event=dict(consumed=False,restored=False)
+            mode.watch(x[-1],event,inject=True,replacement=lambda t:torch.zeros_like(t))
+            with patch.object(MlpReadMode,'metadata_operator','dcat_mlp_meta::metadata'),patch.object(mode,'audit_metadata_source'):
+                with mode:
+                    r=torch.ops.dcat_mlp_meta.metadata(x,residual)
+                    self.assertFalse(event['consumed']);self.assertEqual(leases.count(),1)
+                    output=x+r
+            self.assertTrue(event['consumed'] and event['restored']);self.assertEqual(event['consumer_operator'],'aten::add')
+            self.assertTrue(exact(x,original));self.assertTrue(torch.equal(output[-1],residual[-1]))

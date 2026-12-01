@@ -5,6 +5,12 @@ from product_http_probe import AcceptanceExtension,HTTPExecutor
 
 MECHANISM='external.row38_entry_int8'
 
+def observation_ids(top_ids, extra_ids, vocab_size):
+    if (type(extra_ids) is not list or any(type(i) is not int or not 0<=i<vocab_size for i in extra_ids)):
+        raise ValueError('TRACE_EXTRA_VOCAB_IDS_INVALID')
+    return list(dict.fromkeys(list(top_ids)+extra_ids))
+
+
 class RowsExtension(AcceptanceExtension):
     def rows_control(self,action,options):
         import torch
@@ -36,11 +42,12 @@ class RowsExtension(AcceptanceExtension):
                             assert x.ndim==2 and x.shape[0]==1,'ROW38_LOGITS_REQUEST_ROW_UNPROVEN'
                             logits=x.detach().float().cpu()[0]
                             if self._row_trace_phase=='normal':
-                                ids=torch.topk(logits,20).indices.tolist();self._row_reference_ids.append(ids)
+                                ids=observation_ids(torch.topk(logits,20).indices.tolist(),options.get('extra_token_ids',[]),logits.numel());self._row_reference_ids.append(ids)
                             else:ids=self._row_reference_ids[len(self._row_trace[kind])]
                             lp=torch.log_softmax(logits,dim=-1)
                             record['fixed_token_logprobs']=[dict(token_id=i,logprob=float(lp[i]),probability=float(lp[i].exp())) for i in ids]
                             record['probability_source']='FULL_OBSERVED_LOGITS_CPU_FP32_LOG_SOFTMAX_BASELINE_TOP20_IDS'
+                            if options.get('extra_token_ids'):record['probability_source']+='_AND_DECLARED_TARGET_IDS'
                         records.append(record)
                     self._row_trace[kind].append(records)
                 return hook

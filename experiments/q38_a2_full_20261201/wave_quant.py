@@ -96,7 +96,14 @@ def sampler_evidence(model,runner,*,fault,region_leases):
     return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
 
 
+def mechanism_name(variant):
+    return variant if variant.startswith('20.') else 'external.'+variant
+
+
 def variants():
+    if os.environ.get('DCAT_JOB_CASE')=='wave_conv20':
+        from demoncat.runtime.vllm_ascend.worker_extension.conv20_binding import VARIANTS,make_site
+        return [(name,make_site,'vision') for name in VARIANTS]
     if os.environ.get('DCAT_JOB_CASE')=='wave_vision':
         return [('conv3d_compute_downcast',vision_evidence,'vision')]
     if os.environ.get('DCAT_JOB_CASE')=='wave_reverse':
@@ -114,6 +121,13 @@ def variants():
 
 class QuantExtension(RowsExtension):
     def quant_control(self,action,options):
+        if action=='trace_start' and os.environ.get('DCAT_JOB_CASE') in ('wave_module','wave_outputs','wave_reverse'):
+            from vllm.model_executor.layers.vocab_parallel_embedding import ParallelLMHead
+            heads=[m for m in self.model_runner.model.modules() if isinstance(m,ParallelLMHead)]
+            assert len(heads)==1
+            token=heads[0].shard_indices.org_vocab_start_index
+            assert type(token) is int and token>=0
+            options=dict(options,extra_token_ids=[token])
         if action!='configure':return self.rows_control(action,options)
         from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import authority_for,configure_deployment_acceptance
         from demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance import observe_deployment
@@ -122,9 +136,10 @@ class QuantExtension(RowsExtension):
         authority=authority_for(self) or configure_deployment_acceptance(self,source='BLUE_COMBINATION',authorize_operator=lambda p,a:p=='product-acceptance')
         profiles={};registrations=[]
         for variant,factory,stage in variants():
-            name='external.'+variant
+            name=mechanism_name(variant)
             spec=ExternalSite(name,factory,factory_sha256(factory),observe_deployment(self,self.model_runner.model),stage=stage)
-            registrations.append(register_external_site(self,spec,authority=authority,operator='product-acceptance'))
+            if name.startswith('external.'):
+                registrations.append(register_external_site(self,spec,authority=authority,operator='product-acceptance'))
             profiles[name]=dict(mechanism=name,mode='PRODUCT_ACCEPTANCE_ONLY',canary_prompts=[options['canary_tokens']])
         configure_product_profiles(self,profiles=profiles,authority=authority,operator='product-acceptance')
         return dict(rank=self.rank,pid=os.getpid(),registrations=registrations)
@@ -138,7 +153,7 @@ def main():
     root=Path('/evidence');report=dict(status='STARTED',mechanisms=[],scope='A2_Qwen3.8_0.26_TP2_ACCEPTANCE_ONLY');server=None
     source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
     report['source_manifest_sha256']=source_sha
-    visual=os.environ.get('DCAT_JOB_CASE') in ('wave_vision','wave_visual_more')
+    visual=os.environ.get('DCAT_JOB_CASE') in ('wave_vision','wave_visual_more','wave_conv20')
     sampling=os.environ.get('DCAT_JOB_CASE')=='wave_sampling'
     def save():
         # In-progress state lives only here; each final receipt is copied and
@@ -184,9 +199,11 @@ def main():
         report['configuration']=rpc('configure',canary_tokens=captures[0][0]['tokens']);save()
         workers=None
         for variant,_,_ in variants():
-            mechanism='external.'+variant
+            mechanism=mechanism_name(variant)
             item=dict(mechanism=mechanism,scopes=[]);report['mechanisms'].append(item)
-            def client():return ProductClient(ex,ExternalFaultConfig('external',variant),profile=mechanism,operator='product-acceptance',run_canary=lambda:infer(canary),drain=lambda:None,timeout=180)
+            from demoncat.runtime.vllm_ascend.worker_extension.config import FaultConfig
+            config=FaultConfig(20,variant.split('.',1)[1]) if variant.startswith('20.') else ExternalFaultConfig('external',variant)
+            def client():return ProductClient(ex,config,profile=mechanism,operator='product-acceptance',run_canary=lambda:infer(canary),drain=lambda:None,timeout=180)
             denied=client();denied.attach();item['missing_permit']=product_control_reply(denied.enable)
             assert item['missing_permit']['exit_code']==4,item['missing_permit']
             item['negative_audit']=boot('audit');save()
@@ -205,6 +222,14 @@ def main():
                 assert workers==c.members,'WORKER_GROUP_CHANGED'
                 scope['enable']=c.enable();save()
                 scope['fault']=traced('fault');scope['status']=c.status();save()
+                if mechanism.startswith('20.'):
+                    for request in scope['status']['requests']:
+                        for rank in request['ranks']:
+                            effect=rank['conv_precision_effect']
+                            side=dict(rank=rank['rank'],owner=scope['owner'],events=effect['calls'],sites=effect['sites'],
+                                forward_calls=effect['forward_calls'],uncovered=effect['uncovered'],resources_zero=rank['resources']==dict(leases=0,hooks=0,inflight=0))
+                            with (root/('vision-'+mechanism+'-rank'+str(rank['rank'])+'.jsonl')).open('a') as f:f.write(json.dumps(side)+'\n')
+
                 if sampling:
                     scope['greedy_negative']=infer(prompt,greedy=True)
                     scope['greedy_status']=c.status();save()

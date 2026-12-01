@@ -6,6 +6,7 @@ from .deployment_authorization import authority_for
 from .continuous_binding import (install_continuous_binding, remove_continuous_binding,
                                  current_binding, observe_continuous_warmup)
 from fault_injection.product_contract import PRODUCT_CANDIDATES, RequestScope
+from .conv20_binding import VARIANTS as CONV20_VARIANTS
 
 from .product_native import MECHANISMS as NATIVE_TRIALS, validate_blue_native_library, validate_blue_native_worker
 
@@ -57,7 +58,7 @@ def product_binding_rpc(worker, action, payload):
                     mode=profile['mode'], product_qualified=registration is not None,
                     registration_sha256=registration['record_sha256'] if registration else None,registration_issue=issue,
                     range=dict(max_context=context_limit(mechanism,external), max_tokens=external.max_generation_tokens if external else 4, max_num_seqs=8 if mechanism=='quant.batch_shared_scale' else 1, single_chunk=True,
-                               image_grid=[1,4,4] if mechanism=='17.spatial_padding' or external is not None and external.stage=='vision' else None),
+                               image_grid=[1,4,4] if mechanism=='17.spatial_padding' or mechanism in CONV20_VARIANTS or external is not None and external.stage=='vision' else None),
                     user_prompt_registry=False, named_variant=mechanism,
                     external_provider=dict(source_sha256=external.source_sha256,qualification_granted=False) if external else None)
     b = current_binding(worker, worker.model_runner.model, mechanism)

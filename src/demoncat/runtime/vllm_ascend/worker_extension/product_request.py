@@ -7,6 +7,7 @@ from .continuous_binding import ContinuousRequest, digest
 from .serving_context import require
 from fault_injection.product_contract import request_range, summarize_request
 from .external_context_range import context_limit
+from .conv20_binding import VARIANTS as CONV20_VARIANTS
 
 
 class ProductRequest(ContinuousRequest):
@@ -18,7 +19,7 @@ class ProductRequest(ContinuousRequest):
         self.finished = False
         self.inject = inject
         self.external_request_id = None
-        self.visual = binding.mechanism == "17.spatial_padding"
+        self.visual = binding.mechanism == "17.spatial_padding" or binding.mechanism in CONV20_VARIANTS
         self.max_generation_tokens = 4
         if binding.mechanism.startswith('external.'):
             from .external_provider import external_site
@@ -206,7 +207,7 @@ class ProductRequest(ContinuousRequest):
                 result = original(scheduler)
             finally:
                 self.in_encoder = False
-            if self.inject and self.binding.mechanism.startswith('external.'):
+            if self.inject and (self.binding.mechanism.startswith('external.') or self.binding.mechanism in CONV20_VARIANTS):
                 self.site.finish_forward()
                 require(not self.site.pending and self.site.region_leases.count()==0,
                         'EXTERNAL_VISION_CONSUMPTION_OR_RESTORE_PENDING')
@@ -232,7 +233,7 @@ class ProductRequest(ContinuousRequest):
         patch(self.model, 'embed_input_ids', embedding)
         self.hooks.append(self.model.visual.register_forward_hook(output))
         if self.inject:
-            if self.binding.mechanism.startswith('external.'):
+            if self.binding.mechanism.startswith('external.') or self.binding.mechanism in CONV20_VARIANTS:
                 self.install_site()
             else:
                 self.site = Vision17Site(self.model.visual, fault=True, references={}, product_mode=True,
@@ -275,6 +276,8 @@ class ProductRequest(ContinuousRequest):
             report['alias_detach_effect']=dict(semantics='ND_VIEW_ALIAS_DETACH_NO_PRIVATE_FORMAT_TRIGGER',
                 calls=[{k:e.get(k) for k in ('site','request_ids','dtype','format','before_sha256','intended_sha256','after_sha256','restored_sha256','initial_view_exact','detached_storage','changed','changed_elements','gate_input_sha256','gate_result_sha256','consumer_sha256','gate_device_read_completed','projection_reads_exact_produced_value','device_consumer_completed','restore_kind','initial_all_finite')} for e in events],
                 pending=self.site.pending, runtime_identity=self.binding.alias_runtime_identity)
+        if self.site is not None and self.binding.mechanism in CONV20_VARIANTS:
+            report['conv_precision_effect']=dict(semantics='actual_conv_operand_recompute',calls=events,sites=self.site.sites,forward_calls=self.site.forward_calls,uncovered=self.site.uncovered)
         if self.binding.mechanism in ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast'):
             from .quant_rows_binding import request_effects
             report['quant_rows_effect']=request_effects(events)

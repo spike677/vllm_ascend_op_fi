@@ -11,6 +11,11 @@ INTEGRATION_STATUS = 'INNER_FRAMEWORK_INTEGRATION_PENDING'
 # State, declared deployment, next concrete step. Historical evidence stays in
 # the existing catalog/reports; these decisions never rewrite C2/C3 results.
 _SCOPES = {
+    '20.operator_input_precision_transform': ('DEVELOPMENT_NOT_ACCEPTED', ['actual_visual_conv3d', 'explicit_permit', 'consumer_and_exact_recovery'], 'Final identity A2 verification required; no inherited qualification.'),
+    '20.operator_input_precision_transform.bits4': ('DEVELOPMENT_NOT_ACCEPTED', ['actual_visual_conv3d', 'explicit_permit', 'consumer_and_exact_recovery'], 'Final identity A2 verification required; no inherited qualification.'),
+    '20.operator_input_precision_transform.bits2': ('DEVELOPMENT_NOT_ACCEPTED', ['actual_visual_conv3d', 'explicit_permit', 'consumer_and_exact_recovery'], 'Final identity A2 verification required; no inherited qualification.'),
+    '20.operator_input_precision_transform.to_fp16': ('DEVELOPMENT_NOT_ACCEPTED', ['actual_visual_conv3d', 'explicit_permit', 'consumer_and_exact_recovery'], 'Final identity A2 verification required; no inherited qualification.'),
+
     '31.scale_transfer_break': ('DEVELOPMENT_NOT_ACCEPTED',
         ['source_pinned_quant_call', 'explicit_acceptance_permit', 'same_worker_consumer_and_recovery'],
         'Await free-card A2 window; no inherited qualification.'),
