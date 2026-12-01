@@ -13,7 +13,7 @@
 |7|MECHANISM|external.module_input_gain, external.mlp_output_rows|A.perturb / O.perturb|已有部分命名变体开发证据；最终统一身份未验收|W3 + P4|
 |8|DEFER|—|I.address|转V4|文档/范围关闭|
 |9|MECHANISM|external.quant_result_saturation|A.quant|已有部分命名变体开发证据；最终统一身份未验收|W1 + P4|
-|10|MECHANISM|quant.batch_shared_scale, external.quant_argument_rowscale|A.quant|已有A2证据；最终身份须重跑|W1 + P4|
+|10|MECHANISM|quant.batch_shared_scale, external.quant_argument_rowscale|A.quant|已有部分命名变体开发证据；最终统一身份未验收|W1 + P4|
 |11|MECHANISM|external.row11_faulty_requant|A.quant|需要实现/真实模型接线|W1 + P4|
 |12|MECHANISM|external.row12_lm_head_weight|W.perturb|已有部分命名变体开发证据；最终统一身份未验收|W5 + P4|
 |13|DEFER|—|R.quant|转V4|文档/范围关闭|

@@ -76,3 +76,5 @@
 
 - Batch开发审查通过，697.25秒，源码清单cb39e5f31bb955a06fca820c84fcc0f35e8153947ac978940b2e8c44e3f3f688：同组Worker两个owner，每owner/rank applied912、failed0，rank1 changed911；token/text/top5均变化，串行金丝雀及独立完整OFF/health精确恢复。非串行金丝雀负例exit4且health200、审计清零。见public-batch-full-proof-review.json。
 - 上述Batch恢复采集是8个B1顺序请求，不能代替真实B8基线稳定性。已额外加入单个API请求列表8项的完整hidden/logits预热（上限6轮、连续两轮有限且精确一致）及B8 OFF/health；串行金丝雀仍保留。32项CPU通过，待新快照实机验证。没有修改GDN kernel，也不把旧开发回执追认为真实B8基线验证。
+
+- 图片与B8补充后的完整CPU门禁393项：391通过、2项既有研究入口跳过；记录cpu-1796156255110351100.json。固定镜像的真实ChatCompletionRequest在无设备、只读驱动库映射条件下接受return_tokens_as_token_ids=true与top_logprobs=5；设备插件缺库的前两次环境检查没有记为API通过。矩阵已由逐行证据重算：23行有部分开发证据，最终身份证据通过数仍为0。
