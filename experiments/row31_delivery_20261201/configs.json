@@ -1,0 +1,47 @@
+{
+  "schema": "blue.row31.port.v1",
+  "configs": {
+    "scale_transfer_pertoken_stale": {
+      "case": "a3",
+      "mechanism": "31.scale_transfer_break",
+      "options": {
+        "mode": "pertoken_stale"
+      }
+    },
+    "scale_transfer_weight_mismatch": {
+      "case": "b1",
+      "mechanism": "31.scale_transfer_break",
+      "options": {
+        "mode": "weight_scale_mismatch"
+      }
+    },
+    "dequant_requant_input_scale": {
+      "case": "c2",
+      "mechanism": "31.dequant_requant_path",
+      "options": {
+        "requant_scale_source": "input_scale"
+      }
+    },
+    "dequant_requant_stale_call": {
+      "case": "d1",
+      "mechanism": "31.dequant_requant_path",
+      "options": {
+        "requant_scale_source": "stale_previous_call"
+      }
+    }
+  },
+  "qualification_granted": false,
+  "row34": "PAUSED_NOT_DELIVERED",
+  "limits": {
+    "tp": 2,
+    "prompt_tokens": 201,
+    "generated_tokens": 4,
+    "max_model_len": 1024,
+    "max_num_batched_tokens": 1024,
+    "max_num_seqs": 1,
+    "text_only": true,
+    "enforce_eager": true,
+    "enable_prefix_caching": false,
+    "async_scheduling": false
+  }
+}
