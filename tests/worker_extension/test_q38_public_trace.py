@@ -18,7 +18,10 @@ class Executor:
 
 class TraceTests(unittest.TestCase):
     def test_b8_is_one_real_batch_not_eight_serial_canaries(self):
-        ex=Executor([trace(),trace()]);calls=[]
+        batch=trace()
+        for rank in batch:
+            for step in rank['logits']:step[0]['shape'][0]=8
+        ex=Executor([copy.deepcopy(batch),copy.deepcopy(batch)]);calls=[]
         def infer(prompts):
             calls.append(prompts)
             return dict(choices=[dict(index=i) for i in range(8)])
@@ -27,6 +30,11 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(calls,[prompts,prompts])
         self.assertEqual(result['steps'],4)
         self.assertEqual(result['request_mode'],'B8_REQUEST_LIST')
+
+    def test_eight_replies_do_not_prove_eight_rows_in_the_actual_forward(self):
+        ex=Executor([trace()])
+        with self.assertRaisesRegex(ValueError,'B8_ACTUAL_LOGITS_ROWS_REQUIRED'):
+            capture(ex,lambda p:dict(choices=[dict(index=i) for i in range(8)]),['p']*8,'normal',batched=True)
 
     def test_missing_b8_response_still_removes_hooks(self):
         ex=Executor([trace()])

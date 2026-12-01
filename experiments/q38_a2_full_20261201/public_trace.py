@@ -32,6 +32,8 @@ def capture(ex,inference,prompts,phase,*,batched=False):
     finally:
         trace=ex.collective_rpc('rows_control',args=('trace_stop',{}))
     validate(trace,4 if batched else 4*len(prompts),finite=False)
+    if batched and any(t['shape'][0]!=8 for rank in trace for step in rank['logits'] for t in step):
+        raise ValueError('B8_ACTUAL_LOGITS_ROWS_REQUIRED')
     return trace
 
 
@@ -61,5 +63,8 @@ def verify(record):
     if not 2<=len(history)<=6:raise ValueError('RECOVERY_TRACE_WARMUP_MISSING')
     values=history[-2:]+[record.get(k) for k in ('normal','off','health')]
     for trace in values:validate(trace,steps)
+    if record.get('request_mode')=='B8_REQUEST_LIST':
+        if steps!=4 or any(t['shape'][0]!=8 for trace in values for rank in trace for step in rank['logits'] for t in step):
+            raise ValueError('B8_ACTUAL_LOGITS_ROWS_REQUIRED')
     if not all(t==values[0] for t in values):raise ValueError('OFF_HEALTH_FULL_OUTPUT_NOT_EXACT')
     return True

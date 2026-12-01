@@ -1,0 +1,62 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796155337070437384",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796155337070437384/public_batch",
+        "exit_code": 0
+      },
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796155337070437384/public_vision",
+        "exit_code": 0
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T20:20:27.927629+00:00"
+  },
+  "jobs": [
+    {
+      "case": "public_batch",
+      "exit": {
+        "started_epoch": 1796155347.4413457,
+        "job_env_sha256": "7977e81e473214f881d1b5d9d586d5f2f8fc060c0d9dc4f2b77a4837bb2cc475",
+        "exit_code": 0,
+        "seconds": 697.2481718063354
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      }
+    },
+    {
+      "case": "public_vision",
+      "exit": {
+        "started_epoch": 1796156044.7981722,
+        "job_env_sha256": "a0584dd15912d7c8e8ca49344229d1d034984daac9b40aff8f9f9e5dd716af0a",
+        "exit_code": 0,
+        "seconds": 381.20170879364014
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T20:02:17.428825+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T20:20:27.904108+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}
