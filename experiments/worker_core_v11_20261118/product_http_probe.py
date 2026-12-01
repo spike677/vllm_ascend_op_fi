@@ -30,6 +30,13 @@ class AcceptanceExtension(DemoncatWorkerExtension):
         return trusted_bootstrap(self,action,options)
 
 
+def effect_payload(prompts,sampling):
+    # Distinct tokens can decode to the same text (including an empty string).
+    # The pinned vLLM API supports unique token-ID keys without changing sampling.
+    return dict(sampling,model='acceptance',prompt=prompts,
+                min_tokens=sampling['max_tokens'],ignore_eos=True,return_tokens_as_token_ids=True)
+
+
 class HTTPExecutor:
     def __init__(self,base):self.base=base
     def post(self,path,payload,timeout=900):
@@ -293,13 +300,12 @@ def main():
                 actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
                 from tools.extract_registration_record import DEPLOYMENT
                 identity={k:actual.get(k) for k in DEPLOYMENT}
-                identity.update(mechanism=mechanism,source_manifest_sha256=source_sha)
+                identity.update(mechanism=mechanism,source_manifest_sha256=source_sha,api_logprob_keys='token_id')
                 def factory():
                     return ProductClient.from_deployment(ex,paths[key],operator='product-acceptance',
                         run_canary=lambda spec:[inference(p) for p in spec['prompt']] if batch else inference(spec['prompt']),drain=lambda:None,timeout=120)
                 def send_effect(prompts,sampling):
-                    return ex.post('/v1/completions',dict(sampling,model='acceptance',prompt=prompts,
-                        min_tokens=sampling['max_tokens'],ignore_eos=True))
+                    return ex.post('/v1/completions',effect_payload(prompts,sampling))
                 prompts=['Name a city with a river.','Explain how a bicycle moves.','What is seven plus six?']
                 if batch:prompts=['Explain briefly '+t for t in ['weather','cities','plants','rivers','physics','music','bikes','oceans']]
                 target_effect=root/('effect_'+key+'.json')

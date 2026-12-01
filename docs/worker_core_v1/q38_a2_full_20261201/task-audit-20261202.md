@@ -67,3 +67,7 @@
 - 18 over4新集成开发审查通过：412.01秒；每owner/rank observed/eligible/applied/consumed/restored均1932，changed1932、failed0，两个owner的token/text/top5均改变，完整OFF/health恢复。见`public18over4-full-proof-review.json`。39mr/over4窗口2026-12-01T19:53:54.085157Z结束、隔离撤销，无外部停止记录。
 - 新窗口`p1-1796154876185580194`按原3300秒上限执行under4和Batch；源码清单`56d0497f3dea6295df1bfbb6596ceac811195e24ea9dae5c10a93253d3c68393`。本窗口未完成之前不填写通过。
 - KV14八变体历史整组耗时1362秒，统一镜像/HCCL预检还需额外时间。已在启动前将该job固定预算设为2100秒，窗口上限按job预算之和加300秒计算（每窗最多两job）；不在运行中延长。单独kv14窗口上限2400秒；预算及入口CPU13项通过。
+
+- under4首轮整体失败（375.93秒），失败点为效果工具`API_TOP5_REQUIRED`，不是两owner产品恢复失败。fault API以解码文本作top-logprob字典键，多枚特殊token均解码为空串，导致部分位置仅1–4个键；已由固定镜像completion/serving.py的实际字典构造源码确认，SHA见`api-token-id-source-audit.json`。原件与失败审查`public18under4-first-review.json`保留。两rank审计归零、health200。
+- 最小工具修正：仅公开效果请求增加镜像真实支持的`return_tokens_as_token_ids=true`，数值采样参数、命名变体和top5数量门限不变；原始text照常保存。不从残缺旧响应补造token或概率。加载模型前验证真实CompletionRequest字段；相关CPU26项通过，待A2复测。
+- under4首轮窗口2026-12-01T20:01:05.778808Z结束并解除隔离，排队Batch未运行。独立新窗口`p1-1796155337070437384`执行Batch与17；其快照早于token-ID工具修正，不能混称修正版验证。

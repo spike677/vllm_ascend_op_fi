@@ -40,6 +40,14 @@ def main():
         check('public_full_recovery_observer',lambda:dict(
             trace_file=importlib.import_module('public_trace').__file__,
             observer=importlib.import_module('row38_product').RowsExtension.__qualname__))
+    if os.environ.get('DCAT_JOB_CASE','').startswith('public_'):
+        def token_id_api():
+            from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+            req=CompletionRequest(model='acceptance',prompt='probe',max_tokens=4,logprobs=5,
+                                  return_tokens_as_token_ids=True)
+            assert req.model_dump()['return_tokens_as_token_ids'] is True
+            return dict(return_tokens_as_token_ids=True,logprobs=5,model_loaded=False)
+        check('effect_api_token_id_contract',token_id_api)
     def quant_routes():
         import torch_npu
         from fault_injection.sites.quant_call import SOURCE_SHA

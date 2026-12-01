@@ -25,4 +25,23 @@ class HTTPFailureEvidence(unittest.TestCase):
         self.assertTrue(record['body_truncated'])
 
 
+class LogprobTokenIdentity(unittest.TestCase):
+    def test_effect_request_uses_unique_keys_without_changing_sampling(self):
+        from product_http_probe import effect_payload
+        sampling=dict(temperature=0,seed=42,logprobs=5,max_tokens=4)
+        p=effect_payload(['prompt'],sampling)
+        self.assertTrue(p['return_tokens_as_token_ids'])
+        self.assertEqual({k:p[k] for k in sampling},sampling)
+        self.assertNotIn('return_tokens_as_token_ids',sampling)
+
+    def test_missing_candidates_are_not_reconstructed_or_threshold_relaxed(self):
+        from tools.product_effect_probe import api_values
+        lp=dict(tokens=[''],token_logprobs=[-1.0],top_logprobs=[{'':-1.0}])
+        reply=dict(choices=[dict(index=0,text='',logprobs=lp)])
+        with self.assertRaisesRegex(ValueError,'API_TOP5_REQUIRED'):api_values(reply)
+        lp['tokens']=['token_id:1']
+        lp['top_logprobs']=[{'token_id:'+str(i):-1.0-i for i in range(5)}]
+        self.assertEqual(api_values(reply)[0]['top_logprobs'],lp['top_logprobs'])
+
+
 if __name__=='__main__':unittest.main()

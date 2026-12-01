@@ -1,0 +1,65 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796154876185580194",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796154876185580194/public_under4",
+        "exit_code": 2
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T20:01:05.778808+00:00"
+  },
+  "jobs": [
+    {
+      "case": "public_batch",
+      "exit": null
+    },
+    {
+      "case": "public_under4",
+      "exit": {
+        "started_epoch": 1796154886.555374,
+        "job_env_sha256": "7b40ebd4cf35fd57af8a844b665493560d6abd865a30f53dae9810b89be0779b",
+        "exit_code": 2,
+        "seconds": 375.92767667770386
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796154876185580194/public_under4/evidence/product_http_18.json",
+        "bytes": 45015798,
+        "sha256": "a3540ca110ff124a1eb5183f08a390ef693a41350b5cbf730c930f641046562e",
+        "status": "FAILED",
+        "error": "ValueError('API_TOP5_REQUIRED')",
+        "source_manifest_sha256": "56d0497f3dea6295df1bfbb6596ceac811195e24ea9dae5c10a93253d3c68393",
+        "scopes": [
+          {
+            "scope": 0
+          },
+          {
+            "scope": 1
+          }
+        ]
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T19:54:36.543361+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T20:01:05.756552+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

@@ -47,7 +47,7 @@ python tools/build_native_regions.py \
 
 真实消费者须有对象/存储、stream及实际算子读取证据。恢复检查区域字节、资源/审计为零及完整hidden/logits全部生成步；比较fingerprint，不比较含随机id/created的整个HTTP JSON。
 
-效果记录输入/输出改写、配对算子输出、真实API token_logprobs/top_logprobs。不能用token不变断言无变化。非有限输出若导致API无法序列化，保存原始HTTP错误及底层logits证据，不伪造概率或直接宣称通过。
+效果记录输入/输出改写、配对算子输出、真实API token_logprobs/top_logprobs。不能用token不变断言无变化。固定0.26效果请求使用`return_tokens_as_token_ids=true`保留不同token的独立概率键；text原文仍保留。不能把多个特殊token解码为空串后合并的字典当作完整top5。非有限输出若导致API无法序列化，保存原始HTTP错误及底层logits证据，不伪造概率或直接宣称通过。
 
 适用负例包括缺许可、未知机制/参数、范围/布局错误、无目标/消费者、重复控制、owner代际错误、未恢复资源，以及外部operator授权。只观察到错误码而缺后续资源/正对照证据，不能完成登记。
 
