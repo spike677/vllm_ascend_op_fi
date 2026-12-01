@@ -1,7 +1,7 @@
-"""Closed candidate: native FIA legal query grouping, not denominator replay.
+"""Named effect proxy: legal native FIA query32 grouping and rounding changes.
 
-Exact B8 internal-tiling correspondence is a separate, required evidence gate.
-This module alone grants no public capability or deployment registration.
+Does not reproduce native B8 internal tiling or identify the historical root.
+This module alone grants no deployment registration.
 """
 import hashlib,inspect,json,os
 from pathlib import Path
@@ -9,6 +9,9 @@ import torch
 from torch.utils._python_dispatch import TorchDispatchMode
 from .gqa28 import SOURCE_SHA
 from .mla28 import require,fingerprint
+
+MECHANISM = '28.fia.query_partition_proxy'
+EXTERNAL_MECHANISM = 'external.row28_legal_query32_proxy'
 
 
 def query_partitions(length,tile):

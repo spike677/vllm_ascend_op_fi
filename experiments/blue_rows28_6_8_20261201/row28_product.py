@@ -3,7 +3,7 @@ import hashlib,json,os,subprocess,sys,time,traceback,urllib.request
 from pathlib import Path
 from product_http_probe import AcceptanceExtension,HTTPExecutor
 
-MECHANISM='external.row28_legal_query32'
+MECHANISM='external.row28_legal_query32_proxy'
 
 class PartitionExtension(AcceptanceExtension):
     def rows_control(self,action,options):
@@ -98,7 +98,7 @@ def main():
         report['site_negatives']=rpc('site_negatives')
         source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
         report['source_manifest_sha256']=source_sha
-        def client():return ProductClient(ex,ExternalFaultConfig('external','row28_legal_query32'),profile=MECHANISM,operator='product-acceptance',run_canary=lambda:inference(canary,4),drain=lambda:None,timeout=120)
+        def client():return ProductClient(ex,ExternalFaultConfig('external','row28_legal_query32_proxy'),profile=MECHANISM,operator='product-acceptance',run_canary=lambda:inference(canary,4),drain=lambda:None,timeout=120)
         denied=client();denied.attach();report['missing_permit']=product_control_reply(denied.enable)
         assert report['missing_permit']['exit_code']==4,report['missing_permit']
         report['after_negative']=boot('audit');save()
@@ -128,7 +128,7 @@ def main():
             assert scope['first_token_logits_changed'],'ROW28_FIRST_TOKEN_LOGITS_UNCHANGED'
             assert all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in scope['audit']),scope['audit']
             save()
-        report['status']='CANDIDATE_TWO_OWNERS_COMPLETE_B8_TILING_CORRESPONDENCE_PENDING';report['qualification_granted']=False;save()
+        report['status']='EFFECT_PROXY_TWO_OWNERS_COMPLETE_NOT_B8_ROOT_REPRODUCTION';report['qualification_granted']=False;save()
     except BaseException:report.update(status='FAILED',error=traceback.format_exc());save();raise
     finally:
         if server is not None:

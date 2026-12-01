@@ -2,8 +2,8 @@
 import argparse,base64,hashlib,json,subprocess,time
 from pathlib import Path
 def main():
-    p=argparse.ArgumentParser();p.add_argument('directory',type=Path);a=p.parse_args()
-    z=a.directory/'blue-rows28-6-8-20261201-r2.zip'
+    p=argparse.ArgumentParser();p.add_argument('directory',type=Path);p.add_argument('--zip-name',default='blue-rows28-6-8-20261201-r2.zip');a=p.parse_args()
+    z=a.directory/a.zip_name
     script="""
 import base64,hashlib,io,json,pathlib,subprocess,zipfile
 raw=base64.b64decode(PAYLOAD);root=pathlib.Path(ROOT);root.mkdir(parents=True,exist_ok=False)
