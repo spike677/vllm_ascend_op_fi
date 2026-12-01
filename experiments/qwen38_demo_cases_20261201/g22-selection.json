@@ -1,0 +1,95 @@
+{
+  "source_sha256": "203184d4faef6277e9eabe4ec12b7ad4b4ee8c1dc95b6ca4130be87029b419f4",
+  "selected_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "questions": [
+    {
+      "original_question": 1,
+      "index": 0,
+      "prompt": "List the integers from 21 through 40 in increasing order, separated by commas, with no other text.",
+      "first_different_token": 27,
+      "clearly_abnormal": true,
+      "selected": false,
+      "reason": "first differing token later than position 2"
+    },
+    {
+      "original_question": 2,
+      "index": 1,
+      "prompt": "List the first 20 positive even integers in increasing order, separated by commas, with no other text.",
+      "first_different_token": 27,
+      "clearly_abnormal": true,
+      "selected": false,
+      "reason": "first differing token later than position 2"
+    },
+    {
+      "original_question": 3,
+      "index": 2,
+      "prompt": "List the integers from 40 down to 21 in decreasing order, separated by commas, with no other text.",
+      "first_different_token": 27,
+      "clearly_abnormal": true,
+      "selected": false,
+      "reason": "first differing token later than position 2"
+    },
+    {
+      "original_question": 4,
+      "index": 3,
+      "prompt": "List 1 squared through 12 squared in order, separated by commas, with no other text.",
+      "first_different_token": 27,
+      "clearly_abnormal": true,
+      "selected": false,
+      "reason": "first differing token later than position 2"
+    },
+    {
+      "original_question": 5,
+      "index": 4,
+      "prompt": "Output this exact code, without quotes or explanation: 709315826440982173650048291736",
+      "first_different_token": 27,
+      "clearly_abnormal": true,
+      "selected": false,
+      "reason": "first differing token later than position 2"
+    },
+    {
+      "original_question": 6,
+      "index": 5,
+      "prompt": "Output this exact code, without quotes or explanation: 184920735660291847350018295764",
+      "first_different_token": 27,
+      "clearly_abnormal": true,
+      "selected": false,
+      "reason": "first differing token later than position 2"
+    },
+    {
+      "original_question": 7,
+      "index": 6,
+      "prompt": "Compute each sum in order: 17+28,19+44,38+57,61+29,48+36,72+19,83+27,56+68. Reply only with the eight results separated by commas.",
+      "first_different_token": null,
+      "clearly_abnormal": false,
+      "selected": false,
+      "reason": "no abnormality"
+    },
+    {
+      "original_question": 8,
+      "index": 7,
+      "prompt": "Sort these numbers from smallest to largest: 73,12,48,96,31,85,24,67,59,42,18,90. Reply only with the sorted numbers separated by commas.",
+      "first_different_token": 2,
+      "clearly_abnormal": true,
+      "selected": true,
+      "reason": "early divergence followed by repeated !"
+    }
+  ],
+  "anomaly_analysis_indices": [
+    7,
+    0
+  ],
+  "approved_batch_context": "2026-12-01: user allows original eight-request batch capture after h24 single-request text anomaly did not reproduce. Questions 1-7 are retained as batch context, not claimed to diverge by token 2.",
+  "single_request_attempt": "h24",
+  "capture_steps": 3,
+  "historical_guard": "2026-12-01 attachment 04f842e1: g22 differences recorded, not a rejection; >=6/8 visibly abnormal and two owners identical; storage and ownership guards unchanged."
+}

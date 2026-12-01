@@ -1,3 +1,5 @@
+> 2026-12-01：[Qwen3.8 三个推理异常案例：双 rank、全模型 mix 统计](experiments/qwen38_demo_cases_20261201/QWEN38_THREE_FAULT_CASES.md)。C1/C2 采首两步；C3 保留原八请求批次，采至目标异常步。A2 BLUE_COMBINATION 实验；产品 4 token 与研究 alias 512 token 分开记录，不授予 A3 资格。
+
 > 2026-11-30：新增公共 31/34 的开发与 Qwen3.8 TP2 实机证据见 [机制说明](docs/worker_core_v1/rows31_34_20261130.md) 和 [组合验收记录](docs/worker_core_v1/rows31_34_qwen38_20261130.md)。逐配置报告通过与未通过项，不授予 A3 或普通产品部署资格；既有冻结发行物不变。
 
 > 2026-11-25开发线：当前按[r8优先执行单](docs/worker_core_v1/codex_plan_20261125_r8_first.md)推进。先交付r8（免许可登记、确诊修复与审查通过的A3登记），33/r7.5及D包随后增量交付。r8尚未冻结；下方发行记录按各版本保留，不能视作当前全部能力资格。
