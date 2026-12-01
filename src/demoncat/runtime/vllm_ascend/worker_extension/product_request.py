@@ -18,9 +18,13 @@ class ProductRequest(ContinuousRequest):
         self.inject = inject
         self.external_request_id = None
         self.visual = binding.mechanism == "17.spatial_padding"
+        self.max_generation_tokens = 4
         if binding.mechanism.startswith('external.'):
             from .external_provider import external_site
-            self.visual = external_site(binding.worker, binding.mechanism, validate=True).stage == 'vision'
+            from .external_request_range import generation_limit
+            spec = external_site(binding.worker, binding.mechanism, validate=True)
+            self.visual = spec.stage == 'vision'
+            self.max_generation_tokens = generation_limit(spec)
         self.encoder_calls = self.embedding_calls = 0
         self.encoder_output = None
         self.in_encoder = False
@@ -104,7 +108,8 @@ class ProductRequest(ContinuousRequest):
                             or not 0 <= feature.mm_position.offset < feature.mm_position.offset + feature.mm_position.length <= len(prompt)):
                         self.skip.append('IMAGE_ENCODER_MAPPING_OR_CACHE_UNPROVEN')
                     self.feature = feature
-                self.skip.extend(request_range(facts, visual=self.visual, max_context=4096 if self.binding.mechanism=='33.paged_decode' else 1024)['reasons'])
+                self.skip.extend(request_range(facts, visual=self.visual, max_context=4096 if self.binding.mechanism=='33.paged_decode' else 1024,
+                                               max_generation_tokens=self.max_generation_tokens)['reasons'])
                 if self.binding.mechanism=='33.paged_decode' and (facts['prompt_length']!=2304 or facts['max_tokens']!=4):
                     self.skip.append('SPLITFUSE33_MEASURED_PROMPT2304_GENERATION4_REQUIRED')
                 if intermediate_tensors is not None:

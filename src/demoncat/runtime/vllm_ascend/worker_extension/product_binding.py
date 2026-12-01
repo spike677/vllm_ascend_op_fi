@@ -55,7 +55,7 @@ def product_binding_rpc(worker, action, payload):
         return dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=mechanism,
                     mode=profile['mode'], product_qualified=registration is not None,
                     registration_sha256=registration['record_sha256'] if registration else None,registration_issue=issue,
-                    range=dict(max_context=4096 if mechanism=='33.paged_decode' else 1024, max_tokens=4, max_num_seqs=8 if mechanism=='quant.batch_shared_scale' else 1, single_chunk=True,
+                    range=dict(max_context=4096 if mechanism=='33.paged_decode' else 1024, max_tokens=external.max_generation_tokens if external else 4, max_num_seqs=8 if mechanism=='quant.batch_shared_scale' else 1, single_chunk=True,
                                image_grid=[1,4,4] if mechanism=='17.spatial_padding' or external is not None and external.stage=='vision' else None),
                     user_prompt_registry=False, named_variant=mechanism,
                     external_provider=dict(source_sha256=external.source_sha256,qualification_granted=False) if external else None)

@@ -35,6 +35,7 @@ class ExternalSite:
     expected_deployment: dict
     stage: str = 'model'
     region_kind: str = 'transient'
+    max_generation_tokens: int = 4
 
 
 def factory_sha256(factory):
@@ -53,6 +54,8 @@ def register_external_site(worker, spec, *, authority, operator):
     require(type(spec) is ExternalSite, 'EXTERNAL_TYPED_SPEC_REQUIRED')
     require(spec.stage in ('model', 'sampler', 'vision'), 'EXTERNAL_STAGE_UNSUPPORTED')
     require(spec.region_kind == 'transient', 'EXTERNAL_V1_PERSISTENT_WEIGHT_OR_KV_RESTORE_UNPROVEN')
+    from .external_request_range import generation_limit
+    generation_limit(spec)
     require(spec.mechanism.startswith('external.'), 'EXTERNAL_CANNOT_SHADOW_BUILTIN')
     ExternalFaultConfig('external', spec.mechanism.removeprefix('external.'))
     require(type(spec.expected_deployment) is dict and bool(spec.expected_deployment), 'EXTERNAL_DEPLOYMENT_IDENTITY_REQUIRED')
@@ -65,7 +68,8 @@ def register_external_site(worker, spec, *, authority, operator):
     sites = getattr(worker, ATTRIBUTE, {})
     require(type(sites) is dict and spec.mechanism not in sites, 'EXTERNAL_SITE_ALREADY_REGISTERED')
     sites[spec.mechanism] = (ExternalSite(spec.mechanism, spec.factory, spec.source_sha256,
-                                        deepcopy(spec.expected_deployment), spec.stage, spec.region_kind), worker.model_runner.model)
+                                        deepcopy(spec.expected_deployment), spec.stage, spec.region_kind,
+                                        spec.max_generation_tokens), worker.model_runner.model)
     setattr(worker, ATTRIBUTE, sites)
     return dict(status='EXTERNAL_SITE_REGISTERED_NOT_QUALIFIED', mechanism=spec.mechanism,
                 source_sha256=spec.source_sha256, qualification_granted=False)
@@ -85,9 +89,11 @@ def external_site(worker, mechanism, *, validate=False):
 
 
 def external_capabilities(worker):
+    from .external_request_range import generation_limit
     return [dict(mechanism=name, implementation_version='1', attachment='trusted_external_site',
                  execution='external_product_binding_and_current_permit_required',
-                 source_sha256=spec.source_sha256, stage=spec.stage, region_kind=spec.region_kind, qualification_granted=False)
+                 source_sha256=spec.source_sha256, stage=spec.stage, region_kind=spec.region_kind,
+                 max_generation_tokens=generation_limit(spec), qualification_granted=False)
             for name, (spec, _) in sorted(getattr(worker, ATTRIBUTE, {}).items())]
 
 

@@ -1,0 +1,83 @@
+{
+  "status": "PASSED",
+  "issues": [],
+  "summary": [
+    {
+      "owner_index": 0,
+      "rank": 0,
+      "applied": 2064,
+      "changed": 2064,
+      "changed_elements": 245538027,
+      "paired_samples": 16
+    },
+    {
+      "owner_index": 0,
+      "rank": 1,
+      "applied": 2064,
+      "changed": 2048,
+      "changed_elements": 243044997,
+      "paired_samples": 16
+    },
+    {
+      "owner_index": 1,
+      "rank": 0,
+      "applied": 2064,
+      "changed": 2064,
+      "changed_elements": 245538027,
+      "paired_samples": 16
+    },
+    {
+      "owner_index": 1,
+      "rank": 1,
+      "applied": 2064,
+      "changed": 2048,
+      "changed_elements": 243044997,
+      "paired_samples": 16
+    }
+  ],
+  "report_sha256": "4af47e86318fbab9db589f09723081aaa5af31e9419ed9915aa7fe01fe7a784a",
+  "source_manifest_sha256": "b58c965ee8a2d28985d9be7edf289a107efe9aca99d0bd2539f023eef1606d7f",
+  "combination": "BLUE_A2_QWEN38_W8A8_TP2_026",
+  "qualification_granted": false,
+  "native_build": {
+    "schema": "blue.row38.native_build.v1",
+    "architecture": "aarch64",
+    "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-shared",
+      "-fPIC",
+      "-O2",
+      "-fno-fast-math",
+      "-I/usr/local/Ascend/cann-9.1.0/aarch64-linux/include",
+      "/source/demo/hccl_quant.cpp",
+      "-L/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64",
+      "-Wl,-rpath,/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64",
+      "-lascendcl",
+      "-ldl",
+      "-o",
+      "/evidence/libblue_hccl_quant.so"
+    ],
+    "source": {
+      "file": "hccl_quant.cpp",
+      "sha256": "a630507b0d3de0007113bb5fafca771af8e40e6c13f6c425c392cc99e0f7d22a"
+    },
+    "library": {
+      "file": "libblue_hccl_quant.so",
+      "bytes": 20088,
+      "sha256": "e8180591ab91cf848b000636bda6b29e18bd2ebb9341b1dacc21a29573c90e11"
+    },
+    "cann_root": "/usr/local/Ascend/cann-9.1.0",
+    "dependencies": {
+      "libhccl.so": {
+        "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libhccl.so",
+        "sha256": "e7742392619bd0f7bfd1b55552070f9811b25ed3017eefd49ed2c1f9f45fc647"
+      },
+      "libascendcl.so": {
+        "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so",
+        "sha256": "123d67c313f743e5d6f2e856f40c24d5edac376975cf0a7a1019e079b4171480"
+      }
+    }
+  }
+}

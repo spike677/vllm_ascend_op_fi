@@ -15,9 +15,11 @@ class RequestScope:
             raise ValueError('PRODUCT_ONLY_ALL_REQUESTS_SUPPORTED')
 
 
-def request_range(facts, *, max_context=1024, visual=False):
+def request_range(facts, *, max_context=1024, visual=False, max_generation_tokens=4):
     """Facts must come from the live scheduler, not the end-user payload."""
     problems = []
+    if type(max_generation_tokens) is not int or max_generation_tokens not in (4, 16):
+        return dict(eligible=False, reasons=['GENERATION_RANGE_UNREVIEWED'])
     for key, expected in (('request_count', 1), ('single_chunk', True), ('fresh_cache', True),
                           ('speculative', False), ('lora', False), ('prompt_embeds', False)):
         if key not in facts or type(facts[key]) is not type(expected) or facts[key] != expected:
@@ -25,8 +27,8 @@ def request_range(facts, *, max_context=1024, visual=False):
     length, generated = facts.get('prompt_length'), facts.get('max_tokens')
     if type(length) is not int or length < 2:
         problems.append('PROMPT_LENGTH_UNPROVEN')
-    if type(generated) is not int or not 1 <= generated <= 4:
-        problems.append('GENERATION_OUTSIDE_VALIDATED_1_TO_4')
+    if type(generated) is not int or not 1 <= generated <= max_generation_tokens:
+        problems.append('GENERATION_OUTSIDE_VALIDATED_1_TO_' + str(max_generation_tokens))
     if type(length) is int and type(generated) is int and length + generated > max_context:
         problems.append('CONTEXT_EXCEEDS_VALIDATED_LIMIT')
     if visual:
