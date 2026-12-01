@@ -7,9 +7,9 @@ EVIDENCE=ROOT/'experiments/q38_a2_full_20261201'
 MAP={
  9:['quant-proof-review.json'],37:['quant-proof-review.json'],16:['vision-proof-review.json'],
  32:['visual-more-proof-review.json'],17:['visual-more-proof-review.json'],
- 7:['module-first-review.json','outputs-proof-review.json'],19:['outputs-proof-review.json'],
+ 7:['module-first-review.json','module-proof-review.json','outputs-proof-review.json'],19:['outputs-proof-review.json','module-proof-review.json'],
  24:['sampling-proof-review.json'],21:['persistent21-proof-review-r2.json'],12:['persistent12-proof-review.json'],
- 20:['conv20-proof-review.json'],2:['persistent2-requant-proof-review.json','persistent2-xor-proof-review.json']}
+ 38:['p1-38-review-with-negative.json'],20:['conv20-proof-review.json'],2:['persistent2-requant-proof-review.json','persistent2-xor-proof-review.json']}
 
 
 def main():

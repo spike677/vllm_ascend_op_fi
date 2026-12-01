@@ -4,7 +4,7 @@
 
 ## 真正阻塞局部实现的问题
 
-1. **库10 scale入口**：文字要求真实 npu_dynamic_quant 输入scale副本，但所述第一个输入是激活x；当前动态量化算子通常输出scale。须对目标镜像实际schema核实。若无输入scale，不可偷偷替换为输出scale改写。已向负责人请求：是否允许固定输入的Q/scale参考重算代理，否则该变体关闭。公共Batch不受影响。
+1. **库10 scale入口**：固定镜像实际schema有可选smooth_scales，但已审查W8A8源码第81行实际调用为npu_dynamic_quant(x, dst_type=self.act_quant_type)，不传smooth_scales；pertoken_scale是输出而非当前调用的输入。证据见actual-operator-schemas.json（源码SHA ac9bd6ec…85de）。不能把未传入的smooth_scales当作已有输入副本，也不能偷偷替换为输出scale改写。已向负责人请求：是否允许固定输入的Q/scale参考重算代理，否则该变体关闭。公共Batch不受影响。
 2. **库32 E4M3名称与公式冲突**：所给round(x/scale)×scale是均匀量化，不是FP8指数/尾数格式的舍入。请求负责人选择给定公式且诚实命名，或真正E4M3。internal_recompute的FP16公式不受影响。
 3. **产品参数透传协议**：registry要求--param传给product，但socket schema只列schema/action/mechanism。现有product CLI也不接受--param。请求可选parameters协议扩展或首版只用固定命名变体；未决前非空参数拒绝，不丢弃、不执行默认注入。
 4. **会话摘要不等于逐机制登记摘要**：现有验收 capabilities 的 registration_sha256=null，正式模式为逐机制记录摘要。文字要求64位且作为单一会话摘要，无法直接兼容多个机制。已请求允许明确区分可信部署会话摘要与逐机制登记摘要。未决前拒绝 null/歧义，不伪造正式登记。
@@ -44,4 +44,4 @@
 
 ## 执行检查点
 
-P0矩阵完成；P1冒烟完成但不授予完整资格。P2第一版及真实Unix socket CPU检查完成，协议问题3/4仍关闭。P3的9、37、三个视觉变体、24、MLP输出、19、持久21/12已通过开发审查；input_gain完成两个owner但所在整批第一次19未通过。20四变体与第2行私有格式真实权重正在验证。最新事实见checkpoint-p1-p2.md末节。P4未冻结、无最终身份资格；P5未交付。任何中间提交都不是最终A2版v1。
+P0矩阵完成；P1冒烟完成但不授予完整资格。P2第一版及真实Unix socket CPU检查完成，协议问题3/4仍关闭。P3的9、37、三个视觉变体、24、MLP输出、19、持久21/12已通过开发审查；input_gain及19整批重跑已通过，38缺rank负例亦通过开发审查。20四变体与第2行私有格式权重两档均通过开发审查。最新事实见checkpoint-p1-p2.md末节。P4未冻结、无最终身份资格；P5未交付。任何中间提交都不是最终A2版v1。

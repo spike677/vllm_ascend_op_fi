@@ -1,0 +1,94 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796148296852559460",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796148296852559460/wave_persistent2_requant",
+        "exit_code": 0
+      },
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796148296852559460/wave_persistent2_xor",
+        "exit_code": 0
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T18:15:41.928439+00:00"
+  },
+  "jobs": [
+    {
+      "case": "wave_persistent2_requant",
+      "exit": {
+        "started_epoch": 1796148307.220114,
+        "job_env_sha256": "76a967ce3e7fda1212e42bd30f496e7e358f834f76c09f1f8b2ae23b805b302a",
+        "exit_code": 0,
+        "seconds": 319.68075466156006
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796148296852559460/wave_persistent2_requant/evidence/persistent_product.json",
+        "bytes": 1119674,
+        "sha256": "346fef36b096edeb075b982e39ecc5be1ce9171e67a0df0e952d5ebdc529b44f",
+        "status": "TWO_OWNER_ROW2_FAULTY_REQUANT_EXAMPLE_COMPLETE_NOT_RELEASE_QUALIFICATION",
+        "error": "None",
+        "source_manifest_sha256": "d9fdaf4c2188ea7f8a34b933d495873f9f131cd5fd27f76b1c1484ed51fd8dcd",
+        "scopes": [
+          {
+            "owner": "worker-group-b648e277cee244c797e9c74dab3ac830"
+          },
+          {
+            "owner": "worker-group-8d5242ba33e842f78403f8d8ddcd16fc"
+          }
+        ]
+      }
+    },
+    {
+      "case": "wave_persistent2_xor",
+      "exit": {
+        "started_epoch": 1796148627.0072567,
+        "job_env_sha256": "37f33c8d4fc80f57f217de5498ba7b3e02e7107bdc47c9b14ff1fef5eda0abe6",
+        "exit_code": 0,
+        "seconds": 310.84933257102966
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796148296852559460/wave_persistent2_xor/evidence/persistent_product.json",
+        "bytes": 1119790,
+        "sha256": "5f9c4d66cc9b127da790987122b732ae67947d5e12ac9190803a573d37aa301c",
+        "status": "TWO_OWNER_ROW2_PARAM_PERTURB_EXAMPLE_COMPLETE_NOT_RELEASE_QUALIFICATION",
+        "error": "None",
+        "source_manifest_sha256": "d9fdaf4c2188ea7f8a34b933d495873f9f131cd5fd27f76b1c1484ed51fd8dcd",
+        "scopes": [
+          {
+            "owner": "worker-group-657ec63ae0634a369759951781e8dd06"
+          },
+          {
+            "owner": "worker-group-f64426c2011f4a22a673c2f71866e513"
+          }
+        ]
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T18:04:57.208715+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T18:15:41.919457+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

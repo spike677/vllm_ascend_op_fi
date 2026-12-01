@@ -1,0 +1,92 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796149010163364126",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796149010163364126/missing_rank38",
+        "exit_code": 0
+      },
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796149010163364126/wave_module",
+        "exit_code": 0
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T18:25:28.036199+00:00"
+  },
+  "jobs": [
+    {
+      "case": "missing_rank38",
+      "exit": {
+        "started_epoch": 1796149020.5266552,
+        "job_env_sha256": "a79eb8de6159e58175fee8189859980885f7d34df5563a9d29a057318f6aed3d",
+        "exit_code": 0,
+        "seconds": 121.07796120643616
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796149010163364126/missing_rank38/evidence/report.json",
+        "bytes": 641,
+        "sha256": "eeefeceb5e90ac23a2390a2cef0c531833bcfa978a5b39129bf01b8cb8078861",
+        "status": "PASSED",
+        "error": "None",
+        "source_manifest_sha256": null,
+        "scopes": []
+      }
+    },
+    {
+      "case": "wave_module",
+      "exit": {
+        "started_epoch": 1796149141.6990232,
+        "job_env_sha256": "518ff0a0bada8a0a79da52ae152e8627b9e5aa1534e5789f0cf0648ad906e914",
+        "exit_code": 0,
+        "seconds": 381.37122535705566
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796149010163364126/wave_module/evidence/report.json",
+        "bytes": 9194345,
+        "sha256": "008cdfc41d2abdfbea198adac9b30e5fc5c3c2b16ac06c5b5f9af486b4185272",
+        "status": "COMPLETE_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "d9fdaf4c2188ea7f8a34b933d495873f9f131cd5fd27f76b1c1484ed51fd8dcd",
+        "scopes": []
+      },
+      "mechanisms": [
+        {
+          "mechanism": "external.module_input_gain",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        },
+        {
+          "mechanism": "external.row19_bf16_reverse_splitk",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        }
+      ]
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T18:16:50.515104+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T18:25:28.002447+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+  "without_devices": true,
+  "driver_readonly": true,
+  "stdout": "{\"npu_dynamic_quant\": \"npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\\\"pertoken\\\", float dst_type_max=0.) -> (Tensor, Tensor)\", \"npu_quant_matmul\": \"npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor\", \"npu_swiglu\": \"npu::npu_swiglu(Tensor input, int dim=-1) -> Tensor\"}\nDrvMngGetConsoleLogLevel failed. (ret=4)\n",
+  "stderr": "\nAuthorized users only. All activities may be monitored and reported.\ncan not use command: npu-smi info\n",
+  "exit_code": 0,
+  "dynamic_quant_pinned_callsite": {
+    "path": "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w8a8_dynamic.py",
+    "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+    "calls": [
+      {
+        "line": 81,
+        "context": [
+          "        tp_rank: int | None = 0,",
+          "    ) -> torch.Tensor:",
+          "        quantized_x, pertoken_scale = torch_npu.npu_dynamic_quant(x, dst_type=self.act_quant_type)",
+          "        need_unsqz = False",
+          "        if pertoken_scale.dim() == 2:",
+          "            need_unsqz = True",
+          "            quantized_x = quantized_x.squeeze(dim=1)"
+        ]
+      }
+    ]
+  }
+}

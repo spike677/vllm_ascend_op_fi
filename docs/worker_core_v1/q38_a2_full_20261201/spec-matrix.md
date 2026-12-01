@@ -5,7 +5,7 @@
 |库行|决定|机制|故障类|当前状态|波次|
 |---|---|---|---|---|---|
 |1|CONFIG_ONLY|—|X.param|不执行|文档/范围关闭|
-|2|MECHANISM|external.row2_faulty_requant, external.row2_param_perturb|W.quant|需要实现/真实模型接线|W5 + P4|
+|2|MECHANISM|external.row2_faulty_requant, external.row2_param_perturb|W.quant|已有部分命名变体开发证据；最终统一身份未验收|W5 + P4|
 |3|MECHANISM|external.row3_gate_fp16_round|A.precision|需要实现/真实模型接线|W2 + P4|
 |4|CONFIG_ONLY|—|X.quant|不执行|文档/范围关闭|
 |5|NOEXEC|—|X.state|不执行|文档/范围关闭|
@@ -41,7 +41,7 @@
 |35|MECHANISM|28.fia.query_partition_proxy|O.accumulate|已有A2证据；最终身份须重跑|P4|
 |36|NOEXEC|—|X.param|不执行|文档/范围关闭|
 |37|MECHANISM|external.row37_rounding_trunc|A.quant|已有部分命名变体开发证据；最终统一身份未验收|W1 + P4|
-|38|MECHANISM|38.communication_entry, 38.native_hccl|C.comm|已有A2证据；最终身份须重跑|P4|
+|38|MECHANISM|38.communication_entry, 38.native_hccl|C.comm|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |39|MECHANISM|39.matmul_range|O.accumulate|已有A2证据；最终身份须重跑|P4|
 |40|MECHANISM|40.kv_update_misdirect|K.address|已有A2证据；最终身份须重跑|P4|
 |41|MECHANISM|41.tail_column|K.storage|已有A2证据；最终身份须重跑|P4|
