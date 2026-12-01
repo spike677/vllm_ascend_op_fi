@@ -1,0 +1,771 @@
+{
+  "schema": "dcat.q38.full.regression.plan.v1",
+  "implementation_sha256": null,
+  "source_manifest_sha256": null,
+  "combination": "BLUE_A2_QWEN38_W8A8_026_CANN91_TP2",
+  "state": "NOT_FROZEN",
+  "entries": [
+    {
+      "mechanism": "external.row2_faulty_requant",
+      "rows": [
+        2
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "rows": [
+        2
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row3_gate_fp16_round",
+      "rows": [
+        3
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "BLOCKED_SEMANTICS",
+      "reason": "OWNER_SEMANTICS_DECISION_6",
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row6_rope_clip4096",
+      "rows": [
+        6
+      ],
+      "profile": "text_8192_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.module_input_gain",
+      "rows": [
+        7
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.mlp_output_rows",
+      "rows": [
+        7
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.quant_result_saturation",
+      "rows": [
+        9
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "rows": [
+        10
+      ],
+      "profile": "text_1024_batch8_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.quant_argument_rowscale",
+      "rows": [
+        10
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "BLOCKED_SEMANTICS",
+      "reason": "OWNER_SEMANTICS_DECISION_1",
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row11_faulty_requant",
+      "rows": [
+        11
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "BLOCKED_SEMANTICS",
+      "reason": "OWNER_SEMANTICS_DECISION_5",
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row12_lm_head_weight",
+      "rows": [
+        12
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row14_int8_token_post",
+      "rows": [
+        14
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row14_int8_head_post",
+      "rows": [
+        14
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row14_fp8_token_post",
+      "rows": [
+        14
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row14_fp8_head_post",
+      "rows": [
+        14
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row14_int8_token_pre_saturating",
+      "rows": [
+        14
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row14_int8_head_pre_saturating",
+      "rows": [
+        14
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row14_fp8_token_pre_saturating",
+      "rows": [
+        14
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row14_fp8_head_pre_saturating",
+      "rows": [
+        14
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "15.alias_detach",
+      "rows": [
+        15,
+        27
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.conv3d_compute_downcast",
+      "rows": [
+        16
+      ],
+      "profile": "vision_deterministic_64_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "17.spatial_padding",
+      "rows": [
+        17
+      ],
+      "profile": "vision_deterministic_64_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.conv3d_output_gain",
+      "rows": [
+        17
+      ],
+      "profile": "vision_deterministic_64_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "18.api_half",
+      "rows": [
+        18
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "rows": [
+        19
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "20.buffer_substitute",
+      "rows": [
+        20
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform",
+      "rows": [
+        20
+      ],
+      "profile": "vision_deterministic_64_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row21_param_perturb",
+      "rows": [
+        21
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "22.wrong_row",
+      "rows": [
+        22
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "39.output_proxy",
+      "rows": [
+        23
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row24_exponential_noise",
+      "rows": [
+        24
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "26.fia_destination",
+      "rows": [
+        26
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "28.fia.query_partition_proxy",
+      "rows": [
+        28,
+        35
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "18.variance_over4",
+      "rows": [
+        30
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "18.variance_under4",
+      "rows": [
+        30
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "31.scale_transfer_break",
+      "rows": [
+        31
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "31.dequant_requant_path",
+      "rows": [
+        31
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.conv3d_input_cast",
+      "rows": [
+        32
+      ],
+      "profile": "vision_deterministic_64_tokens4",
+      "status": "BLOCKED_SEMANTICS",
+      "reason": "OWNER_SEMANTICS_DECISION_2",
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.conv3d_internal_recompute",
+      "rows": [
+        32
+      ],
+      "profile": "vision_deterministic_64_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row37_rounding_trunc",
+      "rows": [
+        37
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row38_entry_int8",
+      "rows": [
+        38
+      ],
+      "profile": "text_1024_tokens16",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row38_hccl_int8",
+      "rows": [
+        38
+      ],
+      "profile": "text_1024_tokens16",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "39.matmul_range",
+      "rows": [
+        39
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row40_in_block",
+      "rows": [
+        40
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "external.row40_cross_block",
+      "rows": [
+        40
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "41.tail_column",
+      "rows": [
+        41
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "rows": [
+        20
+      ],
+      "profile": "vision_deterministic_64_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "rows": [
+        20
+      ],
+      "profile": "vision_deterministic_64_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "rows": [
+        20
+      ],
+      "profile": "vision_deterministic_64_tokens4",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false
+    }
+  ],
+  "requirements": [
+    "same Workers across two owners",
+    "actual consumers and eight counters per rank",
+    "full hidden/logits OFF and health exact",
+    "region byte restoration and zero resources",
+    "negative controls",
+    "operator/model/user effect records"
+  ],
+  "p2_blockers": [
+    "OWNER_PROTOCOL_DECISION_3_PARAMETERS",
+    "OWNER_PROTOCOL_DECISION_4_SESSION_IDENTITY"
+  ],
+  "nonexecuting_rows": [
+    1,
+    4,
+    5,
+    8,
+    13,
+    25,
+    29,
+    33,
+    34,
+    36
+  ],
+  "historical_receipts_are_final_evidence": false
+}

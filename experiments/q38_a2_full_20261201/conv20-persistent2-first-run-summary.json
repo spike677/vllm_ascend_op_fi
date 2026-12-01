@@ -1,0 +1,106 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796147440359962512",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796147440359962512/wave_conv20",
+        "exit_code": 0
+      },
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796147440359962512/wave_persistent2_requant",
+        "exit_code": 1
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T18:03:39.202797+00:00"
+  },
+  "jobs": [
+    {
+      "case": "wave_conv20",
+      "exit": {
+        "started_epoch": 1796147450.728748,
+        "job_env_sha256": "fd27404651c1d31409c0a0200456007a57933813f29f04967ef46bbf77538e42",
+        "exit_code": 0,
+        "seconds": 472.16037130355835
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796147440359962512/wave_conv20/evidence/report.json",
+        "bytes": 4902904,
+        "sha256": "ef9e769c5ab893210409982bf39858d5fe4cde637ee90c8c2797f44cc4e2e9ab",
+        "status": "COMPLETE_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "3d211395bd302e4c5f0aab2b5fb3587da3d77d9773747ba2bc17f2bb4f82ab39",
+        "scopes": []
+      },
+      "mechanisms": [
+        {
+          "mechanism": "20.operator_input_precision_transform",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        },
+        {
+          "mechanism": "20.operator_input_precision_transform.bits4",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        },
+        {
+          "mechanism": "20.operator_input_precision_transform.bits2",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        },
+        {
+          "mechanism": "20.operator_input_precision_transform.to_fp16",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        }
+      ]
+    },
+    {
+      "case": "wave_persistent2_requant",
+      "exit": {
+        "started_epoch": 1796147922.9870784,
+        "job_env_sha256": "26107ccb7b3cb13e545904780f828c9dc99c859d4adcac0e1ae18202bd6cbe25",
+        "exit_code": 1,
+        "seconds": 291.251104593277
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796147440359962512/wave_persistent2_requant/evidence/persistent_product.json",
+        "bytes": 4709,
+        "sha256": "db6513fe03b5f4308eabe8b3a28c66fd256dae31ee30fc4485f9a65db69901f0",
+        "status": "FAILED",
+        "error": "Traceback (most recent call last):\n  File \"/source/experiments/worker_core_v11_20261118/external_persistent_product_probe.py\", line 178, in main\n    row['attach']=client.attach();row['enable']=client.enable();save()\n                                                ^^^^^^^^^^^^^^^\n  File \"/source/src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py\", line 67, in enable\n    for action in ('prepare','register','check','enable'):self._all(action)\n                                                          ^^^^^^^^^^^^^^^^^\n  File \"/source/src/demoncat/runtime/vllm_ascend/worker_extension/product_host.py\", line 118, in _all\n    raise ProductContractRefused('PRODUCT_ALL_RANK_' + action.upper() + '_FAILED', rows)\ndemoncat.runtime.vllm_ascend.worker_extension.product_errors.ProductContractRefused: PRODUCT_ALL_RANK_PREPARE_FAILED:[{'rank': 0, 'code': 'WEIGHT_BODY_ACTUAL_READER_REQUIRED', 'status': 'PROVIDER_UNAVAILABLE'}, {'rank': 1, 'code': 'WEIGHT_BODY_ACTUAL_READER_REQUIRED', 'status': 'PROVIDER_UNAVAILABLE'}]\n",
+        "source_manifest_sha256": "3d211395bd302e4c5f0aab2b5fb3587da3d77d9773747ba2bc17f2bb4f82ab39",
+        "scopes": [
+          {
+            "owner": "worker-group-e2f328b1760b45849d08b2e26d237fc6"
+          }
+        ]
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T17:50:40.716582+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T18:03:39.188916+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

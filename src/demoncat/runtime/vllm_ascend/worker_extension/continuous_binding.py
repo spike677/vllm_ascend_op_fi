@@ -94,7 +94,7 @@ def install_continuous_binding(worker,*,mechanism,prompts,group_contract,arithme
     from .continuous_model import validate_continuous_model
     # Validate exact pinned execute/preprocess/sample/model sources and real
     # parallel groups, without installing hooks or creating any NPU call.
-    if mechanism=='17.spatial_padding' or external is not None and external.stage=='vision':
+    if mechanism=='17.spatial_padding' or mechanism in CONV20_VARIANTS or external is not None and external.stage=='vision':
         from .continuous_vision17 import validate_visual_model
         family=validate_visual_model(runner)
     elif mechanism in ('31.scale_transfer_break', '31.dequant_requant_path', '34.shape_splitk_cast'):

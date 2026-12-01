@@ -78,3 +78,24 @@ CPU最近一轮218项，216通过、2项既有废弃研究入口带理由跳过�
 尚未完成：第2行私有格式真实权重字节备份/恢复证明、未决语义与产品协议、全部公共与外部能力的最终统一身份回归、缺rank等负例、L3登记和真实dcat整条用户路径、最终ZIP和安装检查。所有未核实组合保持关闭。
 
 普查修复后的CPU门禁：297项，295通过、2项带理由跳过，见cpu-1796145912677032100.json。窗口p1-1796145281131718147已解除隔离，没有停止外部容器。
+
+
+## 开发检查点更新：输出链和持久权重
+
+以下仍是 A2 Qwen3.8 W8A8 / 0.26 / CANN 9.1 / TP2 开发证据，不授予最终统一身份资格。
+
+- MLP 输出行置零及第19行 BF16 反向 split-K：`outputs-proof-review.json` 通过。每 owner/rank 分别256次、4次调用，failed=0；真实消费者、四步概率观测、完整 hidden/logits OFF/health 和审计通过。第19行 changed=1、applied=4 合法，不伪造每次都有新变化。窗口耗时338.84秒。
+- 第21行 scale+0.001：`persistent21-proof-review-r2.json` 通过，两 owner，每 rank 一次持久写、48元素变化、4次真实QMM读取；约305.10秒。原审查器错误地把组owner和provider内部nonce当作同一值，现改为核对完整ticket/worker/generation链；原失败审查与原回执均保留。
+- 第12行 LM-head token 10/11/12 权重行：`persistent12-proof-review.json` 通过；约315.14秒。rank0拥有目标行，rank1明确为非目标词表分片守卫；每 rank 四次真实head和sampler关联。不能把rank1记成注入成功。L3新增严格的词表归属守卫检查，未登记正式组合。
+- 上述两持久项窗口的隔离已经解除，详见 `persistent21-12-run-summary.json`，没有停止外部容器。
+- 第2行实际int8主体为NZ格式29，逻辑245760字节、物理327680字节。新增只读ACL物理存储见证，覆盖padding及scale辅助对象；写入和恢复仍走已有租约，原始地址不能作为入口。实机在审，不能先行判通过。
+- 第20行Conv精度四档曾在公共attach阶段因遗漏视觉验证路由被拒，尚未注入。已补齐四个显式变体的视觉来源验证及登记image_grid，旧纯文本路径不扩大；当前重跑中。
+- CPU集成310项：308通过、2项有理由跳过，记录 `cpu-1796147771280727600.json`。随后独立第2行审查器增加2项拒绝测试，通过；不将它们误写成前一轮集成已覆盖。
+
+P2协议问题与P3语义问题见issues-and-plan.md；P4最终身份完整回归、正式L3/dcat实机用户路径与P5交付仍未完成。不得以开发波次拼接代替最终回归。
+
+
+Conv20重跑已闭环：默认8bit、bits4、bits2、to_fp16四档均由`conv20-proof-review.json`审查通过，每档同组Worker两个owner、两rank实际Conv消费、failed=0、全量OFF/health恢复及负例通过。整批472.16秒；源码快照3d211395bd302e4c5f0aab2b5fb3587da3d77d9773747ba2bc17f2bb4f82ab39；原始报告SHA ef9e769c5ab893210409982bf39858d5fe4cde637ee90c8c2797f44cc4e2e9ab。输入/权重的变化元素数与输出变化元素数分别保留，不把输入变化直接当作效果通过。
+
+
+第2行首轮未通过：prepare时真实QMM参数名为x2，适配器和CPU合成schema错写为weight，守卫在写入前拒绝。见persistent2-first-review.json；同因第1次修复。已按实际schema修改，模型加载前新增schema核对；6项针对性CPU通过，另加旧参数别名拒绝测试。该窗口18:03:39 UTC解除隔离，无外部停止记录。修正版重新在有界窗口验证，不沿用失败记录授予资格。

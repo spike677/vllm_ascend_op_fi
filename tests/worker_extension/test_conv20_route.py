@@ -59,3 +59,14 @@ class ConvRoute(unittest.TestCase):
             self.assertEqual(event['changed_elements'],event['input_changed_elements']+event['weight_changed_elements'])
             self.assertIn('output_changed_elements',event)
             self.assertEqual(leases.count(),0)
+
+    def test_public_attach_validates_visual_source_not_text_limits(self):
+        from demoncat.runtime.vllm_ascend.worker_extension.continuous_binding import install_continuous_binding
+        worker=NS(model_runner=NS(model=object()))
+        with patch('demoncat.runtime.vllm_ascend.worker_extension.external_provider.external_site',return_value=None), \
+             patch('demoncat.runtime.vllm_ascend.worker_extension.continuous_vision17.validate_visual_model',side_effect=RuntimeError('VISUAL_SOURCE_CHECK_REACHED')) as visual, \
+             patch('demoncat.runtime.vllm_ascend.worker_extension.continuous_model.validate_continuous_model',side_effect=AssertionError('TEXT_GATE_USED')):
+            for mechanism in VARIANTS:
+                with self.assertRaisesRegex(RuntimeError,'VISUAL_SOURCE_CHECK_REACHED'):
+                    install_continuous_binding(worker,mechanism=mechanism,prompts=[[1,2]],group_contract={})
+            self.assertEqual(visual.call_count,4)

@@ -1,0 +1,14 @@
+{
+  "schema": "dcat.failure.classification.v1",
+  "mechanism": "external.row2_faulty_requant",
+  "status": "NOT_PASSED",
+  "category": "BLUE_ADAPTER_SCHEMA_MISMATCH",
+  "phase": "prepare",
+  "mutation_started": false,
+  "reason": "Actual pinned npu_quant_matmul schema and census use x2; adapter and its synthetic fixture incorrectly used weight.",
+  "fix": "Require actual x2 in census, match values[x2], substitute only paired control x2; reject old friendly label. Preflight now checks x1/x2/scale before model load.",
+  "same_cause_fix_attempt": 1,
+  "source_manifest_sha256": "3d211395bd302e4c5f0aab2b5fb3587da3d77d9773747ba2bc17f2bb4f82ab39",
+  "receipt_sha256": "db6513fe03b5f4308eabe8b3a28c66fd256dae31ee30fc4485f9a65db69901f0",
+  "qualification_granted": false
+}

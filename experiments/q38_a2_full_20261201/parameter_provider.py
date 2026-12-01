@@ -12,7 +12,9 @@ class Row21Provider(WeightScaleProvider):
     maximum_backup_bytes=BACKUP_LIMIT_BYTES
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
-        self.total_reserved_bytes=backup_bytes([self.scale,self.derived])
+        # Original lease backup, expected-value snapshot, replacement working
+        # copy, plus the separately held FP32 derived backup.
+        self.total_reserved_bytes=backup_bytes([self.scale,self.scale,self.scale,self.derived])
 
     def replacement(self):return transform(self.scale,'parameter_perturb')
 

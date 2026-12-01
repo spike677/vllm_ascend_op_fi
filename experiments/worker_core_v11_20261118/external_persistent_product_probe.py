@@ -9,6 +9,9 @@ from pathlib import Path
 from external_persistent_census import CensusExtension
 
 
+FULL_TRACE_VARIANTS=('row21_param_perturb','row12_lm_head_weight','row2_faulty_requant','row2_param_perturb')
+
+
 class PersistentExampleExtension(CensusExtension):
     def demoncat_persistent_example(self,action,options):
         import torch
@@ -25,6 +28,10 @@ class PersistentExampleExtension(CensusExtension):
             if os.environ.get('DCAT_JOB_CASE')=='wave_persistent12':
                 from lm_head_provider import LMHeadProvider
                 provider_factory=LMHeadProvider;variant='row12_lm_head_weight'
+            if os.environ.get('DCAT_JOB_CASE') in ('wave_persistent2_requant','wave_persistent2_xor'):
+                from weight_body_provider import WeightBodyProvider
+                provider_factory=WeightBodyProvider
+                variant='row2_faulty_requant' if os.environ['DCAT_JOB_CASE']=='wave_persistent2_requant' else 'row2_param_perturb'
             if os.environ.get('DCAT_V2_KV_PRODUCT')=='1':
                 from external_kv_v2_example import KVProvider
                 provider_factory=KVProvider;region_kind='persistent_kv';variant='kv_value_cell'
@@ -45,7 +52,7 @@ class PersistentExampleExtension(CensusExtension):
             register_persistent_site(self,PersistentSite(self._v2_example_mechanism,region_kind,provider_factory,
                 factory_sha256(provider_factory),actual),authority=authority,operator='v2-example')
             self._v2_canary_rows=[]
-            self._v2_full_trace=variant in ('row21_param_perturb','row12_lm_head_weight')
+            self._v2_full_trace=variant in FULL_TRACE_VARIANTS
             def observe(module,args,output):
                 require(isinstance(output,torch.Tensor),'V2_EXAMPLE_HIDDEN_TENSOR_REQUIRED')
                 raw=output.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()
@@ -96,7 +103,7 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
     from demoncat.runtime.vllm_ascend.worker_extension.persistent_ingress import PersistentIngress,IngressRefused
     from demoncat.runtime.vllm_ascend.worker_extension.external_persistent_runtime import PersistentFaultConfig
     from demoncat.runtime.vllm_ascend.worker_extension.product_errors import product_control_reply
-    root=Path('/evidence');server=None;report=dict(status='STARTED',mode='persistent_'+variant+'_example',scopes=[])
+    root=Path('/evidence');server=None;report=dict(status='STARTED',mode='persistent_'+variant+'_example',scopes=[],source_manifest_sha256=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest())
     def save():(root/'persistent_product.json').write_text(json.dumps(report,indent=2)+'\n')
     try:
         cmd=[sys.executable,'-m','vllm.entrypoints.openai.api_server','--model','/model','--served-model-name','acceptance',
@@ -137,6 +144,7 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
         ex.collective_rpc('demoncat_persistent_census',args=('start',))
         send(prompt);send(prompt)
         census=ex.collective_rpc('demoncat_persistent_census',args=('stop',))
+        with (root/'census.json').open('x') as census_file:json.dump(census,census_file,indent=2)
         # Use rank-local observed census, no layer selected by the user.
         # Each rank has the same names; configure verifies its actual objects.
         report['configure']=rpc('configure',dict(censuses=census))
@@ -159,7 +167,7 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
         require_negative=report['missing_permit']['exit_code']==4
         if not require_negative:raise RuntimeError('MISSING_PERMIT_NOT_STRUCTURED')
         for index in range(2):
-            if variant in ('row21_param_perturb','row12_lm_head_weight'):
+            if variant in FULL_TRACE_VARIANTS:
                 warm=[]
                 for _ in range(6):
                     warm.append(canary())
@@ -169,7 +177,7 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             client=create();row=dict(owner=client.identity.owner);report['scopes'].append(row)
             row['attach']=client.attach();row['enable']=client.enable();save()
             row['baseline']=client.baseline
-            if variant in ('row21_param_perturb','row12_lm_head_weight'):row['warmup']=warm
+            if variant in FULL_TRACE_VARIANTS:row['warmup']=warm
             if variant=='kv_value_cell':
                 def outside_range():
                     with gate.request({'tokens':5}):raise RuntimeError('RANGE_GATE_DID_NOT_REFUSE')
@@ -183,7 +191,7 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             if variant=='kv_value_cell':row['page_audit']=ex.collective_rpc('demoncat_kv_cancel_audit',args=())
             row['disable']=client.disable();row['detach']=client.detach();row['cleanup']=rpc('cleanup');save()
             if not all(r['leases']==r['owners']==0 for r in row['cleanup']):raise RuntimeError('RESOURCES_NOT_ZERO')
-            if variant in ('row21_param_perturb','row12_lm_head_weight'):
+            if variant in FULL_TRACE_VARIANTS:
                 row['off']=canary();row['health']=canary()
                 if row['baseline']!=row['off'] or row['off']!=row['health']:raise RuntimeError('V2_FULL_HIDDEN_LOGITS_RECOVERY_FAILED')
                 save()
@@ -232,4 +240,4 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             except subprocess.TimeoutExpired:server.kill();server.wait(timeout=15)
 
 
-if __name__=='__main__':main(variant={'wave_persistent21':'row21_param_perturb','wave_persistent12':'row12_lm_head_weight'}.get(os.environ.get('DCAT_JOB_CASE'),'weight_scale_half'))
+if __name__=='__main__':main(variant={'wave_persistent21':'row21_param_perturb','wave_persistent12':'row12_lm_head_weight','wave_persistent2_requant':'row2_faulty_requant','wave_persistent2_xor':'row2_param_perturb'}.get(os.environ.get('DCAT_JOB_CASE'),'weight_scale_half'))

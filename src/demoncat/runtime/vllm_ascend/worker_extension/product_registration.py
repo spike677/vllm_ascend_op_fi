@@ -3,6 +3,7 @@ import hashlib, inspect, json, platform
 from pathlib import Path
 from .deployment_acceptance import observe_deployment, _get, _BLUE
 from .deployment_authorization import authority_for
+from .conv20_binding import VARIANTS as CONV20_VARIANTS
 
 RECORDS = Path(__file__).with_name('product_registered_records.json')
 IDENTITY_FIELDS = ('hardware_family','hardware_device_name','hardware_logical_device','torch','torch_npu',
@@ -41,7 +42,7 @@ def observe_identity(worker,mechanism,native_library=None):
       mtp_disabled=(cfg.speculative_config is None) if hasattr(cfg,'speculative_config') else None,
       kv_connector_disabled=(cfg.kv_transfer_config is None) if hasattr(cfg,'kv_transfer_config') else None,
       source_fingerprints=sources,runtime_libraries=libs,implementation_sha256=implementation_identity(),execution_mode='product',variant_revision='1',
-      request_range=dict(max_context=4096 if mechanism=='33.paged_decode' else 1024,max_tokens=4,max_num_seqs=8 if mechanism=='quant.batch_shared_scale' else 1,single_chunk=True,image_grid=[1,4,4] if mechanism=='17.spatial_padding' else None),
+      request_range=dict(max_context=4096 if mechanism=='33.paged_decode' else 1024,max_tokens=4,max_num_seqs=8 if mechanism=='quant.batch_shared_scale' else 1,single_chunk=True,image_grid=[1,4,4] if mechanism=='17.spatial_padding' or mechanism in CONV20_VARIANTS else None),
       native_identity={'applicable':False} if native_library is None else {'applicable':True,'sha256':hashlib.sha256(Path(native_library[0]).read_bytes()).hexdigest(),'declared_sha256':native_library[1]})
     if native_library is not None:
         sidecar=Path(native_library[0]).with_name('dcat-native-build.json')

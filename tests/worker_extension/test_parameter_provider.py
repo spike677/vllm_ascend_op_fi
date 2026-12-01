@@ -13,4 +13,4 @@ class ParameterProviderTests(fixture.WeightExampleTests):
         self.layer.weight_scale_fp32=self.layer.weight_scale.float()
         p=self.make();before=p.scale.clone();value=p.replacement()
         self.assertTrue(torch.equal(value,before+.001));self.assertTrue(torch.equal(p.scale,before))
-        self.assertEqual(p.total_reserved_bytes,24);self.assertEqual(p.maximum_backup_bytes,256*1024*1024)
+        self.assertEqual(p.total_reserved_bytes,40);self.assertEqual(p.maximum_backup_bytes,256*1024*1024)

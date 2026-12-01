@@ -4,12 +4,13 @@ from pathlib import Path
 from demoncat.runtime.vllm_ascend.controller import DemoncatWorkerExtension
 
 
-def tensor_format(tensor, get_npu_format):
+def tensor_format(tensor, get_npu_format, get_storage_size=None):
     # CPU-resident auxiliary scales have no Ascend storage descriptor.
     # Never call a device-specific operator on them or invent ND format=2.
     if tensor.device.type not in ('npu', 'privateuseone'):
-        return dict(format=None, format_reason='NON_NPU_STORAGE', device=str(tensor.device))
-    return dict(format=int(get_npu_format(tensor)), format_reason=None, device=str(tensor.device))
+        return dict(format=None, format_reason='NON_NPU_STORAGE', device=str(tensor.device),physical_storage_bytes=tensor.untyped_storage().nbytes())
+    return dict(format=int(get_npu_format(tensor)), format_reason=None, device=str(tensor.device),
+        physical_storage_bytes=None if get_storage_size is None else int(get_storage_size(tensor))*tensor.element_size())
 
 
 class CensusExtension(DemoncatWorkerExtension):
@@ -53,7 +54,7 @@ class CensusExtension(DemoncatWorkerExtension):
                         contiguous=tensor.is_contiguous(),numel=tensor.numel(),bytes=tensor.numel()*tensor.element_size(),
                         storage_id=str(tensor.untyped_storage()._cdata),storage_offset=tensor.storage_offset(),
                         storage_bytes=tensor.untyped_storage().nbytes(),
-                        **tensor_format(tensor,torch_npu.get_npu_format))
+                        **tensor_format(tensor,torch_npu.get_npu_format,torch_npu.get_storage_size))
                     parameters.append(descriptor)
                     if 'scale' in attr:descriptors.append(descriptor)
             data=dict(rank=self.rank,full_attention_modules=full,scales=descriptors,implementations=implementations,

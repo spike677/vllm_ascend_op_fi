@@ -37,14 +37,18 @@ def main():
         import inspect
         path=Path(inspect.getsourcefile(AscendW8A8DynamicLinearMethod));sha=hashlib.sha256(path.read_bytes()).hexdigest()
         if sha!=SOURCE_SHA:raise ValueError('QUANT_SCHEME_SOURCE_CHANGED:'+sha)
-        return dict(source=str(path),sha256=sha,dynamic_quant_schema=str(torch_npu.npu_dynamic_quant))
+        import torch
+        schema=torch.ops.npu.npu_quant_matmul.default._schema
+        if [a.name for a in schema.arguments][:3]!=['x1','x2','scale']:raise ValueError('QMM_PARAMETER_SCHEMA_CHANGED:'+str(schema))
+        return dict(source=str(path),sha256=sha,dynamic_quant_schema=str(torch_npu.npu_dynamic_quant),qmm_schema=str(schema))
     # Every new job validates its own real import/source routes, even before weights load.
     if os.environ.get('DCAT_JOB_CASE')=='wave_quant':check('quant_routes',quant_routes)
     if os.environ.get('DCAT_JOB_CASE')=='wave_persistent12':
         check('lm_head_source_audit',lambda:importlib.import_module('lm_head_provider').audit_sources())
-    if os.environ.get('DCAT_JOB_CASE')=='wave_persistent21':
+    if os.environ.get('DCAT_JOB_CASE') in ('wave_persistent21','wave_persistent2_requant','wave_persistent2_xor'):
         check('persistent_quant_routes',quant_routes)
         check('persistent_factory',lambda:str(importlib.import_module('parameter_provider').Row21Provider))
+        check('persistent_body_factory',lambda:str(importlib.import_module('weight_body_provider').WeightBodyProvider))
     if os.environ.get('DCAT_JOB_CASE') in ('wave_quant','wave_vision','wave_reverse','wave_module','wave_outputs','wave_visual_more','wave_conv20','wave_sampling'):
         def wave_routes():
             from wave_quant import variants

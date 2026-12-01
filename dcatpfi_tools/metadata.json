@@ -2,7 +2,7 @@
   "schema": "demoncat.registry.l2.v1",
   "mechanisms": [
     {
-      "mechanism": "external.row2_weight",
+      "mechanism": "external.row2_faulty_requant",
       "class_id": "W.quant",
       "coverage": [
         {
@@ -12,12 +12,39 @@
       ],
       "aliases": [],
       "parameters": {},
-      "fidelity": "持久权重/scale；覆盖派生副本与全部读取者",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
+      "fidelity": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
+      "execution_layer": "PYTHON_TORCH_WITH_ACL_READONLY_BYTE_WITNESS",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
+      "implementation_files": [
+        "fault_injection/engines/persistent_parameters.py",
+        "experiments/q38_a2_full_20261201/weight_body_provider.py",
+        "experiments/q38_a2_full_20261201/physical_storage_witness.py"
+      ],
+      "implementation_status": "PENDING_REVIEW"
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "class_id": "W.perturb",
+      "coverage": [
+        {
+          "row": 2,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
+      "execution_layer": "PYTHON_TORCH_WITH_ACL_READONLY_BYTE_WITNESS",
+      "trigger": "validated real requests only",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_files": [
+        "fault_injection/engines/persistent_parameters.py",
+        "experiments/q38_a2_full_20261201/weight_body_provider.py",
+        "experiments/q38_a2_full_20261201/physical_storage_witness.py"
+      ],
       "implementation_status": "PENDING_REVIEW"
     },
     {

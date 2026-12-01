@@ -60,7 +60,7 @@ def verify_evidence(record,base):
         or len(set(expected))!=len(expected) or not isinstance(ranks,list)
         or any(type(x.get('rank')) is not int for x in ranks)
         or sorted(x.get('rank') for x in ranks)!=sorted(expected)):raise Refusal('RANK_SET_INVALID')
-    group_owners=None
+    group_owners=None;ownership_rows=[]
     for rank in ranks:
         if rank.get('implementation_sha256')!=record['implementation_sha256']:raise Refusal('RANK_IMPLEMENTATION_MISMATCH')
         for field in ('real_requests','rank_counts','real_consumer','off_exact','health_exact','audit_zero','negative_controls'):
@@ -74,10 +74,32 @@ def verify_evidence(record,base):
         for scope in scopes:
             counts=scope.get('coverage',{})
             if any(type(counts.get(k)) is not int or counts[k]<0 for k in COUNTS):raise Refusal('EIGHT_COUNTS_REQUIRED')
-            if not (counts['observed']>=counts['eligible']>0 and counts['eligible']==counts['attempted']==counts['applied']==counts['consumed']==counts['restored'] and counts['changed']<=counts['applied'] and counts['failed']==0):raise Refusal('COVERAGE_NOT_CLOSED')
+            guard=counts['eligible']==0
+            if guard:
+                if record['mechanism']!='external.row12_lm_head_weight' or counts['observed']<=0 or any(counts[k]!=0 for k in COUNTS if k!='observed'):
+                    raise Refusal('COVERAGE_NOT_CLOSED')
+                if scope.get('guard_reason')!='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK':raise Refusal('VOCAB_GUARD_REASON_REQUIRED')
+            elif not (counts['observed']>=counts['eligible']>0 and counts['eligible']==counts['attempted']==counts['applied']==counts['consumed']==counts['restored'] and counts['changed']<=counts['applied'] and counts['failed']==0):raise Refusal('COVERAGE_NOT_CLOSED')
+            if record['mechanism']=='external.row12_lm_head_weight':
+                ownership=scope.get('vocab_ownership',{})
+                start,end=ownership.get('start'),ownership.get('end')
+                if (type(start) is not int or type(end) is not int or not 0<=start<end
+                        or ownership.get('target_token_ids')!=[10,11,12]
+                        or not hexsha(ownership.get('census_sha256'))):raise Refusal('VOCAB_OWNERSHIP_PROOF_REQUIRED')
+                local=[x for x in (10,11,12) if start<=x<end]
+                if (guard and local) or (not guard and local!=[10,11,12]):raise Refusal('VOCAB_GUARD_OWNERSHIP_CONTRADICTION')
+                ownership_rows.append(dict(owner=scope['owner'],rank=rank['rank'],start=start,end=end,guard=guard,sha=ownership['census_sha256']))
             for field in ('real_requests','real_consumer','region_bytes_restored','off_exact','health_exact','resources_zero','audit_zero','negative_controls'):
                 if scope.get(field) is not True:raise Refusal('OWNER_SCOPE_UNPROVEN:'+field)
             if not scope.get('request_ids') or any(not isinstance(x,str) or not x for x in scope['request_ids']):raise Refusal('REAL_REQUEST_IDS_REQUIRED')
+    if ownership_rows:
+        for owner in group_owners:
+            rows=sorted((r for r in ownership_rows if r['owner']==owner),key=lambda r:r['start'])
+            if (sum(not r['guard'] for r in rows)!=1 or len({r['sha'] for r in rows})!=1
+                    or any(a['end']>b['start'] for a,b in zip(rows,rows[1:]))):raise Refusal('VOCAB_GROUP_OWNERSHIP_CONTRADICTION')
+        for rank in expected:
+            rows=[r for r in ownership_rows if r['rank']==rank]
+            if len({(r['start'],r['end'],r['guard'],r['sha']) for r in rows})!=1:raise Refusal('VOCAB_OWNERSHIP_CHANGED_BETWEEN_OWNERS')
     for field in ('deployment_sha256','mode','mechanism'):
         if ad.get(field)!=record.get(field):raise Refusal('ADMISSION_IDENTITY_MISMATCH:'+field)
 

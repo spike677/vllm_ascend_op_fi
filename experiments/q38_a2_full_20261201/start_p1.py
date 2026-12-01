@@ -1,11 +1,9 @@
 import argparse,base64,hashlib,io,json,subprocess,tarfile,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
-parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=('smoke18','smoke38','wave_quant','wave_vision','wave_reverse','wave_module','wave_outputs','wave_visual_more','wave_conv20','wave_sampling','wave_persistent21','wave_persistent12','census'),default=['smoke18','smoke38']);args=parser.parse_args()
-files={}
-for folder in ('src','fault_injection','tools','dcatpfi_tools','experiments/worker_core_v11_20261118','experiments/blue_rows14_40_38_20261201','experiments/q38_a2_full_20261201'):
-    for p in (REPO/folder).rglob('*'):
-        if p.is_file() and p.suffix in ('.py','.cpp','.json') and '__pycache__' not in p.parts and 'evidence' not in p.parts and p.stat().st_size<2_000_000:files[p.relative_to(REPO).as_posix()]=p.read_bytes()
+parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=('smoke18','smoke38','wave_quant','wave_vision','wave_reverse','wave_module','wave_outputs','wave_visual_more','wave_conv20','wave_sampling','wave_persistent21','wave_persistent12','wave_persistent2_requant','wave_persistent2_xor','missing_rank38','census'),default=['smoke18','smoke38']);args=parser.parse_args()
+from source_snapshot import source_files
+files=source_files(REPO)
 monitor=(REPO/'experiments/historical_three_qwen38_20261130/exclusive_window.py').read_text()
 monitor=monitor.replace("c['Config'].get('Labels',{}).get", "(c['Config'].get('Labels') or {}).get").replace("=='historical-three'", "in ('historical-three','q38-full')")
 files['experiments/q38_a2_full_20261201/exclusive_window.py']=monitor.encode()

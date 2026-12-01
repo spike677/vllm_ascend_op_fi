@@ -7,9 +7,10 @@ CASES['wave_vision']=CASES['wave_quant']
 CASES['wave_reverse']=CASES['wave_quant']
 CASES['wave_module']=CASES['wave_quant']
 for _case in ('wave_outputs','wave_visual_more','wave_conv20','wave_sampling'):CASES[_case]=CASES['wave_quant']
+CASES['missing_rank38']=['python','-u','/source/experiments/blue_rows14_40_38_20261201/missing_rank.py']
 CASES['census']=['python','-u','/source/experiments/worker_core_v11_20261118/external_persistent_census.py']
 CASES['wave_persistent21']=['python','-u','/source/experiments/worker_core_v11_20261118/external_persistent_product_probe.py']
-CASES['wave_persistent12']=CASES['wave_persistent21']
+for _case in ('wave_persistent12','wave_persistent2_requant','wave_persistent2_xor'):CASES[_case]=CASES['wave_persistent21']
 
 def read_env(path):
     result={}
@@ -31,7 +32,7 @@ def execute(job):
     script='set -euo pipefail\nsource /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\n'
     script+='python /source/experiments/q38_a2_full_20261201/image_preflight.py\n'
     script+='torchrun --nnodes=1 --node-rank=0 --master-addr=127.0.0.1 --master-port=29451 --nproc-per-node=2 /source/experiments/q38_a2_full_20261201/hccl_check.py\n'
-    if cfg['CASE']=='smoke38':
+    if cfg['CASE'] in ('smoke38','missing_rank38'):
         script+='g++ -std=c++17 -shared -fPIC -O2 -I/usr/local/Ascend/cann/aarch64-linux/include /source/experiments/blue_rows14_40_38_20261201/hccl_observe.cpp -ldl -o /evidence/libhccl_observe.so\n'
         script+='sha256sum /evidence/libhccl_observe.so > /evidence/native-sha.txt\nexport LD_PRELOAD=/evidence/libhccl_observe.so\n'
     script+='exec '+shlex.join(CASES[cfg['CASE']])+'\n'
@@ -41,6 +42,7 @@ def execute(job):
     for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):args+=['--device','/dev/'+dev]
     for src,dst,mode in [(cfg['SOURCE'],'/source','ro'),(cfg['MODEL'],'/model','ro'),(str(ev),'/evidence','rw'),(str(job/'cmd.sh'),'/cmd.sh','ro'),('/usr/local/Ascend/driver','/usr/local/Ascend/driver','ro'),('/usr/local/dcmi','/usr/local/dcmi','ro'),('/dev/null','/etc/ld.so.preload','ro')]:args+=['-v',src+':'+dst+':'+mode]
     env={'DCAT_JOB_CASE':cfg['CASE'],'PYTHONPATH':'/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201','PYTHONDONTWRITEBYTECODE':'1','VLLM_WORKER_MULTIPROC_METHOD':'spawn','VLLM_ALLOW_INSECURE_SERIALIZATION':'1','VLLM_HOST_IP':'127.0.0.1','GLOO_SOCKET_IFNAME':'lo','HCCL_CONNECT_TIMEOUT':'120','HCCL_EXEC_TIMEOUT':'120','OMP_NUM_THREADS':'4','TASK_QUEUE_ENABLE':'0','VLLM_SERVER_DEV_MODE':'1','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','BLUE_HCCL_AUDIT_DIR':'/evidence','DCAT_ROW38_EVIDENCE':'/evidence'}
+    if cfg['CASE']=='missing_rank38':env['BLUE_HCCL_ENTRY_AUDIT']='1'
     for k,v in env.items():args+=['-e',k+'='+v]
     args+=['--entrypoint','bash',cfg['IMAGE'],'/cmd.sh']
     started=time.time();result={'command':args,'started_epoch':started,'job_env_sha256':hashlib.sha256((job/'job.env').read_bytes()).hexdigest()}

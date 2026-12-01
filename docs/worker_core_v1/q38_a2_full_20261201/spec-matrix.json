@@ -48,7 +48,8 @@
       "fidelity": "配置说明，不注入",
       "status": "不执行",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 2,
@@ -60,14 +61,16 @@
       "yellow_description": "名称为 `weight/faulty_requant`、`weight/param_perturb` 的 v2 版本。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.quant`。现象是持久权重或 scale 被重量化、扰动后，派生副本和全部读取者都受影响。根因链是持久参数区域被修改后未同步恢复。具体触发 shape、定位过程和修复步骤原文缺失。",
       "decision": "MECHANISM",
       "mechanisms": [
-        "external.row2_weight"
+        "external.row2_faulty_requant",
+        "external.row2_param_perturb"
       ],
       "fault_class": "W.quant",
       "coverage_type": "reuse",
       "fidelity": "持久权重/scale；覆盖派生副本与全部读取者",
       "status": "需要实现/真实模型接线",
       "wave": "W5 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 3,
@@ -86,7 +89,8 @@
       "fidelity": "SwiGLU分支数值差；不是所有模型均有该调用",
       "status": "需要实现/真实模型接线",
       "wave": "W2 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 4,
@@ -103,7 +107,8 @@
       "fidelity": "校准数据分布影响，非运行时故障",
       "status": "不执行",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 5,
@@ -120,7 +125,8 @@
       "fidelity": "功能缺失，不是可注入故障",
       "status": "不执行",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 6,
@@ -139,7 +145,8 @@
       "fidelity": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 7,
@@ -157,9 +164,25 @@
       "fault_class": "A.perturb / O.perturb",
       "coverage_type": "phenomenon",
       "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
-      "status": "需要实现/真实模型接线",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W3 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/module-first-review.json",
+          "sha256": "94b7ed14be95000cc55500b9a7d061fe298cbd01c557fe50a66d4ecf9795e16f",
+          "status": "NOT_PASSED",
+          "source_manifest_sha256": "fda726d8970136361b6df9c2582ea3a393116d77c2c2fb6d46027b14c0be742c",
+          "final_qualification": false
+        },
+        {
+          "path": "experiments/q38_a2_full_20261201/outputs-proof-review.json",
+          "sha256": "6e6cf69582395ed84e7362b25a78d92e4929f0e2fcde924c41a361e4237ed29e",
+          "status": "PASSED",
+          "source_manifest_sha256": "ff6a38944e71055f8c1d1d08fe3bf12096dc7a41edc241c006899554b429ee4d",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 8,
@@ -176,7 +199,8 @@
       "fidelity": "现象：有效激活行被零/padding替换；不证明CP restore索引错误",
       "status": "转V4",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 9,
@@ -193,9 +217,18 @@
       "fault_class": "A.quant",
       "coverage_type": "reuse",
       "fidelity": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
-      "status": "需要实现/真实模型接线",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W1 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/quant-proof-review.json",
+          "sha256": "b2591ee01f8bc6f587670906c6294561e552d6703decf9eb84b7acf534b7548d",
+          "status": "PASSED",
+          "source_manifest_sha256": "91cbba06c0dace0174fb7aff676a42ccba7cc28758cf7db8883dbb700df323b4",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 10,
@@ -215,7 +248,8 @@
       "fidelity": "须观测共享/增大scale造成的量化分辨率降低",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "W1 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 11,
@@ -234,7 +268,8 @@
       "fidelity": "重量化语义及真实消费者由黄区确认",
       "status": "需要实现/真实模型接线",
       "wave": "W1 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 12,
@@ -251,9 +286,18 @@
       "fault_class": "W.perturb",
       "coverage_type": "phenomenon",
       "fidelity": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
-      "status": "需要实现/真实模型接线",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W5 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/persistent12-proof-review.json",
+          "sha256": "a7e23418dde524b41bd9ab09b47f58f505fa4a5bd5a32d9f4294bbe7333b6b61",
+          "status": "PASSED",
+          "source_manifest_sha256": "8f128fd7747f5eec05061567dfd38ddf47988ac3931fc4f5d45e0cabcb43e6f5",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 13,
@@ -270,7 +314,8 @@
       "fidelity": "须观测router概率、top-k与真实路由；加噪不等于专家改变",
       "status": "转V4",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 14,
@@ -289,7 +334,8 @@
       "fidelity": "KV持久性按请求/页代际恢复",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 15,
@@ -308,7 +354,8 @@
       "fidelity": "ND别名断开现象；无私有格式触发条件",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 16,
@@ -325,9 +372,18 @@
       "fault_class": "O.precision",
       "coverage_type": "reuse",
       "fidelity": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
-      "status": "需要实现/真实模型接线",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W2 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/vision-proof-review.json",
+          "sha256": "9194da20ea39f42f37260ba81a459da1bcc2c3e4b04842f408a63a77e1795941",
+          "status": "PASSED",
+          "source_manifest_sha256": "91cbba06c0dace0174fb7aff676a42ccba7cc28758cf7db8883dbb700df323b4",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 17,
@@ -345,9 +401,18 @@
       "fault_class": "O.param / O.perturb",
       "coverage_type": "phenomenon",
       "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
-      "status": "已有A2证据；最终身份须重跑",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W3 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/visual-more-proof-review.json",
+          "sha256": "af6533ec0874e041008feda4238dcb828c1a0abd7dd32cb5b9889c74300e47b8",
+          "status": "PASSED",
+          "source_manifest_sha256": "fda726d8970136361b6df9c2582ea3a393116d77c2c2fb6d46027b14c0be742c",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 18,
@@ -366,7 +431,8 @@
       "fidelity": "当前api_half只缩放单元素，非FP16强转原机理",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 19,
@@ -383,9 +449,18 @@
       "fault_class": "O.accumulate",
       "coverage_type": "reuse",
       "fidelity": "有限微扰不证明累加顺序改变；实测变体单列",
-      "status": "需要实现/真实模型接线",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W3 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/outputs-proof-review.json",
+          "sha256": "6e6cf69582395ed84e7362b25a78d92e4929f0e2fcde924c41a361e4237ed29e",
+          "status": "PASSED",
+          "source_manifest_sha256": "ff6a38944e71055f8c1d1d08fe3bf12096dc7a41edc241c006899554b429ee4d",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 20,
@@ -403,9 +478,18 @@
       "fault_class": "M.storage / A.precision",
       "coverage_type": "reuse",
       "fidelity": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
-      "status": "已有A2证据；最终身份须重跑",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W2 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/conv20-proof-review.json",
+          "sha256": "84691a5fefa1e2dcdcf72cbede6e6afa3ef014a5d88c2779a1f9d8e7ebc206e1",
+          "status": "PASSED",
+          "source_manifest_sha256": "3d211395bd302e4c5f0aab2b5fb3587da3d77d9773747ba2bc17f2bb4f82ab39",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 21,
@@ -422,9 +506,18 @@
       "fault_class": "W.perturb",
       "coverage_type": "reuse",
       "fidelity": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
-      "status": "需要实现/真实模型接线",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W5 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/persistent21-proof-review-r2.json",
+          "sha256": "e03ea56f2626527fc382fa502d5e5f4393a109338ee07009fd72022d22e02d61",
+          "status": "PASSED",
+          "source_manifest_sha256": "8f128fd7747f5eec05061567dfd38ddf47988ac3931fc4f5d45e0cabcb43e6f5",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 22,
@@ -443,7 +536,8 @@
       "fidelity": "错位置行代理；核对真实rotary消费者",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 23,
@@ -462,7 +556,8 @@
       "fidelity": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 24,
@@ -479,9 +574,18 @@
       "fault_class": "R.perturb",
       "coverage_type": "reuse",
       "fidelity": "修改真实采样噪声，采样除法读取后恢复",
-      "status": "需要实现/真实模型接线",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W4 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/sampling-proof-review.json",
+          "sha256": "1bafc14edd8877551cbe130025b85ad4c45c33702d417bde5fe04988273a5e71",
+          "status": "PASSED",
+          "source_manifest_sha256": "9062ad32d335af2fb740f5db53d93109aefb0594c1bdb05f907f151cd0541aae",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 25,
@@ -498,7 +602,8 @@
       "fidelity": "独立通信通道；不能伪装成模块v1适配器",
       "status": "不执行",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 26,
@@ -517,7 +622,8 @@
       "fidelity": "仅fia_destination；residual_stomp保持排除。",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 27,
@@ -536,7 +642,8 @@
       "fidelity": "同公共15能力一次登记，两库行备注",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 28,
@@ -555,7 +662,8 @@
       "fidelity": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 29,
@@ -572,7 +680,8 @@
       "fidelity": "当前A3不具备310P条件",
       "status": "不执行",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 30,
@@ -592,7 +701,8 @@
       "fidelity": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 31,
@@ -612,7 +722,8 @@
       "fidelity": "与黄区重量化能力合并，按命名变体登记",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 32,
@@ -630,9 +741,18 @@
       "fault_class": "A.precision / O.precision",
       "coverage_type": "reuse",
       "fidelity": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
-      "status": "需要实现/真实模型接线",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W2 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/visual-more-proof-review.json",
+          "sha256": "af6533ec0874e041008feda4238dcb828c1a0abd7dd32cb5b9889c74300e47b8",
+          "status": "PASSED",
+          "source_manifest_sha256": "fda726d8970136361b6df9c2582ea3a393116d77c2c2fb6d46027b14c0be742c",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 33,
@@ -649,7 +769,8 @@
       "fidelity": "A3实际launch/三形状控制未闭合，关闭",
       "status": "暂缓",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 34,
@@ -666,7 +787,8 @@
       "fidelity": "eager没有原图融合；只复现精度差现象",
       "status": "暂缓",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 35,
@@ -685,7 +807,8 @@
       "fidelity": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 36,
@@ -702,7 +825,8 @@
       "fidelity": "不修改BIOS，不作为本工具注入",
       "status": "不执行",
       "wave": "文档/范围关闭",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 37,
@@ -719,9 +843,18 @@
       "fault_class": "A.quant",
       "coverage_type": "reuse",
       "fidelity": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
-      "status": "需要实现/真实模型接线",
+      "status": "已有部分命名变体开发证据；最终统一身份未验收",
       "wave": "W1 + P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": [
+        {
+          "path": "experiments/q38_a2_full_20261201/quant-proof-review.json",
+          "sha256": "b2591ee01f8bc6f587670906c6294561e552d6703decf9eb84b7acf534b7548d",
+          "status": "PASSED",
+          "source_manifest_sha256": "91cbba06c0dace0174fb7aff676a42ccba7cc28758cf7db8883dbb700df323b4",
+          "final_qualification": false
+        }
+      ]
     },
     {
       "row": 38,
@@ -741,7 +874,8 @@
       "fidelity": "独立HCCL通道；引用黄区结论",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 39,
@@ -760,7 +894,8 @@
       "fidelity": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 40,
@@ -779,7 +914,8 @@
       "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     },
     {
       "row": 41,
@@ -798,7 +934,8 @@
       "fidelity": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
       "status": "已有A2证据；最终身份须重跑",
       "wave": "P4",
-      "final_identity_passed": false
+      "final_identity_passed": false,
+      "development_evidence": []
     }
   ],
   "warning": "已有证据不等于最终身份通过；库行不是公共故障编号；分类允许一行多个机制但每机制仅一故障类。"
