@@ -33,7 +33,7 @@
 |27|MECHANISM|15.alias_detach|M.storage|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |28|MECHANISM|28.fia.query_partition_proxy|O.accumulate|已有A2证据；最终身份须重跑|P4|
 |29|NOEXEC|—|X.state|不执行|文档/范围关闭|
-|30|MECHANISM|18.variance_over4, 18.variance_under4|A.perturb|已有A2证据；最终身份须重跑|P4|
+|30|MECHANISM|18.variance_over4, 18.variance_under4|A.perturb|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |31|MECHANISM|31.scale_transfer_break, 31.dequant_requant_path|A.quant|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |32|MECHANISM|external.conv3d_input_cast, external.conv3d_internal_recompute|A.precision / O.precision|已有部分命名变体开发证据；最终统一身份未验收|W2 + P4|
 |33|DEFER|—|O.accumulate|暂缓|文档/范围关闭|

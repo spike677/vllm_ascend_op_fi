@@ -1,7 +1,7 @@
 import argparse,base64,hashlib,io,json,subprocess,tarfile,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
-from launcher import CASES
+from launcher import CASES,case_timeout,window_timeout
 parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=sorted(CASES),default=['smoke18','smoke38']);args=parser.parse_args()
 if len(args.cases)>2 or len(set(args.cases))!=len(args.cases):
     parser.error('Each bounded isolation window permits one or two distinct jobs')
@@ -24,18 +24,19 @@ with tarfile.open(fileobj=io.BytesIO(base64.b64decode(@@PAYLOAD@@)),mode='r:gz')
     t.extractall(source)
 jobs=[]
 for case in @@CASES@@:
-    job=root/case;job.mkdir();jobs.append(str(job))
-    env=dict(CASE=case,IMAGE='sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702',SOURCE=str(source),MODEL='/home/models/Eco-Tech/Qwen3.8-27B-w8a8',CARDS='2,5',TIMEOUT_SECONDS='1500')
+    job=root/case;job.mkdir();timeout=@@BUDGETS@@[case];jobs.append(dict(path=str(job),timeout=timeout))
+    env=dict(CASE=case,IMAGE='sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702',SOURCE=str(source),MODEL='/home/models/Eco-Tech/Qwen3.8-27B-w8a8',CARDS='2,5',TIMEOUT_SECONDS=str(timeout))
     (job/'job.env').write_text(''.join(k+'='+shlex.quote(v)+'\\n' for k,v in env.items()))
 controller='''import json,pathlib,subprocess,time,datetime
 root=pathlib.Path(ROOT);source=root/'source';results=[]
-monitor=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(source/'experiments/q38_a2_full_20261201/exclusive_window.py'),str(root),'3300'],stdout=(root/'monitor.log').open('w'),stderr=subprocess.STDOUT)
+monitor=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(source/'experiments/q38_a2_full_20261201/exclusive_window.py'),str(root),'@@WINDOW@@'],stdout=(root/'monitor.log').open('w'),stderr=subprocess.STDOUT)
 try:
  time.sleep(10)
  if monitor.poll() is not None:raise RuntimeError('ISOLATION_EXITED')
- for job in JOBS:
+ for item in JOBS:
+  job=item['path']
   if monitor.poll() is not None:raise RuntimeError('ISOLATION_EXITED_BEFORE_JOB')
-  r=subprocess.run(['/root/miniconda3/bin/python','-S',str(source/'experiments/q38_a2_full_20261201/launcher.py'),'--job',job],stdout=(pathlib.Path(job)/'controller.log').open('w'),stderr=subprocess.STDOUT,timeout=1560)
+  r=subprocess.run(['/root/miniconda3/bin/python','-S',str(source/'experiments/q38_a2_full_20261201/launcher.py'),'--job',job],stdout=(pathlib.Path(job)/'controller.log').open('w'),stderr=subprocess.STDOUT,timeout=item['timeout']+60)
   results.append(dict(job=job,exit_code=r.returncode))
   if r.returncode:break
 except BaseException as e:results.append(dict(error=repr(e)))
@@ -48,7 +49,7 @@ finally:
 compile(controller,'controller.py','exec');(root/'controller.py').write_text(controller)
 p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(root/'controller.py')],stdout=(root/'controller.log').open('w'),stderr=subprocess.STDOUT,start_new_session=True)
 print(json.dumps(dict(root=str(root),pid=p.pid,source_manifest_sha256='@@SHA@@')))
-""".replace('@@PAYLOAD@@',repr(base64.b64encode(buf.getvalue()).decode())).replace('@@SHA@@',msha).replace('@@CASES@@',repr(args.cases))
+""".replace('@@PAYLOAD@@',repr(base64.b64encode(buf.getvalue()).decode())).replace('@@SHA@@',msha).replace('@@CASES@@',repr(args.cases)).replace('@@BUDGETS@@',repr({c:case_timeout(c) for c in args.cases})).replace('@@WINDOW@@',str(window_timeout(args.cases)))
 compile(remote,'remote.py','exec')
 r=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=remote,capture_output=True,text=True);r.check_returncode()
 rec=json.loads(r.stdout);target=HERE/('p1-launch-'+str(time.time_ns())+'.json');target.write_text(json.dumps(rec,indent=2)+'\n');print(r.stdout)

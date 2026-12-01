@@ -45,5 +45,16 @@ class PublicJobs(unittest.TestCase):
         self.assertIn('--full-recovery-trace',command)
 
 
+class WindowBudgetTests(unittest.TestCase):
+    def test_budget_is_set_before_run_and_window_remains_bounded(self):
+        from launcher import case_timeout,window_timeout
+        self.assertEqual(case_timeout('kv14'),2100)
+        self.assertEqual(case_timeout('public_batch'),1500)
+        self.assertEqual(window_timeout(['public_under4','public_batch']),3300)
+        self.assertEqual(window_timeout(['kv14']),2400)
+        for cases in ([],['kv14','kv14'],['kv14','kv40','public_batch'],['unknown']):
+            with self.subTest(cases=cases),self.assertRaises(ValueError):window_timeout(cases)
+
+
 if __name__ == '__main__':
     unittest.main()

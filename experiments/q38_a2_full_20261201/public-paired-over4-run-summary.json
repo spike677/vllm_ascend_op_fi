@@ -1,0 +1,78 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796153968441726296",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796153968441726296/public_matmul",
+        "exit_code": 0
+      },
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796153968441726296/public_over4",
+        "exit_code": 0
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T19:53:54.085157+00:00"
+  },
+  "jobs": [
+    {
+      "case": "public_matmul",
+      "exit": {
+        "started_epoch": 1796153979.3738086,
+        "job_env_sha256": "a99da895bb3f1682fae9beda9eaf277fa8f4f3d4ad6b07d3d95480d06fb1890a",
+        "exit_code": 0,
+        "seconds": 439.2330107688904
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      }
+    },
+    {
+      "case": "public_over4",
+      "exit": {
+        "started_epoch": 1796154418.7049198,
+        "job_env_sha256": "a01a0d34926813069ad62986a4bc83b19875e031f6fb3caf614860f16cda8ce3",
+        "exit_code": 0,
+        "seconds": 412.0053427219391
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796153968441726296/public_over4/evidence/product_http_18.json",
+        "bytes": 44952542,
+        "sha256": "232d154606527e0f76495440224cc982e86512b4025472da15ffc06054f8c372",
+        "status": "HTTP_PRODUCT_TWO_SCOPES_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "b977979e6749042a28d78c2cd30542be0711de464345bd4f5dc5a9718a7a3501",
+        "scopes": [
+          {
+            "scope": 0
+          },
+          {
+            "scope": 1
+          }
+        ]
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T19:39:29.360950+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T19:53:54.066206+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

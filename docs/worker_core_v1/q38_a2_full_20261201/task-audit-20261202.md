@@ -61,3 +61,9 @@
 - 39mr在新快照`b977979e6749042a28d78c2cd30542be0711de464345bd4f5dc5a9718a7a3501`完成439.23秒回归，严格配对审查通过：8448个实际调用的单元值/BF16字节、对象范围、真实消费者及控制参考核对通过；两owner完整恢复与效果页通过。见`public39mr-paired-proof-review.json`，仍不授予最终身份资格。
 - 新增统一目录审查入口，复用原28/6、14/40、38 Native审查规则，另核对实际preflight源码SHA、job.env SHA、作业退出和隔离结束；不修改历史原件来适配新目录。相关CPU29项通过。
 - 发现旧RC3打包工具不收录dcatpfi_tools。新增`build_q38_candidate.py`和无设备安装核对工具，用于开发候选检查；明确不是P5最终包，不覆盖旧发行物。
+
+- 开发候选安装检查通过（源码提交`22b10d725ba84758e064d9278e823ab0acdb7a6b`）：三个wheel、435个已安装源码字节核对、registry validate/list与product help及dcat-compat实际子进程均返回0。检查容器没有davinci设备节点且network=none；记录见`candidate-install-review.json`。这是安装候选，未授予L3或P5最终包资格。
+
+- 18 over4新集成开发审查通过：412.01秒；每owner/rank observed/eligible/applied/consumed/restored均1932，changed1932、failed0，两个owner的token/text/top5均改变，完整OFF/health恢复。见`public18over4-full-proof-review.json`。39mr/over4窗口2026-12-01T19:53:54.085157Z结束、隔离撤销，无外部停止记录。
+- 新窗口`p1-1796154876185580194`按原3300秒上限执行under4和Batch；源码清单`56d0497f3dea6295df1bfbb6596ceac811195e24ea9dae5c10a93253d3c68393`。本窗口未完成之前不填写通过。
+- KV14八变体历史整组耗时1362秒，统一镜像/HCCL预检还需额外时间。已在启动前将该job固定预算设为2100秒，窗口上限按job预算之和加300秒计算（每窗最多两job）；不在运行中延长。单独kv14窗口上限2400秒；预算及入口CPU13项通过。

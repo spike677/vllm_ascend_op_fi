@@ -35,6 +35,17 @@ CASES['census']=['python','-u','/source/experiments/worker_core_v11_20261118/ext
 CASES['wave_persistent21']=['python','-u','/source/experiments/worker_core_v11_20261118/external_persistent_product_probe.py']
 for _case in ('wave_persistent12','wave_persistent2_requant','wave_persistent2_xor'):CASES[_case]=CASES['wave_persistent21']
 
+def case_timeout(case):
+    if case not in CASES:raise ValueError('UNKNOWN_JOB_CASE')
+    # The eight-variant KV suite took 1362s before unified preflight.
+    return 2100 if case=='kv14' else 1500
+
+
+def window_timeout(cases):
+    if not 1<=len(cases)<=2 or len(set(cases))!=len(cases):raise ValueError('BOUNDED_JOB_SET_REQUIRED')
+    return sum(case_timeout(case) for case in cases)+300
+
+
 def read_env(path):
     result={}
     for line in path.read_text().splitlines():
