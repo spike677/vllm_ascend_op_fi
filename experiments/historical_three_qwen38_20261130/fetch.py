@@ -5,7 +5,7 @@ if not attempt.isalnum():raise ValueError('attempt')
 program="""import pathlib,json,base64,hashlib
 p=pathlib.Path('/home/dcat-historical-three-20261130')/ATTEMPT
 out={}
-for n in ['source-manifest.json','source/probe.py','source/review.py','source/native_backend.cpp','source/backend_control.py','build.json','build.log','launch.json','exit.json','controller.log','process.log','evidence/report.json']:
+for n in ['device-preflight.json','source-manifest.json','source/probe.py','source/review.py','source/native_backend.cpp','source/backend_control.py','build.json','build.log','launch.json','exit.json','controller.log','process.log','evidence/report.json']:
  f=p/n
  if f.exists():
   assert f.stat().st_size<8*1024*1024

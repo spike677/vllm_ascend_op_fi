@@ -20,6 +20,7 @@ TASKS=[
  ('Record: Alice=7321; Bob=9846; Carol=2158; Dave=6403. What is Carol\'s number? Reply with only the integer.', '2158'),
 ]
 CORPUS=os.environ.get('HIST_CORPUS','short')
+DIAGNOSTIC=os.environ.get('HIST_DIAGNOSTIC')=='1'
 if CORPUS=='long':
     TASKS=[
       ('List the integers from 21 through 40 in increasing order, separated by commas, with no other text.',','.join(str(x) for x in range(21,41))),
@@ -50,10 +51,10 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
         assert pc.prefill_context_parallel_size==1 and pc.decode_context_parallel_size==1
         modules=dict(r.model.named_modules());layer=modules[TARGET];method=layer.quant_method
         s={'stage':None,'fault':False,'rows':None,'hit':None,'logits':[],'apis':{},'views':{},'selected':False,'backend':BackendControl()}
-        s.update(observer=None,observer_active=False,captured=False,first_logits=None,baseline_logits=None)
+        s.update(observer=None,observer_active=False,captured=False,first_logits=None,baseline_logits=None,schedule=[],layer_trace=[],hooks=[])
         if os.environ.get('HIST_MSPROBE')=='1':
             from msprobe.pytorch import PrecisionDebugger
-            scope_modules=['language_model.model.layers.31.mlp.gate_up_proj',TARGET]
+            scope_modules=([f'language_model.model.layers.{i}' for i in (30,32)] if DIAGNOSTIC else ['language_model.model.layers.31.mlp.gate_up_proj',TARGET])
             scopes=[f'Module.{name}.{type(modules[name]).__name__}.forward.0' for name in scope_modules]
             config={'task':'statistics','level':'mix','rank':[],'step':[],
                 'dump_path':str(ROOT/f'msprobe_rank{w.rank}'),'async_dump':False,
@@ -61,6 +62,25 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
             path=ROOT/f'msprobe_config_rank{w.rank}.json';path.write_text(json.dumps(config,indent=2))
             s['observer']=PrecisionDebugger(config_path=str(path))
         r._hist=s
+        if DIAGNOSTIC:
+            from vllm.forward_context import get_forward_context
+            for name,module in modules.items():
+                if name not in [f'language_model.model.layers.{i}' for i in (30,31,32)]:continue
+                def layer_post(mod,args,kwargs,out,_name=name):
+                    if not s['stage'] or len(s['schedule'])>3:return
+                    values=out if isinstance(out,(list,tuple)) else [out]
+                    md=get_forward_context().attn_metadata
+                    metadata={}
+                    if isinstance(md,dict):
+                        for key,val in md.items():
+                            if _name+'.' not in key:continue
+                            fields={}
+                            for attr in ('non_spec_state_indices_tensor','prefill_state_indices','prefill_has_initial_state','block_table','slot_mapping'):
+                                t=getattr(val,attr,None)
+                                if isinstance(t,torch.Tensor):fields[attr]={'shape':list(t.shape),'values':t.detach().cpu().reshape(-1).tolist()[:512]}
+                            metadata[key]=fields
+                    s['layer_trace'].append({'layer':_name,'step':len(s['schedule'])-1,'output':[sha(t) for t in values if isinstance(t,torch.Tensor)],'metadata':metadata})
+                s['hooks'].append(module.register_forward_hook(layer_post,with_kwargs=True))
         old_prepare=r._prepare_inputs;old_apply=method.apply;old_logits=r.model.compute_logits
         s['originals']=(old_prepare,old_apply,old_logits)
         def prepare(*args,**kwargs):
@@ -77,6 +97,7 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
             s['rows']={'ids':ids,'counts':counts,'computed':computed,'lengths':lengths,
                        'decode':all(n==1 and c>=p for n,c,p in zip(counts,computed,lengths)),
                        'prompts':[hashlib.sha256(json.dumps(r.requests[x].prompt_token_ids).encode()).hexdigest() for x in ids]}
+            if DIAGNOSTIC:s['schedule'].append(dict(s['rows']))
             if (s['stage'] and s['stage'].startswith('capture_') and not s['selected']
                 and s['rows']['decode'] and len(ids)==8):
                 assert s['observer'] is not None and not s['observer_active']
@@ -87,6 +108,11 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
             x=args[0] if args else kwargs['x'];rows=s['rows']
             selected=s['stage'] and not s['stage'].startswith('warmup') and not s['selected'] and rows and rows['decode'] and len(rows['ids'])==8 and module is layer
             if not selected:return old_apply(module,*args,**kwargs)
+            if DIAGNOSTIC:
+                assert not s['fault'],'DIAGNOSTIC_CANNOT_INJECT'
+                y=old_apply(module,*args,**kwargs);s['selected']=True
+                s['hit']={'rows':rows,'input_sha256':sha(x),'qmm_output_sha256':sha(y),'no_backend_armed':True}
+                return y
             assert list(x.shape)[0]==8
             contract={'input_sha256':sha(x),'shape':list(x.shape),'dtype':str(x.dtype),'prompts':rows['prompts'],'computed':rows['computed']}
             if s['fault']:assert contract==s['reference'],'HEALTHY_CONTEXT_DRIFT'
@@ -141,16 +167,17 @@ def rpc(wrapper,action,stage=None,fault=False,reference=None):
     s=r._hist
     if action=='stage':
         if reference and 'by_rank' in reference:reference=reference['by_rank'][w.rank]
-        s.update(stage=stage,fault=fault,reference=reference,selected=False,hit=None,logits=[],apis={},views={},first_logits=None,captured=False)
+        s.update(stage=stage,fault=fault,reference=reference,selected=False,hit=None,logits=[],apis={},views={},first_logits=None,captured=False,schedule=[],layer_trace=[])
         return {'rank':w.rank,'stage':stage}
     if action=='result':
-        return {'rank':w.rank,**{k:s[k] for k in ('stage','fault','hit','logits','apis','views','first_logits','captured')}}
+        return {'rank':w.rank,**{k:s[k] for k in ('stage','fault','hit','logits','apis','views','first_logits','captured','schedule','layer_trace')}}
     if action=='remove':
         import torch,torch_npu
         if s['observer_active']:s['observer'].stop();s['observer'].step();s['observer_active']=False
         r._prepare_inputs,dict(r.model.named_modules())[TARGET].quant_method.apply,r.model.compute_logits=s['originals']
         torch.as_strided=s['as_strided']
         for name,orig in s['api_originals'].items():setattr(torch_npu,name,orig)
+        for hook in s['hooks']:hook.remove()
         del r._hist
         return {'rank':w.rank,'removed':True}
     raise ValueError(action)
@@ -190,6 +217,16 @@ def main():
             if finite and identity==previous:break
             previous=identity if finite else None
         else:raise RuntimeError('BASELINE_UNSTABLE')
+        if DIAGNOSTIC:
+            report['diagnostic_no_injection']=True
+            report['engine_multiprocessing']=os.environ.get('VLLM_ENABLE_V1_MULTIPROCESSING','default')
+            for i in range(4):run('repeat'+str(i))
+            # Explicit stage-0 no-fault diagnostics, not fault-effect capture.
+            if os.environ.get('HIST_MSPROBE')=='1':
+                report['msprobe_started']=True
+                for i in range(4):run('capture_repeat'+str(i))
+            report['removed']=llm.collective_rpc(rpc,args=('remove',))
+            report['status']='NO_FAULT_DIAGNOSTIC_COMPLETED';save();return
         b=run('baseline');b2=run('baseline_repeat')
         assert [r['logits'] for r in b['ranks']]==[r['logits'] for r in b2['ranks']],'BASELINE_FULL_ANSWER_DRIFT'
         assert all(r['hit'] for r in b['ranks']),'NO_B8_DECODE_TARGET'

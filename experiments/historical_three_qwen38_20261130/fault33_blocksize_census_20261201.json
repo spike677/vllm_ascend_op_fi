@@ -1,0 +1,36 @@
+{
+  "status": "NO_TWO_DISTINCT_KERNEL_CONFIGS_IN_REVIEWED_BACKEND",
+  "supported_kernel_block_sizes": [
+    128
+  ],
+  "trials": [
+    {
+      "manager_block_size": 64,
+      "error": "No common block size for 64. "
+    },
+    {
+      "manager_block_size": 128,
+      "kernel_block_size": 128
+    },
+    {
+      "manager_block_size": 256,
+      "kernel_block_size": 128
+    },
+    {
+      "manager_block_size": 512,
+      "kernel_block_size": 128
+    },
+    {
+      "manager_block_size": 1536,
+      "kernel_block_size": 128
+    },
+    {
+      "manager_block_size": 3072,
+      "kernel_block_size": 128
+    }
+  ],
+  "npu_configs_ab_tested": false,
+  "fia_low_level_other_sizes_supported": null,
+  "reason": "Hybrid cache splitting uses the single registered kernel block size 128. Larger manager blocks do not provide a second FIA block size. Low-level FIA support beyond this backend is not established.",
+  "source_evidence": "evidence/g0-source-audit.json"
+}

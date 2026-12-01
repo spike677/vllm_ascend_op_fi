@@ -11,6 +11,17 @@ root.mkdir(parents=True,exist_ok=False);source=root/'source';source.mkdir();ev=r
 for name,b in PAYLOAD.items():(source/name).write_bytes(base64.b64decode(b))
 manifest={n:hashlib.sha256((source/n).read_bytes()).hexdigest() for n in PAYLOAD}
 (root/'source-manifest.json').write_text(json.dumps(manifest,indent=2))
+ids=subprocess.check_output(['docker','ps','-q'],text=True).split()
+containers=json.loads(subprocess.check_output(['docker','inspect',*ids],text=True)) if ids else []
+holders=[]
+for c in containers:
+    devices=c.get('HostConfig',{}).get('Devices') or []
+    overlap=[d['PathOnHost'] for d in devices if d.get('PathOnHost') in ('/dev/davinci2','/dev/davinci5','/dev')]
+    if overlap:holders.append({'name':c['Name'],'image':c['Config']['Image'],'devices':overlap})
+(root/'device-preflight.json').write_text(json.dumps({'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'holders':holders},indent=2))
+if holders:
+    (root/'exit.json').write_text(json.dumps({'not_launched':True,'reason':'DEVICE_NAMESPACE_HELD','holders':holders}))
+    raise RuntimeError('DEVICE_NAMESPACE_HELD: only task-owned containers may be stopped; '+str(holders))
 image='sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702'
 build="""source /usr/local/Ascend/cann/set_env.sh
 mkdir -p /study/runtime/vendor/op_api/lib
@@ -29,6 +40,8 @@ if CAPTURE_ENABLED:
     env['HIST_MSPROBE']='1'
     args+=['-v','/home/batch-scale-dynamic-msprobe-20261023/python_packages/msprobe:/msprobe_packages/msprobe:ro',
            '-v','/home/dcat-historical-three-20261130/msprobe-deps:/observerdeps:ro']
+if DIAGNOSTIC_ENABLED:env['HIST_DIAGNOSTIC']='1'
+if INPROCESS_ENABLED:env['VLLM_ENABLE_V1_MULTIPROCESSING']='0'
 for k,v in env.items():args+=['-e',k+'='+v]
 args+=['-e','HIST_CORPUS='+STUDY_CORPUS]
 args+=['--entrypoint','bash',image,'-ec','source /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\nexec python -u /study/probe.py']
@@ -48,7 +61,7 @@ compile(controller,'controller.py','exec')
 (root/'controller.py').write_text(controller)
 p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(root/'controller.py')],stdout=(root/'controller.log').open('w'),stderr=subprocess.STDOUT,start_new_session=True)
 print(json.dumps({'pid':p.pid,'root':str(root),'manifest':manifest}))
-'''.replace('ATTEMPT',repr(sys.argv[1])).replace('STUDY_CORPUS',repr(sys.argv[2] if len(sys.argv)>2 else 'short')).replace('CAPTURE_ENABLED',repr('--capture' in sys.argv)).replace('PAYLOAD',repr(payload))
+'''.replace('ATTEMPT',repr(sys.argv[1])).replace('STUDY_CORPUS',repr(sys.argv[2] if len(sys.argv)>2 else 'short')).replace('CAPTURE_ENABLED',repr('--capture' in sys.argv)).replace('DIAGNOSTIC_ENABLED',repr('--diagnostic' in sys.argv)).replace('INPROCESS_ENABLED',repr('--inprocess' in sys.argv)).replace('PAYLOAD',repr(payload))
 compile(program,'remote_launch.py','exec')
 r=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=program,text=True,capture_output=True)
 print(r.stdout);print(r.stderr);r.check_returncode()

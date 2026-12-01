@@ -1,0 +1,32 @@
+[
+  {
+    "file": "device/device_op.py",
+    "sha256": "9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827",
+    "line": 936,
+    "source": "def fused_gdn_gating(A_log: torch.Tensor, a: torch.Tensor, b: torch.Tensor, dt_bias: torch.Tensor):\n        return fused_gdn_gating_patch(A_log, a, b, dt_bias)"
+  },
+  {
+    "file": "device/device_op.py",
+    "sha256": "9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827",
+    "line": 1847,
+    "source": "def fused_gdn_gating(A_log: torch.Tensor, a: torch.Tensor, b: torch.Tensor, dt_bias: torch.Tensor):\n        return fused_gdn_gating_patch(A_log, a, b, dt_bias)"
+  },
+  {
+    "file": "ops/triton/fused_gdn_gating.py",
+    "sha256": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+    "line": 14,
+    "source": "def fused_gdn_gating_kernel(\n    g,\n    beta_output,\n    A_log,\n    a,\n    b,\n    dt_bias,\n    seq_len,\n    NUM_HEADS,\n    NUM_BATCHES,\n    beta,\n    threshold,\n    BLK_HEADS: tl.constexpr,\n    BLK_BATCHES: tl.constexpr,\n    ROW_ITER,\n):\n    i_b, i_s = tl.program_id(0), tl.program_id(1)\n    COL_ITER = tl.cdiv(NUM_HEADS, BLK_HEADS)\n\n    for row_idx in range(0, ROW_ITER):\n        batch_off = i_b * ROW_ITER * BLK_BATCHES + row_idx * BLK_BATCHES + tl.arange(0, BLK_BATCHES)\n\n        for col_idx in range(0, COL_ITER):\n            head_off = col_idx * BLK_HEADS + tl.arange(0, BLK_HEADS)\n\n            off = batch_off[:, None] * seq_len * NUM_HEADS + i_s * NUM_HEADS + head_off[None, :]\n            head_mask = head_off < NUM_HEADS\n            mask = head_mask[None, :] & (batch_off[:, None] < NUM_BATCHES)\n\n            blk_A_log = tl.load(A_log + head_off, mask=head_mask)\n            blk_a = tl.load(a + off, mask=mask)\n            blk_b = tl.load(b + off, mask=mask)\n            blk_bias = tl.load(dt_bias + head_off, mask=head_mask)\n\n            x = blk_a.to(tl.float32) + blk_bias.to(tl.float32)[None, :]\n            softplus_x = tl.where(beta * x <= threshold, (1 / beta) * tl.log(1 + tl.exp(beta * x)), x)\n\n            blk_g = -tl.exp(blk_A_log.to(tl.float32)) * softplus_x\n            tl.store(g + off, blk_g.to(g.dtype.element_ty), mask=mask)\n\n            # compute beta_output = sigmoid(b)\n            blk_beta_output = tl.sigmoid(blk_b.to(tl.float32))\n            tl.store(beta_output + off, blk_beta_output.to(beta_output.dtype.element_ty), mask=mask)"
+  },
+  {
+    "file": "ops/triton/fused_gdn_gating.py",
+    "sha256": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+    "line": 59,
+    "source": "def fused_gdn_gating_patch(\n    A_log: torch.Tensor,\n    a: torch.Tensor,\n    b: torch.Tensor,\n    dt_bias: torch.Tensor,\n    beta: float = 1.0,\n    threshold: float = 20.0,\n) -> tuple[torch.Tensor, torch.Tensor]:\n    batch, num_heads = a.shape\n    seq_len = 1\n\n    num_cores = get_vectorcore_num()\n\n    BLK_HEADS = 8\n\n    progs = num_cores\n    row_per_core = triton.cdiv(batch, progs)\n    BLK_BATCHES = 64\n    ROW_ITER = triton.cdiv(row_per_core, BLK_BATCHES)\n\n    g = torch.empty(1, batch, num_heads, dtype=torch.float32, device=a.device)\n    beta_output = torch.empty(1, batch, num_heads, dtype=b.dtype, device=b.device)\n\n    grid = (progs, seq_len)\n    fused_gdn_gating_kernel[grid](\n        g,\n        beta_output,\n        A_log,\n        a,\n        b,\n        dt_bias,\n        seq_len,\n        num_heads,\n        batch,\n        beta,\n        threshold,\n        BLK_HEADS=BLK_HEADS,\n        BLK_BATCHES=BLK_BATCHES,\n        ROW_ITER=ROW_ITER,\n    )\n    return g, beta_output"
+  },
+  {
+    "file": "_310p/ops/fla/fused_gdn_gating.py",
+    "sha256": "613071395d7b0743505048bf561e775040dc28976a141310b8047aae56a0da3c",
+    "line": 4,
+    "source": "def fused_gdn_gating_pytorch(\n    A_log: torch.Tensor,\n    a: torch.Tensor,\n    b: torch.Tensor,\n    dt_bias: torch.Tensor,\n    beta: float = 1.0,\n    threshold: float = 20.0,\n) -> tuple[torch.Tensor, torch.Tensor]:\n    \"\"\"\n    PyTorch implementation of fused_gdn_gating.\n    This is a fallback implementation for 310P without Triton support.\n\n    Args:\n        A_log: Log of A parameter, shape [num_heads]\n        a: a parameter, shape [batch, num_heads]\n        b: b parameter, shape [batch, num_heads]\n        dt_bias: dt bias, shape [num_heads]\n        beta: softplus beta parameter\n        threshold: softplus threshold parameter\n\n    Returns:\n        g: gating parameter, shape [1, batch, num_heads]\n        beta_output: sigmoid(b), shape [1, batch, num_heads]\n    \"\"\"\n    batch, num_heads = a.shape\n    del num_heads\n    # Keep nonlinear gating math in fp32 for stability.\n    compute_dtype = torch.float32\n    A_log_f = A_log.to(compute_dtype)\n    a_f = a.to(compute_dtype)\n    b_f = b.to(compute_dtype)\n    dt_bias_f = dt_bias.to(compute_dtype)\n\n    # Expand A_log and dt_bias to match a shape.\n    A_log_expanded = A_log_f.unsqueeze(0).expand(batch, -1)\n    dt_bias_expanded = dt_bias_f.unsqueeze(0).expand(batch, -1)\n\n    # Compute x = a + dt_bias.\n    x = a_f + dt_bias_expanded\n\n    # Compute softplus(x).\n    beta_x = beta * x\n    softplus_x = torch.where(\n        beta_x <= threshold,\n        (1.0 / beta) * torch.log1p(torch.exp(beta_x)),\n        x,\n    )\n\n    # Compute g = -exp(A_log) * softplus(x).\n    g = -torch.exp(A_log_expanded) * softplus_x\n\n    # Add sequence dimension.\n    g = g.unsqueeze(0)\n\n    # Match Triton kernel: sigmoid in fp32, then cast to input b dtype.\n    beta_output = torch.sigmoid(b_f).to(b.dtype)\n    beta_output = beta_output.unsqueeze(0)\n\n    return g, beta_output"
+  }
+]
