@@ -15,12 +15,15 @@ with tarfile.open(fileobj=buf,mode='w:gz') as tf:
         i=tarfile.TarInfo(name);i.size=len(raw);tf.addfile(i,io.BytesIO(raw))
 modules=['test_external_generation_range','test_external_provider','test_external_control','test_external_sampling','test_external_vision','test_product_mode','test_product_automatic','test_product_control_refusal','test_product_rejection_recovery','test_product_host_safety','test_product_scope','test_row38_math','test_row38_site','test_kv_quant','test_kv_provider','test_kv_misdirect','test_native_quant','test_kv_byte_audit','test_kv_effect_evidence','test_quant_rows31_34','test_quant_rows_review','test_continuous_contract','test_core_discovery','test_product_registration','test_product_bootstrap','test_activation_quant_class','test_activation_quant_site','test_precision_transforms','test_contract','test_socket_integration','test_quant_wave_review','test_persistent_parameter_class','test_reverse_splitk_class','test_reverse_matmul_site','test_external_input_sites','test_module_input_pair','test_mlp_output_rows','test_reverse_head_site','test_external_persistent_regions','test_external_persistent_runtime','test_persistent_ingress','test_persistent_product_host','test_persistent_weight_example','test_parameter_provider','test_dynamic_quant_engine','test_batch_quant_site','test_product_batch','test_conv20_route','test_lm_head_provider','test_persistent_census_format','test_persistent_wave_review','test_q38_source_snapshot','test_weight_body_provider','test_physical_storage_witness','test_lm_head_wave_review','test_vocab_guard_admission','test_weight_body_wave_review']
 modules+=['test_q38_public_jobs','test_q38_public_review','test_q38_public_trace','test_q38_public_http','test_product_effect_probe','test_q38_public_quant31']
+modules+=['test_projection39_continuous','test_matmul_range_continuous']
+modules+=['test_q38_projection_evidence']
+modules+=['test_row28_partition','test_row6_context','test_proxy_name']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json
 root=pathlib.Path('/tmp/rows-cpu');root.mkdir()
 with tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD)),mode='r:gz') as tf:tf.extractall(root)
-for name in ['', 'src','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118','experiments/blue_rows14_40_38_20261201','experiments/q38_a2_full_20261201']:sys.path.insert(0,str(root/name))
+for name in ['', 'src','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118','experiments/blue_rows14_40_38_20261201','experiments/blue_rows28_6_8_20261201','experiments/q38_a2_full_20261201']:sys.path.insert(0,str(root/name))
 import row38_product,kv_rows_product,wave_quant,external_persistent_census,parameter_provider,external_persistent_product_probe
 r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(MODULES))
 print('CPU_RESULT='+json.dumps(dict(tests=r.testsRun,failures=len(r.failures),errors=len(r.errors),skipped=len(r.skipped))))

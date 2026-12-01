@@ -43,4 +43,17 @@
 - 39mr 独立服务开发审查通过，耗时395.97秒，源码清单`0ce12e93e064e3f31d398d85dbaa08080ff6139acdaa94edca6312ca956d4956`。同组Worker两owner、逐rank八计数、消费者、独立完整OFF/health恢复及效果页审查通过，见`public39mr-full-proof-review.json`。本快照早于上述清理修正，不混称新修正的验证。
 - 第31行原验证入口为GroupClient；新增测试侧的`quant31_options`可信配置，复用已有两个公共31路由和`QuantRowsOptions`，在attach之前明确配置并写入回执。未知选项、其它机制、活跃binding重配置均拒绝。未改产品协议或实现语义；相关CPU40项通过，产品HTTP实机待跑。
 
+- Native 41、26fia、20 已分别通过开发审查：各owner/rank效果请求的applied分别144、192、3648，failed均0，同组Worker两owner、消费者、完整OFF/health恢复成立。41/26fia的top5概率改变，20的token/文本/top5均改变。Native整组556.61秒；该窗口于2026-12-01T19:21:39.581088Z解除隔离，没有停止外部实例。见`public41-full-proof-review.json`、`public26fia-full-proof-review.json`、`public20-full-proof-review.json`及`public-matmul-native-run-summary.json`。
+- 三层证据复核还发现公共summary丢弃了已有after_sha256、shape、stride、dtype字段。现补充保留这些字段，并在共享ProjectionConsumerMode中记录实际活跃区域的对象/storage/字节区间/租约身份；39mr记录同一真实QMM返回单元的native值、replacement值及控制参考。仅增加观测字段，不改变替换值、选点、消费者或恢复次序。该共享mode还被18、31和部分外部站点使用，最终身份回归必须包含这些路径；不能沿用旧回执补字段。
+- 上述证据变更的针对性CPU44项、配对/消费者CPU12项通过；当前完整CPU362项，360通过、2项原研究入口带理由跳过，原件`cpu-1796152983025458400.json`。这是开发门禁，未授予最终身份资格。
+- 第31行两个变体现已通过产品HTTP开发审查（`public31s-full-proof-review.json`、`public31r-full-proof-review.json`）：同组Worker两个owner，每owner/rank效果批次observed3648、eligible/applied/consumed/restored12、failed0；未选中或不适用调用如实保留原因。两变体各两个owner的top5概率变化，token/文本未变，完整OFF/health精确恢复。整组499.36秒，源码清单`215131444667083d1b1fe2ea6ceda758bdd362a58f59362476c6ada9ddeaae2a`。不再用旧GroupClient验收代替产品路径。
+- 严格配对审查器`projection_evidence.py`可核对39mr同一实际返回单元的BF16字节、对象/区域边界、rank设备和控制参考。没有这些字段的旧回执不能通过此门禁；未来使用`review_public_integrated.py --projection-proof`显式审查。其CPU及旧公共审查12项通过。
+- 统一启动器已接入原28 query-partition、6的8K、14/40和38 Native harness。无模型预检按各入口导入；Native38在固定CANN9.1镜像内构建，不复用A3二进制。28/6/命名与调度相关29项CPU通过。这仅是待跑入口准备，未把历史证据标为新集成实测。
+
 未答复的6项决定见 issues-and-plan.md，不能因为“继续任务”而默认为允许改变机制或协议。能够独立推进的准入、测试工具、实机对照、证据审查继续执行。卡2/5沿用授权的有界独占；不改变其他卡、宿主驱动或Docker入口，不删除外部实例或数据。
+
+## 当前集成检查点
+
+- 完整CPU门禁380项：378通过、2项既有废弃研究路线带理由跳过。逐文件源码与输出见`cpu-1796153907255826300.json`。
+- 39op第二次效果请求仍报HTTP400（NaN概率JSON序列化），整体保留失败，不再自动重试同一原因。主产品请求两个owner的14,592个合格调用已核对真实区域字节和消费者，OFF/health完整恢复；错误路径也完成detach，两rank四项审计归零、health HTTP200。只证明清理修正有效，不把无合法概率JSON改判为用户效果通过。见`public39op-error-cleanup-review.json`。
+- 第31行/39op窗口于2026-12-01T19:38:52.749410Z结束并撤销监控，无外部停止记录。下一窗口`p1-1796153968441726296`执行39mr配对证据和18 over4，源码清单`b977979e6749042a28d78c2cd30542be0711de464345bd4f5dc5a9718a7a3501`；未完成前不记通过。

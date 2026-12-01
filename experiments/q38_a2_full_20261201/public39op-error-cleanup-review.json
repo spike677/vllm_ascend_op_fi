@@ -1,0 +1,131 @@
+{
+  "status": "FAILED_USER_EFFECT_HTTP",
+  "mechanism": "39.output_proxy",
+  "source_manifest_sha256": "215131444667083d1b1fe2ea6ceda758bdd362a58f59362476c6ada9ddeaae2a",
+  "error": "RuntimeError('HTTP_REQUEST_FAILED:{\"path\": \"/v1/completions\", \"status\": 400, \"body\": \"{\\\\\"error\\\\\":{\\\\\"message\\\\\":\\\\\"Out of range float values are not JSON compliant: nan\\\\\",\\\\\"type\\\\\":\\\\\"BadRequestError\\\\\",\\\\\"param\\\\\":null,\\\\\"code\\\\\":400}}\", \"body_truncated\": false}')",
+  "main_request_closure": [
+    {
+      "scope": 0,
+      "workers": [
+        {
+          "configured_logical_device": 0,
+          "extension_version": "1",
+          "logical_device": 0,
+          "model_instance_id": "f9bdfab7f3f2499b16178c7f5f7cdb33",
+          "observed_logical_device": 0,
+          "pid": 233,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:233:180464013",
+          "rank": 0,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "1eafb8293bfb801d431e6c89b9967069"
+        },
+        {
+          "configured_logical_device": 1,
+          "extension_version": "1",
+          "logical_device": 1,
+          "model_instance_id": "3800a5028930ae7f44e89241bb6e42ce",
+          "observed_logical_device": 1,
+          "pid": 234,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:234:180464013",
+          "rank": 1,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "338e75e088911890b6f67d74432f5957"
+        }
+      ],
+      "runtime_owners": [
+        "04383417486a3e077a26ee8e0cd21a0c",
+        "e561537d19b90c3aa8ffecc9782e76b9"
+      ],
+      "off_full_exact": true,
+      "health_full_exact": true
+    },
+    {
+      "scope": 1,
+      "workers": [
+        {
+          "configured_logical_device": 0,
+          "extension_version": "1",
+          "logical_device": 0,
+          "model_instance_id": "f9bdfab7f3f2499b16178c7f5f7cdb33",
+          "observed_logical_device": 0,
+          "pid": 233,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:233:180464013",
+          "rank": 0,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "1eafb8293bfb801d431e6c89b9967069"
+        },
+        {
+          "configured_logical_device": 1,
+          "extension_version": "1",
+          "logical_device": 1,
+          "model_instance_id": "3800a5028930ae7f44e89241bb6e42ce",
+          "observed_logical_device": 1,
+          "pid": 234,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:234:180464013",
+          "rank": 1,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "338e75e088911890b6f67d74432f5957"
+        }
+      ],
+      "runtime_owners": [
+        "2519d52ab6ef6038d1dd039440d764c9",
+        "8096273a11a1ec2a5be1a3c086136a48"
+      ],
+      "off_full_exact": true,
+      "health_full_exact": true
+    }
+  ],
+  "region_evidence": {
+    "checked_calls": 14592,
+    "rewritten_regions_verified": true,
+    "paired_operator_output_verified": false,
+    "qualification_granted": false
+  },
+  "failure_audit": [
+    {
+      "rank": 0,
+      "leases": 0,
+      "owners": 0,
+      "bindings": 0,
+      "wrappers": 0
+    },
+    {
+      "rank": 1,
+      "leases": 0,
+      "owners": 0,
+      "bindings": 0,
+      "wrappers": 0
+    }
+  ],
+  "health_http": 200,
+  "cleanup_verified": true,
+  "qualification_granted": false,
+  "final_identity_verified": false,
+  "raw_files": {
+    "product_http_39.json": {
+      "bytes": 54603772,
+      "sha256": "7577cf2b31cfab3e5ed8a8a7e60d21028c226467f8d3319746deb67af2d9efaa"
+    },
+    "effect_39.json": {
+      "bytes": 12837299,
+      "sha256": "11fd6793c36ea64b10eb8c2f4e69d53167622736f499af7e7348e2360bcd0fa5"
+    }
+  },
+  "note": "Second occurrence of HTTP 400 NaN probability serialization. Raw output is not valid probability evidence. No additional automatic retry; no mechanism or threshold substitution."
+}

@@ -1,0 +1,670 @@
+{
+  "status": "DEVELOPMENT_PUBLIC_REVIEW_PASSED",
+  "mechanism": "31.dequant_requant_path",
+  "source_manifest_sha256": "215131444667083d1b1fe2ea6ceda758bdd362a58f59362476c6ada9ddeaae2a",
+  "receipt_sha256": "88260e2ac168206dfd1ad9f97c453a53765b9453bcde0fa66aad95c535e2b2da",
+  "effect_sha256": "851b2fc1316b594d7af672c8a3b4e96f742a780e4d66d34f4313980aa9afbd76",
+  "scopes": [
+    {
+      "scope": 0,
+      "workers": [
+        {
+          "configured_logical_device": 0,
+          "extension_version": "1",
+          "logical_device": 0,
+          "model_instance_id": "2e616f141c25abe3d946bfa8f115dd6a",
+          "observed_logical_device": 0,
+          "pid": 232,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:232:180414118",
+          "rank": 0,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "79b51d4cd117528ad4ddce34efba831b"
+        },
+        {
+          "configured_logical_device": 1,
+          "extension_version": "1",
+          "logical_device": 1,
+          "model_instance_id": "45a01e0691ba863b6418431224bedc77",
+          "observed_logical_device": 1,
+          "pid": 233,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:233:180414118",
+          "rank": 1,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "55350b0483c34ea6c39e5076cb8859ee"
+        }
+      ],
+      "runtime_owners": [
+        "53d04009591c3da8623740e5f70cd60a",
+        "baedd6a6e322033cbd3d2773c28bed1e"
+      ],
+      "off_full_exact": true,
+      "health_full_exact": true
+    },
+    {
+      "scope": 1,
+      "workers": [
+        {
+          "configured_logical_device": 0,
+          "extension_version": "1",
+          "logical_device": 0,
+          "model_instance_id": "2e616f141c25abe3d946bfa8f115dd6a",
+          "observed_logical_device": 0,
+          "pid": 232,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:232:180414118",
+          "rank": 0,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "79b51d4cd117528ad4ddce34efba831b"
+        },
+        {
+          "configured_logical_device": 1,
+          "extension_version": "1",
+          "logical_device": 1,
+          "model_instance_id": "45a01e0691ba863b6418431224bedc77",
+          "observed_logical_device": 1,
+          "pid": 233,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:233:180414118",
+          "rank": 1,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "55350b0483c34ea6c39e5076cb8859ee"
+        }
+      ],
+      "runtime_owners": [
+        "4ab0316d9cd68544bc3a187d5de615fc",
+        "4d81a03aeb072c1104a3cba4cc4b0936"
+      ],
+      "off_full_exact": true,
+      "health_full_exact": true
+    }
+  ],
+  "base_review": {
+    "status": "PRODUCT_BLUE_REVIEW_PASSED",
+    "mechanism": "31.dequant_requant_path",
+    "source_manifest_sha256": "215131444667083d1b1fe2ea6ceda758bdd362a58f59362476c6ada9ddeaae2a",
+    "scopes": [
+      {
+        "scope": 0,
+        "effects": [
+          {
+            "rank": 0,
+            "request_index": 0,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 171952,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 0,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 171897,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 1,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 171949,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 1,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 172058,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 2,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 154713,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 2,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 154592,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 3,
+            "coverage": {
+              "observed": 0,
+              "eligible": 0,
+              "attempted": 0,
+              "applied": 0,
+              "changed": 0,
+              "consumed": 0,
+              "restored": 0,
+              "failed": 0
+            },
+            "changed_elements": 0,
+            "reasons": [
+              "GENERATION_OUTSIDE_VALIDATED_1_TO_4"
+            ],
+            "consumers": [],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 3,
+            "coverage": {
+              "observed": 0,
+              "eligible": 0,
+              "attempted": 0,
+              "applied": 0,
+              "changed": 0,
+              "consumed": 0,
+              "restored": 0,
+              "failed": 0
+            },
+            "changed_elements": 0,
+            "reasons": [
+              "GENERATION_OUTSIDE_VALIDATED_1_TO_4"
+            ],
+            "consumers": [],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          }
+        ],
+        "batch": null,
+        "canary_exact": true,
+        "all_resources_zero": true
+      },
+      {
+        "scope": 1,
+        "effects": [
+          {
+            "rank": 0,
+            "request_index": 0,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 171952,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 0,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 171897,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 1,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 171949,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 1,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 172058,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 2,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 154713,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 2,
+            "coverage": {
+              "observed": 1216,
+              "eligible": 4,
+              "attempted": 4,
+              "applied": 4,
+              "changed": 4,
+              "consumed": 4,
+              "restored": 4,
+              "failed": 0
+            },
+            "changed_elements": 154592,
+            "reasons": [],
+            "consumers": [
+              "npu::npu_swiglu"
+            ],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 3,
+            "coverage": {
+              "observed": 0,
+              "eligible": 0,
+              "attempted": 0,
+              "applied": 0,
+              "changed": 0,
+              "consumed": 0,
+              "restored": 0,
+              "failed": 0
+            },
+            "changed_elements": 0,
+            "reasons": [
+              "GENERATION_OUTSIDE_VALIDATED_1_TO_4"
+            ],
+            "consumers": [],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 3,
+            "coverage": {
+              "observed": 0,
+              "eligible": 0,
+              "attempted": 0,
+              "applied": 0,
+              "changed": 0,
+              "consumed": 0,
+              "restored": 0,
+              "failed": 0
+            },
+            "changed_elements": 0,
+            "reasons": [
+              "GENERATION_OUTSIDE_VALIDATED_1_TO_4"
+            ],
+            "consumers": [],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          }
+        ],
+        "batch": null,
+        "canary_exact": true,
+        "all_resources_zero": true
+      }
+    ],
+    "product_entry": "ProductClient direct constructor",
+    "between_request_cache_reset": null,
+    "deployment_config_sha256": null,
+    "hardware_scope": "A2/0.26/Qwen3.8-community-W8A8/TP2",
+    "yellow_main_project_integration_verified": false,
+    "product_closed": false,
+    "qualification_granted": false
+  },
+  "user_effect": {
+    "schema": "dcat.effect.page.v1",
+    "identity": {
+      "cann": [
+        "9.1.0"
+      ],
+      "dp": 1,
+      "dtype": "torch.bfloat16",
+      "eager": true,
+      "hardware_device_name": "Ascend910B4",
+      "hardware_family": "A2",
+      "image_digest": null,
+      "live_config_matches_file": true,
+      "max_model_len": 1024,
+      "max_num_batched_tokens": 1024,
+      "max_num_seqs": 1,
+      "mechanism": "31.dequant_requant_path",
+      "model_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+      "pp": 1,
+      "quant_model_description_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+      "safetensors_index_sha256": {
+        "quant_model_weights.safetensors.index.json": "939c73d639e0ad8b758e7d9f17b282b0d2ce5fbc39ce751fbd2b49ef508cbe92"
+      },
+      "source_manifest_sha256": "215131444667083d1b1fe2ea6ceda758bdd362a58f59362476c6ada9ddeaae2a",
+      "torch": "2.10.0+cpu",
+      "torch_npu": "2.10.0.post4",
+      "tp": 2,
+      "vllm": "0.26.0",
+      "vllm_ascend": "0.26.0rc1"
+    },
+    "scopes": [
+      {
+        "owner": "worker-group-9e9b2394b81e49e0893848e793131406",
+        "provider_owners": [
+          "e63fc0ba30d2b625d669cd3051cf06a7",
+          "32540647d858ea81add2631309c708ad"
+        ],
+        "seq": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ranks": [
+          [
+            0,
+            3648,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            0,
+            498614
+          ],
+          [
+            1,
+            3648,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            0,
+            498547
+          ]
+        ],
+        "effect": [
+          false,
+          true,
+          false,
+          null
+        ],
+        "recovery": [
+          true,
+          true,
+          true
+        ],
+        "off_exact": true
+      },
+      {
+        "owner": "worker-group-af9c3984d3de46d79c3673c2e0befb79",
+        "provider_owners": [
+          "9515772b531906172e73047d647e4c5f",
+          "28e478c4a40253fdce88e0d62699a67d"
+        ],
+        "seq": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "ranks": [
+          [
+            0,
+            3648,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            0,
+            498614
+          ],
+          [
+            1,
+            3648,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            0,
+            498547
+          ]
+        ],
+        "effect": [
+          false,
+          true,
+          false,
+          null
+        ],
+        "recovery": [
+          true,
+          true,
+          true
+        ],
+        "off_exact": true
+      }
+    ],
+    "rank_columns": [
+      "rank",
+      "observed",
+      "eligible",
+      "attempted",
+      "applied",
+      "changed",
+      "consumed",
+      "restored",
+      "failed",
+      "changed_elements"
+    ],
+    "effect_columns": [
+      "tokens_changed",
+      "top5_changed",
+      "text_changed",
+      "full_logits_changed"
+    ],
+    "recovery_columns": [
+      "bytes_restored",
+      "resources_zero",
+      "canary_exact"
+    ],
+    "seq_source": "HOST_CONTROL_SEQUENCE_NOT_WIRE_RPC_PROOF",
+    "tool_sha256": "876d84a6ad479f5bc9a06369992dc170dec825c397eb17b19e9d6d432f63cb08",
+    "original": {
+      "bytes": 24623906,
+      "sha256": "851b2fc1316b594d7af672c8a3b4e96f742a780e4d66d34f4313980aa9afbd76"
+    },
+    "identity_issues": [],
+    "registration_ready": true,
+    "qualification_granted": false,
+    "extract_sha256": "62c28f7dbec43771dea4073ddab3aeb04d5b421fa6e14ea7e3c6223b28de3744"
+  },
+  "operator_proof": null,
+  "qualification_granted": false,
+  "final_identity_verified": false,
+  "remaining": [
+    "P4_FINAL_IDENTITY_AND_OPERATOR_EFFECT_REVIEW",
+    "P2_L3_AND_DCAT_USER_PATH"
+  ]
+}

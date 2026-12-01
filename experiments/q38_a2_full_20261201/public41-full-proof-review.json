@@ -1,0 +1,837 @@
+{
+  "status": "DEVELOPMENT_PUBLIC_REVIEW_PASSED",
+  "mechanism": "41.tail_column",
+  "source_manifest_sha256": "0ce12e93e064e3f31d398d85dbaa08080ff6139acdaa94edca6312ca956d4956",
+  "receipt_sha256": "54d6796f2aa5a9ff2827946d7ee2a6d7139a3dec432df7f6513ea02f7fd74272",
+  "effect_sha256": "2248124acee74c98df322f5c54698ee8df043454e4ba34eaa88d161345d1621b",
+  "scopes": [
+    {
+      "scope": 0,
+      "workers": [
+        {
+          "configured_logical_device": 0,
+          "extension_version": "1",
+          "logical_device": 0,
+          "model_instance_id": "127bf11d059167414e393244f4dece77",
+          "observed_logical_device": 0,
+          "pid": 234,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:234:180344198",
+          "rank": 0,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "4eecd4c5068299d1d64e9f79dcc90e7a"
+        },
+        {
+          "configured_logical_device": 1,
+          "extension_version": "1",
+          "logical_device": 1,
+          "model_instance_id": "ccba44ad1982887d087f9d0400af142a",
+          "observed_logical_device": 1,
+          "pid": 235,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:235:180344199",
+          "rank": 1,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "dba2424b53aa81e8d0bcbe2bb7da6577"
+        }
+      ],
+      "runtime_owners": [
+        "9164cbe8c7e404baea99376330c3d02f",
+        "f7e848ac30f225ff954342969b7c225f"
+      ],
+      "off_full_exact": true,
+      "health_full_exact": true
+    },
+    {
+      "scope": 1,
+      "workers": [
+        {
+          "configured_logical_device": 0,
+          "extension_version": "1",
+          "logical_device": 0,
+          "model_instance_id": "127bf11d059167414e393244f4dece77",
+          "observed_logical_device": 0,
+          "pid": 234,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:234:180344198",
+          "rank": 0,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "4eecd4c5068299d1d64e9f79dcc90e7a"
+        },
+        {
+          "configured_logical_device": 1,
+          "extension_version": "1",
+          "logical_device": 1,
+          "model_instance_id": "ccba44ad1982887d087f9d0400af142a",
+          "observed_logical_device": 1,
+          "pid": 235,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:235:180344199",
+          "rank": 1,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "dba2424b53aa81e8d0bcbe2bb7da6577"
+        }
+      ],
+      "runtime_owners": [
+        "4642aa04d7c234a2987e1e9aaef27215",
+        "8e1e253b25c380e0ef5801580fd1a9c8"
+      ],
+      "off_full_exact": true,
+      "health_full_exact": true
+    }
+  ],
+  "base_review": {
+    "status": "PRODUCT_BLUE_REVIEW_PASSED",
+    "mechanism": "41.tail_column",
+    "source_manifest_sha256": "0ce12e93e064e3f31d398d85dbaa08080ff6139acdaa94edca6312ca956d4956",
+    "scopes": [
+      {
+        "scope": 0,
+        "effects": [
+          {
+            "rank": 0,
+            "request_index": 0,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 0
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 0,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 1
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 1,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 0
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 1,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 1
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 2,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 0
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 2,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 1
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 3,
+            "coverage": {
+              "observed": 0,
+              "eligible": 0,
+              "attempted": 0,
+              "applied": 0,
+              "changed": 0,
+              "consumed": 0,
+              "restored": 0,
+              "failed": 0
+            },
+            "changed_elements": 0,
+            "reasons": [
+              "GENERATION_OUTSIDE_VALIDATED_1_TO_4"
+            ],
+            "consumers": [],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 3,
+            "coverage": {
+              "observed": 0,
+              "eligible": 0,
+              "attempted": 0,
+              "applied": 0,
+              "changed": 0,
+              "consumed": 0,
+              "restored": 0,
+              "failed": 0
+            },
+            "changed_elements": 0,
+            "reasons": [
+              "GENERATION_OUTSIDE_VALIDATED_1_TO_4"
+            ],
+            "consumers": [],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          }
+        ],
+        "batch": null,
+        "canary_exact": true,
+        "all_resources_zero": true
+      },
+      {
+        "scope": 1,
+        "effects": [
+          {
+            "rank": 0,
+            "request_index": 0,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 0
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 0,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 1
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 1,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 0
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 1,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 1
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 2,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 0
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 2,
+            "coverage": {
+              "observed": 64,
+              "eligible": 48,
+              "attempted": 48,
+              "applied": 48,
+              "changed": 48,
+              "consumed": 48,
+              "restored": 48,
+              "failed": 0
+            },
+            "changed_elements": 192,
+            "reasons": [],
+            "consumers": [
+              "npu_fused_infer_attention_score"
+            ],
+            "native_runtime": {
+              "source": "BLUE_COMBINATION",
+              "tp": 2,
+              "soc": {
+                "observed_name": "Ascend910B4",
+                "family": "A2",
+                "status": "SOC_FAMILY_CLASSIFIED",
+                "source": "https://docs.vllm.ai/projects/ascend/en/v0.18.0/faqs.html",
+                "product_sku": null,
+                "provider_compatibility": "UNVERIFIED",
+                "logical_device": 1
+              },
+              "toolkit_version": "9.1.0",
+              "qualification_granted": false
+            },
+            "native_library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 0,
+            "request_index": 3,
+            "coverage": {
+              "observed": 0,
+              "eligible": 0,
+              "attempted": 0,
+              "applied": 0,
+              "changed": 0,
+              "consumed": 0,
+              "restored": 0,
+              "failed": 0
+            },
+            "changed_elements": 0,
+            "reasons": [
+              "GENERATION_OUTSIDE_VALIDATED_1_TO_4"
+            ],
+            "consumers": [],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          },
+          {
+            "rank": 1,
+            "request_index": 3,
+            "coverage": {
+              "observed": 0,
+              "eligible": 0,
+              "attempted": 0,
+              "applied": 0,
+              "changed": 0,
+              "consumed": 0,
+              "restored": 0,
+              "failed": 0
+            },
+            "changed_elements": 0,
+            "reasons": [
+              "GENERATION_OUTSIDE_VALIDATED_1_TO_4"
+            ],
+            "consumers": [],
+            "native_runtime": null,
+            "native_library_sha256": null,
+            "nonfinite_before": null,
+            "nonfinite_after": null
+          }
+        ],
+        "batch": null,
+        "canary_exact": true,
+        "all_resources_zero": true
+      }
+    ],
+    "product_entry": "ProductClient direct constructor",
+    "between_request_cache_reset": null,
+    "deployment_config_sha256": null,
+    "hardware_scope": "A2/0.26/Qwen3.8-community-W8A8/TP2",
+    "yellow_main_project_integration_verified": false,
+    "product_closed": false,
+    "qualification_granted": false
+  },
+  "user_effect": {
+    "schema": "dcat.effect.page.v1",
+    "identity": {
+      "cann": [
+        "9.1.0"
+      ],
+      "dp": 1,
+      "dtype": "torch.bfloat16",
+      "eager": true,
+      "hardware_device_name": "Ascend910B4",
+      "hardware_family": "A2",
+      "image_digest": null,
+      "live_config_matches_file": true,
+      "max_model_len": 1024,
+      "max_num_batched_tokens": 1024,
+      "max_num_seqs": 1,
+      "mechanism": "41.tail_column",
+      "model_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+      "pp": 1,
+      "quant_model_description_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+      "safetensors_index_sha256": {
+        "quant_model_weights.safetensors.index.json": "939c73d639e0ad8b758e7d9f17b282b0d2ce5fbc39ce751fbd2b49ef508cbe92"
+      },
+      "source_manifest_sha256": "0ce12e93e064e3f31d398d85dbaa08080ff6139acdaa94edca6312ca956d4956",
+      "torch": "2.10.0+cpu",
+      "torch_npu": "2.10.0.post4",
+      "tp": 2,
+      "vllm": "0.26.0",
+      "vllm_ascend": "0.26.0rc1"
+    },
+    "scopes": [
+      {
+        "owner": "worker-group-3b7bcb74fca34552b6f24f6b6c4ecb12",
+        "provider_owners": [
+          "8b210ebe058256a6eddae1f442aefb1a",
+          "0439279a7f6b7ca5e575f82dcecd8bba"
+        ],
+        "seq": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ranks": [
+          [
+            0,
+            192,
+            144,
+            144,
+            144,
+            144,
+            144,
+            144,
+            0,
+            576
+          ],
+          [
+            1,
+            192,
+            144,
+            144,
+            144,
+            144,
+            144,
+            144,
+            0,
+            576
+          ]
+        ],
+        "effect": [
+          false,
+          true,
+          false,
+          null
+        ],
+        "recovery": [
+          true,
+          true,
+          true
+        ],
+        "off_exact": true
+      },
+      {
+        "owner": "worker-group-50c57a9e571047d9ab55fdf9ba3cc02f",
+        "provider_owners": [
+          "30477256d9c4043a9a19c583adbdced2",
+          "97904801c24a4c6620b32b1500336aca"
+        ],
+        "seq": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "ranks": [
+          [
+            0,
+            192,
+            144,
+            144,
+            144,
+            144,
+            144,
+            144,
+            0,
+            576
+          ],
+          [
+            1,
+            192,
+            144,
+            144,
+            144,
+            144,
+            144,
+            144,
+            0,
+            576
+          ]
+        ],
+        "effect": [
+          false,
+          true,
+          false,
+          null
+        ],
+        "recovery": [
+          true,
+          true,
+          true
+        ],
+        "off_exact": true
+      }
+    ],
+    "rank_columns": [
+      "rank",
+      "observed",
+      "eligible",
+      "attempted",
+      "applied",
+      "changed",
+      "consumed",
+      "restored",
+      "failed",
+      "changed_elements"
+    ],
+    "effect_columns": [
+      "tokens_changed",
+      "top5_changed",
+      "text_changed",
+      "full_logits_changed"
+    ],
+    "recovery_columns": [
+      "bytes_restored",
+      "resources_zero",
+      "canary_exact"
+    ],
+    "seq_source": "HOST_CONTROL_SEQUENCE_NOT_WIRE_RPC_PROOF",
+    "tool_sha256": "de2c9bac189e4b007c7a82dbbee3cbcd1667c47cbd2782d6b69c7b4c751c999c",
+    "original": {
+      "bytes": 2673693,
+      "sha256": "2248124acee74c98df322f5c54698ee8df043454e4ba34eaa88d161345d1621b"
+    },
+    "identity_issues": [],
+    "registration_ready": true,
+    "qualification_granted": false,
+    "extract_sha256": "399cb1846b35432023d8cc0a850d134fa67dac03d54c69c91fc7470064eedc40"
+  },
+  "qualification_granted": false,
+  "final_identity_verified": false,
+  "remaining": [
+    "P4_FINAL_IDENTITY_AND_OPERATOR_EFFECT_REVIEW",
+    "P2_L3_AND_DCAT_USER_PATH"
+  ]
+}

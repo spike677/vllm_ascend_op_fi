@@ -20,7 +20,7 @@ def main():
         arch=c['architectures'];assert arch
         from vllm.model_executor.models.registry import ModelRegistry
         from vllm.config import ModelConfig
-        config=ModelConfig(model='/model',trust_remote_code=True,dtype='bfloat16',max_model_len=1024)
+        config=ModelConfig(model='/model',trust_remote_code=True,dtype='bfloat16',max_model_len=8192 if os.environ.get('DCAT_JOB_CASE')=='public_rope6' else 1024)
         cls,selected=ModelRegistry.resolve_model_cls(arch,config)
         return dict(architectures=arch,resolved=str(cls),selected=selected,config_sha256=hashlib.sha256(Path('/model/config.json').read_bytes()).hexdigest())
     check('real_model_class',model)
@@ -30,6 +30,12 @@ def main():
         assert '18.api_half' in PRODUCT_CANDIDATES
         return dict(public18=True,external_site=True,a3_qualification=False)
     check('routes',route)
+    selected=os.environ.get('DCAT_JOB_CASE')
+    for name in {'public_query28':['row28_product'],'public_rope6':['row6_product'],
+                 'kv14':['kv_rows_product','kv_rows_provider'],'kv40':['kv_rows_product','kv_misdirect_provider'],
+                 'collective38_native':['row38_native_product','fault_injection.sites.collective38_native'],
+                 'missing_rank38_native':['missing_rank_native']}.get(selected,[]):
+        check('integrated_route:'+name,lambda name=name:dict(file=importlib.import_module(name).__file__))
     if os.environ.get('DCAT_JOB_CASE','').startswith('public_'):
         check('public_full_recovery_observer',lambda:dict(
             trace_file=importlib.import_module('public_trace').__file__,

@@ -63,6 +63,18 @@ class ProjectionTests(unittest.TestCase):
         self.assertTrue(torch.isinf(destination[-1,0]));self.assertTrue(torch.equal(x,before))
         self.assertTrue(e['consumed'] and e['restored']);self.assertEqual(leases.count(),0)
         self.assertEqual(e['consumer_operator'],'aten::copy_')
+        r=e['rewritten_region']
+        self.assertEqual(r['storage_id'],x.untyped_storage()._cdata)
+        self.assertEqual((r['byte_start'],r['byte_end']),(16,18))
+        self.assertEqual(r['storage_bytes'],x.untyped_storage().nbytes())
+        self.assertEqual(r['shape'],[1]);self.assertEqual(r['stride'],[1])
+        self.assertEqual(e['changed_elements'],1)
+        from fault_injection.product_contract import summarize_request
+        e['eligible']=True
+        report=summarize_request('r',0,[e],completed=True)
+        self.assertEqual(report['sites'][0]['rewritten_region'],r)
+        self.assertEqual(report['sites'][0]['after_sha256'],e['after_sha256'])
+        self.assertNotEqual(e['after_sha256'],e['before_sha256'])
 
     def test_strided_view_does_not_claim_to_read_a_gap(self):
         x=torch.arange(24,dtype=torch.bfloat16).reshape(4,6)

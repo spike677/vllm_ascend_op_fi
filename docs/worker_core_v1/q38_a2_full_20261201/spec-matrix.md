@@ -29,12 +29,12 @@
 |23|MECHANISM|39.output_proxy|O.perturb|已有A2证据；最终身份须重跑|P4|
 |24|MECHANISM|external.row24_exponential_noise|R.perturb|已有部分命名变体开发证据；最终统一身份未验收|W4 + P4|
 |25|NOEXEC|—|C.comm|不执行|文档/范围关闭|
-|26|MECHANISM|26.fia_destination|M.storage|已有A2证据；最终身份须重跑|P4|
+|26|MECHANISM|26.fia_destination|M.storage|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |27|MECHANISM|15.alias_detach|M.storage|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |28|MECHANISM|28.fia.query_partition_proxy|O.accumulate|已有A2证据；最终身份须重跑|P4|
 |29|NOEXEC|—|X.state|不执行|文档/范围关闭|
 |30|MECHANISM|18.variance_over4, 18.variance_under4|A.perturb|已有A2证据；最终身份须重跑|P4|
-|31|MECHANISM|31.scale_transfer_break, 31.dequant_requant_path|A.quant|已有A2证据；最终身份须重跑|P4|
+|31|MECHANISM|31.scale_transfer_break, 31.dequant_requant_path|A.quant|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |32|MECHANISM|external.conv3d_input_cast, external.conv3d_internal_recompute|A.precision / O.precision|已有部分命名变体开发证据；最终统一身份未验收|W2 + P4|
 |33|DEFER|—|O.accumulate|暂缓|文档/范围关闭|
 |34|DEFER|—|O.accumulate|暂缓|文档/范围关闭|
@@ -44,4 +44,4 @@
 |38|MECHANISM|38.communication_entry, 38.native_hccl|C.comm|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |39|MECHANISM|39.matmul_range|O.accumulate|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |40|MECHANISM|40.kv_update_misdirect|K.address|已有A2证据；最终身份须重跑|P4|
-|41|MECHANISM|41.tail_column|K.storage|已有A2证据；最终身份须重跑|P4|
+|41|MECHANISM|41.tail_column|K.storage|已有部分命名变体开发证据；最终统一身份未验收|P4|

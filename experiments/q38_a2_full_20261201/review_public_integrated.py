@@ -91,7 +91,7 @@ def closure(data):
     return result
 
 
-def review(receipt, manifest, effect=None):
+def review(receipt, manifest, effect=None, *, projection_proof=False):
     from tools.review_product_mode import review as base_review
     raw = Path(receipt).read_bytes()
     data = json.loads(raw)
@@ -100,6 +100,10 @@ def review(receipt, manifest, effect=None):
     require(data.get('source_manifest_sha256') == manifest_sha, 'RECEIPT_SOURCE_MANIFEST_MISMATCH')
     base = base_review(data)
     extra = closure(data)
+    operator_proof=None
+    if projection_proof:
+        from projection_evidence import review as review_projection
+        operator_proof=review_projection(data)
     user_effect = None
     if effect is not None:
         from tools.product_effect_probe import summarize, verify
@@ -112,7 +116,7 @@ def review(receipt, manifest, effect=None):
     return dict(status='DEVELOPMENT_PUBLIC_REVIEW_PASSED', mechanism=data['mechanism'],
                 source_manifest_sha256=manifest_sha, receipt_sha256=hashlib.sha256(raw).hexdigest(),
                 effect_sha256=hashlib.sha256(Path(effect).read_bytes()).hexdigest() if effect else None,
-                scopes=extra, base_review=base, user_effect=user_effect,
+                scopes=extra, base_review=base, user_effect=user_effect,operator_proof=operator_proof,
                 qualification_granted=False, final_identity_verified=False,
                 remaining=['P4_FINAL_IDENTITY_AND_OPERATOR_EFFECT_REVIEW', 'P2_L3_AND_DCAT_USER_PATH'])
 
@@ -123,8 +127,9 @@ if __name__ == '__main__':
     p.add_argument('--manifest', type=Path, required=True)
     p.add_argument('--effect', type=Path)
     p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--projection-proof',action='store_true')
     a = p.parse_args()
-    result = review(a.receipt, a.manifest, a.effect)
+    result = review(a.receipt, a.manifest, a.effect,projection_proof=a.projection_proof)
     result['reviewer_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     with a.output.open('x', encoding='utf-8', newline='\n') as f:
         json.dump(result, f, ensure_ascii=False, indent=2)

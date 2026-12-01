@@ -4,6 +4,13 @@ from launcher import CASES, NATIVE_SHA
 
 
 class PublicJobs(unittest.TestCase):
+    def test_prior_deployments_reuse_real_harnesses(self):
+        self.assertTrue(CASES['public_query28'][-1].endswith('/row28_product.py'))
+        self.assertTrue(CASES['public_rope6'][-1].endswith('/row6_product.py'))
+        self.assertEqual(CASES['kv14'],CASES['kv40'])
+        self.assertTrue(CASES['collective38_native'][-1].endswith('/row38_native_product.py'))
+        self.assertNotEqual(CASES['collective38_native'],CASES['smoke38'])
+
     def test_same_worker_groups_and_distinct_variance(self):
         core = CASES['public_core']
         self.assertEqual(core[core.index('--mechanism') + 1:core.index('--effect-probe')],

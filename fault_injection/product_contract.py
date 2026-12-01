@@ -57,7 +57,8 @@ def summarize_request(request_id, rank, events, *, skipped=(), completed=False):
         site={key: event.get(key) for key in (
             'site', 'eligible', 'reason', 'changed', 'changed_elements', 'nonfinite_before', 'nonfinite_after',
             'consumer_operator', 'consumed', 'restored', 'before_sha256', 'restored_sha256')}
-        for key in ('full_range_control_passed','range_reference','non_target_exact','partition_reference'):
+        for key in ('full_range_control_passed','range_reference','non_target_exact','partition_reference',
+                    'shape','stride','dtype','after_sha256','rewritten_region','paired_operator_output'):
             if key in event:site[key]=event[key]
         sites.append(site)
     return dict(request_id=request_id, rank=rank, status='NOT_INJECTED' if skipped else 'OBSERVED',
