@@ -6,6 +6,7 @@ any site is installed. No inference is started by this observer.
 from .continuous_binding import ContinuousRequest, digest
 from .serving_context import require
 from fault_injection.product_contract import request_range, summarize_request
+from .external_context_range import context_limit
 
 
 class ProductRequest(ContinuousRequest):
@@ -108,7 +109,7 @@ class ProductRequest(ContinuousRequest):
                             or not 0 <= feature.mm_position.offset < feature.mm_position.offset + feature.mm_position.length <= len(prompt)):
                         self.skip.append('IMAGE_ENCODER_MAPPING_OR_CACHE_UNPROVEN')
                     self.feature = feature
-                self.skip.extend(request_range(facts, visual=self.visual, max_context=4096 if self.binding.mechanism=='33.paged_decode' else 1024,
+                self.skip.extend(request_range(facts, visual=self.visual, max_context=context_limit(self.binding.mechanism, external_site(self.binding.worker,self.binding.mechanism,validate=True) if self.binding.mechanism.startswith('external.') else None),
                                                max_generation_tokens=self.max_generation_tokens)['reasons'])
                 if self.binding.mechanism=='33.paged_decode' and (facts['prompt_length']!=2304 or facts['max_tokens']!=4):
                     self.skip.append('SPLITFUSE33_MEASURED_PROMPT2304_GENERATION4_REQUIRED')

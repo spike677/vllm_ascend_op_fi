@@ -80,11 +80,13 @@ def install_continuous_binding(worker,*,mechanism,prompts,group_contract,arithme
     from .external_provider import external_site
     external=external_site(worker,mechanism,validate=True)
     require(mechanism in SUPPORTED or external is not None,'CONTINUOUS_ADAPTER_NOT_IMPLEMENTED')
+    from .external_context_range import context_limit
+    reviewed_context_limit=context_limit(mechanism,external)
     require(arithmetic_device in ('input','cpu'),'CONTINUOUS_ARITHMETIC_UNREVIEWED')
     require(reference_mode=='immediate' or (reference_mode=='forward' and mechanism=='quant.batch_shared_scale'
         and arithmetic_device=='input'),'CONTINUOUS_REFERENCE_MODE_UNREVIEWED')
     require(type(prompts) is list and (2<=len(prompts)<=8 if mechanism.startswith('quant.') else len(prompts)==1)
-        and all(type(p) is list and 2<=len(p)<=(4096 if mechanism=='33.paged_decode' else 1024) and all(type(t) is int and t>=0 for t in p) for p in prompts),
+        and all(type(p) is list and 2<=len(p)<=reviewed_context_limit and all(type(t) is int and t>=0 for t in p) for p in prompts),
         'CONTINUOUS_BOUNDED_TOKEN_PROMPTS_REQUIRED')
     validate_paged_partition(mechanism,paged_partition,arithmetic_device,prompts)
     runner=worker.model_runner;model=runner.model
