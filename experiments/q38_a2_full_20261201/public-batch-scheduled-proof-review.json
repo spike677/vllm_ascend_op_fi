@@ -1,0 +1,1350 @@
+{
+  "status": "DEVELOPMENT_PUBLIC_REVIEW_PASSED",
+  "mechanism": "quant.batch_shared_scale",
+  "source_manifest_sha256": "a9f8e92e4c560b4651e18598c0e6f9288d143bd0775a1ddbb05b2853e2843ca9",
+  "receipt_sha256": "19f3507d97605674fb8747179421d64fd82dd4264872eccd4af4fa6373f5af4d",
+  "effect_sha256": "c6d0d5983eaeb5cbedbbba9d0690a21eec8b8840be1fb30575361fec7f2761f8",
+  "scopes": [
+    {
+      "scope": 0,
+      "workers": [
+        {
+          "configured_logical_device": 0,
+          "extension_version": "1",
+          "logical_device": 0,
+          "model_instance_id": "82b804dc3df0e91fc89ea24771e44c08",
+          "observed_logical_device": 0,
+          "pid": 235,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:235:180933088",
+          "rank": 0,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "d1072f0f9ffd69e1525c3109a92d6204"
+        },
+        {
+          "configured_logical_device": 1,
+          "extension_version": "1",
+          "logical_device": 1,
+          "model_instance_id": "bb07b2e36efc8979bb672b344c7490a8",
+          "observed_logical_device": 1,
+          "pid": 236,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:236:180933089",
+          "rank": 1,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "041d7b7a3138d5a5947af1e5d6869ef3"
+        }
+      ],
+      "runtime_owners": [
+        "837863cae57d3c99c58a8c458f5b60b6",
+        "8d644987b607ee36beffaa024477d27e"
+      ],
+      "off_full_exact": true,
+      "health_full_exact": true
+    },
+    {
+      "scope": 1,
+      "workers": [
+        {
+          "configured_logical_device": 0,
+          "extension_version": "1",
+          "logical_device": 0,
+          "model_instance_id": "82b804dc3df0e91fc89ea24771e44c08",
+          "observed_logical_device": 0,
+          "pid": 235,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:235:180933088",
+          "rank": 0,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "d1072f0f9ffd69e1525c3109a92d6204"
+        },
+        {
+          "configured_logical_device": 1,
+          "extension_version": "1",
+          "logical_device": 1,
+          "model_instance_id": "bb07b2e36efc8979bb672b344c7490a8",
+          "observed_logical_device": 1,
+          "pid": 236,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:236:180933089",
+          "rank": 1,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "041d7b7a3138d5a5947af1e5d6869ef3"
+        }
+      ],
+      "runtime_owners": [
+        "523a16bd2fca2eef786c65ff9fe28a0e",
+        "9e1882d3c8bd556d0319206a087e59e8"
+      ],
+      "off_full_exact": true,
+      "health_full_exact": true
+    }
+  ],
+  "base_review": {
+    "status": "PRODUCT_BLUE_REVIEW_PASSED",
+    "mechanism": "quant.batch_shared_scale",
+    "source_manifest_sha256": "a9f8e92e4c560b4651e18598c0e6f9288d143bd0775a1ddbb05b2853e2843ca9",
+    "scopes": [
+      {
+        "scope": 0,
+        "effects": [],
+        "batch": {
+          "request_participation": [
+            {
+              "rank": 0,
+              "request_id": "cmpl-b019e76c58e356aa-0-888455b6",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 590,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-b019e76c58e356aa-0-888455b6",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 591,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-bca661c26abea4de-0-8a8c0414",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 590,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-bca661c26abea4de-0-8a8c0414",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 591,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-9b0d92bb8ee5541d-0-afe3e901",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 606,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-9b0d92bb8ee5541d-0-afe3e901",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 605,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-b0a27090469e659f-0-9af82529",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-b0a27090469e659f-0-9af82529",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-90a056df2ddca731-0-bf269ccf",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-90a056df2ddca731-0-bf269ccf",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-bb43a63b546f57d2-0-918bac5c",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-bb43a63b546f57d2-0-918bac5c",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-977e613506396892-0-99fbaac8",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 606,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-977e613506396892-0-99fbaac8",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 605,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-b6c71817b4fbb506-0-959b3444",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-b6c71817b4fbb506-0-959b3444",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-b095170f9a888737-0-a2e24ace",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-b095170f9a888737-0-a2e24ace",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-a6427f6a9cd16b0a-0-92162534",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-a6427f6a9cd16b0a-0-92162534",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-a1521d3095142527-0-8413b1d9",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-a1521d3095142527-0-8413b1d9",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-8b68e6df92d370a5-0-a2b0f3f5",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-8b68e6df92d370a5-0-a2b0f3f5",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-9fa4676ff31d2232-0-9e997f9c",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-9fa4676ff31d2232-0-9e997f9c",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-b2b3ff961785304c-0-880fea37",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 910,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-b2b3ff961785304c-0-880fea37",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-a01a161c7f69464d-0-9f953504",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 0,
+                "attempted": 0,
+                "applied": 0,
+                "changed": 0,
+                "consumed": 0,
+                "restored": 0,
+                "failed": 0
+              },
+              "reasons": [
+                "DECODE_BATCH_SIZE_ONE",
+                "PREFILL_OR_MIXED_BATCH_NOT_INJECTED"
+              ]
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-a01a161c7f69464d-0-9f953504",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 0,
+                "attempted": 0,
+                "applied": 0,
+                "changed": 0,
+                "consumed": 0,
+                "restored": 0,
+                "failed": 0
+              },
+              "reasons": [
+                "DECODE_BATCH_SIZE_ONE",
+                "PREFILL_OR_MIXED_BATCH_NOT_INJECTED"
+              ]
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-ab11a40f1995107f-0-9156e38d",
+              "coverage": {
+                "observed": 1520,
+                "eligible": 0,
+                "attempted": 0,
+                "applied": 0,
+                "changed": 0,
+                "consumed": 0,
+                "restored": 0,
+                "failed": 0
+              },
+              "reasons": [
+                "GENERATION_OUTSIDE_VALIDATED_1_TO_4",
+                "BATCH_CONTAINS_UNSUPPORTED_REQUEST"
+              ]
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-ab11a40f1995107f-0-9156e38d",
+              "coverage": {
+                "observed": 1520,
+                "eligible": 0,
+                "attempted": 0,
+                "applied": 0,
+                "changed": 0,
+                "consumed": 0,
+                "restored": 0,
+                "failed": 0
+              },
+              "reasons": [
+                "GENERATION_OUTSIDE_VALIDATED_1_TO_4",
+                "BATCH_CONTAINS_UNSUPPORTED_REQUEST"
+              ]
+            }
+          ],
+          "unique_batch_calls_by_rank": {
+            "0": {
+              "observed": 7296,
+              "eligible": 2432,
+              "attempted": 2432,
+              "applied": 2432,
+              "changed": 2410,
+              "consumed": 2432,
+              "restored": 2432,
+              "failed": 0
+            },
+            "1": {
+              "observed": 7296,
+              "eligible": 2432,
+              "attempted": 2432,
+              "applied": 2432,
+              "changed": 2409,
+              "consumed": 2432,
+              "restored": 2432,
+              "failed": 0
+            }
+          },
+          "actual_eligible_batch_sizes": [
+            2,
+            3,
+            4,
+            7,
+            8
+          ]
+        },
+        "canary_exact": true,
+        "all_resources_zero": true
+      },
+      {
+        "scope": 1,
+        "effects": [],
+        "batch": {
+          "request_participation": [
+            {
+              "rank": 0,
+              "request_id": "cmpl-97d9f7176c936ccd-0-93ee77a5",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 591,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-97d9f7176c936ccd-0-93ee77a5",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 591,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-add79e120dfd084a-0-9ec2f282",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 591,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-add79e120dfd084a-0-9ec2f282",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 591,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-b9aaf4db03847275-0-bf845404",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 606,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-b9aaf4db03847275-0-bf845404",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 605,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-834e965bbcbb47f8-0-b066c703",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-834e965bbcbb47f8-0-b066c703",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 908,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-8f83962437a3744e-0-a62c2465",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-8f83962437a3744e-0-a62c2465",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 908,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-af663ad155d50921-0-92160f72",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 909,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-af663ad155d50921-0-92160f72",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 908,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-a8a4b06cbc372147-0-9e8de4a9",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 608,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-a8a4b06cbc372147-0-9e8de4a9",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 608,
+                "attempted": 608,
+                "applied": 608,
+                "changed": 607,
+                "consumed": 608,
+                "restored": 608,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-9598841e1db41d1e-0-9b413b0c",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 912,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-9598841e1db41d1e-0-9b413b0c",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 911,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-9d29492387ad91d7-0-a473411e",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 912,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-9d29492387ad91d7-0-a473411e",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 911,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-978a3b6b337503bb-0-8a316218",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 912,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-978a3b6b337503bb-0-8a316218",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 911,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-b806e53fa202a801-0-aebd9882",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 912,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-b806e53fa202a801-0-aebd9882",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 911,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-955af2022c02fae2-0-9d6f5ac2",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 912,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-955af2022c02fae2-0-9d6f5ac2",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 911,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-9b5f7d2e4c63f04e-0-8916c568",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 912,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-9b5f7d2e4c63f04e-0-8916c568",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 911,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-861627fdee671328-0-84315a09",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 912,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-861627fdee671328-0-84315a09",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 912,
+                "attempted": 912,
+                "applied": 912,
+                "changed": 911,
+                "consumed": 912,
+                "restored": 912,
+                "failed": 0
+              },
+              "reasons": []
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-90917b332cbf8f3f-0-8d911ed5",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 0,
+                "attempted": 0,
+                "applied": 0,
+                "changed": 0,
+                "consumed": 0,
+                "restored": 0,
+                "failed": 0
+              },
+              "reasons": [
+                "DECODE_BATCH_SIZE_ONE",
+                "PREFILL_OR_MIXED_BATCH_NOT_INJECTED"
+              ]
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-90917b332cbf8f3f-0-8d911ed5",
+              "coverage": {
+                "observed": 1216,
+                "eligible": 0,
+                "attempted": 0,
+                "applied": 0,
+                "changed": 0,
+                "consumed": 0,
+                "restored": 0,
+                "failed": 0
+              },
+              "reasons": [
+                "DECODE_BATCH_SIZE_ONE",
+                "PREFILL_OR_MIXED_BATCH_NOT_INJECTED"
+              ]
+            },
+            {
+              "rank": 0,
+              "request_id": "cmpl-99b3690e1b88f2c6-0-8d0bfab9",
+              "coverage": {
+                "observed": 1520,
+                "eligible": 0,
+                "attempted": 0,
+                "applied": 0,
+                "changed": 0,
+                "consumed": 0,
+                "restored": 0,
+                "failed": 0
+              },
+              "reasons": [
+                "GENERATION_OUTSIDE_VALIDATED_1_TO_4",
+                "BATCH_CONTAINS_UNSUPPORTED_REQUEST"
+              ]
+            },
+            {
+              "rank": 1,
+              "request_id": "cmpl-99b3690e1b88f2c6-0-8d0bfab9",
+              "coverage": {
+                "observed": 1520,
+                "eligible": 0,
+                "attempted": 0,
+                "applied": 0,
+                "changed": 0,
+                "consumed": 0,
+                "restored": 0,
+                "failed": 0
+              },
+              "reasons": [
+                "GENERATION_OUTSIDE_VALIDATED_1_TO_4",
+                "BATCH_CONTAINS_UNSUPPORTED_REQUEST"
+              ]
+            }
+          ],
+          "unique_batch_calls_by_rank": {
+            "0": {
+              "observed": 7296,
+              "eligible": 2432,
+              "attempted": 2432,
+              "applied": 2432,
+              "changed": 2412,
+              "consumed": 2432,
+              "restored": 2432,
+              "failed": 0
+            },
+            "1": {
+              "observed": 7296,
+              "eligible": 2432,
+              "attempted": 2432,
+              "applied": 2432,
+              "changed": 2410,
+              "consumed": 2432,
+              "restored": 2432,
+              "failed": 0
+            }
+          },
+          "actual_eligible_batch_sizes": [
+            2,
+            3,
+            4,
+            7,
+            8
+          ]
+        },
+        "canary_exact": true,
+        "all_resources_zero": true
+      }
+    ],
+    "product_entry": "ProductClient direct constructor",
+    "between_request_cache_reset": null,
+    "deployment_config_sha256": null,
+    "hardware_scope": "A2/0.26/Qwen3.8-community-W8A8/TP2",
+    "yellow_main_project_integration_verified": false,
+    "product_closed": false,
+    "qualification_granted": false
+  },
+  "user_effect": {
+    "schema": "dcat.effect.page.v1",
+    "identity": {
+      "api_logprob_keys": "token_id",
+      "cann": [
+        "9.1.0"
+      ],
+      "dp": 1,
+      "dtype": "torch.bfloat16",
+      "eager": true,
+      "hardware_device_name": "Ascend910B4",
+      "hardware_family": "A2",
+      "image_digest": null,
+      "live_config_matches_file": true,
+      "max_model_len": 1024,
+      "max_num_batched_tokens": 8192,
+      "max_num_seqs": 8,
+      "mechanism": "quant.batch_shared_scale",
+      "model_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+      "pp": 1,
+      "quant_model_description_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+      "safetensors_index_sha256": {
+        "quant_model_weights.safetensors.index.json": "939c73d639e0ad8b758e7d9f17b282b0d2ce5fbc39ce751fbd2b49ef508cbe92"
+      },
+      "source_manifest_sha256": "a9f8e92e4c560b4651e18598c0e6f9288d143bd0775a1ddbb05b2853e2843ca9",
+      "torch": "2.10.0+cpu",
+      "torch_npu": "2.10.0.post4",
+      "tp": 2,
+      "vllm": "0.26.0",
+      "vllm_ascend": "0.26.0rc1"
+    },
+    "scopes": [
+      {
+        "owner": "worker-group-ecb2758d32e04cda8129fd9b63be0161",
+        "provider_owners": [
+          "8c25a4bcd28f792ee242fcff6710e74b",
+          "cc757e5b232f7456101cf16cb9a24290"
+        ],
+        "seq": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ranks": [
+          [
+            0,
+            1520,
+            912,
+            912,
+            912,
+            912,
+            912,
+            912,
+            0,
+            15165693
+          ],
+          [
+            1,
+            1520,
+            912,
+            912,
+            912,
+            911,
+            912,
+            912,
+            0,
+            15197904
+          ]
+        ],
+        "effect": [
+          true,
+          true,
+          true,
+          null
+        ],
+        "recovery": [
+          true,
+          true,
+          true
+        ],
+        "off_exact": true
+      },
+      {
+        "owner": "worker-group-965512425acb4c4896c81ce445b3c99f",
+        "provider_owners": [
+          "ac51961f3222a5f651a068065e057ea8",
+          "c2b460b630e4ab3c82f1e4301521f18c"
+        ],
+        "seq": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "ranks": [
+          [
+            0,
+            1520,
+            912,
+            912,
+            912,
+            912,
+            912,
+            912,
+            0,
+            15165693
+          ],
+          [
+            1,
+            1520,
+            912,
+            912,
+            912,
+            911,
+            912,
+            912,
+            0,
+            15197904
+          ]
+        ],
+        "effect": [
+          true,
+          true,
+          true,
+          null
+        ],
+        "recovery": [
+          true,
+          true,
+          true
+        ],
+        "off_exact": true
+      }
+    ],
+    "rank_columns": [
+      "rank",
+      "observed",
+      "eligible",
+      "attempted",
+      "applied",
+      "changed",
+      "consumed",
+      "restored",
+      "failed",
+      "changed_elements"
+    ],
+    "effect_columns": [
+      "tokens_changed",
+      "top5_changed",
+      "text_changed",
+      "full_logits_changed"
+    ],
+    "recovery_columns": [
+      "bytes_restored",
+      "resources_zero",
+      "canary_exact"
+    ],
+    "seq_source": "HOST_CONTROL_SEQUENCE_NOT_WIRE_RPC_PROOF",
+    "tool_sha256": "876d84a6ad479f5bc9a06369992dc170dec825c397eb17b19e9d6d432f63cb08",
+    "original": {
+      "bytes": 7671328,
+      "sha256": "c6d0d5983eaeb5cbedbbba9d0690a21eec8b8840be1fb30575361fec7f2761f8"
+    },
+    "identity_issues": [],
+    "registration_ready": true,
+    "qualification_granted": false,
+    "extract_sha256": "5944bcd40c1d974d486faa25c41f0d5ad60ed6316bf21d5f90ee121ea98a6161"
+  },
+  "operator_proof": null,
+  "qualification_granted": false,
+  "final_identity_verified": false,
+  "remaining": [
+    "P4_FINAL_IDENTITY_AND_OPERATOR_EFFECT_REVIEW",
+    "P2_L3_AND_DCAT_USER_PATH"
+  ],
+  "reviewer_sha256": "167677e370797e455001f9da03e92534628ba7d8e6fc761d59203b71c6e24a87"
+}
