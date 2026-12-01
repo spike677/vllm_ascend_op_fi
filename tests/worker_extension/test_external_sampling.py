@@ -20,7 +20,10 @@ class SamplingConsumerTests(unittest.TestCase):
             self.assertTrue(torch.equal(value,expected));self.assertTrue(torch.equal(q,before))
             self.assertEqual(leases.count(),0);self.assertFalse(site.pending)
             event=site.events[0];self.assertTrue(event['consumed'] and event['restored'])
-            self.assertEqual(event['changed'],2 if fault else 0)
+            self.assertEqual(event['changed'],1 if fault else 0)
+            self.assertEqual(event['changed_elements'],2 if fault else 0)
+            self.assertLessEqual(event['changed'],int(event['applied']))
+            self.assertFalse(event['sampling_score_is_probability'])
             self.assertEqual(event['request_ids'],['actual-request'])
 
     def test_unrelated_division_is_not_intercepted(self):

@@ -10,6 +10,51 @@ from product_http_probe import HTTPExecutor
 VARIANTS=('quant_result_saturation','row37_rounding_trunc')
 
 
+def record_site(site, family, variant):
+    if site.fault and site.events and not getattr(site,'evidence_written',False):
+        import torch.distributed as dist
+        record=dict(rank=dist.get_rank(),owner=site.region_leases.owner,
+            variant=variant,events=site.events,sites=site.sites,
+            forward_calls=site.forward_calls,uncovered=site.uncovered,
+            resources_zero=site.region_leases.count()==0 and not site.pending)
+        target=Path('/evidence')/(family+'-'+variant+'-rank'+str(dist.get_rank())+'.jsonl')
+        with target.open('a') as f:f.write(json.dumps(record)+'\n')
+        site.evidence_written=True
+
+
+def evidence_site(model, runner, *, fault, region_leases, variant, scale_multiplier=1.0):
+    from fault_injection.sites.activation_quant import ActivationQuantSite
+    class EvidenceSite(ActivationQuantSite):
+        def close(self):
+            super().close()
+            record_site(self,'quant',self.variant)
+    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,
+        variant=variant,scale_multiplier=scale_multiplier)
+
+
+def saturation_evidence(model,runner,*,fault,region_leases):
+    return evidence_site(model,runner,fault=fault,region_leases=region_leases,
+        variant='saturation',scale_multiplier=.5)
+
+
+def trunc_evidence(model,runner,*,fault,region_leases):
+    return evidence_site(model,runner,fault=fault,region_leases=region_leases,variant='rounding_trunc')
+
+
+def vision_evidence(model,runner,*,fault,region_leases):
+    from fault_injection.sites.conv_precision import ConvPrecisionSite
+    class EvidenceSite(ConvPrecisionSite):
+        def close(self):
+            super().close();record_site(self,'vision',self.variant)
+    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,variant='compute_fp16')
+
+
+def variants():
+    if os.environ.get('DCAT_JOB_CASE')=='wave_vision':
+        return [('conv3d_compute_downcast',vision_evidence,'vision')]
+    return [(VARIANTS[0],saturation_evidence,'model'),(VARIANTS[1],trunc_evidence,'model')]
+
+
 class QuantExtension(RowsExtension):
     def quant_control(self,action,options):
         if action!='configure':return self.rows_control(action,options)
@@ -17,12 +62,11 @@ class QuantExtension(RowsExtension):
         from demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance import observe_deployment
         from demoncat.runtime.vllm_ascend.worker_extension.product_binding import configure_product_profiles
         from demoncat.runtime.vllm_ascend.worker_extension.external_provider import ExternalSite,register_external_site,factory_sha256
-        from fault_injection.sites.activation_quant import saturation_half_scale,rounding_trunc
         authority=authority_for(self) or configure_deployment_acceptance(self,source='BLUE_COMBINATION',authorize_operator=lambda p,a:p=='product-acceptance')
         profiles={};registrations=[]
-        for variant,factory in zip(VARIANTS,(saturation_half_scale,rounding_trunc)):
+        for variant,factory,stage in variants():
             name='external.'+variant
-            spec=ExternalSite(name,factory,factory_sha256(factory),observe_deployment(self,self.model_runner.model))
+            spec=ExternalSite(name,factory,factory_sha256(factory),observe_deployment(self,self.model_runner.model),stage=stage)
             registrations.append(register_external_site(self,spec,authority=authority,operator='product-acceptance'))
             profiles[name]=dict(mechanism=name,mode='PRODUCT_ACCEPTANCE_ONLY',canary_prompts=[options['canary_tokens']])
         configure_product_profiles(self,profiles=profiles,authority=authority,operator='product-acceptance')
@@ -37,12 +81,16 @@ def main():
     root=Path('/evidence');report=dict(status='STARTED',mechanisms=[],scope='A2_Qwen3.8_0.26_TP2_ACCEPTANCE_ONLY');server=None
     source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
     report['source_manifest_sha256']=source_sha
+    visual=os.environ.get('DCAT_JOB_CASE')=='wave_vision'
     def save():
         # In-progress state lives only here; each final receipt is copied and
         # sealed by the collector after this process exits.
         (root/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     try:
         command=[sys.executable,'-m','vllm.entrypoints.openai.api_server','--model','/model','--served-model-name','acceptance','--host','127.0.0.1','--port','18937','--dtype','bfloat16','--quantization','ascend','--tensor-parallel-size','2','--distributed-executor-backend','mp','--enforce-eager','--no-enable-prefix-caching','--no-async-scheduling','--enable-chunked-prefill','--max-num-batched-tokens','1024','--max-model-len','1024','--max-num-seqs','1','--block-size','128','--gpu-memory-utilization','0.8','--seed','42','--trust-remote-code','--worker-extension-cls','wave_quant.QuantExtension','--limit-mm-per-prompt','{"image":0,"video":0}']
+        if visual:
+            command[-1]='{"image":1,"video":0}'
+            command+=['--mm-processor-cache-gb','0','--mm-encoder-tp-mode','weights','--mm-processor-kwargs','{"min_pixels":4096,"max_pixels":16384}']
         server=subprocess.Popen(command,stdout=(root/'http-server.log').open('w'),stderr=subprocess.STDOUT)
         ex=HTTPExecutor('http://127.0.0.1:18937')
         for _ in range(420):
@@ -55,9 +103,21 @@ def main():
         def boot(action,**kw):return ex.collective_rpc('demoncat_acceptance_bootstrap',args=(action,kw))
         prompt='Read these numbers: '+', '.join(str(i) for i in range(1,90))+'. Explain why adding two even numbers gives an even number.'
         canary='Explain briefly why the sky appears blue.'
+        image_url=None
+        if visual:
+            import io,base64
+            from fault_injection.vision_input import deterministic_image
+            image,identity=deterministic_image();buf=io.BytesIO();image.save(buf,format='PNG')
+            image_url='data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()
+            report['visual_input']=identity
+            prompt='Describe the colors and geometric pattern in this image.'
+            canary='Describe this image briefly.'
         def infer(text):
             start=time.monotonic()
-            r=ex.post('/v1/completions',dict(model='acceptance',prompt=text,temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True,logprobs=20))
+            common=dict(model='acceptance',temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True)
+            if visual:
+                r=ex.post('/v1/chat/completions',dict(common,logprobs=True,top_logprobs=20,messages=[dict(role='user',content=[dict(type='image_url',image_url={'url':image_url}),dict(type='text',text=text)])]))
+            else:r=ex.post('/v1/completions',dict(common,prompt=text,logprobs=20))
             return dict(seconds=time.monotonic()-start,choices=r['choices'])
         def traced(phase):
             rpc('trace_start',phase=phase);value=infer(prompt);value['trace']=rpc('trace_stop');save();return value
@@ -65,7 +125,7 @@ def main():
         assert captures[0][0]['tokens']==captures[1][0]['tokens']
         report['configuration']=rpc('configure',canary_tokens=captures[0][0]['tokens']);save()
         workers=None
-        for variant in VARIANTS:
+        for variant,_,_ in variants():
             mechanism='external.'+variant
             item=dict(mechanism=mechanism,scopes=[]);report['mechanisms'].append(item)
             def client():return ProductClient(ex,ExternalFaultConfig('external',variant),profile=mechanism,operator='product-acceptance',run_canary=lambda:infer(canary),drain=lambda:None,timeout=180)

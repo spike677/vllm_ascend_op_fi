@@ -12,15 +12,24 @@ class CensusExtension(DemoncatWorkerExtension):
         if action=='start':
             runner=self.model_runner;model=runner.model
             if 'execute_model' in vars(runner):raise RuntimeError('CENSUS_RUNNER_ALREADY_WRAPPED')
-            refs={};descriptors=[];implementations={};full=[]
+            refs={};descriptors=[];parameters=[];implementations={};full=[];module_types={}
             def tensor_key(t):
                 if not isinstance(t,torch.Tensor):return None
                 return (str(t.device),t.untyped_storage()._cdata,t.storage_offset(),tuple(t.shape),str(t.dtype))
             for name,module in model.named_modules():
+                cls=type(module)
+                if any(word in name.lower() for word in ('lm_head','embed_tokens','mlp','act_fn')):
+                    module_types[name]=dict(class_name=cls.__module__+'.'+cls.__qualname__)
+                    for field in ('org_vocab_start_index','org_vocab_end_index','num_org_elements','num_embeddings_per_partition','org_vocab_size','vocab_start_index','vocab_end_index'):
+                        value=getattr(module,field,None)
+                        if type(value) in (int,str,bool):module_types[name][field]=value
+                    shard=getattr(module,'shard_indices',None)
+                    if shard is not None:
+                        module_types[name]['shard_indices']={k:getattr(shard,k) for k in ('org_vocab_start_index','org_vocab_end_index','num_org_elements','added_vocab_start_index','added_vocab_end_index') if type(getattr(shard,k,None)) is int}
                 impl=getattr(module,'impl',None)
                 if impl is not None and type(impl).__name__=='AscendAttentionBackendImpl':full.append(name)
                 quant=getattr(module,'quant_method',None)
-                for obj in (quant,impl):
+                for obj in (module,quant,impl):
                     if obj is not None:
                         cls=type(obj);file=inspect.getsourcefile(cls)
                         if file and Path(file).is_file():
@@ -28,12 +37,18 @@ class CensusExtension(DemoncatWorkerExtension):
                 tensors=dict(module.named_parameters(recurse=False));tensors.update(module.named_buffers(recurse=False))
                 tensors.update({k:v for k,v in vars(module).items() if isinstance(v,torch.Tensor)})
                 for attr,tensor in tensors.items():
-                    if 'scale' not in attr:continue
+                    if not any(word in attr for word in ('scale','weight','packed','nz')):continue
                     label=name+'.'+attr;key=tensor_key(tensor)
                     refs.setdefault(key,[]).append(label)
-                    descriptors.append(dict(name=label,shape=list(tensor.shape),dtype=str(tensor.dtype),
-                        format=int(torch.npu.get_npu_format(tensor)) if hasattr(torch.npu,'get_npu_format') else None))
+                    descriptor=dict(name=label,shape=list(tensor.shape),stride=list(tensor.stride()),dtype=str(tensor.dtype),
+                        contiguous=tensor.is_contiguous(),numel=tensor.numel(),bytes=tensor.numel()*tensor.element_size(),
+                        storage_id=str(tensor.untyped_storage()._cdata),storage_offset=tensor.storage_offset(),
+                        format=int(torch.npu.get_npu_format(tensor)) if hasattr(torch.npu,'get_npu_format') else None)
+                    parameters.append(descriptor)
+                    if 'scale' in attr:descriptors.append(descriptor)
             data=dict(rank=self.rank,full_attention_modules=full,scales=descriptors,implementations=implementations,
+                      parameters=parameters,module_types=module_types,parameter_readers={},
+                      derived_copy_completeness='UNPROVEN_REQUIRES_SOURCE_AND_READER_AUDIT',
                       requests=[],operators={},scale_readers={},cache_writes=0,cache_read_matches=0,
                       status='READ_ONLY_CENSUS',qualification_granted=False)
             caches=set();current={'ids':[]};methods=[]
@@ -44,7 +59,7 @@ class CensusExtension(DemoncatWorkerExtension):
             class Observe(TorchDispatchMode):
                 def __torch_dispatch__(self,func,types,args=(),kwargs=None):
                     kwargs=kwargs or {};n=func._schema.name
-                    if any(x in n for x in ('quant_matmul','scatter_pa_kv','fused_infer_attention','paged_attention')):
+                    if n in ('aten::mm','aten::addmm','aten::linear','aten::matmul') or any(x in n for x in ('quant_matmul','scatter_pa_kv','fused_infer_attention','paged_attention')):
                         a={k.name:v for k,v in zip(func._schema.arguments,args)};a.update(kwargs)
                         data['operators'][n]=data['operators'].get(n,0)+1
                         for arg,value in a.items():
@@ -52,10 +67,17 @@ class CensusExtension(DemoncatWorkerExtension):
                                 key=tensor_key(t)
                                 if key in refs:
                                     for label in refs[key]:
-                                        rec=data['scale_readers'].setdefault(label,dict(operator=n,argument=arg,calls=0,requests=[]))
-                                        rec['calls']+=1
-                                        for rid in current['ids']:
-                                            if rid not in rec['requests']:rec['requests'].append(rid)
+                                        tables=[data['parameter_readers']]
+                                        if 'scale' in label.rsplit('.',1)[-1]:tables.append(data['scale_readers'])
+                                        for table in tables:
+                                            # Multiple observed operators are retained separately; a new
+                                            # consumer cannot be hidden behind the first reader's name.
+                                            records=table.setdefault(label,dict(operator=n,argument=arg,calls=0,requests=[],readers=[]))
+                                            records['calls']+=1
+                                            reader=dict(operator=n,argument=arg)
+                                            if reader not in records['readers']:records['readers'].append(reader)
+                                            for rid in current['ids']:
+                                                if rid not in records['requests']:records['requests'].append(rid)
                                 if 'scatter_pa_kv' in n and 'cache' in arg:
                                     caches.add((str(t.device),t.untyped_storage()._cdata));data['cache_writes']+=1
                                 if ('fused_infer_attention' in n or 'paged_attention' in n) and (str(t.device),t.untyped_storage()._cdata) in caches:

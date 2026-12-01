@@ -1,0 +1,66 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796140521517408830",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796140521517408830/wave_quant",
+        "exit_code": 0
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T16:10:47.758314+00:00"
+  },
+  "jobs": [
+    {
+      "case": "wave_quant",
+      "exit": {
+        "started_epoch": 1796140531.9286325,
+        "job_env_sha256": "1e189cf160c8499c1fb21664a9dd744d2a239499a664480307d5ff844e92044a",
+        "exit_code": 0,
+        "seconds": 914.3376228809357
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796140521517408830/wave_quant/evidence/report.json",
+        "bytes": 16778765,
+        "sha256": "338c360cf6c260b2b4a8859675c152a19156a5f6f0fe30a5f598b9b046514156",
+        "status": "COMPLETE_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "34f90d93266fd91fe4786f3248d87dacd344ecf163ce23d2e1924c7a98bc3973",
+        "scopes": []
+      },
+      "mechanisms": [
+        {
+          "mechanism": "external.quant_result_saturation",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        },
+        {
+          "mechanism": "external.row37_rounding_trunc",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        }
+      ]
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T15:55:21.917906+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T16:10:47.708213+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

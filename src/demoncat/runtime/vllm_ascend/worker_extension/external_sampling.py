@@ -29,19 +29,23 @@ class _NoiseConsumer(TorchDispatchMode):
                 'EXTERNAL_SAMPLER_REAL_NOISE_MAPPING_REQUIRED')
         with _disable_current_modes():
             event=dict(site='sampler.random_sample.exponential_noise',request_ids=list(site.runner.input_batch.req_ids),
-                eligible=True,applied=False,changed=0,consumed=False,restored=False,failed=False,
+                eligible=True,applied=False,changed=0,changed_elements=0,consumed=False,restored=False,failed=False,
                 consumer_operator='aten.div_.Tensor',restore_kind='TRANSIENT_NOISE_AFTER_DEVICE_CONSUMER')
             site.events.append(event);calls=site.forward_calls[-1];calls[event['site']]=calls.get(event['site'],0)+1
             token=site.region_leases.acquire(q);site.pending[token]=event
             event['before_sha256']=fingerprint(q)
+            event['model_probability_sha256']=fingerprint(self.probs)
             try:
                 value=q.clone();value[:,1::2]*=2.0
                 if site.fault:
-                    event['changed']=int(torch.count_nonzero(value!=q).item())
+                    event['changed_elements']=int(torch.count_nonzero(value!=q).item())
+                    event['changed']=int(event['changed_elements']>0)
                     site.region_leases.write(token,value);event['applied']=True
                 event['consumer_input_sha256']=fingerprint(q)
                 output=func(*args,**kwargs)
                 site.region_leases.consumed(token);event['consumed']=True
+                event['sampling_score_sha256']=fingerprint(output)
+                event['sampling_score_is_probability']=False
                 if site.fault:site.region_leases.restore(token)
                 else:site.region_leases.release_unmodified(token)
                 event['restored_sha256']=fingerprint(q)

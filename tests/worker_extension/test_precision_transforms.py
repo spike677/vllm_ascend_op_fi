@@ -1,6 +1,9 @@
 import unittest
 import torch
 from fault_injection.engines.precision_transforms import cast_roundtrip,symmetric_precision,conv_operands
+from fault_injection.engines.region_lease import RegionLeases,exact
+from fault_injection.sites.conv_precision import ConvPrecisionSite
+from types import SimpleNamespace as NS
 
 
 class Precision(unittest.TestCase):
@@ -35,6 +38,30 @@ class Precision(unittest.TestCase):
             with self.assertRaises(ValueError):symmetric_precision(torch.ones(2),bits)
         with self.assertRaises(ValueError):cast_roundtrip(torch.ones(2),torch.int8)
         with self.assertRaises(ValueError):conv_operands({},variant='fp8_e4m3')
+
+    def test_site_uses_actual_conv_and_restores_before_next_forward(self):
+        class Visual(torch.nn.Module):
+            def __init__(self):
+                super().__init__();self.patch_embed=torch.nn.Module()
+                self.patch_embed.proj=torch.nn.Conv3d(2,3,2,bias=True).to(torch.bfloat16)
+            def forward(self,x):return self.patch_embed.proj(x).flatten(1)+1
+        torch.manual_seed(16)
+        for variant,bits in [('compute_fp16',None),('precision_bits',4)]:
+            with self.subTest(variant=variant),torch.inference_mode():
+                model=torch.nn.Module();model.visual=Visual()
+                x=torch.randn(1,2,4,4,4,dtype=torch.bfloat16);original=x.clone()
+                weights=[p.clone() for p in model.parameters()]
+                normal=model.visual(x)
+                leases=RegionLeases('vision',1,stream=lambda:0,complete=lambda s:None)
+                site=ConvPrecisionSite(model,NS(input_batch=NS(req_ids=['image-r'])),fault=True,region_leases=leases,variant=variant,bits=bits)
+                site.install();out=model.visual(x);site.finish_forward();site.close()
+                self.assertEqual(len(site.events),1)
+                event=site.events[0]
+                self.assertTrue(event['actual_conv_recomputed'] and event['original_geometry_preserved'])
+                self.assertTrue(event['applied'] and event['consumed'] and event['restored'])
+                self.assertTrue(exact(x,original));self.assertEqual(leases.count(),0)
+                self.assertTrue(all(exact(a,b) for a,b in zip(weights,model.parameters())))
+                self.assertTrue(exact(model.visual(x),normal))
 
 
 if __name__=='__main__':unittest.main()
