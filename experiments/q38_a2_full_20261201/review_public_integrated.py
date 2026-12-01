@@ -96,6 +96,14 @@ def closure(data):
     return result
 
 
+def join_effect_workers(effect, scopes):
+    expected=scopes[0]['workers']
+    require(len(effect.get('scopes',[]))==2,'EFFECT_TWO_OWNERS_REQUIRED')
+    for scope in effect['scopes']:
+        require(sorted(scope.get('worker_identity',[]),key=lambda r:r['rank'])==expected,
+                'EFFECT_WORKERS_DIFFER_FROM_RECOVERY')
+
+
 def review(receipt, manifest, effect=None, *, projection_proof=False):
     from tools.review_product_mode import review as base_review
     raw = Path(receipt).read_bytes()
@@ -116,6 +124,7 @@ def review(receipt, manifest, effect=None, *, projection_proof=False):
         obj = json.loads(effect_raw)
         require(obj['identity'].get('source_manifest_sha256') == manifest_sha
                 and obj['identity'].get('mechanism') == data['mechanism'], 'EFFECT_IDENTITY_MISMATCH')
+        join_effect_workers(obj,extra)
         user_effect = summarize(obj, effect_raw)
         verify(user_effect)
     return dict(status='DEVELOPMENT_PUBLIC_REVIEW_PASSED', mechanism=data['mechanism'],

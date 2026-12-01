@@ -78,3 +78,6 @@
 - 上述Batch恢复采集是8个B1顺序请求，不能代替真实B8基线稳定性。已额外加入单个API请求列表8项的完整hidden/logits预热（上限6轮、连续两轮有限且精确一致）及B8 OFF/health；串行金丝雀仍保留。32项CPU通过，待新快照实机验证。没有修改GDN kernel，也不把旧开发回执追认为真实B8基线验证。
 
 - 图片与B8补充后的完整CPU门禁393项：391通过、2项既有研究入口跳过；记录cpu-1796156255110351100.json。固定镜像的真实ChatCompletionRequest在无设备、只读驱动库映射条件下接受return_tokens_as_token_ids=true与top_logprobs=5；设备插件缺库的前两次环境检查没有记为API通过。矩阵已由逐行证据重算：23行有部分开发证据，最终身份证据通过数仍为0。
+
+- under4 token-ID修正版实机开发审查通过：407.31秒，源码清单317bc7e8cd379a979910e87c719ff4ba4b40ca233d777b6bc317a7615a9301da；两个owner每rank applied/changed1932、failed0，token/text/top5均变化，完整OFF/health精确恢复。原始三轮每个位置均有至少5个独立token_id概率键，解决了旧工具的解码文本键冲突。见public18under4-tokenid-proof-review.json；第一轮失败原件不变。
+- 前一Batch/视觉窗口2026-12-01T20:20:27.927629Z结束并解除隔离，无外部停止记录。旧视觉只通过两owner产品恢复审查（381.20秒），不含三层最终概率证据；新窗口正在用真实图片概率采集复测。

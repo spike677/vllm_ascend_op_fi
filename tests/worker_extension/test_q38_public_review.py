@@ -23,6 +23,15 @@ def receipt():
 
 
 class PublicReview(unittest.TestCase):
+    def test_effect_cannot_borrow_another_workers_recovery(self):
+        from review_public_integrated import join_effect_workers
+        scopes=closure(receipt())
+        effect=dict(scopes=[dict(worker_identity=copy.deepcopy(scopes[0]['workers'])) for _ in range(2)])
+        join_effect_workers(effect,scopes)
+        effect['scopes'][1]['worker_identity'][1]['model_instance_id']='another-model'
+        with self.assertRaisesRegex(ValueError,'EFFECT_WORKERS_DIFFER_FROM_RECOVERY'):
+            join_effect_workers(effect,scopes)
+
     def test_equal_writes_are_not_failures(self):
         self.assertEqual(len(closure(receipt())), 2)
 

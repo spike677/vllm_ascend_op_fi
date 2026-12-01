@@ -7,7 +7,7 @@ EVIDENCE=ROOT/'experiments/q38_a2_full_20261201'
 MAP={
  10:['public-batch-full-proof-review.json'],
  15:['public15-full-proof-review.json'],27:['public15-full-proof-review.json'],
- 18:['public18-full-proof-review.json'],30:['public18over4-full-proof-review.json'],22:['public22-full-proof-review.json'],39:['public39mr-full-proof-review.json','public39mr-paired-proof-review.json'],
+ 18:['public18-full-proof-review.json'],30:['public18over4-full-proof-review.json','public18under4-tokenid-proof-review.json'],22:['public22-full-proof-review.json'],39:['public39mr-full-proof-review.json','public39mr-paired-proof-review.json'],
  26:['public26fia-full-proof-review.json'],41:['public41-full-proof-review.json'],
  31:['public31s-full-proof-review.json','public31r-full-proof-review.json'],
  9:['quant-proof-review.json'],37:['quant-proof-review.json'],16:['vision-proof-review.json'],
