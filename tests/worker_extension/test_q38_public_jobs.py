@@ -1,0 +1,40 @@
+"""Scheduler boundaries must survive additions to the integrated regression."""
+import unittest
+from launcher import CASES, NATIVE_SHA
+
+
+class PublicJobs(unittest.TestCase):
+    def test_same_worker_groups_and_distinct_variance(self):
+        core = CASES['public_core']
+        self.assertEqual(core[core.index('--mechanism') + 1:core.index('--effect-probe')],
+                         ['18', '22'])
+        self.assertEqual(CASES['public_alias'][-3:],['--mechanism','15','--effect-probe'])
+        for suffix in ('over4', 'under4'):
+            command = CASES['public_' + suffix]
+            self.assertEqual(command[command.index('--variance18') + 1], suffix)
+            self.assertEqual(command[command.index('--mechanism') + 1], '18')
+
+    def test_batch_and_visual_cannot_share_text_scheduler(self):
+        batch = CASES['public_batch']
+        self.assertEqual(batch[batch.index('--mechanism') + 1], 'batch')
+        self.assertIn('--batch-canary-negative', batch)
+        self.assertEqual(CASES['public_vision'][-2:], ['--mechanism', '17'])
+        self.assertNotIn('--effect-probe', CASES['public_vision'])
+
+    def test_does_not_reintroduce_denominator_or_paged_variant(self):
+        for name, command in CASES.items():
+            if not name.startswith('public_'):
+                continue
+            self.assertNotIn('28', command)
+            self.assertNotIn('33', command)
+
+    def test_native_requires_pinned_artifact_and_all_three_mechanisms(self):
+        command=CASES['public_native']
+        self.assertEqual(command[command.index('--mechanism')+1:command.index('--effect-probe')],
+                         ['41','26fia','20'])
+        self.assertEqual(command[command.index('--native-sha256')+1],NATIVE_SHA)
+        self.assertIn('--full-recovery-trace',command)
+
+
+if __name__ == '__main__':
+    unittest.main()

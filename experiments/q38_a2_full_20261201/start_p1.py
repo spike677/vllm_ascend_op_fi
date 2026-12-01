@@ -1,7 +1,10 @@
 import argparse,base64,hashlib,io,json,subprocess,tarfile,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
-parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=('smoke18','smoke38','wave_quant','wave_vision','wave_reverse','wave_module','wave_outputs','wave_visual_more','wave_conv20','wave_sampling','wave_persistent21','wave_persistent12','wave_persistent2_requant','wave_persistent2_xor','missing_rank38','census'),default=['smoke18','smoke38']);args=parser.parse_args()
+from launcher import CASES
+parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=sorted(CASES),default=['smoke18','smoke38']);args=parser.parse_args()
+if len(args.cases)>2 or len(set(args.cases))!=len(args.cases):
+    parser.error('Each bounded isolation window permits one or two distinct jobs')
 from source_snapshot import source_files
 files=source_files(REPO)
 monitor=(REPO/'experiments/historical_three_qwen38_20261130/exclusive_window.py').read_text()
@@ -31,6 +34,7 @@ try:
  time.sleep(10)
  if monitor.poll() is not None:raise RuntimeError('ISOLATION_EXITED')
  for job in JOBS:
+  if monitor.poll() is not None:raise RuntimeError('ISOLATION_EXITED_BEFORE_JOB')
   r=subprocess.run(['/root/miniconda3/bin/python','-S',str(source/'experiments/q38_a2_full_20261201/launcher.py'),'--job',job],stdout=(pathlib.Path(job)/'controller.log').open('w'),stderr=subprocess.STDOUT,timeout=1560)
   results.append(dict(job=job,exit_code=r.returncode))
   if r.returncode:break

@@ -30,6 +30,10 @@ def main():
         assert '18.api_half' in PRODUCT_CANDIDATES
         return dict(public18=True,external_site=True,a3_qualification=False)
     check('routes',route)
+    if os.environ.get('DCAT_JOB_CASE','').startswith('public_'):
+        check('public_full_recovery_observer',lambda:dict(
+            trace_file=importlib.import_module('public_trace').__file__,
+            observer=importlib.import_module('row38_product').RowsExtension.__qualname__))
     def quant_routes():
         import torch_npu
         from fault_injection.sites.quant_call import SOURCE_SHA
@@ -63,6 +67,25 @@ def main():
             if Path(path).exists():return dict(acl_loaded=True,metadata_path=path,metadata=Path(path).read_text())
         raise ValueError('CANN_METADATA_NOT_FOUND')
     check('native_runtime',native)
+    if os.environ.get('DCAT_JOB_CASE')=='public_native':
+        def native_product():
+            from launcher import NATIVE_SHA
+            library=Path('/native/libdcat_postwrite.so');receipt=Path('/native/receipt.json')
+            if hashlib.sha256(library.read_bytes()).hexdigest()!=NATIVE_SHA:
+                raise ValueError('PRODUCT_NATIVE_LIBRARY_HASH_MISMATCH')
+            record=json.loads(receipt.read_bytes())
+            if record.get('status')!='BUILD_AND_CPU_TESTS_ONLY' or record.get('library',{}).get('sha256')!=NATIVE_SHA:
+                raise ValueError('PRODUCT_NATIVE_BUILD_RECEIPT_MISMATCH')
+            for name,expected in record['sources'].items():
+                actual=hashlib.sha256((source/'fault_injection/native_adapters/postwrite'/name).read_bytes()).hexdigest()
+                if actual!=expected:raise ValueError('PRODUCT_NATIVE_BUILD_SOURCE_CHANGED:'+name)
+            import ctypes
+            lib=ctypes.CDLL(str(library))
+            for name in ('dcat_pw_open_stream_v2','dcat_pw_copy_region_v2','dcat_pw_restore','dcat_pw_release'):
+                getattr(lib,name)
+            return dict(library_sha256=NATIVE_SHA,build_receipt_sha256=hashlib.sha256(receipt.read_bytes()).hexdigest(),
+                        compiler=record['compiler'],sources=record['sources'],qualification_granted=False)
+        check('reviewed_native_product_library',native_product)
     out=dict(status='PASSED' if not issues else 'REFUSED',issues=issues,checks=checks,model_loaded=False,hccl='SEPARATE_DEVICE_CHECK_REQUIRED')
     Path('/evidence/no-model-preflight.json').write_text(json.dumps(out,indent=2));print(json.dumps(out));return bool(issues)
 if __name__=='__main__':raise SystemExit(main())

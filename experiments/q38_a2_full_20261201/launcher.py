@@ -2,6 +2,21 @@
 import argparse,hashlib,json,os,shlex,subprocess,time
 from pathlib import Path
 CASES={'smoke18':['python','-u','/source/experiments/worker_core_v11_20261118/product_http_probe.py','--mechanism','18','--effect-probe'], 'smoke38':['python','-u','/source/experiments/blue_rows14_40_38_20261201/row38_product.py']}
+PUBLIC_PROBE=['python','-u','/source/experiments/worker_core_v11_20261118/product_http_probe.py','--full-recovery-trace']
+# Reuse one loaded Worker group for compatible mechanisms; visual and B8
+# schedulers remain separate deployments. These runs do not grant L3 status.
+CASES['public_core']=PUBLIC_PROBE+['--mechanism','18','22','--effect-probe']
+CASES['public_alias']=PUBLIC_PROBE+['--mechanism','15','--effect-probe']
+CASES['public_matmul']=PUBLIC_PROBE+['--mechanism','39','39mr','--effect-probe']
+CASES['public_over4']=PUBLIC_PROBE+['--mechanism','18','--variance18','over4','--effect-probe']
+CASES['public_under4']=PUBLIC_PROBE+['--mechanism','18','--variance18','under4','--effect-probe']
+CASES['public_batch']=PUBLIC_PROBE+['--mechanism','batch','--batch-canary-negative','--effect-probe']
+CASES['public_vision']=PUBLIC_PROBE+['--mechanism','17']
+CASES['public_controls']=PUBLIC_PROBE+['--mechanism','18','--negative-regression']
+NATIVE_DIRECTORY='/home/17-fault-c2c3-20261117/r7-native-build-20261123-a1/build'
+NATIVE_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
+CASES['public_native']=PUBLIC_PROBE+['--mechanism','41','26fia','20','--effect-probe',
+    '--native-library','/native/libdcat_postwrite.so','--native-sha256',NATIVE_SHA]
 CASES['wave_quant']=['python','-u','/source/experiments/q38_a2_full_20261201/wave_quant.py']
 CASES['wave_vision']=CASES['wave_quant']
 CASES['wave_reverse']=CASES['wave_quant']
@@ -41,6 +56,7 @@ def execute(job):
     args=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=q38-full','--network','none','--cpus','12','--memory','64g','--shm-size','4g']
     for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):args+=['--device','/dev/'+dev]
     for src,dst,mode in [(cfg['SOURCE'],'/source','ro'),(cfg['MODEL'],'/model','ro'),(str(ev),'/evidence','rw'),(str(job/'cmd.sh'),'/cmd.sh','ro'),('/usr/local/Ascend/driver','/usr/local/Ascend/driver','ro'),('/usr/local/dcmi','/usr/local/dcmi','ro'),('/dev/null','/etc/ld.so.preload','ro')]:args+=['-v',src+':'+dst+':'+mode]
+    if cfg['CASE']=='public_native':args+=['-v',NATIVE_DIRECTORY+':/native:ro']
     env={'DCAT_JOB_CASE':cfg['CASE'],'PYTHONPATH':'/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201','PYTHONDONTWRITEBYTECODE':'1','VLLM_WORKER_MULTIPROC_METHOD':'spawn','VLLM_ALLOW_INSECURE_SERIALIZATION':'1','VLLM_HOST_IP':'127.0.0.1','GLOO_SOCKET_IFNAME':'lo','HCCL_CONNECT_TIMEOUT':'120','HCCL_EXEC_TIMEOUT':'120','OMP_NUM_THREADS':'4','TASK_QUEUE_ENABLE':'0','VLLM_SERVER_DEV_MODE':'1','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','BLUE_HCCL_AUDIT_DIR':'/evidence','DCAT_ROW38_EVIDENCE':'/evidence'}
     if cfg['CASE']=='missing_rank38':env['BLUE_HCCL_ENTRY_AUDIT']='1'
     for k,v in env.items():args+=['-e',k+'='+v]

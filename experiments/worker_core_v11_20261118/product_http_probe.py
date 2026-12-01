@@ -1,5 +1,5 @@
 """Isolated localhost HTTP acceptance, never a production bootstrap endpoint."""
-import argparse,base64,hashlib,io,json,os,subprocess,sys,time,traceback,urllib.request
+import argparse,base64,hashlib,io,json,os,subprocess,sys,time,traceback,urllib.request,urllib.error
 from pathlib import Path
 from demoncat.runtime.vllm_ascend.controller import DemoncatWorkerExtension
 
@@ -32,7 +32,14 @@ class HTTPExecutor:
     def post(self,path,payload,timeout=900):
         raw=json.dumps(payload).encode()
         req=urllib.request.Request(self.base+path,data=raw,headers={'Content-Type':'application/json'})
-        with urllib.request.urlopen(req,timeout=timeout) as response:return json.load(response)
+        try:
+            with urllib.request.urlopen(req,timeout=timeout) as response:return json.load(response)
+        except urllib.error.HTTPError as error:
+            # Preserve the actual server refusal. A bare HTTP 400 cannot
+            # distinguish numeric-effect serialization from a contract refusal.
+            body=error.read(65537)
+            raise RuntimeError('HTTP_REQUEST_FAILED:'+json.dumps(dict(path=path,status=error.code,
+                body=body[:65536].decode('utf-8',errors='replace'),body_truncated=len(body)>65536))) from error
     def collective_rpc(self,method,*,args=(),kwargs=None,timeout=120):
         reply=self.post('/collective_rpc',dict(method=method,args=args,kwargs=kwargs or {},timeout=timeout),timeout=timeout+30)
         return reply['results'] if isinstance(reply,dict) and 'results' in reply else reply
@@ -53,6 +60,7 @@ def main():
     p.add_argument('--alias-diagnostics',action='store_true')
     p.add_argument('--image')
     p.add_argument('--native-library');p.add_argument('--native-sha256')
+    p.add_argument('--full-recovery-trace',action='store_true',help='Observe separate full OFF and health requests; test harness only')
     a=p.parse_args();visual=a.mechanism==['17'];batch=a.mechanism==['batch'];paged=a.mechanism==['33'];root=Path('/evidence')
     if a.external_vision and not visual:p.error('External vision uses the isolated image scheduler: --mechanism 17')
     if a.external_input and a.mechanism!=['18']:p.error('Input examples require --mechanism 18')
@@ -71,7 +79,7 @@ def main():
             '--no-enable-prefix-caching','--no-async-scheduling','--enable-chunked-prefill',
             '--max-num-batched-tokens','8192' if batch else '4096' if paged else '1024','--max-model-len','4096' if paged else '1024','--max-num-seqs','8' if batch else '1',
             '--gpu-memory-utilization','0.8','--seed','42','--trust-remote-code',
-            '--worker-extension-cls','product_http_probe.AcceptanceExtension',
+            '--worker-extension-cls','row38_product.RowsExtension' if a.full_recovery_trace else 'product_http_probe.AcceptanceExtension',
             '--limit-mm-per-prompt',json.dumps(dict(image=1 if visual else 0,video=0))]
         if visual:cmd += ['--mm-processor-cache-gb','0','--mm-encoder-tp-mode','weights',
             '--mm-processor-kwargs',json.dumps(dict(min_pixels=4096,max_pixels=16384))]
@@ -195,6 +203,10 @@ def main():
                 (root/'product_batch_canary_negative.json').write_text(json.dumps(negative,indent=2)+'\n')
                 rejected.run_canary=lambda:[inference(p) for p in canary_text]
             for index in range(2):
+                recovery_trace=None
+                if a.full_recovery_trace:
+                    from public_trace import stable_baseline
+                    recovery_trace=stable_baseline(ex,inference,canary_text)
                 ex.collective_rpc('demoncat_acceptance_bootstrap',args=('permit',dict(mechanisms=[mechanism],attempt='http-'+str(index),source_manifest_sha256=source_sha)))
                 if a.external_example or a.external_sampling or a.external_vision or a.external_input:
                     from demoncat.runtime.vllm_ascend.worker_extension.external_provider import ExternalFaultConfig
@@ -204,6 +216,7 @@ def main():
                         run_canary=lambda spec:[inference(p) for p in spec['prompt']] if batch else inference(spec['prompt']),drain=lambda:None,timeout=120)
                 if (a.negative_regression or a.batch_canary_negative) and index==0:client=rejected
                 scope=dict(scope=index,requests=[]);report['scopes'].append(scope)
+                if recovery_trace is not None:scope['recovery_trace']=recovery_trace
                 scope['attach']=negative['attach'] if (a.negative_regression or a.batch_canary_negative) and index==0 else client.attach();scope['workers']=client.members;scope['capabilities']=client.capabilities();scope['enable']=client.enable();save()
                 if a.negative_regression and index==0:
                     scope['duplicate_enable']=product_control_reply(client.enable)
@@ -257,6 +270,10 @@ def main():
                 scope['cleanup']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('remove_permit',{}));save()
                 assert all(r['leases']==r['owners']==0 for r in scope['cleanup'])
                 scope['negative_controls']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('negative',dict(mechanism=mechanism)));save()
+                if a.full_recovery_trace:
+                    from public_trace import finish_recovery
+                    finish_recovery(scope['recovery_trace'],ex,inference,canary_text)
+                    save()
             report['status']='HTTP_PRODUCT_TWO_SCOPES_PENDING_REVIEW';save()
             if a.effect_probe:
                 from tools.product_effect_probe import run as effect_run,summarize,canonical,verify
