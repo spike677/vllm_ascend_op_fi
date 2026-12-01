@@ -1,0 +1,44 @@
+{
+  "schema": "blue.row31.delivery.v1",
+  "source_commit": "af3260c31bdead3b20dff79636f048ceb16bbccf",
+  "a2_milestone": "56cd2952",
+  "format": "PORT_SOURCE_AND_EVIDENCE_NOT_RUNTIME_REPLACEMENT",
+  "configs": {
+    "scale_transfer_pertoken_stale": {
+      "case": "a3",
+      "mechanism": "31.scale_transfer_break",
+      "options": {
+        "mode": "pertoken_stale"
+      }
+    },
+    "scale_transfer_weight_mismatch": {
+      "case": "b1",
+      "mechanism": "31.scale_transfer_break",
+      "options": {
+        "mode": "weight_scale_mismatch"
+      }
+    },
+    "dequant_requant_input_scale": {
+      "case": "c2",
+      "mechanism": "31.dequant_requant_path",
+      "options": {
+        "requant_scale_source": "input_scale"
+      }
+    },
+    "dequant_requant_stale_call": {
+      "case": "d1",
+      "mechanism": "31.dequant_requant_path",
+      "options": {
+        "requant_scale_source": "stale_previous_call"
+      }
+    }
+  },
+  "source_manifest_sha256": "9e63e5c7c7f685efe9dc6c21e9332b052f94b4312513686c17640c0cbaf17efc",
+  "row34": "PAUSED_NOT_DELIVERED",
+  "a2": "FOUR_CONFIGS_TWO_OWNERS_TP2_WORKER_ACCEPTANCE_PASSED",
+  "a3": "CLOSED_PENDING_PORT_AND_ACCEPTANCE",
+  "product_http_acceptance": "NOT_PROVEN_BY_THESE_WORKER_RECEIPTS",
+  "new_npu_run": false,
+  "production_files_modified": false,
+  "qualification_granted": false
+}
