@@ -9,6 +9,8 @@ class PublicJobs(unittest.TestCase):
         self.assertEqual(core[core.index('--mechanism') + 1:core.index('--effect-probe')],
                          ['18', '22'])
         self.assertEqual(CASES['public_alias'][-3:],['--mechanism','15','--effect-probe'])
+        self.assertEqual(CASES['public_matmul'][-3:],['--mechanism','39mr','--effect-probe'])
+        self.assertEqual(CASES['public_output'][-3:],['--mechanism','39','--effect-probe'])
         for suffix in ('over4', 'under4'):
             command = CASES['public_' + suffix]
             self.assertEqual(command[command.index('--variance18') + 1], suffix)

@@ -18,19 +18,19 @@
 |12|MECHANISM|external.row12_lm_head_weight|W.perturb|已有部分命名变体开发证据；最终统一身份未验收|W5 + P4|
 |13|DEFER|—|R.quant|转V4|文档/范围关闭|
 |14|MECHANISM|14.kv_rope_quant_loss|K.precision|已有A2证据；最终身份须重跑|P4|
-|15|MECHANISM|15.alias_detach|M.storage|已有A2证据；最终身份须重跑|P4|
+|15|MECHANISM|15.alias_detach|M.storage|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |16|MECHANISM|external.conv3d_compute_downcast|O.precision|已有部分命名变体开发证据；最终统一身份未验收|W2 + P4|
 |17|MECHANISM|17.spatial_padding, external.conv3d_output_gain|O.param / O.perturb|已有部分命名变体开发证据；最终统一身份未验收|W3 + P4|
-|18|MECHANISM|18.api_half|A.perturb|已有A2证据；最终身份须重跑|P4|
+|18|MECHANISM|18.api_half|A.perturb|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |19|MECHANISM|external.row19_bf16_reverse_splitk|O.accumulate|已有部分命名变体开发证据；最终统一身份未验收|W3 + P4|
 |20|MECHANISM|20.buffer_substitute, 20.operator_input_precision_transform|M.storage / A.precision|已有部分命名变体开发证据；最终统一身份未验收|W2 + P4|
 |21|MECHANISM|external.row21_param_perturb|W.perturb|已有部分命名变体开发证据；最终统一身份未验收|W5 + P4|
-|22|MECHANISM|22.wrong_row|I.address|已有A2证据；最终身份须重跑|P4|
+|22|MECHANISM|22.wrong_row|I.address|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |23|MECHANISM|39.output_proxy|O.perturb|已有A2证据；最终身份须重跑|P4|
 |24|MECHANISM|external.row24_exponential_noise|R.perturb|已有部分命名变体开发证据；最终统一身份未验收|W4 + P4|
 |25|NOEXEC|—|C.comm|不执行|文档/范围关闭|
 |26|MECHANISM|26.fia_destination|M.storage|已有A2证据；最终身份须重跑|P4|
-|27|MECHANISM|15.alias_detach|M.storage|已有A2证据；最终身份须重跑|P4|
+|27|MECHANISM|15.alias_detach|M.storage|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |28|MECHANISM|28.fia.query_partition_proxy|O.accumulate|已有A2证据；最终身份须重跑|P4|
 |29|NOEXEC|—|X.state|不执行|文档/范围关闭|
 |30|MECHANISM|18.variance_over4, 18.variance_under4|A.perturb|已有A2证据；最终身份须重跑|P4|
@@ -42,6 +42,6 @@
 |36|NOEXEC|—|X.param|不执行|文档/范围关闭|
 |37|MECHANISM|external.row37_rounding_trunc|A.quant|已有部分命名变体开发证据；最终统一身份未验收|W1 + P4|
 |38|MECHANISM|38.communication_entry, 38.native_hccl|C.comm|已有部分命名变体开发证据；最终统一身份未验收|P4|
-|39|MECHANISM|39.matmul_range|O.accumulate|已有A2证据；最终身份须重跑|P4|
+|39|MECHANISM|39.matmul_range|O.accumulate|已有部分命名变体开发证据；最终统一身份未验收|P4|
 |40|MECHANISM|40.kv_update_misdirect|K.address|已有A2证据；最终身份须重跑|P4|
 |41|MECHANISM|41.tail_column|K.storage|已有A2证据；最终身份须重跑|P4|

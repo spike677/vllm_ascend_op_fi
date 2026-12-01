@@ -46,7 +46,15 @@ def main():
         if [a.name for a in schema.arguments][:3]!=['x1','x2','scale']:raise ValueError('QMM_PARAMETER_SCHEMA_CHANGED:'+str(schema))
         return dict(source=str(path),sha256=sha,dynamic_quant_schema=str(torch_npu.npu_dynamic_quant),qmm_schema=str(schema))
     # Every new job validates its own real import/source routes, even before weights load.
-    if os.environ.get('DCAT_JOB_CASE')=='wave_quant':check('quant_routes',quant_routes)
+    if os.environ.get('DCAT_JOB_CASE') in ('wave_quant','public_quant31'):check('quant_routes',quant_routes)
+    if os.environ.get('DCAT_JOB_CASE')=='public_quant31':
+        def public31():
+            from public_quant31 import MECHANISMS
+            from fault_injection.product_contract import PRODUCT_CANDIDATES
+            from fault_injection.quant_rows_contract import QuantRowsOptions
+            assert all(m in PRODUCT_CANDIDATES for m in MECHANISMS)
+            return [QuantRowsOptions(m).__dict__ for m in MECHANISMS]
+        check('public31_trusted_option_routes',public31)
     if os.environ.get('DCAT_JOB_CASE')=='wave_persistent12':
         check('lm_head_source_audit',lambda:importlib.import_module('lm_head_provider').audit_sources())
     if os.environ.get('DCAT_JOB_CASE') in ('wave_persistent21','wave_persistent2_requant','wave_persistent2_xor'):

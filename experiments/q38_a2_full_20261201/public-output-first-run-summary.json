@@ -1,0 +1,49 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796151454011237343",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796151454011237343/public_matmul",
+        "exit_code": 2
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T19:03:58.227778+00:00"
+  },
+  "jobs": [
+    {
+      "case": "public_matmul",
+      "exit": {
+        "started_epoch": 1796151464.3812773,
+        "job_env_sha256": "bdb49b2910f5a37483e3ca4f98982e27a0dd6026334bbf1e4d504036ed956190",
+        "exit_code": 2,
+        "seconds": 370.0850975513458
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      }
+    },
+    {
+      "case": "public_native",
+      "exit": null
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T18:57:34.369097+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T19:03:58.174052+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

@@ -91,16 +91,22 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
 
         control('attach')
         try:
-            scope['outputs']['baseline'] = adapter.infer(prompts, sampling)
-            api_values(scope['outputs']['baseline'])
-            control('enable')
-            scope['outputs']['fault'] = adapter.infer(prompts, sampling)
-            scope['observed'] = control('status')
+            try:
+                scope['outputs']['baseline'] = adapter.infer(prompts, sampling)
+                api_values(scope['outputs']['baseline'])
+                control('enable')
+                scope['outputs']['fault'] = adapter.infer(prompts, sampling)
+                scope['observed'] = control('status')
+            finally:
+                # An uncertain enable is still the adapter's recovery responsibility.
+                # If disable raises, retain the binding for explicit recovery.
+                scope['disabled'] = control('disable')
+            scope['outputs']['off'] = adapter.infer(prompts, sampling)
         finally:
-            # An uncertain enable is still the adapter's recovery responsibility.
-            scope['disabled'] = control('disable')
-        scope['outputs']['off'] = adapter.infer(prompts, sampling)
-        scope['detached'] = control('detach')
+            # A fault/off HTTP failure must not bypass detach after successful
+            # recovery. ProductClient.detach retains its own restoration guard.
+            if 'disabled' in scope:
+                scope['detached'] = control('detach')
         scope['evidence'] = session.evidence()  # facts + paths into original receipts
         scope['comparison'] = dict(fault=compare(scope['outputs']['baseline'], scope['outputs']['fault']),
                                    off=compare(scope['outputs']['baseline'], scope['outputs']['off']))

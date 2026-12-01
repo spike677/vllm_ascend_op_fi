@@ -7,6 +7,9 @@ from demoncat.runtime.vllm_ascend.controller import DemoncatWorkerExtension
 class AcceptanceExtension(DemoncatWorkerExtension):
     def demoncat_acceptance_bootstrap(self,action,options):
         from product_mode_probe import trusted_bootstrap
+        if action=='quant31_options':
+            from public_quant31 import configure
+            return configure(self,options)
         if action=='alias_diagnostics':
             from alias15_finiteness_probe import install
             return install(self)
@@ -46,7 +49,7 @@ class HTTPExecutor:
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--mechanism',nargs='+',choices=['15','18','39','22','28','17','batch','39mr','33','41','26fia','20'],required=True)
+    p=argparse.ArgumentParser();p.add_argument('--mechanism',nargs='+',choices=['15','18','39','22','28','17','batch','39mr','33','41','26fia','20','31s','31r'],required=True)
     p.add_argument('--negative-regression',action='store_true')
     p.add_argument('--batch-canary-negative',action='store_true')
     p.add_argument('--effect-probe',action='store_true')
@@ -95,6 +98,7 @@ def main():
         if a.status_diagnostics:
             from demoncat.runtime.vllm_ascend.worker_extension.product_diagnostics import DiagnosticProductClient as ProductClient
         mechanisms={'15':'15.alias_detach','18':'18.api_half','39':'39.output_proxy','22':'22.wrong_row','28':'28.fia.denominator_replay','17':'17.spatial_padding','batch':'quant.batch_shared_scale','39mr':'39.matmul_range','33':'33.paged_decode','41':'41.tail_column','26fia':'26.fia_destination','20':'20.buffer_substitute'}
+        mechanisms.update({'31s':'31.scale_transfer_break','31r':'31.dequant_requant_path'})
         if a.external_example:mechanisms['18']='external.gain_three_quarters'
         if a.external_sampling:mechanisms['18']='external.exponential_perturb'
         if a.external_vision:mechanisms['17']='external.conv3d_output_gain'
@@ -139,6 +143,11 @@ def main():
         assert len(captures)==2 and [r['tokens'] for r in captures[0]]==[r['tokens'] for r in captures[1]]
         canary=[r['tokens'] for r in captures[0]] if batch else captures[0][0]['tokens'];paths={}
         source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
+        quant31={}
+        for key in a.mechanism:
+            if key in ('31s','31r'):
+                quant31[key]=ex.collective_rpc('demoncat_acceptance_bootstrap',args=(
+                    'quant31_options',dict(mechanism=mechanisms[key])))
         for key in a.mechanism:
             number,variant=mechanisms[key].split('.',1)
             config=dict(schema='demoncat.product.deployment.v1',profile=mechanisms[key],
@@ -153,6 +162,7 @@ def main():
         for key in a.mechanism:
             mechanism=mechanisms[key];target=root/('product_http_'+key+'.json')
             report=dict(status='STARTED',entry='VLLM_HTTP_API',host_per_request_hooks=False,mechanism=mechanism,scopes=[],source_manifest_sha256=source_sha)
+            if key in quant31:report['trusted_quant_options']=quant31[key]
             if visual:
                 report['visual_input']=visual_identity
                 report['image_pixel_sha256']=[hashlib.sha256(Image.open(io.BytesIO(base64.b64decode(data.split(',',1)[1]))).convert('RGB').tobytes()).hexdigest() for data in images]
@@ -302,6 +312,13 @@ def main():
     except BaseException as error:
         report.update(status='FAILED',error=repr(error),traceback=traceback.format_exc(),
                       status_diagnostic=getattr(error,'status_diagnostic',None));save()
+        if server is not None and server.poll() is None:
+            try:
+                report['failure_audit']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{}))
+                with urllib.request.urlopen(ex.base+'/health',timeout=10) as response:
+                    report['failure_health_http']=response.status
+            except Exception as audit_error:report['failure_audit_error']=repr(audit_error)
+            save()
     finally:
         if server is not None:
             server.terminate()

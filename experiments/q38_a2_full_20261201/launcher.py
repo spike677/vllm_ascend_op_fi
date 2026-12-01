@@ -7,7 +7,9 @@ PUBLIC_PROBE=['python','-u','/source/experiments/worker_core_v11_20261118/produc
 # schedulers remain separate deployments. These runs do not grant L3 status.
 CASES['public_core']=PUBLIC_PROBE+['--mechanism','18','22','--effect-probe']
 CASES['public_alias']=PUBLIC_PROBE+['--mechanism','15','--effect-probe']
-CASES['public_matmul']=PUBLIC_PROBE+['--mechanism','39','39mr','--effect-probe']
+CASES['public_output']=PUBLIC_PROBE+['--mechanism','39','--effect-probe']
+CASES['public_matmul']=PUBLIC_PROBE+['--mechanism','39mr','--effect-probe']
+CASES['public_quant31']=PUBLIC_PROBE+['--mechanism','31s','31r','--effect-probe']
 CASES['public_over4']=PUBLIC_PROBE+['--mechanism','18','--variance18','over4','--effect-probe']
 CASES['public_under4']=PUBLIC_PROBE+['--mechanism','18','--variance18','under4','--effect-probe']
 CASES['public_batch']=PUBLIC_PROBE+['--mechanism','batch','--batch-canary-negative','--effect-probe']

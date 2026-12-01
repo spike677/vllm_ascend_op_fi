@@ -85,7 +85,28 @@ class EffectTests(unittest.TestCase):
         a=Adapter();a.infer=lambda p,s: (_ for _ in ()).throw(RuntimeError('kernel error'))
         checkpoints=[]
         with self.assertRaisesRegex(RuntimeError,'kernel error'):run(a,['x'],checkpoint=lambda d:checkpoints.append(copy.deepcopy(d)))
-        self.assertFalse(a.active);self.assertEqual(checkpoints[-1]['control_sequence'][-1]['action'],'disable')
+        self.assertFalse(a.active);self.assertEqual(checkpoints[-1]['control_sequence'][-1]['action'],'detach')
+    def test_fault_http_error_detaches_after_recovery(self):
+        class A(Adapter):
+            def infer(self,prompts,sampling):
+                if self.active:raise RuntimeError('HTTP 400 NaN')
+                return response()
+        checkpoints=[]
+        with self.assertRaisesRegex(RuntimeError,'HTTP 400 NaN'):
+            run(A(),['x'],checkpoint=lambda d:checkpoints.append(copy.deepcopy(d)))
+        self.assertEqual([x['action'] for x in checkpoints[-1]['control_sequence']],
+                         ['attach','enable','disable','detach'])
+        self.assertNotIn('fault',checkpoints[-1]['scopes'][0]['outputs'])
+    def test_recovery_failure_does_not_force_detach(self):
+        class S(Session):
+            def disable(self):raise RuntimeError('restore not proven')
+        class A(Adapter):
+            def new_session(self):return S(self,'owner-1')
+        checkpoints=[]
+        with self.assertRaisesRegex(RuntimeError,'restore not proven'):
+            run(A(),['x'],checkpoint=lambda d:checkpoints.append(copy.deepcopy(d)))
+        self.assertEqual(checkpoints[-1]['control_sequence'][-1]['action'],'disable')
+        self.assertNotIn('detached',checkpoints[-1]['scopes'][0])
     def test_negative_contract_and_duplicate_owner_guard(self):
         from tools.product_effect_probe import run_negatives
         class A:

@@ -5,6 +5,8 @@ ROOT=Path(__file__).resolve().parents[2]
 DOC=ROOT/'docs/worker_core_v1/q38_a2_full_20261201'
 EVIDENCE=ROOT/'experiments/q38_a2_full_20261201'
 MAP={
+ 15:['public15-full-proof-review.json'],27:['public15-full-proof-review.json'],
+ 18:['public18-full-proof-review.json'],22:['public22-full-proof-review.json'],39:['public39mr-full-proof-review.json'],
  9:['quant-proof-review.json'],37:['quant-proof-review.json'],16:['vision-proof-review.json'],
  32:['visual-more-proof-review.json'],17:['visual-more-proof-review.json'],
  7:['module-first-review.json','module-proof-review.json','outputs-proof-review.json'],19:['outputs-proof-review.json','module-proof-review.json'],
