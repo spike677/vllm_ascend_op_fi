@@ -49,9 +49,66 @@ def vision_evidence(model,runner,*,fault,region_leases):
     return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,variant='compute_fp16')
 
 
+def reverse_evidence(model,runner,*,fault,region_leases):
+    from fault_injection.sites.reverse_matmul import ReverseHeadSite
+    class EvidenceSite(ReverseHeadSite):
+        def close(self):
+            super().close();record_site(self,'reverse','splitk4_bf16')
+    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+
+
+def input_evidence(model,runner,*,fault,region_leases):
+    from fault_injection.sites.module_input import PairedModuleInputSite
+    class EvidenceSite(PairedModuleInputSite):
+        def close(self):
+            super().close();record_site(self,'module','input_gain')
+    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+
+
+def mlp_evidence(model,runner,*,fault,region_leases):
+    from fault_injection.sites.mlp_output import MlpOutputRowsSite
+    class EvidenceSite(MlpOutputRowsSite):
+        def close(self):
+            super().close();record_site(self,'module','mlp_rows')
+    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+
+
+def vision_gain_evidence(model,runner,*,fault,region_leases):
+    from fault_injection.sites.conv_output import ExternalVisionGainSite
+    from fault_injection.effect_summary import numeric_change
+    from fault_injection.sites.mla28 import fingerprint
+    class EvidenceSite(ExternalVisionGainSite):
+        def replacement(self,value,producer,event):
+            result=super().replacement(value,producer,event)
+            event.update(paired_output=numeric_change(value.detach().cpu(),result.detach().cpu()),
+                producer_output_sha256=fingerprint(value),output_gain=.75)
+            return result
+        def close(self):
+            super().close();record_site(self,'vision','output_gain')
+    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+
+
+def sampler_evidence(model,runner,*,fault,region_leases):
+    from demoncat.runtime.vllm_ascend.worker_extension.external_sampling import ExponentialNoiseSite
+    class EvidenceSite(ExponentialNoiseSite):
+        def close(self):
+            super().close();record_site(self,'sampler','odd_noise_x2')
+    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+
+
 def variants():
     if os.environ.get('DCAT_JOB_CASE')=='wave_vision':
         return [('conv3d_compute_downcast',vision_evidence,'vision')]
+    if os.environ.get('DCAT_JOB_CASE')=='wave_reverse':
+        return [('row19_bf16_reverse_splitk',reverse_evidence,'model')]
+    if os.environ.get('DCAT_JOB_CASE')=='wave_module':
+        return [('module_input_gain',input_evidence,'model'),('row19_bf16_reverse_splitk',reverse_evidence,'model')]
+    if os.environ.get('DCAT_JOB_CASE')=='wave_outputs':
+        return [('mlp_output_rows',mlp_evidence,'model'),('row19_bf16_reverse_splitk',reverse_evidence,'model')]
+    if os.environ.get('DCAT_JOB_CASE')=='wave_visual_more':
+        return [('conv3d_internal_recompute',vision_evidence,'vision'),('conv3d_output_gain',vision_gain_evidence,'vision')]
+    if os.environ.get('DCAT_JOB_CASE')=='wave_sampling':
+        return [('row24_exponential_noise',sampler_evidence,'sampler')]
     return [(VARIANTS[0],saturation_evidence,'model'),(VARIANTS[1],trunc_evidence,'model')]
 
 
@@ -81,7 +138,8 @@ def main():
     root=Path('/evidence');report=dict(status='STARTED',mechanisms=[],scope='A2_Qwen3.8_0.26_TP2_ACCEPTANCE_ONLY');server=None
     source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
     report['source_manifest_sha256']=source_sha
-    visual=os.environ.get('DCAT_JOB_CASE')=='wave_vision'
+    visual=os.environ.get('DCAT_JOB_CASE') in ('wave_vision','wave_visual_more')
+    sampling=os.environ.get('DCAT_JOB_CASE')=='wave_sampling'
     def save():
         # In-progress state lives only here; each final receipt is copied and
         # sealed by the collector after this process exits.
@@ -112,9 +170,9 @@ def main():
             report['visual_input']=identity
             prompt='Describe the colors and geometric pattern in this image.'
             canary='Describe this image briefly.'
-        def infer(text):
+        def infer(text,*,greedy=False):
             start=time.monotonic()
-            common=dict(model='acceptance',temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True)
+            common=dict(model='acceptance',temperature=.8 if sampling and not greedy else 0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True)
             if visual:
                 r=ex.post('/v1/chat/completions',dict(common,logprobs=True,top_logprobs=20,messages=[dict(role='user',content=[dict(type='image_url',image_url={'url':image_url}),dict(type='text',text=text)])]))
             else:r=ex.post('/v1/completions',dict(common,prompt=text,logprobs=20))
@@ -147,6 +205,9 @@ def main():
                 assert workers==c.members,'WORKER_GROUP_CHANGED'
                 scope['enable']=c.enable();save()
                 scope['fault']=traced('fault');scope['status']=c.status();save()
+                if sampling:
+                    scope['greedy_negative']=infer(prompt,greedy=True)
+                    scope['greedy_status']=c.status();save()
                 scope['disable']=c.disable();scope['detach']=c.detach();scope['remove_permit']=boot('remove_permit');save()
                 scope['off']=traced('off');scope['health']=traced('health')
                 scope['recovery_exact']=scope['normal']['trace']==scope['off']['trace']==scope['health']['trace']
@@ -155,7 +216,8 @@ def main():
                 scope['audit']=boot('audit');save()
                 assert scope['recovery_exact'],'QUANT_FULL_RECOVERY_NOT_EXACT'
                 assert all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in scope['audit'])
-                assert all(any(p['probability_values_changed'] for p in r['positions']) for r in scope['probability_changes']),'QUANT_FINAL_PROBABILITY_UNCHANGED'
+                if not sampling:
+                    assert all(any(p['probability_values_changed'] for p in r['positions']) for r in scope['probability_changes']),'QUANT_FINAL_PROBABILITY_UNCHANGED'
             item['status']='TWO_OWNERS_PENDING_REVIEW';save()
         report['status']='COMPLETE_PENDING_REVIEW';save()
     except BaseException:

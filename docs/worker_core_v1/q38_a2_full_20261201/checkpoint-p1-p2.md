@@ -45,3 +45,14 @@ CPU最近一轮218项，216通过、2项既有废弃研究入口带理由跳过�
 - 当前等待的问题见 `issues-and-plan.md`，不把未决项默认开放。
 
 所有新增接线都会纳入P4最终身份回归；本检查点不能交作最终v1。
+# P3 开发波次补证（不授予最终资格）
+
+- 9 saturation、37 trunc：`quant-proof-review.json` 独立审查 PASSED。两 owner、每 rank 1216 次实际调用，真实 QMM 消费及配对输出、四位置概率、OFF/health 全量 hidden/logits、金丝雀和资源清零均通过。917.71 秒。源码快照 `91cbba06c0dace0174fb7aff676a42ccba7cc28758cf7db8883dbb700df323b4`。
+- 16 Conv3d FP16 重算：同一快照，`vision-proof-review.json` PASSED；每 owner/rank 一次真实 encoder Conv3d，1112 个输出元素变化；396.55 秒，两个 owner 完整恢复。后续 decode 没有虚构视觉调用。
+- `quant-vision-run-summary.json` 确认上述窗口已经撤销隔离，无外部停止记录。
+- 只读普查：`persistent-census-summary.json`，每 rank 64 个真实 MLP、304 个 QMM 投影；两次 4-token 请求观察到 2432 次 QMM、8 次 LM-head BF16 linear。lm_head 与 embed 权重分离，固定 token 10/11/12 属于 rank 0。派生副本完整性仍未证明。
+- 第 7 行初次模块输入取证因把未变 int8 行逐元素转 Python 比较而超预算，主动停止本项目容器；557.15 秒、exit 137 来源已记录，非外部抢占。原件保留，不算通过。修正版比较整条受影响行，并在设备上证明其余行完全一致。
+- 第 19 行新路线依据普查锁定真实未量化 LM-head `aten::linear`；量化 body 不替代它。反向四块 BF16 累加及真实消费者 CPU 检查通过，实机待审。
+- 新增 MLP 最后实际输出行置零、采样配对 score（明确不是概率）、第 21 行持久 scale +0.001 路径；均复用已有租约/生命周期。未完成实机审查的仍关闭。
+- 这些结果使用开发验收工厂，不能登记为最终 L3。P4 需冻结统一身份并重跑，P5 尚未交付。
+

@@ -4,6 +4,11 @@ from pathlib import Path
 CASES={'smoke18':['python','-u','/source/experiments/worker_core_v11_20261118/product_http_probe.py','--mechanism','18','--effect-probe'], 'smoke38':['python','-u','/source/experiments/blue_rows14_40_38_20261201/row38_product.py']}
 CASES['wave_quant']=['python','-u','/source/experiments/q38_a2_full_20261201/wave_quant.py']
 CASES['wave_vision']=CASES['wave_quant']
+CASES['wave_reverse']=CASES['wave_quant']
+CASES['wave_module']=CASES['wave_quant']
+for _case in ('wave_outputs','wave_visual_more','wave_sampling'):CASES[_case]=CASES['wave_quant']
+CASES['census']=['python','-u','/source/experiments/worker_core_v11_20261118/external_persistent_census.py']
+CASES['wave_persistent21']=['python','-u','/source/experiments/worker_core_v11_20261118/external_persistent_product_probe.py']
 def read_env(path):
     result={}
     for line in path.read_text().splitlines():

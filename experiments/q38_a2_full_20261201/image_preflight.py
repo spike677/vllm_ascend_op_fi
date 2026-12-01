@@ -40,10 +40,14 @@ def main():
         return dict(source=str(path),sha256=sha,dynamic_quant_schema=str(torch_npu.npu_dynamic_quant))
     # Every new job validates its own real import/source routes, even before weights load.
     if os.environ.get('DCAT_JOB_CASE')=='wave_quant':check('quant_routes',quant_routes)
-    if os.environ.get('DCAT_JOB_CASE') in ('wave_quant','wave_vision'):
+    if os.environ.get('DCAT_JOB_CASE')=='wave_persistent21':
+        check('persistent_quant_routes',quant_routes)
+        check('persistent_factory',lambda:str(importlib.import_module('parameter_provider').Row21Provider))
+    if os.environ.get('DCAT_JOB_CASE') in ('wave_quant','wave_vision','wave_reverse','wave_module','wave_outputs','wave_visual_more','wave_sampling'):
         def wave_routes():
             from wave_quant import variants
             from fault_injection.sites.conv_precision import ConvPrecisionSite
+            from fault_injection.sites.reverse_matmul import ReverseMatmulSite
             return [dict(variant=name,stage=stage,factory=factory.__qualname__) for name,factory,stage in variants()]
         check('wave_import_and_stage_routes',wave_routes)
     def native():

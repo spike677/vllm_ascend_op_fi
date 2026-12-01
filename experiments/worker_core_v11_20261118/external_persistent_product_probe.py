@@ -19,6 +19,9 @@ class PersistentExampleExtension(CensusExtension):
         if action=='configure':
             from external_weight_scale_v2_example import WeightScaleProvider
             provider_factory=WeightScaleProvider;region_kind='persistent_weight';variant='weight_scale_half'
+            if os.environ.get('DCAT_JOB_CASE')=='wave_persistent21':
+                from parameter_provider import Row21Provider
+                provider_factory=Row21Provider;variant='row21_param_perturb'
             if os.environ.get('DCAT_V2_KV_PRODUCT')=='1':
                 from external_kv_v2_example import KVProvider
                 provider_factory=KVProvider;region_kind='persistent_kv';variant='kv_value_cell'
@@ -39,12 +42,13 @@ class PersistentExampleExtension(CensusExtension):
             register_persistent_site(self,PersistentSite(self._v2_example_mechanism,region_kind,provider_factory,
                 factory_sha256(provider_factory),actual),authority=authority,operator='v2-example')
             self._v2_canary_rows=[]
+            self._v2_full_trace=variant=='row21_param_perturb'
             def observe(module,args,output):
                 require(isinstance(output,torch.Tensor),'V2_EXAMPLE_HIDDEN_TENSOR_REQUIRED')
                 raw=output.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()
                 self._v2_canary_rows.append(dict(sha256=hashlib.sha256(raw).hexdigest(),shape=list(output.shape),
                     dtype=str(output.dtype),finite=bool(torch.isfinite(output).all().item())))
-            self._v2_canary_hook=model.register_forward_hook(observe)
+            self._v2_canary_hook=None if self._v2_full_trace else model.register_forward_hook(observe)
             return dict(rank=self.rank,status='CONFIGURED_NOT_QUALIFIED',deployment=actual)
         authority=authority_for(self)
         require(authority is not None and authority.authorize_operator('v2-example','example') is True,'TRUSTED_EXAMPLE_REQUIRED')
@@ -55,8 +59,17 @@ class PersistentExampleExtension(CensusExtension):
             torch.npu.current_stream().synchronize()
             self._v2_example_boundary.update(accepting=False,inflight=0)
             return dict(rank=self.rank,owner=options['owner'],inflight=0,device_readers_complete=True)
-        if action=='canary_start':self._v2_canary_rows=[];return dict(rank=self.rank,status='ARMED')
+        if action=='canary_start':
+            if self._v2_full_trace:
+                from row38_product import RowsExtension
+                return RowsExtension.rows_control(self,'trace_start',dict(phase=options.get('phase','normal')))
+            self._v2_canary_rows=[];return dict(rank=self.rank,status='ARMED')
         if action=='canary_end':
+            if self._v2_full_trace:
+                from row38_product import RowsExtension
+                row=RowsExtension.rows_control(self,'trace_stop',{})
+                require(len(row['hidden'])==len(row['logits'])==4,'V2_FOUR_HIDDEN_LOGITS_STEPS_REQUIRED')
+                return dict(rank=self.rank,all_finite=all(v['finite'] for k in ('hidden','logits') for step in row[k] for v in step),output={k:row[k] for k in ('hidden','logits')})
             torch.npu.current_stream().synchronize();rows=self._v2_canary_rows
             require(len(rows)==4,'V2_EXAMPLE_FOUR_REAL_MODEL_STEPS_REQUIRED')
             return dict(rank=self.rank,all_finite=all(r['finite'] for r in rows),output={'hidden':rows})
@@ -68,7 +81,8 @@ class PersistentExampleExtension(CensusExtension):
             r=self._demoncat_worker_fault_runtime
             return dict(rank=self.rank,leases=len(r._leases),owners=len(r._tenants))
         if action=='finish':
-            self._v2_canary_hook.remove();del self._v2_canary_hook
+            if self._v2_canary_hook is not None:self._v2_canary_hook.remove()
+            del self._v2_canary_hook
             return dict(rank=self.rank,status='EXAMPLE_OBSERVER_REMOVED')
         raise ValueError('EXAMPLE_ACTION_UNKNOWN')
 
@@ -137,19 +151,28 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             operator='v2-example',ingress=gate,run_canary=canary,canary_request={'tokens':4},
             control_boundary=lambda owner,snapshot:rpc('boundary',dict(owner=owner,snapshot=snapshot)))
         source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
+        report['source_manifest_sha256']=source_sha
         negative=create();negative.attach();report['missing_permit']=product_control_reply(negative.enable);save()
         require_negative=report['missing_permit']['exit_code']==4
         if not require_negative:raise RuntimeError('MISSING_PERMIT_NOT_STRUCTURED')
         for index in range(2):
+            if variant=='row21_param_perturb':
+                warm=[]
+                for _ in range(6):
+                    warm.append(canary())
+                    if len(warm)>=2 and warm[-1]==warm[-2] and all(r['all_finite'] for r in warm[-1]):break
+                else:raise RuntimeError('V2_BASELINE_UNSTABLE')
             rpc('permit',dict(attempt='v2-weight-'+str(index),source_sha=source_sha))
             client=create();row=dict(owner=client.identity.owner);report['scopes'].append(row)
             row['attach']=client.attach();row['enable']=client.enable();save()
+            row['baseline']=client.baseline
+            if variant=='row21_param_perturb':row['warmup']=warm
             if variant=='kv_value_cell':
                 def outside_range():
                     with gate.request({'tokens':5}):raise RuntimeError('RANGE_GATE_DID_NOT_REFUSE')
                 row['range_negative']=product_control_reply(outside_range)
                 if row['range_negative']['exit_code']!=4:raise RuntimeError('RANGE_NEGATIVE_NOT_STRUCTURED')
-            rpc('canary_start')
+            rpc('canary_start',dict(phase='fault'))
             with gate.request({'tokens':4}):row['fault_http']=send(prompt)
             row['fault_hidden']=rpc('canary_end')
             row['fault_hidden_changed']=row['fault_hidden']!=client.baseline
@@ -157,6 +180,10 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             if variant=='kv_value_cell':row['page_audit']=ex.collective_rpc('demoncat_kv_cancel_audit',args=())
             row['disable']=client.disable();row['detach']=client.detach();row['cleanup']=rpc('cleanup');save()
             if not all(r['leases']==r['owners']==0 for r in row['cleanup']):raise RuntimeError('RESOURCES_NOT_ZERO')
+            if variant=='row21_param_perturb':
+                row['off']=canary();row['health']=canary()
+                if row['baseline']!=row['off'] or row['off']!=row['health']:raise RuntimeError('V2_FULL_HIDDEN_LOGITS_RECOVERY_FAILED')
+                save()
         if variant=='kv_value_cell':
             rpc('permit',dict(attempt='v2-kv-http-cancel',source_sha=source_sha))
             client=create();cancel=dict(owner=client.identity.owner);report['cancel_scope']=cancel
@@ -202,4 +229,4 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             except subprocess.TimeoutExpired:server.kill();server.wait(timeout=15)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':main(variant='row21_param_perturb' if os.environ.get('DCAT_JOB_CASE')=='wave_persistent21' else 'weight_scale_half')

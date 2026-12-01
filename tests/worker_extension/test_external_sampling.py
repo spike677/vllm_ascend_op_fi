@@ -24,6 +24,7 @@ class SamplingConsumerTests(unittest.TestCase):
             self.assertEqual(event['changed_elements'],2 if fault else 0)
             self.assertLessEqual(event['changed'],int(event['applied']))
             self.assertFalse(event['sampling_score_is_probability'])
+            self.assertEqual(event['paired_output']['changed_elements'],2 if fault else 0)
             self.assertEqual(event['request_ids'],['actual-request'])
 
     def test_unrelated_division_is_not_intercepted(self):

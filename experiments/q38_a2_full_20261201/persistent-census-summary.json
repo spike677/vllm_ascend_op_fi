@@ -1,0 +1,203 @@
+{
+  "raw_sha256": "750f69d56bff94a6d49f03f07641820465525a9cfd9dbb641e26e3451f7fc90c",
+  "status": "CENSUS_COMPLETE_NOT_PRODUCT_ACCEPTANCE",
+  "qualification_granted": false,
+  "ranks": [
+    {
+      "rank": 0,
+      "operators": {
+        "npu::npu_quant_matmul": 2432,
+        "npu::npu_scatter_pa_kv_cache": 128,
+        "npu::npu_fused_infer_attention_score": 128,
+        "aten::linear": 8
+      },
+      "derived_copy_completeness": "UNPROVEN_REQUIRES_SOURCE_AND_READER_AUDIT",
+      "mlp_count": 64,
+      "activation_classes": [
+        "vllm_ascend.ops.activation.AscendSiluAndMul"
+      ],
+      "vocabulary_modules": {
+        "language_model.model.embed_tokens": {
+          "class_name": "vllm_ascend.ops.vocab_parallel_embedding.AscendVocabParallelEmbedding",
+          "num_embeddings_per_partition": 124160,
+          "org_vocab_size": 248320,
+          "shard_indices": {
+            "org_vocab_start_index": 0,
+            "org_vocab_end_index": 124160,
+            "num_org_elements": 124160,
+            "added_vocab_start_index": 248320,
+            "added_vocab_end_index": 248320
+          }
+        },
+        "language_model.lm_head": {
+          "class_name": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "num_embeddings_per_partition": 124160,
+          "org_vocab_size": 248320,
+          "shard_indices": {
+            "org_vocab_start_index": 0,
+            "org_vocab_end_index": 124160,
+            "num_org_elements": 124160,
+            "added_vocab_start_index": 248320,
+            "added_vocab_end_index": 248320
+          }
+        }
+      },
+      "vocabulary_parameters": [
+        {
+          "name": "language_model.model.embed_tokens.weight",
+          "shape": [
+            124160,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "contiguous": true,
+          "numel": 635699200,
+          "bytes": 1271398400,
+          "storage_id": "187665571692096",
+          "storage_offset": 0,
+          "format": null
+        },
+        {
+          "name": "language_model.lm_head.weight",
+          "shape": [
+            124160,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "contiguous": true,
+          "numel": 635699200,
+          "bytes": 1271398400,
+          "storage_id": "187665589052768",
+          "storage_offset": 0,
+          "format": null
+        }
+      ],
+      "non_qmm_readers": {
+        "language_model.lm_head.weight": {
+          "operator": "aten::linear",
+          "argument": "weight",
+          "calls": 8,
+          "requests": [
+            "cmpl-88970daa8d801f98-0-b5f8cd1f",
+            "cmpl-9a521c09e826c002-0-bd89a9d8"
+          ],
+          "readers": [
+            {
+              "operator": "aten::linear",
+              "argument": "weight"
+            }
+          ]
+        }
+      },
+      "parameter_count": 1571,
+      "observed_parameter_count": 609,
+      "scale_count": 704
+    },
+    {
+      "rank": 1,
+      "operators": {
+        "npu::npu_quant_matmul": 2432,
+        "npu::npu_scatter_pa_kv_cache": 128,
+        "npu::npu_fused_infer_attention_score": 128,
+        "aten::linear": 8
+      },
+      "derived_copy_completeness": "UNPROVEN_REQUIRES_SOURCE_AND_READER_AUDIT",
+      "mlp_count": 64,
+      "activation_classes": [
+        "vllm_ascend.ops.activation.AscendSiluAndMul"
+      ],
+      "vocabulary_modules": {
+        "language_model.model.embed_tokens": {
+          "class_name": "vllm_ascend.ops.vocab_parallel_embedding.AscendVocabParallelEmbedding",
+          "num_embeddings_per_partition": 124160,
+          "org_vocab_size": 248320,
+          "shard_indices": {
+            "org_vocab_start_index": 124160,
+            "org_vocab_end_index": 248320,
+            "num_org_elements": 124160,
+            "added_vocab_start_index": 248320,
+            "added_vocab_end_index": 248320
+          }
+        },
+        "language_model.lm_head": {
+          "class_name": "vllm_ascend.ops.vocab_parallel_embedding.AscendParallelLMHead",
+          "num_embeddings_per_partition": 124160,
+          "org_vocab_size": 248320,
+          "shard_indices": {
+            "org_vocab_start_index": 124160,
+            "org_vocab_end_index": 248320,
+            "num_org_elements": 124160,
+            "added_vocab_start_index": 248320,
+            "added_vocab_end_index": 248320
+          }
+        }
+      },
+      "vocabulary_parameters": [
+        {
+          "name": "language_model.model.embed_tokens.weight",
+          "shape": [
+            124160,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "contiguous": true,
+          "numel": 635699200,
+          "bytes": 1271398400,
+          "storage_id": "187665463605600",
+          "storage_offset": 0,
+          "format": null
+        },
+        {
+          "name": "language_model.lm_head.weight",
+          "shape": [
+            124160,
+            5120
+          ],
+          "stride": [
+            5120,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "contiguous": true,
+          "numel": 635699200,
+          "bytes": 1271398400,
+          "storage_id": "187665480970368",
+          "storage_offset": 0,
+          "format": null
+        }
+      ],
+      "non_qmm_readers": {
+        "language_model.lm_head.weight": {
+          "operator": "aten::linear",
+          "argument": "weight",
+          "calls": 8,
+          "requests": [
+            "cmpl-88970daa8d801f98-0-b5f8cd1f",
+            "cmpl-9a521c09e826c002-0-bd89a9d8"
+          ],
+          "readers": [
+            {
+              "operator": "aten::linear",
+              "argument": "weight"
+            }
+          ]
+        }
+      },
+      "parameter_count": 1571,
+      "observed_parameter_count": 609,
+      "scale_count": 704
+    }
+  ]
+}

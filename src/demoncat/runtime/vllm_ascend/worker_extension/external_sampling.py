@@ -35,6 +35,9 @@ class _NoiseConsumer(TorchDispatchMode):
             token=site.region_leases.acquire(q);site.pending[token]=event
             event['before_sha256']=fingerprint(q)
             event['model_probability_sha256']=fingerprint(self.probs)
+            # A/q is a sampling score, not a model probability. Compare the
+            # real division output to the same probabilities and original q.
+            control=self.probs.clone()/q
             try:
                 value=q.clone();value[:,1::2]*=2.0
                 if site.fault:
@@ -46,6 +49,9 @@ class _NoiseConsumer(TorchDispatchMode):
                 site.region_leases.consumed(token);event['consumed']=True
                 event['sampling_score_sha256']=fingerprint(output)
                 event['sampling_score_is_probability']=False
+                from fault_injection.effect_summary import numeric_change
+                event['paired_output']=numeric_change(control.cpu(),output.detach().cpu())
+                event['sampling_probability_unchanged_before_division']=True
                 if site.fault:site.region_leases.restore(token)
                 else:site.region_leases.release_unmodified(token)
                 event['restored_sha256']=fingerprint(q)

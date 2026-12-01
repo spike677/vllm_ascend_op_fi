@@ -23,6 +23,10 @@ class WeightScaleProvider(Scope):
     persistent_protocol_version=2
     continuous_protocol=True
     execution_boundary='python_hook'
+    maximum_backup_bytes=1024*1024
+
+    def replacement(self):return self.scale*0.5
+
     def __init__(self,worker,model,worker_identity,*,mechanism,region_kind):
         super().__init__(worker,model,worker_identity)
         require(region_kind=='persistent_weight','V2_EXAMPLE_WEIGHT_ONLY')
@@ -69,11 +73,18 @@ class WeightScaleProvider(Scope):
                 if match:
                     require(exact(scale,provider.regions.leases._get(provider.regions.entries['scale']['token'])['expected']),
                             'V2_ACTUAL_CONSUMER_SCALE_BYTES_CHANGED')
+                    original_values=dict(values)
+                    original_values['scale']=provider.regions.leases._get(provider.regions.entries['scale']['token'])['backup']
+                    control=func(**original_values)
                 result=func(*args,**kwargs)
                 if match:
+                    from fault_injection.effect_summary import numeric_change
+                    from fault_injection.sites.mla28 import fingerprint
                     provider.regions.consumed('scale','npu::npu_quant_matmul:scale',request_generation=provider.current_request)
                     provider.requests.append(dict(request_id=provider.current_request,consumer='npu::npu_quant_matmul',
-                        consumed_changed_scale=True,device_read_complete=True))
+                        consumed_changed_scale=True,device_read_complete=True,
+                        input_before_sha256=fingerprint(original_values['scale']),input_after_sha256=fingerprint(scale),
+                        paired_output=numeric_change(control.detach().cpu(),result.detach().cpu())))
                 return result
         def execute(scheduler,*args,**kwargs):
             ids=list(scheduler.num_scheduled_tokens)
@@ -110,7 +121,7 @@ class WeightScaleProvider(Scope):
         if action=='prepare':self.boundary()
         elif action=='register':
             leases=RegionLeases(owner,generation,stream=torch.npu.current_stream,complete=lambda s:s.synchronize())
-            self.regions=PersistentRegions(leases,boundary=self.boundary,maximum_bytes=1024*1024)
+            self.regions=PersistentRegions(leases,boundary=self.boundary,maximum_bytes=self.maximum_backup_bytes)
             self.regions.prepare([PersistentRegion('scale',self.scale,'persistent_weight',self.allocation,
                 lambda:identity(self.module.weight_scale),('npu::npu_quant_matmul:scale',),())])
             self._registered=True
@@ -123,7 +134,7 @@ class WeightScaleProvider(Scope):
             # Invalidate the unused derived copy instead of silently keeping a
             # stale visible copy; unknown access paths fail, never get invented.
             del self.module.weight_scale_fp32;self.invalidated=True
-            self.regions.write('scale',self.scale*0.5);self.enabled=True
+            self.regions.write('scale',self.replacement());self.enabled=True
         elif action in ('disable','unregister','clean','abort','recover'):
             self.close()
             if action in ('unregister','clean'):self._registered=False

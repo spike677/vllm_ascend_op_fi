@@ -1,0 +1,99 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796141544234372725",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796141544234372725/wave_quant",
+        "exit_code": 0
+      },
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796141544234372725/wave_vision",
+        "exit_code": 0
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-01T16:34:30.373026+00:00"
+  },
+  "jobs": [
+    {
+      "case": "wave_quant",
+      "exit": {
+        "started_epoch": 1796141554.6698325,
+        "job_env_sha256": "4fa46d0b7ad9ed07be74d63fac0be73e7c4809904b2a5f3f00ca673b21a3b7c9",
+        "exit_code": 0,
+        "seconds": 917.7145419120789
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796141544234372725/wave_quant/evidence/report.json",
+        "bytes": 16778761,
+        "sha256": "8dbb8bd62ae07f5559e275c77785817c6b592307cac3cb204588d51775289719",
+        "status": "COMPLETE_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "91cbba06c0dace0174fb7aff676a42ccba7cc28758cf7db8883dbb700df323b4",
+        "scopes": []
+      },
+      "mechanisms": [
+        {
+          "mechanism": "external.quant_result_saturation",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        },
+        {
+          "mechanism": "external.row37_rounding_trunc",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        }
+      ]
+    },
+    {
+      "case": "wave_vision",
+      "exit": {
+        "started_epoch": 1796142472.4658074,
+        "job_env_sha256": "08425d848a4d54874cf8754ba87d621495750d0cbc67b725cc7baf447b804049",
+        "exit_code": 0,
+        "seconds": 396.5467174053192
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796141544234372725/wave_vision/evidence/report.json",
+        "bytes": 1209276,
+        "sha256": "5c3dfd3aa2253268b66a05e21980364af87d84840ff9d2909b869ad809920207",
+        "status": "COMPLETE_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "91cbba06c0dace0174fb7aff676a42ccba7cc28758cf7db8883dbb700df323b4",
+        "scopes": []
+      },
+      "mechanisms": [
+        {
+          "mechanism": "external.conv3d_compute_downcast",
+          "status": "TWO_OWNERS_PENDING_REVIEW",
+          "scopes": 2
+        }
+      ]
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-01T16:12:24.658372+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-01T16:34:30.345609+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

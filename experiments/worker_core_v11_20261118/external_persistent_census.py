@@ -7,6 +7,7 @@ from demoncat.runtime.vllm_ascend.controller import DemoncatWorkerExtension
 class CensusExtension(DemoncatWorkerExtension):
     def demoncat_persistent_census(self,action):
         import torch
+        import torch_npu
         from torch.utils._python_dispatch import TorchDispatchMode
         from fault_injection.engines.region_lease import identity
         if action=='start':
@@ -43,7 +44,8 @@ class CensusExtension(DemoncatWorkerExtension):
                     descriptor=dict(name=label,shape=list(tensor.shape),stride=list(tensor.stride()),dtype=str(tensor.dtype),
                         contiguous=tensor.is_contiguous(),numel=tensor.numel(),bytes=tensor.numel()*tensor.element_size(),
                         storage_id=str(tensor.untyped_storage()._cdata),storage_offset=tensor.storage_offset(),
-                        format=int(torch.npu.get_npu_format(tensor)) if hasattr(torch.npu,'get_npu_format') else None)
+                        format=int(torch_npu.get_npu_format(tensor)),
+                        storage_bytes=tensor.untyped_storage().nbytes())
                     parameters.append(descriptor)
                     if 'scale' in attr:descriptors.append(descriptor)
             data=dict(rank=self.rank,full_attention_modules=full,scales=descriptors,implementations=implementations,
