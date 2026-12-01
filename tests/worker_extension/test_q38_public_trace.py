@@ -59,7 +59,7 @@ class TraceTests(unittest.TestCase):
         ex=Executor([copy.deepcopy(batch),copy.deepcopy(batch)]);calls=[]
         def infer(prompts):
             calls.append(prompts)
-            return dict(choices=[dict(index=i) for i in range(8)])
+            return dict(choices=[dict(index=i) for i in range(8)],usage=dict(completion_tokens=32))
         prompts=['prompt-'+str(i) for i in range(8)]
         result=stable_baseline(ex,infer,prompts,batched=True)
         self.assertEqual(calls,[prompts,prompts])
@@ -68,8 +68,23 @@ class TraceTests(unittest.TestCase):
 
     def test_eight_replies_do_not_prove_eight_rows_in_the_actual_forward(self):
         ex=Executor([trace()])
-        with self.assertRaisesRegex(ValueError,'B8_ACTUAL_LOGITS_ROWS_REQUIRED'):
-            capture(ex,lambda p:dict(choices=[dict(index=i) for i in range(8)]),['p']*8,'normal',batched=True)
+        with self.assertRaisesRegex(ValueError,'B8_COMPLETE_32_LOGITS_ROWS_AND_ACTUAL_B8_REQUIRED'):
+            capture(ex,lambda p:dict(choices=[dict(index=i) for i in range(8)],usage=dict(completion_tokens=32)),['p']*8,'normal',batched=True)
+
+    def test_staggered_actual_b8_covers_all_32_generated_positions(self):
+        from public_trace import validate_batch
+        batch=trace(steps=5)
+        for rank in batch:
+            for step,n in zip(rank['logits'],[2,8,8,8,6]):step[0]['shape'][0]=n
+        self.assertEqual(validate_batch(batch),5)
+        bad=copy.deepcopy(batch);bad[1]['logits'][-1][0]['shape'][0]=5
+        with self.assertRaisesRegex(ValueError,'COMPLETE_32'):validate_batch(bad)
+        bad=copy.deepcopy(batch)
+        for rank in bad:
+            for step,n in zip(rank['logits'],[6,6,6,7,7]):step[0]['shape'][0]=n
+        with self.assertRaisesRegex(ValueError,'ACTUAL_B8'):validate_batch(bad)
+        record=dict(request_mode='B8_REQUEST_LIST',steps=5,warmup=[batch,batch],normal=batch,off=batch,health=batch)
+        self.assertTrue(verify(record))
 
     def test_missing_b8_response_still_removes_hooks(self):
         ex=Executor([trace()])

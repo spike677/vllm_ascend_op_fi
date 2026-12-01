@@ -148,7 +148,7 @@ def main():
                 endpoint='/v1/chat/completions'
             else:payload=dict(common,prompt=text);endpoint='/v1/completions'
             start=time.monotonic();reply=ex.post(endpoint,payload)
-            return dict(seconds=time.monotonic()-start,api_id=reply.get('id'),choices=reply['choices'])
+            return dict(seconds=time.monotonic()-start,api_id=reply.get('id'),choices=reply['choices'],usage=reply.get('usage'))
         if a.alias_diagnostics:
             ex.collective_rpc('demoncat_acceptance_bootstrap',args=('alias_diagnostics',{}))
         canary_text='Describe this image briefly.' if visual else 'Explain briefly why the sky appears blue.'
@@ -345,6 +345,8 @@ def main():
     except BaseException as error:
         report.update(status='FAILED',error=repr(error),traceback=traceback.format_exc(),
                       status_diagnostic=getattr(error,'status_diagnostic',None));save()
+        if getattr(error,'recovery_trace_diagnostic',None) is not None:
+            report['recovery_trace_diagnostic']=error.recovery_trace_diagnostic;save()
         if server is not None and server.poll() is None:
             try:
                 report['failure_audit']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{}))

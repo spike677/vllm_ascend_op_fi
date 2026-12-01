@@ -87,3 +87,6 @@
 
 - 真实B8采集先后发现两个工具接线缺口：复用的row38只读观察器默认限定1行logits；hash-only基线又会清空串行参考ID。分别在作业启动阶段主动停止本项目容器（89.84秒、48.03秒），exit137来自本次docker stop，不是外部kill、OOM或注入失败。operator-abort原件与隔离结束记录均保留。
 - 工具最小修正：仅显式hash_only=true时允许完整多行张量SHA采集，并保留既有串行参考ID；原row38默认单行守卫及固定token概率行为不变。真实Torch夹具覆盖串行normal→B8 normal→串行off和默认多行拒绝，27项CPU通过（cpu-1796157623534998200.json），随后用新快照重跑B8。
+
+- B8补验在注入前触发RECOVERY_TRACE_ALL_STEPS_REQUIRED（315.69秒）：旧观察逻辑错误地固定8请求总计4次前向，没有涵盖实际调度分批；本轮没有保存失败trace内容，不能据此判GDN或精度缺陷。两rank审计全零、health200，2026-12-01T20:47:13.039405Z解除隔离。保留原件及b8-forward-count-review.json。
+- 最小修正按完整生成量核对：API真实8个choice、completion_tokens=32；逐rank完整hidden/logits，所有实际logits行合计32，存在真实8行调用，两个rank调度行数签名相同。预热仍最多6轮，连续两轮完整张量逐位一致，OFF/health精确一致，不放宽误差。失败/不稳定时保留原始trace。40项CPU通过，下一轮有界验证；若仍不稳定则停止并报具体缺口，不继续盲改。
