@@ -283,3 +283,19 @@ external.row14_fp8_token_pre_saturating：三循环独立审查及便携证据�
 离线ΔNLL=0.06975587974291819，PPL比=1.0722463922365877，非有限数=0。汇总R1-kv-f8tokpre-summary.json SHA `a4176cb95837c057ae27682254e64bb5b57548ad1f6c809acaea0ed5d9571fba`；原件索引SHA `bbbe6f622ecdd8bb65930a9a1d6e5354be49d875d776877aa965895d9b869591`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+## D041 · 新收尾项审查与续跑
+
+external.row14_fp8_head_pre_saturating：三循环独立审查及便携证据门禁通过；287.183秒，实际目标16。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":1024,"attempted":1024,"changed":1024,"consumed":1024,"eligible":1024,"failed":0,"observed":1024,"restored":1024}},{"rank":1,"counts":{"applied":1024,"attempted":1024,"changed":1024,"consumed":1024,"eligible":1024,"failed":0,"observed":1024,"restored":1024}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}},{"rank":1,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}},{"rank":1,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}}]}]`。
+
+离线ΔNLL=0.047435780873609064，PPL比=1.0485788601406687，非有限数=0。汇总R1-kv-f8headpre-summary.json SHA `7f32ae33854541a906c0c99c38072623240b85d100972be72f95a69212a2682c`；原件索引SHA `49cd07ca0f98566e933eacfa887887ec2d79724e2d4370eb6db94464c6a31b0f`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+## D042 · 检查点18与十八项原件关联
+
+检查点18的完整原件SHA `84426c5f5a3fa54c2feb1df480a481ac4f3879c4fb43f62cc76adaa736bc0b1a`，727174字节。逐项执行现有verify_checkpoint，18项均通过；审查R1-checkpoint18-review.json SHA `e525958e3c0f5bd1dee75b05eb2163b5ed9e226ea05edcabeb0407af2157b701`。原件映射R1-collection-18-index.json SHA `b14cecd460424f2916de6e2a3e20722b8178ebaacc95c97db4bf15d821918daf`。
+
+初次读取时检查点尚未落盘，未生成通过记录；落盘后发现早期摘要的文件引用字段形状不同，改用已归档R1-twelve-collection-index的真实映射并逐一验证SHA，再复核原件。未补默认值、修改标量原件、修改产品或放宽门禁。计划统一R1_review当前引用并更新18项保护检查点，历史检查点6/12和原件保留。仍只记验收侧通过，RF及L3待完成。
