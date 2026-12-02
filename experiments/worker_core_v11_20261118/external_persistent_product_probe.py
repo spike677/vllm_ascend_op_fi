@@ -195,6 +195,12 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
                 row['off']=canary();row['health']=canary()
                 if row['baseline']!=row['off'] or row['off']!=row['health']:raise RuntimeError('V2_FULL_HIDDEN_LOGITS_RECOVERY_FAILED')
                 save()
+        if variant=='row21_param_perturb':
+            from dcat_smoke import run as dcat_run
+            rpc('permit',dict(attempt='dcat-persistent',source_sha=source_sha))
+            def user_request():
+                with gate.request({'tokens':4}):return send(prompt)
+            report['dcat_smoke']=dcat_run(root/'dcat-persistent',create(),user_request,lambda:rpc('cleanup'));save()
         if variant=='kv_value_cell':
             rpc('permit',dict(attempt='v2-kv-http-cancel',source_sha=source_sha))
             client=create();cancel=dict(owner=client.identity.owner);report['cancel_scope']=cancel

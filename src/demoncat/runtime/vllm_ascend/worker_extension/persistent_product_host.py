@@ -48,8 +48,17 @@ class PersistentProductClient(ProductClient):
 
     def capabilities(self):
         if not self.clients:self.attach()
-        # Runtime discovery includes trusted v2 registrations; no v1 profile RPC.
-        return self.host.discover_workers()
+        # Read Worker-produced identity, not host-inferred qualification.
+        rows=self.host._broadcast('demoncat_capabilities')
+        require(len(rows)==len(self.members),'EXTERNAL_V2_CAPABILITY_RANKS_REQUIRED')
+        result=[]
+        for member in self.members:
+            matches=[r for r in rows if r.get('status')=='CAPABILITIES' and r.get('worker')==member]
+            require(len(matches)==1,'EXTERNAL_V2_CAPABILITY_WORKER_MISMATCH')
+            providers=[p for p in matches[0].get('providers',[]) if p.get('mechanism')==self.config.mechanism and p.get('implementation_version')=='2']
+            require(len(providers)==1 and isinstance(providers[0].get('product_capability'),dict),'EXTERNAL_V2_PRODUCT_CAPABILITY_UNREVIEWED')
+            result.append(deepcopy(providers[0]['product_capability']))
+        return result
 
     def enable(self,scope=None):
         with self._lock:

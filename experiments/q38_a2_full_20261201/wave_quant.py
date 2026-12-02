@@ -285,6 +285,11 @@ def main():
                     if os.environ.get('DCAT_JOB_CASE')!='wave_approved_quant':
                         assert scope['effect_observed'],'QUANT_FINAL_PROBABILITY_UNCHANGED'
                     save()
+            if mechanism=='10.qmm_pertoken_scale_gain' and all(s.get('effect_observed') for s in item['scopes']):
+                from dcat_smoke import run as dcat_run
+                boot('permit',mechanisms=[mechanism],attempt='dcat-external',source_manifest_sha256=source_sha)
+                item['dcat_smoke']=dcat_run(root/'dcat-external',client(),lambda:infer(prompt),lambda:boot('audit'))
+                boot('remove_permit')
             item['status']='TWO_OWNERS_EFFECT_NOT_OBSERVED' if any(s.get('effect_observed') is False for s in item['scopes']) else 'TWO_OWNERS_PENDING_REVIEW';save()
         report['status']='COMPLETE_PENDING_REVIEW';save()
     except BaseException:

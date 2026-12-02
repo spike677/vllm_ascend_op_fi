@@ -5,7 +5,7 @@ existing WorkerFaultRuntime. Registration is inert and grants no qualification.
 Version one is serial text on the already source-validated runner/model routes.
 """
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import inspect
 from pathlib import Path
@@ -57,6 +57,7 @@ def register_external_site(worker, spec, *, authority, operator):
             and authority.authorize_operator(operator, 'register_external_site') is True,
             'EXTERNAL_TRUSTED_DEPLOYMENT_AUTHORITY_REQUIRED')
     require(type(spec) is ExternalSite, 'EXTERNAL_TYPED_SPEC_REQUIRED')
+    spec=replace(spec,mechanism=canonical_name(spec.mechanism))
     require(spec.stage in ('model', 'sampler', 'vision'), 'EXTERNAL_STAGE_UNSUPPORTED')
     require(spec.region_kind == 'transient', 'EXTERNAL_V1_PERSISTENT_WEIGHT_OR_KV_RESTORE_UNPROVEN')
     from .external_request_range import generation_limit
@@ -82,6 +83,7 @@ def register_external_site(worker, spec, *, authority, operator):
 
 
 def external_site(worker, mechanism, *, validate=False):
+    mechanism=canonical_name(mechanism)
     pair = getattr(worker, ATTRIBUTE, {}).get(mechanism)
     if pair is None:
         return None

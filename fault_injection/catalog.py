@@ -33,6 +33,22 @@ class Capability:
 
 
 CAPABILITIES = (
+    Capability('3.act_fn_output_fp16_round', 'SwiGLU output to real DynamicQuant consumer', 'trusted_external_product_only',
+        'CPU passed; development NPU evidence is not final qualification',
+        'Requires explicitly registered source-bound site and current permit; fixed named variant only',
+        'fault_injection/sites/approved_quant.py', None, None, ('FINAL_IDENTITY_REGRESSION_REQUIRED',), None),
+    Capability('10.qmm_pertoken_scale_gain', 'private pertoken_scale at real QMM input', 'trusted_external_product_only',
+        'CPU passed; development NPU evidence is not final qualification',
+        'Requires explicitly registered source-bound site and current permit; fixed named variant only',
+        'fault_injection/sites/approved_quant.py', None, None, ('FINAL_IDENTITY_REGRESSION_REQUIRED',), None),
+    Capability('11.faulty_requant_half', 'projection input before original DynamicQuant and QMM', 'trusted_external_product_only',
+        'CPU passed; development NPU evidence is not final qualification',
+        'Requires explicitly registered source-bound site and current permit; fixed named variant only',
+        'fault_injection/sites/approved_quant.py', None, None, ('FINAL_IDENTITY_REGRESSION_REQUIRED',), None),
+    Capability('32.conv3d_input_e4m3range_fakequant', 'actual Conv3d input only with unchanged weight and bias', 'trusted_external_product_only',
+        'CPU passed; development NPU evidence is not final qualification',
+        'Requires explicitly registered source-bound site and current permit; fixed named variant only',
+        'fault_injection/sites/conv_precision.py', None, None, ('FINAL_IDENTITY_REGRESSION_REQUIRED',), None),
     Capability('20.operator_input_precision_transform', 'real Conv3d operands and original output consumer', 'continuous_product_only',
         'CPU development; NPU qualification pending', 'Qwen3.8 visual Conv3d only; separate from Native buffer substitution',
         'fault_injection/sites/conv_precision.py', None, None, ('NATIVE_VALIDATION_PENDING',), None),

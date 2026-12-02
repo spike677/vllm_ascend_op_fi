@@ -130,9 +130,11 @@ class PersistentWorkerRuntime(WorkerFaultRuntime):
     def invoke(self,worker,action,payload=None):
         result=super().invoke(worker,action,payload)
         if action=='capabilities' and result.get('status')=='CAPABILITIES':
+            from .persistent_cli_capabilities import capability
             result['providers'] += [dict(mechanism=name,implementation_version='2',
                 region_kind=spec.region_kind,attachment='trusted_persistent_v2_bootstrap',
-                source_sha256=spec.source_sha256,qualification_granted=False)
+                source_sha256=spec.source_sha256,qualification_granted=False,
+                product_capability=capability(worker,spec))
                 for name,(spec,_) in sorted(getattr(worker,ATTRIBUTE,{}).items())]
         return result
 

@@ -73,13 +73,20 @@ class CoreDiscoveryTests(unittest.TestCase):
 class RegistryTests(unittest.TestCase):
     def test_inventory_retains_history_but_fault25_has_no_rpc_route(self):
         manifest = registry.worker_core_manifest()
-        self.assertEqual(manifest['mechanism_count'], 26)
+        self.assertEqual(manifest['mechanism_count'], 30)
         self.assertEqual(manifest['rpc_provider_count'], 25)
         self.assertEqual(len(provider_capabilities()), 25)
         pending = [r for r in manifest['mechanisms'] if not r['rpc_available']]
-        self.assertEqual([row['mechanism'] for row in pending], ['25.reduce_scatter'])
-        self.assertEqual(pending[0]['status'], 'UNSUPPORTED')
-        self.assertIsNone(pending[0]['entrypoint'])
+        self.assertEqual({row['mechanism'] for row in pending}, {
+            '25.reduce_scatter', '3.act_fn_output_fp16_round', '10.qmm_pertoken_scale_gain',
+            '11.faulty_requant_half', '32.conv3d_input_e4m3range_fakequant'})
+        unsupported = next(row for row in pending if row['mechanism'] == '25.reduce_scatter')
+        self.assertEqual(unsupported['status'], 'UNSUPPORTED')
+        self.assertIsNone(unsupported['entrypoint'])
+        for row in pending:
+            if row is not unsupported:
+                self.assertIsNone(row['route'])
+                self.assertFalse(row['qualification_granted'])
         self.assertTrue(all(r['qualification_required'] and not r['qualification_granted'] for r in manifest['mechanisms']))
         attention = [r for r in manifest['mechanisms'] if r['mechanism'].startswith(('28.', '33.'))]
         self.assertEqual(len(attention), 4)
@@ -144,8 +151,10 @@ class RegistryTests(unittest.TestCase):
     def test_enumeration_is_detached_and_never_loads_native_provider(self):
         with patch('importlib.import_module') as loader:
             manifest = registry.worker_core_manifest()
-            manifest['mechanisms'][0]['route']['operators'].clear()
-            self.assertTrue(registry.worker_core_manifest()['mechanisms'][0]['route']['operators'])
+            row = next(r for r in manifest['mechanisms'] if r['mechanism'] == '20.buffer_substitute')
+            row['route']['operators'].clear()
+            fresh = next(r for r in registry.worker_core_manifest()['mechanisms'] if r['mechanism'] == row['mechanism'])
+            self.assertTrue(fresh['route']['operators'])
             loader.assert_not_called()
 
     def test_existing_native_factory_and_tensor_routes_remain_exact(self):

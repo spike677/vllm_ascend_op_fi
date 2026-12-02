@@ -17,6 +17,10 @@ def configure_product_profiles(worker, *, profiles, authority, operator):
     require(authority_for(worker) is authority and authority.authorize_operator(operator, 'configure_product_profiles') is True,
             'TRUSTED_PRODUCT_DEPLOYMENT_AUTHORITY_REQUIRED')
     require(type(profiles) is dict and profiles and not hasattr(worker, ATTRIBUTE), 'PRODUCT_PROFILES_ALREADY_SET_OR_EMPTY')
+    from .approved_external_names import canonical_name
+    profiles=deepcopy(profiles)
+    for profile in profiles.values():
+        if type(profile) is dict:profile['mechanism']=canonical_name(profile.get('mechanism'))
     for name, profile in profiles.items():
         from .external_provider import external_site
         external = external_site(worker, profile.get('mechanism'), validate=True)

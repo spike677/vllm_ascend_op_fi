@@ -358,6 +358,10 @@ def main():
                 raw=canonical(effect)+b'\n';target_effect.write_bytes(raw)
                 page=summarize(effect,raw);verify(page)
                 (root/('effect_'+key+'_page.json')).write_bytes(canonical(page)+b'\n')
+                if mechanism=='18.api_half' and os.environ.get('DCAT_JOB_CASE')=='public_core':
+                    from dcat_smoke import run as dcat_run
+                    report['dcat_smoke']=dcat_run(root/'dcat-public',factory(),lambda:inference('What is seven plus six?'),lambda:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{})))
+                    save()
                 ex.collective_rpc('demoncat_acceptance_bootstrap',args=('remove_permit',{}))
     except BaseException as error:
         report.update(status='FAILED',error=repr(error),traceback=traceback.format_exc(),

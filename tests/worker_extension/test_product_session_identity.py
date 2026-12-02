@@ -34,4 +34,6 @@ class SessionContract(unittest.TestCase):
         for old,new in aliases.items():
             self.assertEqual(ExternalFaultConfig('external',old).mechanism,new)
             n,v=new.split('.',1);self.assertEqual(ExternalFaultConfig(int(n),v).mechanism,new)
+            from demoncat.runtime.vllm_ascend.worker_extension.config import FaultConfig
+            self.assertEqual(FaultConfig.from_dict(dict(fault_id=int(n),variant=v)).mechanism,new)
         with self.assertRaises(ValueError):ExternalFaultConfig(3,'unreviewed')
