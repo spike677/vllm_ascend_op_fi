@@ -299,3 +299,9 @@ external.row14_fp8_head_pre_saturating：三循环独立审查及便携证据门
 检查点18的完整原件SHA `84426c5f5a3fa54c2feb1df480a481ac4f3879c4fb43f62cc76adaa736bc0b1a`，727174字节。逐项执行现有verify_checkpoint，18项均通过；审查R1-checkpoint18-review.json SHA `e525958e3c0f5bd1dee75b05eb2163b5ed9e226ea05edcabeb0407af2157b701`。原件映射R1-collection-18-index.json SHA `b14cecd460424f2916de6e2a3e20722b8178ebaacc95c97db4bf15d821918daf`。
 
 初次读取时检查点尚未落盘，未生成通过记录；落盘后发现早期摘要的文件引用字段形状不同，改用已归档R1-twelve-collection-index的真实映射并逐一验证SHA，再复核原件。未补默认值、修改标量原件、修改产品或放宽门禁。计划统一R1_review当前引用并更新18项保护检查点，历史检查点6/12和原件保留。仍只记验收侧通过，RF及L3待完成。
+
+## D043 · 十八项离线效果与实际目标汇总
+
+R1-eighteen-effects-census.json 汇总18项、1491条机制—实际目标记录，SHA `ec17408864d76f552792526a3a110c02fe7312aab37c9f1fe7921a3f71ab07d5`。逐项核对原汇总、内容地址验收记录、census和效果原件SHA；早期row10使用相对对象路径及summary封装，按实际结构读取，不制造缺字段或修改原件。保留R1-nine-effects-census.json历史文件。
+
+这是阶段产物，剩余31项尚无本轮完整审查，全部正式资格仍待RF/L3。效果含ΔNLL、PPL比、KL/JS、完整指纹变化及非有限说明，不以截断文本自动认定答案错误，不分E1–E4。
