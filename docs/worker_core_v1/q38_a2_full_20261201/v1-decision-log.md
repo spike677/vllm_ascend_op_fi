@@ -411,3 +411,13 @@ external.row21_param_perturb：三循环独立审查及便携证据门禁通过�
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
 
 28适用性补充：当前命名代理只覆盖fresh prefill；源码fia28_query_partition.py明确把decode/cached prefix记为DECODE_OR_CACHED_PREFIX_OUTSIDE_PREFILL_VARIANT。本轮两rank首循环observed=1024、eligible/applied/consumed/restored=256，后两循环512/128。保留观察调用与合格调用的区别，不把decode写成已注入，不扩大历史效果代理的资格说明。
+
+## D056 · 新收尾项审查与续跑
+
+18.variance_over4：三循环独立审查及便携证据门禁通过；400.591秒，实际目标161。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":10304,"attempted":10304,"changed":10304,"consumed":10304,"eligible":10304,"failed":0,"observed":10304,"restored":10304}},{"rank":1,"counts":{"applied":10304,"attempted":10304,"changed":10304,"consumed":10304,"eligible":10304,"failed":0,"observed":10304,"restored":10304}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":5152,"attempted":5152,"changed":5152,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}},{"rank":1,"counts":{"applied":5152,"attempted":5152,"changed":5152,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":5152,"attempted":5152,"changed":5152,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}},{"rank":1,"counts":{"applied":5152,"attempted":5152,"changed":5152,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}}]}]`。
+
+离线ΔNLL=7.9271416679395，PPL比=2771.49362300656，非有限数=0。汇总R1-over18-summary.json SHA `d63ce0654ea3e2a3db16e49126c0fb14f8502c0f3ff304d081b0be0bc57758ac`；原件索引SHA `233aee60a44b655b5068fecaecac8102db80f838b62b919064882adaf4f81cb8`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
