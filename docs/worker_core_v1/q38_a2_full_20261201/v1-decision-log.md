@@ -475,3 +475,13 @@ R6源码1dcadf47，产品680文件及Native与R5完全一致，实现SHA保持 `
 ## D064 · 2026-12-02T19:56:52.183101+00:00 · R1到R6的直接产品差异证明
 
 用两个发布的完整manifest重算：19个新增或修改文件、661个不变，三份Native不变；与已审查R1→R5差异完全相同。R1-R6-impact-review.json SHA `c13593e6cd7c08d47a0713b3d735605224de8630feec61eaa20edf0a4dac3c53`，逐项保留49项正常语义审查及失败路径影响，附R5→R6全字节相同证明。该文件不是实机等价结果，旧发布通过项仍须RF逐项新进程精确复核。当前窗口和测试参数不变。
+
+## D065 · 2026-12-02T20:43:13.218656+00:00 · 新收尾项审查与续跑
+
+external.row37_rounding_trunc：三循环独立审查及便携证据门禁通过；3567.273秒，实际目标304。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":19456,"attempted":19456,"changed":19456,"consumed":19456,"eligible":19456,"failed":0,"observed":19456,"restored":19456}},{"rank":1,"counts":{"applied":19456,"attempted":19456,"changed":19456,"consumed":19456,"eligible":19456,"failed":0,"observed":19456,"restored":19456}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}},{"rank":1,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}},{"rank":1,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}}]}]`。
+
+离线ΔNLL=0.7916007292641273，PPL比=2.2069262918217483，非有限数=0。汇总R1-round37-summary.json SHA `907385eb17c8dec7a138e16a98445b5b77e0fcdc4f08ef4e8d029f1ea93145db`；原件索引SHA `749288092b0c3247c623e30a9b9e1b1740771f6b559cf1f81029e1746ccc8317`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
