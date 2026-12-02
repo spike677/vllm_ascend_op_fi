@@ -369,3 +369,13 @@ external.row21_param_perturb：三循环独立审查及便携证据门禁通过�
 离线ΔNLL=0.0037495759850842106，PPL比=1.0037566144394419，非有限数=0。汇总R1-rope22-summary.json SHA `5943eec5db9289bfaf2315112da58de9d087b6d2fc74d2b80f1e2a7cc1b50c75`；原件索引SHA `aaaa7bfc04269d374dfbc6d8ce21946059fd9a1d7f0dcfcfb3ace1598baaed63`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+## D051 · 新收尾项审查与续跑
+
+39.output_proxy：三循环独立审查及便携证据门禁通过；497.598秒，实际目标304。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":19456,"attempted":19456,"changed":19456,"consumed":19456,"eligible":19456,"failed":0,"observed":19456,"restored":19456}},{"rank":1,"counts":{"applied":19456,"attempted":19456,"changed":19456,"consumed":19456,"eligible":19456,"failed":0,"observed":19456,"restored":19456}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}},{"rank":1,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}},{"rank":1,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}}]}]`。
+
+离线ΔNLL=None，PPL比=None，非有限数=15892480。汇总R1-op39-summary.json SHA `d443109c933203340dafcd9ca9e7f88fffde6664b4832fba1977848d31ea8760`；原件索引SHA `f8927c03a7cb058c81c02d066beed6ffc33dc3f6c249776d4d8395a16d7e5229`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
