@@ -723,3 +723,7 @@ external.row38_entry_int8：三循环独立审查及便携证据门禁通过；9
 持久row14_fp8_head_post、18.api_half、external.module_input_gain在新Worker进程的logits/hidden/hit指纹与R1原验收精确一致，OFF/health、区域和资源恢复及收尾全部通过。独立链核验SHA `9ec0c05a996c909516d1b808b07de7e4ba26d96258ddd1e5d9078c17fb4f75af`。安装后dcat的三个代表各9条命令、真实请求、重复inject/clean退出4、all-rank audit=0，Host与两个Worker加载路径和文件SHA对上原wheel；Python兼容入口，不声称黄区ELF或免许可路径。B8同类路径已有R6证据。
 
 试点窗口exit0/隔离end；同镜像/驱动/固件/模型/软件身份核对后启动文本32项RF单循环：`/home/dcat-q38-full-20261201/p1-1796253260647911752`，PID 716644，源码清单`094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d`。原始3循环不重跑。余39次按文本32、B8、8K、视觉4、通信1推进；L3/P5尚未完成，不提前资格化。
+
+## D095 · 2026-12-02T23:24:17.461266+00:00 · P5原件归档第一部分
+
+48项验收侧内容地址对象、alias关闭原件、已审查的恢复/安装/窗口控制原件去重归档：844对象，原始8679266344字节，ZIP 945392605字节，SHA `f8685926eff01f5f231b1927f2b7ab95dfa282e10b9f0c8aed8bbb5c6497c098`。逐文件原SHA与ZIP解压字节SHA均验证，不替换原件，不授予资格。Git仅提交P5-acceptance-originals-r6-index.json；945MB原件包留在D盘evidence，供P5索引引用。RF新进程原件将独立成第二部分，不重写此归档。文本32项RF窗口仍运行，当前无已报告失败。
