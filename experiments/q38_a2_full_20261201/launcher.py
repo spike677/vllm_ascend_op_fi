@@ -84,7 +84,7 @@ for _case in ('wave_persistent2_requant','wave_persistent2_xor','wave_persistent
 def case_timeout(case):
     if case not in CASES:raise ValueError('UNKNOWN_JOB_CASE')
     full={'full_text':33000,'full_vision':8400,'full_communication':5400,'full_batch':2400,'full_rope8k':3600,
-        'cross_text':14400,'cross_vision':4200,'cross_communication':3600,'cross_batch':2400,'cross_rope8k':3600}
+        'cross_text':33000,'cross_vision':8400,'cross_communication':5400,'cross_batch':2400,'cross_rope8k':3600}
     if case in full:return full[case]
     # Declared before launch, including complete A/B/B controls for each item.
     # These are development groups, not a frozen full-profile qualification.
@@ -100,6 +100,20 @@ def window_timeout(cases):
     return sum(case_timeout(case) for case in cases)+300
 
 
+def run_command(case, requested=None):
+    command=list(CASES[case])
+    grouped=case in ('full_text','full_vision','full_communication','cross_text','cross_vision','cross_communication')
+    if case.startswith('cross_') and grouped and requested is None:
+        raise ValueError('CROSS_ACTUAL_DEPLOYMENT_GROUP_SELECTION_REQUIRED')
+    if requested is None:return command
+    if not grouped:raise ValueError('RUN_ONLY_GROUPED_PROFILE_REQUIRED')
+    profile=command[command.index('--profile')+1]
+    from shared_profile_sites import selected_run
+    selected=selected_run(PROFILES[profile],requested)
+    if '--run-only' in command:command=command[:command.index('--run-only')]
+    return command+['--run-only']+selected
+
+
 def read_env(path):
     result={}
     for line in path.read_text().splitlines():
@@ -108,7 +122,8 @@ def read_env(path):
         if not sep or key in result:raise ValueError('JOB_ENV_INVALID')
         parts=shlex.split(value);assert len(parts)==1
         result[key]=parts[0]
-    assert set(result)=={'CASE','IMAGE','SOURCE','MODEL','CARDS','TIMEOUT_SECONDS'}
+    assert set(result) in ({'CASE','IMAGE','SOURCE','MODEL','CARDS','TIMEOUT_SECONDS'}, {'CASE','IMAGE','SOURCE','MODEL','CARDS','TIMEOUT_SECONDS','RUN_ONLY_JSON'})
+    run_command(result['CASE'],json.loads(result['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in result else None)
     assert result['CASE'] in CASES and result['CARDS']=='2,5'
     assert result['IMAGE'].startswith('sha256:') and len(result['IMAGE'])==71
     assert 60<=int(result['TIMEOUT_SECONDS'])<=case_timeout(result['CASE'])
@@ -129,7 +144,7 @@ def execute(job):
         script+='export BLUE_NATIVE_SHA256=$(sha256sum /evidence/libblue_hccl_quant.so | cut -d " " -f 1)\n'
         script+='export LD_PRELOAD=/evidence/libblue_hccl_quant.so\n'
     if cfg['CASE'] in ('effect_shared_communication','full_communication','cross_communication'):script+='export LD_PRELOAD=/evidence/libhccl_observe.so:/evidence/libblue_hccl_quant.so\n'
-    script+='exec '+shlex.join(CASES[cfg['CASE']])+'\n'
+    script+='exec '+shlex.join(run_command(cfg['CASE'],json.loads(cfg['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in cfg else None))+'\n'
     with (job/'cmd.sh').open('x') as f:f.write(script)
     name='dcat-q38-'+job.parent.name+'-'+job.name
     args=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=q38-full','--network','none','--cpus','12','--memory','64g','--shm-size','4g']

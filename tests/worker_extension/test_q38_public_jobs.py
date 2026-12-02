@@ -90,3 +90,25 @@ class FullProfileTests(unittest.TestCase):
         self.assertIn('--native-library',CASES['full_text'])
         self.assertIn('--batch-canary-negative',CASES['full_batch'])
         self.assertIn('--effect-raw',CASES['full_batch'])
+
+    def test_cross_selection_is_observed_identity_not_original_16(self):
+        from launcher import run_command
+        with self.assertRaisesRegex(ValueError,'ACTUAL_DEPLOYMENT'):run_command('cross_text')
+        cmd=run_command('cross_text',['18.api_half','3.act_fn_output_mantissa3_round'])
+        self.assertEqual(cmd[:cmd.index('--run-only')],CASES['full_text'])
+        self.assertEqual(cmd[-2:],['3.act_fn_output_mantissa3_round','18.api_half'])
+        with self.assertRaises(ValueError):run_command('cross_text',['17.spatial_padding'])
+
+    def test_same_class_with_different_deployment_cannot_borrow_representative(self):
+        from profile_plan import PROFILES,cross_process_groups
+        observed=[dict(mechanism=name,profile=profile,source_manifest_sha256='a'*64,deployment_sha256=('%064x'%i))
+            for i,(profile,names) in enumerate(PROFILES.items(),1) for name in names]
+        classes={r['mechanism']:'same.class' for r in observed}
+        first=cross_process_groups(observed,classes,'a'*64)
+        self.assertEqual(len(first),5)
+        observed[1]['deployment_sha256']='b'*64
+        second=cross_process_groups(observed,classes,'a'*64)
+        self.assertEqual(len(second),6)
+        self.assertEqual(sum(len(g['mechanisms']) for g in second),49)
+        with self.assertRaisesRegex(ValueError,'ALL_FINAL'):cross_process_groups(observed[:-1],classes,'a'*64)
+        with self.assertRaisesRegex(ValueError,'IDENTITY'):cross_process_groups(observed,classes,'c'*64)

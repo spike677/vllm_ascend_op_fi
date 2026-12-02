@@ -25,3 +25,5 @@
 生产机制和 Worker Runtime 未修改。相对 c6d7f450，生产范围仍只包含已批准的 product_host.py 和 persistent_product_host.py 修复。第 28 行 canonical 单条映射现已获负责人批准并加入；本工具仍验证实际显式路由，不根据显示名推断实现。
 
 跨进程和中断续跑使用 `--run-only` 选择本轮执行项，但 `--mechanisms` 必须保留整个 profile 的完整配置。否则产品部署身份可能随 profile 清单变化，无法作同部署跨进程对照。选择工具只验证子集；最终资格仍需按冻结身份和原件逐项审查，不能仅凭参数跳过未通过项。
+
+负责人已批准跨进程代表项按“类别＋实际部署摘要”补足，原16项仅为种子。最终数量在49项原件齐全后生成；consistency_gate 不放宽。详见 cross-process-deployment-decision-20261202.md。

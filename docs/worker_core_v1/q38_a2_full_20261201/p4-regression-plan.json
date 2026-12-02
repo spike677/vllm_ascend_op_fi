@@ -1014,7 +1014,7 @@
       "status": "PENDING_NEW_PROCESS_EVIDENCE"
     }
   ],
-  "cross_process_execution": "Group representatives by profile; launch one new service per profile; replay sequentially on that new Worker group. Require different observed process_start_identity for every rank; container-local PIDs may repeat. Do not reuse old source snapshots.",
+  "cross_process_execution": "先从49项最终身份原件提取实际部署摘要，再按类别+部署身份分组选择代表项；下列16项仅为原始种子，不是最终数量。按profile启动真正的新Worker，完整profile配置保持不变，通过--run-only执行实际代表项；不允许跨部署借用。",
   "p2_evidence": {
     "status": "DEVELOPMENT_A2_HANDSHAKE_AND_DCAT_SMOKE_PASSED",
     "source_manifest_sha256": "447f8e104e42b88d11cfea0dcccc9d720e07438b4cda4d802878c039165d3cfa",
@@ -1058,5 +1058,9 @@
       "required_cycles": 3,
       "consistency_status": "PENDING_REAL_EVIDENCE"
     }
-  ]
+  ],
+  "cross_process_policy": "负责人批准：按 class_id + 实际 deployment_sha256 补足；保持原登记门禁，source_manifest 必须同一冻结身份。",
+  "cross_process_representatives_are_seed_only": true,
+  "cross_process_final_count": null,
+  "cross_process_final_groups": null
 }
