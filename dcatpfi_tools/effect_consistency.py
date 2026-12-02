@@ -20,8 +20,13 @@ def fingerprint(record):
     logits=[];hidden=[];hits=[];requests={};issues=[]
     visual=record.get('mechanism') in VISUAL_PREFILL_MECHANISMS
     kv_decode=record.get('mechanism')=='41.tail_column'
+    query_prefill=record.get('mechanism')=='28.fia.query_partition_proxy'
     batch_decode=record.get('mechanism')=='quant.batch_shared_scale'
     sampler=record.get('mechanism')=='external.row24_exponential_noise'
+    vocab=record.get('mechanism')=='external.row12_lm_head_weight'
+    vocab_layout=[];vocab_guards=[]
+    kv_misdirect=record.get('mechanism') in ('external.row40_in_block','external.row40_cross_block')
+    kv_guards=[]
     expected_tokens=16 if record.get('mechanism') in ('external.row38_entry_int8','external.row38_hccl_int8') else 4
     if record.get('questions',{}).get('generation_tokens',4)!=expected_tokens:
         issues.append('DECLARED_GENERATION_RANGE_MISMATCH')
@@ -75,6 +80,28 @@ def fingerprint(record):
             issues.append('EIGHT_REQUESTS_'+str(expected_tokens)+'_POSITIONS_PER_RANK_REQUIRED')
         joined={(request['logical_request'],request['generation_position'])
                 for observation in observations for hit in observation.get('hits',[]) for request in hit.get('requests',[])}
+        vocab_excluded=set()
+        if vocab:
+            layouts=[]
+            for observation in observations:
+                layout=observation.get('vocab_ownership',{});layouts.append(layout)
+                start,end=layout.get('start'),layout.get('end');guard=layout.get('guard')
+                valid=(type(start) is int and type(end) is int and 0<=start<end
+                    and layout.get('target_token_ids')==[10,11,12] and type(guard) is bool)
+                local=[t for t in (10,11,12) if start<=t<end] if valid else None
+                if (not valid or local!=([] if guard else [10,11,12])
+                        or observation.get('execution_scope')!='VOCABULARY_SHARDED_WEIGHT'):
+                    issues.append('VOCAB_ACTUAL_OWNERSHIP_UNPROVEN')
+                if guard and observation.get('hits'):issues.append('VOCAB_NONOWNER_FALSE_HIT')
+                for call in observation.get('ineligible_calls',[]):
+                    if (not guard or call.get('reason')!='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK'
+                            or call.get('applied') is not False or call.get('failed') is not False
+                            or not call.get('site') or not call.get('requests')):
+                        issues.append('VOCAB_NONOWNER_GUARD_UNPROVEN')
+                    vocab_guards.append(dict(rank=rank,**call))
+                    vocab_excluded.update((r['logical_request'],r['generation_position']) for r in call.get('requests',[]))
+            if not layouts or any(x!=layouts[0] for x in layouts):issues.append('VOCAB_OWNERSHIP_DRIFT')
+            else:vocab_layout.append(dict(rank=rank,**layouts[0]))
         if kv_decode:
             excluded=set()
             for observation in observations:
@@ -89,6 +116,30 @@ def fingerprint(record):
             if excluded!={(logical,0) for logical in positions}:issues.append('KV_PREFILL_OBSERVATION_INCOMPLETE')
             if any(pos==0 for _,pos in joined):issues.append('KV_PREFILL_HIT_CONTRADICTS_DECODE_SCOPE')
         batch_excluded=set()
+        if query_prefill:
+            for observation in observations:
+                if observation.get('execution_scope')!='FRESH_PREFILL_QUERY_PARTITION':issues.append('QUERY_PREFILL_SCOPE_UNPROVEN')
+                for call in observation.get('ineligible_calls',[]):
+                    if (call.get('reason')!='DECODE_OR_CACHED_PREFIX_OUTSIDE_PREFILL_VARIANT'
+                            or call.get('applied') is not False or call.get('failed') is not False
+                            or not call.get('site') or not call.get('requests')):issues.append('QUERY_DECODE_EXCLUSION_UNPROVEN')
+                    for r in call.get('requests',[]):
+                        if r['generation_position']<=0:issues.append('QUERY_FRESH_PREFILL_EXCLUDED')
+                        batch_excluded.add((r['logical_request'],r['generation_position']))
+            if any(pos!=0 for _,pos in joined):issues.append('QUERY_DECODE_FALSE_HIT')
+            if batch_excluded!={(logical,pos) for logical in positions for pos in range(1,expected_tokens)}:
+                issues.append('QUERY_DECODE_OBSERVATION_INCOMPLETE')
+        if kv_misdirect:
+            for observation in observations:
+                if observation.get('execution_scope')!='REQUEST_OWNED_KV_WRITE':issues.append('KV_WRITE_SCOPE_UNPROVEN')
+                for call in observation.get('ineligible_calls',[]):
+                    if (call.get('reason')!='ROW40_NO_PREVIOUS_OWNED_UNLEASED_SLOT'
+                            or call.get('applied') is not False or call.get('failed') is not False
+                            or not call.get('site') or not call.get('requests')):
+                        issues.append('KV_MISDIRECT_INELIGIBLE_CALL_UNPROVEN')
+                    kv_guards.append(dict(rank=rank,**call))
+                    batch_excluded.update((r['logical_request'],r['generation_position']) for r in call.get('requests',[]))
+            if {logical for logical,_ in joined}!=set(positions):issues.append('KV_REQUEST_WITHOUT_ELIGIBLE_WRITE')
         if batch_decode:
             for observation in observations:
                 if observation.get('execution_scope')!='BATCH_REAL_DECODE_FRAMES':issues.append('BATCH_REAL_FRAME_SCOPE_UNPROVEN')
@@ -108,14 +159,21 @@ def fingerprint(record):
             if {logical for logical,_ in joined}!=set(positions):issues.append('BATCH_REQUEST_WITHOUT_ELIGIBLE_CALL')
         expected={(logical,pos) for logical,values in positions.items() for pos in values
             if (not visual or pos==0) and (not kv_decode or pos>0)}
-        if not expected.issubset(joined|batch_excluded):issues.append('HIT_REQUEST_POSITION_COVERAGE_INCOMPLETE')
+        if not expected.issubset(joined|batch_excluded|vocab_excluded):issues.append('HIT_REQUEST_POSITION_COVERAGE_INCOMPLETE')
         if worker.get('retained_tensor_bytes')!=0:issues.append('COLLECTOR_RESOURCES_NOT_ZERO')
     if not hits or any(not h['applied'] for h in hits):issues.append('ELIGIBLE_SITE_NOT_APPLIED')
+    if vocab:
+        valid=(len(vocab_layout)==2 and all(type(x.get('start')) is int and type(x.get('end')) is int for x in vocab_layout))
+        ordered=sorted(vocab_layout,key=lambda x:x.get('start',-1)) if valid else []
+        if (not valid or sum(x.get('guard') is False for x in vocab_layout)!=1
+                or ordered[0]['start']!=0 or ordered[0]['end']!=ordered[1]['start']):
+            issues.append('VOCAB_GROUP_LAYOUT_UNPROVEN')
     rows=[dict(rank=k[0],logical_request=k[1],effect_observed=v) for k,v in sorted(requests.items())]
     logits.sort(key=lambda r:(r['rank'],r['logical_request'],r['position']))
     return dict(logits_sha256=hashlib.sha256(canonical(logits)).hexdigest(),
         hidden_sha256=hashlib.sha256(canonical(hidden)).hexdigest(),
-        hit_locations_sha256=hashlib.sha256(canonical(hits)).hexdigest(),
+        hit_locations_sha256=hashlib.sha256(canonical(dict(hits=hits,guards=vocab_guards,layout=vocab_layout) if vocab
+            else dict(hits=hits,guards=kv_guards) if kv_misdirect else hits)).hexdigest(),
         hit_locations=hits,requests=rows,issues=sorted(set(issues)))
 
 

@@ -31,6 +31,11 @@ def write(root,record):
                 dict(phase='baseline',logits=baseline,hidden_calls=copy.deepcopy(hidden))]
             phases.extend(dict(phase=name,logits=copy.deepcopy(clean),hidden_calls=copy.deepcopy(hidden))
                 for name in ('repeat1','off','health'))
+            if record['mechanism']=='external.row12_lm_head_weight':
+                o=phases[0]['hit_observations'][0]
+                o.update(execution_scope='VOCABULARY_SHARDED_WEIGHT',vocab_ownership=dict(start=rank*100,end=(rank+1)*100,target_token_ids=[10,11,12],guard=rank==1))
+                if rank:
+                    o['ineligible_calls']=[dict(h,applied=False,failed=False,reason='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK') for h in o['hits']];o['hits']=[]
             workers.append(dict(rank=rank,retained_tensor_bytes=0,phases=phases))
         data={k:record[k] for k in ('mechanism','implementation_sha256','deployment_sha256')}
         data.update(cycle_index=index,owner=owner,workers=workers,worker_identity=[dict(rank=r,pid=r+100,process_start_identity=f'proc:fixture:{r+100}:10',worker_start_identity=f'w{r}') for r in (0,1)])
@@ -42,6 +47,12 @@ def write(root,record):
     cross=[]
     for i in (0,1):
         data=copy.deepcopy(records[0]);data['mechanism']=representative
+        if record['mechanism']=='external.row12_lm_head_weight' and representative!=record['mechanism']:
+            for w in data['workers']:
+                o=w['phases'][0]['hit_observations'][0]
+                if o.get('ineligible_calls'):
+                    o['hits']=[{k:v for k,v in dict(h,applied=True).items() if k not in ('reason','failed')} for h in o.pop('ineligible_calls')]
+                o.pop('vocab_ownership',None);o.pop('execution_scope',None)
         data['worker_identity']=[dict(rank=r,pid=r+100+i*100,process_start_identity=f'proc:fixture:{r+100+i*100}:{10+i}',worker_start_identity=f'w{i}{r}') for r in (0,1)]
         cross.append(save('consistency-process'+str(i),data))
     bundle={k:record[k] for k in ('mechanism','class_id','implementation_sha256','deployment_sha256')}

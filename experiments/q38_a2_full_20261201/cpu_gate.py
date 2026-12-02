@@ -29,6 +29,8 @@ modules+=['test_effect_consistency']
 modules+=['test_product_reopen','test_effect_visual']
 modules+=['test_persistent_reopen']
 modules+=['test_effect_persistent']
+modules+=['test_effect_kv']
+modules+=['test_shared_profile']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

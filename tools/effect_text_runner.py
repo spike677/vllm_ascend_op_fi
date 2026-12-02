@@ -16,14 +16,16 @@ def send(ex,prompts,sampling):
     return dict(choices=choices,request_timings=timings)
 
 
-def run(ex,client_factory,boot,*,mechanism,actual,source_sha,root,sampler=False):
+def run(ex,client_factory,boot,*,mechanism,actual,source_sha,root,sampler=False,questions=None):
     from tools.effect_raw_questions import manifest
     from tools.effect_raw_adapter import ScalarCollector
     from tools.product_effect_adapter import ProductAdapter
     from tools.product_effect_probe import run as probe,summarize,verify,canonical
     from tools.effect_consistency import review_files
     from tools.extract_registration_record import DEPLOYMENT
-    questions=manifest(True)
+    questions=manifest(True) if questions is None else questions
+    if len(questions.get('questions',[]))!=8 or questions.get('generation_tokens')!=4:
+        raise ValueError('TEXT_EFFECT_EIGHT_QUESTIONS_FOUR_TOKENS_REQUIRED')
     if sampler and mechanism!='external.row24_exponential_noise':raise ValueError('TEXT_SAMPLER_VARIANT_UNREVIEWED')
     if sampler:questions['trigger']='temperature=0.8, seed=42; real exponential-noise consumer; logits need not change'
     identity={k:actual.get(k) for k in DEPLOYMENT}

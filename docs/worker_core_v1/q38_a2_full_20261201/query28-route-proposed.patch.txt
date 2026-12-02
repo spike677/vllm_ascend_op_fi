@@ -1,0 +1,28 @@
+PROPOSAL ONLY — NOT APPLIED — NEEDS SHARED ROUTE EXCEPTION
+
+Observed mismatch:
+- metadata / regression plan: 28.fia.query_partition_proxy
+- current registered site / ExternalFaultConfig: external.row28_legal_query32_proxy
+- dcatpfi_tools.sessions.match_records requires exact mechanism equality.
+- test_proxy_name presently asserts the legacy external name is returned.
+Therefore the frozen public name cannot borrow the external-name evidence or
+match its capabilities in the final dcat handshake.
+
+Minimal runtime change (mechanism mathematics/lifecycle untouched):
+--- src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py
++++ src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py
+@@
+ ALIASES = {
++    'external.row28_legal_query32_proxy': '28.fia.query_partition_proxy',
+
+CPU regression: legacy trusted constructor resolves to the explicit public
+name; direct reviewed public constructor resolves to the same name; registration
+and lookup use the same canonical key; unreviewed aliases still refuse; dcat
+capability/record matching works for the exact public name only.
+A2: same Worker A/B/B, fresh-prefill actual calls, decode explicit exclusions,
+full fingerprints/restoration, plus real dcat handshake. Include the changed
+name-routing file in the byte proof and disclose impact on name canonicalization.
+
+Reason approval is needed: next-stage-20261202.txt step 5 limits production
+changes to product_host.py and row3 related files; the later approval adds only
+the two lines in persistent_product_host.py. This is a separate explicit alias.

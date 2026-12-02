@@ -180,7 +180,10 @@ def summarize(raw, raw_bytes):
         for r in sorted(e['ranks'], key=lambda x: x['rank']):
             c = r['counts']
             require(all(type(c.get(k)) is int and c[k] >= 0 for k in COUNTERS), 'EIGHT_COUNTERS_REQUIRED')
-            require(c['failed'] == 0 and c['eligible'] > 0 and c['observed'] >= c['eligible']
+            if c['eligible']==0:
+                from tools.effect_vocab_guard import validate_guard
+                validate_guard(identity.get('mechanism'),c,r)
+            else:require(c['failed'] == 0 and c['eligible'] > 0 and c['observed'] >= c['eligible']
                     and c['eligible'] == c['attempted'] == c['applied'] == c['consumed'] == c['restored']
                     and c['changed'] <= c['applied'], 'COUNTER_CONTRADICTION')
             require(r['owner'] == s['owner'] and r.get('request_ids') and r.get('evidence_paths'), 'RANK_OWNER_OR_PROVENANCE_MISSING')
@@ -195,6 +198,11 @@ def summarize(raw, raw_bytes):
         rows.append(dict(owner=s['owner'], provider_owners=[r.get('provider_owner') for r in sorted(e['ranks'],key=lambda x:x['rank'])], seq=s['controls'], ranks=packed,
                          effect=[f['tokens_changed'], f['top5_changed'], f['text_changed'], f.get('full_logits_changed',e.get('logits_changed'))],
                          recovery=[True, True, True], off_exact=off['exact']))
+        guards={str(r['rank']):dict(guard_reason=r['guard_reason'],target_token_ids=r['target_token_ids'])
+            for r in e['ranks'] if r['counts']['eligible']==0}
+        if guards:
+            require(len(guards)==tp-1 and tp==2,'VOCAB_GROUP_MUST_HAVE_ONE_WRITING_RANK')
+            rows[-1]['vocab_guards']=guards
     out = dict(schema='dcat.effect.page.v2' if consistency else 'dcat.effect.page.v1', identity=identity, scopes=rows,
                rank_columns=['rank', *COUNTERS, 'changed_elements'],
                effect_columns=['tokens_changed', 'top5_changed', 'text_changed', 'full_logits_changed'],
@@ -225,12 +233,20 @@ def verify(page):
     issues.extend('IDENTITY_MISSING:' + k for k in DEPLOYMENT if k != 'image_digest' and page['identity'].get(k) is None)
     require(issues == page['identity_issues'] and page['registration_ready'] == (not issues), 'IDENTITY_CONCLUSION_CONTRADICTORY')
     for s in page['scopes']:
+        guards=s.get('vocab_guards',{})
+        if guards:
+            require(page['identity'].get('mechanism')=='external.row12_lm_head_weight'
+                and page['identity']['tp']==2 and len(guards)==1
+                and len([r for r in s['ranks'] if r[2]>0])==1,'VOCAB_GROUP_MUST_HAVE_ONE_WRITING_RANK')
         require(len(s['provider_owners'])==page['identity']['tp'] and all(isinstance(x,str) and x for x in s['provider_owners']), 'PROVIDER_OWNER_MISSING')
         require([r[0] for r in s['ranks']] == list(range(page['identity']['tp'])), 'EXACT_RANK_SET_REQUIRED')
         for r in s['ranks']:
             require(len(r) == 10 and all(type(v) is int and v >= 0 for v in r), 'INVALID_COUNTER_ROW')
             _, observed, eligible, attempted, applied, changed, consumed, restored, failed, elements = r
-            require(observed >= eligible > 0 and eligible == attempted == applied == consumed == restored
+            if eligible==0:
+                from tools.effect_vocab_guard import validate_guard
+                validate_guard(page['identity'].get('mechanism'),dict(zip(COUNTERS,r[1:9])),s.get('vocab_guards',{}).get(str(r[0]),{}))
+            else:require(observed >= eligible > 0 and eligible == attempted == applied == consumed == restored
                     and changed <= applied and failed == 0, 'COUNTER_CONTRADICTION')
         require(s['recovery'] == [True, True, True] and s['off_exact'] is True, 'RECOVERY_UNPROVEN')
     return dict(extract_sha256=digest, integrity_valid=True, registration_ready=page['registration_ready'],

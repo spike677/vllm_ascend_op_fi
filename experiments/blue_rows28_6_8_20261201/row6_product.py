@@ -137,6 +137,14 @@ def main():
             assert scope['first_token_logits_changed'],'ROW6_FIRST_TOKEN_LOGITS_UNCHANGED'
             assert all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in scope['audit']),scope['audit']
             save()
+        if os.environ.get('DCAT_EFFECT_RAW')=='1':
+            boot('permit',mechanisms=[MECHANISM],attempt='effect-rope6',source_manifest_sha256=source_sha)
+            from tools.effect_text_runner import run as effect_run
+            from tools.effect_long_questions import rope8k
+            actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
+            report['effect_consistency']=effect_run(ex,client,boot,mechanism=client().config.mechanism,
+                actual=actual,source_sha=source_sha,root=root,questions=rope8k(tokenizer))
+            report['effect_cleanup']=boot('remove_permit');save()
         report['status']='ROW6_TWO_OWNERS_COMPLETE_4096_THRESHOLD_8K_DEPLOYMENT';report['qualification_granted']=False;save()
     except BaseException:report.update(status='FAILED',error=traceback.format_exc());save();raise
     finally:

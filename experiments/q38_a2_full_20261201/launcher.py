@@ -17,6 +17,8 @@ CASES['public_vision']=PUBLIC_PROBE+['--mechanism','17','--effect-probe']
 CASES['effect_visual']=PUBLIC_PROBE+['--mechanism','17','--effect-probe','--effect-raw']
 CASES['effect_nonfinite']=PUBLIC_PROBE+['--mechanism','39','--effect-probe','--effect-raw']
 CASES['effect_batch']=PUBLIC_PROBE+['--mechanism','batch','--batch-canary-negative','--effect-probe','--effect-raw']
+for _case in ('public_alias','public_matmul','public_quant31','public_over4','public_under4'):
+    CASES['effect_'+_case]=CASES[_case]+['--effect-raw']
 CASES['public_controls']=PUBLIC_PROBE+['--mechanism','18','--negative-regression']
 NATIVE_DIRECTORY='/home/17-fault-c2c3-20261117/r7-native-build-20261123-a1/build'
 NATIVE_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
@@ -39,21 +41,27 @@ for _case in ('wave_quant','wave_reverse','wave_module','wave_outputs','wave_app
 CASES['missing_rank38']=['python','-u','/source/experiments/blue_rows14_40_38_20261201/missing_rank.py']
 CASES['public_query28']=['python','-u','/source/experiments/blue_rows28_6_8_20261201/row28_product.py']
 CASES['public_rope6']=['python','-u','/source/experiments/blue_rows28_6_8_20261201/row6_product.py']
+CASES['effect_query28']=CASES['public_query28']
+CASES['effect_rope6']=CASES['public_rope6']
 for _case in ('kv14','kv40'):
     CASES[_case]=['python','-u','/source/experiments/blue_rows14_40_38_20261201/kv_rows_product.py']
+CASES['effect_kv14']=CASES['kv14']
+CASES['effect_kv40']=CASES['kv40']
 CASES['collective38_native']=['python','-u','/source/experiments/blue_rows14_40_38_20261201/row38_native_product.py']
+CASES['effect_communication38_native']=CASES['collective38_native']
 CASES['missing_rank38_native']=['python','-u','/source/experiments/blue_rows14_40_38_20261201/missing_rank_native.py']
 CASES['census']=['python','-u','/source/experiments/worker_core_v11_20261118/external_persistent_census.py']
 CASES['wave_persistent21']=['python','-u','/source/experiments/worker_core_v11_20261118/external_persistent_product_probe.py']
 CASES['effect_persistent21']=CASES['wave_persistent21']
 CASES['effect_communication38']=CASES['smoke38']
+CASES['effect_shared_text_smoke']=['python','-u','/source/experiments/q38_a2_full_20261201/shared_profile_probe.py']
 for _case in ('wave_persistent12','wave_persistent2_requant','wave_persistent2_xor'):CASES[_case]=CASES['wave_persistent21']
-for _case in ('wave_persistent2_requant','wave_persistent2_xor'):CASES['effect_'+_case]=CASES[_case]
+for _case in ('wave_persistent2_requant','wave_persistent2_xor','wave_persistent12'):CASES['effect_'+_case]=CASES[_case]
 
 def case_timeout(case):
     if case not in CASES:raise ValueError('UNKNOWN_JOB_CASE')
     # The eight-variant KV suite took 1362s before unified preflight.
-    return 3600 if case=='effect_communication38' else 3000 if case=='effect_native_remaining' else 2100 if case=='kv14' else 1500
+    return 3600 if case in ('effect_shared_text_smoke','effect_communication38','effect_communication38_native','effect_kv14','effect_kv40','effect_rope6') else 3000 if case=='effect_native_remaining' else 2100 if case=='kv14' else 1500
 
 
 def window_timeout(cases):
@@ -84,7 +92,7 @@ def execute(job):
     if cfg['CASE'] in ('smoke38','missing_rank38','effect_communication38'):
         script+='g++ -std=c++17 -shared -fPIC -O2 -I/usr/local/Ascend/cann/aarch64-linux/include /source/experiments/blue_rows14_40_38_20261201/hccl_observe.cpp -ldl -o /evidence/libhccl_observe.so\n'
         script+='sha256sum /evidence/libhccl_observe.so > /evidence/native-sha.txt\nexport LD_PRELOAD=/evidence/libhccl_observe.so\n'
-    if cfg['CASE'] in ('collective38_native','missing_rank38_native'):
+    if cfg['CASE'] in ('collective38_native','missing_rank38_native','effect_communication38_native'):
         script+='python /source/experiments/blue_rows14_40_38_20261201/build_native.py --out /evidence\n'
         script+='export BLUE_NATIVE_LIBRARY=/evidence/libblue_hccl_quant.so\n'
         script+='export BLUE_NATIVE_SHA256=$(sha256sum /evidence/libblue_hccl_quant.so | cut -d " " -f 1)\n'
@@ -99,11 +107,14 @@ def execute(job):
     env={'DCAT_JOB_CASE':cfg['CASE'],'PYTHONPATH':'/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201','PYTHONDONTWRITEBYTECODE':'1','VLLM_WORKER_MULTIPROC_METHOD':'spawn','VLLM_ALLOW_INSECURE_SERIALIZATION':'1','VLLM_HOST_IP':'127.0.0.1','GLOO_SOCKET_IFNAME':'lo','HCCL_CONNECT_TIMEOUT':'120','HCCL_EXEC_TIMEOUT':'120','OMP_NUM_THREADS':'4','TASK_QUEUE_ENABLE':'0','VLLM_SERVER_DEV_MODE':'1','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','BLUE_HCCL_AUDIT_DIR':'/evidence','DCAT_ROW38_EVIDENCE':'/evidence'}
     env['PYTHONPATH']+=':/source/experiments/blue_rows28_6_8_20261201'
     if cfg['CASE']=='effect_persistent21':env.update(DCAT_JOB_CASE='wave_persistent21',DCAT_EFFECT_RAW='1')
-    if cfg['CASE'] in ('effect_wave_persistent2_requant','effect_wave_persistent2_xor'):
+    if cfg['CASE'] in ('effect_wave_persistent2_requant','effect_wave_persistent2_xor','effect_wave_persistent12'):
         env.update(DCAT_JOB_CASE=cfg['CASE'].removeprefix('effect_'),DCAT_EFFECT_RAW='1')
-    if cfg['CASE']=='effect_communication38':env['DCAT_EFFECT_RAW']='1'
+    if cfg['CASE'] in ('effect_communication38','effect_communication38_native'):env['DCAT_EFFECT_RAW']='1'
+    if cfg['CASE'] in ('effect_query28','effect_rope6'):env['DCAT_EFFECT_RAW']='1'
     if cfg['CASE'] in ('missing_rank38','missing_rank38_native'):env['BLUE_HCCL_ENTRY_AUDIT']='1'
     if cfg['CASE'] in ('kv14','kv40'):env['BLUE_KV_VARIANT']='row14_suite' if cfg['CASE']=='kv14' else 'row40_suite'
+    if cfg['CASE']=='effect_kv14':env.update(BLUE_KV_VARIANT='row14_int8_token_post',DCAT_EFFECT_RAW='1')
+    if cfg['CASE']=='effect_kv40':env.update(BLUE_KV_VARIANT='row40_cross_block',DCAT_EFFECT_RAW='1')
     if cfg['CASE']=='public_query28':env['BLUE_ROW28_EVIDENCE']='/evidence'
     if cfg['CASE']=='public_rope6':env['BLUE_ROW6_EVIDENCE']='/evidence'
     for k,v in env.items():args+=['-e',k+'='+v]

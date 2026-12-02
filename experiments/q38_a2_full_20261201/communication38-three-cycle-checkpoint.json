@@ -1,0 +1,94 @@
+{
+  "schema": "dcat.q38.development.checkpoint.v1",
+  "status": "PASSED_DEVELOPMENT_FINAL_IDENTITY_REQUIRED",
+  "mechanism": "external.row38_entry_int8",
+  "combination": "A2_Qwen3.8_W8A8_0.26_CANN9.1_TP2_cards2_5",
+  "job_seconds": 1752.3407938480377,
+  "owners": [
+    "worker-group-6d61dbbd13674ddebca4e27ff3ff86e3",
+    "worker-group-513d5a04d7ed492aab2cac29204d6fd8",
+    "worker-group-513d5a04d7ed492aab2cac29204d6fd8"
+  ],
+  "source_manifest_sha256": "2bee46ebf43c211e18b6aa7cf749a3c4728aca1cd1d195c1c737961878fcef97",
+  "review": {
+    "path": "experiments/q38_a2_full_20261201/effect-comm38-strict-review.json",
+    "sha256": "e8f5547d776b004b50593b8f594f7102ee3a65053698ab94d1a7c119eed8b980"
+  },
+  "cpu": {
+    "path": "experiments/q38_a2_full_20261201/cpu-1796187502856970700.json",
+    "sha256": "fec2028abf90723fa9485081454ce2a33e3c349f1c1b866825ad49a2eb260e2e",
+    "tests": 483,
+    "passed": 481,
+    "skipped": 2
+  },
+  "cpu_npu_common": {
+    "files": 667,
+    "drift": []
+  },
+  "isolation": [
+    {
+      "utc": "2026-12-02T05:01:55.229610+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3900,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-02T05:01:56.402088+00:00",
+      "event": "stop",
+      "container": "/ptq_112f5b7663f7759c_op14-op6-c00_dev5_slot0_e059d0ee",
+      "id": "89a35827386523653e667ad75de92cd94d746dc88bbe629181d2939b95e6a413",
+      "image": "cann:9.3.0-910b-ttk-atk26.7.8-campaign",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T05:02:07.229141+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-multinomialtensor-d2",
+      "id": "377c98668d7f9c3851f89ff99ea692c3697be7196ebd869beef3a43168036723",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T05:02:07.950989+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-inplaceuniform-d5",
+      "id": "7d5944cc55bcf95f36ee1e486f014d2b683597aa832ce6ddef13709e2ba80dc7",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T05:09:49.604213+00:00",
+      "event": "stop",
+      "container": "/atk_q_l1loss-582bf27f85134fadac477b0011705a20_dev2_slot0_deb0cba2",
+      "id": "3bd835a83acfe05c3fe21324bacebfb153f3a1b61af9d8cd70137abaeb164be3",
+      "image": "cann:9.1.0-910b-torch2.10.0_npu-atk26.7.8",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T05:31:19.936217+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ],
+  "qualification_granted": false
+}

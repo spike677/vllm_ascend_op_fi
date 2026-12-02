@@ -39,6 +39,22 @@ class Adapter:
 
 
 class EffectTests(unittest.TestCase):
+    def test_vocab_guard_page_preserves_zero_writes_and_refuses_other_mechanisms(self):
+        from tools.effect_vocab_guard import MECHANISM,REASON
+        raw=copy.deepcopy(self.raw);raw['identity']['mechanism']=MECHANISM
+        for s in raw['scopes']:
+            r=s['evidence']['ranks'][1];r['counts']={k:0 for k in r['counts']};r['counts']['observed']=4
+            r.update(changed_elements=0,guard_reason=REASON,target_token_ids=[10,11,12])
+        self.assertTrue(verify(self.page(raw))['registration_ready'])
+        for bad in ('mechanism','reason','write','no_owner'):
+            x=copy.deepcopy(raw)
+            if bad=='mechanism':x['identity']['mechanism']='18.api_half'
+            elif bad=='reason':x['scopes'][0]['evidence']['ranks'][1]['guard_reason']='guessed'
+            elif bad=='write':x['scopes'][0]['evidence']['ranks'][1]['counts']['applied']=1
+            else:
+                r=x['scopes'][0]['evidence']['ranks'];r[0]=dict(r[1],rank=0)
+            with self.subTest(bad=bad),self.assertRaises(ValueError):self.page(x)
+
     def setUp(self): self.raw=run(Adapter(), ['prompt'])
     def page(self, raw=None):
         raw=raw or self.raw;return summarize(raw,canonical(raw))

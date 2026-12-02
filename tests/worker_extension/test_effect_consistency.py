@@ -5,6 +5,44 @@ from tools.effect_consistency import review_three,review_processes
 
 
 class Consistency(unittest.TestCase):
+    def test_query_partition_prefill_is_not_fabricated_as_decode_injection(self):
+        a,b=self.record('a'),self.record('b')
+        for r in (a,b):
+            r['mechanism']='28.fia.query_partition_proxy'
+            for w in r['workers']:
+                o=w['phases'][0]['hit_observations'][0];original=o['hits']
+                o.update(execution_scope='FRESH_PREFILL_QUERY_PARTITION',
+                    hits=[h for h in original if h['requests'][0]['generation_position']==0],
+                    ineligible_calls=[dict(h,applied=False,failed=False,reason='DECODE_OR_CACHED_PREFIX_OUTSIDE_PREFILL_VARIANT')
+                        for h in original if h['requests'][0]['generation_position']>0])
+        self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'PASSED')
+        for kind in ('prefill','missing_decode','fake_decode','reason'):
+            c=copy.deepcopy(b);o=c['workers'][0]['phases'][0]['hit_observations'][0]
+            if kind=='prefill':o['hits'].pop()
+            elif kind=='missing_decode':o['ineligible_calls'].pop()
+            elif kind=='fake_decode':o['hits'].append(dict(o['ineligible_calls'][0],applied=True))
+            else:o['ineligible_calls'][0]['reason']='inferred'
+            with self.subTest(kind=kind):self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
+
+    def test_vocab_nonowner_requires_actual_nonoverlapping_shard_and_all_reads(self):
+        a,b=self.record('a'),self.record('b')
+        for r in (a,b):
+            r['mechanism']='external.row12_lm_head_weight'
+            for w in r['workers']:
+                rank=w['rank'];o=w['phases'][0]['hit_observations'][0]
+                o.update(execution_scope='VOCABULARY_SHARDED_WEIGHT',vocab_ownership=dict(start=rank*100,end=(rank+1)*100,target_token_ids=[10,11,12],guard=rank==1))
+                if rank:
+                    o['ineligible_calls']=[dict(h,applied=False,failed=False,reason='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK') for h in o['hits']];o['hits']=[]
+        self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'PASSED')
+        for bad in ('missing_read','overlap','ownership','write','reason'):
+            c=copy.deepcopy(b);o=c['workers'][1]['phases'][0]['hit_observations'][0]
+            if bad=='missing_read':o['ineligible_calls'].pop()
+            elif bad=='overlap':o['vocab_ownership']['start']=99
+            elif bad=='ownership':o['vocab_ownership']['start']=10
+            elif bad=='write':o['hits']=[dict(o['ineligible_calls'][0],applied=True)]
+            else:o['ineligible_calls'][0]['reason']='NO_CALL_GUESSED'
+            with self.subTest(bad=bad):self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
+
     def test_sampler_requires_actual_changed_consumed_scores_even_when_logits_equal(self):
         a,b=self.record('a'),self.record('b')
         for r in (a,b):

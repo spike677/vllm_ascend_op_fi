@@ -69,11 +69,11 @@ class KVRowsExtension(KVProductExtension):
             provider=Row40Provider if v.startswith('row40_') else Row14Provider
             register_persistent_site(self,PersistentSite('external.'+v,'persistent_kv',provider,factory_sha256(provider),actual),authority=authority,operator='v2-example')
         self._v2_example_mechanism='external.'+self._blue_kv_variants[0]
+        # Use the inherited four-step hidden/logits canary, as for weights.
+        # The old KV-only hidden hook did not initialize the inherited selector.
+        self._v2_full_trace=True
         self._v2_canary_rows=[]
-        def observe(module,args,output):
-            assert torch.is_tensor(output)
-            self._v2_canary_rows.append(dict(sha256=fingerprint(output),shape=list(output.shape),dtype=str(output.dtype),finite=bool(torch.isfinite(output).all().item())))
-        self._v2_canary_hook=model.register_forward_hook(observe)
+        self._v2_canary_hook=None
         return dict(rank=self.rank,pid=os.getpid(),deployment=actual,mechanism=self._v2_example_mechanism,census=census)
 
 
@@ -108,12 +108,16 @@ def main():
         prompt='Read these numbers: '+', '.join(str(x) for x in range(1,90))+'. Explain why adding two even numbers gives an even number.'
         canary_prompt='Explain briefly why the sky appears blue.'
         submissions=dict(pending=0,uncertain=0,completed=[])
-        def send(text,tokens):
+        def send(text,tokens,sampling=None):
             submissions['pending']+=1;start=time.monotonic()
             try:
-                r=ex.post('/v1/completions',dict(model='acceptance',prompt=text,temperature=0,seed=42,max_tokens=tokens,min_tokens=tokens,ignore_eos=True,logprobs=20),timeout=1800)
+                payload=dict(model='acceptance',prompt=text,temperature=0,seed=42,max_tokens=tokens,min_tokens=tokens,ignore_eos=True,logprobs=20)
+                if sampling is not None:
+                    payload.pop('logprobs');payload.update(sampling)
+                    payload.update(return_token_ids=True,return_tokens_as_token_ids=True)
+                r=ex.post('/v1/completions',payload,timeout=1800)
                 assert r['usage']['completion_tokens']==tokens and all(c['finish_reason']=='length' for c in r['choices'])
-                submissions['completed'].append(r['id']);return dict(seconds=time.monotonic()-start,choices=r['choices'])
+                submissions['completed'].append(r['id']);return dict(r,seconds=time.monotonic()-start)
             except urllib.error.HTTPError as error:
                 submissions['uncertain']+=1
                 body=error.read().decode('utf-8',errors='replace')
@@ -153,7 +157,15 @@ def main():
             negative=create();negative.attach();report['missing_permit']=product_control_reply(negative.enable)
             assert report['missing_permit']['exit_code']==4;save()
             sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest();report['source_manifest_sha256']=sha
-            for index in range(2):
+            effect_raw=os.environ.get('DCAT_EFFECT_RAW')=='1'
+            if effect_raw:
+                if variant not in ROW14_VARIANTS+ROW40_VARIANTS:raise ValueError('KV_EFFECT_VARIANT_NOT_ADAPTED')
+                rpc('permit',dict(attempt='effect-'+variant,source_sha=sha))
+                from tools.effect_persistent_runner import collect
+                report['effect_consistency']=collect(create=create,rpc=rpc,send=lambda text,sampling:send(text,4,sampling),
+                    actual=configuration[0]['deployment'],source_sha=sha,root=root,variant=variant,trace=trace)
+                report['effect_cleanup']=rpc('cleanup');save()
+            for index in range(0 if effect_raw else 2):
                 scope=dict(owner_index=index,warmup=[]);report['scopes'].append(scope);save()
                 for unused in range(6):
                     r=traced('normal');scope['warmup'].append(r);save()
@@ -180,7 +192,7 @@ def main():
                 scope['nonfinite_effect']=scope['fault'].get('effect_kind')=='NONFINITE_LOGITS'
                 save();assert scope['recovery_exact'] and (scope['probability_effect'] or scope['nonfinite_effect']),'KV_EFFECT_OR_RECOVERY_NOT_PROVEN'
                 assert all(r['leases']==r['owners']==0 for r in scope['cleanup'])
-            report['status']='TWO_OWNER_KV_COMPLETE_PENDING_REVIEW';save()
+            report['status']='THREE_CYCLE_KV_COMPLETE_PENDING_REVIEW' if effect_raw else 'TWO_OWNER_KV_COMPLETE_PENDING_REVIEW';save()
         report['observer_cleanup']=rpc('finish');save()
         if len(variants)>1:
             aggregate['status']='ALL_VARIANTS_COMPLETE_PENDING_REVIEW';save()

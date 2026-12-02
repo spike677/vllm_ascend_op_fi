@@ -32,7 +32,7 @@ class ProductHitReader:
         current={i['request_id']:i for i in identities};rows=[];ineligible=[]
         for event in events[self.offset:]:
             self.serial+=1
-            if not event.get('eligible') and self.mechanism not in ('41.tail_column','quant.batch_shared_scale'):continue
+            if not event.get('eligible') and self.mechanism not in ('41.tail_column','quant.batch_shared_scale','28.fia.query_partition_proxy'):continue
             ids=event.get('request_ids')
             if not ids or any(rid not in current for rid in ids):raise ValueError('EFFECT_SITE_REQUEST_JOIN_UNPROVEN')
             if not isinstance(event.get('site'),str):raise ValueError('EFFECT_SITE_NAME_REQUIRED')
@@ -67,6 +67,8 @@ class ProductHitReader:
             result.update(execution_scope='KV_PAGED_DECODE',ineligible_calls=ineligible)
         if self.mechanism=='quant.batch_shared_scale':
             result.update(execution_scope='BATCH_REAL_DECODE_FRAMES',ineligible_calls=ineligible)
+        if self.mechanism=='28.fia.query_partition_proxy':
+            result.update(execution_scope='FRESH_PREFILL_QUERY_PARTITION',ineligible_calls=ineligible)
         session=getattr(getattr(lease.provider,'observer',None),'session',None)
         if getattr(session,'visual',False):
             feature=getattr(session,'feature',None)

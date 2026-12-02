@@ -15,6 +15,12 @@ def control(worker,action,options):
         if options.get('mechanism') in ('external.row21_param_perturb','external.row2_faulty_requant','external.row2_param_perturb'):
             from tools.effect_persistent_hits import PersistentScaleHitReader
             hits=PersistentScaleHitReader(worker,options['mechanism'])
+        if options.get('mechanism')=='external.row12_lm_head_weight':
+            from tools.effect_vocab_guard import LMHeadHitReader
+            hits=LMHeadHitReader(worker,options['mechanism'])
+        if options.get('mechanism','').startswith(('external.row14_','external.row40_')):
+            from tools.effect_kv import KVHitReader
+            hits=KVHitReader(worker,options['mechanism'])
         observer=ModelEffectObserver(runner,owner=options['owner'],rank=worker.rank,hit_reader=hits)
         observer.install(model,processors[0][1],sampler);worker._effect_raw=observer
         return dict(rank=worker.rank,owner=options['owner'],logits_site=processors[0][0],

@@ -241,7 +241,7 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             cancel['status']=client.status();cancel['disable']=client.disable();cancel['detach']=client.detach()
             cancel['cleanup']=rpc('cleanup');save()
         if os.environ.get('DCAT_EFFECT_RAW')=='1':
-            if variant not in ('row21_param_perturb','row2_faulty_requant','row2_param_perturb'):
+            if variant not in ('row21_param_perturb','row2_faulty_requant','row2_param_perturb','row12_lm_head_weight'):
                 raise ValueError('PERSISTENT_EFFECT_VARIANT_NOT_ADAPTED')
             rpc('permit',dict(attempt='effect-'+variant,source_sha=source_sha))
             from tools.effect_persistent_runner import collect

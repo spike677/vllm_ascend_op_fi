@@ -7,6 +7,21 @@ from demoncat.runtime.vllm_ascend.worker_extension.persistent_ingress import Per
 
 
 class PersistentEffects(unittest.TestCase):
+    def test_lm_head_actual_owner_and_nonowner_reads_remain_distinct(self):
+        from tools.effect_vocab_guard import LMHeadHitReader,MECHANISM
+        for rank in (0,1):
+            p=N(module=N(shard_indices=N(org_vocab_start_index=rank*100,org_vocab_end_index=(rank+1)*100)),
+                local_rows=[] if rank else [10,11,12],label='model.lm_head.weight',requests=[])
+            worker=N(_demoncat_worker_fault_runtime=N(_leases={MECHANISM:N(provider=p)}))
+            reader=LMHeadHitReader(worker,MECHANISM);reader.begin()
+            event=dict(request_id='r',consumer='aten::linear',guard=bool(rank))
+            if not rank:event.update(consumed=True,target_token_ids=[10,11,12],weight_sha256='a'*64)
+            p.requests.append(event);o=reader.read([dict(request_id='r',logical_request='q',position=0)])
+            self.assertEqual(len(o['hits']),int(rank==0));self.assertEqual(len(o['ineligible_calls']),rank)
+            p.requests.append(dict(event,request_id='foreign'))
+            with self.assertRaisesRegex(ValueError,'REQUEST_CONSUMER_UNPROVEN'):
+                reader.read([dict(request_id='r',logical_request='q',position=1)])
+
     def test_body_evidence_requires_whole_nz_and_auxiliary_restore(self):
         for bad in (None,'missing_aux','padding','bytes','format','scale'):
             s=object.__new__(PersistentSession);s.owner='owner';s.worker_identity=[{'rank':0}]

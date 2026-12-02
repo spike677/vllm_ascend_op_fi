@@ -14,6 +14,12 @@ class PersistentSession(ProductSession):
         for receipt in d['cleanup']['unregister']:
             rank=receipt['worker']['rank'];s=receipt['response']['provider_state']
             require(receipt['attachment']['tenant_id']==self.client.identity.tenant_id,'PERSISTENT_TENANT_MISMATCH')
+            if s.get('region_events') is not None:
+                from tools.effect_kv import row_evidence
+                rows.append(row_evidence(s,rank,self.owner));continue
+            if s.get('derived_copy')=='SOURCE_AUDITED_NO_DERIVED_COPIES':
+                from tools.effect_vocab_guard import row_evidence
+                rows.append(row_evidence(s,rank,self.owner));continue
             body=s.get('derived_copy')=='SOURCE_AUDITED_SINGLE_NZ_BODY_AUXILIARIES_UNCHANGED'
             require(s.get('failure') is None and (s.get('derived_copy')=='original_object' or body),
                 'PERSISTENT_DERIVED_COPY_NOT_RESTORED')
