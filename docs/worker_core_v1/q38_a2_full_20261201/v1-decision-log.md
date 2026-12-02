@@ -495,3 +495,15 @@ external.row37_rounding_trunc：三循环独立审查及便携证据门禁通过
 离线ΔNLL=-0.007006104975107038，PPL比=0.9930183805622357，非有限数=0。汇总R1-range39-summary.json SHA `38b9585403e6166464b838c29722a2e90622aae5e82560e9f30e47a5a9d985a6`；原件索引SHA `7118691c9e88497d86314d503f58f49867021e29509cc17833b8dd38cf3b2f39`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+## D067 · 2026-12-02T20:57:09.362711+00:00 · 新收尾项审查与续跑
+
+external.row40_cross_block：三循环独立审查及便携证据门禁通过；338.944秒，实际目标16。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":1024,"attempted":1024,"changed":1024,"consumed":1024,"eligible":1024,"failed":0,"observed":1024,"restored":1024}},{"rank":1,"counts":{"applied":1024,"attempted":1024,"changed":1024,"consumed":1024,"eligible":1024,"failed":0,"observed":1024,"restored":1024}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}},{"rank":1,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}},{"rank":1,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}}]}]`。
+
+离线ΔNLL=None，PPL比=None，非有限数=11919360。汇总R1-cross40-summary.json SHA `9135af11b0efcf4eef3c5f6843ae45b3a4c510920f123b925c1da875154f19ae`；原件索引SHA `80d31ac7f6c9b7773e08823544014de75f2a8db2d42cb041a9d7b31bb2eb8bc1`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+补充范围与效果说明：39mr只覆盖W8A8本地列分片的选定单元，不给非量化或归约后输出授予资格；范围记录SHA `c9e030dc6d0b52b3fb83055c6ac65038fbd600df103ea0544c47b9f2ad77a6c6`。row40 cross-block从位置1出现非有限logits；NLL/PPL/KL不可用，保留null及原因。JS、top1和relative L2来自仍有限的首位置子集（16个rank-local位置），不能解读为整个故障轨迹正常；极小负JS为数值舍入，原件不改。三循环及OFF/health仍按完整指纹审查。

@@ -1,0 +1,26 @@
+{
+  "mechanism": "39.matmul_range",
+  "scope": "ACTUAL_R1_W8A8_LOCAL_COLUMN_SHARDS",
+  "source": {
+    "path": "fault_injection/sites/matmul39.py",
+    "sha256": "dce87129507af3c7153d910204a847767ef6c5273600e4e7d0959022fc79fcb7"
+  },
+  "source_behavior_unchanged_from_R1": true,
+  "actual_targets": 176,
+  "selected_region": "last real row, output column 0; each rank its own local shard",
+  "eligible_schemes": [
+    "AscendW8A8DynamicLinearMethod"
+  ],
+  "excluded_reasons": [
+    "ONLY_LOCAL_COLUMN_SHARDS_NO_COLLECTIVE",
+    "MATRIX_PROJECTION_ONLY",
+    "UNREVIEWED_PROJECTION_ARITHMETIC",
+    "UNQUANTIZED_REFERENCE_CPU_ONLY_NOT_NPU_QUALIFIED"
+  ],
+  "nonquantized_npu_qualification": false,
+  "post_reduction_output_qualification": false,
+  "changed_less_than_applied": "replacement can equal original cell; failed remains zero",
+  "qualification_granted": false,
+  "observed_calls_first_cycle_per_rank": 19456,
+  "eligible_calls_first_cycle_per_rank": 11264
+}
