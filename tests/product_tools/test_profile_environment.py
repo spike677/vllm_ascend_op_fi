@@ -49,6 +49,16 @@ class ProfileEnvironment(unittest.TestCase):
         kw['range_review']['sources'][0]['sha256']='2'*64
         with self.assertRaisesRegex(ValueError,'SOURCE_SHA'):facts(r,s,h,**kw)
 
+    def test_dedicated_profile_still_requires_explicit_identity_join(self):
+        r,s,h,kw=self.inputs()
+        r['actual_deployment_by_rank']=r.pop('configuration')
+        self.assertEqual(facts(r,s,h,**kw)['deployment_parameters']['max_num_seqs'],1)
+        for field in ('profile','implementation_sha256','configured_mechanisms'):
+            bad=copy.deepcopy(r);bad.pop(field)
+            with self.assertRaisesRegex(ValueError,'RECEIPT_JOIN'):facts(bad,s,h,**kw)
+        r['actual_deployment_by_rank'].pop()
+        with self.assertRaisesRegex(ValueError,'ALL_RANK_CONFIGURATION'):facts(r,s,h,**kw)
+
     def test_rank_model_software_drift_refused(self):
         for defect,code in [('rank','ALL_RANK_CONFIGURATION'),('model','MODEL_DRIFT'),
                             ('software','WORKER_SOFTWARE'),('deployment','RANK_DEPLOYMENT')]:

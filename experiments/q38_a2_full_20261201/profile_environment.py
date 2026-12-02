@@ -13,7 +13,7 @@ from dcatpfi_tools.records import canonical, load, hexsha
 
 
 def facts(report, scalar, host, *, source_manifest, range_review=None):
-    rows=report.get('configuration',[])
+    rows=report.get('configuration',report.get('actual_deployment_by_rank',[]))
     if sorted(r.get('rank',-1) for r in rows)!=[0,1]:
         raise ValueError('PROFILE_ALL_RANK_CONFIGURATION_REQUIRED')
     common=lambda v:{k:x for k,x in v.items() if k not in ('rank','hardware_logical_device')}

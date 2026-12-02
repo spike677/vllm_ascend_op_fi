@@ -387,6 +387,9 @@ def main():
                 ex.collective_rpc('demoncat_acceptance_bootstrap',args=('permit',dict(mechanisms=[mechanism],attempt='effect',source_manifest_sha256=source_sha)))
                 if frozen_batch:
                     from batch_service import actual_deployment
+                    from frozen_snapshot import verify_source
+                    report.update(verify_source('/source'))
+                    report.update(profile='text_1024_batch8_tokens4',configured_mechanisms=[mechanism])
                     report['actual_deployment_by_rank']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('actual_deployment',{}))
                     actual=actual_deployment(report['actual_deployment_by_rank'])
                 else:actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']

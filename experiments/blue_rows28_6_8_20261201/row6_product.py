@@ -189,6 +189,7 @@ def main():
                         or any(r['deployment'].get('hardware_logical_device') is None for r in observations)):
                     raise ValueError('ROW6_ACTUAL_DEPLOYMENT_RANK_MISMATCH')
                 actual=observations[0]['deployment'];identities=verify_source('/source');report.update(identities)
+                report.update(profile='text_8192_tokens4',configured_mechanisms=[MECHANISM])
                 short_normal=inference(short_prompt);negative=client();negative.attach();negative.enable()
                 try:short_fault=inference(short_prompt);short_status=negative.status()
                 finally:short_disable=negative.disable();negative.detach()
