@@ -19,6 +19,16 @@ def build(repo,implementation_path,native_directory):
     tool=tool_manifest(repo);files=source_files(repo)
     for name in set(current['files'])|set(tool['files']):files[name]=(repo/name).read_bytes()
     for role,path in native.items():files['native/'+NATIVE_FILES[role]]=path.read_bytes()
+    # Deployment build attestation is not an executable or a replacement ELF.
+    # Its bytes enter source_manifest and the existing native deployment identity.
+    sidecar=native_directory/'dcat-native-build.json'
+    if sidecar.is_file():
+        raw=sidecar.read_bytes();metadata=json.loads(raw)
+        if (hashlib.sha256(raw).hexdigest()!='c61f1a27a78e27d65cb714f786a5f1015d64754550460027097ad0b04a973ea9'
+                or metadata.get('library_sha256')!=current['native']['postwrite']['sha256']
+                or metadata.get('cann')!='9.1.0'):
+            raise ValueError('NATIVE_DEPLOYMENT_SIDECAR_MISMATCH')
+        files['native/dcat-native-build.json']=raw
     files['implementation_manifest.json']=canonical(frozen)+b'\n'
     files['tool_manifest.json']=canonical(dict(tool_manifest_sha256=digest(tool),manifest=tool))+b'\n'
     return files,dict(implementation_sha256=expected,tool_manifest_sha256=digest(tool))

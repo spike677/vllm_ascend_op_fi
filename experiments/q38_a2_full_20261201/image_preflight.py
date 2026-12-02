@@ -31,6 +31,14 @@ def main():
         return dict(public18=True,external_site=True,a3_qualification=False)
     check('routes',route)
     selected=os.environ.get('DCAT_JOB_CASE')
+    if selected in ('full_text','cross_text'):
+        def native_sidecar():
+            raw=Path('/source/native/dcat-native-build.json').read_bytes();metadata=json.loads(raw)
+            expected='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
+            assert hashlib.sha256(raw).hexdigest()=='c61f1a27a78e27d65cb714f786a5f1015d64754550460027097ad0b04a973ea9'
+            assert metadata['library_sha256']==expected==hashlib.sha256(Path('/source/native/libdcat_postwrite.so').read_bytes()).hexdigest()
+            return dict(library_sha256=expected,build_metadata_sha256=hashlib.sha256(raw).hexdigest(),cann=metadata['cann'],qualification_granted=False)
+        check('native_deployment_build_attestation',native_sidecar)
     for name in {'public_query28':['row28_product'],'public_rope6':['row6_product'],
                  'kv14':['kv_rows_product','kv_rows_provider'],'kv40':['kv_rows_product','kv_misdirect_provider'],
                  'collective38_native':['row38_native_product','fault_injection.sites.collective38_native'],

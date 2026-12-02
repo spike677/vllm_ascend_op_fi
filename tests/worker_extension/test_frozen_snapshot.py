@@ -14,6 +14,9 @@ class Snapshot(unittest.TestCase):
             manifest=implementation_manifest(root,native);record=root/'frozen.json'
             record.write_text(json.dumps(dict(implementation_sha256=digest(manifest),manifest=manifest)))
             a,identity=build(root,record,root)
+            (root/'dcat-native-build.json').write_text('{"cann":"9.1.0"}')
+            with self.assertRaisesRegex(ValueError,'SIDECAR_MISMATCH'):build(root,record,root)
+            (root/'dcat-native-build.json').unlink()
             (root/'tests/test_gate.py').write_text('tool change')
             b,new=build(root,record,root)
             self.assertEqual(identity['implementation_sha256'],new['implementation_sha256'])
