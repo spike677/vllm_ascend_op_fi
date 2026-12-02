@@ -21,7 +21,7 @@ class ProductRequest(ContinuousRequest):
         self.external_request_id = None
         self.visual = binding.mechanism == "17.spatial_padding" or binding.mechanism in CONV20_VARIANTS
         self.max_generation_tokens = 4
-        if binding.mechanism.startswith('external.'):
+        if is_external_name(binding.mechanism):
             from .external_provider import external_site
             from .external_request_range import generation_limit
             spec = external_site(binding.worker, binding.mechanism, validate=True)
@@ -88,7 +88,7 @@ class ProductRequest(ContinuousRequest):
                     image_count=sum(f.modality == 'image' for f in features) if isinstance(features, list) else None,
                     video_count=sum(f.modality == 'video' for f in features) if isinstance(features, list) else None)
                 self.external_stage='model'
-                if self.binding.mechanism.startswith('external.'):
+                if is_external_name(self.binding.mechanism):
                     from .external_provider import external_site
                     self.external_stage=external_site(self.binding.worker,self.binding.mechanism,validate=True).stage
                     if self.inject and self.external_stage=='sampler':
@@ -110,7 +110,7 @@ class ProductRequest(ContinuousRequest):
                             or not 0 <= feature.mm_position.offset < feature.mm_position.offset + feature.mm_position.length <= len(prompt)):
                         self.skip.append('IMAGE_ENCODER_MAPPING_OR_CACHE_UNPROVEN')
                     self.feature = feature
-                self.skip.extend(request_range(facts, visual=self.visual, max_context=context_limit(self.binding.mechanism, external_site(self.binding.worker,self.binding.mechanism,validate=True) if self.binding.mechanism.startswith('external.') else None),
+                self.skip.extend(request_range(facts, visual=self.visual, max_context=context_limit(self.binding.mechanism, external_site(self.binding.worker,self.binding.mechanism,validate=True) if is_external_name(self.binding.mechanism) else None),
                                                max_generation_tokens=self.max_generation_tokens)['reasons'])
                 if self.binding.mechanism=='33.paged_decode' and (facts['prompt_length']!=2304 or facts['max_tokens']!=4):
                     self.skip.append('SPLITFUSE33_MEASURED_PROMPT2304_GENERATION4_REQUIRED')
@@ -121,7 +121,7 @@ class ProductRequest(ContinuousRequest):
                     if self.visual: self.install_visual_site(patch)
                     elif self.inject:
                         self.install_site()
-                        if self.binding.mechanism.startswith('external.') and self.external_stage=='model':
+                        if is_external_name(self.binding.mechanism) and self.external_stage=='model':
                             def external_logits(original,*args,**kwargs):
                                 value=original(*args,**kwargs)
                                 self.site.finish_forward()
@@ -207,7 +207,7 @@ class ProductRequest(ContinuousRequest):
                 result = original(scheduler)
             finally:
                 self.in_encoder = False
-            if self.inject and (self.binding.mechanism.startswith('external.') or self.binding.mechanism in CONV20_VARIANTS):
+            if self.inject and (is_external_name(self.binding.mechanism) or self.binding.mechanism in CONV20_VARIANTS):
                 self.site.finish_forward()
                 require(not self.site.pending and self.site.region_leases.count()==0,
                         'EXTERNAL_VISION_CONSUMPTION_OR_RESTORE_PENDING')
@@ -233,7 +233,7 @@ class ProductRequest(ContinuousRequest):
         patch(self.model, 'embed_input_ids', embedding)
         self.hooks.append(self.model.visual.register_forward_hook(output))
         if self.inject:
-            if self.binding.mechanism.startswith('external.') or self.binding.mechanism in CONV20_VARIANTS:
+            if is_external_name(self.binding.mechanism) or self.binding.mechanism in CONV20_VARIANTS:
                 self.install_site()
             else:
                 self.site = Vision17Site(self.model.visual, fault=True, references={}, product_mode=True,
@@ -246,7 +246,7 @@ class ProductRequest(ContinuousRequest):
         if self.visual and not self.skip:
             require(self.encoder_calls == 1 and self.embedding_calls >= 1, 'PRODUCT_VISUAL_CONSUMER_UNPROVEN')
         events = self.site.events if self.site is not None else []
-        if self.binding.mechanism.startswith('external.'):
+        if is_external_name(self.binding.mechanism):
             for event in events:
                 require(event.get('request_ids') == self.ids, 'EXTERNAL_EVENT_REQUEST_MAPPING_UNPROVEN')
                 require(all(type(event.get(k)) is bool for k in ('eligible','applied','consumed','restored','failed'))
@@ -288,7 +288,7 @@ class ProductRequest(ContinuousRequest):
                 'site','request_ids','named_variant','shape','covered_elements','mean_square_multiplier',
                 'gain','epsilon_exact','changed','changed_elements','before_sha256','after_sha256',
                 'restored_sha256','consumer_operator','consumed','restored')} for e in events])
-        if self.binding.mechanism.startswith('external.'):
+        if is_external_name(self.binding.mechanism):
             from .external_provider import external_site
             spec=external_site(self.binding.worker,self.binding.mechanism,validate=True)
             report['external_provider']=dict(mechanism=spec.mechanism,source_sha256=spec.source_sha256,
@@ -302,3 +302,5 @@ class ProductRequest(ContinuousRequest):
         self.close()
         report['resources'] = dict(leases=0, hooks=0, inflight=0)
         return report
+
+from .approved_external_names import is_external_name

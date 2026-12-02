@@ -19,7 +19,7 @@ class ExternalRangeTests(unittest.TestCase):
     def setUp(self):
         self.model=object();self.worker=NS(model_runner=NS(model=self.model))
         self.actual={'tp':2, 'model_config_sha256':'a'*64}
-        self.authority=NS(authorize_operator=lambda p,a:p=='trusted')
+        self.authority=NS(source='BLUE_COMBINATION',authorize_operator=lambda p,a:p=='trusted')
         self.spec=ExternalSite('external.row38_entry_int8',factory,factory_sha256(factory),self.actual,max_generation_tokens=16)
         for p in [patch('demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization.authority_for',return_value=self.authority),
                   patch('demoncat.runtime.vllm_ascend.worker_extension.product_binding.authority_for',return_value=self.authority),
@@ -71,7 +71,8 @@ class ExternalRangeTests(unittest.TestCase):
         self.install()
         self.worker._demoncat_product_profiles={'row38':dict(mechanism=self.spec.mechanism,mode='PRODUCT_ACCEPTANCE_ONLY',canary_prompts=[])}
         # Capabilities require the same trusted authority as all other control calls.
-        report=product_binding_rpc(self.worker,'capabilities',dict(operator='trusted',profile='row38'))
+        with patch('demoncat.runtime.vllm_ascend.worker_extension.product_session_identity.authority_for',return_value=self.authority),patch('demoncat.runtime.vllm_ascend.worker_extension.product_session_identity.observe_deployment',return_value=self.actual):
+            report=product_binding_rpc(self.worker,'capabilities',dict(operator='trusted',profile='row38'))
         self.assertEqual(report['range']['max_tokens'],16)
 
 if __name__=='__main__':unittest.main()

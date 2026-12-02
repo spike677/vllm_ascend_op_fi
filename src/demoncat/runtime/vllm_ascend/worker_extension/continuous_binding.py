@@ -256,7 +256,7 @@ class ContinuousRequest:
         elif self.binding.mechanism in CONV20_VARIANTS:
             from .conv20_binding import make_site
             self.site=make_site(self.binding, fault=self.phase=='fault')
-        elif self.binding.mechanism.startswith('external.'):
+        elif is_external_name(self.binding.mechanism):
             from .external_provider import make_external_site
             from fault_injection.engines.region_lease import RegionLeases
             def complete(stream):
@@ -423,3 +423,5 @@ class ContinuousRequest:
         self.hooks.clear()
         for o,n,_ in reversed(self.patches):delattr(o,n)
         self.patches.clear()
+
+from .approved_external_names import is_external_name

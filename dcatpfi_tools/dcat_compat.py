@@ -38,7 +38,7 @@ def _run(argv=None):
         if len(found)!=1:raise Refusal('CFE_NAME_UNKNOWN: use list --all',4)
         row=cfg[found[0]]
         if row.get('mechanism')!=unsection(sec):raise Refusal('CFE_SECTION_MISMATCH',5)
-        if tail.strip():raise Refusal('DCAT_PARAMETER_CONTRACT_PENDING',2)
+        if tail.strip():raise Refusal('PARAMETERS_NOT_SUPPORTED_V1',2)
         key={'inject':'+','query':'?','clean':'-'}[action];template=row[key]
         template=re.sub(r'\$([\w]+)\$',lambda x:shlex.quote(row[x[1]]) if x[1] in row else (_ for _ in ()).throw(Refusal('TEMPLATE_REQUIRED_VALUE_MISSING',2)),template)
         template=re.sub(r'#([\w]+)#',lambda x:row.get(x[1],''),template)

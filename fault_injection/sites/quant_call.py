@@ -93,6 +93,9 @@ class QuantCallSite:
         require(len(counts) == 1, 'QUANT_ROWS_ACTUAL_TOKEN_METADATA_UNPROVEN')
         return counts.pop()
 
+    def prepare_input(self, name, module, x):
+        return x
+
     def candidate_types(self):
         from vllm.model_executor.layers.linear import ColumnParallelLinear, RowParallelLinear
         return (ColumnParallelLinear, RowParallelLinear)
@@ -171,6 +174,7 @@ class QuantCallSite:
                 def apply(layer, x, *args, _name=name, _module=module, _original=original, **kwargs):
                     require(self.active and layer is _module and getattr(self.local, 'context', None) is None,
                             'QUANT_ROWS_APPLY_OWNERSHIP_FAILED')
+                    x = self.prepare_input(_name, layer, x)
                     c = dict(name=_name, module=layer, x=x, quant=None, qmm=0, stream=torch.npu.current_stream())
                     self.local.context = c
                     try:

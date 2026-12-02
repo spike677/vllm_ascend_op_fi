@@ -48,7 +48,7 @@
       "implementation_status": "PENDING_REVIEW"
     },
     {
-      "mechanism": "external.row3_gate_fp16_round",
+      "mechanism": "3.act_fn_output_fp16_round",
       "class_id": "A.precision",
       "coverage": [
         {
@@ -56,15 +56,22 @@
           "type": "reuse"
         }
       ],
-      "aliases": [],
-      "parameters": {},
-      "fidelity": "SwiGLU分支数值差；不是所有模型均有该调用",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
+      "aliases": [
+        "external.row3_gate_fp16_round"
+      ],
+      "parameters": {
+        "output_dtype_roundtrip": "float16"
+      },
+      "fidelity": "机理模拟：在 SwiGLU 的输出上做 fp16 取整，不是融合算子内部的 gate",
+      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_files": [
+        "fault_injection/engines/approved_quant_variants.py",
+        "fault_injection/sites/approved_quant.py"
+      ],
+      "implementation_status": "CPU_PASSED"
     },
     {
       "mechanism": "external.row6_rope_clip4096",
@@ -162,7 +169,7 @@
       "implementation_status": "PENDING_REVIEW"
     },
     {
-      "mechanism": "external.quant_argument_rowscale",
+      "mechanism": "10.qmm_pertoken_scale_gain",
       "class_id": "A.quant",
       "coverage": [
         {
@@ -170,18 +177,25 @@
           "type": "reuse"
         }
       ],
-      "aliases": [],
-      "parameters": {},
-      "fidelity": "须观测共享/增大scale造成的量化分辨率降低",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
+      "aliases": [
+        "external.quant_argument_rowscale"
+      ],
+      "parameters": {
+        "pertoken_scale_gain": 2.0
+      },
+      "fidelity": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
+      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_files": [
+        "fault_injection/engines/approved_quant_variants.py",
+        "fault_injection/sites/approved_quant.py"
+      ],
+      "implementation_status": "CPU_PASSED"
     },
     {
-      "mechanism": "external.row11_faulty_requant",
+      "mechanism": "11.faulty_requant_half",
       "class_id": "A.quant",
       "coverage": [
         {
@@ -189,15 +203,25 @@
           "type": "reuse"
         }
       ],
-      "aliases": [],
-      "parameters": {},
-      "fidelity": "重量化语义及真实消费者由黄区确认",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
+      "aliases": [
+        "external.row11_faulty_requant"
+      ],
+      "parameters": {
+        "input_gain": 0.5,
+        "qmin": -127,
+        "qmax": 127,
+        "minimum_scale": 1e-12
+      },
+      "fidelity": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
+      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_files": [
+        "fault_injection/engines/approved_quant_variants.py",
+        "fault_injection/sites/approved_quant.py"
+      ],
+      "implementation_status": "CPU_PASSED"
     },
     {
       "mechanism": "external.row12_lm_head_weight",
@@ -725,7 +749,7 @@
       "implementation_status": "PENDING_REVIEW"
     },
     {
-      "mechanism": "external.conv3d_input_cast",
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
       "class_id": "A.precision",
       "coverage": [
         {
@@ -733,15 +757,23 @@
           "type": "reuse"
         }
       ],
-      "aliases": [],
-      "parameters": {},
-      "fidelity": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
+      "aliases": [
+        "external.conv3d_input_cast"
+      ],
+      "parameters": {
+        "symmetric_bound": 448,
+        "scale": "per_tensor_absmax/448"
+      },
+      "fidelity": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
+      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_files": [
+        "fault_injection/engines/approved_quant_variants.py",
+        "fault_injection/sites/conv_precision.py"
+      ],
+      "implementation_status": "CPU_PASSED"
     },
     {
       "mechanism": "external.conv3d_internal_recompute",

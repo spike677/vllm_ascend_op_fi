@@ -333,10 +333,27 @@ def main():
                 def send_effect(prompts,sampling):
                     if visual:return visual_effect_reply(ex,prompts,sampling,images)
                     return ex.post('/v1/completions',effect_payload(prompts,sampling))
+                def phase_effect(prompts,sampling,phase):
+                    # Only the approved 39op fault omits probability serialization.
+                    # Worker observation records the actual full logits instead.
+                    if phase!='fault':return send_effect(prompts,sampling)
+                    ex.collective_rpc('rows_control',args=('trace_start',dict(phase='fault',hash_only=True,nonfinite_evidence=True)))
+                    choices=[]
+                    try:
+                        for i,prompt in enumerate(prompts):
+                            payload=effect_payload(prompt,sampling);payload.pop('logprobs')
+                            reply=ex.post('/v1/completions',payload)
+                            assert len(reply['choices'])==1
+                            choices.append(dict(reply['choices'][0],index=i))
+                    finally:
+                        trace=ex.collective_rpc('rows_control',args=('trace_stop',{}))
+                    from tools.nonfinite_effect import validate
+                    validate(trace,ranks=identity['tp'],steps=len(prompts)*sampling['max_tokens'])
+                    return dict(choices=choices,nonfinite_logits=dict(tp=identity['tp'],max_tokens=sampling['max_tokens'],ranks=trace),probabilities='UNAVAILABLE_NONFINITE_LOGITS')
                 prompts=['Name a city with a river.','Explain how a bicycle moves.','What is seven plus six?']
                 if batch:prompts=['Explain briefly '+t for t in ['weather','cities','plants','rivers','physics','music','bikes','oceans']]
                 target_effect=root/('effect_'+key+'.json')
-                effect=effect_run(ProductAdapter(factory,send_effect,identity),prompts,
+                effect=effect_run(ProductAdapter(factory,send_effect,identity,phase_sender=phase_effect if mechanism=='39.output_proxy' else None),prompts,
                     checkpoint=lambda raw:target_effect.write_bytes(canonical(raw)+b'\n'))
                 raw=canonical(effect)+b'\n';target_effect.write_bytes(raw)
                 page=summarize(effect,raw);verify(page)

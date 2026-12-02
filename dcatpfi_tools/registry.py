@@ -25,6 +25,8 @@ def parser():
 def main(argv=None):
     a=parser().parse_args(argv)
     try:
+        if a.action=='enable' and a.param:
+            output(dict(error='PARAMETERS_NOT_SUPPORTED_V1',hint='请使用命名变体',exit_code=2));return 2
         metadata=load(a.metadata)['mechanisms'];validate_metadata(metadata)
         l3path=getattr(a,'export_l3',None) or a.l3_registry
         l3=load(l3path) if l3path else dict(records=[]);records=l3['records'];verify_l3(records)
@@ -50,7 +52,7 @@ def main(argv=None):
             s=sessions.write_session(a.socket,a.session or 'default',a.product_cli,records,a.output);print(session_line(s));output(s);return 0
         s=sessions.select(a.socket,a.session,a.product_cli,required=a.action not in ('list','show'))
         info=s or {};available={r['mechanism'] for r in info.get('candidates',[])}
-        current=[r for r in records if r.get('deployment_sha256')==info.get('deployment_sha256') and r.get('mode')==info.get('mode')]
+        current=sessions.match_records(records,info)
         by={r['mechanism']:r for r in current}
         if a.action=='list':
             groups={}
@@ -75,7 +77,6 @@ def main(argv=None):
             return 0
         if a.action=='enable':
             if a.check:raise Refusal('CHECK_REQUIRES_PHASE_B')
-            if a.param:raise Refusal('PARAMETER_TRANSPORT_CONTRACT_PENDING',2)
             record=by.get(meta['mechanism'])
             allowed={'FORMAL_PASS'} if info['mode']=='PRODUCT_REGISTERED' else {'FORMAL_PASS','CPU_PASSED','DEV_VERIFIED'}
             if not record or record['implementation_status'] not in allowed or record.get('applicability') not in ('AVAILABLE','ACCEPTANCE_REQUIRED') or meta['mechanism'] not in available:raise Refusal('PRODUCT_NOT_REGISTERED_OR_NOT_APPLICABLE')

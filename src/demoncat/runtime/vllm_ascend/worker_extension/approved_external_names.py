@@ -1,0 +1,15 @@
+"""Four explicit canonical routes; no arbitrary numbered external mechanism."""
+ALIASES = {
+    'external.row3_gate_fp16_round': '3.act_fn_output_fp16_round',
+    'external.quant_argument_rowscale': '10.qmm_pertoken_scale_gain',
+    'external.row11_faulty_requant': '11.faulty_requant_half',
+    'external.conv3d_input_cast': '32.conv3d_input_e4m3range_fakequant',
+}
+
+
+def canonical_name(name):
+    return ALIASES.get(name, name)
+
+
+def is_external_name(name):
+    return isinstance(name, str) and (name.startswith('external.') or name in ALIASES.values())

@@ -8,12 +8,18 @@ from .conv_output import ExternalVisionGainSite
 class ConvPrecisionSite(ExternalVisionGainSite):
     def __init__(self,*args,variant='compute_fp16',bits=None,operand_counts=False,**kwargs):
         super().__init__(*args,**kwargs)
-        if variant not in ('compute_fp16','precision_bits'):raise ValueError('CONV_PRECISION_VARIANT_UNKNOWN')
+        if variant not in ('compute_fp16','precision_bits','input_e4m3range'):raise ValueError('CONV_PRECISION_VARIANT_UNKNOWN')
         self.variant,self.bits=variant,bits
         self.operand_counts=operand_counts
 
     def replacement(self,value,producer,event):
         arguments=conv_operands(producer['arguments'],variant=self.variant,bits=self.bits)
+        if self.variant=='input_e4m3range':
+            from fault_injection.engines.approved_quant_variants import conv3d_input_e4m3range_fakequant
+            from fault_injection.engines.region_lease import exact
+            expected=conv3d_input_e4m3range_fakequant(producer['arguments']['input'].detach().cpu())
+            require(exact(arguments['input'].detach().cpu(),expected),'CONV_INPUT_CPU_REFERENCE_MISMATCH')
+            event['reference_cpu_exact']=True
         result=producer['function'](**arguments).to(value.dtype)
         require(result.shape==value.shape and result.is_contiguous(),'CONV_PRECISION_OUTPUT_LAYOUT_CHANGED')
         self.region_leases.complete(self.region_leases.stream())
@@ -47,3 +53,7 @@ def compute_fp16(model,runner,*,fault,region_leases):
 
 def input_precision8(model,runner,*,fault,region_leases):
     return ConvPrecisionSite(model,runner,fault=fault,region_leases=region_leases,variant='precision_bits',bits=8)
+
+
+def input_e4m3range(model,runner,*,fault,region_leases):
+    return ConvPrecisionSite(model,runner,fault=fault,region_leases=region_leases,variant="input_e4m3range")

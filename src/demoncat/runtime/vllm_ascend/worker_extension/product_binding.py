@@ -54,9 +54,12 @@ def product_binding_rpc(worker, action, payload):
             from .product_registration import registered_for
             try:registration=registered_for(worker,mechanism,profile)
             except ValueError as error:issue=str(error)
+        from .product_session_identity import session_identity
+        deployment_digest=session_identity(worker)
         return dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=mechanism,
                     mode=profile['mode'], product_qualified=registration is not None,
-                    registration_sha256=registration['record_sha256'] if registration else None,registration_issue=issue,
+                    registration_sha256=deployment_digest,
+                    admission_record_sha256=registration['record_sha256'] if registration else None,registration_issue=issue,
                     range=dict(max_context=context_limit(mechanism,external), max_tokens=external.max_generation_tokens if external else 4, max_num_seqs=8 if mechanism=='quant.batch_shared_scale' else 1, single_chunk=True,
                                image_grid=[1,4,4] if mechanism=='17.spatial_padding' or mechanism in CONV20_VARIANTS or external is not None and external.stage=='vision' else None),
                     user_prompt_registry=False, named_variant=mechanism,

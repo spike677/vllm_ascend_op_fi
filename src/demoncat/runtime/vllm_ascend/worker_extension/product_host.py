@@ -199,7 +199,7 @@ class ProductClient:
                 tp=len(self.members), injection_policy='ALL_RANK_EVERY_ELIGIBLE_CALL')
             self.bound = True  # retain cleanup responsibility even if one rank rejects attach
             attached=self._binding('attach', group_contract=contract, scope=dict(mode=policy.mode))
-            if self.config.mechanism.startswith('external.'):
+            if is_external_name(self.config.mechanism):
                 sources={r.get('external_source_sha256') for r in attached}
                 if len(sources)!=1 or None in sources:
                     raise ValueError('EXTERNAL_RANK_SOURCE_IDENTITY_MISMATCH')
@@ -287,3 +287,5 @@ class ProductClient:
         self._binding('detach')
         self.bound = False
         return dict(status='PRODUCT_DETACHED', recovery=deepcopy(self.recovery))
+
+from .approved_external_names import is_external_name

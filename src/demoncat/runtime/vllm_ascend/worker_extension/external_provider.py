@@ -20,7 +20,12 @@ ATTRIBUTE = '_demoncat_external_product_sites'
 @dataclass(frozen=True)
 class ExternalFaultConfig(FaultConfig):
     """Constructed by trusted host code, not FaultConfig.from_dict or CLI JSON."""
+    @property
+    def mechanism(self):
+        return canonical_name(f'{self.fault_id}.{self.variant}')
+
     def __post_init__(self):
+        if self.implementation_version=='1' and f'{self.fault_id}.{self.variant}' in ALIASES.values():return
         if (self.fault_id != 'external' or type(self.variant) is not str
                 or re.fullmatch(r'[a-z][a-z0-9_]{0,63}', self.variant) is None
                 or self.implementation_version != '1'):
@@ -56,8 +61,9 @@ def register_external_site(worker, spec, *, authority, operator):
     require(spec.region_kind == 'transient', 'EXTERNAL_V1_PERSISTENT_WEIGHT_OR_KV_RESTORE_UNPROVEN')
     from .external_request_range import generation_limit
     generation_limit(spec)
-    require(spec.mechanism.startswith('external.'), 'EXTERNAL_CANNOT_SHADOW_BUILTIN')
-    ExternalFaultConfig('external', spec.mechanism.removeprefix('external.'))
+    require(is_external_name(spec.mechanism), 'EXTERNAL_CANNOT_SHADOW_BUILTIN')
+    if spec.mechanism.startswith('external.'):
+        ExternalFaultConfig('external', spec.mechanism.removeprefix('external.'))
     require(type(spec.expected_deployment) is dict and bool(spec.expected_deployment), 'EXTERNAL_DEPLOYMENT_IDENTITY_REQUIRED')
     require(factory_sha256(spec.factory) == spec.source_sha256, 'EXTERNAL_SOURCE_SHA_MISMATCH')
     from .deployment_acceptance import observe_deployment
@@ -123,3 +129,5 @@ def make_external_site(binding, *, fault, region_leases):
         require(all(callable(getattr(site,k,None)) for k in ('begin_sample','finish_sample')),
                 'EXTERNAL_SAMPLE_PROTOCOL_INCOMPLETE')
     return site
+
+from .approved_external_names import ALIASES, canonical_name, is_external_name

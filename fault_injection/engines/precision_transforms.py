@@ -20,7 +20,7 @@ def symmetric_precision(value, bits):
 
 def conv_operands(values, *, variant, bits=None):
     """Preserve all original geometry; bias is converted only for dtype mode."""
-    if variant not in ('compute_fp16','precision_bits'):raise ValueError('CONV_PRECISION_VARIANT_UNKNOWN')
+    if variant not in ('compute_fp16','precision_bits','input_e4m3range'):raise ValueError('CONV_PRECISION_VARIANT_UNKNOWN')
     x,w,b=values['input'],values['weight'],values['bias']
     if (x.dtype!=w.dtype or not x.is_floating_point() or x.device!=w.device
             or x.ndim not in (4,5) or w.ndim!=x.ndim
@@ -29,6 +29,9 @@ def conv_operands(values, *, variant, bits=None):
     result=dict(values)
     if variant=='compute_fp16':
         result.update(input=x.to(torch.float16),weight=w.to(torch.float16),bias=None if b is None else b.to(torch.float16))
+    elif variant=='input_e4m3range':
+        from .approved_quant_variants import conv3d_input_e4m3range_fakequant
+        result['input']=conv3d_input_e4m3range_fakequant(x)
     else:
         result.update(input=symmetric_precision(x,bits),weight=symmetric_precision(w,bits))
     return result

@@ -51,6 +51,12 @@ def api_values(reply):
 
 
 def compare(before, after):
+    if 'nonfinite_logits' in after:
+        from tools.nonfinite_effect import validate
+        b=api_values(before);e=after['nonfinite_logits']
+        validate(e['ranks'],ranks=e['tp'],steps=len(b)*e['max_tokens'])
+        require(len(after.get('choices',[]))==len(b),'API_REQUEST_COUNT_CHANGED')
+        return dict(tokens_changed=None,text_changed=any(x['text']!=y.get('text') for x,y in zip(b,sorted(after['choices'],key=lambda c:c['index']))),top5_changed=None,full_logits_changed=True,nonfinite_logits=True,exact=False,baseline_sha256=sha(canonical(b)),after_sha256=sha(canonical(after)))
     b, a = api_values(before), api_values(after)
     require(len(b) == len(a), 'API_REQUEST_COUNT_CHANGED')
     return dict(tokens_changed=any(x['tokens'] != y['tokens'] for x, y in zip(b, a)),
@@ -70,6 +76,9 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
     raw = dict(schema='dcat.effect.raw.v1', identity=adapter.identity(), prompts=prompts,
                sampling=sampling, scopes=[], control_sequence=[], qualification_granted=False)
     raw['tool_sha256'] = sha(Path(__file__).read_bytes())
+    def infer(phase):
+        method=getattr(adapter,'infer_phase',None)
+        return method(prompts,sampling,phase) if method else adapter.infer(prompts,sampling)
     for index in range(2):
         session = adapter.new_session()
         scope = dict(index=index, owner=session.owner, worker_identity=session.worker_identity,
@@ -92,16 +101,16 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
         control('attach')
         try:
             try:
-                scope['outputs']['baseline'] = adapter.infer(prompts, sampling)
+                scope['outputs']['baseline'] = infer('baseline')
                 api_values(scope['outputs']['baseline'])
                 control('enable')
-                scope['outputs']['fault'] = adapter.infer(prompts, sampling)
+                scope['outputs']['fault'] = infer('fault')
                 scope['observed'] = control('status')
             finally:
                 # An uncertain enable is still the adapter's recovery responsibility.
                 # If disable raises, retain the binding for explicit recovery.
                 scope['disabled'] = control('disable')
-            scope['outputs']['off'] = adapter.infer(prompts, sampling)
+            scope['outputs']['off'] = infer('off')
         finally:
             # A fault/off HTTP failure must not bypass detach after successful
             # recovery. ProductClient.detach retains its own restoration guard.
@@ -146,7 +155,7 @@ def summarize(raw, raw_bytes):
         off = compare(s['outputs']['baseline'], s['outputs']['off'])
         require(off['exact'], 'OFF_API_NOT_EXACT')
         rows.append(dict(owner=s['owner'], provider_owners=[r.get('provider_owner') for r in sorted(e['ranks'],key=lambda x:x['rank'])], seq=s['controls'], ranks=packed,
-                         effect=[f['tokens_changed'], f['top5_changed'], f['text_changed'], e.get('logits_changed')],
+                         effect=[f['tokens_changed'], f['top5_changed'], f['text_changed'], f.get('full_logits_changed',e.get('logits_changed'))],
                          recovery=[True, True, True], off_exact=off['exact']))
     out = dict(schema='dcat.effect.page.v1', identity=identity, scopes=rows,
                rank_columns=['rank', *COUNTERS, 'changed_elements'],

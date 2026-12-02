@@ -15,6 +15,8 @@ def review(root, family='quant'):
             all(r.get(k)==0 for k in ('leases','owners','bindings','wrappers')) for r in rows)
     check(data.get('status')=='COMPLETE_PENDING_REVIEW','RUN_INCOMPLETE')
     groups={
+        'approved':{'3.act_fn_output_fp16_round':('approved','act_fn_output_fp16_round'),'10.qmm_pertoken_scale_gain':('approved','qmm_pertoken_scale_gain'),'11.faulty_requant_half':('approved','faulty_requant_half')},
+        'approved_vision':{'32.conv3d_input_e4m3range_fakequant':('vision','input_e4m3range')},
         'quant':{'external.quant_result_saturation':('quant','saturation'),'external.row37_rounding_trunc':('quant','rounding_trunc')},
         'vision':{'external.conv3d_compute_downcast':('vision','compute_fp16')},
         'module':{'external.module_input_gain':('module','input_gain'),'external.row19_bf16_reverse_splitk':('reverse','splitk4_bf16')},
@@ -80,16 +82,20 @@ def review(root, family='quant'):
                     vision_flags=('actual_conv_recomputed','original_geometry_preserved','readonly_inputs_weights_unchanged','native_return_identity')
                     extra=quant_flags if site_family=='quant' else ()
                     if site_family=='vision':extra=vision_flags if (variant=='compute_fp16' or variant.startswith('20.')) else ('native_return_identity','readonly_inputs_weights_unchanged')
+                    if site_family=='approved':extra=('reference_cpu_exact','same_stream_completed','original_operands_unchanged','output_forwarded_to_model')
+                    if variant=='input_e4m3range':extra=vision_flags+('reference_cpu_exact',)
                     if site_family=='reverse':extra=('full_range_control_exact','non_target_elements_untouched')
                     if variant=='input_gain':extra=('actual_dynamic_quant_pair','whole_input_restored','paired_non_target_rows_exact')
                     if variant=='mlp_rows':extra=('native_return_identity','non_target_rows_unchanged')
                     flags=common_flags+extra
-                    required_consumer={'quant':'npu::npu_quant_matmul','sampler':'aten.div_.Tensor'}.get(site_family)
+                    required_consumer={'quant':'npu::npu_quant_matmul','approved':'npu::npu_quant_matmul','sampler':'aten.div_.Tensor'}.get(site_family)
                     if variant=='input_gain':required_consumer='npu::npu_dynamic_quant'
                     check(all(e.get('request_ids')==[request['request_id']] and all(e.get(k) is True for k in flags) and e.get('failed') is False and bool(e.get('consumer_operator')) and (required_consumer is None or e.get('consumer_operator')==required_consumer) and len(e.get('before_sha256',''))==64 and e['before_sha256']==e.get('restored_sha256') for e in events),label+'CONSUMER_AND_BYTES')
                     check(sum(e.get('changed',0) for e in events)==c.get('changed') and all(e.get('changed') in (0,1) for e in events),label+'CHANGED_CALL_COUNTS')
                     input_fields=('quantized_sha256','effective_scale_sha256') if site_family=='quant' else ('before_sha256',)
                     if site_family=='vision' and (variant=='compute_fp16' or variant.startswith('20.')):input_fields=('replacement_input_sha256','replacement_weight_sha256')
+                    if variant=='qmm_pertoken_scale_gain':input_fields=('private_scale_sha256',)
+                    elif site_family=='approved':input_fields=('modified_input_sha256','original_input_sha256')
                     if variant=='input_gain':input_fields=('actual_quant_input_sha256','control_input_sha256')
                     if site_family=='sampler':input_fields=('model_probability_sha256','sampling_score_sha256')
                     check(all(e.get('paired_output') and all(len(e.get(k,''))==64 for k in input_fields) for e in events),label+'THREE_LEVEL_EVIDENCE')
@@ -117,7 +123,7 @@ def review(root, family='quant'):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--family',choices=('quant','vision','module','reverse','outputs','visual_more','conv20','sampling'),default='quant');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--family',choices=('quant','vision','module','reverse','outputs','visual_more','conv20','sampling','approved','approved_vision'),default='quant');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     result=review(a.root,a.family)
     with a.output.open('x',encoding='utf8') as f:json.dump(result,f,indent=2);f.write('\n')
     print(json.dumps(result,indent=2));raise SystemExit(result['status']!='PASSED')

@@ -38,7 +38,10 @@ class RowsExtension(AcceptanceExtension):
                     for x in values:
                         if not torch.is_tensor(x):continue
                         record=dict(shape=list(x.shape),dtype=str(x.dtype),sha256=fingerprint(x),finite=bool(torch.isfinite(x).all().item()))
-                        if kind=='logits' and options.get('hash_only') is not True:
+                        if options.get('nonfinite_evidence'):
+                            from tools.nonfinite_effect import counts
+                            record['nonfinite']=counts(x)
+                        if kind=='logits' and options.get('hash_only') is not True and record['finite']:
                             assert x.ndim==2 and x.shape[0]==1,'ROW38_LOGITS_REQUEST_ROW_UNPROVEN'
                             logits=x.detach().float().cpu()[0]
                             if self._row_trace_phase=='normal':
@@ -56,8 +59,15 @@ class RowsExtension(AcceptanceExtension):
             processors=[(n,m) for n,m in model.named_modules() if isinstance(m,LogitsProcessor)]
             assert len(processors)==1,repr([(n,type(m).__name__) for n,m in processors])
             self._row_trace_hooks=[model.register_forward_hook(observe('hidden')),processors[0][1].register_forward_hook(observe('logits'))]
+            if options.get('nonfinite_evidence'):
+                from tools.nonfinite_effect import BoundaryObserver
+                self._row_boundary_observer=BoundaryObserver(model)
             return dict(rank=self.rank,pid=os.getpid(),logits_site=processors[0][0])
         if action=='trace_stop':
+            if hasattr(self,'_row_boundary_observer'):
+                self._row_boundary_observer.close()
+                self._row_trace['first_nonfinite_boundary']=self._row_boundary_observer.events
+                del self._row_boundary_observer
             for h in self._row_trace_hooks:h.remove()
             del self._row_trace_hooks
             result=dict(self._row_trace,rank=self.rank,pid=os.getpid());del self._row_trace

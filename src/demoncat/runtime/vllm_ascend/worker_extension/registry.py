@@ -196,7 +196,7 @@ def create_worker_provider(mechanism, version, worker, model, identity):
     """Public route; research protocols require explicit direct construction."""
     from fault_injection.catalog import resolve
     from .ordinary_admission import require_ordinary_route
-    if mechanism.startswith('external.'):
+    if is_external_name(mechanism):
         from .external_provider import create_external_provider
         return create_external_provider(worker, model, identity, mechanism, version)
     resolve(mechanism)
@@ -247,3 +247,5 @@ def create_worker_provider(mechanism, version, worker, model, identity):
         provider.ordinary_only=True
     provider._deployment_admission=(worker,model,admission['deployment_acceptance'])
     return provider
+
+from .approved_external_names import is_external_name

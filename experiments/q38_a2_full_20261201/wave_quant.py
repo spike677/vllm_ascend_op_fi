@@ -96,11 +96,44 @@ def sampler_evidence(model,runner,*,fault,region_leases):
     return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
 
 
+def approved_site(model,runner,*,fault,region_leases,variant):
+    from fault_injection.sites.approved_quant import ApprovedQuantSite
+    class EvidenceSite(ApprovedQuantSite):
+        def close(self):
+            super().close();record_site(self,'approved',self.variant)
+    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,variant=variant)
+
+
+def act3_evidence(model,runner,*,fault,region_leases):
+    return approved_site(model,runner,fault=fault,region_leases=region_leases,variant='act_fn_output_fp16_round')
+
+
+def scale10_evidence(model,runner,*,fault,region_leases):
+    return approved_site(model,runner,fault=fault,region_leases=region_leases,variant='qmm_pertoken_scale_gain')
+
+
+def requant11_evidence(model,runner,*,fault,region_leases):
+    return approved_site(model,runner,fault=fault,region_leases=region_leases,variant='faulty_requant_half')
+
+
+def input32_evidence(model,runner,*,fault,region_leases):
+    from fault_injection.sites.conv_precision import ConvPrecisionSite
+    class EvidenceSite(ConvPrecisionSite):
+        def close(self):
+            super().close();record_site(self,'vision',self.variant)
+    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,variant='input_e4m3range')
+
+
 def mechanism_name(variant):
-    return variant if variant.startswith('20.') else 'external.'+variant
+    from demoncat.runtime.vllm_ascend.worker_extension.approved_external_names import canonical_name
+    return canonical_name(variant if variant.startswith('20.') else 'external.'+variant)
 
 
 def variants():
+    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_quant':
+        return [('row3_gate_fp16_round',act3_evidence,'model'),('quant_argument_rowscale',scale10_evidence,'model'),('row11_faulty_requant',requant11_evidence,'model')]
+    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_vision':
+        return [('conv3d_input_cast',input32_evidence,'vision')]
     if os.environ.get('DCAT_JOB_CASE')=='wave_conv20':
         from demoncat.runtime.vllm_ascend.worker_extension.conv20_binding import VARIANTS,make_site
         return [(name,make_site,'vision') for name in VARIANTS]
@@ -138,7 +171,7 @@ class QuantExtension(RowsExtension):
         for variant,factory,stage in variants():
             name=mechanism_name(variant)
             spec=ExternalSite(name,factory,factory_sha256(factory),observe_deployment(self,self.model_runner.model),stage=stage)
-            if name.startswith('external.'):
+            if not name.startswith('20.'):
                 registrations.append(register_external_site(self,spec,authority=authority,operator='product-acceptance'))
             profiles[name]=dict(mechanism=name,mode='PRODUCT_ACCEPTANCE_ONLY',canary_prompts=[options['canary_tokens']])
         configure_product_profiles(self,profiles=profiles,authority=authority,operator='product-acceptance')
@@ -153,7 +186,7 @@ def main():
     root=Path('/evidence');report=dict(status='STARTED',mechanisms=[],scope='A2_Qwen3.8_0.26_TP2_ACCEPTANCE_ONLY');server=None
     source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
     report['source_manifest_sha256']=source_sha
-    visual=os.environ.get('DCAT_JOB_CASE') in ('wave_vision','wave_visual_more','wave_conv20')
+    visual=os.environ.get('DCAT_JOB_CASE') in ('wave_vision','wave_visual_more','wave_conv20','wave_approved_vision')
     sampling=os.environ.get('DCAT_JOB_CASE')=='wave_sampling'
     def save():
         # In-progress state lives only here; each final receipt is copied and
@@ -204,6 +237,12 @@ def main():
             from demoncat.runtime.vllm_ascend.worker_extension.config import FaultConfig
             config=FaultConfig(20,variant.split('.',1)[1]) if variant.startswith('20.') else ExternalFaultConfig('external',variant)
             def client():return ProductClient(ex,config,profile=mechanism,operator='product-acceptance',run_canary=lambda:infer(canary),drain=lambda:None,timeout=180)
+            census=client();item['capabilities']=census.capabilities()
+            digests={r.get('registration_sha256') for r in item['capabilities']}
+            assert len(digests)==1 and all(isinstance(h,str) and len(h)==64 for h in digests),'ACCEPTANCE_SESSION_DIGEST_REQUIRED'
+            assert all(r['mode']=='PRODUCT_ACCEPTANCE_ONLY' and not r['product_qualified'] and r.get('admission_record_sha256') is None for r in item['capabilities'])
+            if report.get('session_deployment_sha256'):assert report['session_deployment_sha256'] in digests,'CROSS_MECHANISM_SESSION_DIGEST_CHANGED'
+            report['session_deployment_sha256']=next(iter(digests))
             denied=client();denied.attach();item['missing_permit']=product_control_reply(denied.enable)
             assert item['missing_permit']['exit_code']==4,item['missing_permit']
             item['negative_audit']=boot('audit');save()
@@ -242,8 +281,11 @@ def main():
                 assert scope['recovery_exact'],'QUANT_FULL_RECOVERY_NOT_EXACT'
                 assert all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in scope['audit'])
                 if not sampling:
-                    assert all(any(p['probability_values_changed'] for p in r['positions']) for r in scope['probability_changes']),'QUANT_FINAL_PROBABILITY_UNCHANGED'
-            item['status']='TWO_OWNERS_PENDING_REVIEW';save()
+                    scope['effect_observed']=all(any(p['probability_values_changed'] for p in r['positions']) for r in scope['probability_changes'])
+                    if os.environ.get('DCAT_JOB_CASE')!='wave_approved_quant':
+                        assert scope['effect_observed'],'QUANT_FINAL_PROBABILITY_UNCHANGED'
+                    save()
+            item['status']='TWO_OWNERS_EFFECT_NOT_OBSERVED' if any(s.get('effect_observed') is False for s in item['scopes']) else 'TWO_OWNERS_PENDING_REVIEW';save()
         report['status']='COMPLETE_PENDING_REVIEW';save()
     except BaseException:
         report.update(status='FAILED',error=traceback.format_exc());save();raise

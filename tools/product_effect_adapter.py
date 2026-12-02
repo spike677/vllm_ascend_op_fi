@@ -75,8 +75,12 @@ class ProductSession:
 
 class ProductAdapter:
     """Trusted deployment supplies a client factory and its existing HTTP sender."""
-    def __init__(self, client_factory, infer, identity):
+    def __init__(self, client_factory, infer, identity, phase_sender=None):
         self.client_factory, self.sender, self.actual_identity = client_factory, infer, identity
+        self.phase_sender=phase_sender
     def identity(self): return self.actual_identity
     def new_session(self): return ProductSession(self.client_factory())
     def infer(self, prompts, sampling): return self.sender(prompts, sampling)
+
+    def infer_phase(self,prompts,sampling,phase):
+        return self.phase_sender(prompts,sampling,phase) if self.phase_sender else self.infer(prompts,sampling)

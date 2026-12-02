@@ -10,7 +10,7 @@ def choices_from_clients(clients):
     for profile,client in sorted(clients.items()):
         rows=client.capabilities()
         if not rows or len({r.get('mechanism') for r in rows})!=1:raise ValueError('PRODUCT_CLI_RANK_CAPABILITY_MISMATCH')
-        fields=('mechanism','mode','product_qualified','range','named_variant','registration_sha256','registration_issue','external_provider')
+        fields=('mechanism','mode','product_qualified','range','named_variant','registration_sha256','admission_record_sha256','registration_issue','external_provider')
         selected={k:rows[0].get(k) for k in fields}
         if any({k:r.get(k) for k in fields}!=selected for r in rows):raise ValueError('PRODUCT_CLI_RANK_CAPABILITY_MISMATCH')
         name=selected['mechanism']
@@ -22,6 +22,8 @@ def choices_from_clients(clients):
 def select_product_client(clients,mechanism):
     # CLI supplies TEXT. Do not coerce an integer or infer an omitted variant.
     choices=choices_from_clients(clients)
+    from .approved_external_names import canonical_name
+    mechanism=canonical_name(mechanism) if isinstance(mechanism,str) else mechanism
     matched=[r for r in choices if type(mechanism) is str and r['mechanism']==mechanism]
     if len(matched)!=1:raise ValueError('Choose an explicit mechanism variant')
     row=matched[0]
