@@ -249,3 +249,7 @@ B8预检发现原来的非串行金丝雀拒绝不能当缺许可证明。工具
 external.row14_fp8_token_post三循环原件审查通过，271.656秒；16个目标，两rank applied/consumed/restored分别1024、512、512，failed=0。ΔNLL=0.07865724，PPL比1.08183345，首token分歧位置1；不以有限性代替效果，也不把4token截断判为答案错误。便携包初次生成碰到Windows路径过长，保留失败目录；采用较短的R1-kv-fp8tok-bundle目录对同一原件重新归档并通过现有门禁，没有重采、修改原件或改产品。
 
 汇总R1-row14-fp8-token-post-summary.json SHA `b50080a308f3156c271f7a0b07134950bf27e9e6934c2b3cb10449d50ee910cf`；完整索引R1-row14-fp8-token-post-originals-index.json SHA `24d0847e39c49cdad2c359852a5df06bfab265d281d77d88c026ed6bf8f1011d`。仍为R1验收侧通过、RF和正式L3待完成。
+
+## D037 · 第十四项KV FP8 head独立审查
+
+external.row14_fp8_head_post三循环原件与便携证据门禁通过，276.502秒；16个目标，两rank applied/consumed/restored分别1024、512、512，failed=0。两个owner与同Worker重开、消费者、字节恢复、资源零和精确金丝雀均通过。ΔNLL=0.10020804、PPL比1.10540086、首token分歧位置1。汇总R1-kv-fp8head-summary.json SHA `1d15495124ad39d4e2d563ce058e3c705ed629a01378aaf017b71bd7e3ee3627`。仍待RF最终链，不改变正式资格。实机继续pre_rope四个已批准饱和变体。

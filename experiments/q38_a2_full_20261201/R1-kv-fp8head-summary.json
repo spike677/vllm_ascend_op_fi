@@ -1,0 +1,323 @@
+{
+  "status": "THREE_CYCLES_REVIEWED",
+  "mechanism": "external.row14_fp8_head_post",
+  "release_source": "b62c2e075f2666dc0db94b784da812069d3d3838",
+  "release_tag": "blue-q38-a2-v1-candidate-20261202-r1",
+  "source_manifest_sha256": "5fc690023a2669d76c3f01ac332cf5b87422acc31efe47c9dbdbfd49b2aa3e9f",
+  "implementation_sha256": "938406be90e37e3b4945a53054c0c9d1240cb401db7a239f9b7bd9eba735d94c",
+  "review": {
+    "path": "experiments/q38_a2_full_20261201/R1-kv-fp8head-review.json",
+    "sha256": "022132bfe26f156482311174c72903b2705490a77745faa46653d7dba157a593"
+  },
+  "negative_report": {
+    "path": "experiments/q38_a2_full_20261201/evidence/R1-kv-fp8head-closed/window-report-snapshot.json",
+    "sha256": "50e87dba4bd270ce06cb66455b2e3ff95b56aef5f36f035937522bd737acaf60"
+  },
+  "negative_supplement": null,
+  "negative": {
+    "exit_code": 4,
+    "all_rank_zero": true
+  },
+  "cycles": [
+    {
+      "cycle": 0,
+      "owner": "worker-group-a4ca8e8b82e14b2f96908352b3a0d789",
+      "ranks": [
+        {
+          "bytes_restored": true,
+          "canary_exact": true,
+          "changed_elements": 45422533,
+          "consumer": true,
+          "count_basis": "ACTUAL_KV_WRITER_CALLS; regions separately audited",
+          "counts": {
+            "applied": 1024,
+            "attempted": 1024,
+            "changed": 1024,
+            "consumed": 1024,
+            "eligible": 1024,
+            "failed": 0,
+            "observed": 1024,
+            "restored": 1024
+          },
+          "evidence_paths": [
+            "disabled.cleanup.unregister.*.response.provider_state",
+            "disabled.canary"
+          ],
+          "owner": "worker-group-a4ca8e8b82e14b2f96908352b3a0d789",
+          "provider_owner": "1fe19234d0dd58f762c533b25168f9d8",
+          "rank": 0,
+          "reader_observations": 1536,
+          "request_ids": [
+            "cmpl-81e87ecbdd75a5fd-0-883982f1",
+            "cmpl-844c93c931719552-0-bc88d8a4",
+            "cmpl-8666eb2611634104-0-baa25289",
+            "cmpl-89194dc871fa669b-0-aaa2989c",
+            "cmpl-93ee4df90dc4c79e-0-8e62735a",
+            "cmpl-940001e705aa6c9d-0-a986b6ab",
+            "cmpl-94a05080f3b17e3c-0-a5b58ae5",
+            "cmpl-97ba818dea5cca49-0-b9f72e07",
+            "cmpl-9872cd9d0098c261-0-816cdd6d",
+            "cmpl-9e1d28f85b7c7916-0-acb68fe7",
+            "cmpl-a4416b5eef4c5922-0-ace7c5f4",
+            "cmpl-a55b8c19d97fa97b-0-ada10e3c",
+            "cmpl-a70155d82eb3b6e2-0-92eea7e7",
+            "cmpl-b1effde18eb7aa6c-0-a8987273",
+            "cmpl-b2e55b8902cc8965-0-a89de839",
+            "cmpl-b3d2eddaab5888a1-0-bd933db8"
+          ],
+          "resources_zero": true
+        },
+        {
+          "bytes_restored": true,
+          "canary_exact": true,
+          "changed_elements": 45425088,
+          "consumer": true,
+          "count_basis": "ACTUAL_KV_WRITER_CALLS; regions separately audited",
+          "counts": {
+            "applied": 1024,
+            "attempted": 1024,
+            "changed": 1024,
+            "consumed": 1024,
+            "eligible": 1024,
+            "failed": 0,
+            "observed": 1024,
+            "restored": 1024
+          },
+          "evidence_paths": [
+            "disabled.cleanup.unregister.*.response.provider_state",
+            "disabled.canary"
+          ],
+          "owner": "worker-group-a4ca8e8b82e14b2f96908352b3a0d789",
+          "provider_owner": "43e652ea0208590f1215957cb280e72f",
+          "rank": 1,
+          "reader_observations": 1536,
+          "request_ids": [
+            "cmpl-81e87ecbdd75a5fd-0-883982f1",
+            "cmpl-844c93c931719552-0-bc88d8a4",
+            "cmpl-8666eb2611634104-0-baa25289",
+            "cmpl-89194dc871fa669b-0-aaa2989c",
+            "cmpl-93ee4df90dc4c79e-0-8e62735a",
+            "cmpl-940001e705aa6c9d-0-a986b6ab",
+            "cmpl-94a05080f3b17e3c-0-a5b58ae5",
+            "cmpl-97ba818dea5cca49-0-b9f72e07",
+            "cmpl-9872cd9d0098c261-0-816cdd6d",
+            "cmpl-9e1d28f85b7c7916-0-acb68fe7",
+            "cmpl-a4416b5eef4c5922-0-ace7c5f4",
+            "cmpl-a55b8c19d97fa97b-0-ada10e3c",
+            "cmpl-a70155d82eb3b6e2-0-92eea7e7",
+            "cmpl-b1effde18eb7aa6c-0-a8987273",
+            "cmpl-b2e55b8902cc8965-0-a89de839",
+            "cmpl-b3d2eddaab5888a1-0-bd933db8"
+          ],
+          "resources_zero": true
+        }
+      ]
+    },
+    {
+      "cycle": 1,
+      "owner": "worker-group-5ec8ec1248e744f187ec5aafc1673969",
+      "ranks": [
+        {
+          "bytes_restored": true,
+          "canary_exact": true,
+          "changed_elements": 22711267,
+          "consumer": true,
+          "count_basis": "ACTUAL_KV_WRITER_CALLS; regions separately audited",
+          "counts": {
+            "applied": 512,
+            "attempted": 512,
+            "changed": 512,
+            "consumed": 512,
+            "eligible": 512,
+            "failed": 0,
+            "observed": 512,
+            "restored": 512
+          },
+          "evidence_paths": [
+            "disabled.cleanup.unregister.*.response.provider_state",
+            "disabled.canary"
+          ],
+          "owner": "worker-group-5ec8ec1248e744f187ec5aafc1673969",
+          "provider_owner": "832c7ddf80692a1571377b61a4159e22",
+          "rank": 0,
+          "reader_observations": 768,
+          "request_ids": [
+            "cmpl-83fbc9118874df8c-0-be795c7c",
+            "cmpl-87328b92594126e6-0-8e815e17",
+            "cmpl-8941178e4c229a97-0-b8d71aef",
+            "cmpl-8d089e175879f34b-0-82603db2",
+            "cmpl-92b24b585b464335-0-8251d7ff",
+            "cmpl-93f5d2032282437f-0-b5fcdd21",
+            "cmpl-b944595771b13c94-0-b24bbdce",
+            "cmpl-bdf519aa11b4d0e3-0-a019a61f"
+          ],
+          "resources_zero": true
+        },
+        {
+          "bytes_restored": true,
+          "canary_exact": true,
+          "changed_elements": 22712554,
+          "consumer": true,
+          "count_basis": "ACTUAL_KV_WRITER_CALLS; regions separately audited",
+          "counts": {
+            "applied": 512,
+            "attempted": 512,
+            "changed": 512,
+            "consumed": 512,
+            "eligible": 512,
+            "failed": 0,
+            "observed": 512,
+            "restored": 512
+          },
+          "evidence_paths": [
+            "disabled.cleanup.unregister.*.response.provider_state",
+            "disabled.canary"
+          ],
+          "owner": "worker-group-5ec8ec1248e744f187ec5aafc1673969",
+          "provider_owner": "22172399740331fda9c9118a236e8b79",
+          "rank": 1,
+          "reader_observations": 768,
+          "request_ids": [
+            "cmpl-83fbc9118874df8c-0-be795c7c",
+            "cmpl-87328b92594126e6-0-8e815e17",
+            "cmpl-8941178e4c229a97-0-b8d71aef",
+            "cmpl-8d089e175879f34b-0-82603db2",
+            "cmpl-92b24b585b464335-0-8251d7ff",
+            "cmpl-93f5d2032282437f-0-b5fcdd21",
+            "cmpl-b944595771b13c94-0-b24bbdce",
+            "cmpl-bdf519aa11b4d0e3-0-a019a61f"
+          ],
+          "resources_zero": true
+        }
+      ]
+    },
+    {
+      "cycle": 2,
+      "owner": "worker-group-5ec8ec1248e744f187ec5aafc1673969",
+      "ranks": [
+        {
+          "bytes_restored": true,
+          "canary_exact": true,
+          "changed_elements": 22711267,
+          "consumer": true,
+          "count_basis": "ACTUAL_KV_WRITER_CALLS; regions separately audited",
+          "counts": {
+            "applied": 512,
+            "attempted": 512,
+            "changed": 512,
+            "consumed": 512,
+            "eligible": 512,
+            "failed": 0,
+            "observed": 512,
+            "restored": 512
+          },
+          "evidence_paths": [
+            "disabled.cleanup.unregister.*.response.provider_state",
+            "disabled.canary"
+          ],
+          "owner": "worker-group-5ec8ec1248e744f187ec5aafc1673969",
+          "provider_owner": "aab849c30e1f1a55bf50ec32560011c1",
+          "rank": 0,
+          "reader_observations": 768,
+          "request_ids": [
+            "cmpl-82c7fe4057616a88-0-85615454",
+            "cmpl-876d2f5a84a96a51-0-9cc70564",
+            "cmpl-9111e373d56e0bfe-0-a9b935e5",
+            "cmpl-9fbad683ba8478b3-0-bd615a7a",
+            "cmpl-a49560ef19fcac99-0-b9cd0039",
+            "cmpl-a8acdff98ab7d7ce-0-ba548ea4",
+            "cmpl-af27024decb6b3ca-0-81f2ba33",
+            "cmpl-bd2d29df7300f5b9-0-9b511d29"
+          ],
+          "resources_zero": true
+        },
+        {
+          "bytes_restored": true,
+          "canary_exact": true,
+          "changed_elements": 22712554,
+          "consumer": true,
+          "count_basis": "ACTUAL_KV_WRITER_CALLS; regions separately audited",
+          "counts": {
+            "applied": 512,
+            "attempted": 512,
+            "changed": 512,
+            "consumed": 512,
+            "eligible": 512,
+            "failed": 0,
+            "observed": 512,
+            "restored": 512
+          },
+          "evidence_paths": [
+            "disabled.cleanup.unregister.*.response.provider_state",
+            "disabled.canary"
+          ],
+          "owner": "worker-group-5ec8ec1248e744f187ec5aafc1673969",
+          "provider_owner": "e09b116ed6c750862e7919466ce0ee94",
+          "rank": 1,
+          "reader_observations": 768,
+          "request_ids": [
+            "cmpl-82c7fe4057616a88-0-85615454",
+            "cmpl-876d2f5a84a96a51-0-9cc70564",
+            "cmpl-9111e373d56e0bfe-0-a9b935e5",
+            "cmpl-9fbad683ba8478b3-0-bd615a7a",
+            "cmpl-a49560ef19fcac99-0-b9cd0039",
+            "cmpl-a8acdff98ab7d7ce-0-ba548ea4",
+            "cmpl-af27024decb6b3ca-0-81f2ba33",
+            "cmpl-bd2d29df7300f5b9-0-9b511d29"
+          ],
+          "resources_zero": true
+        }
+      ]
+    }
+  ],
+  "worker_identity": [
+    {
+      "configured_logical_device": 0,
+      "extension_version": "1",
+      "logical_device": 0,
+      "model_instance_id": "3c95f5c0cb87e9bc024b8f35b712db9d",
+      "observed_logical_device": 0,
+      "pid": 242,
+      "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:242:186926227",
+      "rank": 0,
+      "visible_devices": null,
+      "visible_devices_source": null,
+      "vllm_ascend_version": "0.26.0rc1",
+      "vllm_version": "0.26.0+empty",
+      "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+      "worker_start_identity": "213a72efee68333fcefb849560437338"
+    },
+    {
+      "configured_logical_device": 1,
+      "extension_version": "1",
+      "logical_device": 1,
+      "model_instance_id": "f05dc34f8d6467952b1f9e1c8ccf3148",
+      "observed_logical_device": 1,
+      "pid": 243,
+      "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:243:186926228",
+      "rank": 1,
+      "visible_devices": null,
+      "visible_devices_source": null,
+      "vllm_ascend_version": "0.26.0rc1",
+      "vllm_version": "0.26.0+empty",
+      "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+      "worker_start_identity": "921f54f5cd1c90bb6a059798a37683a3"
+    }
+  ],
+  "wall_seconds": 276.5021262918599,
+  "closing": {
+    "bytes": 1546,
+    "path": "/evidence/effect_row14_fp8_head_post.item-closing.json",
+    "sha256": "e69a71754bb422b6430f292c1fb6162bf8f567d6e50c0a4a3074125a2579ce54"
+  },
+  "original_index": {
+    "path": "experiments/q38_a2_full_20261201/evidence/R1-kv-fp8head-closed/sources.json",
+    "sha256": "a5cde231c9b745896c796b917d1af69184f5aadfa719b672ab233bc27c009ace"
+  },
+  "formal_qualification": false,
+  "pending": [
+    "final_release_equivalence_or_cross_process",
+    "L3",
+    "P5"
+  ]
+}
