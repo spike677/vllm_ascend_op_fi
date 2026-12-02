@@ -717,3 +717,9 @@ external.row38_entry_int8：三循环独立审查及便携证据门禁通过；9
 ## D093 · 2026-12-02T22:59:43.933599+00:00 · 通信profile产物
 
 两项效果/census表已生成：R6-communication-effects-census.json SHA `b0753b550074325ccbf740b98c4bb0f7880fd1d713f42401d155cef27e3c5659`，实际通信站点各1处、两个owner三循环八项计数、ΔNLL/PPL/完整离线指标及原件索引保留。16token截断不作准确率评级，API prompt故障匹配位置缺失保留null，不冒充强制decode指标。RF试点仍运行，未改变已验收产品字节和许可门禁。
+
+## D094 · 2026-12-02T23:15:07.625615+00:00 · RF三项试点通过并展开文本32项
+
+持久row14_fp8_head_post、18.api_half、external.module_input_gain在新Worker进程的logits/hidden/hit指纹与R1原验收精确一致，OFF/health、区域和资源恢复及收尾全部通过。独立链核验SHA `9ec0c05a996c909516d1b808b07de7e4ba26d96258ddd1e5d9078c17fb4f75af`。安装后dcat的三个代表各9条命令、真实请求、重复inject/clean退出4、all-rank audit=0，Host与两个Worker加载路径和文件SHA对上原wheel；Python兼容入口，不声称黄区ELF或免许可路径。B8同类路径已有R6证据。
+
+试点窗口exit0/隔离end；同镜像/驱动/固件/模型/软件身份核对后启动文本32项RF单循环：`/home/dcat-q38-full-20261201/p1-1796253260647911752`，PID 716644，源码清单`094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d`。原始3循环不重跑。余39次按文本32、B8、8K、视觉4、通信1推进；L3/P5尚未完成，不提前资格化。

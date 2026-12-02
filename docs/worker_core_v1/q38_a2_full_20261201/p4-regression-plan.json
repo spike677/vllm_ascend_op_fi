@@ -471,7 +471,12 @@
       "global_closing_review": {
         "path": "experiments/q38_a2_full_20261201/R1-window-final-review.json",
         "sha256": "a4aed645f6da9e6b735d682ce5bf7df76b59f530c2dc6ff0f58c2f2e12024d13"
-      }
+      },
+      "rf_chain_review": {
+        "path": "experiments/q38_a2_full_20261201/RF-pilot-external-chain-review.json",
+        "sha256": "d3db987b22c7a6f89f9fea9057f85e22332718b6abcc7c9d7f3a2925a208a60c"
+      },
+      "rf_verification_status": "FINAL_RELEASE_CHAIN_VERIFIED"
     },
     {
       "mechanism": "external.mlp_output_rows",
@@ -1331,7 +1336,12 @@
       "global_closing_review": {
         "path": "experiments/q38_a2_full_20261201/R1-window-final-review.json",
         "sha256": "a4aed645f6da9e6b735d682ce5bf7df76b59f530c2dc6ff0f58c2f2e12024d13"
-      }
+      },
+      "rf_chain_review": {
+        "path": "experiments/q38_a2_full_20261201/RF-pilot-kv-chain-review.json",
+        "sha256": "dd2dc00159e861e8ac8fe6ecd7cdc8aadddfe8e5b352c48c9541408505390a0d"
+      },
+      "rf_verification_status": "FINAL_RELEASE_CHAIN_VERIFIED"
     },
     {
       "mechanism": "external.row14_int8_token_pre_saturating",
@@ -2026,7 +2036,12 @@
       "global_closing_review": {
         "path": "experiments/q38_a2_full_20261201/R1-window-final-review.json",
         "sha256": "a4aed645f6da9e6b735d682ce5bf7df76b59f530c2dc6ff0f58c2f2e12024d13"
-      }
+      },
+      "rf_chain_review": {
+        "path": "experiments/q38_a2_full_20261201/RF-pilot18-chain-review.json",
+        "sha256": "163f555b9ad98242047a3d166247ac1ceef923446c94defaa631aa66bff81245"
+      },
+      "rf_verification_status": "FINAL_RELEASE_CHAIN_VERIFIED"
     },
     {
       "mechanism": "external.row19_bf16_reverse_splitk",
@@ -4224,9 +4239,9 @@
   "release_tag": "blue-q38-a2-v1-candidate-20261202-r1",
   "controlling_task": {
     "path": "docs/worker_core_v1/q38_a2_full_20261201/v1-effective-task.md",
-    "sha256": "3acb01cc57085f21be396bf097280debc3cd1fa31fc8e11e746e4595114f9070"
+    "sha256": "9c3cb44f35ba455aadf301bd531003f32df9ce83cba6a2246b4c17afa7534593"
   },
-  "controlling_task_sha256": "3acb01cc57085f21be396bf097280debc3cd1fa31fc8e11e746e4595114f9070",
+  "controlling_task_sha256": "9c3cb44f35ba455aadf301bd531003f32df9ce83cba6a2246b4c17afa7534593",
   "required_parallel_work": [
     "shared_boundary_failure_handling_A_B_C",
     "equivalence_chain_gate",
@@ -4303,17 +4318,17 @@
     "sha256": "a8eb80905e81619c07eaf8d1595fd7c942744d3933dff59a5b4d618ad025522e"
   },
   "final_verification_current": {
-    "status": "PILOT_RUNNING",
+    "status": "PILOT_VERIFIED_TEXT_32_RUNNING",
+    "pilot": {
+      "path": "experiments/q38_a2_full_20261201/RF-pilot-final-check-r6.json",
+      "sha256": "9ec0c05a996c909516d1b808b07de7e4ba26d96258ddd1e5d9078c17fb4f75af"
+    },
     "launch": {
-      "root": "/home/dcat-q38-full-20261201/p1-1796252362518764155",
-      "pid": 620988,
+      "root": "/home/dcat-q38-full-20261201/p1-1796253260647911752",
+      "pid": 716644,
       "source_manifest_sha256": "094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d",
       "implementation_sha256": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
       "tool_manifest_sha256": "26cba9c833fc3e4b456bf265fecb07fd8bca5b8381321675a07c94aa067b415d"
-    },
-    "plan": {
-      "path": "experiments/q38_a2_full_20261201/RF-48-plan-r6.json",
-      "sha256": "1863210da121261043b0750db218f387b9601cb8215aafbaa594d17f2827f09b"
     }
   }
 }

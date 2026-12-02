@@ -1,0 +1,128 @@
+{
+  "status": "PLANNED_NOT_LAUNCHED_PILOT_GATED",
+  "pilot": [
+    "external.row14_fp8_head_post",
+    "18.api_half",
+    "external.module_input_gain"
+  ],
+  "required_pilot": "ALL_THREE_EXACT_CHAINS_AND_INSTALLED_DCAT",
+  "plan_sha256": "1863210da121261043b0750db218f387b9601cb8215aafbaa594d17f2827f09b",
+  "profiles": {
+    "text_1024_tokens4": [
+      "external.row14_int8_token_post",
+      "external.row2_faulty_requant",
+      "external.row40_in_block",
+      "external.row24_exponential_noise",
+      "external.row12_lm_head_weight",
+      "external.row2_param_perturb",
+      "3.act_fn_output_mantissa3_round",
+      "external.mlp_output_rows",
+      "external.quant_result_saturation",
+      "10.qmm_pertoken_scale_gain",
+      "11.faulty_requant_half",
+      "external.row14_int8_head_post",
+      "external.row14_fp8_token_post",
+      "external.row14_int8_token_pre_saturating",
+      "external.row14_int8_head_pre_saturating",
+      "external.row14_fp8_token_pre_saturating",
+      "external.row14_fp8_head_pre_saturating",
+      "external.row19_bf16_reverse_splitk",
+      "20.buffer_substitute",
+      "external.row21_param_perturb",
+      "22.wrong_row",
+      "39.output_proxy",
+      "26.fia_destination",
+      "28.fia.query_partition_proxy",
+      "18.variance_over4",
+      "18.variance_under4",
+      "31.scale_transfer_break",
+      "31.dequant_requant_path",
+      "external.row37_rounding_trunc",
+      "39.matmul_range",
+      "external.row40_cross_block",
+      "41.tail_column"
+    ],
+    "vision_deterministic_64_tokens4": [
+      "external.conv3d_compute_downcast",
+      "17.spatial_padding",
+      "external.conv3d_output_gain",
+      "20.operator_input_precision_transform"
+    ],
+    "text_1024_tokens16": [
+      "external.row38_entry_int8"
+    ],
+    "text_1024_batch8_tokens4": [
+      "quant.batch_shared_scale"
+    ],
+    "text_8192_tokens4": [
+      "external.row6_rope_clip4096"
+    ]
+  },
+  "windows": [
+    {
+      "cases": [
+        "cross_text"
+      ],
+      "run_only": [
+        "external.row14_int8_token_post",
+        "external.row2_faulty_requant",
+        "external.row40_in_block",
+        "external.row24_exponential_noise",
+        "external.row12_lm_head_weight",
+        "external.row2_param_perturb",
+        "3.act_fn_output_mantissa3_round",
+        "external.mlp_output_rows",
+        "external.quant_result_saturation",
+        "10.qmm_pertoken_scale_gain",
+        "11.faulty_requant_half",
+        "external.row14_int8_head_post",
+        "external.row14_fp8_token_post",
+        "external.row14_int8_token_pre_saturating",
+        "external.row14_int8_head_pre_saturating",
+        "external.row14_fp8_token_pre_saturating",
+        "external.row14_fp8_head_pre_saturating",
+        "external.row19_bf16_reverse_splitk",
+        "20.buffer_substitute",
+        "external.row21_param_perturb",
+        "22.wrong_row",
+        "39.output_proxy",
+        "26.fia_destination",
+        "28.fia.query_partition_proxy",
+        "18.variance_over4",
+        "18.variance_under4",
+        "31.scale_transfer_break",
+        "31.dequant_requant_path",
+        "external.row37_rounding_trunc",
+        "39.matmul_range",
+        "external.row40_cross_block",
+        "41.tail_column"
+      ]
+    },
+    {
+      "cases": [
+        "cross_batch",
+        "cross_rope8k"
+      ]
+    },
+    {
+      "cases": [
+        "cross_vision"
+      ],
+      "run_only": [
+        "external.conv3d_compute_downcast",
+        "17.spatial_padding",
+        "external.conv3d_output_gain",
+        "20.operator_input_precision_transform"
+      ]
+    },
+    {
+      "cases": [
+        "cross_communication"
+      ],
+      "run_only": [
+        "external.row38_entry_int8"
+      ]
+    }
+  ],
+  "qualification_granted": false
+}
