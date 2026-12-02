@@ -126,3 +126,9 @@ R4 源码6190a004，发行3d16fdaa，标签 blue-q38-a2-v1-candidate-20261202-r4
 发现最终dcat冒烟旧工具使用源码路径，不能证明RF wheel实际运行。现只改测试启动器：显式 --installed-candidate 校验发行commit、三个wheel及制品SHA；容器安装至 /opt/dcat-rf 并核对全部安装文件；宿主与逐rank Worker必须证明实际导入源自该安装目录，console脚本使用安装产物。--dcat-smoke并入文本或B8既有窗口，涵盖重复开启/清理拒绝；不新增产品路由。固定镜像相关CPU27项通过，记录 cpu-1796223305312327800.json，SHA256 `9eebe87e4309ead8eba61ce5449ebb1ba38cb7669a3f63d0ea6de5a56159a144`。A2安装包用户路径仍待RF窗口，不把此CPU检查当实机完成。
 
 验收侧链的派生文件也改用内容地址引用，便于多项合并时保持同名census/admission原件各自独立。LM-head实际原件已通过归属门禁，不把非词表rank零写入误判失败；派生记录仍为PENDING_REVIEW。
+
+## D017 · 2026-12-02 · 恢复核对与八项验收侧归档
+
+恢复核对：R1 原窗口 p1-1796218137484134859 的容器 beae2e911fd7 仍存活，隔离只有 start，无 summary 或 exit；继续原窗口，不另开服务。quant_result_saturation 已完成首循环标量采集并进入后续循环，尚未收尾。
+
+八项已审查三循环均已生成内容地址原件和验收侧 L3 记录，逐项执行现有 verify_evidence(_acceptance_only=True) 通过；索引 R1-eight-acceptance-bundle-index.json，SHA256 `8bd58539c7d87c2f3971b7df9ae48e8ddd736eff71e1434e71858c5f9e2e8290`。实际目标由命中原件提取，离线效果已生成；所有记录仍 qualification_granted=false，不能替代 RF 等价和跨进程。已通过项不重置，row24 仍待工具修复后三循环。
