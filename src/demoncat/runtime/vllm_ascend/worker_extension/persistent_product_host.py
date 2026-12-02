@@ -125,7 +125,7 @@ class PersistentProductClient(ProductClient):
     def _model_status(self):
         from .persistent_failure import observed_states,settle
         rows=self._all('query') if self.enabled else []
-        if rows and not self._settling_model_failure:
+        if rows and not self._settling_model_failure and not (self.model_failure or {}).get('recovery_required'):
             states=observed_states(rows,self.members)
             if states:
                 identities={s['rank']:(s['owner'],s['generation']) for s in states}
@@ -155,15 +155,39 @@ class PersistentProductClient(ProductClient):
         must expose this ingress, rather than the private backend, to users.
         """
         with self._lock:
+            require(not (self.model_failure or {}).get('recovery_required'),
+                    'PRODUCT_RECOVERY_REQUIRED_INFERENCE_REFUSED')
             self.status()
             require(self.readiness()['ready'],'PRODUCT_RECOVERY_REQUIRED_INFERENCE_REFUSED')
+            previous_failure=self.model_failure
+            submitted=False
             try:
                 with self.ingress.request(request):
+                    submitted=True
                     yield
             except BaseException as error:
+                if not submitted:
+                    # Range/admission refusal occurred before backend dispatch.
+                    # It is a control-plane refusal, not a model failure.
+                    raise
                 try:self.status()
                 except Exception as control_error:
-                    error.add_note('Failure control boundary: '+repr(control_error))
+                    if callable(getattr(error,'add_note',None)):
+                        error.add_note('Failure control boundary: '+repr(control_error))
+                # A disconnected/failed backend request is not evidence that
+                # the engine finished reading. Unless standard recovery has
+                # already proved B, quarantine this ingress before rethrowing.
+                proved=self.model_failure is not previous_failure and (
+                    (self.model_failure or {}).get('item_status')=='FAILED') and (
+                    self.model_failure.get('recovery_required') is False
+                    and (self.recovery or {}).get('restored') is True)
+                if not proved:
+                    if not (self.model_failure or {}).get('recovery_required'):
+                        self.model_failure=dict(item_status='FAILED',recovery_required=True,
+                            classification='C',error=repr(error),ranks=[])
+                    try:self._pause()
+                    except Exception as drain_error:
+                        self.model_failure.setdefault('drain_error',repr(drain_error))
                 raise
             else:
                 # The context manager above has removed the request token.

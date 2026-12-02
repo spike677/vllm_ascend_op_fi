@@ -142,6 +142,42 @@ class PersistentHostTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'backend failed') as caught:
                 with c.request({'tokens':4}):raise RuntimeError('backend failed')
         self.assertIn('control failed',caught.exception.__notes__[0])
+        self.assertTrue(c.model_failure['recovery_required'])
+        self.assertFalse(c.readiness()['ready'])
+
+    def test_backend_disconnect_without_provider_error_cannot_admit_next_request(self):
+        c=self.failure_client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable()
+            with self.assertRaisesRegex(ConnectionError,'lost response'):
+                with c.request({'tokens':4}):raise ConnectionError('lost response')
+            self.assertTrue(c.model_failure['recovery_required'])
+            self.assertEqual(c.readiness()['http_status'],503)
+            with self.assertRaisesRegex(RuntimeError,'INFERENCE_REFUSED'):
+                with c.request({'tokens':4}):self.fail('unproven completion must block')
+
+    def test_request_range_refusal_does_not_quarantine_healthy_service(self):
+        c=self.failure_client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable()
+            with self.assertRaisesRegex(IngressRefused,'TOKEN_RANGE'):
+                with c.request({'tokens':5}):self.fail('must refuse before dispatch')
+            self.assertIsNone(c.model_failure)
+            self.assertTrue(c.readiness()['ready'])
+            with c.request({'tokens':4}):pass
+
+    def test_previous_B_cannot_prove_a_later_disconnected_request_completed(self):
+        c=self.failure_client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable()
+            with c.request({'tokens':4}):
+                state=self.fail_states[1];state.begin_write('w');state.complete_write('w')
+                state.fail(ValueError('old proof missing'),'operator_post',resumable=True)
+            self.assertTrue(c.readiness()['ready'])
+            with self.assertRaisesRegex(ConnectionError,'later disconnect'):
+                with c.request({'tokens':4}):raise ConnectionError('later disconnect')
+            self.assertTrue(c.model_failure['recovery_required'])
+            self.assertEqual(c.readiness()['http_status'],503)
 
     def test_recovery_canary_failure_returns_C_and_blocks_requests_and_enable(self):
         c=self.failure_client()
@@ -151,6 +187,9 @@ class PersistentHostTests(unittest.TestCase):
             result=c.disable()
             self.assertTrue(result['model_failure']['recovery_required'])
             self.assertEqual(result['readiness']['http_status'],503)
+            self.canary_drift=False
+            self.assertTrue(c.status()['model_failure']['recovery_required'])
+            self.assertEqual(c.readiness()['http_status'],503)
             with self.assertRaisesRegex(RuntimeError,'ENABLE_REFUSED'):c.enable()
             with self.assertRaisesRegex(IngressRefused,'PAUSED'):
                 with self.gate.request({'tokens':4}):self.fail('must not submit inference')
