@@ -43,3 +43,12 @@ Worker 使用上述产品扩展，或在现有扩展中组合它。控制 RPC �
 本轮证明分开记录：原算法/守卫/恢复函数的归一化 AST 相等；真实 CPU 正负例；全新 wheel 的导入路径及 14 项工厂；A2 实际入口；最终冻结后 49 项回归。迁移前的安装结果和实机结果不能替代这些检查。
 
 LM-head 消费守卫另有独立修正，不能算作纯迁移：A2 无注入观测证明，普通 decode 不请求 API logprobs 时，旧 BF16 logits 仅被 alias-schema 的 aten::to 读取并复制到 FP32；共享守卫将它当作视图而跳过。只在 LM-head 新增完整区域、不同存储、精确 BF16→FP32 值一致的读取证明；共享 norm 守卫不改。详见 lm-head-sampler-diagnosis-20261202.md。引擎异常处理策略尚未修改。
+
+## 当前检查记录（不是最终资格）
+
+- 全部 49 项的保守本地 Python 依赖闭包共 258 个文件，均进入实现清单和安装 wheel；逐项路径见 `execution-scope-migrated-20261202.json`。该静态结果不把可选导入说成实际命中。
+- 36 项文本入口（包含全部 14 个持久变体）在 A2 TP2 无许可、无 enable 条件下全部通过 capabilities 与 dcat list/show，结束后资源清零、隔离撤销。原件索引见 `migration-entry-review-20261202.json`。
+- 源码 `34dc2a397c80f9811766f1431ff2f5a197b6fb74` 的三份 wheel 在全新无设备容器中安装通过，校验 470 个 Python/JSON 文件；14 个工厂及基类来自安装目录。见 `install-34dc2a39-check.json`。
+- 完整 CPU 门禁共 556 项：554 通过，2 项按原理由跳过；当前产品文件 SHA 与 CPU 输入一致。
+- 候选实现 SHA `ccd0390b6ccbb0497fdf86b6cab12e3ab21924175c06f7a57007bd49957bb225`：673 个产品文件，旧 652 个文件逐字节未改，增加 21 个 qwen38 产品模块；三个 Native ELF 未变。见 `migration-byte-proof-20261202.json`。
+- A2 权重组 `p1-1796213685101802291` 验证 row2 两档及 LM-head 的两个 owner / 三循环，结果待回传。它不是新冻结身份的最终 49 项回归。
