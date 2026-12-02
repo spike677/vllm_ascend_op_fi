@@ -1,0 +1,7 @@
+# R6开发候选：补齐最终登记工具
+
+源码 `1dcadf472e1dc7b8424eda7f8a16aa008c9b3a0d`；实现清单 `2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755`。680个产品文件和三份Native与R5完全一致，仅补齐源码包中的离线登记、计划和审查工具及文档。三个wheel重新从该提交构建，安装后555文件清单与680文件产品身份核对通过；477个安装源码逐字节检查，14个持久provider可独立导入。
+
+完整CPU679项，677通过、2项既有研究入口跳过，原件cpu-1796239763972778500.json；固定镜像无设备安装见install-1dcadf47-check.json。制品目录experiments/q38_a2_full_20261201/evidence/release-1dcadf47-r6，逐文件SHA见release-1dcadf47-byte-comparison.json。
+
+这是开发候选，不是RF/P5。下一文本修复窗口使用R6产品字节和已提交工具；启动前重新采集环境并比较。仍需row2/row14强制A/B/C及B8普通C实测。已有R1通过项不重跑三循环，最终接RF等价链。
