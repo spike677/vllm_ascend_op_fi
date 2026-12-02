@@ -333,3 +333,19 @@ external.row19_bf16_reverse_splitk：三循环独立审查及便携证据门禁�
 离线ΔNLL=2.8514186860045983e-07，PPL比=1.0000002851419092，非有限数=0。汇总R1-rev19-summary.json SHA `b398c4b08ff8c02e00e22c0dabb42164173ca7f3ac4f17dc8e2ee1558db4e004`；原件索引SHA `5142f4a7801b5b6f5bcd4d2b0dda61e6e5e5aa1e0cc9c12cf57f684ab0313cf9`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+## D047 · RF按精确部署分组与当前工具CPU门禁
+
+新增离线final_run_plan.py，在现有计划器之前按部署SHA及是否RF验收分区；不同部署不能借代表，旧发布逐项复核也不能代替RF验收项自己的代表。6个针对性测试通过；完整固定镜像CPU675项，673通过、2个既有理由跳过，116.985秒。原件cpu-1796236550407241100.json SHA `5e341b2307bd5c7aa54f7c49676fd5b96ec4b13e30a1536ca2281fc5fea1499b`。核对全部CPU源码和R5的680个产品文件；产品实现未改，R1不热改。
+
+以已审查20项原件实际跑计划：20项均属旧发布，保留20次独立复核，9组；这只是R5作为未来RF时的局部计划，不是RF声明。计划SHA `3007e9575adec97f9039d3cb408f41ff58a712f1b9fa5784922fe4c501136596`。初次输入把row10内容地址目录当成bundle根目录，已按acceptance-record逐字节核对修正为inputs-r2；旧输入保留，不改原件，不重跑NPU。
+
+## D048 · 新收尾项审查与续跑
+
+20.buffer_substitute：三循环独立审查及便携证据门禁通过；403.714秒，实际目标304。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":19456,"attempted":19456,"changed":19456,"consumed":19456,"eligible":19456,"failed":0,"observed":19456,"restored":19456}},{"rank":1,"counts":{"applied":19456,"attempted":19456,"changed":19456,"consumed":19456,"eligible":19456,"failed":0,"observed":19456,"restored":19456}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}},{"rank":1,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}},{"rank":1,"counts":{"applied":9728,"attempted":9728,"changed":9728,"consumed":9728,"eligible":9728,"failed":0,"observed":9728,"restored":9728}}]}]`。
+
+离线ΔNLL=0.13944325656705536，PPL比=1.1496335697118487，非有限数=0。汇总R1-native20-summary.json SHA `e9c0e32676447173116f50780932569e0ae56401270e50f973e5433f9d8ecc49`；原件索引SHA `e9e7b9402fb2a2b1165df775fa0dd5990b31c2954477c3a76551623e72544473`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
