@@ -44,6 +44,7 @@ modules+=['test_failure_boundary','test_final_equivalence','test_effect_offline_
 modules+=['test_forced_model_failure']
 modules+=['test_forced_quarantine_ingress']
 modules+=['test_release_chain']
+modules+=['test_installed_wheel_probe']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

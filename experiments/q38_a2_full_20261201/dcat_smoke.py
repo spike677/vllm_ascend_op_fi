@@ -12,6 +12,12 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
     from dcatpfi_tools.records import digest, export_cfe
     from demoncat.runtime.vllm_ascend.worker_extension.product_cli import TrustedProductSession
     root=Path(root);root.mkdir(exist_ok=False);root.chmod(0o750)
+    installed=os.environ.get('DCAT_INSTALLED_SITE')
+    installed_origin=None
+    if installed:
+        from installed_wheel_probe import observe
+        installed_origin=observe()
+        metadata_path=Path(installed)/'dcatpfi_tools/metadata.json'
     name=client.config.mechanism
     caps=client.capabilities()
     if not caps or len({c.get('registration_sha256') for c in caps})!=1:
@@ -38,9 +44,14 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         other['registration_sha256']=digest(other);entries.append(other);clients['other']=other_client
     l3=root/'acceptance-l3.json';l3.write_text(json.dumps(dict(records=entries)))
     cfe=root/'acceptance.cnf';cfe.write_text(export_cfe(metadata,entries,'PRODUCT_ACCEPTANCE_ONLY')[0])
-    binpath=root/'bin';binpath.mkdir()
-    for executable,module in [('dcatpfi-product','product'),('dcatpfi-registry','registry')]:
-        p=binpath/executable;p.write_text('#!'+sys.executable+'\nfrom dcatpfi_tools.'+module+' import main\nraise SystemExit(main())\n');p.chmod(0o700)
+    binpath=Path(installed)/'bin' if installed else root/'bin'
+    if installed:
+        if any(not (binpath/n).is_file() for n in ('dcatpfi-product','dcatpfi-registry')):
+            raise ValueError('INSTALLED_CONSOLE_SCRIPTS_REQUIRED')
+    else:
+        binpath.mkdir()
+        for executable,module in [('dcatpfi-product','product'),('dcatpfi-registry','registry')]:
+            p=binpath/executable;p.write_text('#!'+sys.executable+'\nfrom dcatpfi_tools.'+module+' import main\nraise SystemExit(main())\n');p.chmod(0o700)
     env=dict(os.environ,PATH=str(binpath)+os.pathsep+os.environ['PATH'],DCAT_L3=str(l3),
         DCAT_METADATA=str(metadata_path),DEMONCAT_RUNTIME_DIR=str(root/'runtime'))
     sockpath=root/'session.sock';env['DCAT_SOCKET']=str(sockpath)
@@ -64,6 +75,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
     result=dict(schema='dcat.compat.real_service.smoke.v1',mechanism=name,
         mode='PRODUCT_ACCEPTANCE_ONLY',deployment_sha256=sha,owner=client.identity.owner,
         capabilities=caps,commands=[],qualification_granted=False)
+    result['installed_wheel_host']=installed_origin
     def save():(root/'smoke.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
     def command(text,*,registry=False,expected=0,code=None):
         args=[sys.executable,'-m','dcatpfi_tools.registry',*text.split()] if registry else [sys.executable,'-m','dcatpfi_tools.dcat_compat',text,'--cfe',str(cfe)]

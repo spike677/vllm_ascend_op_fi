@@ -17,15 +17,18 @@ def reference(path):
 def summarize(directory, review_path, mechanism, release_source, release_tag):
     directory = Path(directory)
     mapping = load(directory / 'sources.json')['files']
-    ref = mapping['effect_' + mechanism + '.json']
+    reviews = load(review_path)
+    if len(reviews)!=1:raise ValueError('SINGLE_ITEM_REVIEW_REQUIRED')
+    review=reviews[0]
+    ref = mapping[review['original']['remote_name']]
     path = directory / ref['local']
     if reference(path)['sha256'] != ref['sha256']:
         raise ValueError('ITEM_ORIGINAL_SHA_MISMATCH')
-    reviews = load(review_path)
-    review = next(r for r in reviews if r['original']['sha256'] == ref['sha256'])
+    if review['original']['sha256']!=ref['sha256']:raise ValueError('ITEM_REVIEW_ORIGINAL_MISMATCH')
     if review['status'] != 'PASSED' or review['issues']:
         raise ValueError('ITEM_REVIEW_NOT_PASSED')
     raw = load(path)
+    if raw.get('identity',{}).get('mechanism')!=mechanism:raise ValueError('ITEM_MECHANISM_MISMATCH')
     report_path = directory / 'window-report-snapshot.json'
     report = load(report_path)
     matches = [i for i in report['mechanisms'] if i['mechanism'] == mechanism]

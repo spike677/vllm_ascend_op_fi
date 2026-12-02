@@ -14,6 +14,10 @@ def completion_exit_code(status):
 
 
 class AcceptanceExtension(DemoncatWorkerExtension):
+    def installed_wheel_origins(self):
+        from installed_wheel_probe import observe
+        return observe(self.rank)
+
     def entry_census_audit(self):
         from entry_census import worker_audit
         return worker_audit(self)
@@ -442,10 +446,14 @@ def main():
                         return ScalarCollector(lambda action,**options:ex.collective_rpc('demoncat_acceptance_bootstrap',args=(action,options)),
                             session,mechanism=mechanism,implementation_sha256=source_sha,questions=questions,output=target,batch=batch,
                             prompt_sender=None if visual or mechanism=='39.output_proxy' else lambda payload:ex.post('/v1/completions',payload),fault_prompt_limitation=prompt_limitation,visual=visual)
-                if mechanism=='18.api_half' and os.environ.get('DCAT_JOB_CASE')=='public_core':
+                if (mechanism=='18.api_half' and os.environ.get('DCAT_JOB_CASE')=='public_core') or (batch and os.environ.get('DCAT_INSTALLED_SMOKE')=='1'):
                     from dcat_smoke import run as dcat_run
                     other=ProductClient.from_deployment(ex,paths['22'],operator='product-acceptance',run_canary=lambda spec:inference(spec['prompt']),drain=lambda:None,timeout=120) if '22' in paths else None
-                    report['dcat_smoke']=dcat_run(root/'dcat-public',factory(),lambda:inference('What is seven plus six?'),lambda:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{})),other_client=other)
+                    sender=(lambda:send_effect(prompts,dict(temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True,logprobs=5))) if batch else (lambda:inference('What is seven plus six?'))
+                    report['dcat_smoke']=dcat_run(root/'dcat-public',factory(),sender,lambda:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{})),other_client=other)
+                    if os.environ.get('DCAT_INSTALLED_SMOKE')=='1':
+                        report['installed_wheel_workers']=ex.collective_rpc('installed_wheel_origins')
+                        if sorted(r['rank'] for r in report['installed_wheel_workers'])!=[0,1]:raise ValueError('INSTALLED_WHEEL_ALL_RANKS_REQUIRED')
                     save()
                 target_effect=root/('effect_'+key+'.json')
                 service_capture=None

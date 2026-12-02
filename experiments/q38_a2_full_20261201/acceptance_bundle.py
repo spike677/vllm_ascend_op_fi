@@ -35,7 +35,8 @@ def build(directory,review_path,mechanism,root,release_source,release_tag):
         refs[name]=archive(directory/item['local'],root,item['sha256'])
     report_ref=archive(directory/'window-report-snapshot.json',root)
     review_ref=archive(review_path,root)
-    raw_ref=refs['effect_'+mechanism+'.json'];raw=load(root/raw_ref['path'])
+    reviewed_original=load(review_path)[0]['original']['remote_name']
+    raw_ref=refs[reviewed_original];raw=load(root/raw_ref['path'])
     scopes=raw['scopes']+[raw['reopen_scope']]
     cycles=[refs[Path(s['effect_raw']['path']).name] for s in scopes]
     scalars=[load(root/r['path']) for r in cycles]
@@ -54,10 +55,18 @@ def build(directory,review_path,mechanism,root,release_source,release_tag):
     def write(name,data):
         path=root/name
         with path.open('x',encoding='utf8') as out:json.dump(data,out,ensure_ascii=False,indent=2);out.write('\n')
-        return dict(path=name,sha256=sha_file(path))
+        # Derived links also use content addresses: otherwise two items named
+        # census.json/admission.json would collide when RF joins their chains.
+        return archive(path,root)
     census=write('census.json',dict(schema='dcat.auto_target_census.frozen.v1',**identity,
         mechanisms=[dict(mechanism=mechanism,resolved_targets=targets,resolved_target_count=len(targets),
             evidence=cycles,scope='ACTUAL_FAULT_HIT_SITES_FROM_ACCEPTANCE_ORIGINALS')],qualification_granted=False))
+    vocab_census=None
+    if mechanism=='external.row12_lm_head_weight':
+        vocab_census=write('vocab-census.json',dict(scope='DERIVED_FROM_ACTUAL_RANK_OBSERVATIONS',
+            cycles=cycles,ranks=[dict(rank=w['rank'],observations=[o['vocab_ownership'] for p in w['phases']
+                if p['phase']=='fault' for o in p.get('hit_observations',[]) if o.get('vocab_ownership')])
+                for w in scalars[0]['workers']],qualification_granted=False))
     admissions=[]
     for rank in (0,1):
         owned=[]
@@ -74,7 +83,8 @@ def build(directory,review_path,mechanism,root,release_source,release_tag):
                 observations=[o for p in worker['phases'] if p['phase']=='fault' for o in p.get('hit_observations',[])]
                 owners=[o['vocab_ownership'] for o in observations if o.get('vocab_ownership')]
                 if not owners or any(o!=owners[0] for o in owners):raise ValueError('ACCEPTANCE_VOCAB_OWNERSHIP_INCOMPLETE')
-                result.update(guard_reason=evidence.get('guard_reason'),vocab_ownership=owners[0])
+                result.update(guard_reason=evidence.get('guard_reason'),
+                    vocab_ownership=dict(owners[0],census_sha256=vocab_census['sha256']),vocab_census=vocab_census)
             owned.append(result)
         admissions.append(dict(rank=rank,implementation_sha256=identity['implementation_sha256'],
             owners=[s['owner'] for s in owned],scopes=owned,real_requests=all(s['real_requests'] for s in owned),

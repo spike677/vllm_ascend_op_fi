@@ -7,6 +7,10 @@ from demoncat.runtime.vllm_ascend.worker_extension.qwen38.bootstrap import bind,
 
 
 class SharedProfileExtension(KVRowsExtension, QuantExtension):
+    def installed_wheel_origins(self):
+        from installed_wheel_probe import observe
+        return observe(self.rank)
+
     def forced_model_failure(self, action, options):
         from forced_model_failure import control as force
         # Test control refuses structurally instead of terminating an executor.

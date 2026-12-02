@@ -118,3 +118,11 @@ R1 的 row14_int8_token_post、row2_faulty_requant、row40_in_block、row12_lm_h
 选择：离线审查器支持显式 base 下 originals/<SHA256>，重新验证文件 SHA；不同窗口同名原件用各自 SHA 精确区分。无内容地址原件时保留既有路径规则，损坏或缺失仍拒绝。只改 dcatpfi_tools/service_baseline.py，不改 Host/Worker、机制或原件，不放宽指纹。
 验证：固定镜像完整 CPU cpu-1796222775544219200.json，SHA256 `521ee1d43e833d3a7486dd850b4a31546d3a29fa6244d4f8d89de48a8169e6ce`，640项（638通过、2跳过）；实际 module_input_gain 三循环原件已生成可迁移验收侧记录，并通过既有 verify_evidence(_acceptance_only=True)，304个真实目标，见 R1-module-input-acceptance-bundle-review.json。仍没有 RF 链，不登记正式通过。
 发布：下个候选纳入离线审查修复；R1 不热改，既有三循环不重跑，最终统一 RF 复核。MLP 输出三循环也已审查通过，244.181秒。
+
+## D016 · 2026-12-02 · R4 候选与最终 wheel 用户路径准备
+
+R4 源码6190a004，发行3d16fdaa，标签 blue-q38-a2-v1-candidate-20261202-r4 已推送并核对；三wheel安装检查476个源码文件，14个持久provider独立导入，Native不变。仍待强制失败A2，不称RF。
+
+发现最终dcat冒烟旧工具使用源码路径，不能证明RF wheel实际运行。现只改测试启动器：显式 --installed-candidate 校验发行commit、三个wheel及制品SHA；容器安装至 /opt/dcat-rf 并核对全部安装文件；宿主与逐rank Worker必须证明实际导入源自该安装目录，console脚本使用安装产物。--dcat-smoke并入文本或B8既有窗口，涵盖重复开启/清理拒绝；不新增产品路由。固定镜像相关CPU27项通过，记录 cpu-1796223305312327800.json，SHA256 `9eebe87e4309ead8eba61ce5449ebb1ba38cb7669a3f63d0ea6de5a56159a144`。A2安装包用户路径仍待RF窗口，不把此CPU检查当实机完成。
+
+验收侧链的派生文件也改用内容地址引用，便于多项合并时保持同名census/admission原件各自独立。LM-head实际原件已通过归属门禁，不把非词表rank零写入误判失败；派生记录仍为PENDING_REVIEW。

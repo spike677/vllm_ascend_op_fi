@@ -187,6 +187,9 @@ def main():
                     from tools.effect_long_questions import query_prefill
                     prompt=query_prefill()['questions'][0]['prompt'] if mechanism=='28.fia.query_partition_proxy' else canary
                     item['dcat']=dcat_run(root/('dcat-'+mechanism),dcat_client,lambda:send(prompt),lambda:suite('audit'))
+                    if os.environ.get('DCAT_INSTALLED_SMOKE')=='1':
+                        item['installed_wheel_workers']=ex.collective_rpc('installed_wheel_origins')
+                        if sorted(r['rank'] for r in item['installed_wheel_workers'])!=[0,1]:raise ValueError('INSTALLED_WHEEL_ALL_RANKS_REQUIRED')
                 item['remove_permit']=boot('remove_permit');item['final_audit']=suite('audit')
                 expected=('PENDING_SERVICE_CLOSING' if service_capture.cross else 'ITEM_CLOSED') if service_capture is not None else 'PASSED'
                 if item['effect']['status']!=expected:raise ValueError('SHARED_PROFILE_EFFECT_REVIEW_FAILED')

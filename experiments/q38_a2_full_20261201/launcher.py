@@ -133,7 +133,10 @@ def read_env(path):
         parts=shlex.split(value);assert len(parts)==1
         result[key]=parts[0]
     required={'CASE','IMAGE','SOURCE','MODEL','CARDS','TIMEOUT_SECONDS'}
-    assert required<=set(result)<=required|{'RUN_ONLY_JSON','FORCED_RECOVERY_BEFORE'}
+    assert required<=set(result)<=required|{'RUN_ONLY_JSON','FORCED_RECOVERY_BEFORE','INSTALLED_CANDIDATE','DCAT_SMOKE'}
+    for k in ('INSTALLED_CANDIDATE','DCAT_SMOKE'):
+        if k in result and result[k]!='1':raise ValueError('EXPLICIT_INSTALLED_SMOKE_FLAG_REQUIRED')
+    if 'DCAT_SMOKE' in result and 'INSTALLED_CANDIDATE' not in result:raise ValueError('DCAT_INSTALLED_WHEELS_REQUIRED')
     run_command(result['CASE'],json.loads(result['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in result else None,
                 result.get('FORCED_RECOVERY_BEFORE'))
     assert result['CASE'] in CASES and result['CARDS']=='2,5'
@@ -149,6 +152,10 @@ def execute(job):
     if cfg['CASE'].startswith(('full_','cross_')) and not frozen:
         raise ValueError('FINAL_PROFILE_FROZEN_IMPLEMENTATION_REQUIRED')
     script='set -euo pipefail\nsource /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\n'
+    if cfg.get('INSTALLED_CANDIDATE')=='1':
+        script+='python -m pip install --no-index --no-deps --no-compile --target /opt/dcat-rf /source/installed-candidate/wheels/*.whl\n'
+        script+='export PYTHONPATH=/opt/dcat-rf:$PYTHONPATH\nexport DCAT_INSTALLED_SITE=/opt/dcat-rf\n'
+        script+='python /source/tools/check_q38_candidate_install.py --site /opt/dcat-rf --candidate /source/installed-candidate --output /evidence/installed-wheel-check.json\n'
     if frozen:script+='python /source/experiments/q38_a2_full_20261201/frozen_snapshot.py > /evidence/window-identities.json\n'
     script+='python /source/experiments/q38_a2_full_20261201/image_preflight.py\n'
     script+='torchrun --nnodes=1 --node-rank=0 --master-addr=127.0.0.1 --master-port=29451 --nproc-per-node=2 /source/experiments/q38_a2_full_20261201/hccl_check.py\n'
@@ -168,6 +175,7 @@ def execute(job):
         script+='export LD_PRELOAD='+directory+'/libhccl_observe.so:'+directory+'/libblue_hccl_quant.so\n'
     command=run_command(cfg['CASE'],json.loads(cfg['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in cfg else None,
                         cfg.get('FORCED_RECOVERY_BEFORE'))
+    if cfg.get('DCAT_SMOKE')=='1' and cfg['CASE'] in ('full_text','cross_text'):command+=['--dcat-smoke']
     if pinned_native:command=['/source/native/libdcat_postwrite.so' if x=='/native/libdcat_postwrite.so' else x for x in command]
     script+='exec '+shlex.join(command)+'\n'
     with (job/'cmd.sh').open('x') as f:f.write(script)
@@ -178,6 +186,7 @@ def execute(job):
     if cfg['CASE'] in ('public_native','effect_native','effect_native_remaining','full_text','cross_text'):args+=['-v',NATIVE_DIRECTORY+':/native:ro']
     env={'DCAT_JOB_CASE':cfg['CASE'],'PYTHONPATH':'/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201','PYTHONDONTWRITEBYTECODE':'1','VLLM_WORKER_MULTIPROC_METHOD':'spawn','VLLM_ALLOW_INSECURE_SERIALIZATION':'1','VLLM_HOST_IP':'127.0.0.1','GLOO_SOCKET_IFNAME':'lo','HCCL_CONNECT_TIMEOUT':'120','HCCL_EXEC_TIMEOUT':'120','OMP_NUM_THREADS':'4','TASK_QUEUE_ENABLE':'0','VLLM_SERVER_DEV_MODE':'1','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','BLUE_HCCL_AUDIT_DIR':'/evidence','DCAT_ROW38_EVIDENCE':'/evidence'}
     env['PYTHONPATH']+=':/source/experiments/blue_rows28_6_8_20261201'
+    if cfg.get('DCAT_SMOKE')=='1':env['DCAT_INSTALLED_SMOKE']='1'
     if cfg['CASE']=='effect_persistent21':env.update(DCAT_JOB_CASE='wave_persistent21',DCAT_EFFECT_RAW='1')
     if cfg['CASE'] in ('effect_wave_persistent2_requant','effect_wave_persistent2_xor','effect_wave_persistent12'):
         env.update(DCAT_JOB_CASE=cfg['CASE'].removeprefix('effect_'),DCAT_EFFECT_RAW='1')
