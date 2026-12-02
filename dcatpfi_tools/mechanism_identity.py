@@ -37,7 +37,7 @@ def record_projection(raw, selector, record_key):
     Unknown/computed keys, duplicate keys and ambiguous targets are rejected.
     """
     kind = selector.get('kind')
-    if kind == 'json_map':
+    if kind in ('json_map','json_records'):
         def unique(pairs):
             result={}
             for key,value in pairs:
@@ -52,17 +52,28 @@ def record_projection(raw, selector, record_key):
         for part in pointer[:-1]:
             container = container[part]
         records = container[pointer[-1]]
+        if kind=='json_records':
+            key_field=selector.get('key_field')
+            if not isinstance(key_field,str) or not isinstance(records,list):
+                raise ValueError('CLOSURE_JSON_RECORDS_REQUIRED')
+            mapped={}
+            for row in records:
+                if not isinstance(row,dict) or not isinstance(row.get(key_field),str) or row[key_field] in mapped:
+                    raise ValueError('CLOSURE_JSON_RECORD_KEY_INVALID')
+                mapped[row[key_field]]=row
+            records=mapped
         if not isinstance(records, dict) or record_key not in records:
             raise ValueError('CLOSURE_CATALOG_RECORD_MISSING')
         selected = records[record_key]
         container[pointer[-1]] = {'__mechanism_records__': True}
         return digest(document), digest(selected)
-    if kind != 'python_literal_dict':
+    if kind not in ('python_literal_dict','python_string_sequence','python_call_sequence'):
         raise ValueError('CLOSURE_SELECTOR_UNSUPPORTED')
     if raw.startswith(b'\xef\xbb\xbf'):
         raise ValueError('CLOSURE_CATALOG_BOM_UNSUPPORTED')
     tree = ast.parse(raw)
     matches = []
+    assignments = {}
 
     def walk(node, scope):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -70,27 +81,89 @@ def record_projection(raw, selector, record_key):
         if isinstance(node, ast.Assign) and scope == selector.get('scope', []):
             if len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == selector.get('name'):
                 matches.append(node.value)
+        if isinstance(node,ast.Assign) and len(node.targets)==1 and isinstance(node.targets[0],ast.Name):
+            assignments.setdefault((tuple(scope),node.targets[0].id),[]).append(node.value)
         for child in ast.iter_child_nodes(node):
             walk(child, scope)
     walk(tree, [])
-    if len(matches) != 1 or not isinstance(matches[0], ast.Dict):
+    if len(matches) != 1:
         raise ValueError('CLOSURE_LITERAL_DICT_NOT_UNIQUE')
     value = matches[0]
-    keys = []
-    for key in value.keys:
-        if not isinstance(key, ast.Constant) or not isinstance(key.value, str):
+    shape=None
+    if kind=='python_literal_dict':
+        if not isinstance(value,ast.Dict):raise ValueError('CLOSURE_LITERAL_DICT_NOT_UNIQUE')
+        key_nodes,values=value.keys,value.values
+    else:
+        def flatten(node):
+            if isinstance(node,(ast.Tuple,ast.List,ast.Set)):
+                return list(node.elts),type(node).__name__
+            if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Add):
+                a,sa=flatten(node.left);b,sb=flatten(node.right)
+                return a+b,['add',sa,sb]
+            if (isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id=='frozenset'
+                    and len(node.args)==1 and not node.keywords):
+                items,inside=flatten(node.args[0]);return items,['frozenset',inside]
+            raise ValueError('CLOSURE_SEQUENCE_SYNTAX_UNREVIEWED')
+        values,shape=flatten(value)
+        if kind=='python_string_sequence':key_nodes=values
+        else:
+            key_nodes=[]
+            for entry in values:
+                if (not isinstance(entry,ast.Call) or not isinstance(entry.func,ast.Name)
+                        or entry.func.id!=selector.get('record_type') or not entry.args):
+                    raise ValueError('CLOSURE_RECORD_CONSTRUCTOR_UNREVIEWED')
+                key_nodes.append(entry.args[0])
+    allowed_calls=set(selector.get('record_constructors',[]))
+    if kind=='python_call_sequence':allowed_calls.add(selector.get('record_type'))
+    for entry in values:
+        for node in ast.walk(entry):
+            if isinstance(node,ast.Call) and (not isinstance(node.func,ast.Name) or node.func.id not in allowed_calls):
+                raise ValueError('CLOSURE_RECORD_EXECUTABLE_EXPRESSION')
+            if isinstance(node,(ast.Lambda,ast.ListComp,ast.DictComp,ast.SetComp,ast.GeneratorExp,ast.NamedExpr,ast.Await,ast.Yield)):
+                raise ValueError('CLOSURE_RECORD_EXECUTABLE_EXPRESSION')
+    keys=[]
+    for key in key_nodes:
+        if not isinstance(key,ast.Constant) or not isinstance(key.value,str):
             raise ValueError('CLOSURE_COMPUTED_CATALOG_KEY')
         keys.append(key.value)
     if len(keys) != len(set(keys)):
         raise ValueError('CLOSURE_DUPLICATE_CATALOG_KEY')
-    if record_key not in keys:
+    if selector.get('match')=='value':
+        if kind!='python_literal_dict' or any(not isinstance(v,ast.Constant) or not isinstance(v.value,str) for v in values):
+            raise ValueError('CLOSURE_ALIAS_VALUES_MUST_BE_LITERAL')
+        selected_rows=sorted((k,v.value) for k,v in zip(keys,values) if v.value==record_key)
+        selected=dict(present=bool(selected_rows),aliases=selected_rows)
+        found=bool(selected_rows)
+    else:
+        found=record_key in keys
+        selected = (dict(present=True,value=ast.dump(values[keys.index(record_key)],include_attributes=False))
+                    if found else dict(present=False))
+    if not found and selector.get('allow_absent') is not True:
         raise ValueError('CLOSURE_CATALOG_RECORD_MISSING')
-    selected = ast.dump(value.values[keys.index(record_key)], include_attributes=False)
     lines = raw.splitlines(keepends=True)
-    start = sum(map(len, lines[:value.lineno - 1])) + value.col_offset
-    end = sum(map(len, lines[:value.end_lineno - 1])) + value.end_col_offset
-    shared = raw[:start] + b'__DCAT_REVIEWED_RECORD_MAP__' + raw[end:]
-    return hashlib.sha256(shared).hexdigest(), digest(selected)
+    excluded=[value]
+    for other in selector.get('other_literal_dicts',[]):
+        candidates=assignments.get((tuple(other.get('scope',[])),other['name']),[])
+        if len(candidates)!=1 or not isinstance(candidates[0],ast.Dict) or candidates[0] is value:
+            raise ValueError('CLOSURE_OTHER_RECORD_MAP_UNREVIEWED')
+        candidate=candidates[0]
+        if any(not isinstance(k,ast.Constant) or not isinstance(k.value,str) for k in candidate.keys):
+            raise ValueError('CLOSURE_OTHER_RECORD_MAP_UNREVIEWED')
+        if len({k.value for k in candidate.keys}) != len(candidate.keys):
+            raise ValueError('CLOSURE_OTHER_RECORD_MAP_DUPLICATE_KEY')
+        if any(isinstance(n,(ast.Call,ast.Lambda,ast.ListComp,ast.DictComp,ast.SetComp,ast.GeneratorExp,ast.NamedExpr,ast.Await,ast.Yield)) for v in candidate.values for n in ast.walk(v)):
+            raise ValueError('CLOSURE_OTHER_RECORD_MAP_UNREVIEWED')
+        excluded.append(candidate)
+    spans=sorted((sum(map(len,lines[:v.lineno-1]))+v.col_offset,
+                  sum(map(len,lines[:v.end_lineno-1]))+v.end_col_offset) for v in excluded)
+    if any(b>c for (_,b),(c,_) in zip(spans,spans[1:])):
+        raise ValueError('CLOSURE_OVERLAPPING_RECORD_MAPS')
+    shared=raw
+    for start,end in reversed(spans):
+        shared=shared[:start]+b'__DCAT_REVIEWED_RECORD_MAP__'+shared[end:]
+    common=hashlib.sha256(shared).hexdigest()
+    if shape is not None:common=digest(dict(bytes_sha256=common,container_shape=shape))
+    return common, digest(selected)
 
 
 def build(root, mechanism, policy):

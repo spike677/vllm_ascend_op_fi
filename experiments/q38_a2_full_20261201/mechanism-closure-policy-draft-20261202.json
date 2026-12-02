@@ -1,0 +1,5922 @@
+{
+  "schema": "dcat.closure.policy.v1",
+  "status": "DRAFT_RUNTIME_WIRING_PENDING",
+  "qualification_granted": false,
+  "shared_files": [
+    "dcatpfi_tools/mechanism_identity.py",
+    "engineering_closure/__init__.py",
+    "engineering_closure/native_observer.py",
+    "engineering_closure/path_discovery.py",
+    "experiments/q38_a2_full_20261201/evidence/native-freeze-1796197060600190400/libblue_hccl_quant.so",
+    "experiments/q38_a2_full_20261201/evidence/native-freeze-1796197060600190400/libdcat_postwrite.so",
+    "experiments/q38_a2_full_20261201/evidence/native-freeze-1796197060600190400/libhccl_observe.so",
+    "fault39/src/demoncat_fault39/__init__.py",
+    "fault39/src/demoncat_fault39/backend.py",
+    "fault39/src/demoncat_fault39/contracts.py",
+    "fault39/src/demoncat_fault39/coverage_adapter.py",
+    "fault39/src/demoncat_fault39/host_qualification.py",
+    "fault39/src/demoncat_fault39/inspector.py",
+    "fault39/src/demoncat_fault39/provider.py",
+    "fault39/src/demoncat_fault39/schema.py",
+    "fault39/src/demoncat_fault39/serving_qualification.py",
+    "fault39/src/demoncat_fault39/target.py",
+    "fault39/src/demoncat_fault39/transform.py",
+    "fault_injection/__init__.py",
+    "fault_injection/_scoped_dispatch.py",
+    "fault_injection/actions.py",
+    "fault_injection/alias.py",
+    "fault_injection/attention.py",
+    "fault_injection/capabilities.py",
+    "fault_injection/collective25.py",
+    "fault_injection/continuous_contract.py",
+    "fault_injection/conv3d_natural.py",
+    "fault_injection/core.py",
+    "fault_injection/coverage.py",
+    "fault_injection/coverage_session.py",
+    "fault_injection/cpu_build_identity.py",
+    "fault_injection/deployments/__init__.py",
+    "fault_injection/deployments/dynamic_quant_inventory.py",
+    "fault_injection/deployments/matmul.py",
+    "fault_injection/deployments/postwrite.py",
+    "fault_injection/deployments/postwrite_boundaries.py",
+    "fault_injection/deployments/postwrite_evidence.py",
+    "fault_injection/deployments/postwrite_inventory.py",
+    "fault_injection/deployments/postwrite_kv.py",
+    "fault_injection/deployments/postwrite_kv_inventory.py",
+    "fault_injection/deployments/postwrite_npu_consumers.py",
+    "fault_injection/deployments/postwrite_observed.py",
+    "fault_injection/deployments/pta_resolver.py",
+    "fault_injection/deployments/residual26.py",
+    "fault_injection/deployments/writer26_inventory.py",
+    "fault_injection/effect_summary.py",
+    "fault_injection/engines/__init__.py",
+    "fault_injection/engines/activation_quant.py",
+    "fault_injection/engines/approved_quant_variants.py",
+    "fault_injection/engines/attention.py",
+    "fault_injection/engines/deferred_quant_reference.py",
+    "fault_injection/engines/dynamic_quant.py",
+    "fault_injection/engines/matmul_evidence.py",
+    "fault_injection/engines/matmul_range.py",
+    "fault_injection/engines/native_evidence.py",
+    "fault_injection/engines/native_regions.py",
+    "fault_injection/engines/paged33_native_control.py",
+    "fault_injection/engines/persistent_parameters.py",
+    "fault_injection/engines/precision_transforms.py",
+    "fault_injection/engines/quant_path31.py",
+    "fault_injection/engines/quant_reference.py",
+    "fault_injection/engines/region_lease.py",
+    "fault_injection/engines/reverse_splitk.py",
+    "fault_injection/engines/splitk_cast.py",
+    "fault_injection/environment.py",
+    "fault_injection/fia.py",
+    "fault_injection/fused_mrope22_boundary.py",
+    "fault_injection/index22.py",
+    "fault_injection/lifecycle.py",
+    "fault_injection/metadata_arrays.py",
+    "fault_injection/model_discovery.py",
+    "fault_injection/module_faults.py",
+    "fault_injection/moe_census.py",
+    "fault_injection/moe_restore.py",
+    "fault_injection/mrope_index22.py",
+    "fault_injection/native.py",
+    "fault_injection/prerequisites.py",
+    "fault_injection/providers.py",
+    "fault_injection/qualification.py",
+    "fault_injection/quant_native_isolation.py",
+    "fault_injection/quant_rows_contract.py",
+    "fault_injection/quantization.py",
+    "fault_injection/rc1_profile.py",
+    "fault_injection/rc2_profile.py",
+    "fault_injection/request_plan.py",
+    "fault_injection/research_entries.py",
+    "fault_injection/rmsnorm_return.py",
+    "fault_injection/rope_census.py",
+    "fault_injection/rope_fused22.py",
+    "fault_injection/rope_sites.py",
+    "fault_injection/rope_triton_trace.py",
+    "fault_injection/route8.py",
+    "fault_injection/runtime_discovery.py",
+    "fault_injection/serving_qualification.py",
+    "fault_injection/session.py",
+    "fault_injection/sites/__init__.py",
+    "fault_injection/sites/activation_quant.py",
+    "fault_injection/sites/alias15.py",
+    "fault_injection/sites/approved_quant.py",
+    "fault_injection/sites/batch_quant.py",
+    "fault_injection/sites/collective38.py",
+    "fault_injection/sites/collective38_native.py",
+    "fault_injection/sites/conv_output.py",
+    "fault_injection/sites/conv_precision.py",
+    "fault_injection/sites/fia28_query_partition.py",
+    "fault_injection/sites/gqa28.py",
+    "fault_injection/sites/matmul39.py",
+    "fault_injection/sites/mla28.py",
+    "fault_injection/sites/mla_rope22.py",
+    "fault_injection/sites/mlp_output.py",
+    "fault_injection/sites/module_input.py",
+    "fault_injection/sites/moe8.py",
+    "fault_injection/sites/native_fia26.py",
+    "fault_injection/sites/native_input20.py",
+    "fault_injection/sites/native_kv41.py",
+    "fault_injection/sites/norm18.py",
+    "fault_injection/sites/norm18_variance.py",
+    "fault_injection/sites/paged33.py",
+    "fault_injection/sites/paged33_splitfuse.py",
+    "fault_injection/sites/projection39.py",
+    "fault_injection/sites/quant_call.py",
+    "fault_injection/sites/reverse_matmul.py",
+    "fault_injection/sites/rope22.py",
+    "fault_injection/sites/rope6_clip.py",
+    "fault_injection/sites/vision17.py",
+    "fault_injection/tensor_callable.py",
+    "fault_injection/tensor_observer.py",
+    "fault_injection/vision17_context.py",
+    "fault_injection/vision17_observation.py",
+    "fault_injection/vision17_padding.py",
+    "fault_injection/vision17_request.py",
+    "fault_injection/vision17_trace.py",
+    "fault_injection/vision17_worker.py",
+    "fault_injection/vision_input.py",
+    "src/demoncat/runtime/vllm_ascend/controller.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/__init__.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/batch_canary.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/batch_context.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/call_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/call_census.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/collector_dispatch.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/config.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_model.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_vision17.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_acceptance.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_authorization.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_identity.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/discovery.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/endpoints.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/extension.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_context_range.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_persistent_regions.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_persistent_runtime.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_request_range.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_sampling.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/first_decode_health.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/fused_mrope22_scope.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/gemm_lineage.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/host.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/host_receipt_ledger.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/identity.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/kv41_tp2.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/multi_rank_prerequisites.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/new_stack_request.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/new_stack_rms18.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/new_stack_rope22.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/ordinary_admission.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/ordinary_evidence.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_audit.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_ingress.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_regions.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/postwrite41.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/postwrite41_coverage.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/postwrite_collector.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/prerequisites.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_batch.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_bootstrap.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_config.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_errors.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_host.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_native.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_observer.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_registration.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_request.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_session_identity.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/__init__.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/continuous.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault20.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault39.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault41.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/kv41_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/product.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/rms18_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/tensor_modules.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/tensor_natural.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/tensor_serving.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/vision17_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_group.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_inventory.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_rows_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/__init__.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/canary.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/census.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/extension.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_byte_audit.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_engine.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pages.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pre_rope.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_sampler.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/readonly_inspect.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/registry.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/restore8_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/reviewed_deployments.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rms18_request.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rms18_tp2.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rope22_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rope22_tp2.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/runtime.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving20.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving20_coverage.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving20_qmm.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_coverage.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_output.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_output_discovery.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving41.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_context.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_moe.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_quant.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_quant_inventory.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_tensor.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_tensor_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_tensor_request.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/v026_inspection.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/v026_text_observer.py"
+  ],
+  "mechanisms": {
+    "10.qmm_pertoken_scale_gain": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "10.qmm_pertoken_scale_gain",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "10.qmm_pertoken_scale_gain",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "10.qmm_pertoken_scale_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "10.qmm_pertoken_scale_gain",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "10.qmm_pertoken_scale_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "10.qmm_pertoken_scale_gain",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "10.qmm_pertoken_scale_gain",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "10.qmm_pertoken_scale_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "10.qmm_pertoken_scale_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "11.faulty_requant_half": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "11.faulty_requant_half",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "11.faulty_requant_half",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "11.faulty_requant_half",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "11.faulty_requant_half",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "11.faulty_requant_half",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "11.faulty_requant_half",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "11.faulty_requant_half",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "11.faulty_requant_half",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "11.faulty_requant_half",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "15.alias_detach": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "15.alias_detach",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "15.alias_detach",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "15.alias_detach",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "15.alias_detach",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "15.alias_detach",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "15.alias_detach",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "15.alias_detach",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "15.alias_detach",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "15.alias_detach",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "17.spatial_padding": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "17.spatial_padding",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "17.spatial_padding",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "17.spatial_padding",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "17.spatial_padding",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "17.spatial_padding",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "17.spatial_padding",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "17.spatial_padding",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "17.spatial_padding",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "17.spatial_padding",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "18.api_half": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "18.api_half",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "18.api_half",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "18.api_half",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "18.api_half",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "18.api_half",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "18.api_half",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "18.api_half",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "18.api_half",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "18.api_half",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "18.variance_over4": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "18.variance_over4",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "18.variance_over4",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "18.variance_over4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "18.variance_over4",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "18.variance_over4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "18.variance_over4",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "18.variance_over4",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "18.variance_over4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "18.variance_over4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "18.variance_under4": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "18.variance_under4",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "18.variance_under4",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "18.variance_under4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "18.variance_under4",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "18.variance_under4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "18.variance_under4",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "18.variance_under4",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "18.variance_under4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "18.variance_under4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "20.buffer_substitute": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "20.buffer_substitute",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "20.buffer_substitute",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "20.buffer_substitute",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "20.buffer_substitute",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "20.buffer_substitute",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "20.buffer_substitute",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "20.buffer_substitute",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.buffer_substitute",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.buffer_substitute",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "20.operator_input_precision_transform": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "20.operator_input_precision_transform",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "20.operator_input_precision_transform",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "20.operator_input_precision_transform",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "20.operator_input_precision_transform",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "20.operator_input_precision_transform",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "20.operator_input_precision_transform",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "20.operator_input_precision_transform",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.operator_input_precision_transform",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.operator_input_precision_transform",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "20.operator_input_precision_transform.bits2": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "20.operator_input_precision_transform.bits2",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "20.operator_input_precision_transform.bits2",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "20.operator_input_precision_transform.bits2",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "20.operator_input_precision_transform.bits2",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "20.operator_input_precision_transform.bits2",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "20.operator_input_precision_transform.bits2",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "20.operator_input_precision_transform.bits2",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.operator_input_precision_transform.bits2",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.operator_input_precision_transform.bits2",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "20.operator_input_precision_transform.bits4": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "20.operator_input_precision_transform.bits4",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "20.operator_input_precision_transform.bits4",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "20.operator_input_precision_transform.bits4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "20.operator_input_precision_transform.bits4",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "20.operator_input_precision_transform.bits4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "20.operator_input_precision_transform.bits4",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "20.operator_input_precision_transform.bits4",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.operator_input_precision_transform.bits4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.operator_input_precision_transform.bits4",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "20.operator_input_precision_transform.to_fp16": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "20.operator_input_precision_transform.to_fp16",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "20.operator_input_precision_transform.to_fp16",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "20.operator_input_precision_transform.to_fp16",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "20.operator_input_precision_transform.to_fp16",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "20.operator_input_precision_transform.to_fp16",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "20.operator_input_precision_transform.to_fp16",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "20.operator_input_precision_transform.to_fp16",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.operator_input_precision_transform.to_fp16",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "20.operator_input_precision_transform.to_fp16",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "22.wrong_row": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "22.wrong_row",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "22.wrong_row",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "22.wrong_row",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "22.wrong_row",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "22.wrong_row",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "22.wrong_row",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "22.wrong_row",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "22.wrong_row",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "22.wrong_row",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "26.fia_destination": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "26.fia_destination",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "26.fia_destination",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "26.fia_destination",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "26.fia_destination",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "26.fia_destination",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "26.fia_destination",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "26.fia_destination",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "26.fia_destination",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "26.fia_destination",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "28.fia.query_partition_proxy": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "28.fia.query_partition_proxy",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "28.fia.query_partition_proxy",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "28.fia.query_partition_proxy",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "28.fia.query_partition_proxy",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "28.fia.query_partition_proxy",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "28.fia.query_partition_proxy",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "28.fia.query_partition_proxy",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "28.fia.query_partition_proxy",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "28.fia.query_partition_proxy",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "3.act_fn_output_mantissa3_round": {
+      "private_files": [
+        "fault_injection/engines/mantissa3.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "3.act_fn_output_mantissa3_round",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "3.act_fn_output_mantissa3_round",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "3.act_fn_output_mantissa3_round",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "3.act_fn_output_mantissa3_round",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "3.act_fn_output_mantissa3_round",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "3.act_fn_output_mantissa3_round",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "3.act_fn_output_mantissa3_round",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "3.act_fn_output_mantissa3_round",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "3.act_fn_output_mantissa3_round",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "31.dequant_requant_path": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "31.dequant_requant_path",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "31.dequant_requant_path",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "31.dequant_requant_path",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "31.dequant_requant_path",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "31.dequant_requant_path",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "31.dequant_requant_path",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "31.dequant_requant_path",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "31.dequant_requant_path",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "31.dequant_requant_path",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "31.scale_transfer_break": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "31.scale_transfer_break",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "31.scale_transfer_break",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "31.scale_transfer_break",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "31.scale_transfer_break",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "31.scale_transfer_break",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "31.scale_transfer_break",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "31.scale_transfer_break",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "31.scale_transfer_break",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "31.scale_transfer_break",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "32.conv3d_input_e4m3range_fakequant": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "32.conv3d_input_e4m3range_fakequant",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "32.conv3d_input_e4m3range_fakequant",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "32.conv3d_input_e4m3range_fakequant",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "32.conv3d_input_e4m3range_fakequant",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "32.conv3d_input_e4m3range_fakequant",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "32.conv3d_input_e4m3range_fakequant",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "32.conv3d_input_e4m3range_fakequant",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "32.conv3d_input_e4m3range_fakequant",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "32.conv3d_input_e4m3range_fakequant",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "39.matmul_range": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "39.matmul_range",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "39.matmul_range",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "39.matmul_range",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "39.matmul_range",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "39.matmul_range",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "39.matmul_range",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "39.matmul_range",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "39.matmul_range",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "39.matmul_range",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "39.output_proxy": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "39.output_proxy",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "39.output_proxy",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "39.output_proxy",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "39.output_proxy",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "39.output_proxy",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "39.output_proxy",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "39.output_proxy",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "39.output_proxy",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "39.output_proxy",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "41.tail_column": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "41.tail_column",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "41.tail_column",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "41.tail_column",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "41.tail_column",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "41.tail_column",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "41.tail_column",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "41.tail_column",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "41.tail_column",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "41.tail_column",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.conv3d_compute_downcast": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.conv3d_compute_downcast",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.conv3d_compute_downcast",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.conv3d_compute_downcast",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.conv3d_compute_downcast",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.conv3d_compute_downcast",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.conv3d_compute_downcast",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.conv3d_compute_downcast",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "conv3d_compute_downcast",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.conv3d_compute_downcast",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.conv3d_internal_recompute": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.conv3d_internal_recompute",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.conv3d_internal_recompute",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.conv3d_internal_recompute",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.conv3d_internal_recompute",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.conv3d_internal_recompute",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.conv3d_internal_recompute",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.conv3d_internal_recompute",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "conv3d_internal_recompute",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.conv3d_internal_recompute",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.conv3d_output_gain": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.conv3d_output_gain",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.conv3d_output_gain",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.conv3d_output_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.conv3d_output_gain",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.conv3d_output_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.conv3d_output_gain",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.conv3d_output_gain",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "conv3d_output_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.conv3d_output_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.mlp_output_rows": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.mlp_output_rows",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.mlp_output_rows",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.mlp_output_rows",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.mlp_output_rows",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.mlp_output_rows",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.mlp_output_rows",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.mlp_output_rows",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "mlp_output_rows",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.mlp_output_rows",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.module_input_gain": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.module_input_gain",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.module_input_gain",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.module_input_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.module_input_gain",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.module_input_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.module_input_gain",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.module_input_gain",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "module_input_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.module_input_gain",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.quant_result_saturation": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.quant_result_saturation",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.quant_result_saturation",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.quant_result_saturation",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.quant_result_saturation",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.quant_result_saturation",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.quant_result_saturation",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.quant_result_saturation",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "quant_result_saturation",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.quant_result_saturation",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row12_lm_head_weight": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row12_lm_head_weight",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row12_lm_head_weight",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row12_lm_head_weight",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row12_lm_head_weight",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row12_lm_head_weight",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row12_lm_head_weight",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row12_lm_head_weight",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row12_lm_head_weight",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row12_lm_head_weight",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row14_fp8_head_post": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row14_fp8_head_post",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row14_fp8_head_post",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row14_fp8_head_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row14_fp8_head_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row14_fp8_head_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row14_fp8_head_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row14_fp8_head_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row14_fp8_head_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row14_fp8_head_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row14_fp8_head_pre_saturating": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row14_fp8_head_pre_saturating",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row14_fp8_head_pre_saturating",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row14_fp8_head_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row14_fp8_head_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row14_fp8_head_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row14_fp8_head_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row14_fp8_head_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row14_fp8_head_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row14_fp8_head_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row14_fp8_token_post": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row14_fp8_token_post",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row14_fp8_token_post",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row14_fp8_token_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row14_fp8_token_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row14_fp8_token_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row14_fp8_token_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row14_fp8_token_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row14_fp8_token_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row14_fp8_token_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row14_fp8_token_pre_saturating": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row14_fp8_token_pre_saturating",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row14_fp8_token_pre_saturating",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row14_fp8_token_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row14_fp8_token_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row14_fp8_token_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row14_fp8_token_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row14_fp8_token_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row14_fp8_token_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row14_fp8_token_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row14_int8_head_post": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row14_int8_head_post",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row14_int8_head_post",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row14_int8_head_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row14_int8_head_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row14_int8_head_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row14_int8_head_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row14_int8_head_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row14_int8_head_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row14_int8_head_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row14_int8_head_pre_saturating": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row14_int8_head_pre_saturating",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row14_int8_head_pre_saturating",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row14_int8_head_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row14_int8_head_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row14_int8_head_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row14_int8_head_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row14_int8_head_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row14_int8_head_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row14_int8_head_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row14_int8_token_post": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row14_int8_token_post",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row14_int8_token_post",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row14_int8_token_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row14_int8_token_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row14_int8_token_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row14_int8_token_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row14_int8_token_post",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row14_int8_token_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row14_int8_token_post",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row14_int8_token_pre_saturating": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row14_int8_token_pre_saturating",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row14_int8_token_pre_saturating",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row14_int8_token_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row14_int8_token_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row14_int8_token_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row14_int8_token_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row14_int8_token_pre_saturating",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row14_int8_token_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row14_int8_token_pre_saturating",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row19_bf16_reverse_splitk": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row19_bf16_reverse_splitk",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row19_bf16_reverse_splitk",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row19_bf16_reverse_splitk",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row19_bf16_reverse_splitk",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row19_bf16_reverse_splitk",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row19_bf16_reverse_splitk",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row19_bf16_reverse_splitk",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row19_bf16_reverse_splitk",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row19_bf16_reverse_splitk",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row21_param_perturb": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row21_param_perturb",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row21_param_perturb",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row21_param_perturb",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row21_param_perturb",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row21_param_perturb",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row21_param_perturb",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row21_param_perturb",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row21_param_perturb",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row21_param_perturb",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row24_exponential_noise": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row24_exponential_noise",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row24_exponential_noise",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row24_exponential_noise",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row24_exponential_noise",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row24_exponential_noise",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row24_exponential_noise",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row24_exponential_noise",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row24_exponential_noise",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row24_exponential_noise",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row2_faulty_requant": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row2_faulty_requant",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row2_faulty_requant",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row2_faulty_requant",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row2_faulty_requant",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row2_faulty_requant",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row2_faulty_requant",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row2_faulty_requant",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row2_faulty_requant",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row2_faulty_requant",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row2_param_perturb": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row2_param_perturb",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row2_param_perturb",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row2_param_perturb",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row2_param_perturb",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row2_param_perturb",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row2_param_perturb",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row2_param_perturb",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row2_param_perturb",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row2_param_perturb",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row37_rounding_trunc": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row37_rounding_trunc",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row37_rounding_trunc",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row37_rounding_trunc",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row37_rounding_trunc",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row37_rounding_trunc",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row37_rounding_trunc",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row37_rounding_trunc",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row37_rounding_trunc",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row37_rounding_trunc",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row38_entry_int8": {
+      "private_files": [
+        "fault_injection/engines/collective_quant_error.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row38_entry_int8",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row38_entry_int8",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row38_entry_int8",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row38_entry_int8",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row38_entry_int8",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row38_entry_int8",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row38_entry_int8",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row38_entry_int8",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row38_entry_int8",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row38_hccl_int8": {
+      "private_files": [
+        "fault_injection/engines/collective_quant_error.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row38_hccl_int8",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row38_hccl_int8",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row38_hccl_int8",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row38_hccl_int8",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row38_hccl_int8",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row38_hccl_int8",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row38_hccl_int8",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row38_hccl_int8",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row38_hccl_int8",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row40_cross_block": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row40_cross_block",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row40_cross_block",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row40_cross_block",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row40_cross_block",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row40_cross_block",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row40_cross_block",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row40_cross_block",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row40_cross_block",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row40_cross_block",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row40_in_block": {
+      "private_files": [
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row40_in_block",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row40_in_block",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row40_in_block",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row40_in_block",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row40_in_block",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row40_in_block",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row40_in_block",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row40_in_block",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row40_in_block",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "external.row6_rope_clip4096": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "external.row6_rope_clip4096",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "external.row6_rope_clip4096",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "external.row6_rope_clip4096",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "external.row6_rope_clip4096",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "external.row6_rope_clip4096",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "external.row6_rope_clip4096",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "external.row6_rope_clip4096",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "row6_rope_clip4096",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "external.row6_rope_clip4096",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "quant.batch_shared_scale": {
+      "private_files": [],
+      "catalogs": [
+        {
+          "path": "dcatpfi_tools/metadata.json",
+          "record_key": "quant.batch_shared_scale",
+          "selector": {
+            "kind": "json_records",
+            "path": [
+              "mechanisms"
+            ],
+            "key_field": "mechanism"
+          }
+        },
+        {
+          "path": "fault_injection/catalog.py",
+          "record_key": "quant.batch_shared_scale",
+          "selector": {
+            "kind": "python_call_sequence",
+            "name": "CAPABILITIES",
+            "record_type": "Capability",
+            "record_constructors": [
+              "Evidence"
+            ],
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/delivery_scope.py",
+          "record_key": "quant.batch_shared_scale",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "_SCOPES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "fault_injection/product_contract.py",
+          "record_key": "quant.batch_shared_scale",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "PRODUCT_CANDIDATES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+          "record_key": "quant.batch_shared_scale",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "ALIASES",
+            "match": "value",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "record_key": "quant.batch_shared_scale",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "NAMES",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+          "record_key": "quant.batch_shared_scale",
+          "selector": {
+            "kind": "python_string_sequence",
+            "name": "SUPPORTED",
+            "allow_absent": true
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "quant.batch_shared_scale",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "values",
+            "scope": [
+              "persistent_factories"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "external",
+                "scope": [
+                  "resolve"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+          "record_key": "quant.batch_shared_scale",
+          "selector": {
+            "kind": "python_literal_dict",
+            "name": "external",
+            "scope": [
+              "resolve"
+            ],
+            "allow_absent": true,
+            "other_literal_dicts": [
+              {
+                "name": "values",
+                "scope": [
+                  "persistent_factories"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

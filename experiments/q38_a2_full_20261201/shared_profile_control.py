@@ -7,6 +7,10 @@ from demoncat.runtime.vllm_ascend.worker_extension.qwen38.bootstrap import bind,
 
 
 class SharedProfileExtension(KVRowsExtension, QuantExtension):
+    def development_guard_census(self, action, options):
+        from model_guard_control import control as census
+        return census(self, action, options)
+
     def sampler_read_diagnostic(self, action):
         from sampler_read_diagnostic import control as diagnostic
         return diagnostic(self, action)

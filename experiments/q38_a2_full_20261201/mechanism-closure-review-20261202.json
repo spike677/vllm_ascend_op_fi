@@ -1,0 +1,594 @@
+{
+  "schema": "dcat.closure.policy.review.v1",
+  "status": "DRAFT_RUNTIME_WIRING_PENDING",
+  "qualification_granted": false,
+  "shared_count": 252,
+  "shared_files": [
+    "dcatpfi_tools/mechanism_identity.py",
+    "engineering_closure/__init__.py",
+    "engineering_closure/native_observer.py",
+    "engineering_closure/path_discovery.py",
+    "experiments/q38_a2_full_20261201/evidence/native-freeze-1796197060600190400/libblue_hccl_quant.so",
+    "experiments/q38_a2_full_20261201/evidence/native-freeze-1796197060600190400/libdcat_postwrite.so",
+    "experiments/q38_a2_full_20261201/evidence/native-freeze-1796197060600190400/libhccl_observe.so",
+    "fault39/src/demoncat_fault39/__init__.py",
+    "fault39/src/demoncat_fault39/backend.py",
+    "fault39/src/demoncat_fault39/contracts.py",
+    "fault39/src/demoncat_fault39/coverage_adapter.py",
+    "fault39/src/demoncat_fault39/host_qualification.py",
+    "fault39/src/demoncat_fault39/inspector.py",
+    "fault39/src/demoncat_fault39/provider.py",
+    "fault39/src/demoncat_fault39/schema.py",
+    "fault39/src/demoncat_fault39/serving_qualification.py",
+    "fault39/src/demoncat_fault39/target.py",
+    "fault39/src/demoncat_fault39/transform.py",
+    "fault_injection/__init__.py",
+    "fault_injection/_scoped_dispatch.py",
+    "fault_injection/actions.py",
+    "fault_injection/alias.py",
+    "fault_injection/attention.py",
+    "fault_injection/capabilities.py",
+    "fault_injection/collective25.py",
+    "fault_injection/continuous_contract.py",
+    "fault_injection/conv3d_natural.py",
+    "fault_injection/core.py",
+    "fault_injection/coverage.py",
+    "fault_injection/coverage_session.py",
+    "fault_injection/cpu_build_identity.py",
+    "fault_injection/deployments/__init__.py",
+    "fault_injection/deployments/dynamic_quant_inventory.py",
+    "fault_injection/deployments/matmul.py",
+    "fault_injection/deployments/postwrite.py",
+    "fault_injection/deployments/postwrite_boundaries.py",
+    "fault_injection/deployments/postwrite_evidence.py",
+    "fault_injection/deployments/postwrite_inventory.py",
+    "fault_injection/deployments/postwrite_kv.py",
+    "fault_injection/deployments/postwrite_kv_inventory.py",
+    "fault_injection/deployments/postwrite_npu_consumers.py",
+    "fault_injection/deployments/postwrite_observed.py",
+    "fault_injection/deployments/pta_resolver.py",
+    "fault_injection/deployments/residual26.py",
+    "fault_injection/deployments/writer26_inventory.py",
+    "fault_injection/effect_summary.py",
+    "fault_injection/engines/__init__.py",
+    "fault_injection/engines/activation_quant.py",
+    "fault_injection/engines/approved_quant_variants.py",
+    "fault_injection/engines/attention.py",
+    "fault_injection/engines/deferred_quant_reference.py",
+    "fault_injection/engines/dynamic_quant.py",
+    "fault_injection/engines/matmul_evidence.py",
+    "fault_injection/engines/matmul_range.py",
+    "fault_injection/engines/native_evidence.py",
+    "fault_injection/engines/native_regions.py",
+    "fault_injection/engines/paged33_native_control.py",
+    "fault_injection/engines/persistent_parameters.py",
+    "fault_injection/engines/precision_transforms.py",
+    "fault_injection/engines/quant_path31.py",
+    "fault_injection/engines/quant_reference.py",
+    "fault_injection/engines/region_lease.py",
+    "fault_injection/engines/reverse_splitk.py",
+    "fault_injection/engines/splitk_cast.py",
+    "fault_injection/environment.py",
+    "fault_injection/fia.py",
+    "fault_injection/fused_mrope22_boundary.py",
+    "fault_injection/index22.py",
+    "fault_injection/lifecycle.py",
+    "fault_injection/metadata_arrays.py",
+    "fault_injection/model_discovery.py",
+    "fault_injection/module_faults.py",
+    "fault_injection/moe_census.py",
+    "fault_injection/moe_restore.py",
+    "fault_injection/mrope_index22.py",
+    "fault_injection/native.py",
+    "fault_injection/prerequisites.py",
+    "fault_injection/providers.py",
+    "fault_injection/qualification.py",
+    "fault_injection/quant_native_isolation.py",
+    "fault_injection/quant_rows_contract.py",
+    "fault_injection/quantization.py",
+    "fault_injection/rc1_profile.py",
+    "fault_injection/rc2_profile.py",
+    "fault_injection/request_plan.py",
+    "fault_injection/research_entries.py",
+    "fault_injection/rmsnorm_return.py",
+    "fault_injection/rope_census.py",
+    "fault_injection/rope_fused22.py",
+    "fault_injection/rope_sites.py",
+    "fault_injection/rope_triton_trace.py",
+    "fault_injection/route8.py",
+    "fault_injection/runtime_discovery.py",
+    "fault_injection/serving_qualification.py",
+    "fault_injection/session.py",
+    "fault_injection/sites/__init__.py",
+    "fault_injection/sites/activation_quant.py",
+    "fault_injection/sites/alias15.py",
+    "fault_injection/sites/approved_quant.py",
+    "fault_injection/sites/batch_quant.py",
+    "fault_injection/sites/collective38.py",
+    "fault_injection/sites/collective38_native.py",
+    "fault_injection/sites/conv_output.py",
+    "fault_injection/sites/conv_precision.py",
+    "fault_injection/sites/fia28_query_partition.py",
+    "fault_injection/sites/gqa28.py",
+    "fault_injection/sites/matmul39.py",
+    "fault_injection/sites/mla28.py",
+    "fault_injection/sites/mla_rope22.py",
+    "fault_injection/sites/mlp_output.py",
+    "fault_injection/sites/module_input.py",
+    "fault_injection/sites/moe8.py",
+    "fault_injection/sites/native_fia26.py",
+    "fault_injection/sites/native_input20.py",
+    "fault_injection/sites/native_kv41.py",
+    "fault_injection/sites/norm18.py",
+    "fault_injection/sites/norm18_variance.py",
+    "fault_injection/sites/paged33.py",
+    "fault_injection/sites/paged33_splitfuse.py",
+    "fault_injection/sites/projection39.py",
+    "fault_injection/sites/quant_call.py",
+    "fault_injection/sites/reverse_matmul.py",
+    "fault_injection/sites/rope22.py",
+    "fault_injection/sites/rope6_clip.py",
+    "fault_injection/sites/vision17.py",
+    "fault_injection/tensor_callable.py",
+    "fault_injection/tensor_observer.py",
+    "fault_injection/vision17_context.py",
+    "fault_injection/vision17_observation.py",
+    "fault_injection/vision17_padding.py",
+    "fault_injection/vision17_request.py",
+    "fault_injection/vision17_trace.py",
+    "fault_injection/vision17_worker.py",
+    "fault_injection/vision_input.py",
+    "src/demoncat/runtime/vllm_ascend/controller.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/__init__.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/batch_canary.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/batch_context.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/call_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/call_census.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/collector_dispatch.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/config.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_model.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_vision17.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_acceptance.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_authorization.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_identity.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/discovery.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/endpoints.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/extension.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_context_range.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_persistent_regions.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_persistent_runtime.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_request_range.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_sampling.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/first_decode_health.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/fused_mrope22_scope.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/gemm_lineage.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/host.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/host_receipt_ledger.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/identity.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/kv41_tp2.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/multi_rank_prerequisites.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/new_stack_request.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/new_stack_rms18.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/new_stack_rope22.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/ordinary_admission.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/ordinary_evidence.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_audit.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_ingress.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_regions.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/postwrite41.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/postwrite41_coverage.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/postwrite_collector.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/prerequisites.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_batch.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_bootstrap.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_config.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_errors.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_host.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_native.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_observer.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_registration.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_request.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_session_identity.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/__init__.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/continuous.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault20.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault39.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault41.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/kv41_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/product.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/rms18_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/tensor_modules.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/tensor_natural.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/tensor_serving.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/vision17_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_group.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_inventory.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_rows_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/__init__.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/canary.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/census.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/extension.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_byte_audit.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_engine.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pages.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pre_rope.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_sampler.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/readonly_inspect.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/registry.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/restore8_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/reviewed_deployments.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rms18_request.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rms18_tp2.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rope22_task.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rope22_tp2.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/runtime.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving20.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving20_coverage.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving20_qmm.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_coverage.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_output.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_output_discovery.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving41.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_context.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_moe.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_quant.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_quant_inventory.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_tensor.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_tensor_binding.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_tensor_request.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/v026_inspection.py",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/v026_text_observer.py"
+  ],
+  "private_review": {
+    "fault_injection/engines/mantissa3.py": {
+      "sha256": "749ece730b57bcfc8eb4a5067e3ce1e49f995ca2bb9464457160f5fea281eb21",
+      "mechanisms": [
+        "3.act_fn_output_mantissa3_round"
+      ],
+      "reason": "Reviewed arithmetic-only module; no hook, registry, lifetime or recovery installation. Re-review required if that changes."
+    },
+    "fault_injection/engines/kv_quant_loss.py": {
+      "sha256": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4",
+      "mechanisms": [
+        "external.row14_fp8_head_post",
+        "external.row14_fp8_head_pre_saturating",
+        "external.row14_fp8_token_post",
+        "external.row14_fp8_token_pre_saturating",
+        "external.row14_int8_head_post",
+        "external.row14_int8_head_pre_saturating",
+        "external.row14_int8_token_post",
+        "external.row14_int8_token_pre_saturating",
+        "external.row40_cross_block",
+        "external.row40_in_block"
+      ],
+      "reason": "Reviewed arithmetic-only module; no hook, registry, lifetime or recovery installation. Re-review required if that changes."
+    },
+    "fault_injection/engines/collective_quant_error.py": {
+      "sha256": "0d37f6122516a94bd8922a2dce4b3be255ab23899f52b30f7ecd7d75203c993b",
+      "mechanisms": [
+        "external.row38_entry_int8",
+        "external.row38_hccl_int8"
+      ],
+      "reason": "Reviewed arithmetic-only module; no hook, registry, lifetime or recovery installation. Re-review required if that changes."
+    }
+  },
+  "rows": [
+    {
+      "mechanism": "10.qmm_pertoken_scale_gain",
+      "mechanism_closure_sha256": "89c7368dbb45de6b5e69de5d16dfc71aae129009686e6ae44bd0d93e44ed9cef",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "11.faulty_requant_half",
+      "mechanism_closure_sha256": "3ca7479e1a227bf247f835a0e6cd1a52adc537cdf12a2d4486127e487deb326c",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "15.alias_detach",
+      "mechanism_closure_sha256": "ef3135912c9dc5a9863efec9ecd1e2bd79cb553771b4d983ed96dbc072f46f95",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "17.spatial_padding",
+      "mechanism_closure_sha256": "f79380c5ac522870fee3197ddec61159a154c81e92c597814c41b3d229efb5af",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "18.api_half",
+      "mechanism_closure_sha256": "575868c5e40989ae49ed7ac20f59e56a58ce0596e2fd842256de915085255871",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "18.variance_over4",
+      "mechanism_closure_sha256": "44c50d8e8cb96530772b6da15e894836761278bb08832c6e1766d195a23ee327",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "18.variance_under4",
+      "mechanism_closure_sha256": "f68226d2507b102ceddb579879e8c86a29ed73eeef99717d45f3fc3eb90ee4ce",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "20.buffer_substitute",
+      "mechanism_closure_sha256": "d04ad58819e4ac5a775bcfbb157efc519061ed41ffde52a12e7ed045cf16b67a",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform",
+      "mechanism_closure_sha256": "c02015e442e4de83bfc5fe46bbca144bf01a4f72fb41d6251f3750134f02da88",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "mechanism_closure_sha256": "7c3810283ddf4e8f961dbe53cd29f2a806118ad52f0d2aacdadbe809cc86112b",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "mechanism_closure_sha256": "cde72f4c67ffc615f7914e4cbc2026a2ddd63e93931392ef6650f7a3351ca5f8",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "mechanism_closure_sha256": "6fc3770d24e3b6c8332fa4b8ac224bb16de262cfeb81cdb8d6c6d636ed1bf56d",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "22.wrong_row",
+      "mechanism_closure_sha256": "2121f105aa10ef0f9da232c98371cc40e65b9c430369dd2f1d7cbcf8aaa95177",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "26.fia_destination",
+      "mechanism_closure_sha256": "15e94b6f6bd15c216aef8670ae138c162969bd74a9752f55671f5b97e3bf67c7",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "28.fia.query_partition_proxy",
+      "mechanism_closure_sha256": "081d719ad94c426e68086ada638abd4e03657a1c2c7652ed40f8b8b97ecf8232",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "mechanism_closure_sha256": "fe2ea9d367c7b8dd6ec79ec404b956acff24eab0528db591a780c8de64ecf06c",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "31.dequant_requant_path",
+      "mechanism_closure_sha256": "186fc93cf4d9661a19c8571090d52c43285ef8ecd3b81f33fe2c34343ea28cc4",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "31.scale_transfer_break",
+      "mechanism_closure_sha256": "3d5198799b7f9d6664b46732a6bfaa2e041c3d415a75718697957f1c13e97393",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "mechanism_closure_sha256": "ae80485f95245c86ba761ded4890eb2578d6f465e2db4e62fd58b69ae8c844ab",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "39.matmul_range",
+      "mechanism_closure_sha256": "0611763ae9e6e5b5befd7a0150ae5d4711c302440bf4496bcb3234089da193e9",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "39.output_proxy",
+      "mechanism_closure_sha256": "dae215f465f2755980c2d412e2a2d583d80df176f0741028ca1ed17d37143cb4",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "41.tail_column",
+      "mechanism_closure_sha256": "b601bdab3cf331f22204c9b21301b26131209db6d73decad248dfe518cd61f2d",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.conv3d_compute_downcast",
+      "mechanism_closure_sha256": "2465c2249508069be09494e849061c417694c48bdade7352162af7e1b44a5d0a",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.conv3d_internal_recompute",
+      "mechanism_closure_sha256": "159acc9680abf5cf307101f207b6efa99e638c13dc1e70d8d3296f279b7ef1be",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.conv3d_output_gain",
+      "mechanism_closure_sha256": "f7a1229aab089d687ceeced4237673e12b09996392d143ef6413d319ddb89586",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.mlp_output_rows",
+      "mechanism_closure_sha256": "2a1c770f0da65f1c11899fb5afd6f52e3c323f74988bca9034a87671eeb08f08",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.module_input_gain",
+      "mechanism_closure_sha256": "0fb779c722b040b9b4dad960acbab47fea2d4e48005a1cd221f1264b27bda065",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.quant_result_saturation",
+      "mechanism_closure_sha256": "988e2f265df5fbca9ab30e4dad6d93422a6cb6089a149abcbecc85f78f75335c",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row12_lm_head_weight",
+      "mechanism_closure_sha256": "4de6c00d4a56549f1cecdf13c73500ac8d6270c788632636f40569f69dc26bbe",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row14_fp8_head_post",
+      "mechanism_closure_sha256": "da6804dfca1284de8a68bbe2656858cbb372df3e627fcfd119383a42655bbb1d",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row14_fp8_head_pre_saturating",
+      "mechanism_closure_sha256": "7bcf6160ff2ee9f2635207e7d31bae7abcc356e353291e3c0598f82ae04a10b0",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row14_fp8_token_post",
+      "mechanism_closure_sha256": "62af76386097c5fa0a4b468a36a63782e0590128e15e4a51cee1fcb5ecebadc6",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row14_fp8_token_pre_saturating",
+      "mechanism_closure_sha256": "e98a6e2ef5a9e45f396a2091def1e058e5b8c17c2c041b15ab45ee5671dd1d8e",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row14_int8_head_post",
+      "mechanism_closure_sha256": "16de93461cdd54d45478758f646298c80c4c317da7e6a1aa6867561a88b1b1b5",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row14_int8_head_pre_saturating",
+      "mechanism_closure_sha256": "bda9871e5e2734354c0e1d025ef2091f72d409d9dcf3767ab2194d589ed60438",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row14_int8_token_post",
+      "mechanism_closure_sha256": "284a15c63b076c0aae979e690fd58d3a9dc3a36e0700f39845d3d9761af9444e",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row14_int8_token_pre_saturating",
+      "mechanism_closure_sha256": "bbcb9c32e7db5d7faee69bd9a849fb42b8d84a060f2beef8fea983e3698c9727",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "mechanism_closure_sha256": "d3338907a0e21d4d7836229b60f4ae6d568dda35fcd5b749d679f5d1c29aeeba",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row21_param_perturb",
+      "mechanism_closure_sha256": "3cba787e576ddc8a2710ae1dac9ed5ed24a4ffaf889f22498efc8b14ecde013d",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row24_exponential_noise",
+      "mechanism_closure_sha256": "70dd9ef3a6d6548b2ceefc0728d591c7c5c8a27f26387e61e374eb2748ae6a80",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row2_faulty_requant",
+      "mechanism_closure_sha256": "55f49cf570e9afabc5746dc0247d679c052cc6073b008b2ad4f9636174b78999",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "mechanism_closure_sha256": "73030a6b412d29d5d86874ba5fa8fb2b9b146433eaa979ea0380a87c0190f4a7",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row37_rounding_trunc",
+      "mechanism_closure_sha256": "8f02d8eeeb2b988f5653b3a74af372ba7be4428b6055fc8ed15e58c212fdd62d",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row38_entry_int8",
+      "mechanism_closure_sha256": "dfd0c11cfad3b487dd6d859c9867cc842851bdfedc1732a5eeba8ba769028409",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row38_hccl_int8",
+      "mechanism_closure_sha256": "a21e637bfd30dd44ff363c5e4225db9f116b88efb7282918fa435aa078b4fc37",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row40_cross_block",
+      "mechanism_closure_sha256": "a147f2c1272b6e38e907b7195ab4508692bd15f50513eb05dd5a467777d4d5cd",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row40_in_block",
+      "mechanism_closure_sha256": "e5897d163f7c73746d08b80a21b9cce3f8f678c7dc2de2098fd76dd993b17ae4",
+      "file_count": 253,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "external.row6_rope_clip4096",
+      "mechanism_closure_sha256": "c81904d4630b4e1ae8139fcf88de1484262ab2ec8adbcf237d376aafbe9c3600",
+      "file_count": 252,
+      "catalog_records": 9
+    },
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "mechanism_closure_sha256": "de5e42df98881dbf04943e3436fb3d119fa714c327071fe3e82017823a12f8c8",
+      "file_count": 252,
+      "catalog_records": 9
+    }
+  ],
+  "remaining": [
+    "Computed variant-generation code remains shared; only explicitly literal record containers are projected",
+    "Bind installed capabilities, session, admission, records and L3 to closure plus deployment facts",
+    "No old evidence may be reused by this draft"
+  ]
+}

@@ -74,5 +74,56 @@ class MechanismIdentityTest(unittest.TestCase):
         a['schema']=2
         self.assertNotEqual(record_projection(json.dumps(a).encode(),selector,'a')[0],before[0])
 
+    def test_json_record_list_projects_one_mechanism_and_rejects_duplicates(self):
+        selector=dict(kind='json_records',path=['mechanisms'],key_field='mechanism')
+        a={'schema':1,'mechanisms':[{'mechanism':'a','variant':1},{'mechanism':'b','variant':1}]}
+        before=record_projection(json.dumps(a).encode(),selector,'a')
+        a['mechanisms'][1]['variant']=2
+        self.assertEqual(record_projection(json.dumps(a).encode(),selector,'a'),before)
+        a['mechanisms'][0]['variant']=3
+        self.assertNotEqual(record_projection(json.dumps(a).encode(),selector,'a')[1],before[1])
+        a['mechanisms'].append(a['mechanisms'][0])
+        with self.assertRaisesRegex(ValueError,'KEY_INVALID'):
+            record_projection(json.dumps(a).encode(),selector,'a')
+
+    def test_python_names_and_constructor_records_keep_common_semantics(self):
+        names=dict(kind='python_string_sequence',name='NAMES',allow_absent=True)
+        a=record_projection(b'NAMES=frozenset(("a","b"))',names,'a')
+        self.assertEqual(a,record_projection(b'NAMES=frozenset(("a","c"))',names,'a'))
+        self.assertNotEqual(a[0],record_projection(b'NAMES=("a","b")',names,'a')[0])
+        missing=record_projection(b'NAMES=("b",)',names,'a')
+        self.assertNotEqual(missing[1],record_projection(b'NAMES=("a","b")',names,'a')[1])
+        records=dict(kind='python_call_sequence',name='VALUES',record_type='Capability')
+        a=record_projection(b'VALUES=(Capability("a",1),Capability("b",2))',records,'a')
+        self.assertEqual(a,record_projection(b'VALUES=(Capability("a",1),Capability("b",3))',records,'a'))
+        with self.assertRaisesRegex(ValueError,'CONSTRUCTOR'):
+            record_projection(b'VALUES=(other("a",1),)',records,'a')
+        with self.assertRaisesRegex(ValueError,'SYNTAX'):
+            record_projection(b'NAMES=load_names()',names,'a')
+
+    def test_alias_projection_includes_every_alias_for_this_mechanism(self):
+        selector=dict(kind='python_literal_dict',name='ALIASES',match='value',allow_absent=True)
+        initial=record_projection(b'ALIASES={"old_a":"a","old_b":"b"}',selector,'a')
+        unrelated=record_projection(b'ALIASES={"old_a":"a","new_b":"b"}',selector,'a')
+        self.assertEqual(initial,unrelated)
+        extra=record_projection(b'ALIASES={"old_a":"a","new_a":"a","old_b":"b"}',selector,'a')
+        self.assertEqual(initial[0],extra[0])
+        self.assertNotEqual(initial[1],extra[1])
+        with self.assertRaisesRegex(ValueError,'EXECUTABLE_EXPRESSION'):
+            record_projection(b'ALIASES={"old_a":computed()}',selector,'a')
+
+    def test_two_catalog_maps_project_together_without_hiding_executable_code(self):
+        raw=b'def one():\n values={"a": factory_a,"b": factory_b}\n return values\ndef two():\n values={"c": factory_c}\n return values\n'
+        selector=dict(kind='python_literal_dict',scope=['one'],name='values',
+                      other_literal_dicts=[dict(scope=['two'],name='values')])
+        before=record_projection(raw,selector,'a')
+        self.assertEqual(before,record_projection(raw.replace(b'factory_c',b'new_factory_c'),selector,'a'))
+        with self.assertRaisesRegex(ValueError,'UNREVIEWED'):
+            record_projection(raw.replace(b'factory_c',b'factory_c()'),selector,'a')
+        with self.assertRaisesRegex(ValueError,'DUPLICATE_KEY'):
+            record_projection(raw.replace(b'"c": factory_c',b'"c": factory_c,"c": factory_other'),selector,'a')
+        after=record_projection(raw.replace(b'return values',b'return dict(values)'),selector,'a')
+        self.assertNotEqual(before[0],after[0])
+
 
 if __name__=='__main__':unittest.main()
