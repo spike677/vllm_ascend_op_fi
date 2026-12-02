@@ -253,3 +253,13 @@ external.row14_fp8_token_post三循环原件审查通过，271.656秒；16个目
 ## D037 · 第十四项KV FP8 head独立审查
 
 external.row14_fp8_head_post三循环原件与便携证据门禁通过，276.502秒；16个目标，两rank applied/consumed/restored分别1024、512、512，failed=0。两个owner与同Worker重开、消费者、字节恢复、资源零和精确金丝雀均通过。ΔNLL=0.10020804、PPL比1.10540086、首token分歧位置1。汇总R1-kv-fp8head-summary.json SHA `1d15495124ad39d4e2d563ce058e3c705ed629a01378aaf017b71bd7e3ee3627`。仍待RF最终链，不改变正式资格。实机继续pre_rope四个已批准饱和变体。
+
+## D038 · 新收尾项审查与续跑
+
+external.row14_int8_token_pre_saturating：三循环独立审查及便携证据门禁通过；289.653秒，实际目标16。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":1024,"attempted":1024,"changed":1024,"consumed":1024,"eligible":1024,"failed":0,"observed":1024,"restored":1024}},{"rank":1,"counts":{"applied":1024,"attempted":1024,"changed":1024,"consumed":1024,"eligible":1024,"failed":0,"observed":1024,"restored":1024}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}},{"rank":1,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}},{"rank":1,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}}]}]`。
+
+离线ΔNLL=0.057800869302853865，PPL比=1.0595039949334786，非有限数=0。汇总R1-kv-i8tokpre-summary.json SHA `875c3b2dfeb12cec1eb0cf47479efddd861f2065cc1af5ab53d3e97ee9cd4d67`；原件索引SHA `2c578eca7d8eed1e9dfa3438760284a9e0cd0b8016417a35c219f8995b423d17`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
