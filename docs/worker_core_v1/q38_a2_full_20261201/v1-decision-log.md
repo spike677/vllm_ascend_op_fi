@@ -541,3 +541,11 @@ row24三循环独立审查通过，133.828秒，每rank每循环eligible/applied
 row2写后B、row14写前A及写后B原件独立审查通过，SHA `61504eb9745fc58a1852857bb2685b3d9e8e9f36123dbb3703ce0d4989bfeec2`。B仅在rank1制造证明不足，两个rank均完成真实标准恢复：排空、字节、资源、金丝雀；无挂死。A两rank写入账本为空。恢复后紧接的row24三循环A/B/B、原Worker身份和原件SHA全部吻合。故障项本身仍记FAILED，不掩盖失败；C防护与窗口收尾待后续。row2 A、18/Native20 A/B未获实机证明，仍明确保留C兜底，不借用本结果。
 
 alias正在进行唯一原机制确认；不重放或初始化原base缓冲。
+
+## D072 · 2026-12-02T21:21:52.557402+00:00 · 文本收口与B8安装版窗口
+
+R6修复窗口正常退出、隔离end已核对；row24完整收尾通过。alias原机制确认重复同因：两rank在第17次真实写入（索引16、首decode、layer3）原base旧字节不同，期望写入内容相同，restored=before。机制文件与R1逐字节相同。按D044和任务兜底，alias记V1_CLOSED，关闭该确定性组合资格，不注零、不缩范围、不放宽指纹。关闭审查SHA `da1e3089081cdc28d54db6666811e4cf79cfaf39a9f729f298fc8aad2e83479a`；原件完整保留。文本36项现为35项三循环审查通过待RF/L3、1项v1关闭。
+
+C原件独立核对通过：单rank故障全组C，真实第一请求200，扣留真实金丝雀的证明后readiness503、后续推理503、新enable4、后端提交数1；该服务随后结束，隔离撤销。证据SHA `9ba0a0d71d4c8cc2ddc58c90ae90c9f98a113969e5be218dc02b17ecd9eb63c3`。
+
+新窗口环境复核一致，B8使用R6三个实际安装wheel，root `/home/dcat-q38-full-20261201/p1-1796246390599634456`，PID 4192290，source manifest `094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d`。合并dcat用户路径、B8负例和正式收尾后的普通宿主C测试。R6产品CPU/安装/持久A2门禁已齐，普通C待本窗口；不提前称最终RF。
