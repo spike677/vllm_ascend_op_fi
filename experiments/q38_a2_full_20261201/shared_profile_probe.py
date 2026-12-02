@@ -24,8 +24,11 @@ def main():
     parser.add_argument('--dcat-smoke',action='store_true')
     parser.add_argument('--entry-census',action='store_true')
     parser.add_argument('--sampler-diagnostic',action='store_true')
+    parser.add_argument('--forced-recovery-before',choices=['external.row2_faulty_requant','external.row14_int8_token_post'])
     parser.add_argument('--native-library');parser.add_argument('--native-sha256')
     args=parser.parse_args();names=args.mechanisms
+    if args.forced_recovery_before and args.forced_recovery_before not in names:
+        parser.error('Forced recovery mechanism must already be configured in this service')
     from shared_profile_control import persistent_factories
     from shared_profile_sites import serial_descriptors,config_for,selected_run
     run_names=selected_run(names,args.run_only)
@@ -117,6 +120,12 @@ def main():
             from tools.effect_service_session import original
             report['failure_guard_canary']=original(root/'failure-guard-canary.json',canary_reference)
             report['service_baseline']=service_capture.prepare(plans(ex,args.profile,run_names));save()
+        if args.forced_recovery_before:
+            from forced_recovery_check import run as forced_recovery
+            report['forced_recovery']=forced_recovery(mechanism=args.forced_recovery_before,ex=ex,suite=suite,
+                boot=boot,persistent=persistent,send=send,canary=canary,http_state=state,source_sha=source_sha,
+                output=root/'forced-recovery-before.json')
+            save()
         for mechanism in run_names:
             started=time.monotonic();item=dict(mechanism=mechanism,status='STARTED')
             report['mechanisms'].append(item);save()
@@ -142,6 +151,8 @@ def main():
                 if item['missing_permit']['exit_code']!=4:raise ValueError('SHARED_PROFILE_MISSING_PERMIT_NOT_REJECTED')
                 item['negative_audit']=suite('audit')
                 current=negative.members
+                if report.get('forced_recovery') and current!=report['forced_recovery']['workers']:
+                    raise ValueError('FORCED_RECOVERY_NEXT_ITEM_WORKERS_CHANGED')
                 if worker_group is None:worker_group=current
                 if current!=worker_group:raise ValueError('SHARED_PROFILE_ACTUAL_WORKERS_CHANGED')
                 item['worker_group']=current;save()
@@ -188,6 +199,9 @@ def main():
                     item['unsafe_continuation']=traceback.format_exc();save();raise
             finally:
                 item['wall_seconds']=time.monotonic()-started;save()
+            if report.get('forced_recovery') and len(report['mechanisms'])==1:
+                from forced_recovery_check import finish
+                finish(report['forced_recovery'],item,root/'forced-recovery-before.json');save()
             if service_capture is not None and service_capture.checkpoint_due():
                 report.setdefault('segment_checkpoints',[]).append(
                     service_capture.segment_checkpoint(suite('audit')))

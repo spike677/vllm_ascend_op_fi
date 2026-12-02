@@ -107,9 +107,14 @@ def window_timeout(cases):
     return sum(case_timeout(case) for case in cases)+300
 
 
-def run_command(case, requested=None):
+def run_command(case, requested=None, forced_recovery=None):
     command=list(CASES[case])
     grouped=case in ('full_text','full_vision','full_communication','cross_text','cross_vision','cross_communication')
+    if forced_recovery is not None:
+        if (case!='full_text' or forced_recovery not in
+                ('external.row2_faulty_requant','external.row14_int8_token_post')):
+            raise ValueError('FORCED_RECOVERY_EXISTING_TEXT_WINDOW_REQUIRED')
+        command+=['--forced-recovery-before',forced_recovery]
     if requested is None:return command
     if not grouped:raise ValueError('RUN_ONLY_GROUPED_PROFILE_REQUIRED')
     profile=command[command.index('--profile')+1]
@@ -127,8 +132,10 @@ def read_env(path):
         if not sep or key in result:raise ValueError('JOB_ENV_INVALID')
         parts=shlex.split(value);assert len(parts)==1
         result[key]=parts[0]
-    assert set(result) in ({'CASE','IMAGE','SOURCE','MODEL','CARDS','TIMEOUT_SECONDS'}, {'CASE','IMAGE','SOURCE','MODEL','CARDS','TIMEOUT_SECONDS','RUN_ONLY_JSON'})
-    run_command(result['CASE'],json.loads(result['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in result else None)
+    required={'CASE','IMAGE','SOURCE','MODEL','CARDS','TIMEOUT_SECONDS'}
+    assert required<=set(result)<=required|{'RUN_ONLY_JSON','FORCED_RECOVERY_BEFORE'}
+    run_command(result['CASE'],json.loads(result['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in result else None,
+                result.get('FORCED_RECOVERY_BEFORE'))
     assert result['CASE'] in CASES and result['CARDS']=='2,5'
     assert result['IMAGE'].startswith('sha256:') and len(result['IMAGE'])==71
     assert 60<=int(result['TIMEOUT_SECONDS'])<=case_timeout(result['CASE'])
@@ -159,7 +166,8 @@ def execute(job):
     if cfg['CASE'] in ('effect_shared_communication','full_communication','cross_communication','entry_communication'):
         directory='/source/native' if pinned_native else '/evidence'
         script+='export LD_PRELOAD='+directory+'/libhccl_observe.so:'+directory+'/libblue_hccl_quant.so\n'
-    command=run_command(cfg['CASE'],json.loads(cfg['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in cfg else None)
+    command=run_command(cfg['CASE'],json.loads(cfg['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in cfg else None,
+                        cfg.get('FORCED_RECOVERY_BEFORE'))
     if pinned_native:command=['/source/native/libdcat_postwrite.so' if x=='/native/libdcat_postwrite.so' else x for x in command]
     script+='exec '+shlex.join(command)+'\n'
     with (job/'cmd.sh').open('x') as f:f.write(script)

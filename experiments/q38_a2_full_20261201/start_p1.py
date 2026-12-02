@@ -3,7 +3,8 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
 from launcher import CASES,case_timeout,window_timeout,run_command
 parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=sorted(CASES),default=['smoke18','smoke38']);parser.add_argument('--run-only',nargs='+')
-parser.add_argument('--implementation',type=Path);parser.add_argument('--native-directory',type=Path);args=parser.parse_args()
+parser.add_argument('--implementation',type=Path);parser.add_argument('--native-directory',type=Path)
+parser.add_argument('--forced-recovery-before',choices=['external.row2_faulty_requant','external.row14_int8_token_post']);args=parser.parse_args()
 final=any(c.startswith(('full_','cross_')) for c in args.cases)
 entry=all(c.startswith('entry_') for c in args.cases)
 if entry and (args.implementation or not args.native_directory):
@@ -13,7 +14,8 @@ if not entry and (bool(args.implementation)!=bool(args.native_directory) or (fin
 if len(args.cases)>2 or len(set(args.cases))!=len(args.cases):
     parser.error('Each bounded isolation window permits one or two distinct jobs')
 if args.run_only is not None and len(args.cases)!=1:parser.error('--run-only requires one profile job')
-for case in args.cases:run_command(case,args.run_only)
+if args.forced_recovery_before and len(args.cases)!=1:parser.error('Forced recovery merges into one existing text window')
+for case in args.cases:run_command(case,args.run_only,args.forced_recovery_before)
 from source_snapshot import source_files
 files=source_files(REPO)
 identities={}
@@ -43,6 +45,7 @@ for case in @@CASES@@:
     job=root/case;job.mkdir();timeout=@@BUDGETS@@[case];jobs.append(dict(path=str(job),timeout=timeout))
     env=dict(CASE=case,IMAGE='sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702',SOURCE=str(source),MODEL='/home/models/Eco-Tech/Qwen3.8-27B-w8a8',CARDS='2,5',TIMEOUT_SECONDS=str(timeout))
     if @@RUN_ONLY@@ is not None:env['RUN_ONLY_JSON']=json.dumps(@@RUN_ONLY@@)
+    if @@FORCED_RECOVERY@@ is not None:env['FORCED_RECOVERY_BEFORE']=@@FORCED_RECOVERY@@
     (job/'job.env').write_text(''.join(k+'='+shlex.quote(v)+'\\n' for k,v in env.items()))
 controller='''import json,pathlib,subprocess,time,datetime
 root=pathlib.Path(ROOT);source=root/'source';results=[]
@@ -67,6 +70,7 @@ compile(controller,'controller.py','exec');(root/'controller.py').write_text(con
 p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(root/'controller.py')],stdout=(root/'controller.log').open('w'),stderr=subprocess.STDOUT,start_new_session=True)
 print(json.dumps(dict(root=str(root),pid=p.pid,source_manifest_sha256='@@SHA@@')))
 """.replace('@@PAYLOAD@@',repr(base64.b64encode(buf.getvalue()).decode())).replace('@@SHA@@',msha).replace('@@CASES@@',repr(args.cases)).replace('@@BUDGETS@@',repr({c:case_timeout(c) for c in args.cases})).replace('@@WINDOW@@',str(window_timeout(args.cases))).replace('@@RUN_ONLY@@',repr(args.run_only))
+remote=remote.replace('@@FORCED_RECOVERY@@',repr(args.forced_recovery_before))
 compile(remote,'remote.py','exec')
 r=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=remote,capture_output=True,text=True);r.check_returncode()
 rec=json.loads(r.stdout);rec.update(identities);target=HERE/('p1-launch-'+str(time.time_ns())+'.json');target.write_text(json.dumps(rec,indent=2)+'\n');print(json.dumps(rec))
