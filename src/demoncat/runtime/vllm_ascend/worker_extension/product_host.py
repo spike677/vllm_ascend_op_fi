@@ -12,6 +12,7 @@ from .config import FaultConfig
 from .continuous_binding import digest
 from fault_injection.product_contract import RequestScope
 from .product_errors import ProductContractRefused
+from .product_quarantine import ProductQuarantine
 
 
 def released_resources(cleanup):
@@ -31,7 +32,7 @@ def released_resources(cleanup):
     return True
 
 
-class ProductClient:
+class ProductClient(ProductQuarantine):
     @classmethod
     def from_deployment(cls, executor, path, *, operator, run_canary, drain, timeout=120):
         """Trusted host loads all deployment fields; caller supplies no user input.
@@ -69,6 +70,7 @@ class ProductClient:
         self.cleanup_evidence = None
         self.deployment = None
         self.registration = None
+        self.model_failure = None
         self._lock = threading.RLock()
 
     def _binding(self, action, **settings):
@@ -137,6 +139,7 @@ class ProductClient:
 
     def enable(self, scope=None):
         with self._lock:
+            self._require_available()
             # A second enable must never roll back an already active session.
             if not self.clients or self.bound or self.enabled:
                 raise ValueError('PRODUCT_NEW_ATTACHMENT_REQUIRED')
@@ -257,12 +260,16 @@ class ProductClient:
             return self.status()
 
     def status(self):
-        if self.enabled:
-            self._collect_status()
+        if self.enabled and self.model_failure is None:
+            try:self._collect_status()
+            except Exception as error:
+                self._quarantine(error, 'status_without_complete_rank_proof')
+                raise
         return dict(enabled=self.enabled, requests=deepcopy(self.requests),
                     recovery=deepcopy(self.recovery), canary=deepcopy(self.canary_evidence),
                     cleanup=deepcopy(self.cleanup_evidence), product_qualified=self.registration is not None,
-                    registration_sha256=self.registration)
+                    registration_sha256=self.registration, model_failure=deepcopy(self.model_failure),
+                    recovery_required=self.model_failure is not None, readiness=self.readiness())
 
     def _collect_status(self):
         while True:
@@ -281,6 +288,17 @@ class ProductClient:
             if not any(r['more'] for r in rows):break
 
     def disable(self):
+        with self._lock:self._require_available()
+        # Failed enable is a control-plane rollback, not a model-step C.
+        # Keep the existing retryable cleanup contract and its original error.
+        if self._enable_failure_pending:return self._disable()
+        owns_state = self.bound or self.enabled or self.canary_evidence is not None
+        try:return self._disable()
+        except Exception as error:
+            if owns_state:self._quarantine(error, 'disable_without_complete_recovery_proof')
+            raise
+
+    def _disable(self):
         with self._lock:
             if self._enable_failure_pending:
                 self._rollback_enable()
@@ -313,6 +331,7 @@ class ProductClient:
             return self.status()
 
     def detach(self):
+        self._require_available()
         if not self.bound and self.recovery and self.recovery.get('enable_rollback') and self.recovery.get('resources_zero'):
             return dict(status='PRODUCT_DETACHED', recovery=deepcopy(self.recovery))
         if self.enabled or not self.recovery or not self.recovery['restored']:

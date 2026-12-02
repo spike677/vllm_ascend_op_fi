@@ -1,10 +1,15 @@
 """Exercise the real trusted HTTP boundary, not a mocked HTTP status."""
 import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import Mock
 from unittest.mock import patch
 
 import test_persistent_product_host as fixture
 from forced_quarantine_check import ingress
 from demoncat.runtime.vllm_ascend.worker_extension.product_errors import product_control_reply
+from demoncat.runtime.vllm_ascend.worker_extension.product_host import ProductClient
+from demoncat.runtime.vllm_ascend.worker_extension.config import FaultConfig
 
 
 class QuarantineIngressTests(unittest.TestCase):
@@ -56,6 +61,24 @@ class QuarantineIngressTests(unittest.TestCase):
                 self.assertEqual(request('/ready')['http_status'], 503)
                 self.assertEqual(request('/infer', True)['http_status'], 503)
                 self.assertEqual(len(calls), 1)
+
+
+class PublicQuarantineHTTP(unittest.TestCase):
+    def test_actual_http_fallback_keeps_first_failure_and_never_submits_twice(self):
+        from forced_public_quarantine import run
+        client=ProductClient(Mock(),FaultConfig(18,'api_half'),profile='18.api_half',
+            operator='trusted',run_canary=Mock(),drain=Mock())
+        client.members=[dict(rank=0),dict(rank=1)]
+        client.attach=Mock(return_value=dict(status='TEST_ATTACHED'))
+        send=Mock(return_value=dict(actual_response='CPU_FIXTURE_NOT_NPU'))
+        audit=lambda:[dict(rank=r,leases=0,owners=0,bindings=0,wrappers=0) for r in (0,1)]
+        with tempfile.TemporaryDirectory() as tmp:
+            result=run(client,send,audit,Path(tmp)/'public-c.json')
+        self.assertEqual(result['status'],'PUBLIC_C_QUARANTINE_PASSED_SERVICE_MUST_END')
+        self.assertEqual(send.call_count,1)
+        self.assertEqual(result['backend_submissions'],1)
+        self.assertIsNone(result['failure_audit']['resources_zero'])
+        client.executor.collective_rpc.assert_not_called()
 
 
 if __name__ == '__main__':

@@ -50,4 +50,6 @@ class ProductHostSafetyTests(unittest.TestCase):
             client._collect_status=Mock();client._binding=Mock();client._canary=Mock(return_value=record['canary']['after'])
             with self.assertRaisesRegex(RuntimeError,'PRODUCT_RECOVERY_NOT_PROVEN'):client.disable()
             self.assertFalse(client.recovery['restored'])
-            with self.assertRaisesRegex(RuntimeError,'PRODUCT_CONFIRMED_RECOVERY_REQUIRED'):client.detach()
+            self.assertTrue(client.status()['recovery_required'])
+            self.assertEqual(client.readiness()['http_status'],503)
+            with self.assertRaisesRegex(ValueError,'PRODUCT_RECOVERY_REQUIRED_SERVICE_RESTART'):client.detach()

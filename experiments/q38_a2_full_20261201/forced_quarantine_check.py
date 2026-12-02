@@ -13,8 +13,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
 @contextmanager
-def ingress(client, send):
+def ingress(client, send, request_context=None):
     calls=[]
+    context=request_context or (lambda:client.request({'tokens':4}))
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*unused):pass
         def reply(self,status,body):
@@ -27,7 +28,7 @@ def ingress(client, send):
         def do_POST(self):
             if self.path!='/infer':return self.reply(404,dict(error='UNKNOWN_PATH'))
             try:
-                with client.request({'tokens':4}):
+                with context():
                     calls.append('backend_submission');result=send()
                 self.reply(200,result)
             except Exception as error:

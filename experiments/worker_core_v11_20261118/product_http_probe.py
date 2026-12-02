@@ -479,6 +479,13 @@ def main():
                 if service_capture is not None:
                     report['status']='HTTP_FROZEN_BATCH_CROSS_PENDING_PAIR' if service_capture.cross else 'HTTP_FROZEN_BATCH_THREE_CYCLES_COMPLETE'
                     save()
+                    if batch and not service_capture.cross:
+                        from forced_public_quarantine import run as public_c_probe
+                        report['forced_public_quarantine']=public_c_probe(factory(),
+                            lambda:inference('What is seven plus six?'),
+                            lambda:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{})),
+                            root/'forced-public-quarantine-after.json')
+                        save()
     except BaseException as error:
         report.update(status='FAILED',error=repr(error),traceback=traceback.format_exc(),
                       status_diagnostic=getattr(error,'status_diagnostic',None));save()
