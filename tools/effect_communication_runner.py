@@ -21,6 +21,7 @@ def collect(*,ex,client_factory,boot,actual,mechanism,source_sha,root):
     if mechanism not in ('external.row38_entry_int8','external.row38_hccl_int8'):
         raise ValueError('COMMUNICATION_EFFECT_VARIANT_UNREVIEWED')
     q=questions();identity={k:actual.get(k) for k in DEPLOYMENT}
+    label='comm38_native' if mechanism=='external.row38_hccl_int8' else 'comm38'
     identity.update(mechanism=mechanism,source_manifest_sha256=source_sha,api_logprob_keys='token_id')
     def sender(prompts,sampling):
         choices=[];timings=[]
@@ -34,10 +35,10 @@ def collect(*,ex,client_factory,boot,actual,mechanism,source_sha,root):
         return dict(choices=choices,request_timings=timings)
     def collector(session):
         return ScalarCollector(boot,session,mechanism=mechanism,implementation_sha256=source_sha,questions=q,
-            output=root/('EFFECT-RAW-comm38-'+session.owner+'-cycle'+str(session.effect_cycle)+'.json'))
-    target=root/'effect_comm38.json'
+            output=root/('EFFECT-RAW-'+label+'-'+session.owner+'-cycle'+str(session.effect_cycle)+'.json'))
+    target=root/('effect_'+label+'.json')
     result=run(ProductAdapter(client_factory,sender,identity,scalar_collector_factory=collector,consistency_contract=True),
         [item['prompt'] for item in q['questions']],max_tokens=16,checkpoint=lambda raw:target.write_bytes(canonical(raw)+b'\n'))
     result['consistency_review']=review_files(result);raw=canonical(result)+b'\n';target.write_bytes(raw)
-    page=summarize(result,raw);verify(page);(root/'effect_comm38_page.json').write_bytes(canonical(page)+b'\n')
+    page=summarize(result,raw);verify(page);(root/('effect_'+label+'_page.json')).write_bytes(canonical(page)+b'\n')
     return result['consistency_review']

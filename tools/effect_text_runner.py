@@ -16,6 +16,19 @@ def send(ex,prompts,sampling):
     return dict(choices=choices,request_timings=timings)
 
 
+def nonfinite_phase(ex,prompts,sampling,phase,*,tp):
+    """Same approved 39op policy as the standalone public probe."""
+    if phase!='fault':return send(ex,prompts,sampling)
+    ex.collective_rpc('rows_control',args=('trace_start',dict(phase='fault',hash_only=True,nonfinite_evidence=True)))
+    actual=dict(sampling);actual.pop('logprobs',None)
+    try:reply=send(ex,prompts,actual)
+    finally:observed=ex.collective_rpc('rows_control',args=('trace_stop',{}))
+    from tools.nonfinite_effect import validate
+    validate(observed,ranks=tp,steps=len(prompts)*sampling['max_tokens'])
+    return dict(reply,nonfinite_logits=dict(tp=tp,max_tokens=sampling['max_tokens'],ranks=observed),
+        probabilities='UNAVAILABLE_NONFINITE_LOGITS')
+
+
 def run(ex,client_factory,boot,*,mechanism,actual,source_sha,root,sampler=False,questions=None):
     from tools.effect_raw_questions import manifest
     from tools.effect_raw_adapter import ScalarCollector
@@ -35,6 +48,8 @@ def run(ex,client_factory,boot,*,mechanism,actual,source_sha,root,sampler=False,
             questions=questions,sampler=sampler,output=root/('EFFECT-RAW-'+mechanism+'-'+session.owner+'-cycle'+str(session.effect_cycle)+'.json'))
     target=root/('effect_'+mechanism+'.json')
     result=probe(ProductAdapter(client_factory,lambda prompts,sampling:send(ex,prompts,sampling),identity,
+        phase_sender=(lambda prompts,sampling,phase:nonfinite_phase(ex,prompts,sampling,phase,tp=identity['tp']))
+            if mechanism=='39.output_proxy' else None,
         scalar_collector_factory=collector,consistency_contract=True),
         [q['prompt'] for q in questions['questions']],temperature=.8 if sampler else 0,
         checkpoint=lambda raw:target.write_bytes(canonical(raw)+b'\n'))

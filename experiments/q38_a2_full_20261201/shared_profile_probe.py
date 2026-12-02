@@ -3,7 +3,7 @@
 One API server and one Worker group for 18, 22 and persistent 21, each A/B/B.
 No simulated Popen, authority reset, profile replacement, or Runtime migration.
 """
-import hashlib,json,subprocess,sys,time,traceback,urllib.request
+import argparse,hashlib,json,os,subprocess,sys,time,traceback,urllib.request
 from pathlib import Path
 from product_http_probe import HTTPExecutor
 
@@ -17,11 +17,28 @@ def main():
     from demoncat.runtime.vllm_ascend.worker_extension.product_errors import product_control_reply
     root=Path('/evidence');server=None
     source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
-    names=['18.api_half','22.wrong_row','external.row21_param_perturb']
-    report=dict(status='STARTED',source_manifest_sha256=source_sha,mechanisms=[],
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--profile',choices=['text_1024_tokens4','vision_deterministic_64_tokens4','text_1024_tokens16'],default='text_1024_tokens4')
+    parser.add_argument('--mechanisms',nargs='+',default=['18.api_half','22.wrong_row','external.row21_param_perturb'])
+    parser.add_argument('--native-library');parser.add_argument('--native-sha256')
+    args=parser.parse_args();names=args.mechanisms
+    from shared_profile_control import persistent_factories
+    from shared_profile_sites import serial_descriptors,config_for
+    descriptors=serial_descriptors(names,persistent_factories(),args.profile)
+    visual=args.profile=='vision_deterministic_64_tokens4'
+    native=any(d[0]=='native' for d in descriptors.values())
+    if native and (not args.native_library or not args.native_sha256):parser.error('Native profile requires the reviewed library and SHA')
+    if not native and (args.native_library or args.native_sha256):parser.error('Native options are not applicable')
+    report=dict(status='STARTED',source_manifest_sha256=source_sha,mechanisms=[],profile=args.profile,
         scope='DEVELOPMENT_SHARED_SERVICE_ONLY_FINAL_IDENTITY_PENDING')
     def save():(root/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     try:
+        if any(n.startswith(('external.row14_','external.row40_')) for n in names):
+            plugin=root/'owned-plugin';metadata=plugin/'dcat_page_probe-0.0.0.dist-info';metadata.mkdir(parents=True)
+            (metadata/'METADATA').write_text('Metadata-Version: 2.1\nName: dcat-page-probe\nVersion: 0.0.0\n')
+            (metadata/'entry_points.txt').write_text('[vllm.general_plugins]\ndcat_page_probe = external_kv_engine_plugin:register\n')
+            os.environ['PYTHONPATH']=str(plugin)+os.pathsep+os.environ.get('PYTHONPATH','')
+            os.environ['DCAT_V2_KV_PAGE_PROBE']='1';os.environ['DCAT_V2_KV_PRODUCT']='1'
         command=[sys.executable,'-m','vllm.entrypoints.openai.api_server','--model','/model',
             '--served-model-name','acceptance','--host','127.0.0.1','--port','18937','--dtype','bfloat16',
             '--quantization','ascend','--tensor-parallel-size','2','--distributed-executor-backend','mp',
@@ -30,6 +47,13 @@ def main():
             '--gpu-memory-utilization','0.8','--seed','42','--trust-remote-code',
             '--worker-extension-cls','shared_profile_control.SharedProfileExtension',
             '--limit-mm-per-prompt','{"image":0,"video":0}']
+        images=None
+        if visual:
+            command[-1]='{"image":1,"video":0}'
+            command+=['--mm-processor-cache-gb','0','--mm-encoder-tp-mode','weights',
+                '--mm-processor-kwargs','{"min_pixels":4096,"max_pixels":16384}']
+            from tools.effect_visual_runner import fixture_images
+            images,image_ids=fixture_images();report['image_identities']=image_ids
         server=subprocess.Popen(command,stdout=(root/'http-server.log').open('w'),stderr=subprocess.STDOUT)
         ex=HTTPExecutor('http://127.0.0.1:18937')
         for unused in range(420):
@@ -47,10 +71,13 @@ def main():
             settings=dict(temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True)
             if sampling is not None:settings.update(sampling,return_token_ids=True,return_tokens_as_token_ids=True)
             state['pending']+=1
-            try:return ex.post('/v1/completions',dict(model='acceptance',prompt=prompt,**settings))
+            try:
+                if visual:return ex.post('/v1/chat/completions',dict(model='acceptance',**settings,
+                    messages=[dict(role='user',content=[dict(type='image_url',image_url={'url':images[0]}),dict(type='text',text=prompt)])]))
+                return ex.post('/v1/completions',dict(model='acceptance',prompt=prompt,**settings))
             except BaseException:state['uncertain']+=1;raise
             finally:state['pending']-=1
-        canary='Explain briefly why the sky appears blue.'
+        canary='Describe this image briefly.' if visual else 'Explain briefly why the sky appears blue.'
         boot('capture_start');send(canary);captured=boot('capture_stop')
         if len(captured)!=2 or [r['tokens'] for r in captured[0]]!=[r['tokens'] for r in captured[1]]:
             raise ValueError('SHARED_PROFILE_REAL_CANARY_RANK_MISMATCH')
@@ -58,24 +85,25 @@ def main():
         censuses=ex.collective_rpc('demoncat_persistent_census',args=('stop',))
         (root/'persistent_census.json').write_text(json.dumps(censuses,indent=2)+'\n')
         report['configuration']=suite('configure',mechanisms=names,censuses=censuses,
-            canary_tokens=captured[0][0]['tokens'],native_library=None,native_sha256=None);save()
+            canary_tokens=captured[0][0]['tokens'],native_library=args.native_library,native_sha256=args.native_sha256);save()
         actual=report['configuration'][0]['deployment'];worker_group=None
         for mechanism in names:
             item=dict(mechanism=mechanism,selection=suite('select',mechanism=mechanism));report['mechanisms'].append(item);save()
-            is_persistent=mechanism.startswith('external.')
+            is_persistent=descriptors[mechanism][0]=='persistent'
+            config=config_for(mechanism,descriptors[mechanism])
             if is_persistent:
                 gate=PersistentIngress(validate_request=lambda request:None if request=={'tokens':4} else 'SUITE_REQUEST_OUTSIDE_RANGE',
                     drain_backend=lambda **unused:dict(inflight=state['pending']+state['uncertain'],
                         pending_submissions=state['pending'],aborts_completed=state['uncertain']==0))
                 def canary_run():
                     persistent('canary_start');send(canary);return persistent('canary_end')
-                def create():return PersistentProductClient(ex,PersistentFaultConfig('external','row21_param_perturb'),
+                def create():return PersistentProductClient(ex,config,
                     operator='v2-example',ingress=gate,run_canary=canary_run,canary_request={'tokens':4},
                     control_boundary=lambda owner,snapshot:persistent('boundary',dict(owner=owner,snapshot=snapshot)),timeout=120)
             else:
-                number,variant=mechanism.split('.',1)
-                def create():return ProductClient(ex,FaultConfig(int(number),variant),profile=mechanism,
-                    operator='product-acceptance',run_canary=lambda:send(canary),drain=lambda:None,timeout=120)
+                def create():return ProductClient(ex,config,profile=mechanism,
+                    operator='product-acceptance',run_canary=lambda:send(canary,dict(temperature=.8))
+                        if mechanism=='external.row24_exponential_noise' else send(canary),drain=lambda:None,timeout=120)
             negative=create();item['negative_attach']=negative.attach()
             item['missing_permit']=product_control_reply(negative.enable)
             if item['missing_permit']['exit_code']!=4:raise ValueError('SHARED_PROFILE_MISSING_PERMIT_NOT_REJECTED')
@@ -88,15 +116,26 @@ def main():
             if is_persistent:
                 from tools.effect_persistent_runner import collect
                 item['effect']=collect(create=create,rpc=persistent,send=send,actual=actual,
-                    source_sha=source_sha,root=root,variant='row21_param_perturb')
+                    source_sha=source_sha,root=root,variant=mechanism.removeprefix('external.'),
+                    trace=lambda action,**options:ex.collective_rpc('rows_control',args=(action,options)))
+            elif visual:
+                from tools.effect_visual_runner import run
+                item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root)
+            elif args.profile=='text_1024_tokens16':
+                from tools.effect_communication_runner import collect
+                item['effect']=collect(ex=ex,client_factory=create,boot=boot,actual=actual,mechanism=mechanism,
+                    source_sha=source_sha,root=root)
             else:
                 from tools.effect_text_runner import run
-                item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root)
+                from tools.effect_long_questions import query_prefill
+                item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root,
+                    sampler=mechanism=='external.row24_exponential_noise',
+                    questions=query_prefill() if mechanism=='28.fia.query_partition_proxy' else None)
             item['remove_permit']=boot('remove_permit');item['final_audit']=suite('audit')
             if item['effect']['status']!='PASSED':raise ValueError('SHARED_PROFILE_EFFECT_REVIEW_FAILED')
             item['status']='DEVELOPMENT_THREE_CYCLE_PASSED';save()
-        report['persistent_observer_cleanup']=persistent('finish')
-        report['status']='SHARED_SERVICE_THREE_MECHANISMS_COMPLETE_PENDING_INDEPENDENT_REVIEW';save()
+        if any(d[0]=='persistent' for d in descriptors.values()):report['persistent_observer_cleanup']=persistent('finish')
+        report['status']='SHARED_SERVICE_COMPLETE_PENDING_INDEPENDENT_REVIEW';save()
     except BaseException:report.update(status='FAILED',error=traceback.format_exc());save();raise
     finally:
         if server is not None:

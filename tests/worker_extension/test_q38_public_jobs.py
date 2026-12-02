@@ -53,6 +53,16 @@ class PublicJobs(unittest.TestCase):
 
 
 class WindowBudgetTests(unittest.TestCase):
+    def test_grouped_development_jobs_use_one_actual_service_and_fixed_budget(self):
+        from launcher import case_timeout
+        for name,count,profile in [('effect_shared_weight_more',3,None),('effect_shared_kv',10,None),
+            ('effect_shared_visual',9,'vision_deterministic_64_tokens4'),('effect_shared_communication',2,'text_1024_tokens16')]:
+            command=CASES[name]
+            self.assertEqual(command[2],'/source/experiments/q38_a2_full_20261201/shared_profile_probe.py')
+            self.assertEqual(len(command[command.index('--mechanisms')+1:]),count)
+            self.assertLessEqual(case_timeout(name),7200)
+            if profile:self.assertEqual(command[command.index('--profile')+1],profile)
+
     def test_budget_is_set_before_run_and_window_remains_bounded(self):
         from launcher import case_timeout,window_timeout
         self.assertEqual(case_timeout('kv14'),2100)

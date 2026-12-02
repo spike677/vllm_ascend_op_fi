@@ -26,6 +26,27 @@ class HTTPFailureEvidence(unittest.TestCase):
 
 
 class LogprobTokenIdentity(unittest.TestCase):
+    def test_shared_39op_omits_only_fault_probability_serialization(self):
+        from tools.effect_text_runner import nonfinite_phase
+        class Executor:
+            def __init__(self):self.calls=[];self.controls=[];self.fail=False
+            def post(self,path,payload):
+                self.calls.append(payload)
+                if self.fail:raise RuntimeError('actual HTTP failure')
+                return dict(id='request',choices=[dict(index=0,text='answer')])
+            def collective_rpc(self,method,args):self.controls.append(args);return ['real-observation']
+        ex=Executor();sampling=dict(temperature=0,seed=42,logprobs=5,max_tokens=4)
+        with patch('tools.nonfinite_effect.validate') as validate:
+            result=nonfinite_phase(ex,['prompt'],sampling,'fault',tp=2)
+            validate.assert_called_once_with(['real-observation'],ranks=2,steps=4)
+        self.assertNotIn('logprobs',ex.calls[0]);self.assertEqual(sampling['logprobs'],5)
+        self.assertEqual(result['probabilities'],'UNAVAILABLE_NONFINITE_LOGITS')
+        nonfinite_phase(ex,['prompt'],sampling,'off',tp=2)
+        self.assertEqual(ex.calls[-1]['logprobs'],5)
+        ex.fail=True
+        with self.assertRaisesRegex(RuntimeError,'actual HTTP failure'):nonfinite_phase(ex,['prompt'],sampling,'fault',tp=2)
+        self.assertEqual(ex.controls[-1],('trace_stop',{}))
+
     def test_visual_api_preserves_real_images_probabilities_and_request_order(self):
         from product_http_probe import visual_effect_reply
         from tools.product_effect_probe import api_values

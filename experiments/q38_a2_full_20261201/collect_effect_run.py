@@ -7,15 +7,46 @@ import argparse,copy,hashlib,io,json,subprocess,sys,tarfile
 from pathlib import Path
 
 
-def collect(remote,target):
+def selected_receipts(root,effect):
+    """One mechanism's complete three-cycle originals in a shared service.
+
+    Larger unrelated legacy receipts remain on the host. Never trim a requested
+    cycle or its scalar record to meet the transfer limit.
+    """
+    if Path(effect).name!=effect or not effect.startswith('effect_') or not effect.endswith('.json'):
+        raise ValueError('FLAT_EFFECT_RECEIPT_NAME_REQUIRED')
+    raw=(root/effect).read_bytes();record=json.loads(raw)
+    if record.get('schema')!='dcat.effect.raw.v1':raise ValueError('EFFECT_RAW_RECEIPT_REQUIRED')
+    scopes=record.get('scopes',[])+([record['reopen_scope']] if record.get('reopen_scope') else [])
+    if len(scopes)!=3:raise ValueError('THREE_COMPLETE_CYCLES_REQUIRED')
+    files={effect:root/effect}
+    for scope in scopes:
+        ref=scope.get('effect_raw') or {};name=Path(ref.get('path','')).name
+        if not name.startswith('EFFECT-RAW-') or not name.endswith('.json'):
+            raise ValueError('SCALAR_REFERENCE_REQUIRED')
+        p=root/name
+        if p.is_symlink() or p.resolve().parent!=root.resolve():raise ValueError('SCALAR_OUTSIDE_EVIDENCE_ROOT')
+        raw=p.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=ref.get('sha256'):raise ValueError('SCALAR_REFERENCE_SHA_MISMATCH')
+        files[name]=p
+    page=root/(effect.removesuffix('.json')+'_page.json')
+    if page.exists():files[page.name]=page
+    return files
+
+
+def collect(remote,target,effect=None):
     if not remote.startswith('/home/dcat-q38-full-20261201/p1-') or '..' in remote:
         raise ValueError('PROJECT_EVIDENCE_ROOT_REQUIRED')
-    code='''import io,pathlib,sys,tarfile
-r=pathlib.Path(ROOT)
+    import inspect
+    code='''import io,pathlib,sys,tarfile,json,hashlib
+from pathlib import Path
+SELECTOR
+r=pathlib.Path(@@ROOT@@)
 assert r.name=='evidence' and r.is_dir()
 assert (r.parent/'exit.json').is_file() and (r.parent.parent/'summary.json').is_file(), 'WINDOW_NOT_COMPLETE_USE_INSPECTION_ONLY'
-files={p.name:p for p in r.glob('*.json') if p.is_file()}
+files=selected_receipts(r,@@EFFECT@@) if @@EFFECT@@ is not None else {p.name:p for p in r.glob('*.json') if p.is_file()}
 files['source_manifest.json']=r.parent.parent/'source/source_manifest.json'
+files['job-exit.json']=r.parent/'exit.json'
 for name in ('summary.json','isolation.jsonl'):
  p=r.parent.parent/name
  if p.is_file():files[name]=p
@@ -26,7 +57,7 @@ buf=io.BytesIO()
 with tarfile.open(fileobj=buf,mode='w:gz') as t:
  for name,p in sorted(files.items()):t.add(p,arcname=name,recursive=False)
 sys.stdout.buffer.write(buf.getvalue())
-'''.replace('ROOT',repr(remote))
+'''.replace('@@ROOT@@',repr(remote)).replace('@@EFFECT@@',repr(effect)).replace('SELECTOR',inspect.getsource(selected_receipts))
     result=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=code.encode(),capture_output=True)
     if result.returncode:raise RuntimeError(result.stderr.decode('utf8',errors='replace'))
     target.mkdir(parents=True,exist_ok=False);mapping={}
@@ -82,8 +113,10 @@ def compact(results,detail_path):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('remote');p.add_argument('target',type=Path);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
-    mapping=collect(a.remote,a.target);results=compact(review(a.target,mapping),a.target/'review-full.json')
+    p=argparse.ArgumentParser();p.add_argument('remote');p.add_argument('target',type=Path);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--effect',help='Collect one complete mechanism from a shared-service window, retaining all three scalar originals')
+    a=p.parse_args()
+    mapping=collect(a.remote,a.target,a.effect);results=compact(review(a.target,mapping),a.target/'review-full.json')
     with a.output.open('x',encoding='utf8') as f:json.dump(results,f,indent=2);f.write('\n')
     print(json.dumps([dict(status=r['status'],issues=r['issues'],owners=r.get('owners'),source_manifest_sha256=r['source_manifest_sha256']) for r in results]))
     raise SystemExit(not results or any(r['status']!='PASSED' for r in results))

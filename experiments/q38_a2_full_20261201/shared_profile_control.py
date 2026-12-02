@@ -18,6 +18,8 @@ def idle(worker):
         raise ValueError('SUITE_PREVIOUS_RUNTIME_NOT_RELEASED')
     if getattr(worker,'_demoncat_continuous_bindings',{}):
         raise ValueError('SUITE_PREVIOUS_BINDING_NOT_RELEASED')
+    if hasattr(worker,'_v2_active_kv_provider') or getattr(worker,'_v2_page_tickets',{}):
+        raise ValueError('SUITE_PREVIOUS_KV_OWNERSHIP_REMAINS')
     for obj,names in ((worker,('_effect_raw','_row_trace_hooks','_persistent_census')),
         (worker.model_runner,('execute_model','sample_tokens','_preprocess')),
         (worker.model_runner.model,('compute_logits',))):
