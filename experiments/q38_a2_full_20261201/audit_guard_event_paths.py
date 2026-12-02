@@ -1,7 +1,7 @@
 """Join immutable events to source-reviewed guards that dominate those events.
 
 This is a source/control-flow proof, not a retroactively invented line trace.
-Only the two explicitly reviewed event families below are supported so far.
+Only the explicitly reviewed event families below are supported so far.
 """
 import hashlib
 import json
@@ -22,7 +22,25 @@ RULES = {
         guards=['ROW14_KEY_CACHE_LAYOUT', 'KV_ACTUAL_SLOTS_REQUIRED', 'KV_HYBRID_PAGE_LAYOUT_CHANGED',
                 'KV_FULL_GROUP_MAPPING_UNREVIEWED', 'ROW14_NATIVE_WRITER_KEY_MAPPING_MISMATCH',
                 'ROW14_CACHE_CPU_REFERENCE_MISMATCH', 'KV_READER_TABLE_OR_LENGTH_UNPROVEN',
-                'KV_READER_SLOT_OUTSIDE_SEQUENCE', 'KV_READER_BYTES_CHANGED'])}
+                'KV_READER_SLOT_OUTSIDE_SEQUENCE', 'KV_READER_BYTES_CHANGED']),
+    'external.row2_param_perturb': dict(
+        filename='effect_row2_param_perturb.pending.json', field='readers',
+        markers={'consumed_changed_body': True, 'device_read_complete': True, 'scale_reader_proven': True},
+        source='src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py',
+        guards=['WEIGHT_BODY_UNEXPECTED_MUTATION', 'WEIGHT_BODY_SCALE_READER_CHANGED']),
+    'external.row40_in_block': dict(
+        filename='effect_row40_in_block.pending.json', field='events',
+        markers={'non_target_exact': True, 'applied': 1, 'consumed': 1, 'failed': 0},
+        source='src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py',
+        guards=['ROW40_NESTED_WRITER_UNREVIEWED', 'ROW40_KV_LAYOUT',
+                'ROW40_LEGAL_SLOT_REWRITE_REFUSED', 'ROW40_REQUEST_SLOT_HISTORY_INVALID',
+                'ROW40_NO_PREVIOUS_OWNED_UNLEASED_SLOT', 'ROW40_NATIVE_WRITER_KV_MAPPING_MISMATCH',
+                'ROW40_REDIRECTION_BYTES_MISMATCH']),
+    'external.row12_lm_head_weight': dict(
+        filename='effect_row12_lm_head_weight.pending.json', field='sampler_readers',
+        markers={'consumed': True, 'eligible': True, 'failed': False},
+        source='src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py',
+        guards=['LM_HEAD_REAL_SAMPLER_LOGITS_REQUIRED', 'LM_HEAD_SAMPLER_VALUE_READER_UNPROVEN'])}
 
 
 def build(directory):
@@ -70,7 +88,7 @@ def build(directory):
             events=refs,guards=guards))
     return dict(schema='dcat.model_guard_event_review.v1',qualification_granted=False,
         window='p1-1796215668890246130',source_manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
-        rows=result,coverage_limit='Two reviewed event families only. Other mechanisms and unentered branches remain unproved; no soft-return admission is granted.')
+        rows=result,coverage_limit='Only the listed reviewed event paths. Other guards and unentered branches remain unproved; no soft-return admission is granted.')
 
 
 if __name__=='__main__':

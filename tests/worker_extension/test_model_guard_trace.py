@@ -1,4 +1,5 @@
 import hashlib
+import json
 import sys
 import tempfile
 import unittest
@@ -105,11 +106,32 @@ class GuardTraceTest(unittest.TestCase):
             manifest={member:{'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}}
             rows=installed_checks(root,[member],manifest)
             self.assertEqual(rows[0]['path'],'demoncat/test.py')
+            native=root/'demoncat_fault39'/'test.py';native.parent.mkdir();native.write_bytes(p.read_bytes())
+            other='fault39/src/demoncat_fault39/test.py';manifest[other]=dict(manifest[member])
+            self.assertEqual(installed_checks(root,[other],manifest)[0]['path'],'demoncat_fault39/test.py')
             p.write_bytes(b'def model(x):\n assert not x\n')
             with self.assertRaisesRegex(ValueError,'SOURCE_MISMATCH'):
                 installed_checks(root,[member],manifest)
             with self.assertRaisesRegex(ValueError,'NON_PRODUCT'):
                 installed_checks(root,['experiments/test.py'],{})
+
+    def test_all_49_dependency_paths_translate_to_installed_sources(self):
+        repo=Path(__file__).resolve().parents[2]
+        scope=json.loads((repo/'experiments/q38_a2_full_20261201/execution-scope-migrated-20261202.json').read_bytes())
+        members=sorted({p for row in scope['rows'] for p in row['dependencies']})
+        self.assertEqual(len(scope['rows']),49)
+        manifest={}
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for member in members:
+                raw=(repo/member).read_bytes()
+                manifest[member]={'sha256':hashlib.sha256(raw).hexdigest()}
+                installed=member.removeprefix('src/').removeprefix('fault39/src/')
+                path=root/installed;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+            checks=installed_checks(root,members,manifest)
+            self.assertTrue(checks)
+            self.assertTrue(any(c['path'].startswith('demoncat_fault39/') for c in checks))
+            self.assertTrue(all((root/c['path']).is_file() for c in checks))
 
     def test_replaced_tracer_is_not_silently_removed(self):
         with tempfile.TemporaryDirectory() as d:

@@ -47,7 +47,9 @@
 
 ## 本轮已取得的首批证据
 
-`experiments/q38_a2_full_20261201/guard-event-path-review-20261202.json`：2 项、11 个检查位置、每项两个 rank。row2 是 2 个 QMM 读取前检查；row14 是 9 个真实 KV 写入/读取路径检查。文件逐条记录 callable、行号、源码 SHA、原件 SHA、JSON pointer、owner、generation 和 request_id。证据来自本轮不可变开发快照的成功事件及其必经源码检查；这不是直接行覆盖，也没有证明错误分支的恢复行为。其余 47 项和未进入分支尚未得到该类逐条证明。
+`experiments/q38_a2_full_20261201/guard-event-path-review-20261202.json`：5 项、22 条“机制—检查位置”证据（20 个不同源码位置），每项两个 rank。row2 两种变体各有 2 个 QMM 读取前检查；row14 有 9 个真实 KV 写入/读取检查；row40 有 7 个写入/槽位检查；LM-head 有 2 个采样检查。LM-head 的非归属 rank 不执行权重区域检查，所以没有把 rank0 的权重检查冒充两 rank 证据。
+
+文件逐条记录 callable、行号、源码 SHA、原件 SHA、JSON pointer、owner、generation 和 request_id。证据来自本轮不可变开发快照的成功事件及其必经源码检查；这不是直接行覆盖，也没有证明错误分支的恢复行为。其余 44 项和这些机制的其他分支尚未取得逐条证明；`guard-model-coverage-20261202.json` 保留全部 49 项及其未完成状态。
 
 已新增开发用 `model_guard_trace.py`，只对显式提供且 SHA 匹配的模型步骤检查行计数；不读取张量、不更换原算子、不吞异常、不接管已有 tracer；达到记录预算标记 truncated。尚未接入 NPU 演练，不声称已有逐行实测。控制面不在采集作用域。
 

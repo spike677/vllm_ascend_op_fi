@@ -10,7 +10,8 @@ def choices_from_clients(clients):
     for profile,client in sorted(clients.items()):
         rows=client.capabilities()
         if not rows or len({r.get('mechanism') for r in rows})!=1:raise ValueError('PRODUCT_CLI_RANK_CAPABILITY_MISMATCH')
-        fields=('mechanism','mode','product_qualified','range','named_variant','registration_sha256','admission_record_sha256','registration_issue','external_provider')
+        fields=('mechanism','mode','product_qualified','range','named_variant','registration_sha256','admission_record_sha256','registration_issue','external_provider',
+                'mechanism_identity','session_sha256','deployment_sha256')
         selected={k:rows[0].get(k) for k in fields}
         if any({k:r.get(k) for k in fields}!=selected for r in rows):raise ValueError('PRODUCT_CLI_RANK_CAPABILITY_MISMATCH')
         name=selected['mechanism']

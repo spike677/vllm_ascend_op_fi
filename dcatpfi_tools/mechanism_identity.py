@@ -168,6 +168,15 @@ def record_projection(raw, selector, record_key):
 
 def build(root, mechanism, policy):
     root = Path(root).resolve()
+    return build_from_reader(mechanism, policy, lambda name: source(root, name))
+
+
+def build_from_reader(mechanism, policy, read_bytes):
+    """Use the same closure rule for a checkout and trusted installed roots.
+
+    The reader is supplied by deployment code, never by a request or receipt.
+    Logical source names stay stable when wheel installation paths differ.
+    """
     if policy.get('schema') != 'dcat.closure.policy.v1':
         raise ValueError('CLOSURE_POLICY_SCHEMA')
     entries = policy.get('mechanisms', {})
@@ -184,7 +193,7 @@ def build(root, mechanism, policy):
     files = []
     for role, members in (('shared', shared), ('private', private)):
         for name in sorted(members):
-            raw = source(root, name)
+            raw = read_bytes(name)
             files.append(dict(path=name, role=role, sha256=hashlib.sha256(raw).hexdigest()))
     catalogs = []
     seen = set()
@@ -194,12 +203,47 @@ def build(root, mechanism, policy):
         if key in seen or name in names:
             raise ValueError('CLOSURE_DUPLICATE_CATALOG')
         seen.add(key)
-        common, record = record_projection(source(root, name), spec['selector'], spec['record_key'])
+        common, record = record_projection(read_bytes(name), spec['selector'], spec['record_key'])
         catalogs.append(dict(path=name, selector=spec['selector'], record_key=spec['record_key'],
                              shared_sha256=common, record_sha256=record))
     manifest = dict(schema='dcat.mechanism.closure.v1', mechanism=mechanism,
                     files=files, catalogs=sorted(catalogs, key=lambda x: canonical(x)))
     return dict(manifest=manifest, mechanism_closure_sha256=digest(manifest))
+
+
+class InstalledSources:
+    """Explicit package roots and Native files, without sys.path fallback.
+
+    Deployment must supply the actually imported package roots. Every mapped
+    file is read again when computing an identity, so later drift is detected.
+    This object does not grant authority or infer any installed library path.
+    """
+    PREFIXES = ('src/demoncat/', 'fault_injection/', 'dcatpfi_tools/',
+                'fault39/src/demoncat_fault39/', 'engineering_closure/')
+
+    def __init__(self, package_roots, native_files):
+        if set(package_roots) != set(self.PREFIXES):
+            raise ValueError('CLOSURE_EXACT_INSTALLED_PACKAGE_ROOTS_REQUIRED')
+        self.package_roots = {k: Path(v).resolve() for k, v in package_roots.items()}
+        if any(not p.is_dir() for p in self.package_roots.values()):
+            raise ValueError('CLOSURE_INSTALLED_PACKAGE_ROOT_MISSING')
+        self.native_files = dict(native_files)
+        if any(not name.startswith('native/') or len(Path(name).parts) != 2 for name in self.native_files):
+            raise ValueError('CLOSURE_NATIVE_LOGICAL_NAME_REQUIRED')
+
+    def __call__(self, name):
+        for prefix, root in self.package_roots.items():
+            if name.startswith(prefix):
+                return source(root, name[len(prefix):])
+        if name in self.native_files:
+            path = Path(self.native_files[name])
+            if not path.is_absolute() or path.is_symlink() or not path.is_file():
+                raise ValueError('CLOSURE_EXPLICIT_NATIVE_FILE_REQUIRED')
+            raw = path.read_bytes()
+            if not raw.startswith(b'\x7fELF'):
+                raise ValueError('CLOSURE_NATIVE_ELF_REQUIRED')
+            return raw
+        raise ValueError('CLOSURE_UNMAPPED_INSTALLED_SOURCE:' + str(name))
 
 
 def binding_identity(closure, facts, *, mode, variant, parameter_range, release_sha256):

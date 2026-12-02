@@ -3,13 +3,14 @@ import argparse, base64, io, json, subprocess, hashlib, tarfile, time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
 paths=[]
-for folder in ['src','fault_injection','tools','dcatpfi_tools','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118']:
+for folder in ['src','fault39/src','engineering_closure','fault_injection','tools','dcatpfi_tools','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118']:
     paths.extend(p for p in (REPO/folder).rglob('*.py') if '__pycache__' not in p.parts)
 
 for folder in ['experiments/blue_rows14_40_38_20261201','experiments/blue_rows28_6_8_20261201','experiments/q38_a2_full_20261201']:
     paths.extend((REPO/folder).glob('*.py'));paths.extend((REPO/folder).glob('*.cpp'))
 files={p.relative_to(REPO).as_posix():p.read_bytes() for p in paths}
 files['dcatpfi_tools/metadata.json']=(REPO/'dcatpfi_tools/metadata.json').read_bytes()
+files['experiments/q38_a2_full_20261201/execution-scope-migrated-20261202.json']=(HERE/'execution-scope-migrated-20261202.json').read_bytes()
 buf=io.BytesIO()
 with tarfile.open(fileobj=buf,mode='w:gz') as tf:
     for name,raw in files.items():
@@ -38,7 +39,7 @@ modules+=['test_service_protocol']
 modules+=['test_effect_hidden_rows']
 modules+=['test_batch_service']
 modules+=['test_qwen38_packaged','test_qwen38_migration_equivalence','test_lm_head_sampler','test_item_closing','test_segment_checkpoint']
-modules+=['test_model_guard_trace','test_mechanism_identity']
+modules+=['test_model_guard_trace','test_mechanism_identity','test_product_mechanism_identity']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

@@ -4,6 +4,7 @@ No fault switch, product registration, or model wrapper is installed here.
 The existing trusted test bootstrap must already be present.
 """
 import inspect
+import importlib.util
 import json
 from pathlib import Path
 
@@ -69,6 +70,10 @@ def control(worker, action, options):
     demoncat_root = Path(worker_extension.__file__).resolve().parents[4]
     if root != demoncat_root or '/source' in root.as_posix():
         raise ValueError('GUARD_TRACE_INSTALLED_PACKAGES_REQUIRED')
+    for package in ('demoncat_fault39', 'engineering_closure'):
+        spec=importlib.util.find_spec(package)
+        if spec is None or spec.origin is None or Path(spec.origin).resolve().parent.parent != root:
+            raise ValueError('GUARD_TRACE_IMPORTED_PACKAGE_ROOT_MISMATCH:'+package)
     source = Path('/source')
     manifest = json.loads((source/'source_manifest.json').read_bytes())
     scope = json.loads((source/'experiments/q38_a2_full_20261201/execution-scope-migrated-20261202.json').read_bytes())

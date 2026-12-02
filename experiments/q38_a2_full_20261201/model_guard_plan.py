@@ -58,7 +58,9 @@ def installed_checks(root, repository_members, source_manifest):
             continue
         if member.startswith('src/demoncat/'):
             installed = member.removeprefix('src/')
-        elif member.startswith('fault_injection/'):
+        elif member.startswith('fault39/src/demoncat_fault39/'):
+            installed = member.removeprefix('fault39/src/')
+        elif member.startswith(('fault_injection/', 'engineering_closure/')):
             installed = member
         else:
             raise ValueError('GUARD_PLAN_NON_PRODUCT_MEMBER:' + member)

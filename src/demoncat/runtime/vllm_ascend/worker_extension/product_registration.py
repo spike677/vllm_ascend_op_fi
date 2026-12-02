@@ -50,7 +50,7 @@ def observe_identity(worker,mechanism,native_library=None):
             raw=sidecar.read_bytes();a['native_identity'].update(build_metadata_sha256=hashlib.sha256(raw).hexdigest(),build_metadata=json.loads(raw))
         except (OSError,ValueError):a['native_identity'].update(build_metadata_sha256=None,build_metadata=None)
     return {k:a.get(k) for k in IDENTITY_FIELDS}
-def validate_identity(a):
+def validate_identity(a, *, expected_request_range=None):
     missing=[k for k in IDENTITY_FIELDS if k not in a or a[k] is None]
     if missing:fail('PRODUCT_REGISTRATION_IDENTITY_MISSING',missing)
     from .deployment_identity import registration_identity_issues
@@ -74,7 +74,10 @@ def validate_identity(a):
     for k in ('max_model_len','max_num_batched_tokens','max_num_seqs'):
         if type(a[k]) is not int or a[k]<1:bad.append(k)
     rr=a['request_range']
-    if type(rr) is not dict or set(rr)!={'max_context','max_tokens','max_num_seqs','single_chunk','image_grid'} or rr['single_chunk'] is not True or rr['max_tokens']!=4 or type(rr['max_context']) is not int or type(rr['max_num_seqs']) is not int:bad.append('request_range')
+    if (type(rr) is not dict or set(rr)!={'max_context','max_tokens','max_num_seqs','single_chunk','image_grid'}
+      or rr['single_chunk'] is not True or type(rr['max_tokens']) is not int or rr['max_tokens']<1
+      or (rr['max_tokens']!=4 if expected_request_range is None else rr!=expected_request_range)
+      or type(rr['max_context']) is not int or type(rr['max_num_seqs']) is not int):bad.append('request_range')
     ni=a['native_identity']
     if type(ni) is not dict or type(ni.get('applicable')) is not bool:bad.append('native_identity')
     elif ni['applicable'] is False:

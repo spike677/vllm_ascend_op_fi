@@ -3,10 +3,32 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from dcatpfi_tools.mechanism_identity import build, binding_identity, verify_reuse, record_projection
+from dcatpfi_tools.mechanism_identity import build, build_from_reader, InstalledSources, binding_identity, verify_reuse, record_projection
 
 
 class MechanismIdentityTest(unittest.TestCase):
+    def test_installed_path_relocation_preserves_identity_and_detects_native_drift(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);roots={}
+            for i,prefix in enumerate(InstalledSources.PREFIXES):
+                folder=root/str(i);folder.mkdir();roots[prefix]=folder
+                (folder/'core.py').write_bytes(b'value=1\n')
+            lib=root/'lib.so';lib.write_bytes(b'\x7fELFfixture')
+            reader=InstalledSources(roots,{'native/lib.so':lib})
+            files=[p+'core.py' for p in InstalledSources.PREFIXES]+['native/lib.so']
+            policy=dict(schema='dcat.closure.policy.v1',shared_files=files,
+                mechanisms={'a':dict(private_files=[],catalogs=[])})
+            first=build_from_reader('a',policy,reader)
+            snapshot={p:reader(p) for p in files}
+            self.assertEqual(first,build_from_reader('a',policy,snapshot.__getitem__))
+            lib.write_bytes(b'\x7fELFchanged')
+            self.assertNotEqual(first['mechanism_closure_sha256'],build_from_reader('a',policy,reader)['mechanism_closure_sha256'])
+            with self.assertRaisesRegex(ValueError,'UNMAPPED'):
+                reader('experiments/hidden.py')
+            with self.assertRaises(ValueError):reader('src/demoncat/../../outside.py')
+            lib.write_bytes(b'not ELF')
+            with self.assertRaisesRegex(ValueError,'ELF_REQUIRED'):reader('native/lib.so')
+
     def fixture(self, root):
         for name in ('core.py', 'a.py', 'b.py'):
             (root/name).write_text('value = 1\n', encoding='utf-8')

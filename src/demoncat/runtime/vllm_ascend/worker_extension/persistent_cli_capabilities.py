@@ -34,10 +34,16 @@ def capability(worker, spec):
     sha = digest(dict(schema='demoncat.product.persistent.session.identity.v1',
         deployment=common, source=authority.source, specs=specs,
         implementation_sha256=implementation_identity(), mode='PRODUCT_ACCEPTANCE_ONLY'))
-    return dict(status='PRODUCT_CANDIDATE', mechanism=spec.mechanism,
+    result=dict(status='PRODUCT_CANDIDATE', mechanism=spec.mechanism,
         mode='PRODUCT_ACCEPTANCE_ONLY', product_qualified=False,
         registration_sha256=sha, admission_record_sha256=None, registration_issue=None,
         range=dict(max_context=1024,max_tokens=4,max_num_seqs=1,single_chunk=True,image_grid=None),
         named_variant=spec.mechanism, user_prompt_registry=False,
         external_provider=dict(source_sha256=spec.source_sha256,
             region_kind=spec.region_kind, qualification_granted=False))
+    from .product_mechanism_identity import capability_binding
+    identity=capability_binding(worker,spec.mechanism,request_range=result['range'])
+    if identity is not None:
+        result.update(mechanism_identity=identity,registration_sha256=identity['registration_sha256'],
+                      deployment_sha256=identity['deployment_sha256'],session_sha256=sha)
+    return result

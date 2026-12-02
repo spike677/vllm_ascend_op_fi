@@ -162,7 +162,206 @@
           "proof": "source-reviewed successful event path; not direct line tracing"
         }
       ]
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "source": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
+      "source_sha256": "ada96f0f38d5d22d9b1e326b910e83c4c1b35952c52989eeb50cf5ffe3059c2d",
+      "original": {
+        "path": "experiments/q38_a2_full_20261201/evidence/guard-path-development/effect_row2_param_perturb.pending.json",
+        "sha256": "00e04a71d820825cb544ea17a73a500567bff8f3793e52e2888759b556e2587c",
+        "bytes": 658560
+      },
+      "events": [
+        {
+          "rank": 0,
+          "owner": "worker-group-74c6452411744a658fedff344c82f1b0",
+          "generation": 6,
+          "pointer": "/control_sequence/2/result/ranks/0/response/provider_state/readers/0",
+          "request_id": "cmpl-b9e56ee6b2079909-0-95ffea8e",
+          "event_count": 32,
+          "markers": {
+            "consumed_changed_body": true,
+            "device_read_complete": true,
+            "scale_reader_proven": true
+          }
+        },
+        {
+          "rank": 1,
+          "owner": "worker-group-74c6452411744a658fedff344c82f1b0",
+          "generation": 6,
+          "pointer": "/control_sequence/2/result/ranks/1/response/provider_state/readers/0",
+          "request_id": "cmpl-b9e56ee6b2079909-0-95ffea8e",
+          "event_count": 32,
+          "markers": {
+            "consumed_changed_body": true,
+            "device_read_complete": true,
+            "scale_reader_proven": true
+          }
+        }
+      ],
+      "guards": [
+        {
+          "code": "WEIGHT_BODY_UNEXPECTED_MUTATION",
+          "line": 51,
+          "callable": "WeightBodyProvider.install.Reader.__torch_dispatch__",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        },
+        {
+          "code": "WEIGHT_BODY_SCALE_READER_CHANGED",
+          "line": 52,
+          "callable": "WeightBodyProvider.install.Reader.__torch_dispatch__",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        }
+      ]
+    },
+    {
+      "mechanism": "external.row40_in_block",
+      "source": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py",
+      "source_sha256": "766be1fad12784ba63717c583a1683f17f0a4e2c4cb2560a7680d5edcdb17be0",
+      "original": {
+        "path": "experiments/q38_a2_full_20261201/evidence/guard-path-development/effect_row40_in_block.pending.json",
+        "sha256": "99b9bd79afe25e6f53c734d1cc497187976688004e1608b2a8921f7272beb83e",
+        "bytes": 33229929
+      },
+      "events": [
+        {
+          "rank": 0,
+          "owner": "worker-group-2eaa3f6196ad4095b449fc64df2a3957",
+          "generation": 3,
+          "pointer": "/control_sequence/2/result/ranks/0/response/provider_state/events/0",
+          "request_id": "cmpl-bb0d0aaac0c80276-0-9ad2ff66",
+          "event_count": 512,
+          "markers": {
+            "non_target_exact": true,
+            "applied": 1,
+            "consumed": 1,
+            "failed": 0
+          }
+        },
+        {
+          "rank": 1,
+          "owner": "worker-group-2eaa3f6196ad4095b449fc64df2a3957",
+          "generation": 3,
+          "pointer": "/control_sequence/2/result/ranks/1/response/provider_state/events/0",
+          "request_id": "cmpl-bb0d0aaac0c80276-0-9ad2ff66",
+          "event_count": 512,
+          "markers": {
+            "non_target_exact": true,
+            "applied": 1,
+            "consumed": 1,
+            "failed": 0
+          }
+        }
+      ],
+      "guards": [
+        {
+          "code": "ROW40_NESTED_WRITER_UNREVIEWED",
+          "line": 32,
+          "callable": "Row40Provider.before_writer",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        },
+        {
+          "code": "ROW40_KV_LAYOUT",
+          "line": 34,
+          "callable": "Row40Provider.before_writer",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        },
+        {
+          "code": "ROW40_LEGAL_SLOT_REWRITE_REFUSED",
+          "line": 38,
+          "callable": "Row40Provider.before_writer",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        },
+        {
+          "code": "ROW40_REQUEST_SLOT_HISTORY_INVALID",
+          "line": 13,
+          "callable": "choose_destination",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        },
+        {
+          "code": "ROW40_NO_PREVIOUS_OWNED_UNLEASED_SLOT",
+          "line": 16,
+          "callable": "choose_destination",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        },
+        {
+          "code": "ROW40_NATIVE_WRITER_KV_MAPPING_MISMATCH",
+          "line": 64,
+          "callable": "Row40Provider.after_writer",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        },
+        {
+          "code": "ROW40_REDIRECTION_BYTES_MISMATCH",
+          "line": 79,
+          "callable": "Row40Provider.after_writer",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        }
+      ]
+    },
+    {
+      "mechanism": "external.row12_lm_head_weight",
+      "source": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+      "source_sha256": "297913988fb29c2488db0e5236ac122f0deabe168b19e8b3047643ecf439cb70",
+      "original": {
+        "path": "experiments/q38_a2_full_20261201/evidence/guard-path-development/effect_row12_lm_head_weight.pending.json",
+        "sha256": "927608c28756b31e1dc842f4070848fa16ca51fde1d2f6985ad68f3bbec25d47",
+        "bytes": 513434
+      },
+      "events": [
+        {
+          "rank": 0,
+          "owner": "worker-group-8687bef4f89a4309b73cd8d6622b2bf2",
+          "generation": 5,
+          "pointer": "/control_sequence/2/result/ranks/0/response/provider_state/sampler_readers/0",
+          "request_id": "cmpl-9e589c12edb82bc1-0-87a5eea6",
+          "event_count": 32,
+          "markers": {
+            "consumed": true,
+            "eligible": true,
+            "failed": false
+          }
+        },
+        {
+          "rank": 1,
+          "owner": "worker-group-8687bef4f89a4309b73cd8d6622b2bf2",
+          "generation": 5,
+          "pointer": "/control_sequence/2/result/ranks/1/response/provider_state/sampler_readers/0",
+          "request_id": "cmpl-9e589c12edb82bc1-0-87a5eea6",
+          "event_count": 32,
+          "markers": {
+            "consumed": true,
+            "eligible": true,
+            "failed": false
+          }
+        }
+      ],
+      "guards": [
+        {
+          "code": "LM_HEAD_REAL_SAMPLER_LOGITS_REQUIRED",
+          "line": 99,
+          "callable": "LMHeadProvider.install.sample",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        },
+        {
+          "code": "LM_HEAD_SAMPLER_VALUE_READER_UNPROVEN",
+          "line": 104,
+          "callable": "LMHeadProvider.install.sample",
+          "disposition": "DYNAMIC_RECOVERY_RESULT",
+          "proof": "source-reviewed successful event path; not direct line tracing"
+        }
+      ]
     }
   ],
-  "coverage_limit": "Two reviewed event families only. Other mechanisms and unentered branches remain unproved; no soft-return admission is granted."
+  "coverage_limit": "Only the listed reviewed event paths. Other guards and unentered branches remain unproved; no soft-return admission is granted."
 }

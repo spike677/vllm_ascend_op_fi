@@ -7,7 +7,7 @@ import ast
 import hashlib
 import json
 from pathlib import Path
-from dcatpfi_tools.mechanism_identity import build
+from dcatpfi_tools.mechanism_identity import build_from_reader
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
@@ -54,13 +54,17 @@ def generate():
     if not set(PRIVATE)<=all_files:raise ValueError('PRIVATE_FILE_OUTSIDE_REVIEWED_SCOPE')
     shared=all_files-set(PRIVATE)-set(CATALOGS)-{W+'qwen38/catalog.py'}
     shared.add('dcatpfi_tools/mechanism_identity.py')
+    shared.add(W+'product_mechanism_identity.py')
     # Runtime preload libraries are conservative shared dependencies in this
     # first policy; narrow only with actual per-profile loaded-library proof.
     native=HERE/'evidence/native-freeze-1796197060600190400'
+    native_paths={}
     for name in ('libdcat_postwrite.so','libblue_hccl_quant.so','libhccl_observe.so'):
         p=native/name
         if not p.is_file():raise ValueError('REVIEWED_NATIVE_FILE_MISSING:'+name)
-        shared.add(p.relative_to(ROOT).as_posix())
+        logical='native/'+name
+        native_paths[logical]=p
+        shared.add(logical)
     private_review={p:dict(sha256=arithmetic_only(ROOT/p),mechanisms=sorted(ms),
         reason='Reviewed arithmetic-only module; no hook, registry, lifetime or recovery installation. Re-review required if that changes.')
         for p,ms in PRIVATE.items()}
@@ -78,7 +82,8 @@ def generate():
                                                                ('external','resolve','values','persistent_factories')]])
     sizes=[]
     for mechanism in sorted(names):
-        closure=build(ROOT,mechanism,policy)
+        closure=build_from_reader(mechanism,policy,
+            lambda name:(native_paths[name] if name in native_paths else ROOT/name).read_bytes())
         sizes.append(dict(mechanism=mechanism,mechanism_closure_sha256=closure['mechanism_closure_sha256'],
             file_count=len(closure['manifest']['files']),catalog_records=len(closure['manifest']['catalogs'])))
     review=dict(schema='dcat.closure.policy.review.v1',status=policy['status'],qualification_granted=False,
