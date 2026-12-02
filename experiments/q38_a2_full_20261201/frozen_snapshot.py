@@ -1,0 +1,45 @@
+"""Build a window from an already frozen implementation, never re-freeze it."""
+import hashlib,json
+from pathlib import Path
+from dcatpfi_tools.frozen_identity import implementation_manifest,tool_manifest,digest,verify_manifest
+from dcatpfi_tools.records import canonical
+from source_snapshot import source_files
+
+NATIVE_FILES={'postwrite':'libdcat_postwrite.so','hccl_quant':'libblue_hccl_quant.so','hccl_observe':'libhccl_observe.so'}
+
+
+def build(repo,implementation_path,native_directory):
+    repo=Path(repo);native_directory=Path(native_directory)
+    frozen=json.loads(Path(implementation_path).read_bytes())
+    expected=frozen['implementation_sha256'];manifest=frozen['manifest']
+    verify_manifest(manifest,expected,schema='dcat.frozen.implementation.v1')
+    native={role:native_directory/name for role,name in NATIVE_FILES.items()}
+    current=implementation_manifest(repo,native)
+    if digest(current)!=expected:raise ValueError('IMPLEMENTATION_CHANGED_REQUIRES_ALL_49_RERUN')
+    tool=tool_manifest(repo);files=source_files(repo)
+    for name in set(current['files'])|set(tool['files']):files[name]=(repo/name).read_bytes()
+    for role,path in native.items():files['native/'+NATIVE_FILES[role]]=path.read_bytes()
+    files['implementation_manifest.json']=canonical(frozen)+b'\n'
+    files['tool_manifest.json']=canonical(dict(tool_manifest_sha256=digest(tool),manifest=tool))+b'\n'
+    return files,dict(implementation_sha256=expected,tool_manifest_sha256=digest(tool))
+
+
+def verify_source(root):
+    root=Path(root);identities={}
+    for file,field,schema in [('implementation_manifest.json','implementation_sha256','dcat.frozen.implementation.v1'),
+            ('tool_manifest.json','tool_manifest_sha256','dcat.window.tools.v1')]:
+        record=json.loads((root/file).read_bytes());manifest=record['manifest']
+        verify_manifest(manifest,record[field],schema=schema)
+        for name,entry in manifest['files'].items():
+            raw=(root/name).read_bytes()
+            if len(raw)!=entry['bytes'] or hashlib.sha256(raw).hexdigest()!=entry['sha256']:
+                raise ValueError('WINDOW_SOURCE_BYTES_CHANGED:'+name)
+        for role,entry in manifest.get('native',{}).items():
+            raw=(root/'native'/NATIVE_FILES[role]).read_bytes()
+            if len(raw)!=entry['bytes'] or hashlib.sha256(raw).hexdigest()!=entry['sha256']:
+                raise ValueError('WINDOW_NATIVE_BYTES_CHANGED:'+role)
+        identities[field]=record[field]
+    return identities
+
+
+if __name__=='__main__':print(json.dumps(verify_source('/source'),sort_keys=True))

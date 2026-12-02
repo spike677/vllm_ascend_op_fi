@@ -40,6 +40,9 @@ def run(ex,client_factory,boot,*,mechanism,actual,source_sha,root):
     target=root/('effect_'+mechanism+'.json')
     result=probe(ProductAdapter(client_factory,sender,identity,scalar_collector_factory=collector,consistency_contract=True),
         [q['prompt'] for q in questions['questions']],checkpoint=lambda raw:target.write_bytes(canonical(raw)+b'\n'))
+    from tools.effect_service_session import finish_or_defer
+    pending=finish_or_defer(result,target)
+    if pending is not None:return pending
     result['consistency_review']=review_files(result);raw=canonical(result)+b'\n';target.write_bytes(raw)
     page=summarize(result,raw);verify(page)
     pagefile=root/('effect_'+mechanism+'_page.json');pagefile.write_bytes(canonical(page)+b'\n')

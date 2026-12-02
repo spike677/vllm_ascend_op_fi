@@ -86,6 +86,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--mechanism',nargs='+',choices=['15','18','39','22','28','17','batch','39mr','33','41','26fia','20','31s','31r'],required=True)
     p.add_argument('--negative-regression',action='store_true')
     p.add_argument('--batch-canary-negative',action='store_true')
+    p.add_argument('--batch-no-injection-contrast',action='store_true')
     p.add_argument('--effect-probe',action='store_true')
     p.add_argument('--effect-raw',action='store_true',help='Collect complete Worker scalar statistics on fixed questions; text deployments only')
     p.add_argument('--external-example',action='store_true')
@@ -105,6 +106,7 @@ def main():
     if a.variance18 and a.mechanism!=['18']:p.error('Variance proxy requires --mechanism 18')
     if sum((a.external_example,a.external_sampling,a.external_vision,bool(a.external_input),bool(a.variance18)))>1:p.error('Choose one adapter variant')
     if a.batch_canary_negative and not batch:p.error('Nonserial canary negative requires Batch')
+    if a.batch_no_injection_contrast and (not batch or not a.full_recovery_trace):p.error('B8 contrast requires real row observations')
     if ('batch' in a.mechanism or '33' in a.mechanism) and len(a.mechanism)!=1:p.error('Batch/33 use their own scheduler profile')
     report=dict(status='STARTED',entry='VLLM_HTTP_API',host_per_request_hooks=False,scopes=[])
     target=root/'product_http.json'
@@ -159,6 +161,10 @@ def main():
             return dict(seconds=time.monotonic()-start,api_id=reply.get('id'),choices=reply['choices'],usage=reply.get('usage'))
         if a.alias_diagnostics:
             ex.collective_rpc('demoncat_acceptance_bootstrap',args=('alias_diagnostics',{}))
+        if a.batch_no_injection_contrast:
+            from batch_no_injection import run as contrast
+            contrast(ex,inference,root)
+            return
         canary_text='Describe this image briefly.' if visual else 'Explain briefly why the sky appears blue.'
         if batch:canary_text=['Explain briefly this subject: '+t for t in ['rain','rivers','clouds','wind','bicycles','forests','mountains','ocean']]
         if paged:

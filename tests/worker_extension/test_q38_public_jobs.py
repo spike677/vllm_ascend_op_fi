@@ -101,7 +101,7 @@ class FullProfileTests(unittest.TestCase):
 
     def test_same_class_with_different_deployment_cannot_borrow_representative(self):
         from profile_plan import PROFILES,cross_process_groups
-        observed=[dict(mechanism=name,profile=profile,source_manifest_sha256='a'*64,deployment_sha256=('%064x'%i))
+        observed=[dict(mechanism=name,profile=profile,implementation_sha256='a'*64,deployment_sha256=('%064x'%i))
             for i,(profile,names) in enumerate(PROFILES.items(),1) for name in names]
         classes={r['mechanism']:'same.class' for r in observed}
         first=cross_process_groups(observed,classes,'a'*64)

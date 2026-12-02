@@ -80,9 +80,15 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
         method=getattr(adapter,'infer_phase',None)
         return method(prompts,sampling,phase) if method else adapter.infer(prompts,sampling)
     consistency=bool(getattr(adapter,'consistency_contract',False))
+    from tools.effect_service_session import ACTIVE
+    service=ACTIVE
+    cross=bool(service is not None and service.cross)
     raw['consistency_required']=consistency
+    if service is not None:
+        raw.update(service_baseline=service.reference,cross_process_only=cross,
+            implementation_sha256=service.record['implementation_sha256'],tool_manifest_sha256=service.record['tool_manifest_sha256'])
     previous_session=None
-    for index in range(3 if consistency else 2):
+    for index in range(1 if cross else 3 if consistency else 2):
         session = previous_session if index==2 else adapter.new_session()
         previous_session=session
         session.effect_cycle=index
@@ -107,6 +113,7 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
         if index!=2:control('attach')
         else:scope['reuse_existing_client']=True
         factory=getattr(adapter,'scalar_collector_factory',None)
+        if service is not None:require(consistency and callable(factory),'SERVICE_BASELINE_SCALAR_COLLECTOR_REQUIRED')
         collector=None
         def collected(phase):
             if collector:collector.begin(phase)
@@ -120,17 +127,19 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
             try:
                 collector=factory(session) if factory else None
                 if collector:collector.install()
-                scope['outputs']['baseline'] = collected('baseline')
+                scope['outputs']['baseline'] = collector.replies['baseline'] if service is not None and collector else collected('baseline')
                 api_values(scope['outputs']['baseline'])
+                scorer=None
                 if collector:
-                    scope['outputs']['repeat1']=collected('repeat1')
-                    if collector.batch:scope['outputs']['repeat2']=collected('repeat2')
+                    if service is None:
+                        scope['outputs']['repeat1']=collected('repeat1')
+                        if collector.batch:scope['outputs']['repeat2']=collected('repeat2')
                     scorer=getattr(collector,'score_reference',None)
-                    if scorer:scorer('baseline')
+                    if scorer and service is None:scorer('baseline')
                 control('enable')
                 scope['outputs']['fault'] = collected('fault')
                 if collector and getattr(collector,'teacher_forcing_required',True):scope['outputs']['fault_tf']=collected('fault_tf')
-                if collector and scorer:scorer('fault')
+                if collector and scorer and (service is None or (index==0 and not cross)):scorer('fault')
                 scope['observed'] = control('status')
             finally:
                 # An uncertain enable is still the adapter's recovery responsibility.

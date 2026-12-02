@@ -1,5 +1,15 @@
 """Isolated acceptance RPC for scalar-only effect collection; no authority grant."""
 def control(worker,action,options):
+    if action=='effect_raw_service_release':
+        from tools.effect_service_cache import release
+        return release(worker)
+    if action=='effect_raw_service_save':
+        from tools.effect_service_cache import save
+        observer=getattr(worker,'_effect_raw',None)
+        if observer is None:raise ValueError('SERVICE_CACHE_OBSERVER_REQUIRED')
+        result=save(worker,options['cache_key'],observer)
+        del worker._effect_raw
+        return result
     if action=='effect_raw_install':
         from tools.effect_raw_observer import ModelEffectObserver
         from vllm.model_executor.layers.logits_processor import LogitsProcessor
@@ -22,6 +32,9 @@ def control(worker,action,options):
             from tools.effect_kv import KVHitReader
             hits=KVHitReader(worker,options['mechanism'])
         observer=ModelEffectObserver(runner,owner=options['owner'],rank=worker.rank,hit_reader=hits)
+        if options.get('baseline_cache_key'):
+            from tools.effect_service_cache import restore
+            restore(worker,options['baseline_cache_key'],observer)
         observer.install(model,processors[0][1],sampler);worker._effect_raw=observer
         return dict(rank=worker.rank,owner=options['owner'],logits_site=processors[0][0],
                     sampler_type=type(sampler).__module__+'.'+type(sampler).__qualname__)

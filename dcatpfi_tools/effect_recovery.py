@@ -5,6 +5,10 @@ from .records import canonical
 
 def review_recovery(record):
     issues=[];proof=[]
+    if 'service_baseline' in record:
+        from .service_baseline import expand
+        try:record=expand(record)
+        except ValueError as error:return dict(status='NOT_PASSED',issues=[str(error)],ranks=[])
     phases_required=['repeat1','off','health']
     if record.get('mechanism')=='quant.batch_shared_scale':phases_required.insert(1,'repeat2')
     for w in record.get('workers',[]):

@@ -177,9 +177,19 @@ def fingerprint(record):
         hit_locations=hits,requests=rows,issues=sorted(set(issues)))
 
 
-def review_three(records,*,documented_no_effect=None):
+def review_three(records,*,documented_no_effect=None,service_closing=None,base=None):
     issues=[];documented_no_effect=documented_no_effect or {}
     if len(records)!=3:return dict(status='NOT_PASSED',issues=['THREE_CYCLES_REQUIRED'],qualification_granted=False)
+    if any('service_baseline' in r for r in records):
+        from .service_baseline import expand,verify_closing
+        try:
+            if not all('service_baseline' in r for r in records):raise ValueError('MIXED_BASELINE_PROTOCOLS')
+            if [r.get('cycle_index') for r in records]!=[0,1,2] or any(r.get('cross_process_only') for r in records):
+                raise ValueError('COMPRESSED_THREE_CYCLES_REQUIRED')
+            if len({canonical(r['service_baseline']) for r in records})!=1:raise ValueError('SAME_SERVICE_BASELINE_REQUIRED')
+            for r in records:verify_closing(r,service_closing,base)
+            records=[expand(r,base) for r in records]
+        except ValueError as error:return dict(status='NOT_PASSED',issues=[str(error)],qualification_granted=False)
     owners=[r['owner'] for r in records]
     if not process_keys(records[0].get('worker_identity',[])) or any(r.get('worker_identity')!=records[0]['worker_identity'] for r in records):
         issues.append('SAME_WORKER_GROUP_UNPROVEN')
@@ -207,8 +217,17 @@ def review_three(records,*,documented_no_effect=None):
         qualification_granted=False)
 
 
-def review_processes(first,second):
+def review_processes(first,second,*,service_closings=None,base=None):
     issues=[]
+    if 'service_baseline' in first or 'service_baseline' in second:
+        from .service_baseline import expand,verify_closing
+        try:
+            if not all('service_baseline' in r for r in (first,second)) or not isinstance(service_closings,list) or len(service_closings)!=2:
+                raise ValueError('CROSS_PROCESS_SERVICE_CLOSINGS_REQUIRED')
+            if second.get('cross_process_only') is not True:raise ValueError('COMPRESSED_NEW_PROCESS_CYCLE_REQUIRED')
+            for r,closing in zip((first,second),service_closings):verify_closing(r,closing,base)
+            first,second=expand(first,base),expand(second,base)
+        except ValueError as error:return dict(status='NOT_PASSED',issues=[str(error)],qualification_granted=False)
     a_ids=first.get('worker_identity',[]);b_ids=second.get('worker_identity',[])
     a_keys,b_keys=process_keys(a_ids),process_keys(b_ids)
     if not a_keys or not b_keys or set(a_keys)&set(b_keys):
@@ -223,7 +242,7 @@ def review_processes(first,second):
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=sorted(set(issues)),qualification_granted=False)
 
 
-def review_files(raw):
+def review_files(raw,*,base=None):
     import json
     from pathlib import Path
     scopes=raw.get('scopes',[])+([raw['reopen_scope']] if raw.get('reopen_scope') else [])
@@ -239,6 +258,18 @@ def review_files(raw):
                 any(r.get(k) is not True for k in ('consumer','bytes_restored','resources_zero','canary_exact')) for r in ranks)):
             issues.append('CYCLE_RECOVERY_OR_CONSUMER_UNPROVEN')
         if not scope.get('detached'):issues.append('CYCLE_DETACH_MISSING')
-    result=review_three(records);result['issues']=sorted(set(result['issues']+issues))
+    if raw.get('cross_process_only') is True:
+        from .service_baseline import verify_closing,expand
+        if len(records)!=1 or records[0].get('cross_process_only') is not True:
+            issues.append('CROSS_PROCESS_SINGLE_CYCLE_REQUIRED')
+        else:
+            try:
+                verify_closing(records[0],raw.get('service_closing'),base)
+                cycle=fingerprint(expand(records[0],base));issues.extend(cycle['issues'])
+                from .effect_recovery import review_recovery
+                issues.extend(review_recovery(expand(records[0],base))['issues'])
+            except ValueError as error:issues.append(str(error))
+        return dict(status='NOT_PASSED' if issues else 'PENDING_CROSS_PROCESS_COMPARISON',issues=sorted(set(issues)))
+    result=review_three(records,service_closing=raw.get('service_closing'),base=base);result['issues']=sorted(set(result['issues']+issues))
     result['status']='NOT_PASSED' if result['issues'] else 'PASSED'
     return result

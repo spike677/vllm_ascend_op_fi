@@ -15,6 +15,10 @@ class RowsExtension(AcceptanceExtension):
     def rows_control(self,action,options):
         import torch
         from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import configure_deployment_acceptance,authority_for
+        if action=='no_fault_audit':
+            if options:raise ValueError('NO_FAULT_AUDIT_NO_OPTIONS')
+            return dict(rank=self.rank,pid=os.getpid(),runtime_exists=hasattr(self,'_demoncat_worker_fault_runtime'),
+                bindings=len(getattr(self,'_demoncat_continuous_bindings',{})),observer_active=hasattr(self,'_row_trace_hooks'))
         if action=='configure':
             from demoncat.runtime.vllm_ascend.worker_extension.external_provider import ExternalSite,register_external_site,factory_sha256
             from demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance import observe_deployment
@@ -65,11 +69,17 @@ class RowsExtension(AcceptanceExtension):
             processors=[(n,m) for n,m in model.named_modules() if isinstance(m,LogitsProcessor)]
             assert len(processors)==1,repr([(n,type(m).__name__) for n,m in processors])
             self._row_trace_hooks=[model.register_forward_hook(observe('hidden')),processors[0][1].register_forward_hook(observe('logits'))]
+            if options.get('layer_rows'):
+                from batch_layer_rows import LayerRows
+                self._row_layer_rows=LayerRows(self.model_runner)
             if options.get('nonfinite_evidence'):
                 from tools.nonfinite_effect import BoundaryObserver
                 self._row_boundary_observer=BoundaryObserver(model)
             return dict(rank=self.rank,pid=os.getpid(),logits_site=processors[0][0])
         if action=='trace_stop':
+            if hasattr(self,'_row_layer_rows'):
+                try:self._row_trace['layer_rows']=self._row_layer_rows.close()
+                finally:del self._row_layer_rows
             if hasattr(self,'_row_boundary_observer'):
                 self._row_boundary_observer.close()
                 self._row_trace['first_nonfinite_boundary']=self._row_boundary_observer.events

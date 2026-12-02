@@ -2,13 +2,21 @@ import argparse,base64,hashlib,io,json,subprocess,tarfile,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
 from launcher import CASES,case_timeout,window_timeout,run_command
-parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=sorted(CASES),default=['smoke18','smoke38']);parser.add_argument('--run-only',nargs='+');args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=sorted(CASES),default=['smoke18','smoke38']);parser.add_argument('--run-only',nargs='+')
+parser.add_argument('--implementation',type=Path);parser.add_argument('--native-directory',type=Path);args=parser.parse_args()
+final=any(c.startswith(('full_','cross_')) for c in args.cases)
+if bool(args.implementation)!=bool(args.native_directory) or (final and not args.implementation):
+    parser.error('Final profiles require the frozen implementation record and all three Native binaries')
 if len(args.cases)>2 or len(set(args.cases))!=len(args.cases):
     parser.error('Each bounded isolation window permits one or two distinct jobs')
 if args.run_only is not None and len(args.cases)!=1:parser.error('--run-only requires one profile job')
 for case in args.cases:run_command(case,args.run_only)
 from source_snapshot import source_files
 files=source_files(REPO)
+identities={}
+if args.implementation:
+    from frozen_snapshot import build
+    files,identities=build(REPO,args.implementation,args.native_directory)
 monitor=(REPO/'experiments/historical_three_qwen38_20261130/exclusive_window.py').read_text()
 monitor=monitor.replace("c['Config'].get('Labels',{}).get", "(c['Config'].get('Labels') or {}).get").replace("=='historical-three'", "in ('historical-three','q38-full')")
 files['experiments/q38_a2_full_20261201/exclusive_window.py']=monitor.encode()
@@ -55,4 +63,4 @@ print(json.dumps(dict(root=str(root),pid=p.pid,source_manifest_sha256='@@SHA@@')
 """.replace('@@PAYLOAD@@',repr(base64.b64encode(buf.getvalue()).decode())).replace('@@SHA@@',msha).replace('@@CASES@@',repr(args.cases)).replace('@@BUDGETS@@',repr({c:case_timeout(c) for c in args.cases})).replace('@@WINDOW@@',str(window_timeout(args.cases))).replace('@@RUN_ONLY@@',repr(args.run_only))
 compile(remote,'remote.py','exec')
 r=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=remote,capture_output=True,text=True);r.check_returncode()
-rec=json.loads(r.stdout);target=HERE/('p1-launch-'+str(time.time_ns())+'.json');target.write_text(json.dumps(rec,indent=2)+'\n');print(r.stdout)
+rec=json.loads(r.stdout);rec.update(identities);target=HERE/('p1-launch-'+str(time.time_ns())+'.json');target.write_text(json.dumps(rec,indent=2)+'\n');print(json.dumps(rec))

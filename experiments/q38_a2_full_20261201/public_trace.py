@@ -35,9 +35,11 @@ def validate(trace, steps, *, finite=True):
                         raise ValueError('RECOVERY_TRACE_FULL_TENSOR_REQUIRED')
 
 
-def capture(ex,inference,prompts,phase,*,batched=False):
+def capture(ex,inference,prompts,phase,*,batched=False,layer_rows=False):
     prompts=prompts if isinstance(prompts,list) else [prompts]
-    ex.collective_rpc('rows_control',args=('trace_start',dict(phase=phase,hash_only=batched,request_rows=batched)))
+    options=dict(phase=phase,hash_only=batched,request_rows=batched)
+    if layer_rows:options['layer_rows']=True
+    ex.collective_rpc('rows_control',args=('trace_start',options))
     failure=None
     try:
         if batched:

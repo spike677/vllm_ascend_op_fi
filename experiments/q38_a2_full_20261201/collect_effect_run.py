@@ -18,7 +18,7 @@ def selected_receipts(root,effect):
     raw=(root/effect).read_bytes();record=json.loads(raw)
     if record.get('schema')!='dcat.effect.raw.v1':raise ValueError('EFFECT_RAW_RECEIPT_REQUIRED')
     scopes=record.get('scopes',[])+([record['reopen_scope']] if record.get('reopen_scope') else [])
-    if len(scopes)!=3:raise ValueError('THREE_COMPLETE_CYCLES_REQUIRED')
+    if len(scopes)!=(1 if record.get('cross_process_only') is True else 3):raise ValueError('THREE_COMPLETE_CYCLES_REQUIRED')
     files={effect:root/effect}
     for scope in scopes:
         ref=scope.get('effect_raw') or {};name=Path(ref.get('path','')).name
@@ -28,6 +28,13 @@ def selected_receipts(root,effect):
         if p.is_symlink() or p.resolve().parent!=root.resolve():raise ValueError('SCALAR_OUTSIDE_EVIDENCE_ROOT')
         raw=p.read_bytes()
         if hashlib.sha256(raw).hexdigest()!=ref.get('sha256'):raise ValueError('SCALAR_REFERENCE_SHA_MISMATCH')
+        files[name]=p
+    for field in ('service_baseline','service_closing'):
+        ref=record.get(field)
+        if ref is None:continue
+        name=Path(ref.get('path','')).name;p=root/name
+        if p.is_symlink() or p.resolve().parent!=root.resolve():raise ValueError('SERVICE_ORIGINAL_OUTSIDE_EVIDENCE_ROOT')
+        if hashlib.sha256(p.read_bytes()).hexdigest()!=ref.get('sha256'):raise ValueError('SERVICE_ORIGINAL_SHA_MISMATCH')
         files[name]=p
     page=root/(effect.removesuffix('.json')+'_page.json')
     if page.exists():files[page.name]=page
@@ -46,6 +53,9 @@ assert r.name=='evidence' and r.is_dir()
 assert (r.parent/'exit.json').is_file() and (r.parent.parent/'summary.json').is_file(), 'WINDOW_NOT_COMPLETE_USE_INSPECTION_ONLY'
 files=selected_receipts(r,@@EFFECT@@) if @@EFFECT@@ is not None else {p.name:p for p in r.glob('*.json') if p.is_file()}
 files['source_manifest.json']=r.parent.parent/'source/source_manifest.json'
+for name in ('implementation_manifest.json','tool_manifest.json'):
+ p=r.parent.parent/'source'/name
+ if p.is_file():files[name]=p
 files['job-exit.json']=r.parent/'exit.json'
 for name in ('summary.json','isolation.jsonl'):
  p=r.parent.parent/name
@@ -87,7 +97,7 @@ def review(target,mapping):
             if reference:
                 original_name=Path(reference['path']).name
                 if original_name in mapping:reference['path']=str((target/mapping[original_name]['local']).resolve())
-        result=review_files(local)
+        result=review_files(local,base={n:str((target/e['local']).resolve()) for n,e in mapping.items()})
         result.update(original=dict(remote_name=name,**entry),source_manifest_sha256=hashlib.sha256(
             (target/mapping['source_manifest.json']['local']).read_bytes()).hexdigest(),
             reviewer_sha256=hashlib.sha256((repo/'dcatpfi_tools/effect_consistency.py').read_bytes()).hexdigest(),

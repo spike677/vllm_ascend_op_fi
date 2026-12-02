@@ -20,9 +20,26 @@ class ScalarCollector:
         if len(digests)!=1 or len(caps)!=2:raise ValueError('EFFECT_CURRENT_DEPLOYMENT_IDENTITY_REQUIRED')
         self.deployment=digests.pop()
         self.max_context=min(r.get('range',{}).get('max_context',0) for r in caps)
+        from .effect_service_session import ACTIVE
+        self.service=ACTIVE;self.case=None;self.service_context=None
+        if self.service is not None:
+            sampling=dict(temperature=.8 if sampler else 0,seed=42,logprobs=5,max_tokens=questions['generation_tokens'])
+            case_id,self.case=self.service.select(questions,sampling);self.cache_key=case_id
+            if self.service.record['worker_identity']!=session.worker_identity:
+                raise ValueError('SERVICE_BASELINE_ACTUAL_WORKERS_CHANGED')
+            self.implementation=self.service.record['implementation_sha256']
+            index=getattr(session,'effect_cycle',None)
+            self.teacher_forcing_required=not sampler and index==0 and not self.service.cross
+            self.service_context=dict(service_baseline=dict(self.service.reference,case_id=case_id),
+                **{k:self.service.record[k] for k in ('profile','tool_manifest_sha256','worker_identity')},
+                sampling=sampling,cycle_index=index,cross_process_only=self.service.cross)
+            self.replies['baseline']=self.case['replies']['baseline']
+            self.phase_rows['baseline']=self.case['phase_rows']['baseline']
+            if self.case['prompt_logprobs']:self.prompt_scores['baseline']=self.case['prompt_logprobs']
 
     def install(self):
-        self.boot('effect_raw_install',owner=self.owner,mechanism=self.mechanism);self.installed=True
+        extra={'baseline_cache_key':self.cache_key} if self.service is not None else {}
+        self.boot('effect_raw_install',owner=self.owner,mechanism=self.mechanism,**extra);self.installed=True
 
     def begin(self,phase):
         self.boot('effect_raw_begin',phase=phase,teacher_forcing=phase=='fault_tf')
@@ -92,7 +109,7 @@ class ScalarCollector:
             if self.visual:answers[-1]['image_identity']=normal['image_identity']
         record=assemble(mechanism=self.mechanism,owner=self.owner,implementation_sha256=self.implementation,
             deployment_sha256=self.deployment,workers=workers,question_manifest=self.questions,answers=answers,
-            sampler=self.sampler,prompt_logprobs=dict(api_supported=True if self.prompt_scores else None,
+            sampler=self.sampler,service_context=self.service_context,prompt_logprobs=dict(api_supported=True if self.prompt_scores else None,
                 primary_method='COMPLETIONS_PROMPT_LOGPROBS' if 'fault' in self.prompt_scores else 'WORKER_REFERENCE_FORCED_DECODE',
                 fault_unavailable=self.fault_prompt_limitation,
                 phases=self.prompt_scores,decode_method='WORKER_REFERENCE_FORCED_DECODE',

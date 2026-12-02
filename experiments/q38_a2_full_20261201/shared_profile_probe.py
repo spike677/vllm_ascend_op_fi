@@ -15,7 +15,7 @@ def main():
     from demoncat.runtime.vllm_ascend.worker_extension.config import FaultConfig
     from demoncat.runtime.vllm_ascend.worker_extension.external_persistent_runtime import PersistentFaultConfig
     from demoncat.runtime.vllm_ascend.worker_extension.product_errors import product_control_reply
-    root=Path('/evidence');server=None
+    root=Path('/evidence');server=None;service_capture=None
     source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
     parser=argparse.ArgumentParser()
     parser.add_argument('--profile',choices=['text_1024_tokens4','vision_deterministic_64_tokens4','text_1024_tokens16'],default='text_1024_tokens4')
@@ -90,6 +90,16 @@ def main():
         report['configuration']=suite('configure',mechanisms=names,censuses=censuses,
             canary_tokens=captured[0][0]['tokens'],native_library=args.native_library,native_sha256=args.native_sha256);save()
         actual=report['configuration'][0]['deployment'];worker_group=None
+        if Path('/source/implementation_manifest.json').is_file():
+            from frozen_snapshot import verify_source
+            from service_profile_plan import plans
+            from tools.effect_service_session import ServiceCapture
+            from demoncat.runtime.vllm_ascend.worker_extension.host import HostAdapter
+            identities=verify_source('/source');report.update(identities)
+            members=sorted([r['worker'] for r in HostAdapter(ex,timeout=120).discover_workers()],key=lambda r:r['rank'])
+            service_capture=ServiceCapture(boot,root=root,identities=identities,worker_identity=members,
+                profile=args.profile,cross_process_only=os.environ.get('DCAT_JOB_CASE','').startswith('cross_'))
+            report['service_baseline']=service_capture.prepare(plans(ex,args.profile,run_names));save()
         for mechanism in run_names:
             item=dict(mechanism=mechanism,selection=suite('select',mechanism=mechanism));report['mechanisms'].append(item);save()
             is_persistent=descriptors[mechanism][0]=='persistent'
@@ -141,12 +151,22 @@ def main():
                 prompt=query_prefill()['questions'][0]['prompt'] if mechanism=='28.fia.query_partition_proxy' else canary
                 item['dcat']=dcat_run(root/('dcat-'+mechanism),dcat_client,lambda:send(prompt),lambda:suite('audit'))
             item['remove_permit']=boot('remove_permit');item['final_audit']=suite('audit')
-            if item['effect']['status']!='PASSED':raise ValueError('SHARED_PROFILE_EFFECT_REVIEW_FAILED')
-            item['status']='DEVELOPMENT_THREE_CYCLE_PASSED';save()
+            expected='PENDING_SERVICE_CLOSING' if service_capture is not None else 'PASSED'
+            if item['effect']['status']!=expected:raise ValueError('SHARED_PROFILE_EFFECT_REVIEW_FAILED')
+            item['status']='PENDING_SERVICE_CLOSING' if service_capture is not None else 'DEVELOPMENT_THREE_CYCLE_PASSED';save()
+        if service_capture is not None:
+            report['service_closing']=service_capture.close()
+            for item in report['mechanisms']:
+                item['effect']=next(r for r in report['service_closing']['results'] if r['mechanism']==item['mechanism'])
+                item['status']=item['effect']['status']
+            save()
         if any(d[0]=='persistent' for d in descriptors.values()):report['persistent_observer_cleanup']=persistent('finish')
         report['status']='SHARED_SERVICE_COMPLETE_PENDING_INDEPENDENT_REVIEW';save()
     except BaseException:report.update(status='FAILED',error=traceback.format_exc());save();raise
     finally:
+        if service_capture is not None:
+            try:report['service_cache_final_cleanup']=service_capture.abort();save()
+            except Exception as error:report['service_cache_cleanup_error']=repr(error);save()
         if server is not None:
             server.terminate()
             try:server.wait(timeout=30)

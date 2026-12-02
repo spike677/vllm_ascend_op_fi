@@ -39,6 +39,9 @@ def collect(*,ex,client_factory,boot,actual,mechanism,source_sha,root):
     target=root/('effect_'+label+'.json')
     result=run(ProductAdapter(client_factory,sender,identity,scalar_collector_factory=collector,consistency_contract=True),
         [item['prompt'] for item in q['questions']],max_tokens=16,checkpoint=lambda raw:target.write_bytes(canonical(raw)+b'\n'))
+    from tools.effect_service_session import finish_or_defer
+    pending=finish_or_defer(result,target)
+    if pending is not None:return pending
     result['consistency_review']=review_files(result);raw=canonical(result)+b'\n';target.write_bytes(raw)
     page=summarize(result,raw);verify(page);(root/('effect_'+label+'_page.json')).write_bytes(canonical(page)+b'\n')
     return result['consistency_review']

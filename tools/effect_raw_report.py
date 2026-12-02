@@ -5,7 +5,7 @@ from .effect_raw import canonical,token_sha,generation_difference
 
 
 def assemble(*,mechanism,owner,implementation_sha256,deployment_sha256,workers,
-             question_manifest,answers,prompt_logprobs=None,sampler=False):
+             question_manifest,answers,prompt_logprobs=None,sampler=False,service_context=None):
     from dcatpfi_tools.records import hexsha
     if not mechanism or not owner or not all(hexsha(x) for x in (implementation_sha256,deployment_sha256)):
         raise ValueError('EFFECT_REPORT_IDENTITY_REQUIRED')
@@ -22,8 +22,10 @@ def assemble(*,mechanism,owner,implementation_sha256,deployment_sha256,workers,
         elif current!=references:raise ValueError('EFFECT_REPORT_RANK_REFERENCE_MISMATCH')
         phases={p['phase']:p for p in worker.get('phases',[])}
         if len(phases)!=len(worker.get('phases',[])):raise ValueError('EFFECT_REPORT_DUPLICATE_PHASE')
-        required={'baseline','repeat1','fault','off','health'}
-        if not sampler:required.add('fault_tf')
+        required={'baseline','repeat1','fault','off','health'} if service_context is None else {'fault','off','health'}
+        tf_required=not sampler and (service_context is None or
+            (service_context.get('cycle_index')==0 and service_context.get('cross_process_only') is False))
+        if tf_required:required.add('fault_tf')
         if not required<=phases.keys():raise ValueError('EFFECT_REPORT_PHASES_INCOMPLETE')
         expected={(key,pos) for key,r in current.items() for pos in range(len(r['token_ids']))}
         for name,phase in phases.items():
@@ -39,7 +41,7 @@ def assemble(*,mechanism,owner,implementation_sha256,deployment_sha256,workers,
                         raise ValueError('EFFECT_REPORT_VECTOR_OUTPUT_FORBIDDEN')
                     if name=='fault_tf' and stats.get('same_prefix') is not True:
                         raise ValueError('EFFECT_REPORT_TEACHER_FORCING_PREFIX_UNPROVEN')
-        if not sampler and phases['fault_tf'].get('teacher_forcing') is not True:
+        if tf_required and phases['fault_tf'].get('teacher_forcing') is not True:
             raise ValueError('EFFECT_REPORT_TEACHER_FORCING_REQUIRED')
     questions=question_manifest.get('questions',[])
     if not 1<=len(questions)<=8 or len(answers)!=len(questions):raise ValueError('EFFECT_REPORT_QUESTIONS_REQUIRED')
@@ -66,6 +68,10 @@ def assemble(*,mechanism,owner,implementation_sha256,deployment_sha256,workers,
         generation=generations,observed_sample_frequencies=sampled_counts,
         sampler_effect='TOKEN_DISTRIBUTION_NO_LOGITS_CHANGE_REQUIREMENT' if sampler else None,
         effect_grade=None,qualification_granted=False,full_logits_persisted=False)
+    if service_context is not None:
+        out.update(service_context)
+        from dcatpfi_tools.service_baseline import expand
+        expand(out) # validate the external original without copying it into output
     canonical(out);return out
 
 

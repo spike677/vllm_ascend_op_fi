@@ -49,6 +49,9 @@ def collect(*,create,rpc,send,actual,source_sha,root,variant='row21_param_pertur
     adapter=KVNonfiniteAdapter if variant in ROW40_VARIANTS else PersistentAdapter
     result=run(adapter(create,sender,identity,scalar_collector_factory=collector,consistency_contract=True),
         [q['prompt'] for q in questions['questions']],checkpoint=lambda raw:target.write_bytes(canonical(raw)+b'\n'))
+    from tools.effect_service_session import finish_or_defer
+    pending=finish_or_defer(result,target)
+    if pending is not None:return pending
     result['consistency_review']=review_files(result);raw=canonical(result)+b'\n';target.write_bytes(raw)
     page=summarize(result,raw);verify(page)
     (root/('effect_'+label+'_page.json')).write_bytes(canonical(page)+b'\n')

@@ -1,0 +1,133 @@
+"""Test-controller service baselines. No product lifecycle or permit changes."""
+import hashlib,time,uuid
+from pathlib import Path
+from .effect_raw import canonical,teacher_forcing_request,prompt_nll
+
+ACTIVE=None
+
+
+def key(questions,sampling):
+    return hashlib.sha256(canonical(dict(questions_sha256=questions['sha256'],generation_tokens=questions['generation_tokens'],sampling=sampling))).hexdigest()
+
+
+def original(path,record):
+    raw=canonical(record)+b'\n'
+    with Path(path).open('xb') as f:f.write(raw)
+    return dict(path=str(path),sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw))
+
+
+class ServiceCapture:
+    def __init__(self,boot,*,root,identities,worker_identity,profile,cross_process_only=False):
+        self.boot=boot;self.root=Path(root);self.cross=cross_process_only;self.plans={};self.pending=[]
+        self.record=dict(schema='dcat.service.baseline.v1',**identities,worker_identity=worker_identity,profile=profile,cases={})
+        self.reference=None
+
+    def prepare(self,plans):
+        global ACTIVE
+        if ACTIVE is not None:raise ValueError('SERVICE_CAPTURE_ALREADY_ACTIVE')
+        if not plans:raise ValueError('SERVICE_CAPTURE_CASES_REQUIRED')
+        try:
+            for plan in plans:
+                q=plan['questions'];sampling=plan['sampling'];case_id=key(q,sampling)
+                if case_id in self.plans:raise ValueError('SERVICE_CAPTURE_DUPLICATE_CASE')
+                self.plans[case_id]=plan
+                attempts=[]
+                from dcatpfi_tools.service_baseline import validate_case_baseline
+                for attempt in range(6):
+                    owner='service-baseline-'+uuid.uuid4().hex
+                    self.boot('effect_raw_install',owner=owner)
+                    replies={};phase_rows={};started=time.monotonic()
+                    for phase in ['baseline','repeat1']+(['repeat2'] if plan.get('batched') else []):
+                        self.boot('effect_raw_begin',phase=phase)
+                        replies[phase]=plan['sender']([i['prompt'] for i in q['questions']],sampling)
+                        phase_rows[phase]=self.boot('effect_raw_end')
+                    probe=dict(batched=bool(plan.get('batched')),workers=[dict(rank=rank,
+                        phases=[next(r['phase'] for r in rows if r['rank']==rank) for rows in phase_rows.values()]) for rank in (0,1)])
+                    try:validate_case_baseline(probe)
+                    except ValueError as error:
+                        attempts.append(dict(attempt=attempt,error=str(error),phases=probe,replies=replies))
+                        original(self.root/('service-warmup-'+case_id+'-'+str(attempt)+'.json'),attempts[-1])
+                        self.boot('effect_raw_close')
+                        if attempt==5:raise ValueError('SERVICE_BASELINE_UNSTABLE_AT_WARMUP_LIMIT') from error
+                    else:break
+                scores=[]
+                if plan.get('prompt_sender'):
+                    for choice in sorted(replies['baseline']['choices'],key=lambda c:c['index']):
+                        prompt=choice['prompt_token_ids'];logical=hashlib.sha256(canonical(dict(prompt=prompt,images=[]))).hexdigest()
+                        references=[[r['natural_sample_token_id'] for r in sorted(row['phase']['samples'],key=lambda r:r['position']) if r['logical_request']==logical] for row in phase_rows['baseline']]
+                        if len(references)!=2 or references[0]!=references[1] or len(references[0])!=q['generation_tokens']:
+                            raise ValueError('SERVICE_PROMPT_REFERENCE_RANK_JOIN')
+                        request=teacher_forcing_request(prompt,references[0],max_context=plan['max_context'])
+                        reply=plan['prompt_sender'](request)
+                        if len(reply.get('choices',[]))!=1:raise ValueError('SERVICE_PROMPT_REPLY_COUNT')
+                        scores.append(dict(logical_request=logical,**prompt_nll(reply['choices'][0],prompt,references[0])))
+                workers=self.boot('effect_raw_service_save',cache_key=case_id)
+                self.record['cases'][case_id]=dict(questions_sha256=q['sha256'],generation_tokens=q['generation_tokens'],
+                    sampling=sampling,batched=bool(plan.get('batched')),workers=workers,replies=replies,phase_rows=phase_rows,
+                    prompt_logprobs=scores,failed_warmup_attempts=len(attempts),collection_seconds=time.monotonic()-started)
+            self.reference=original(self.root/'service-baseline.json',self.record)
+            ACTIVE=self
+        except BaseException:
+            try:self.boot('effect_raw_close')
+            except Exception:pass
+            self.boot('effect_raw_service_release')
+            raise
+        return self.reference
+
+    def select(self,questions,sampling):
+        case_id=key(questions,sampling)
+        if case_id not in self.record['cases']:raise ValueError('SERVICE_BASELINE_REQUEST_SET_NOT_PREPARED')
+        return case_id,self.record['cases'][case_id]
+
+    def defer(self,result,target):
+        if not self.reference:raise ValueError('SERVICE_BASELINE_NOT_READY')
+        self.pending.append((result,Path(target)))
+        return dict(status='PENDING_SERVICE_CLOSING',qualification_granted=False,raw=original(target.with_suffix('.pending.json'),result))
+
+    def close(self):
+        global ACTIVE
+        closing=dict(schema='dcat.service.closing.v1',baseline_sha256=self.reference['sha256'],
+            **{k:self.record[k] for k in ('implementation_sha256','tool_manifest_sha256','worker_identity','profile')},cases={})
+        try:
+            for case_id,plan in self.plans.items():
+                self.boot('effect_raw_install',owner='service-closing-'+uuid.uuid4().hex,baseline_cache_key=case_id)
+                self.boot('effect_raw_begin',phase='closing')
+                reply=plan['sender']([q['prompt'] for q in plan['questions']['questions']],plan['sampling'])
+                self.boot('effect_raw_end');workers=self.boot('effect_raw_close')
+                closing['cases'][case_id]=dict(workers=workers,reply=reply)
+            closing['cache_release']=self.boot('effect_raw_service_release')
+            if sorted(r.get('rank',-1) for r in closing['cache_release'])!=[0,1] or any(r.get('service_cache_bytes')!=0 for r in closing['cache_release']):
+                raise ValueError('SERVICE_CACHE_RELEASE_UNPROVEN')
+            ref=original(self.root/'service-closing.json',closing)
+            from dcatpfi_tools.service_baseline import verify_closing
+            from dcatpfi_tools.records import load
+            from tools.product_effect_probe import summarize,verify
+            from tools.effect_consistency import review_files
+            results=[]
+            for result,target in self.pending:
+                result['service_closing']=ref
+                result['consistency_review']=review_files(result)
+                raw=canonical(result)+b'\n';target.write_bytes(raw)
+                if not self.cross:
+                    page=summarize(result,raw);verify(page)
+                    target.with_name(target.stem+'_page.json').write_bytes(canonical(page)+b'\n')
+                results.append(dict(mechanism=result['identity']['mechanism'],status=result['consistency_review']['status'],
+                    raw=dict(path=str(target),sha256=hashlib.sha256(raw).hexdigest())))
+            return dict(closing=ref,results=results)
+        finally:
+            ACTIVE=None
+            # Observer/cache cleanup is independent of fault leases. Failure to
+            # close the service must remain a failed closing, never qualification.
+
+    def abort(self):
+        global ACTIVE
+        try:
+            try:self.boot('effect_raw_close')
+            except Exception:pass
+            return self.boot('effect_raw_service_release')
+        finally:ACTIVE=None
+
+
+def finish_or_defer(result,target):
+    if ACTIVE is not None:return ACTIVE.defer(result,target)
+    return None

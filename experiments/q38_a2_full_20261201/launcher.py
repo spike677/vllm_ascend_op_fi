@@ -17,6 +17,7 @@ CASES['public_vision']=PUBLIC_PROBE+['--mechanism','17','--effect-probe']
 CASES['effect_visual']=PUBLIC_PROBE+['--mechanism','17','--effect-probe','--effect-raw']
 CASES['effect_nonfinite']=PUBLIC_PROBE+['--mechanism','39','--effect-probe','--effect-raw']
 CASES['effect_batch']=PUBLIC_PROBE+['--mechanism','batch','--batch-canary-negative','--effect-probe','--effect-raw']
+CASES['batch_no_injection']=PUBLIC_PROBE+['--mechanism','batch','--batch-no-injection-contrast']
 for _case in ('public_alias','public_matmul','public_quant31','public_over4','public_under4'):
     CASES['effect_'+_case]=CASES[_case]+['--effect-raw']
 CASES['public_controls']=PUBLIC_PROBE+['--mechanism','18','--negative-regression']
@@ -132,19 +133,30 @@ def read_env(path):
 
 def execute(job):
     cfg=read_env(job/'job.env');ev=job/'evidence';ev.mkdir(exist_ok=False)
+    frozen=(Path(cfg['SOURCE'])/'implementation_manifest.json').is_file()
+    if cfg['CASE'].startswith(('full_','cross_')) and not frozen:
+        raise ValueError('FINAL_PROFILE_FROZEN_IMPLEMENTATION_REQUIRED')
     script='set -euo pipefail\nsource /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\n'
+    if frozen:script+='python /source/experiments/q38_a2_full_20261201/frozen_snapshot.py > /evidence/window-identities.json\n'
     script+='python /source/experiments/q38_a2_full_20261201/image_preflight.py\n'
     script+='torchrun --nnodes=1 --node-rank=0 --master-addr=127.0.0.1 --master-port=29451 --nproc-per-node=2 /source/experiments/q38_a2_full_20261201/hccl_check.py\n'
     if cfg['CASE'] in ('smoke38','missing_rank38','effect_communication38','effect_shared_communication','full_communication','cross_communication'):
-        script+='g++ -std=c++17 -shared -fPIC -O2 -I/usr/local/Ascend/cann/aarch64-linux/include /source/experiments/blue_rows14_40_38_20261201/hccl_observe.cpp -ldl -o /evidence/libhccl_observe.so\n'
-        script+='sha256sum /evidence/libhccl_observe.so > /evidence/native-sha.txt\nexport LD_PRELOAD=/evidence/libhccl_observe.so\n'
+        if frozen:script+='export LD_PRELOAD=/source/native/libhccl_observe.so\n'
+        else:
+            script+='g++ -std=c++17 -shared -fPIC -O2 -I/usr/local/Ascend/cann/aarch64-linux/include /source/experiments/blue_rows14_40_38_20261201/hccl_observe.cpp -ldl -o /evidence/libhccl_observe.so\n'
+            script+='sha256sum /evidence/libhccl_observe.so > /evidence/native-sha.txt\nexport LD_PRELOAD=/evidence/libhccl_observe.so\n'
     if cfg['CASE'] in ('collective38_native','missing_rank38_native','effect_communication38_native','effect_shared_communication','full_communication','cross_communication'):
-        script+='python /source/experiments/blue_rows14_40_38_20261201/build_native.py --out /evidence\n'
-        script+='export BLUE_NATIVE_LIBRARY=/evidence/libblue_hccl_quant.so\n'
-        script+='export BLUE_NATIVE_SHA256=$(sha256sum /evidence/libblue_hccl_quant.so | cut -d " " -f 1)\n'
-        script+='export LD_PRELOAD=/evidence/libblue_hccl_quant.so\n'
-    if cfg['CASE'] in ('effect_shared_communication','full_communication','cross_communication'):script+='export LD_PRELOAD=/evidence/libhccl_observe.so:/evidence/libblue_hccl_quant.so\n'
-    script+='exec '+shlex.join(run_command(cfg['CASE'],json.loads(cfg['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in cfg else None))+'\n'
+        binary='/source/native/libblue_hccl_quant.so' if frozen else '/evidence/libblue_hccl_quant.so'
+        if not frozen:script+='python /source/experiments/blue_rows14_40_38_20261201/build_native.py --out /evidence\n'
+        script+='export BLUE_NATIVE_LIBRARY='+binary+'\n'
+        script+='export BLUE_NATIVE_SHA256=$(sha256sum '+binary+' | cut -d " " -f 1)\n'
+        script+='export LD_PRELOAD='+binary+'\n'
+    if cfg['CASE'] in ('effect_shared_communication','full_communication','cross_communication'):
+        directory='/source/native' if frozen else '/evidence'
+        script+='export LD_PRELOAD='+directory+'/libhccl_observe.so:'+directory+'/libblue_hccl_quant.so\n'
+    command=run_command(cfg['CASE'],json.loads(cfg['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in cfg else None)
+    if frozen:command=['/source/native/libdcat_postwrite.so' if x=='/native/libdcat_postwrite.so' else x for x in command]
+    script+='exec '+shlex.join(command)+'\n'
     with (job/'cmd.sh').open('x') as f:f.write(script)
     name='dcat-q38-'+job.parent.name+'-'+job.name
     args=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=q38-full','--network','none','--cpus','12','--memory','64g','--shm-size','4g']

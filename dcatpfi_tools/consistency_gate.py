@@ -25,7 +25,8 @@ def verify(record, base):
     for reason in (bundle.get('documented_no_effect') or {}).values():
         if not isinstance(reason,dict) or not reason.get('reason'):raise Refusal('CONSISTENCY_NO_EFFECT_REASON_REQUIRED')
         original(dict(path=reason.get('evidence_path'),sha256=reason.get('evidence_sha256')))
-    checked=review_three(cycles,documented_no_effect=bundle.get('documented_no_effect'))
+    checked=review_three(cycles,documented_no_effect=bundle.get('documented_no_effect'),
+        service_closing=bundle.get('service_closing'),base=base)
     if checked['status']!='PASSED':raise Refusal('CONSISTENCY_NOT_PASSED:'+','.join(checked['issues']))
     raw=original(bundle.get('product_effect_raw'))
     scopes=raw.get('scopes',[])+([raw['reopen_scope']] if raw.get('reopen_scope') else [])
@@ -53,6 +54,6 @@ def verify(record, base):
         if classes.get(cycle.get('mechanism'))!=record['class_id']:raise Refusal('CONSISTENCY_CROSS_PROCESS_WRONG_CLASS')
         for key in ('implementation_sha256','deployment_sha256'):
             if cycle.get(key)!=record.get(key):raise Refusal('CONSISTENCY_CROSS_PROCESS_IDENTITY_MISMATCH')
-    cross_check=review_processes(*cross)
+    cross_check=review_processes(*cross,service_closings=bundle.get('cross_process_closings'),base=base)
     if cross_check['status']!='PASSED':raise Refusal('CONSISTENCY_CROSS_PROCESS_NOT_PASSED:'+','.join(cross_check['issues']))
     return dict(status='PASSED',same_process=checked,cross_process=cross_check,qualification_granted=False)
