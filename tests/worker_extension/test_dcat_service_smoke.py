@@ -2,7 +2,21 @@ import json,os,tempfile,unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import patch
-from dcat_smoke import run
+from dcat_smoke import run,validate_audit
+
+
+class DcatAudit(unittest.TestCase):
+    def test_all_ranks_and_all_resources_are_required(self):
+        import copy
+        rows=[dict(rank=r,leases=0,owners=0,bindings=0,wrappers=0,permit_present=False) for r in (0,1)]
+        validate_audit(rows);validate_audit(rows,unpermitted=True)
+        for mutate in (lambda v:v.pop(),lambda v:v[1].update(rank=0),
+                       lambda v:v[0].pop('bindings'),lambda v:v[0].update(wrappers=1),
+                       lambda v:v[0].update(bindings=1),lambda v:v[0].update(owners=False)):
+            bad=copy.deepcopy(rows);mutate(bad)
+            with self.assertRaisesRegex(RuntimeError,'ALL_RANK_AUDIT'):validate_audit(bad)
+        rows[0]['permit_present']=True
+        with self.assertRaisesRegex(RuntimeError,'ALL_RANK_AUDIT'):validate_audit(rows,unpermitted=True)
 
 
 @unittest.skipUnless(os.name=='posix','real Unix product transport')
@@ -49,7 +63,7 @@ class DcatServiceSmoke(unittest.TestCase):
             repo=Path(__file__).resolve().parents[2]
             with patch.dict(os.environ,{'PYTHONPATH':str(repo)+os.pathsep+str(repo/'src')}):
                 result=run(root/'smoke',client,control('request',dict(choices=[dict(text='cpu fixture only')])),
-                    lambda:[dict(rank=r,leases=0,owners=0) for r in (0,1)],metadata_path=metadata,other_client=other)
+                    lambda:[dict(rank=r,leases=0,owners=0,bindings=0,wrappers=0) for r in (0,1)],metadata_path=metadata,other_client=other)
             self.assertEqual(calls,['enable','request','status','status','disable','detach'])
             self.assertEqual(result['status'],'PASSED')
             self.assertEqual(len(result['commands']),11)

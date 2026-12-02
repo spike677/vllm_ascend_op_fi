@@ -8,6 +8,16 @@ import hashlib,json,os,socket,struct,subprocess,sys,threading
 from pathlib import Path
 
 
+def validate_audit(rows, *, unpermitted=False):
+    if (not isinstance(rows,list) or len(rows)!=2
+            or any(type(r.get('rank')) is not int for r in rows)
+            or sorted(r['rank'] for r in rows)!=[0,1]
+            or any(type(r.get(k)) is not int or r[k]!=0 for r in rows
+                   for k in ('leases','owners','bindings','wrappers'))
+            or unpermitted and any(r.get('permit_present') is not False for r in rows)):
+        raise RuntimeError('DCAT_SMOKE_ALL_RANK_AUDIT_NOT_ZERO')
+
+
 def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/metadata.json',other_client=None,read_only=False):
     from dcatpfi_tools.records import digest, export_cfe
     from demoncat.runtime.vllm_ascend.worker_extension.product_cli import TrustedProductSession
@@ -93,8 +103,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         command('list fault',code=name);command('show '+name,code=name)
         if read_only:
             result['audit']=audit()
-            if any(any(r.get(k)!=0 for k in ('leases','owners','bindings','wrappers')) or r.get('permit_present') is not False for r in result['audit']):
-                raise RuntimeError('ENTRY_CENSUS_MUST_REMAIN_UNBOUND_AND_UNPERMITTED')
+            validate_audit(result['audit'],unpermitted=True)
             result['status']='READ_ONLY_ENTRY_PASSED';result['read_only']=True;save();return result
         command('inject '+name)
         for registry in (False,True):
@@ -107,8 +116,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         for registry in (False,True):
             command(('disable ' if registry else 'clean ')+name,registry=registry,expected=4,code='PRODUCT_SESSION_NOT_ACTIVE')
         result['audit']=audit()
-        if not result['audit'] or any(any(r.get(k)!=0 for k in ('leases','owners')) for r in result['audit']):
-            raise RuntimeError('DCAT_SMOKE_AUDIT_NOT_ZERO')
+        validate_audit(result['audit'])
         if errors:raise RuntimeError('DCAT_SMOKE_TRANSPORT_FAILED:'+repr(errors))
         result['status']='PASSED';save();return result
     except BaseException as error:
