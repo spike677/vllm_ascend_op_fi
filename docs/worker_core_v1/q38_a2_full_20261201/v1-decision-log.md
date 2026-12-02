@@ -507,3 +507,15 @@ external.row40_cross_block：三循环独立审查及便携证据门禁通过；
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
 
 补充范围与效果说明：39mr只覆盖W8A8本地列分片的选定单元，不给非量化或归约后输出授予资格；范围记录SHA `c9e030dc6d0b52b3fb83055c6ac65038fbd600df103ea0544c47b9f2ad77a6c6`。row40 cross-block从位置1出现非有限logits；NLL/PPL/KL不可用，保留null及原因。JS、top1和relative L2来自仍有限的首位置子集（16个rank-local位置），不能解读为整个故障轨迹正常；极小负JS为数值舍入，原件不改。三循环及OFF/health仍按完整指纹审查。
+
+## D068 · 2026-12-02T20:58:56.548632+00:00 · 新收尾项审查与续跑
+
+41.tail_column：三循环独立审查及便携证据门禁通过；163.295秒，实际目标16。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":768,"attempted":768,"changed":768,"consumed":768,"eligible":768,"failed":0,"observed":1024,"restored":768}},{"rank":1,"counts":{"applied":768,"attempted":768,"changed":768,"consumed":768,"eligible":768,"failed":0,"observed":1024,"restored":768}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":384,"attempted":384,"changed":384,"consumed":384,"eligible":384,"failed":0,"observed":512,"restored":384}},{"rank":1,"counts":{"applied":384,"attempted":384,"changed":384,"consumed":384,"eligible":384,"failed":0,"observed":512,"restored":384}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":384,"attempted":384,"changed":384,"consumed":384,"eligible":384,"failed":0,"observed":512,"restored":384}},{"rank":1,"counts":{"applied":384,"attempted":384,"changed":384,"consumed":384,"eligible":384,"failed":0,"observed":512,"restored":384}}]}]`。
+
+离线ΔNLL=0.0973772843629524，PPL比=1.102276166741324，非有限数=0。汇总R1-cache41-summary.json SHA `15c73dbba7ccc50ffb9e8e8ec75617dd580908ea66dce6f6599463cabace0143`；原件索引SHA `baf82ed7a6a96d9ee7abc738f080accd0bc13d857ea929867a286d66ac8531f3`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+41适用性：native_kv41.py只把已证明同请求writer/consumer的paged decode列为eligible；prefill明确记录PREFILL_DIRECT_KV_NOT_PAGED_DECODE。首循环两rank各observed=1024、eligible=768，后两循环512/384，不把被观测的prefill冒充已注入。34项现已审查，R1尚待全服务收尾和隔离撤销，row24与alias留在修复窗口。
