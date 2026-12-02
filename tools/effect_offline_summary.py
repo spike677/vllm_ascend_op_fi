@@ -66,7 +66,11 @@ def summarize(record):
     top=[s['top1_equal'] for s in fault if type(s.get('top1_equal')) is bool]
     changes=[g.get('first_divergence') for g in record.get('generation',[]) if type(g.get('first_divergence')) is int]
     text=[g['base_text']!=g['fault_text'] for g in record.get('generation',[]) if all(k in g for k in ('base_text','fault_text'))]
-    labels=Counter(str(a.get('answer_review','UNREVIEWED')) for a in record.get('answers',[]))
+    labels=Counter()
+    for answer in record.get('answers',[]):
+        review=answer.get('answer_review')
+        label=review.get('label') if isinstance(review,dict) else review
+        labels[label if isinstance(label,str) and label else 'UNREVIEWED']+=1
     prompt=prompt_summary(record.get('prompt_logprobs'),nonfinite=bool(nonfinite))
     return dict(mechanism=record['mechanism'],owner=record['owner'],
         delta_nll_mean=delta,ppl_ratio=ppl,nll_reason=nll_reason,forced_decode_positions=len(nll),

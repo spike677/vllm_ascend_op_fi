@@ -91,3 +91,9 @@ LM-head R1 三循环已独立重审通过，非目标词表 rank 有真实调用
 选择：采集器保存既有 capabilities 调用的两个原始返回体，不增加 RPC，不改产品；旧原件不追写。R1 持久文本环境记为草稿，range 明确标注按当次源码推导，vLLM 的完整 distribution 版本与 Worker 版本分列。
 证据：`R1-persistent-profile-facts.json`；相关固定镜像 CPU `cpu-1796221007767903100.json`，32 项全部通过，SHA256 `47da68c8e3584d3d3ef77b37081a152dd391972902f0ababe4ad4369e64d5257`。
 重测范围：新增后续采集字段，不改变旧验收/效果指纹；产品仍为 R3 实现身份，不重跑已经收尾项。
+
+## D012 · 2026-12-02T22:21:15+08:00 · 首六项分段收尾
+
+R1 的 row14_int8_token_post、row2_faulty_requant、row40_in_block、row12_lm_head_weight、row2_param_perturb、3.act_fn_output_mantissa3_round 三循环及第6项分段检查点独立审查通过。检查点 SHA256 `f3369d8a18a01a3e9dd03c3da20e9a8915d9627931769f39e0611cdbaadae1ff`，审查见 `R1-checkpoint6-review.json`。
+这六项按检查点保护，不因后续单项失败自动重跑；仍需 RF 等价及 L3/P5。row24 仍为工具修复后待三循环，不计入这六项。
+离线效果汇总发现 answer_review 为结构化对象，旧工具按整个对象字符串计数；现改按 label 汇总，5 项 CPU 测试通过，仅重新计算派生报告，不改原件或产品。

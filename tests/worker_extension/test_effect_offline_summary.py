@@ -42,3 +42,12 @@ class OfflineSummary(unittest.TestCase):
         result=summarize(r)
         self.assertEqual(result['nll_reason'],'FORCED_DECODE_NLL_INCOMPLETE')
         self.assertIsNone(result['ppl_ratio'])
+
+    def test_answer_review_counts_group_real_structured_labels_not_answer_text(self):
+        r=self.record();r['answers']=[
+            dict(answer_review=dict(label='TRUNCATED_REVIEW_REQUIRED',actual_answer='4')),
+            dict(answer_review=dict(label='TRUNCATED_REVIEW_REQUIRED',actual_answer='18')),
+            dict(answer_review=dict(label='MATCHES_FIXED_ANSWER')),
+            dict(answer_review='legacy-label'),dict(answer_review=None)]
+        self.assertEqual(summarize(r)['answer_review_counts'],
+            dict(TRUNCATED_REVIEW_REQUIRED=2,MATCHES_FIXED_ANSWER=1,**{'legacy-label':1,'UNREVIEWED':1}))
