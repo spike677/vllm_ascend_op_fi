@@ -46,6 +46,8 @@ class Registration(unittest.TestCase):
   targets=['model.actual.norm']
   p=self.root/'census.json';p.write_text(json.dumps(dict(implementation_sha256=self.identity,deployment_sha256=self.deploy,mechanisms=[dict(mechanism='18.api_half',resolved_targets=targets,resolved_target_count=1)])))
   self.record.update(resolved_targets=targets,census=dict(path=p.name,sha256=sha_file(p)))
+  from consistency_fixture import write
+  write(self.root,self.record)
  def generated(self,record=None):
   record=record or self.record
   return generate(META,dict(implementation_sha256=self.identity,records=[record]),{'18.api_half':record['admission']},self.root)
@@ -53,9 +55,18 @@ class Registration(unittest.TestCase):
   first=self.generated();self.assertEqual(first,self.generated());verify_l3(first['records'])
   r=dict(first['records'][0]);h=r.pop('registration_sha256');self.assertEqual(h,digest(r))
  def test_each_evidence_missing_refuses(self):
-  for key in ('result','effect','review','admission','census'):
+  for key in ('result','effect','review','admission','census','consistency'):
    r=copy.deepcopy(self.record);r[key]={}
    with self.subTest(key=key),self.assertRaises(Refusal):self.generated(r)
+ def test_consistency_must_be_recomputed_from_originals(self):
+  p=self.root/'consistency-cycle2.json';data=load(p);data['owner']='changed-owner';p.write_text(json.dumps(data))
+  bundle=self.root/'consistency-bundle.json';b=load(bundle);b['cycles'][2]['sha256']=sha_file(p);b['status']='PASSED'
+  bundle.write_text(json.dumps(b));self.record['consistency']['sha256']=sha_file(bundle)
+  with self.assertRaisesRegex(Refusal,'CONSISTENCY_NOT_PASSED'):self.generated()
+ def test_cycle_two_cannot_be_reused_as_reopen_evidence(self):
+  p=self.root/'consistency-bundle.json';b=load(p);b['cycles'][2]=b['cycles'][1]
+  p.write_text(json.dumps(b));self.record['consistency']['sha256']=sha_file(p)
+  with self.assertRaisesRegex(Refusal,'DISTINCT_CYCLE'):self.generated()
  def test_file_mutation_refuses(self):
   (self.root/'result.json').write_text('{}')
   with self.assertRaisesRegex(Refusal,'SHA_MISMATCH'):self.generated()

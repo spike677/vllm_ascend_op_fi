@@ -977,5 +977,5 @@
       "status": "PENDING_NEW_PROCESS_EVIDENCE"
     }
   ],
-  "cross_process_execution": "Group representatives by profile; launch one new service per profile; replay sequentially on that new Worker group. Do not reuse previous Worker PIDs or old source snapshots."
+  "cross_process_execution": "Group representatives by profile; launch one new service per profile; replay sequentially on that new Worker group. Require different observed process_start_identity for every rank; container-local PIDs may repeat. Do not reuse old source snapshots."
 }

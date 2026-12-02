@@ -9,6 +9,7 @@ for folder in ['src','fault_injection','tools','dcatpfi_tools','tests/worker_ext
 for folder in ['experiments/blue_rows14_40_38_20261201','experiments/blue_rows28_6_8_20261201','experiments/q38_a2_full_20261201']:
     paths.extend((REPO/folder).glob('*.py'));paths.extend((REPO/folder).glob('*.cpp'))
 files={p.relative_to(REPO).as_posix():p.read_bytes() for p in paths}
+files['dcatpfi_tools/metadata.json']=(REPO/'dcatpfi_tools/metadata.json').read_bytes()
 buf=io.BytesIO()
 with tarfile.open(fileobj=buf,mode='w:gz') as tf:
     for name,raw in files.items():

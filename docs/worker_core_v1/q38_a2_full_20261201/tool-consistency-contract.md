@@ -10,7 +10,7 @@
 
 确定性路径要求逐位相同。B8 不同指纹须由独立测得的底噪界限审查；当前审查器不会自动将差异当作底噪放行。无效果请求必须附具体原因和证据 SHA。E0 仍不可 FORMAL_PASS。
 
-跨进程复现按 p4-regression-plan.json 的 cross_process_representatives 执行：每个 class_id 一个代表，相同 profile 共用一个新服务依次验证；Worker PID 不得与首轮相同，源码和部署身份必须相同。计划不是实测证据。
+跨进程复现按 p4-regression-plan.json 的 cross_process_representatives 执行：每个 class_id 一个代表，相同 profile 共用一个新服务依次验证；Worker 的 process_start_identity 必须与首轮不同（不能只比较容器内 PID），源码和部署身份必须相同。计划不是实测证据。
 
 ## 命令语义与触发条件
 
@@ -40,3 +40,13 @@ EFFECT-RAW 的 request_timings 记录各阶段单请求 wall time（包含排队
 本轮 457 个机制/Host/Worker 文件与 c6d7f450 逐字节一致，详见 consistency-runtime-byte-comparison.json。
 
 最终工具快照完整 CPU：451 项、449 通过、2 项既有跳过，记录 cpu-1796180283137221700.json。之后仅更正元数据第6行 position 的零基边界说明（≥4096），没有修改可执行 Python。
+
+## FORMAL_PASS 原件门禁
+
+安装包内 dcatpfi_tools.consistency_gate 在生成正式 L3 时强制读取 consistency 引用（path/SHA）。其原件 schema 为 dcat.tool_consistency.bundle.v1，包含机制/class_id/实现/部署身份、cycles 三个 EFFECT-RAW 引用、product_effect_raw 原始三循环控制回执，以及 cross_process 两个代表项原件引用。第三循环 cycle_index 必须为 2，禁止拿第二循环文件充数。它重新计算完整指纹和命中关系，核对各循环的 rank/owner、覆盖与三项恢复。跨进程代表项必须同故障类、同冻结身份和部署。
+
+进程身份使用 Worker 已有 process_start_identity（boot ID、PID、进程启动 ticks）及 worker_start_identity；容器复用 PID 不等于进程相同，单有不同 PID 也不足以替代启动身份。所有这些检查属于工具登记审查，不更改产品 Host/Worker。
+
+如果某请求无效果，说明必须带 evidence_path/evidence_sha256，正式门禁验证原件。缺失三循环或跨进程原件时，旧的 PASSED 字样、两 owner 历史结果和手填计数都不能生成新的 FORMAL_PASS。当前没有生成任何正式登记。
+
+登记门禁整合后的完整 CPU 为 454 项、452 通过、2 项既有跳过，记录 cpu-1796180778998560700.json。新增 gate 只作用于 L3 原件审查；正在运行的 31cb8cdd… 快照未包含该后续审查文件，其 NPU 结果仍按原快照登记，不合称最终冻结结果。

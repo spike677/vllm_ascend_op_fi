@@ -16,13 +16,13 @@ class Consistency(unittest.TestCase):
                     hits.append(dict(site='actual.norm',call_serial=i*4+position+1,applied=True,requests=[dict(logical_request=logical,generation_position=position)]))
                     hidden.append(dict(requests=[dict(logical_request=logical,generation_position=position)],tensors=[dict(sha256='c'*64)]))
             workers.append(dict(rank=rank,retained_tensor_bytes=0,phases=[dict(phase='fault',logits=rows,hidden_calls=hidden,hit_observations=[dict(status='ACTUAL_SITE_EVENTS',hits=hits)])]))
-        return dict(owner=owner,mechanism='18.api_half',implementation_sha256='d'*64,deployment_sha256='e'*64,workers=workers,worker_identity=[dict(rank=r,pid=r+1) for r in (0,1)])
+        return dict(owner=owner,mechanism='18.api_half',implementation_sha256='d'*64,deployment_sha256='e'*64,workers=workers,worker_identity=[dict(rank=r,pid=r+1,process_start_identity=f'proc:fixture:{r+1}:10',worker_start_identity=f'w{r}') for r in (0,1)])
 
     def test_three_cycles_and_cross_process_full_fingerprints(self):
         a,b=self.record('a'),self.record('b')
         self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'PASSED')
         self.assertEqual(review_processes(a,b)['status'],'NOT_PASSED')
-        b['worker_identity']=[dict(rank=r,pid=r+100) for r in (0,1)]
+        b['worker_identity']=[dict(rank=r,pid=r+100,process_start_identity=f'proc:fixture:{r+100}:20',worker_start_identity=f'new{r}') for r in (0,1)]
         self.assertEqual(review_processes(a,b)['status'],'PASSED')
 
     def test_hidden_hit_and_unexplained_zero_effect_fail_closed(self):
@@ -61,3 +61,12 @@ class Consistency(unittest.TestCase):
             elif kind=='decode':c['workers'][0]['phases'][0]['logits'].pop()
             else:c['workers'][0]['phases'][0]['hit_observations'][0]['hits'].pop()
             with self.subTest(kind=kind):self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
+
+    def test_pid_namespace_reuse_requires_actual_new_process_start(self):
+        a,b=self.record('a'),self.record('b')
+        for row in b['worker_identity']:
+            row['process_start_identity']=f"proc:fixture:{row['pid']}:20"
+            row['worker_start_identity']='new'+str(row['rank'])
+        self.assertEqual(review_processes(a,b)['status'],'PASSED')
+        b['worker_identity'][0]['process_start_identity']=a['worker_identity'][0]['process_start_identity']
+        self.assertEqual(review_processes(a,b)['status'],'NOT_PASSED')

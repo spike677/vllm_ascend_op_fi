@@ -108,6 +108,8 @@ def verify_evidence(record,base):
             if len({(r['start'],r['end'],r['guard'],r['sha']) for r in rows})!=1:raise Refusal('VOCAB_OWNERSHIP_CHANGED_BETWEEN_OWNERS')
     for field in ('deployment_sha256','mode','mechanism'):
         if ad.get(field)!=record.get(field):raise Refusal('ADMISSION_IDENTITY_MISMATCH:'+field)
+    from .consistency_gate import verify as verify_consistency
+    verify_consistency(record,base)
 
 def generate(metadata,inputs,admissions,base):
     validate_metadata(metadata);by={r['mechanism']:r for r in inputs['records']}

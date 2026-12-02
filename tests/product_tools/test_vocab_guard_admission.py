@@ -19,6 +19,8 @@ class VocabGuardAdmission(unittest.TestCase):
         return d
     def run_record(self,d):
         p=self.root/'admission.json';p.write_text(json.dumps(d));self.record['admission']['sha256']=sha_file(p)
+        from consistency_fixture import write
+        write(self.root,self.record)
         verify_evidence(self.record,self.root)
     def test_vocab_owner_and_observed_nonowner_are_distinct(self):self.run_record(self.prepare())
     def test_unproven_skip_overlap_split_and_false_write_refused(self):
