@@ -67,6 +67,13 @@ class Registration(unittest.TestCase):
   p=self.root/'consistency-bundle.json';b=load(p);b['cycles'][2]=b['cycles'][1]
   p.write_text(json.dumps(b));self.record['consistency']['sha256']=sha_file(p)
   with self.assertRaisesRegex(Refusal,'DISTINCT_CYCLE'):self.generated()
+ def test_registration_rejects_missing_full_recovery_even_with_passing_canary(self):
+  p=self.root/'consistency-cycle2.json';data=load(p)
+  data['workers'][1]['phases']=[x for x in data['workers'][1]['phases'] if x['phase']!='health']
+  p.write_text(json.dumps(data))
+  bundle=self.root/'consistency-bundle.json';b=load(bundle);b['cycles'][2]['sha256']=sha_file(p)
+  bundle.write_text(json.dumps(b));self.record['consistency']['sha256']=sha_file(bundle)
+  with self.assertRaisesRegex(Refusal,'FULL_BASELINE_REPEAT_RECOVERY_PHASES_REQUIRED'):self.generated()
  def test_file_mutation_refuses(self):
   (self.root/'result.json').write_text('{}')
   with self.assertRaisesRegex(Refusal,'SHA_MISMATCH'):self.generated()

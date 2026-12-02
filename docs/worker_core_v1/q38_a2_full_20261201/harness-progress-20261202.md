@@ -6,10 +6,10 @@
 | --- | --- | --- |
 | 文本公共入口 | 18.api_half、22.wrong_row | owner A/B/B 三循环开发审查通过；最终身份待回归 |
 | 视觉 | 17.spatial_padding | 修正图片关联后三循环独立审查通过；其余 8 项接入同一工具，待最终身份实测 |
-| 非有限 | 39.output_proxy | 全量计数与首次边界关联工具已写，A2 三循环运行中 |
-| Native | 20.buffer_substitute | 复用既有 Native 库的三循环入口已准备，待非有限首项完成 |
-| 持久区 | external.row21_param_perturb | 待接三循环 |
-| 通信 | 第 38 行通信入口 | 待接三循环 |
+| 非有限 | 39.output_proxy | A2 三循环及补强恢复审查通过；最终身份待回归 |
+| Native | 20.buffer_substitute | A2 三循环及补强恢复审查通过；最终身份待回归 |
+| 持久区 | external.row21_param_perturb | 工具已接，宿主同 owner 重开例外待批准；尚未三循环实机 |
+| 通信 | 第 38 行通信入口 | 16-token 工具已接；待持久区首代表之后实机 |
 
 ## 视觉首轮失败的确定原因
 
@@ -29,7 +29,9 @@
 
 原始 effect_39.json 为 422368307 字节、SHA 7c7566e5b132e8ae7b11dbcf789eca7e3a38f20bec4a5d4a8d77c76ebb3772c9；一页总结 2747 字节、SHA d3f909684c8f3febeac7ae638e1f434412e2193bd1ab61d3ab71032147f21537。窗口北京时间 12:09:01—12:25:36；停止卡 5 inplaceuniform、卡 2 op14-op6 外部实例，名称/镜像/完整 ID 见 effect-nonfinite39-window.json；12:25:36 已撤销监控，未修改派发配置。
 
-Native 20 首代表随后启动：p1-1796185602545014424，清单 SHA 2ff9fbacc6a16b15d78608ce2144f3d5c285377f5c824ed38acce72946b36b96。尚待结果，不作为通过证据。
+Native 20 首代表完成：p1-1796185602545014424，清单 SHA 2ff9fbacc6a16b15d78608ce2144f3d5c285377f5c824ed38acce72946b36b96，937.01 秒、exit 0。effect-native20-strict-review.json 独立审查 PASSED；owner A=805cf1fa…、B=c5febe07…、第三循环同 B。每 rank 每循环的 observed/eligible/attempted/applied/changed/consumed/restored 均 21888，failed=0；rank0 changed_elements=1395589，rank1=1395602，三循环一致。8 题 × 4 位置完整 hidden/logits、实际命中指纹一致，repeat1/OFF/health 全量逐位恢复，消费者、区域恢复、资源清零和金丝雀通过。
+
+原始 effect_20.json 为 571089312 字节、SHA 29c9772843abb5b55d9caec0e5528813232192a18dbd7fab102aaa576a5eaf72；来源与逐文件 SHA 在 evidence/nat20/sources.json。整批原件约 650 MB，超出拉取工具旧的 512 MiB 传输预算，已明确调为 768 MiB 有界预算；未删减原件或降低证据门限。窗口北京时间 12:26:42—12:42:34，未额外停止外部实例，结束已撤销隔离，见 effect-native20-window.json。
 
 首轮隔离：北京时间 11:45:17 开始，11:52:09 结束；停止仅占卡 2 的 pt-930-pointwise-inplacenormaltensor-d2 和仅占卡 5 的 pt-930-pointwise-inplacerandom-d5，镜像均为 cann:9.3.0-910b-ttk。未改派发配置、未删除容器；窗口结束停止监控。绝对时间与容器 ID 见 visual-first-window-failed.json。
 
@@ -63,3 +65,5 @@ CPU 原件 cpu-1796184110600927100.json：同一个 PersistentProductClient 完�
 已请求允许在 persistent_product_host.py 的 enable 中、设置 bound 之前增加两行：若存在前一循环的非 rollback 恢复记录，调用现有 `_renew_restored_cycle()`。该函数已核对完整恢复、实际子客户端释放、Worker 启动身份，保留原 owner 并创建新的底层客户端。尚未修改该宿主文件。由于当前任务只允许 product_host.py 与第 3 行相关文件变化，批准前保留失败测试，不隐藏或跳过。其余类别的工具和实机工作不受此确认阻塞。
 
 完整 CPU 检查 cpu-1796185449970188200.json：475 tests，2 个有理由的历史 skip；唯一失败测试是本节的持久宿主重开，两个 subtest（1 rank、2 rank）各报一次错误，其余通过。当前门禁为 NOT_PASSED，不能冻结。`git diff --name-only c6d7f450 -- src fault_injection` 仍只列 product_host.py。
+
+最新完整 CPU 检查 cpu-1796186810673905300.json：478 tests，唯一失败测试仍是持久宿主重开（1 rank、2 rank 两个 subtest 错误），2 个历史 skip，其余通过。严格恢复门禁引出的五个登记夹具错误已修复：补齐合成的 baseline/repeat/OFF/health 原件，不改审查规则；另增端到端负例，证明金丝雀通过但缺少 health 全量原件时仍拒绝登记。44 项登记与一致性专项测试通过。当前不能冻结。

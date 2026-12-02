@@ -19,13 +19,16 @@ files['source_manifest.json']=r.parent.parent/'source/source_manifest.json'
 for name in ('summary.json','isolation.jsonl'):
  p=r.parent.parent/name
  if p.is_file():files[name]=p
-assert sum(p.stat().st_size for p in files.values())<=512*1024*1024
+# Native 20's complete three-cycle controls are 650 MB. Preserve all originals,
+# including legacy controls, with an explicit bounded 768 MiB transfer budget.
+assert sum(p.stat().st_size for p in files.values())<=768*1024*1024, 'EVIDENCE_TRANSFER_BUDGET_EXCEEDED'
 buf=io.BytesIO()
 with tarfile.open(fileobj=buf,mode='w:gz') as t:
  for name,p in sorted(files.items()):t.add(p,arcname=name,recursive=False)
 sys.stdout.buffer.write(buf.getvalue())
 '''.replace('ROOT',repr(remote))
-    result=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=code.encode(),capture_output=True,check=True)
+    result=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=code.encode(),capture_output=True)
+    if result.returncode:raise RuntimeError(result.stderr.decode('utf8',errors='replace'))
     target.mkdir(parents=True,exist_ok=False);mapping={}
     with tarfile.open(fileobj=io.BytesIO(result.stdout),mode='r:gz') as archive:
         for index,member in enumerate(archive):

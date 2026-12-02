@@ -18,7 +18,20 @@ def write(root,record):
                     logits.append(dict(logical_request=logical,position=pos,statistics=dict(base_sha256='a'*64,fault_sha256='b'*64,fault_nonfinite=dict(nan=0,posinf=0,neginf=0))))
                     hits.append(dict(site='actual.module',call_serial=q*4+pos,applied=True,requests=[join]))
                     hidden.append(dict(requests=[join],tensors=[dict(sha256='c'*64)]))
-            workers.append(dict(rank=rank,retained_tensor_bytes=0,phases=[dict(phase='fault',logits=logits,hidden_calls=hidden,hit_observations=[dict(status='ACTUAL_SITE_EVENTS',hits=hits)])]))
+            finite=dict(elements=5,nan=0,posinf=0,neginf=0)
+            for call in hidden:
+                for tensor in call['tensors']:tensor['nonfinite']=copy.deepcopy(finite)
+            baseline=[dict(logical_request=r['logical_request'],position=r['position'],prefix_sha256='p',
+                sha256='a'*64,nonfinite=copy.deepcopy(finite)) for r in logits]
+            clean=[dict(logical_request=r['logical_request'],position=r['position'],prefix_sha256='p',
+                statistics=dict(same_prefix=True,base_sha256='a'*64,fault_sha256='a'*64,
+                    fault_nonfinite=copy.deepcopy(finite))) for r in logits]
+            phases=[dict(phase='fault',logits=logits,hidden_calls=copy.deepcopy(hidden),
+                hit_observations=[dict(status='ACTUAL_SITE_EVENTS',hits=hits)]),
+                dict(phase='baseline',logits=baseline,hidden_calls=copy.deepcopy(hidden))]
+            phases.extend(dict(phase=name,logits=copy.deepcopy(clean),hidden_calls=copy.deepcopy(hidden))
+                for name in ('repeat1','off','health'))
+            workers.append(dict(rank=rank,retained_tensor_bytes=0,phases=phases))
         data={k:record[k] for k in ('mechanism','implementation_sha256','deployment_sha256')}
         data.update(cycle_index=index,owner=owner,workers=workers,worker_identity=[dict(rank=r,pid=r+100,process_start_identity=f'proc:fixture:{r+100}:10',worker_start_identity=f'w{r}') for r in (0,1)])
         records.append(data);refs.append(save('consistency-cycle'+str(index),data))
