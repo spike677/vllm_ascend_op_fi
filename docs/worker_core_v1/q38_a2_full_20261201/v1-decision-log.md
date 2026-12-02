@@ -707,3 +707,9 @@ external.row38_entry_int8：三循环独立审查及便携证据门禁通过；9
 离线ΔNLL=0.2066585668675539，PPL比=1.22956268666384，非有限数=0。汇总R6-comm-entry-summary.json SHA `54e1807c5a38d40b844ec337e93491ae8bd5a940f17f50fa88aefb8f2dd50738`；原件索引SHA `663c1a0828ea2bb7f08100a7f0aea0d960a28b11b9ff58c4d3a3ec9fb128f56a`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R6通信窗口，不重跑已收尾项。
+
+## D092 · 2026-12-02T22:58:49.081754+00:00 · 通信收尾、RF试点启动
+
+通信2项三循环与服务收尾通过，477安装源码核对、exit0、隔离end；审查SHA `dfa5a1c5193dd8eab4e80beee9721fa7a7922c1c28d48af06ccefa1e4c427940`。49项中48项验收侧通过，alias1项关闭；正式资格仍待RF/L3。最终计划42次运行、20个类别/部署分组，SHA `1863210da121261043b0750db218f387b9601cb8215aafbaa594d17f2827f09b`。
+
+环境身份不变且旧容器退出后，启动RF三项试点：row14_fp8_head_post、18.api_half、module_input_gain，并合并dcat路径。窗口 `/home/dcat-q38-full-20261201/p1-1796252362518764155`，PID 620988，源码清单 `094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d`。试点未通过前不展开其余复核。
