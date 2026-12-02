@@ -1,6 +1,7 @@
 import json,os,re,stat,tempfile,subprocess
 from pathlib import Path
 from .records import Refusal,load,hexsha
+from .product import LIMIT
 FIELDS=('mechanism','mode','registration_sha256','admission_record_sha256','product_qualified','range','named_variant','registration_issue','external_provider')
 def directory():return Path(os.environ.get('DEMONCAT_RUNTIME_DIR','/run/demoncat'))/'sessions'
 def socket_stat(path):
@@ -15,7 +16,7 @@ def invoke(cli,path,action,mechanism=None):
     if action=='enable':args+=['--fault-id',mechanism]
     try:r=subprocess.run(args,capture_output=True,text=True,encoding='utf8',timeout=1810)
     except subprocess.TimeoutExpired:raise Refusal('PRODUCT_TRANSPORT_TIMEOUT',5) from None
-    if len(r.stdout.encode())>1024*1024:raise Refusal('PRODUCT_RESPONSE_TOO_LARGE',5)
+    if len(r.stdout.encode())>LIMIT:raise Refusal('PRODUCT_RESPONSE_TOO_LARGE',5)
     try:body=json.loads(r.stdout)
     except ValueError:raise Refusal('PRODUCT_JSON_INVALID',5) from None
     if not isinstance(body,dict) or body.get('schema')!='demoncat.product.cli.v1' or type(body.get('exit_code')) is not int or body['exit_code'] not in (0,4,5) or r.returncode!=body['exit_code']:raise Refusal('PRODUCT_PROTOCOL_INVALID',5)

@@ -12,7 +12,7 @@ class ModelEffectObserver:
     def __init__(self,runner,*,owner,rank,maximum_bytes=134217728):
         self.runner=runner;self.owner=owner;self.rank=rank
         self.statistics=WorkerStatistics(owner=owner,rank=rank,maximum_bytes=maximum_bytes)
-        self.hooks=[];self.phase=None;self.reference={};self.phases=[];self.pending=None
+        self.hooks=[];self.phase=None;self.reference={};self.prompts={};self.phases=[];self.pending=None
 
     def install(self,model,logits_processor,sampler):
         if self.hooks:raise ValueError('EFFECT_OBSERVER_ALREADY_INSTALLED')
@@ -42,6 +42,7 @@ class ModelEffectObserver:
             images=[str(f.identifier) for f in (getattr(req,'mm_features',None) or [])]
             import hashlib
             logical=hashlib.sha256(canonical(dict(prompt=prompt,images=images))).hexdigest()
+            if self.phase=='baseline':self.prompts[logical]=dict(prompt_token_ids=prompt,image_identifiers=images)
             if self.teacher_forcing:
                 if generated!=self.reference.get(logical,[])[:len(generated)]:
                     raise ValueError('EFFECT_FORCED_PREFIX_MISMATCH')
@@ -49,6 +50,7 @@ class ModelEffectObserver:
                 if getattr(params,'logprobs',None) is not None:
                     raise ValueError('EFFECT_FORCED_API_SAMPLE_LOGPROBS_FORBIDDEN')
             result.append(dict(request_id=rid,logical_request=logical,position=len(generated),
+                               external_request_id=getattr(req,'external_req_id',None),
                                prefix_sha256=token_sha(prompt+generated)))
         if len({r['logical_request'] for r in result})!=rows:
             raise ValueError('EFFECT_DUPLICATE_PROMPT_JOIN_AMBIGUOUS')
@@ -92,6 +94,9 @@ class ModelEffectObserver:
                 values=self.reference.setdefault(logical,[])
                 if pos!=len(values):raise ValueError('EFFECT_REFERENCE_POSITION_GAP')
                 values.append(token)
+                key=logical+':'+str(pos)
+                vector,prefix,_=self.statistics.saved[key]
+                self.statistics.saved[key]=(vector,prefix,token)
             if self.teacher_forcing:
                 values=self.reference[logical]
                 if pos>=len(values):raise ValueError('EFFECT_REFERENCE_POSITION_MISSING')
@@ -114,5 +119,5 @@ class ModelEffectObserver:
         self.hooks=[];self.pending=None;self.phase=None
         scalar=self.statistics.close()
         return dict(schema='dcat.effect_raw.worker.v1',owner=self.owner,rank=self.rank,
-            references={k:dict(token_ids=v,sha256=token_sha(v)) for k,v in self.reference.items()},
+            references={k:dict(token_ids=v,sha256=token_sha(v),**self.prompts[k]) for k,v in self.reference.items()},
             phases=self.phases,full_logits_persisted=False,retained_tensor_bytes=scalar['retained_tensor_bytes'])

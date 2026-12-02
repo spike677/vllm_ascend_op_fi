@@ -54,6 +54,13 @@ def main(argv=None):
         s=sessions.select(a.socket,a.session,a.product_cli,required=a.action not in ('list','show'))
         info=s or {};available={r['mechanism'] for r in info.get('candidates',[])}
         current=sessions.match_records(records,info)
+        if a.action in ('list','show'):
+            # Closed/E0 records may be absent from runtime candidates. Display
+            # them only for an exact current deployment, never for enable.
+            current += [r for r in records if r['mechanism'] not in available
+                        and r.get('mode')==info.get('mode')
+                        and r.get('deployment_sha256') is not None
+                        and r.get('deployment_sha256')==info.get('deployment_sha256')]
         by={r['mechanism']:r for r in current}
         if a.action=='list':
             groups={}

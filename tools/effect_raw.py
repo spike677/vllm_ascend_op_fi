@@ -123,7 +123,9 @@ def classify_e0(*,injection_closed,baseline,repeat,fault,expected_ranks=(0,1),po
     requests={r['request'] for r in baseline}
     if set(keys(baseline))!={(rank,request,pos) for rank in expected_ranks for request in requests for pos in range(positions)}:
         raise ValueError('E0_ALL_RANKS_AND_POSITIONS_REQUIRED')
-    if baseline==repeat==fault and all(r['all_finite'] is True for r in baseline):
+    if baseline!=repeat:
+        return dict(effect_status='UNDETERMINED_BASELINE_NOISE',effect_grade=None,formal_pass=False)
+    if baseline==fault and all(r['all_finite'] is True for r in baseline):
         return dict(effect_status='E0',reason='COMPLETE_HIDDEN_AND_LOGITS_BITWISE_IDENTICAL_TO_REPEATED_BASELINE',formal_pass=False)
     return dict(effect_status='RAW_EFFECT_OBSERVED_UNGRADED',effect_grade=None,formal_pass=False)
 

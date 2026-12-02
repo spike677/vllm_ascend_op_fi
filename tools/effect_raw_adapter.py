@@ -1,0 +1,76 @@
+"""Optional scalar collector for the existing product-effect test adapter."""
+import hashlib
+from .effect_raw import canonical,teacher_forcing_request,prompt_nll
+from .effect_raw_questions import answer_review
+from .effect_raw_report import assemble,write
+
+
+class ScalarCollector:
+    def __init__(self,bootstrap,session,*,mechanism,implementation_sha256,questions,output,batch=False,prompt_sender=None):
+        self.boot=bootstrap;self.session=session;self.owner=session.owner
+        self.mechanism=mechanism;self.implementation=implementation_sha256
+        self.questions=questions;self.output=output;self.batch=batch;self.replies={};self.installed=False
+        self.prompt_sender=prompt_sender;self.phase_rows={};self.prompt_scores={}
+        caps=session.client.capabilities();digests={r.get('registration_sha256') for r in caps}
+        if len(digests)!=1 or len(caps)!=2:raise ValueError('EFFECT_CURRENT_DEPLOYMENT_IDENTITY_REQUIRED')
+        self.deployment=digests.pop()
+        self.max_context=min(r.get('range',{}).get('max_context',0) for r in caps)
+
+    def install(self):
+        self.boot('effect_raw_install',owner=self.owner);self.installed=True
+
+    def begin(self,phase):
+        self.boot('effect_raw_begin',phase=phase,teacher_forcing=phase=='fault_tf')
+
+    def end(self,phase,reply):
+        self.phase_rows[phase]=self.boot('effect_raw_end');self.replies[phase]=reply
+
+    def score_reference(self,phase):
+        if self.prompt_sender is None:return
+        if phase not in ('baseline','fault'):raise ValueError('EFFECT_PROMPT_SCORE_PHASE_INVALID')
+        rows=self.phase_rows['baseline'];scores=[]
+        for choice in sorted(self.replies['baseline']['choices'],key=lambda c:c['index']):
+            prompt=choice.get('prompt_token_ids')
+            logical=hashlib.sha256(canonical(dict(prompt=prompt,images=[]))).hexdigest()
+            references=[]
+            for row in rows:
+                samples=sorted((s for s in row['phase']['samples'] if s['logical_request']==logical),key=lambda s:s['position'])
+                if [s['position'] for s in samples]!=list(range(self.questions['generation_tokens'])):
+                    raise ValueError('EFFECT_REFERENCE_SAMPLE_JOIN_INCOMPLETE')
+                references.append([s['natural_sample_token_id'] for s in samples])
+            if len(references)!=2 or references[0]!=references[1]:raise ValueError('EFFECT_REFERENCE_RANK_DISAGREEMENT')
+            request=teacher_forcing_request(prompt,references[0],max_context=self.max_context)
+            reply=self.prompt_sender(request)
+            if len(reply.get('choices',[]))!=1:raise ValueError('EFFECT_PROMPT_SCORE_REPLY_COUNT')
+            scores.append(dict(logical_request=logical,**prompt_nll(reply['choices'][0],prompt,references[0])))
+        self.prompt_scores[phase]=scores
+
+    def close(self):
+        if not self.installed:return None
+        try:return self.boot('effect_raw_close')
+        finally:self.installed=False
+
+    def finish(self):
+        workers=self.close();refs=workers[0]['references'];answers=[]
+        baseline=sorted(self.replies['baseline']['choices'],key=lambda c:c['index'])
+        fault=sorted(self.replies['fault']['choices'],key=lambda c:c['index'])
+        if len(baseline)!=len(fault) or len(baseline)!=len(self.questions['questions']):
+            raise ValueError('EFFECT_QUESTION_REPLY_COUNT_MISMATCH')
+        for question,normal,changed in zip(self.questions['questions'],baseline,fault):
+            ids=normal.get('prompt_token_ids')
+            if not isinstance(ids,list) or not ids:raise ValueError('EFFECT_API_PROMPT_TOKEN_JOIN_REQUIRED')
+            logical=hashlib.sha256(canonical(dict(prompt=ids,images=[]))).hexdigest()
+            if logical not in refs:raise ValueError('EFFECT_API_WORKER_PROMPT_JOIN_FAILED')
+            if changed.get('prompt_token_ids')!=ids:raise ValueError('EFFECT_FAULT_PROMPT_CHANGED')
+            base_text=normal.get('text',normal.get('message',{}).get('content'))
+            fault_text=changed.get('text',changed.get('message',{}).get('content'))
+            if not isinstance(base_text,str) or not isinstance(fault_text,str):raise ValueError('EFFECT_ANSWER_TEXT_REQUIRED')
+            answers.append(dict(question_id=question['id'],logical_request=logical,base_text=base_text,fault_text=fault_text,
+                answer_review=answer_review(fault_text,question['expected_answer'],changed.get('finish_reason'))))
+        record=assemble(mechanism=self.mechanism,owner=self.owner,implementation_sha256=self.implementation,
+            deployment_sha256=self.deployment,workers=workers,question_manifest=self.questions,answers=answers,
+            prompt_logprobs=dict(api_supported=True if self.prompt_scores else None,
+                primary_method='COMPLETIONS_PROMPT_LOGPROBS' if self.prompt_scores else 'WORKER_REFERENCE_FORCED_DECODE',
+                phases=self.prompt_scores,decode_method='WORKER_REFERENCE_FORCED_DECODE',
+                limitation='Prompt-logprob scoring uses prefill; decode-only effects require the separate real decode statistics'))
+        return write(self.output,record)

@@ -20,6 +20,10 @@ modules+=['test_q38_projection_evidence','test_q38_integrated_rows','test_q38_ca
 modules+=['test_row28_partition','test_row6_context','test_proxy_name']
 modules+=['test_approved_quant','test_product_session_identity','test_nonfinite_effect','test_persistent_cli_capabilities','test_dcat_service_smoke','test_effect_raw']
 modules+=['test_effect_raw_observer']
+modules+=['test_target_census']
+modules+=['test_effect_raw_report']
+modules+=['test_act3_e0_review']
+modules+=['test_effect_raw_adapter']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

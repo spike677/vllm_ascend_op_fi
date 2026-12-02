@@ -81,4 +81,5 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         if session.active is not None:
             result['failure_cleanup']=session.dispatch(dict(schema='demoncat.product.cli.v1',action='disable'),principal=os.getuid());save()
         stop.set();server.close();thread.join(3)
+        result['transport_errors']=errors;save()
         if thread.is_alive():raise RuntimeError('DCAT_SMOKE_DAEMON_DID_NOT_STOP')

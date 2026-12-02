@@ -1,0 +1,82 @@
+"""Collector failure recovery and explicit teacher-forcing boundaries."""
+import unittest
+import hashlib,tempfile
+from pathlib import Path
+from types import SimpleNamespace
+import test_product_effect_probe as fixtures
+import test_effect_raw_report as report_fixtures
+from tools.effect_raw import canonical
+from tools.effect_raw_adapter import ScalarCollector
+from tools.product_effect_probe import run
+
+
+class Collector:
+    batch=True
+    def __init__(self,session,events):self.owner=session.owner;self.events=events
+    def install(self):self.events.append((self.owner,'install'))
+    def begin(self,phase):self.events.append((self.owner,phase))
+    def end(self,phase,reply):pass
+    def finish(self):return {'path':'fixture-only'}
+    def close(self):self.events.append((self.owner,'close'))
+
+
+class AdapterTests(unittest.TestCase):
+    def test_api_prompt_is_joined_to_real_worker_reference_not_reply_order(self):
+        data=report_fixtures.Report().inputs();workers=data['workers']
+        logical=hashlib.sha256(canonical(dict(prompt=[9,10],images=[]))).hexdigest()
+        for worker in workers:
+            worker['references'][logical]=worker['references'].pop('p1')
+            for phase in worker['phases']:
+                for row in phase['logits']+phase['samples']:row['logical_request']=logical
+        with tempfile.TemporaryDirectory() as tmp:
+            session=SimpleNamespace(owner='owner',client=SimpleNamespace(capabilities=lambda:[dict(registration_sha256='b'*64,range=dict(max_context=1024))]*2))
+            sent=[]
+            def prompt_sender(request):
+                sent.append(request)
+                return dict(choices=[dict(prompt_token_ids=request['prompt'],prompt_logprobs=[None,None,{'4':dict(logprob=-.2)}])])
+            c=ScalarCollector(lambda *a,**kw:workers,session,mechanism='18.api_half',implementation_sha256='a'*64,
+                questions=dict(questions=[dict(id='P1',expected_answer='4')],generation_tokens=1),output=Path(tmp)/'EFFECT-RAW.json',prompt_sender=prompt_sender)
+            c.install()
+            reply=dict(choices=[dict(index=0,prompt_token_ids=[9,10],text='4',finish_reason='stop')])
+            c.replies=dict(baseline=reply,fault=reply)
+            c.phase_rows['baseline']=[dict(phase=w['phases'][0]) for w in workers]
+            c.score_reference('baseline');c.score_reference('fault')
+            self.assertEqual([s['prompt'] for s in sent],[[9,10,4]]*2)
+            self.assertEqual(c.prompt_scores['fault'][0]['positions'][0]['nll'],.2)
+            self.assertGreater(c.finish()['bytes'],0)
+            c.install();c.replies['fault']=dict(choices=[dict(index=0,prompt_token_ids=[9,11],text='4')])
+            with self.assertRaisesRegex(ValueError,'FAULT_PROMPT_CHANGED'):c.finish()
+
+    def test_real_lifecycle_keeps_two_owners_and_tf_excludes_sample_logprobs(self):
+        events=[]
+        class A(fixtures.Adapter):
+            def infer(self,prompts,sampling):
+                if events[-1][1]=='fault_tf':self_sampling.append(dict(sampling))
+                return super().infer(prompts,sampling)
+        self_sampling=[];a=A();a.scalar_collector_factory=lambda s:Collector(s,events)
+        raw=run(a,['prompt'])
+        for scope in raw['scopes']:
+            self.assertEqual([x[1] for x in events if x[0]==scope['owner']],
+                ['install','baseline','repeat1','repeat2','fault','fault_tf','off','health','close'])
+            self.assertEqual(scope['detached']['status'],'detached')
+        self.assertEqual(len(self_sampling),2)
+        self.assertTrue(all('logprobs' not in s and s['max_tokens']==4 for s in self_sampling))
+
+    def test_factory_error_still_disables_and_detaches(self):
+        a=fixtures.Adapter();checks=[]
+        def bad(_):raise ValueError('collector identity rejected')
+        a.scalar_collector_factory=bad
+        with self.assertRaisesRegex(ValueError,'collector identity'):
+            run(a,['prompt'],checkpoint=lambda r:checks.append(r))
+        self.assertEqual([r['action'] for r in checks[-1]['control_sequence']],['attach','disable','detach'])
+
+    def test_detach_failure_does_not_leave_observer_hooks(self):
+        events=[]
+        class S(fixtures.Session):
+            def detach(self):raise RuntimeError('detach transport failed')
+        class A(fixtures.Adapter):
+            def new_session(self):return S(self,'owner')
+        a=A();a.scalar_collector_factory=lambda s:Collector(s,events)
+        with self.assertRaisesRegex(RuntimeError,'detach transport'):
+            run(a,['prompt'])
+        self.assertEqual(events[-1],('owner','close'))

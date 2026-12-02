@@ -99,23 +99,48 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
             return row['result']
 
         control('attach')
+        factory=getattr(adapter,'scalar_collector_factory',None)
+        collector=None
+        def collected(phase):
+            if collector:collector.begin(phase)
+            if phase=='fault_tf':
+                forced=dict(sampling);forced.pop('logprobs',None)
+                reply=adapter.infer(prompts,forced)
+            else:reply=infer('baseline' if phase.startswith('repeat') else phase)
+            if collector:collector.end(phase,reply)
+            return reply
         try:
             try:
-                scope['outputs']['baseline'] = infer('baseline')
+                collector=factory(session) if factory else None
+                if collector:collector.install()
+                scope['outputs']['baseline'] = collected('baseline')
                 api_values(scope['outputs']['baseline'])
+                if collector:
+                    scope['outputs']['repeat1']=collected('repeat1')
+                    if collector.batch:scope['outputs']['repeat2']=collected('repeat2')
+                    scorer=getattr(collector,'score_reference',None)
+                    if scorer:scorer('baseline')
                 control('enable')
-                scope['outputs']['fault'] = infer('fault')
+                scope['outputs']['fault'] = collected('fault')
+                if collector:scope['outputs']['fault_tf']=collected('fault_tf')
+                if collector and scorer:scorer('fault')
                 scope['observed'] = control('status')
             finally:
                 # An uncertain enable is still the adapter's recovery responsibility.
                 # If disable raises, retain the binding for explicit recovery.
                 scope['disabled'] = control('disable')
-            scope['outputs']['off'] = infer('off')
+            scope['outputs']['off'] = collected('off')
+            if collector:
+                scope['outputs']['health']=collected('health')
+                scope['effect_raw']=collector.finish()
         finally:
             # A fault/off HTTP failure must not bypass detach after successful
             # recovery. ProductClient.detach retains its own restoration guard.
-            if 'disabled' in scope:
-                scope['detached'] = control('detach')
+            try:
+                if 'disabled' in scope:
+                    scope['detached'] = control('detach')
+            finally:
+                if collector:collector.close()
         scope['evidence'] = session.evidence()  # facts + paths into original receipts
         scope['comparison'] = dict(fault=compare(scope['outputs']['baseline'], scope['outputs']['fault']),
                                    off=compare(scope['outputs']['baseline'], scope['outputs']['off']))

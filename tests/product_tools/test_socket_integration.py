@@ -101,6 +101,19 @@ class UnixProductSession(unittest.TestCase):
         with self.assertRaises(Refusal):
             sessions.handshake(str(self.cli), self.path)
 
+    def test_real_status_above_old_one_mib_limit_is_not_truncated(self):
+        payload='e'*(1024*1024+128)
+        self.client.status=lambda:dict(enabled=True,requests=[],evidence=payload)
+        sessions.invoke(str(self.cli),self.path,'enable','18.api_half')
+        out=sessions.invoke(str(self.cli),self.path,'status')
+        self.assertIn(payload,json.dumps(out))
+
+    def test_transport_limit_remains_explicit(self):
+        self.client.status=lambda:dict(enabled=True,requests=[],evidence='e'*4096)
+        sessions.invoke(str(self.cli),self.path,'enable','18.api_half')
+        with patch.object(product,'LIMIT',1024),self.assertRaisesRegex(RuntimeError,'BOUND_EXCEEDED'):
+            product.invoke(self.path,'status')
+
     def test_socket_permissions_and_symlink_refused(self):
         os.chmod(self.path, 0o666)
         with self.assertRaises(Refusal):sessions.socket_stat(self.path)

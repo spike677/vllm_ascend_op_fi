@@ -9,7 +9,9 @@ import socket
 import sys
 
 SCHEMA = 'demoncat.product.cli.v1'
-LIMIT = 1024 * 1024
+# A real continuous TP2 status for one request already exceeds 1 MiB.
+# Keep the transport bounded, with the same limit in both CLI layers.
+LIMIT = 16 * 1024 * 1024
 
 
 def invoke(path, action, mechanism=None):
@@ -42,7 +44,7 @@ def main(argv=None):
     args=parser.parse_args(argv)
     try: result=invoke(args.socket,args.action,getattr(args,'fault_id',None))
     except (OSError,ValueError,RuntimeError) as error:
-        print(json.dumps(dict(error=str(error)),ensure_ascii=False),file=sys.stderr); return 5
+        print(json.dumps(dict(schema=SCHEMA,error=str(error),exit_code=5),ensure_ascii=False)); return 5
     print(json.dumps(result,ensure_ascii=False));return result['exit_code']
 
 if __name__=='__main__':raise SystemExit(main())

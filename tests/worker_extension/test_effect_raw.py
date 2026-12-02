@@ -70,6 +70,7 @@ class RawEffects(unittest.TestCase):
         rows=[dict(rank=r,request='P1',position=p,hidden_sha256='a'*64,logits_sha256='b'*64,all_finite=True) for r in (0,1) for p in range(4)]
         self.assertEqual(classify_e0(injection_closed=True,baseline=rows,repeat=rows,fault=rows)['effect_status'],'E0')
         changed=copy.deepcopy(rows);changed[0]['hidden_sha256']='c'*64
+        self.assertEqual(classify_e0(injection_closed=True,baseline=rows,repeat=changed,fault=changed)['effect_status'],'UNDETERMINED_BASELINE_NOISE')
         self.assertNotEqual(classify_e0(injection_closed=True,baseline=rows,repeat=rows,fault=changed)['effect_status'],'E0')
         self.assertNotEqual(classify_e0(injection_closed=False,baseline=rows,repeat=rows,fault=rows)['effect_status'],'E0')
         with self.assertRaisesRegex(ValueError,'ALL_RANKS'):classify_e0(injection_closed=True,baseline=rows[:4],repeat=rows[:4],fault=rows[:4])

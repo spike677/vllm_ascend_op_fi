@@ -83,6 +83,7 @@ def main():
     p.add_argument('--negative-regression',action='store_true')
     p.add_argument('--batch-canary-negative',action='store_true')
     p.add_argument('--effect-probe',action='store_true')
+    p.add_argument('--effect-raw',action='store_true',help='Collect complete Worker scalar statistics on fixed questions; text deployments only')
     p.add_argument('--external-example',action='store_true')
     p.add_argument('--external-sampling',action='store_true')
     p.add_argument('--external-vision',action='store_true')
@@ -335,7 +336,9 @@ def main():
                         run_canary=lambda spec:[inference(p) for p in spec['prompt']] if batch else inference(spec['prompt']),drain=lambda:None,timeout=120)
                 def send_effect(prompts,sampling):
                     if visual:return visual_effect_reply(ex,prompts,sampling,images)
-                    return ex.post('/v1/completions',effect_payload(prompts,sampling))
+                    payload=effect_payload(prompts,sampling)
+                    if a.effect_raw:payload['return_token_ids']=True
+                    return ex.post('/v1/completions',payload)
                 def phase_effect(prompts,sampling,phase):
                     # Only the approved 39op fault omits probability serialization.
                     # Worker observation records the actual full logits instead.
@@ -355,8 +358,20 @@ def main():
                     return dict(choices=choices,nonfinite_logits=dict(tp=identity['tp'],max_tokens=sampling['max_tokens'],ranks=trace),probabilities='UNAVAILABLE_NONFINITE_LOGITS')
                 prompts=['Name a city with a river.','Explain how a bicycle moves.','What is seven plus six?']
                 if batch:prompts=['Explain briefly '+t for t in ['weather','cities','plants','rivers','physics','music','bikes','oceans']]
+                collector_factory=None
+                if a.effect_raw:
+                    assert not visual and mechanism!='39.output_proxy','EFFECT_RAW_SITE_JOIN_PENDING'
+                    from tools.effect_raw_questions import manifest as question_manifest
+                    from tools.effect_raw_adapter import ScalarCollector
+                    questions=question_manifest(batch)
+                    prompts=[q['prompt'] for q in questions['questions']]
+                    def collector_factory(session):
+                        target=root/('EFFECT-RAW-'+key+'-'+session.owner+'.json')
+                        return ScalarCollector(lambda action,**options:ex.collective_rpc('demoncat_acceptance_bootstrap',args=(action,options)),
+                            session,mechanism=mechanism,implementation_sha256=source_sha,questions=questions,output=target,batch=batch,
+                            prompt_sender=lambda payload:ex.post('/v1/completions',payload))
                 target_effect=root/('effect_'+key+'.json')
-                effect=effect_run(ProductAdapter(factory,send_effect,identity,phase_sender=phase_effect if mechanism=='39.output_proxy' else None),prompts,
+                effect=effect_run(ProductAdapter(factory,send_effect,identity,phase_sender=phase_effect if mechanism=='39.output_proxy' else None,scalar_collector_factory=collector_factory),prompts,
                     checkpoint=lambda raw:target_effect.write_bytes(canonical(raw)+b'\n'))
                 raw=canonical(effect)+b'\n';target_effect.write_bytes(raw)
                 page=summarize(effect,raw);verify(page)

@@ -5,7 +5,7 @@ CASES={'smoke18':['python','-u','/source/experiments/worker_core_v11_20261118/pr
 PUBLIC_PROBE=['python','-u','/source/experiments/worker_core_v11_20261118/product_http_probe.py','--full-recovery-trace']
 # Reuse one loaded Worker group for compatible mechanisms; visual and B8
 # schedulers remain separate deployments. These runs do not grant L3 status.
-CASES['public_core']=PUBLIC_PROBE+['--mechanism','18','22','--effect-probe']
+CASES['public_core']=PUBLIC_PROBE+['--mechanism','18','22','--effect-probe','--effect-raw']
 CASES['public_alias']=PUBLIC_PROBE+['--mechanism','15','--effect-probe']
 CASES['public_output']=PUBLIC_PROBE+['--mechanism','39','--effect-probe']
 CASES['public_matmul']=PUBLIC_PROBE+['--mechanism','39mr','--effect-probe']
