@@ -549,3 +549,9 @@ R6修复窗口正常退出、隔离end已核对；row24完整收尾通过。alia
 C原件独立核对通过：单rank故障全组C，真实第一请求200，扣留真实金丝雀的证明后readiness503、后续推理503、新enable4、后端提交数1；该服务随后结束，隔离撤销。证据SHA `9ba0a0d71d4c8cc2ddc58c90ae90c9f98a113969e5be218dc02b17ecd9eb63c3`。
 
 新窗口环境复核一致，B8使用R6三个实际安装wheel，root `/home/dcat-q38-full-20261201/p1-1796246390599634456`，PID 4192290，source manifest `094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d`。合并dcat用户路径、B8负例和正式收尾后的普通宿主C测试。R6产品CPU/安装/持久A2门禁已齐，普通C待本窗口；不提前称最终RF。
+
+## D073 · 2026-12-02T21:29:31.143263+00:00 · 文本profile部分产物
+
+已按逐项审查原件生成text-profile-effects-census-r1-r6.json，SHA `b45b75c403282684493637e9608b8b459055af84a1d5fc0c8101dfe48941f60f`：35项三循环审查通过、1项关闭、3147条机制目标行；正式通过数仍0，RF/L3待补。text-profile-reviewed-results.md逐项列实际发布、目标数和两rank首循环changed/applied，并明确其余循环引用、39mr/41/28范围、非有限及采样效果限制。
+
+B8已安装wheel用户路径和前置负例正在执行，最终结果仍待完整收尾；此条不提前登记B8。剩余其他profile共13项。
