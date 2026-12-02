@@ -20,16 +20,19 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--profile',choices=['text_1024_tokens4','vision_deterministic_64_tokens4','text_1024_tokens16'],default='text_1024_tokens4')
     parser.add_argument('--mechanisms',nargs='+',default=['18.api_half','22.wrong_row','external.row21_param_perturb'])
+    parser.add_argument('--run-only',nargs='+')
+    parser.add_argument('--dcat-smoke',action='store_true')
     parser.add_argument('--native-library');parser.add_argument('--native-sha256')
     args=parser.parse_args();names=args.mechanisms
     from shared_profile_control import persistent_factories
-    from shared_profile_sites import serial_descriptors,config_for
+    from shared_profile_sites import serial_descriptors,config_for,selected_run
+    run_names=selected_run(names,args.run_only)
     descriptors=serial_descriptors(names,persistent_factories(),args.profile)
     visual=args.profile=='vision_deterministic_64_tokens4'
     native=any(d[0]=='native' for d in descriptors.values())
     if native and (not args.native_library or not args.native_sha256):parser.error('Native profile requires the reviewed library and SHA')
     if not native and (args.native_library or args.native_sha256):parser.error('Native options are not applicable')
-    report=dict(status='STARTED',source_manifest_sha256=source_sha,mechanisms=[],profile=args.profile,
+    report=dict(status='STARTED',source_manifest_sha256=source_sha,mechanisms=[],profile=args.profile,configured_mechanisms=names,run_mechanisms=run_names,
         scope='DEVELOPMENT_SHARED_SERVICE_ONLY_FINAL_IDENTITY_PENDING')
     def save():(root/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     try:
@@ -87,7 +90,7 @@ def main():
         report['configuration']=suite('configure',mechanisms=names,censuses=censuses,
             canary_tokens=captured[0][0]['tokens'],native_library=args.native_library,native_sha256=args.native_sha256);save()
         actual=report['configuration'][0]['deployment'];worker_group=None
-        for mechanism in names:
+        for mechanism in run_names:
             item=dict(mechanism=mechanism,selection=suite('select',mechanism=mechanism));report['mechanisms'].append(item);save()
             is_persistent=descriptors[mechanism][0]=='persistent'
             config=config_for(mechanism,descriptors[mechanism])
@@ -131,6 +134,12 @@ def main():
                 item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root,
                     sampler=mechanism=='external.row24_exponential_noise',
                     questions=query_prefill() if mechanism=='28.fia.query_partition_proxy' else None)
+            if args.dcat_smoke:
+                from dcat_smoke import run as dcat_run
+                dcat_client=create();dcat_client.attach()
+                from tools.effect_long_questions import query_prefill
+                prompt=query_prefill()['questions'][0]['prompt'] if mechanism=='28.fia.query_partition_proxy' else canary
+                item['dcat']=dcat_run(root/('dcat-'+mechanism),dcat_client,lambda:send(prompt),lambda:suite('audit'))
             item['remove_permit']=boot('remove_permit');item['final_audit']=suite('audit')
             if item['effect']['status']!='PASSED':raise ValueError('SHARED_PROFILE_EFFECT_REVIEW_FAILED')
             item['status']='DEVELOPMENT_THREE_CYCLE_PASSED';save()

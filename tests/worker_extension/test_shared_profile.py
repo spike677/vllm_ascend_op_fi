@@ -80,3 +80,12 @@ class SharedProfile(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'CANONICAL_ROUTE_NOT_APPROVED'):
                 resolve('28.fia.query_partition_proxy',{})
         with self.assertRaisesRegex(ValueError,'NOT_ADAPTED'):resolve('99.not_reviewed',{})
+
+    def test_cross_process_or_resume_selection_keeps_full_configuration(self):
+        from shared_profile_sites import selected_run
+        names=['18.api_half','22.wrong_row','external.row21_param_perturb']
+        self.assertEqual(selected_run(names),names)
+        self.assertEqual(selected_run(names,[names[2],names[0]]),[names[0],names[2]])
+        self.assertEqual(len(names),3)
+        for requested in ([],[names[0],names[0]],['unknown']):
+            with self.assertRaises(ValueError):selected_run(names,requested)

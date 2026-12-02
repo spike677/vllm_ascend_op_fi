@@ -85,3 +85,14 @@ def resolve(name,persistent):
     if name in MECHANISMS:return 'native',None,None
     if name in PRODUCT_CANDIDATES:return 'public',None,None
     raise ValueError('SUITE_MECHANISM_NOT_ADAPTED:'+str(name))
+
+
+def selected_run(configured, requested=None):
+    """Keep the complete deployment configuration for resumed/cross-process runs."""
+    if type(configured) is not list or not configured or len(set(configured)) != len(configured):
+        raise ValueError('SUITE_DISTINCT_CONFIGURED_MECHANISMS_REQUIRED')
+    if requested is None:return list(configured)
+    if type(requested) is not list or not requested or len(set(requested)) != len(requested):
+        raise ValueError('SUITE_DISTINCT_RUN_SELECTION_REQUIRED')
+    if not set(requested) <= set(configured):raise ValueError('SUITE_RUN_SELECTION_NOT_CONFIGURED')
+    return [name for name in configured if name in requested]

@@ -71,6 +71,35 @@
       }
     },
     {
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 3,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [
+        "external.row3_mantissa3_round"
+      ],
+      "parameters": {
+        "mantissa_bits": 3,
+        "rounding": "nearest_even"
+      },
+      "fidelity": "机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障",
+      "trigger": "开启期间新进入且满足已登记部署范围的真实调用；全 rank 持续触发；尚无最终身份资格",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "融合SwiGLU输出",
+      "transform": "机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "mantissa_bits": "fraction_bits",
+        "rounding": "rule"
+      }
+    },
+    {
       "mechanism": "external.row6_rope_clip4096",
       "class_id": "I.address",
       "coverage": [

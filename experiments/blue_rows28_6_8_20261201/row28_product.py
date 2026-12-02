@@ -3,7 +3,7 @@ import hashlib,json,os,subprocess,sys,time,traceback,urllib.request
 from pathlib import Path
 from product_http_probe import AcceptanceExtension,HTTPExecutor
 
-MECHANISM='external.row28_legal_query32_proxy'
+MECHANISM='28.fia.query_partition_proxy'
 
 class PartitionExtension(AcceptanceExtension):
     def rows_control(self,action,options):

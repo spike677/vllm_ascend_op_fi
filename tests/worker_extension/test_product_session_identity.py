@@ -30,10 +30,15 @@ class SessionContract(unittest.TestCase):
         self.assertEqual(sessions.match_records(rows,info),rows[:1])
 
     def test_explicit_names_and_old_aliases(self):
-        aliases={'row3_gate_fp16_round':'3.act_fn_output_fp16_round','quant_argument_rowscale':'10.qmm_pertoken_scale_gain','row11_faulty_requant':'11.faulty_requant_half','conv3d_input_cast':'32.conv3d_input_e4m3range_fakequant'}
+        aliases={'row28_legal_query32_proxy':'28.fia.query_partition_proxy','row3_mantissa3_round':'3.act_fn_output_mantissa3_round','row3_gate_fp16_round':'3.act_fn_output_fp16_round','quant_argument_rowscale':'10.qmm_pertoken_scale_gain','row11_faulty_requant':'11.faulty_requant_half','conv3d_input_cast':'32.conv3d_input_e4m3range_fakequant'}
         for old,new in aliases.items():
             self.assertEqual(ExternalFaultConfig('external',old).mechanism,new)
             n,v=new.split('.',1);self.assertEqual(ExternalFaultConfig(int(n),v).mechanism,new)
             from demoncat.runtime.vllm_ascend.worker_extension.config import FaultConfig
-            self.assertEqual(FaultConfig.from_dict(dict(fault_id=int(n),variant=v)).mechanism,new)
+            if n=='28':
+                # Query proxy is an explicitly registered external site, not a
+                # newly enabled ordinary catalog mechanism. Its real client uses
+                # ExternalFaultConfig, as tested above.
+                with self.assertRaises(ValueError):FaultConfig.from_dict(dict(fault_id=int(n),variant=v))
+            else:self.assertEqual(FaultConfig.from_dict(dict(fault_id=int(n),variant=v)).mechanism,new)
         with self.assertRaises(ValueError):ExternalFaultConfig(3,'unreviewed')

@@ -1,5 +1,6 @@
 """Explicit canonical routes; no arbitrary numbered external mechanism."""
 ALIASES = {
+    'external.row28_legal_query32_proxy': '28.fia.query_partition_proxy',
     'external.row3_mantissa3_round': '3.act_fn_output_mantissa3_round',
     'external.row3_gate_fp16_round': '3.act_fn_output_fp16_round',
     'external.quant_argument_rowscale': '10.qmm_pertoken_scale_gain',

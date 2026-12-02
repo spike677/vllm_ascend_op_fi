@@ -22,4 +22,6 @@
 
 39op 的共享入口沿用已通过的非有限值口径：只有 fault 不请求概率 JSON，实际 Worker 记录完整 logits、非有限个数和首个观察边界；OFF/health 恢复正常概率请求。持久 row40 仍要求其既定消费者、页面归属、字节恢复和完整新请求恢复，不能仅凭 NaN 放行。
 
-生产机制和 Worker Runtime 未修改。相对 c6d7f450，生产范围仍只包含已批准的 product_host.py 和 persistent_product_host.py 修复。第 28 行 canonical 映射仍等待批准；本工具检测不到该显式路由就拒绝，不根据显示名推断实现。
+生产机制和 Worker Runtime 未修改。相对 c6d7f450，生产范围仍只包含已批准的 product_host.py 和 persistent_product_host.py 修复。第 28 行 canonical 单条映射现已获负责人批准并加入；本工具仍验证实际显式路由，不根据显示名推断实现。
+
+跨进程和中断续跑使用 `--run-only` 选择本轮执行项，但 `--mechanisms` 必须保留整个 profile 的完整配置。否则产品部署身份可能随 profile 清单变化，无法作同部署跨进程对照。选择工具只验证子集；最终资格仍需按冻结身份和原件逐项审查，不能仅凭参数跳过未通过项。

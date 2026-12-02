@@ -75,3 +75,18 @@ class WindowBudgetTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class FullProfileTests(unittest.TestCase):
+    def test_49_entries_16_classes_and_identical_cross_process_configuration(self):
+        from profile_plan import PROFILES,REPRESENTATIVES
+        self.assertEqual([len(v) for v in PROFILES.values()],[36,9,2,1,1])
+        self.assertEqual(sum(map(len,REPRESENTATIVES.values())),16)
+        for profile,names in PROFILES.items():
+            self.assertEqual(len(names),len(set(names)))
+            self.assertTrue(set(REPRESENTATIVES[profile])<=set(names))
+        for label in ('text','vision','communication'):
+            full=CASES['full_'+label];cross=CASES['cross_'+label]
+            self.assertEqual(cross[:cross.index('--run-only')],full)
+        self.assertIn('--native-library',CASES['full_text'])
+        self.assertIn('--batch-canary-negative',CASES['full_batch'])
+        self.assertIn('--effect-raw',CASES['full_batch'])

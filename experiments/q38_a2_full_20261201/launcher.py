@@ -56,6 +56,7 @@ CASES['effect_persistent21']=CASES['wave_persistent21']
 CASES['effect_communication38']=CASES['smoke38']
 CASES['effect_shared_text_smoke']=['python','-u','/source/experiments/q38_a2_full_20261201/shared_profile_probe.py']
 SHARED=CASES['effect_shared_text_smoke']
+CASES['effect_shared_query28']=SHARED+['--dcat-smoke','--mechanisms','28.fia.query_partition_proxy']
 CASES['effect_shared_mantissa3']=SHARED+['--mechanisms','3.act_fn_output_mantissa3_round']
 CASES['effect_shared_weight_more']=SHARED+['--mechanisms','external.row2_faulty_requant','external.row2_param_perturb','external.row12_lm_head_weight']
 CASES['effect_shared_kv']=SHARED+['--mechanisms']+[
@@ -66,14 +67,28 @@ CASES['effect_shared_visual']=SHARED+['--profile','vision_deterministic_64_token
     '20.operator_input_precision_transform','32.conv3d_input_e4m3range_fakequant','external.conv3d_internal_recompute',
     '20.operator_input_precision_transform.bits4','20.operator_input_precision_transform.bits2','20.operator_input_precision_transform.to_fp16']
 CASES['effect_shared_communication']=SHARED+['--profile','text_1024_tokens16','--mechanisms','external.row38_entry_int8','external.row38_hccl_int8']
+from profile_plan import PROFILES, REPRESENTATIVES
+for _label,_profile in [('text','text_1024_tokens4'),('vision','vision_deterministic_64_tokens4'),('communication','text_1024_tokens16')]:
+    _base=SHARED+['--profile',_profile]
+    if _label=='text':_base+=['--native-library','/native/libdcat_postwrite.so','--native-sha256',NATIVE_SHA]
+    CASES['full_'+_label]=_base+['--mechanisms']+PROFILES[_profile]
+    CASES['cross_'+_label]=CASES['full_'+_label]+['--run-only']+REPRESENTATIVES[_profile]
+CASES['full_batch']=CASES['effect_batch']
+CASES['full_rope8k']=CASES['effect_rope6']
+CASES['cross_batch']=CASES['full_batch']
+CASES['cross_rope8k']=CASES['full_rope8k']
+
 for _case in ('wave_persistent12','wave_persistent2_requant','wave_persistent2_xor'):CASES[_case]=CASES['wave_persistent21']
 for _case in ('wave_persistent2_requant','wave_persistent2_xor','wave_persistent12'):CASES['effect_'+_case]=CASES[_case]
 
 def case_timeout(case):
     if case not in CASES:raise ValueError('UNKNOWN_JOB_CASE')
+    full={'full_text':33000,'full_vision':8400,'full_communication':5400,'full_batch':2400,'full_rope8k':3600,
+        'cross_text':14400,'cross_vision':4200,'cross_communication':3600,'cross_batch':2400,'cross_rope8k':3600}
+    if case in full:return full[case]
     # Declared before launch, including complete A/B/B controls for each item.
     # These are development groups, not a frozen full-profile qualification.
-    grouped={'effect_shared_mantissa3':2400,'effect_shared_weight_more':3600,'effect_shared_kv':7200,
+    grouped={'effect_shared_query28':3000,'effect_shared_mantissa3':2400,'effect_shared_weight_more':3600,'effect_shared_kv':7200,
         'effect_shared_visual':7200,'effect_shared_communication':5400}
     if case in grouped:return grouped[case]
     # The eight-variant KV suite took 1362s before unified preflight.
@@ -105,29 +120,29 @@ def execute(job):
     script='set -euo pipefail\nsource /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\n'
     script+='python /source/experiments/q38_a2_full_20261201/image_preflight.py\n'
     script+='torchrun --nnodes=1 --node-rank=0 --master-addr=127.0.0.1 --master-port=29451 --nproc-per-node=2 /source/experiments/q38_a2_full_20261201/hccl_check.py\n'
-    if cfg['CASE'] in ('smoke38','missing_rank38','effect_communication38','effect_shared_communication'):
+    if cfg['CASE'] in ('smoke38','missing_rank38','effect_communication38','effect_shared_communication','full_communication','cross_communication'):
         script+='g++ -std=c++17 -shared -fPIC -O2 -I/usr/local/Ascend/cann/aarch64-linux/include /source/experiments/blue_rows14_40_38_20261201/hccl_observe.cpp -ldl -o /evidence/libhccl_observe.so\n'
         script+='sha256sum /evidence/libhccl_observe.so > /evidence/native-sha.txt\nexport LD_PRELOAD=/evidence/libhccl_observe.so\n'
-    if cfg['CASE'] in ('collective38_native','missing_rank38_native','effect_communication38_native','effect_shared_communication'):
+    if cfg['CASE'] in ('collective38_native','missing_rank38_native','effect_communication38_native','effect_shared_communication','full_communication','cross_communication'):
         script+='python /source/experiments/blue_rows14_40_38_20261201/build_native.py --out /evidence\n'
         script+='export BLUE_NATIVE_LIBRARY=/evidence/libblue_hccl_quant.so\n'
         script+='export BLUE_NATIVE_SHA256=$(sha256sum /evidence/libblue_hccl_quant.so | cut -d " " -f 1)\n'
         script+='export LD_PRELOAD=/evidence/libblue_hccl_quant.so\n'
-    if cfg['CASE']=='effect_shared_communication':script+='export LD_PRELOAD=/evidence/libhccl_observe.so:/evidence/libblue_hccl_quant.so\n'
+    if cfg['CASE'] in ('effect_shared_communication','full_communication','cross_communication'):script+='export LD_PRELOAD=/evidence/libhccl_observe.so:/evidence/libblue_hccl_quant.so\n'
     script+='exec '+shlex.join(CASES[cfg['CASE']])+'\n'
     with (job/'cmd.sh').open('x') as f:f.write(script)
     name='dcat-q38-'+job.parent.name+'-'+job.name
     args=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=q38-full','--network','none','--cpus','12','--memory','64g','--shm-size','4g']
     for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):args+=['--device','/dev/'+dev]
     for src,dst,mode in [(cfg['SOURCE'],'/source','ro'),(cfg['MODEL'],'/model','ro'),(str(ev),'/evidence','rw'),(str(job/'cmd.sh'),'/cmd.sh','ro'),('/usr/local/Ascend/driver','/usr/local/Ascend/driver','ro'),('/usr/local/dcmi','/usr/local/dcmi','ro'),('/dev/null','/etc/ld.so.preload','ro')]:args+=['-v',src+':'+dst+':'+mode]
-    if cfg['CASE'] in ('public_native','effect_native','effect_native_remaining'):args+=['-v',NATIVE_DIRECTORY+':/native:ro']
+    if cfg['CASE'] in ('public_native','effect_native','effect_native_remaining','full_text','cross_text'):args+=['-v',NATIVE_DIRECTORY+':/native:ro']
     env={'DCAT_JOB_CASE':cfg['CASE'],'PYTHONPATH':'/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201','PYTHONDONTWRITEBYTECODE':'1','VLLM_WORKER_MULTIPROC_METHOD':'spawn','VLLM_ALLOW_INSECURE_SERIALIZATION':'1','VLLM_HOST_IP':'127.0.0.1','GLOO_SOCKET_IFNAME':'lo','HCCL_CONNECT_TIMEOUT':'120','HCCL_EXEC_TIMEOUT':'120','OMP_NUM_THREADS':'4','TASK_QUEUE_ENABLE':'0','VLLM_SERVER_DEV_MODE':'1','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','BLUE_HCCL_AUDIT_DIR':'/evidence','DCAT_ROW38_EVIDENCE':'/evidence'}
     env['PYTHONPATH']+=':/source/experiments/blue_rows28_6_8_20261201'
     if cfg['CASE']=='effect_persistent21':env.update(DCAT_JOB_CASE='wave_persistent21',DCAT_EFFECT_RAW='1')
     if cfg['CASE'] in ('effect_wave_persistent2_requant','effect_wave_persistent2_xor','effect_wave_persistent12'):
         env.update(DCAT_JOB_CASE=cfg['CASE'].removeprefix('effect_'),DCAT_EFFECT_RAW='1')
     if cfg['CASE'] in ('effect_communication38','effect_communication38_native'):env['DCAT_EFFECT_RAW']='1'
-    if cfg['CASE'] in ('effect_query28','effect_rope6'):env['DCAT_EFFECT_RAW']='1'
+    if cfg['CASE'] in ('effect_query28','effect_rope6','full_rope8k','cross_rope8k'):env['DCAT_EFFECT_RAW']='1'
     if cfg['CASE'] in ('missing_rank38','missing_rank38_native'):env['BLUE_HCCL_ENTRY_AUDIT']='1'
     if cfg['CASE'] in ('kv14','kv40'):env['BLUE_KV_VARIANT']='row14_suite' if cfg['CASE']=='kv14' else 'row40_suite'
     if cfg['CASE']=='effect_kv14':env.update(BLUE_KV_VARIANT='row14_int8_token_post',DCAT_EFFECT_RAW='1')

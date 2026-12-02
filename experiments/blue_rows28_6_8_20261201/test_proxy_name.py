@@ -14,6 +14,9 @@ class ProxyNameTests(unittest.TestCase):
         self.assertIs(external_site(self.worker,EXTERNAL_MECHANISM,validate=True).factory,FIA28QueryPartitionSite)
         self.assertIsNone(external_site(self.worker,'external.row28_legal_query32'))
         self.assertIsNone(external_site(self.worker,'fia28_query_partition'))
-        self.assertEqual(ExternalFaultConfig('external','row28_legal_query32_proxy').mechanism,EXTERNAL_MECHANISM)
+        self.assertEqual(ExternalFaultConfig('external','row28_legal_query32_proxy').mechanism,MECHANISM)
+        self.assertIs(external_site(self.worker,MECHANISM,validate=True).factory,FIA28QueryPartitionSite)
+        self.assertEqual(ExternalFaultConfig(28,'fia.query_partition_proxy').mechanism,MECHANISM)
+        with self.assertRaises(ValueError):ExternalFaultConfig(28,'fia.query_partition_unreviewed')
 
 if __name__=='__main__':unittest.main()
