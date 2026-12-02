@@ -231,3 +231,11 @@ B8预检发现原来的非串行金丝雀拒绝不能当缺许可证明。工具
 审查最终wheel冒烟工具发现，普通收尾只检查leases/owners，未要求bindings/wrappers以及完整rank集合，可能让工具误报audit=0。仅修dcat_smoke验证：两rank必须齐全，四项资源均为实际整数0；只读入口还必须未安装许可。缺rank、重复rank、缺字段、残留binding/wrapper均拒绝。修正CPU夹具以提供完整审计，而非用默认值填缺字段。
 
 固定镜像CPU9项通过，cpu-1796232128736299800.json SHA256 `b2b30db0ccead48ddb932408ec9d5f5399e9fc72e0b2a7baa9275ab408d93993`，包含真实Unix CLI传输和安装来源检查。R5产品与当前R1不变；A2安装wheel冒烟仍待后续窗口。该工具的acceptance-only记录不冒充免许可正式登记。
+
+## D034 · 恢复现场、第十一/十二项及检查点12
+
+恢复快照R1-recovery-D034.json确认原R1容器与控制器仍存活、没有exit/summary/隔离end，不另开窗口。快照SHA256 `f6ce84c86d67cee36ef9330d85aa71d5d621db4f2f1c5ef18dbd68642be02978`。原件路径初次使用了不正确的external前缀，收集工具拒绝且未生成审查结果；查实际报告引用后改用effect_row14_int8_head_post.json，没有改远端原件或门禁。
+
+11.faulty_requant_half三循环独立审查通过，3505.916秒，304个实际目标；两个rank applied/consumed/restored均为19456、9728、9728，failed=0。external.row14_int8_head_post三循环通过，268.070秒，16个目标。两项消费者、字节恢复、资源清零、金丝雀和缺许可负例均由原件审查，仍待RF链。离线ΔNLL分别7.550032与0.097673，PPL比分别1900.8036与1.10260；无E1–E4分级，也不把截断答案自动判错。
+
+第12项分段检查点逐一复核12项通过，原件SHA `bafeb8ba672ce00e9e8f677e6d5f8b937a5018b80a35a3ace7453672336e0e5e`，审查见R1-checkpoint12-review.json（SHA `d6c534916854078b5ddd035997147ec7d6f7751dce34d5ca9c3633f4fc7672f4`）。完整文件映射见R1-twelve-collection-index.json（SHA `e6f25c8e05b1ea9b22acdf670713a98f31374cee026ccf2c25629b949584d1ee`）。保留首6项旧检查点及所有旧原件，继续文本剩余项。
