@@ -385,3 +385,7 @@ external.row21_param_perturb：三循环独立审查及便携证据门禁通过�
 检查点24原件728092字节，SHA `956128b3fb7427c2027030cda0a9800fb48e671b89c4a6df4f479e2b2621ac0e`；使用每项已归档的完整原件执行verify_checkpoint，24项均通过。审查SHA `04ec65e10f5c358decc0acb969f2ec10de039b9a3f3fcb1861b5f908f1fa76f2`；集合索引SHA `dad63c2e9bc74dd1365b94966fe612eccd1c9d822f938a1d46ad4e2171829c34`。前24个成功项已受检查点保护，row24和alias失败不混入。
 
 阶段效果与目标汇总R1-twentyfour-effects-census.json SHA `2a970d7360dac1cd5e157e83fe897c6883bcab8e5b9bf4dc82c10b6d48d3e9b8`，24项、2278条机制—实际目标记录，剩余25项；非有限项指标为null并有原因，全部正式资格仍待RF/L3。R1继续同一Worker组，不启动第二窗口。
+
+## D053 · 明确非致命恢复的实际覆盖与C兜底
+
+核对当前model_failure、Norm18和Native20调用路径；文档区分辅助函数存在、产品接线、A2证明。row2/row14合并窗口强制A/B/C仍待；18/Native20及未证明合法返回的路径按任务说明§4保留原异常、宿主C隔离，不再把它们写成待补非致命接线阻塞RF，也不声称A/B通过。说明SHA `8fc20df7e2a8fbf5c2dbe512fbcfb067cf8ada5383c213b12bbd5860b6fce31d`。产品和正在运行的R1均未改动，后续实际结果再补原件。
