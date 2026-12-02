@@ -172,3 +172,8 @@ external.quant_result_saturation 三循环独立审查通过，3575.903秒。两
 profile_environment.py 将两rank配置、实际Worker版本、模型制品SHA、卡2/5驱动固件及镜像元数据逐项核对；缺rank、模型/软件/部署漂移均拒绝，不补默认值。R1旧回执缺capability完整body，范围仅按当次源码推导并明确标注SOURCE_INFERENCE_NOT_RUNTIME_OBSERVED；四个源文件的当前字节与R1清单SHA完全一致，不能跨用到其他profile。RF须用新的实测capability对照。
 九项真实原件已生成环境记录，索引R1-nine-environment-index.json SHA256 `3157edd30ea3bc60309436ecccb73070d3190b533a70ec98498431a9b8f9e8fd`；它们仍不授予资格或代表RF完成。vLLM镜像distribution版本与运行时简写分别保留，不改写原观测。
 固定镜像相关CPU19项通过，cpu-1796226709788990100.json SHA256 `6dfd9ce9cde9d193a3b5c4e4c6674b7f623e2ba2cebda4faca08cd69dbaf0c5c`。仅工具/派生记录，不改变产品候选或运行中R1。
+
+## D024 · 2026-12-02 · R1至R5逐项影响审查
+
+已核对R1/R5产品清单：674→680个文件，19个新增或变化，661个共有文件逐字节一致，Native全部一致。变化覆盖离线证据链、普通宿主C隔离、持久区写入账本与真实返回后证明边界；四个持久provider文件并非逐字节不变，因此明确逐项列入影响，不笼统宣称机制文件全不变。
+49项影响表见R1-R5-impact-review.json，SHA256 `b61cc28e7c925802ba0191f5d30b78484f201925de4e84f689f95ef7987e56be`。静态审查判断正常变换与选点意图不变，但失败路径发生变化；不能替代A2强制失败和RF精确指纹。已收尾R1项不立即重跑，按生效任务最后逐项RF新进程单循环。
