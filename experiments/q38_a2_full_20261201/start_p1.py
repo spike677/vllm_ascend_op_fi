@@ -9,7 +9,7 @@ entry=all(c.startswith('entry_') for c in args.cases)
 if entry and (args.implementation or not args.native_directory):
     parser.error('Entry census requires Native binaries but must not claim a frozen implementation')
 if not entry and (bool(args.implementation)!=bool(args.native_directory) or (final and not args.implementation)):
-    parser.error('Final profiles require the frozen implementation record and all three Native binaries')
+    parser.error('Final profiles require the release provenance record and all three Native binaries')
 if len(args.cases)>2 or len(set(args.cases))!=len(args.cases):
     parser.error('Each bounded isolation window permits one or two distinct jobs')
 if args.run_only is not None and len(args.cases)!=1:parser.error('--run-only requires one profile job')

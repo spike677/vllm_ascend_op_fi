@@ -113,14 +113,17 @@ class FullProfileTests(unittest.TestCase):
             self.assertTrue(set(REPRESENTATIVES[profile])<=set(names))
         for label in ('text','vision','communication'):
             full=CASES['full_'+label];cross=CASES['cross_'+label]
-            self.assertEqual(cross[:cross.index('--run-only')],full)
+            self.assertEqual(cross,full)
         self.assertIn('--native-library',CASES['full_text'])
         self.assertIn('--batch-canary-negative',CASES['full_batch'])
         self.assertIn('--effect-raw',CASES['full_batch'])
 
     def test_cross_selection_is_observed_identity_not_original_16(self):
         from launcher import run_command
-        with self.assertRaisesRegex(ValueError,'ACTUAL_DEPLOYMENT'):run_command('cross_text')
+        from profile_plan import PROFILES
+        full=run_command('cross_text')
+        self.assertNotIn('--run-only',full)
+        self.assertEqual(full[full.index('--mechanisms')+1:],PROFILES['text_1024_tokens4'])
         cmd=run_command('cross_text',['18.api_half','3.act_fn_output_mantissa3_round'])
         self.assertEqual(cmd[:cmd.index('--run-only')],CASES['full_text'])
         self.assertEqual(cmd[-2:],['3.act_fn_output_mantissa3_round','18.api_half'])

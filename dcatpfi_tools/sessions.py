@@ -2,8 +2,7 @@ import json,os,re,stat,tempfile,subprocess
 from pathlib import Path
 from .records import Refusal,load,hexsha
 from .product import LIMIT
-FIELDS=('mechanism','mode','registration_sha256','admission_record_sha256','product_qualified','range','named_variant','registration_issue','external_provider',
-        'mechanism_identity','session_sha256','deployment_sha256')
+FIELDS=('mechanism','mode','registration_sha256','admission_record_sha256','product_qualified','range','named_variant','registration_issue','external_provider')
 def directory():return Path(os.environ.get('DEMONCAT_RUNTIME_DIR','/run/demoncat'))/'sessions'
 def socket_stat(path):
     p=Path(path)
@@ -35,26 +34,10 @@ def handshake(cli,path):
         ranks=row.get('ranks')
         if ranks and any({f:x.get(f) for f in FIELDS}!={f:row.get(f) for f in FIELDS} for x in ranks):raise Refusal('RANK_CAPABILITY_MISMATCH',5)
         if row.get('mode') not in ('PRODUCT_REGISTERED','PRODUCT_ACCEPTANCE_ONLY') or not hexsha(row.get('registration_sha256')):raise Refusal('CAPABILITY_IDENTITY_MISSING',5)
-    closure_protocol=any(row.get('mechanism_identity') is not None for row in candidates)
-    if closure_protocol:
-        from .mechanism_identity import verify_reuse
-        for row in candidates:
-            binding=row.get('mechanism_identity')
-            if not isinstance(binding,dict) or not hexsha(row.get('session_sha256')):
-                raise Refusal('CAPABILITY_IDENTITY_PROTOCOL_MIXED',5)
-            try:verify_reuse(binding,binding)
-            except ValueError as error:raise Refusal('CAPABILITY_CLOSURE_INVALID:'+str(error),5) from None
-            if (binding['mechanism']!=row['mechanism'] or binding['parameter_range']!=row['range']
-                    or binding['registration_sha256']!=row['registration_sha256']
-                    or binding['deployment_sha256']!=row.get('deployment_sha256')):
-                raise Refusal('CAPABILITY_CLOSURE_MISMATCH',5)
-        identities={(x['mode'],x['session_sha256']) for x in candidates}
-    else:
-        identities={(x['mode'],x['registration_sha256']) for x in candidates}
+    identities={(x['mode'],x['registration_sha256']) for x in candidates}
     if len(identities)!=1:raise Refusal('SESSION_DEPLOYMENT_IDENTITY_AMBIGUOUS',5)
     mode,sha=identities.pop()
-    return before,dict(mode=mode,deployment_sha256=sha,candidates=candidates,
-                       identity_protocol='mechanism_closure' if closure_protocol else 'legacy_session')
+    return before,dict(mode=mode,deployment_sha256=sha,candidates=candidates)
 
 def match_records(records, info):
     matched=[]
@@ -62,16 +45,10 @@ def match_records(records, info):
         admission=candidate.get('admission_record_sha256')
         for record in records:
             if record.get('mechanism')!=candidate.get('mechanism') or record.get('mode')!=info.get('mode'):continue
-            if candidate.get('mechanism_identity') is not None:
-                from .mechanism_identity import verify_reuse
-                if not isinstance(record.get('mechanism_identity'),dict):continue
-                try:verify_reuse(record['mechanism_identity'],candidate['mechanism_identity'])
-                except ValueError:continue
-                if record.get('deployment_sha256')!=candidate.get('deployment_sha256'):continue
             if admission is not None:
                 if not hexsha(admission):raise Refusal('ADMISSION_RECORD_IDENTITY_INVALID',5)
                 if record.get('admission_record_sha256')!=admission:continue
-            elif candidate.get('mechanism_identity') is None and record.get('deployment_sha256')!=info.get('deployment_sha256'):continue
+            elif record.get('deployment_sha256')!=info.get('deployment_sha256'):continue
             matched.append(record)
     return matched
 

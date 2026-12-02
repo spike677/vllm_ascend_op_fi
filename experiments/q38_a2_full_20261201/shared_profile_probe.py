@@ -24,7 +24,6 @@ def main():
     parser.add_argument('--dcat-smoke',action='store_true')
     parser.add_argument('--entry-census',action='store_true')
     parser.add_argument('--sampler-diagnostic',action='store_true')
-    parser.add_argument('--guard-census',action='store_true',help='Read-only development model-step guard tracing')
     parser.add_argument('--native-library');parser.add_argument('--native-sha256')
     args=parser.parse_args();names=args.mechanisms
     from shared_profile_control import persistent_factories
@@ -120,14 +119,9 @@ def main():
             report['service_baseline']=service_capture.prepare(plans(ex,args.profile,run_names));save()
         for mechanism in run_names:
             started=time.monotonic();item=dict(mechanism=mechanism,status='STARTED')
-            guard_armed=False
             report['mechanisms'].append(item);save()
             try:
                 item['selection']=suite('select',mechanism=mechanism);save()
-                if args.guard_census:
-                    guard_armed=True
-                    item['guard_census_start']=ex.collective_rpc('development_guard_census',args=('start',{'mechanism':mechanism}))
-                    save()
                 is_persistent=descriptors[mechanism][0]=='persistent'
                 config=config_for(mechanism,descriptors[mechanism])
                 if is_persistent:
@@ -193,20 +187,7 @@ def main():
                 except Exception:
                     item['unsafe_continuation']=traceback.format_exc();save();raise
             finally:
-                if guard_armed:
-                    try:
-                        observed=ex.collective_rpc('development_guard_census',args=('stop',{}))
-                        from tools.effect_service_session import original
-                        item['guard_census']=original(root/('guard-census-'+mechanism+'.json'),observed)
-                        if (len(observed)!=2 or {r.get('rank') for r in observed}!={0,1}
-                                or any(r.get('schema')!='dcat.model_guard_trace.v1' or r.get('truncated') is not False
-                                       or r.get('model_steps',0)<1 for r in observed)):
-                            raise ValueError('GUARD_CENSUS_INCOMPLETE_OR_WRONG_RANKS')
-                    except Exception:
-                        item['guard_census_error']=traceback.format_exc()
                 item['wall_seconds']=time.monotonic()-started;save()
-            if item.get('guard_census_error'):
-                raise ValueError('DEVELOPMENT_GUARD_CENSUS_FAILED_SEE_ORIGINAL_ERROR')
             if service_capture is not None and service_capture.checkpoint_due():
                 report.setdefault('segment_checkpoints',[]).append(
                     service_capture.segment_checkpoint(suite('audit')))

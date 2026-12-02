@@ -60,7 +60,7 @@ def product_binding_rpc(worker, action, payload):
             except ValueError as error:issue=str(error)
         from .product_session_identity import session_identity
         deployment_digest=session_identity(worker)
-        result=dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=mechanism,
+        return dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=mechanism,
                     mode=profile['mode'], product_qualified=registration is not None,
                     registration_sha256=deployment_digest,
                     admission_record_sha256=registration['record_sha256'] if registration else None,registration_issue=issue,
@@ -68,12 +68,6 @@ def product_binding_rpc(worker, action, payload):
                                image_grid=[1,4,4] if mechanism=='17.spatial_padding' or mechanism in CONV20_VARIANTS or external is not None and external.stage=='vision' else None),
                     user_prompt_registry=False, named_variant=mechanism,
                     external_provider=dict(source_sha256=external.source_sha256,qualification_granted=False) if external else None)
-        from .product_mechanism_identity import capability_binding
-        identity=capability_binding(worker,mechanism,request_range=result['range'],native_library=profile.get('native_library'))
-        if identity is not None:
-            result.update(mechanism_identity=identity,registration_sha256=identity['registration_sha256'],
-                          deployment_sha256=identity['deployment_sha256'],session_sha256=deployment_digest)
-        return result
     b = current_binding(worker, worker.model_runner.model, mechanism)
     if action == 'rollback':
         # Idempotent for ranks that refused attach. Never remove another owner.

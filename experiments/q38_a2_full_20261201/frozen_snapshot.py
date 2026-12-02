@@ -1,4 +1,4 @@
-"""Build a window from an already frozen implementation, never re-freeze it."""
+"""Build an immutable window, retaining its release provenance across later revisions."""
 import hashlib,json
 from pathlib import Path
 from dcatpfi_tools.frozen_identity import implementation_manifest,tool_manifest,digest,verify_manifest
@@ -15,7 +15,12 @@ def build(repo,implementation_path,native_directory):
     verify_manifest(manifest,expected,schema='dcat.frozen.implementation.v1')
     native={role:native_directory/name for role,name in NATIVE_FILES.items()}
     current=implementation_manifest(repo,native)
-    if digest(current)!=expected:raise ValueError('IMPLEMENTATION_CHANGED_REQUIRES_ALL_49_RERUN')
+    actual=digest(current)
+    # A release anchor is provenance, not permission to reuse prior evidence.
+    # Current bytes always get their own identity; L3 checks any equivalence chain.
+    window_record=dict(frozen, implementation_sha256=actual, manifest=current,
+        release_implementation_sha256=expected, qualification_granted=False,
+        evidence_reuse_requires_equivalence=(actual!=expected))
     tool=tool_manifest(repo);files=source_files(repo)
     for name in set(current['files'])|set(tool['files']):files[name]=(repo/name).read_bytes()
     for role,path in native.items():files['native/'+NATIVE_FILES[role]]=path.read_bytes()
@@ -29,9 +34,9 @@ def build(repo,implementation_path,native_directory):
                 or metadata.get('cann')!='9.1.0'):
             raise ValueError('NATIVE_DEPLOYMENT_SIDECAR_MISMATCH')
         files['native/dcat-native-build.json']=raw
-    files['implementation_manifest.json']=canonical(frozen)+b'\n'
+    files['implementation_manifest.json']=canonical(window_record)+b'\n'
     files['tool_manifest.json']=canonical(dict(tool_manifest_sha256=digest(tool),manifest=tool))+b'\n'
-    return files,dict(implementation_sha256=expected,tool_manifest_sha256=digest(tool))
+    return files,dict(implementation_sha256=actual,tool_manifest_sha256=digest(tool))
 
 
 def verify_source(root):

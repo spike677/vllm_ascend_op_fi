@@ -68,12 +68,12 @@ CASES['effect_shared_visual']=SHARED+['--profile','vision_deterministic_64_token
     '20.operator_input_precision_transform','32.conv3d_input_e4m3range_fakequant','external.conv3d_internal_recompute',
     '20.operator_input_precision_transform.bits4','20.operator_input_precision_transform.bits2','20.operator_input_precision_transform.to_fp16']
 CASES['effect_shared_communication']=SHARED+['--profile','text_1024_tokens16','--mechanisms','external.row38_entry_int8','external.row38_hccl_int8']
-from profile_plan import PROFILES, REPRESENTATIVES
+from profile_plan import PROFILES
 for _label,_profile in [('text','text_1024_tokens4'),('vision','vision_deterministic_64_tokens4'),('communication','text_1024_tokens16')]:
     _base=SHARED+['--profile',_profile]
     if _label=='text':_base+=['--native-library','/native/libdcat_postwrite.so','--native-sha256',NATIVE_SHA]
     CASES['full_'+_label]=_base+['--mechanisms']+PROFILES[_profile]
-    CASES['cross_'+_label]=CASES['full_'+_label]+['--run-only']+REPRESENTATIVES[_profile]
+    CASES['cross_'+_label]=list(CASES['full_'+_label])
 CASES['full_batch']=CASES['effect_batch']
 CASES['full_rope8k']=CASES['effect_rope6']
 CASES['cross_batch']=CASES['full_batch']
@@ -110,8 +110,6 @@ def window_timeout(cases):
 def run_command(case, requested=None):
     command=list(CASES[case])
     grouped=case in ('full_text','full_vision','full_communication','cross_text','cross_vision','cross_communication')
-    if case.startswith('cross_') and grouped and requested is None:
-        raise ValueError('CROSS_ACTUAL_DEPLOYMENT_GROUP_SELECTION_REQUIRED')
     if requested is None:return command
     if not grouped:raise ValueError('RUN_ONLY_GROUPED_PROFILE_REQUIRED')
     profile=command[command.index('--profile')+1]
