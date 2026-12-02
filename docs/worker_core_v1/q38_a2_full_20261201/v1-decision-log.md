@@ -243,3 +243,9 @@ B8预检发现原来的非串行金丝雀拒绝不能当缺许可证明。工具
 ## D035 · 后续窗口完整CPU门禁
 
 当前工具与产品在固定镜像执行669项CPU检查，667通过、2个既有跳过，116.930秒。原件cpu-1796233436340898600.json SHA `1427d130afa4dd40eae2c3766b6de25678e9fe52c2be5a0c76ba36ff20a4f342`，逐个核对记录中的源码SHA与当前文件一致。680个产品文件和Native形成的实现SHA仍为R5的2c4d0c83…，没有生成新产品身份，也没有热改R1。核对记录R5-latest-cpu-preflight-D035.json。强制失败A2仍须合并文本修复窗口验证，CPU成功不代替实机。
+
+## D036 · 第十三项KV FP8 token收尾
+
+external.row14_fp8_token_post三循环原件审查通过，271.656秒；16个目标，两rank applied/consumed/restored分别1024、512、512，failed=0。ΔNLL=0.07865724，PPL比1.08183345，首token分歧位置1；不以有限性代替效果，也不把4token截断判为答案错误。便携包初次生成碰到Windows路径过长，保留失败目录；采用较短的R1-kv-fp8tok-bundle目录对同一原件重新归档并通过现有门禁，没有重采、修改原件或改产品。
+
+汇总R1-row14-fp8-token-post-summary.json SHA `b50080a308f3156c271f7a0b07134950bf27e9e6934c2b3cb10449d50ee910cf`；完整索引R1-row14-fp8-token-post-originals-index.json SHA `24d0847e39c49cdad2c359852a5df06bfab265d281d77d88c026ed6bf8f1011d`。仍为R1验收侧通过、RF和正式L3待完成。
