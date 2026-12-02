@@ -7,7 +7,7 @@ provider receipt separately supplies the persistent-write counters.
 
 class PersistentScaleHitReader:
     def __init__(self, worker, mechanism):
-        if mechanism!='external.row21_param_perturb':
+        if mechanism not in ('external.row21_param_perturb','external.row2_faulty_requant','external.row2_param_perturb'):
             raise ValueError('EFFECT_PERSISTENT_READER_NOT_ADAPTED')
         self.worker=worker;self.mechanism=mechanism;self.events=None;self.offset=0;self.serial=0
 
@@ -34,7 +34,9 @@ class PersistentScaleHitReader:
             if (not writes or any(w.get('applied')!=1 or w.get('consumed')!=1 or w.get('failed')!=0 for w in writes)
                     or event.get('consumer')!='npu::npu_quant_matmul'
                     or event.get('device_read_complete') is not True
-                    or event.get('consumed_changed_scale') is not True
+                    or event.get('consumed_changed_scale' if self.mechanism=='external.row21_param_perturb'
+                                 else 'consumed_changed_body') is not True
+                    or (self.mechanism!='external.row21_param_perturb' and event.get('scale_reader_proven') is not True)
                     or not event.get('input_before_sha256') or not event.get('input_after_sha256')
                     or not isinstance(getattr(p,'label',None),str)):
                 raise ValueError('EFFECT_PERSISTENT_REAL_CONSUMER_UNPROVEN')

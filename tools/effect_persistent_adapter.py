@@ -14,14 +14,24 @@ class PersistentSession(ProductSession):
         for receipt in d['cleanup']['unregister']:
             rank=receipt['worker']['rank'];s=receipt['response']['provider_state']
             require(receipt['attachment']['tenant_id']==self.client.identity.tenant_id,'PERSISTENT_TENANT_MISMATCH')
-            require(s.get('failure') is None and s.get('derived_copy')=='original_object',
+            body=s.get('derived_copy')=='SOURCE_AUDITED_SINGLE_NZ_BODY_AUXILIARIES_UNCHANGED'
+            require(s.get('failure') is None and (s.get('derived_copy')=='original_object' or body),
                 'PERSISTENT_DERIVED_COPY_NOT_RESTORED')
+            if body:
+                proofs=s.get('physical_byte_proofs',{})
+                require(set(proofs)>={'weight','weight_scale','weight_offset','weight_scale_fp32'}
+                    and proofs['weight'].get('format')==29 and all(type(p.get('bytes')) is int and p['bytes']>0
+                    and p.get('includes_padding') is True and p.get('before_sha256')
+                    and len(p['before_sha256'])==64 and p['before_sha256']==p.get('restored_sha256') for p in proofs.values()),
+                    'PERSISTENT_PHYSICAL_STORAGE_RESTORE_UNPROVEN')
             events=s.get('events',[]);readers=s.get('readers',[])
             require(events and readers and s.get('reader_observations')==len(readers),'PERSISTENT_READERS_REQUIRED')
             require(all(e.get('restore_kind')=='BYTE_EXACT_SAME_ALLOCATION_GENERATION' and e.get('consumed')==1
                 and e.get('restored')==1 and e.get('failed')==0 for e in events),'PERSISTENT_REGION_RESTORE_UNPROVEN')
             require(all(r.get('request_id') and r.get('device_read_complete') is True
-                and r.get('consumer')=='npu::npu_quant_matmul' and r.get('consumed_changed_scale') is True for r in readers),
+                and r.get('consumer')=='npu::npu_quant_matmul'
+                and r.get('consumed_changed_body' if body else 'consumed_changed_scale') is True
+                and (not body or r.get('scale_reader_proven') is True) for r in readers),
                 'PERSISTENT_REAL_CONSUMER_UNPROVEN')
             require(s.get('recovery')==dict(bytes_restored=True,resources_zero=True),'PERSISTENT_RESOURCES_REMAIN')
             counts={k:sum(e[k] for e in events) for k in COUNTERS}

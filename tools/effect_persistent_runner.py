@@ -8,8 +8,11 @@ from tools.effect_consistency import review_files
 from tools.extract_registration_record import DEPLOYMENT
 
 
-def collect(*,create,rpc,send,actual,source_sha,root):
-    mechanism='external.row21_param_perturb';questions=manifest(True)
+def collect(*,create,rpc,send,actual,source_sha,root,variant='row21_param_perturb'):
+    if variant not in ('row21_param_perturb','row2_faulty_requant','row2_param_perturb'):
+        raise ValueError('PERSISTENT_EFFECT_VARIANT_NOT_ADAPTED')
+    mechanism='external.'+variant;questions=manifest(True)
+    label='persistent21' if variant=='row21_param_perturb' else variant
     identity={k:actual.get(k) for k in DEPLOYMENT}
     identity.update(mechanism=mechanism,source_manifest_sha256=source_sha,api_logprob_keys='token_id')
     def sender(prompts,sampling):
@@ -23,11 +26,11 @@ def collect(*,create,rpc,send,actual,source_sha,root):
     def collector(session):
         return ScalarCollector(lambda action,**options:rpc(action,options),session,mechanism=mechanism,
             implementation_sha256=source_sha,questions=questions,
-            output=root/('EFFECT-RAW-persistent21-'+session.owner+'-cycle'+str(session.effect_cycle)+'.json'))
-    target=root/'effect_persistent21.json'
+            output=root/('EFFECT-RAW-'+label+'-'+session.owner+'-cycle'+str(session.effect_cycle)+'.json'))
+    target=root/('effect_'+label+'.json')
     result=run(PersistentAdapter(create,sender,identity,scalar_collector_factory=collector,consistency_contract=True),
         [q['prompt'] for q in questions['questions']],checkpoint=lambda raw:target.write_bytes(canonical(raw)+b'\n'))
     result['consistency_review']=review_files(result);raw=canonical(result)+b'\n';target.write_bytes(raw)
     page=summarize(result,raw);verify(page)
-    (root/'effect_persistent21_page.json').write_bytes(canonical(page)+b'\n')
+    (root/('effect_'+label+'_page.json')).write_bytes(canonical(page)+b'\n')
     return result['consistency_review']

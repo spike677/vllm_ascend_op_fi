@@ -64,6 +64,8 @@ class PersistentProductClient(ProductClient):
         with self._lock:
             require(scope in (None,{}, {'mode':'all'}),'EXTERNAL_V2_ALL_REQUESTS_ONLY')
             require(self.clients and not self.bound,'PRODUCT_NEW_ATTACHMENT_REQUIRED')
+            if self.recovery and not self.recovery.get('enable_rollback'):
+                self._renew_restored_cycle()
             self.bound=True
             try:
                 self._pause();previous=None

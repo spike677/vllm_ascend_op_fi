@@ -21,6 +21,7 @@ def fingerprint(record):
     visual=record.get('mechanism') in VISUAL_PREFILL_MECHANISMS
     kv_decode=record.get('mechanism')=='41.tail_column'
     batch_decode=record.get('mechanism')=='quant.batch_shared_scale'
+    sampler=record.get('mechanism')=='external.row24_exponential_noise'
     expected_tokens=16 if record.get('mechanism') in ('external.row38_entry_int8','external.row38_hccl_int8') else 4
     if record.get('questions',{}).get('generation_tokens',4)!=expected_tokens:
         issues.append('DECLARED_GENERATION_RANGE_MISMATCH')
@@ -53,6 +54,23 @@ def fingerprint(record):
             positions.setdefault(row['logical_request'],[]).append(row['position'])
             requests[key]=requests.get(key,False) or s['base_sha256']!=s['fault_sha256'] or any(s['fault_nonfinite'][k] for k in ('nan','posinf','neginf'))
             logits.append(dict(rank=rank,logical_request=row['logical_request'],position=row['position'],sha256=s['fault_sha256']))
+        if sampler:
+            if record.get('sampler_effect')!='TOKEN_DISTRIBUTION_NO_LOGITS_CHANGE_REQUIREMENT':
+                issues.append('SAMPLER_EFFECT_SEMANTICS_UNDECLARED')
+            for observation in observations:
+                for hit in observation.get('hits',[]):
+                    proof=hit.get('sampling_evidence',{})
+                    valid=(type(proof.get('score_changed_elements')) is int and proof['score_changed_elements']>0
+                        and type(proof.get('changed_elements')) is int and proof['changed_elements']>0
+                        and all(isinstance(proof.get(k),str) and len(proof[k])==64 for k in
+                            ('before_sha256','consumer_input_sha256','restored_sha256','sampling_score_sha256','model_probability_sha256'))
+                        and proof['before_sha256']==proof['restored_sha256']
+                        and proof['before_sha256']!=proof['consumer_input_sha256'])
+                    if not valid:issues.append('SAMPLER_REAL_VALUE_CONSUMER_UNPROVEN')
+                    for request in hit.get('requests',[]):
+                        key=(rank,request['logical_request'])
+                        if key not in requests:issues.append('SAMPLER_REQUEST_JOIN_UNPROVEN')
+                        elif valid:requests[key]=True
         if len(positions)!=8 or any(sorted(v)!=list(range(expected_tokens)) for v in positions.values()):
             issues.append('EIGHT_REQUESTS_'+str(expected_tokens)+'_POSITIONS_PER_RANK_REQUIRED')
         joined={(request['logical_request'],request['generation_position'])

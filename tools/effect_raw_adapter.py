@@ -6,13 +6,15 @@ from .effect_raw_report import assemble,write
 
 
 class ScalarCollector:
-    def __init__(self,bootstrap,session,*,mechanism,implementation_sha256,questions,output,batch=False,prompt_sender=None,fault_prompt_limitation=None,visual=False):
+    def __init__(self,bootstrap,session,*,mechanism,implementation_sha256,questions,output,batch=False,prompt_sender=None,fault_prompt_limitation=None,visual=False,sampler=False):
         self.boot=bootstrap;self.session=session;self.owner=session.owner
         self.mechanism=mechanism;self.implementation=implementation_sha256
         self.questions=questions;self.output=output;self.batch=batch;self.replies={};self.installed=False
         self.prompt_sender=prompt_sender;self.phase_rows={};self.prompt_scores={}
         self.fault_prompt_limitation=fault_prompt_limitation
         self.visual=visual
+        self.sampler=sampler;self.teacher_forcing_required=not sampler
+        if sampler and mechanism!='external.row24_exponential_noise':raise ValueError('EFFECT_SAMPLING_MECHANISM_UNREVIEWED')
         if visual and prompt_sender is not None:raise ValueError('EFFECT_IMAGE_TEXT_ONLY_PROMPT_SCORING_FORBIDDEN')
         caps=session.client.capabilities();digests={r.get('registration_sha256') for r in caps}
         if len(digests)!=1 or len(caps)!=2:raise ValueError('EFFECT_CURRENT_DEPLOYMENT_IDENTITY_REQUIRED')
@@ -90,7 +92,7 @@ class ScalarCollector:
             if self.visual:answers[-1]['image_identity']=normal['image_identity']
         record=assemble(mechanism=self.mechanism,owner=self.owner,implementation_sha256=self.implementation,
             deployment_sha256=self.deployment,workers=workers,question_manifest=self.questions,answers=answers,
-            prompt_logprobs=dict(api_supported=True if self.prompt_scores else None,
+            sampler=self.sampler,prompt_logprobs=dict(api_supported=True if self.prompt_scores else None,
                 primary_method='COMPLETIONS_PROMPT_LOGPROBS' if 'fault' in self.prompt_scores else 'WORKER_REFERENCE_FORCED_DECODE',
                 fault_unavailable=self.fault_prompt_limitation,
                 phases=self.prompt_scores,decode_method='WORKER_REFERENCE_FORCED_DECODE',

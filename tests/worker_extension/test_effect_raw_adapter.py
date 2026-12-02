@@ -21,6 +21,35 @@ class Collector:
 
 
 class AdapterTests(unittest.TestCase):
+    def test_sampling_probe_does_not_replace_real_generated_tokens(self):
+        events=[];a=fixtures.Adapter();a.consistency_contract=True
+        class SamplingCollector(Collector):
+            teacher_forcing_required=False
+            batch=False
+        a.scalar_collector_factory=lambda s:SamplingCollector(s,events)
+        result=run(a,['prompt'],temperature=.8)
+        self.assertEqual(result['sampling']['temperature'],.8)
+        self.assertEqual(a.n,2)
+        self.assertFalse(any(phase=='fault_tf' for owner,phase in events))
+        for scope in result['scopes']+[result['reopen_scope']]:
+            self.assertEqual(set(scope['outputs']),{'baseline','repeat1','fault','off','health'})
+
+    def test_external_text_real_serial_requests_preserve_api_identity_and_tf_contract(self):
+        from tools.effect_text_runner import send
+        calls=[]
+        def post(url,payload):
+            calls.append((url,payload))
+            return dict(id='api-'+str(len(calls)),choices=[dict(index=0,prompt_token_ids=[len(calls)],text='4')])
+        ex=SimpleNamespace(post=post)
+        result=send(ex,['question-a','question-b'],dict(max_tokens=4,temperature=0,seed=42))
+        self.assertEqual([c['index'] for c in result['choices']],[0,1])
+        self.assertEqual([c['prompt_token_ids'] for c in result['choices']],[[1],[2]])
+        self.assertEqual([r['api_request_id'] for r in result['request_timings']],['api-1','api-2'])
+        self.assertEqual([p['prompt'] for _,p in calls],['question-a','question-b'])
+        self.assertTrue(all(p['return_token_ids'] and p['return_tokens_as_token_ids'] and 'logprobs' not in p for _,p in calls))
+        with self.assertRaisesRegex(ValueError,'FOUR_TOKENS_REQUIRED'):send(ex,['q'],dict(max_tokens=16))
+        self.assertEqual(len(calls),2)
+
     def test_proven_fault_api_limitation_uses_decode_without_sending_request(self):
         sent=[]
         session=SimpleNamespace(owner='owner',client=SimpleNamespace(capabilities=lambda:[dict(registration_sha256='b'*64,range=dict(max_context=1024))]*2))

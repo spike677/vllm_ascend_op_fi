@@ -129,7 +129,7 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
                     if scorer:scorer('baseline')
                 control('enable')
                 scope['outputs']['fault'] = collected('fault')
-                if collector:scope['outputs']['fault_tf']=collected('fault_tf')
+                if collector and getattr(collector,'teacher_forcing_required',True):scope['outputs']['fault_tf']=collected('fault_tf')
                 if collector and scorer:scorer('fault')
                 scope['observed'] = control('status')
             finally:

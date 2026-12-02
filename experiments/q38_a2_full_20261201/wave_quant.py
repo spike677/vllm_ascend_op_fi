@@ -176,7 +176,7 @@ def variants():
 
 class QuantExtension(RowsExtension):
     def quant_control(self,action,options):
-        if action=='trace_start' and os.environ.get('DCAT_JOB_CASE') in ('wave_module','wave_outputs','wave_reverse'):
+        if action=='trace_start' and job_case() in ('wave_module','wave_outputs','wave_reverse'):
             from vllm.model_executor.layers.vocab_parallel_embedding import ParallelLMHead
             heads=[m for m in self.model_runner.model.modules() if isinstance(m,ParallelLMHead)]
             assert len(heads)==1
@@ -209,7 +209,7 @@ def main():
     source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
     report['source_manifest_sha256']=source_sha
     visual=job_case() in ('wave_vision','wave_visual_more','wave_conv20','wave_approved_vision')
-    sampling=os.environ.get('DCAT_JOB_CASE')=='wave_sampling'
+    sampling=job_case()=='wave_sampling'
     def save():
         # In-progress state lives only here; each final receipt is copied and
         # sealed by the collector after this process exits.
@@ -304,7 +304,7 @@ def main():
                 assert all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in scope['audit'])
                 if not sampling:
                     scope['effect_observed']=all(any(p['probability_values_changed'] for p in r['positions']) for r in scope['probability_changes'])
-                    if os.environ.get('DCAT_JOB_CASE') not in ('wave_approved_quant','wave_approved_act'):
+                    if job_case() not in ('wave_approved_quant','wave_approved_act'):
                         assert scope['effect_observed'],'QUANT_FINAL_PROBABILITY_UNCHANGED'
                     save()
             if mechanism=='10.qmm_pertoken_scale_gain' and all(s.get('effect_observed') for s in item['scopes']):
@@ -313,11 +313,13 @@ def main():
                 item['dcat_smoke']=dcat_run(root/'dcat-external',client(),lambda:infer(prompt),lambda:boot('audit'))
                 boot('remove_permit')
             item['status']='TWO_OWNERS_EFFECT_NOT_OBSERVED' if any(s.get('effect_observed') is False for s in item['scopes']) else 'TWO_OWNERS_PENDING_REVIEW';save()
-            if visual and os.environ.get('DCAT_JOB_CASE','').startswith('effect_'):
-                from tools.effect_visual_runner import run as visual_effect_run
-                boot('permit',mechanisms=[mechanism],attempt='visual-effect',source_manifest_sha256=source_sha)
+            if os.environ.get('DCAT_JOB_CASE','').startswith('effect_'):
+                if visual:from tools.effect_visual_runner import run as effect_run
+                else:from tools.effect_text_runner import run as effect_run
+                boot('permit',mechanisms=[mechanism],attempt='three-cycle-effect',source_manifest_sha256=source_sha)
                 actual=item['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
-                item['effect_raw']=visual_effect_run(ex,client,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root)
+                item['effect_raw']=effect_run(ex,client,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root,
+                    **({'sampler':sampling} if not visual else {}))
                 boot('remove_permit');save()
         report['status']='COMPLETE_PENDING_REVIEW';save()
     except BaseException:

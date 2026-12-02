@@ -46,6 +46,10 @@ class PublicJobs(unittest.TestCase):
         self.assertEqual(representative[representative.index('--mechanism')+1],'20')
         self.assertIn('--effect-raw',representative)
         self.assertEqual(representative[representative.index('--native-sha256')+1],NATIVE_SHA)
+        remaining=CASES['effect_native_remaining']
+        self.assertEqual(remaining[remaining.index('--mechanism')+1:remaining.index('--effect-probe')],['41','26fia'])
+        self.assertIn('--effect-raw',remaining)
+        self.assertEqual(remaining[remaining.index('--native-sha256')+1],NATIVE_SHA)
 
 
 class WindowBudgetTests(unittest.TestCase):

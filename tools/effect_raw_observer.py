@@ -84,7 +84,7 @@ class ModelEffectObserver:
         import torch
         if not torch.is_tensor(output) or output.ndim!=2:raise ValueError('EFFECT_LOGITS_MATRIX_REQUIRED')
         identities=self.identities(output.shape[0]);self.pending=identities
-        if self.hit_reader:
+        if self.hit_reader and getattr(self.hit_reader,'capture_stage','logits')=='logits':
             try:observation=self.hit_reader.read(identities)
             except ValueError as error:
                 # Missing observation proof invalidates the review; it must not
@@ -120,6 +120,10 @@ class ModelEffectObserver:
         sampled=getattr(output,'sampled_token_ids',None)
         if self.pending is None or not torch.is_tensor(sampled) or list(sampled.shape)!=[len(self.pending),1]:
             raise ValueError('EFFECT_SAMPLER_ROW_JOIN_UNPROVEN')
+        if self.hit_reader and getattr(self.hit_reader,'capture_stage','logits')=='sampler':
+            try:observation=self.hit_reader.read(self.pending)
+            except ValueError as error:observation=dict(status='SITE_EVENT_OBSERVATION_FAILED',reason=str(error),hits=[])
+            self.current['hit_observations'].append(observation)
         new=sampled.clone() if self.teacher_forcing else sampled
         for i,identity in enumerate(self.pending):
             token=int(sampled[i,0].item());logical=identity['logical_request'];pos=identity['position']

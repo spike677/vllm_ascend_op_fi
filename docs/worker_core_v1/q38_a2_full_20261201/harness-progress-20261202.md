@@ -67,3 +67,22 @@ CPU 原件 cpu-1796184110600927100.json：同一个 PersistentProductClient 完�
 完整 CPU 检查 cpu-1796185449970188200.json：475 tests，2 个有理由的历史 skip；唯一失败测试是本节的持久宿主重开，两个 subtest（1 rank、2 rank）各报一次错误，其余通过。当前门禁为 NOT_PASSED，不能冻结。`git diff --name-only c6d7f450 -- src fault_injection` 仍只列 product_host.py。
 
 最新完整 CPU 检查 cpu-1796186810673905300.json：478 tests，唯一失败测试仍是持久宿主重开（1 rank、2 rank 两个 subtest 错误），2 个历史 skip，其余通过。严格恢复门禁引出的五个登记夹具错误已修复：补齐合成的 baseline/repeat/OFF/health 原件，不改审查规则；另增端到端负例，证明金丝雀通过但缺少 health 全量原件时仍拒绝登记。44 项登记与一致性专项测试通过。当前不能冻结。
+
+## 负责人批准后续（2026-12-02）
+
+负责人已明确批准 persistent_product_host.py 两行最小修复。现已在 enable 的 bound 标记之前调用原有安全重开辅助方法；不重置旧 Worker 客户端的 prepare 守卫，不更换公共 owner，不改持久区域恢复协议。上文“待批准”是历史阻塞，现已解除。
+
+18 项宿主/持久入口专项 CPU 回归通过，涵盖 1/2 rank 同 owner 重开以及恢复不完整、所有权残留、Worker 身份变化拒绝。完整 CPU cpu-1796187045222265700.json：479 tests，477 通过、2 个历史 skip。persistent-reopen-byte-comparison.json 对基线 c6d7f450 的 457 个文件逐字节比较：455 相同，差异只有获准的 product_host.py 和 persistent_product_host.py。
+
+持久 row21 开发窗口 p1-1796187030106448478，源码清单 4b76f42412d40f7a6a72ff6f7a341c871b96f8b91540642f6978927959463194；待原件审查。后续 Native 41/26fia、文本外部项与采样三循环桥接继续工具层接线，不能使用 CPU 结果代替实机。
+
+采样工具显式在真实 sampler 返回后观察指数噪声的消费者，避免读取上一 token 的事件；仅第 24 行启用此分支，temperature=0.8/seed=42，保留真实生成，不做 teacher forcing。记录真实采样得分改变、字节恢复和实际调用位置；不把采样得分称为模型概率，不强求故障前第一步 logits 改变。其他机制仍按原始完整 logits/hidden 与 reference-forced decode 审查。
+
+
+### 持久区代表项完成（2026-12-02）
+
+批准的 persistent_product_host.py 两行修复已应用。A2 / Qwen3.8 W8A8 / 0.26 / CANN 9.1 / TP2 的 row21 三循环（owner A → B → 同一 B）严格审查 PASSED；真实 QMM 消费者、完整 hidden/logits/命中位置指纹、baseline repeat、OFF/health 和资源恢复均通过。源码清单 `4b76f42412d40f7a6a72ff6f7a341c871b96f8b91540642f6978927959463194`，与 CPU 共有的 666 文件逐字节一致。原件在实验 evidence/pers21，索引保留原始 SHA；审查见 effect-persistent21-strict-review.json。仅开发验证，不替代最终冻结 49 项。
+
+隔离：窗口根目录 `/home/dcat-q38-full-20261201/p1-1796187030106448478`；开始 04:50:30 UTC，停止仅占卡5的 `ptq_112f5b7663f7759c_op14-op6-c00_dev5_slot0_f84aed11`，镜像 `cann:9.3.0-910b-ttk-atk26.7.8-campaign`；控制器确认 isolation_removed=true。开始/结束与完整操作原件随 sources.json 留存。随后启动通信入口 row38 的独立窗口，未与持久区作业同时占卡。
+
+后续工具接线：row2 NZ int8 权重体复用原 v2 生命周期，只扩展 EFFECT-RAW 的消费者与完整物理存储恢复审查；未改机制。其余持久区、通信原生和其他机制仍待各自三循环，不可沿用代表项结论。

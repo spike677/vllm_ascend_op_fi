@@ -5,6 +5,28 @@ from tools.effect_consistency import review_three,review_processes
 
 
 class Consistency(unittest.TestCase):
+    def test_sampler_requires_actual_changed_consumed_scores_even_when_logits_equal(self):
+        a,b=self.record('a'),self.record('b')
+        for r in (a,b):
+            r['mechanism']='external.row24_exponential_noise'
+            r['sampler_effect']='TOKEN_DISTRIBUTION_NO_LOGITS_CHANGE_REQUIREMENT'
+            for w in r['workers']:
+                p=w['phases'][0]
+                for row in p['logits']:row['statistics']['fault_sha256']=row['statistics']['base_sha256']
+                for hit in p['hit_observations'][0]['hits']:
+                    hit['sampling_evidence']=dict(before_sha256='a'*64,restored_sha256='a'*64,
+                        consumer_input_sha256='b'*64,sampling_score_sha256='c'*64,model_probability_sha256='d'*64,
+                        changed_elements=5,score_changed_elements=5)
+        self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'PASSED')
+        for kind in ('missing','restore','unchanged','score','declaration'):
+            c=copy.deepcopy(b);h=c['workers'][0]['phases'][0]['hit_observations'][0]['hits'][0]
+            if kind=='missing':h.pop('sampling_evidence')
+            elif kind=='restore':h['sampling_evidence']['restored_sha256']='f'*64
+            elif kind=='unchanged':h['sampling_evidence']['consumer_input_sha256']='a'*64
+            elif kind=='score':h['sampling_evidence']['score_changed_elements']=0
+            else:c.pop('sampler_effect')
+            with self.subTest(kind=kind):self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
+
     def with_recovery(self,record):
         for w in record['workers']:
             fault=w['phases'][0];hidden=[];baseline=[];clean=[]

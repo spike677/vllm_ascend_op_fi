@@ -5,6 +5,18 @@ from tools.effect_raw_observer import ModelEffectObserver
 
 
 class Observer(unittest.TestCase):
+    def test_sampling_events_are_read_after_real_sampler_not_one_step_early(self):
+        o,r=self.setup_observer();calls=[]
+        class Reader:
+            capture_stage='sampler'
+            def begin(self):pass
+            def read(self,ids):calls.append(ids);return dict(status='ACTUAL_SITE_EVENTS',hits=[])
+        o.hit_reader=Reader();o.begin('baseline');v=torch.tensor([[0.,1,2,3,4],[4.,3,2,1,0]])
+        o.hidden(None,(),v);o.logits(None,(),v);self.assertEqual(calls,[])
+        o.sample(None,(),NS(sampled_token_ids=v.argmax(-1).reshape(-1,1)))
+        self.assertEqual(len(calls),1);self.assertEqual([r['request_id'] for r in calls[0]],['a','b'])
+        self.assertEqual(len(o.end()['hit_observations']),1);o.close()
+
     def test_missing_baseline_identity_records_failure_without_killing_engine(self):
         o,r=self.setup_observer();o.begin('baseline')
         self.forward(o,[[0,1,2,3,4],[4,3,2,1,0]]);o.end()

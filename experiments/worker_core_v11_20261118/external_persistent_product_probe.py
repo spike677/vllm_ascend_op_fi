@@ -241,11 +241,12 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
             cancel['status']=client.status();cancel['disable']=client.disable();cancel['detach']=client.detach()
             cancel['cleanup']=rpc('cleanup');save()
         if os.environ.get('DCAT_EFFECT_RAW')=='1':
-            if variant!='row21_param_perturb':raise ValueError('PERSISTENT_EFFECT_VARIANT_NOT_ADAPTED')
-            rpc('permit',dict(attempt='effect-persistent21',source_sha=source_sha))
+            if variant not in ('row21_param_perturb','row2_faulty_requant','row2_param_perturb'):
+                raise ValueError('PERSISTENT_EFFECT_VARIANT_NOT_ADAPTED')
+            rpc('permit',dict(attempt='effect-'+variant,source_sha=source_sha))
             from tools.effect_persistent_runner import collect
             report['effect_consistency']=collect(create=create,rpc=rpc,send=send,
-                actual=report['configure'][0]['deployment'],source_sha=source_sha,root=root)
+                actual=report['configure'][0]['deployment'],source_sha=source_sha,root=root,variant=variant)
             report['effect_cleanup']=rpc('cleanup');save()
         report['observer_cleanup']=rpc('finish')
         label='WEIGHT' if variant=='weight_scale_half' else variant.upper()

@@ -24,6 +24,8 @@ CASES['public_native']=PUBLIC_PROBE+['--mechanism','41','26fia','20','--effect-p
     '--native-library','/native/libdcat_postwrite.so','--native-sha256',NATIVE_SHA]
 CASES['effect_native']=PUBLIC_PROBE+['--mechanism','20','--effect-probe','--effect-raw',
     '--native-library','/native/libdcat_postwrite.so','--native-sha256',NATIVE_SHA]
+CASES['effect_native_remaining']=PUBLIC_PROBE+['--mechanism','41','26fia','--effect-probe','--effect-raw',
+    '--native-library','/native/libdcat_postwrite.so','--native-sha256',NATIVE_SHA]
 CASES['wave_quant']=['python','-u','/source/experiments/q38_a2_full_20261201/wave_quant.py']
 CASES['effect_raw_smoke']=['python','-u','/source/experiments/q38_a2_full_20261201/effect_raw_smoke.py']
 CASES['wave_approved_act']=CASES['wave_quant']
@@ -32,6 +34,8 @@ CASES['wave_reverse']=CASES['wave_quant']
 CASES['wave_module']=CASES['wave_quant']
 for _case in ('wave_outputs','wave_visual_more','wave_conv20','wave_sampling','wave_approved_quant','wave_approved_vision','wave_approved_requant','wave_approved_scale'):CASES[_case]=CASES['wave_quant']
 for _case in ('wave_vision','wave_visual_more','wave_conv20','wave_approved_vision'):CASES['effect_'+_case]=CASES['wave_quant']
+for _case in ('wave_quant','wave_reverse','wave_module','wave_outputs','wave_approved_act','wave_approved_requant','wave_approved_scale','wave_sampling'):
+    CASES['effect_'+_case]=CASES['wave_quant']
 CASES['missing_rank38']=['python','-u','/source/experiments/blue_rows14_40_38_20261201/missing_rank.py']
 CASES['public_query28']=['python','-u','/source/experiments/blue_rows28_6_8_20261201/row28_product.py']
 CASES['public_rope6']=['python','-u','/source/experiments/blue_rows28_6_8_20261201/row6_product.py']
@@ -44,11 +48,12 @@ CASES['wave_persistent21']=['python','-u','/source/experiments/worker_core_v11_2
 CASES['effect_persistent21']=CASES['wave_persistent21']
 CASES['effect_communication38']=CASES['smoke38']
 for _case in ('wave_persistent12','wave_persistent2_requant','wave_persistent2_xor'):CASES[_case]=CASES['wave_persistent21']
+for _case in ('wave_persistent2_requant','wave_persistent2_xor'):CASES['effect_'+_case]=CASES[_case]
 
 def case_timeout(case):
     if case not in CASES:raise ValueError('UNKNOWN_JOB_CASE')
     # The eight-variant KV suite took 1362s before unified preflight.
-    return 3600 if case=='effect_communication38' else 2100 if case=='kv14' else 1500
+    return 3600 if case=='effect_communication38' else 3000 if case=='effect_native_remaining' else 2100 if case=='kv14' else 1500
 
 
 def window_timeout(cases):
@@ -90,10 +95,12 @@ def execute(job):
     args=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=q38-full','--network','none','--cpus','12','--memory','64g','--shm-size','4g']
     for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):args+=['--device','/dev/'+dev]
     for src,dst,mode in [(cfg['SOURCE'],'/source','ro'),(cfg['MODEL'],'/model','ro'),(str(ev),'/evidence','rw'),(str(job/'cmd.sh'),'/cmd.sh','ro'),('/usr/local/Ascend/driver','/usr/local/Ascend/driver','ro'),('/usr/local/dcmi','/usr/local/dcmi','ro'),('/dev/null','/etc/ld.so.preload','ro')]:args+=['-v',src+':'+dst+':'+mode]
-    if cfg['CASE'] in ('public_native','effect_native'):args+=['-v',NATIVE_DIRECTORY+':/native:ro']
+    if cfg['CASE'] in ('public_native','effect_native','effect_native_remaining'):args+=['-v',NATIVE_DIRECTORY+':/native:ro']
     env={'DCAT_JOB_CASE':cfg['CASE'],'PYTHONPATH':'/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201','PYTHONDONTWRITEBYTECODE':'1','VLLM_WORKER_MULTIPROC_METHOD':'spawn','VLLM_ALLOW_INSECURE_SERIALIZATION':'1','VLLM_HOST_IP':'127.0.0.1','GLOO_SOCKET_IFNAME':'lo','HCCL_CONNECT_TIMEOUT':'120','HCCL_EXEC_TIMEOUT':'120','OMP_NUM_THREADS':'4','TASK_QUEUE_ENABLE':'0','VLLM_SERVER_DEV_MODE':'1','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','BLUE_HCCL_AUDIT_DIR':'/evidence','DCAT_ROW38_EVIDENCE':'/evidence'}
     env['PYTHONPATH']+=':/source/experiments/blue_rows28_6_8_20261201'
     if cfg['CASE']=='effect_persistent21':env.update(DCAT_JOB_CASE='wave_persistent21',DCAT_EFFECT_RAW='1')
+    if cfg['CASE'] in ('effect_wave_persistent2_requant','effect_wave_persistent2_xor'):
+        env.update(DCAT_JOB_CASE=cfg['CASE'].removeprefix('effect_'),DCAT_EFFECT_RAW='1')
     if cfg['CASE']=='effect_communication38':env['DCAT_EFFECT_RAW']='1'
     if cfg['CASE'] in ('missing_rank38','missing_rank38_native'):env['BLUE_HCCL_ENTRY_AUDIT']='1'
     if cfg['CASE'] in ('kv14','kv40'):env['BLUE_KV_VARIANT']='row14_suite' if cfg['CASE']=='kv14' else 'row40_suite'

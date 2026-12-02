@@ -4,6 +4,7 @@
 class ProductHitReader:
     def __init__(self,worker,mechanism):
         self.worker=worker;self.mechanism=mechanism;self.events=None;self.offset=0;self.serial=0
+        self.capture_stage='sampler' if mechanism=='external.row24_exponential_noise' else 'logits'
 
     def _site_events(self):
         runtime=getattr(self.worker,'_demoncat_worker_fault_runtime',None)
@@ -37,6 +38,21 @@ class ProductHitReader:
             if not isinstance(event.get('site'),str):raise ValueError('EFFECT_SITE_NAME_REQUIRED')
             item=dict(site=event['site'],call_serial=self.serial,applied=bool(event.get('applied')),
                 requests=[dict(logical_request=current[rid]['logical_request'],generation_position=current[rid]['position']) for rid in ids])
+            if self.capture_stage=='sampler':
+                if not (event.get('consumed') is True and event.get('restored') is True
+                        and event.get('failed') is False and event.get('sampling_score_is_probability') is False
+                        and event.get('sampling_probability_unchanged_before_division') is True):
+                    raise ValueError('EFFECT_REAL_SAMPLING_SCORE_CONSUMER_UNPROVEN')
+                item['sampling_evidence']={k:event.get(k) for k in ('before_sha256','consumer_input_sha256',
+                    'restored_sha256','sampling_score_sha256','model_probability_sha256','changed_elements')}
+                proof=item['sampling_evidence']
+                if (any(not isinstance(proof[k],str) or len(proof[k])!=64 for k in proof if k!='changed_elements')
+                        or proof['before_sha256']!=proof['restored_sha256']
+                        or type(proof['changed_elements']) is not int or proof['changed_elements']<=0):
+                    raise ValueError('EFFECT_SAMPLING_VALUE_OR_RESTORE_UNPROVEN')
+                proof['score_changed_elements']=event.get('paired_output',{}).get('changed_elements')
+                if type(proof['score_changed_elements']) is not int or proof['score_changed_elements']<=0:
+                    raise ValueError('EFFECT_SAMPLING_SCORE_CHANGE_UNPROVEN')
             if self.mechanism=='quant.batch_shared_scale':
                 if type(event.get('batch_frame')) is not int or event.get('method') not in ('_forward_prefill','_forward_decode'):
                     raise ValueError('EFFECT_BATCH_REAL_FRAME_UNPROVEN')
