@@ -134,3 +134,11 @@
 新增契约已原样归档。工具实现第三循环、完整 hidden/logits 与命中位置指纹、8题逐请求效果检查、跨进程审查、逐请求耗时和两入口负例；49项 show 触发说明已补。全部接线与实机尚未完成，P4/P5仍未冻结，不能用旧两循环结果替代。
 
 首轮CLI真实11条命令通过。故障开启后 API prompt_logprobs 触发 norm 第二次 compute_logits 守卫，已按精确源码身份记录不支持，工具采用真实decode评分补充，不放宽产品守卫。事件阶段边界缺陷已修并有CPU反例。完整CPU451项、449通过、2跳过；457个机制及Host/Worker文件与c6d7f450逐字节一致。细节和原件索引见 tool-consistency-contract.md。
+
+## 同 owner 重开修复与第 3 行排期
+
+负责人已批准最小宿主修复。修复前第三循环两个 rank 的 NEW_CLIENT_REQUIRED_AFTER_PREPARE_ATTEMPT 已有原件；修复后快照 447f8e104e42b88d11cfea0dcccc9d720e07438b4cda4d802878c039165d3cfa 的 18.api_half、22.wrong_row 均通过 A/B/B 三循环：8题×4位置，完整 hidden/logits 和真实命中位置指纹一致，repeat/OFF/health 精确恢复，消费者与资源清零通过。public_core 用时1088.465秒，exit0。独立审查见 owner-reopen-18-review.json 和 owner-reopen-22-review.json。
+
+完整 CPU 458项，456通过、2项既有跳过；CPU/A2共有657文件SHA相同。机制及Host/Worker范围共457文件，仅获准的product_host.py改变，其余456个原字节不变。这个证明替代当前状态下的“457个全不变”说法，历史比较不删除。
+
+第3行新附件的插入位置已记录在 row3-mantissa3-scheduling-20261202.md：当前p1审查后、最终源码冻结前最后一项机制修改。原fp16_round E0保留，新mantissa3_round尚未实现；新快照要重新完整CPU、统一实机回归及跨进程复现。第29行仍后置。所有harness接线和正式资格尚未完成，不将本次两项开发结果视作全项闭环。

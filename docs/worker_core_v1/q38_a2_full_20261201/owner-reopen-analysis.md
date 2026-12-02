@@ -1,6 +1,6 @@
 # 同 owner 重开：静态分析与最小修复范围
 
-状态：A2 TP2 已复现并最小修复；负责人已批准“允许最小宿主修复并回归”。仅 product_host.py 增加成功关闭后的同 owner 重开分支，机制、Worker Runtime 和旧站点保持原字节。修复后 18.api_half 的完整三循环实机审查通过，后续 22 回归仍在进行；尚不据此冻结或授予 FORMAL_PASS。
+状态：A2 TP2 已复现并最小修复；负责人已批准“允许最小宿主修复并回归”。仅 product_host.py 增加成功关闭后的同 owner 重开分支，机制、Worker Runtime 和旧站点保持原字节。修复后 18.api_half、22.wrong_row 的完整三循环实机审查均通过；尚不据此冻结或授予 FORMAL_PASS。
 
 现有 ProductClient.disable 成功后保留 self.clients 和宿主请求游标；detach 只移除绑定。底层 WorkerFaultClient.prepare 在 _prepare_started 为真时拒绝 NEW_CLIENT_REQUIRED_AFTER_PREPARE_ATTEMPT。ProductClient.enable 只在 enable_rollback 已成功的分支重建底层客户端，没有正常成功关闭后的分支。因此相同 ProductClient/owner 第三次开启存在拒绝风险。不能在测试工具中清空私有状态或偷偷更换 owner 把它标为通过。
 
@@ -22,3 +22,5 @@
 - 影响：所有使用 ProductClient 的能力在“完整 disable + detach 后，对相同客户端重新 enable”时进入新分支；首次 enable、仍活跃时的拒绝、Worker Runtime 和各机制执行路径不变。重新发现完整 Worker 身份不一致时，在创建客户端和重置记录前拒绝。
 - 修复后 A2 运行：`p1-1796181104606731526`，清单 SHA `447f8e104e42b88d11cfea0dcccc9d720e07438b4cda4d802878c039165d3cfa`。18.api_half 三循环 A/B/B 已通过，见 `owner-reopen-18-review.json`：每轮每 rank 32 个 logits 位置全部有变化，完整 hidden/logits 和实际命中位置指纹在三轮一致；repeat/OFF/health 完整 hidden/logits 精确恢复，消费者、资源清零和 detach 通过。第三轮保留 owner B 与原客户端，由获准的宿主代码重建底层客户端。
 - `owner-reopen-cpu-npu-source-match.json` 核对 CPU 与 A2 共有 657 个文件，SHA 无差异；当前本地对应文件也相同。此结论与最终尚未冻结的全项资格分开。
+- 同窗口 22.wrong_row 也完成 A/B/B 三循环，独立审查 `owner-reopen-22-review.json` 为 PASSED，无缺项：真实命中、完整 hidden/logits 三轮指纹一致，repeat/OFF/health 精确恢复。public_core 作业 exit 0，耗时 1088.465 秒，包含 18 与 22。
+- 真实 dcat/registry 11 条命令通过；重复开启和竞争机制均 exit 4 / PRODUCT_SESSION_ALREADY_ACTIVE，重复关闭均 exit 4 / PRODUCT_SESSION_NOT_ACTIVE，两个 rank 最终 leases/owners/bindings/wrappers 均为 0。它是控制面证据，不代替每个机制的效果验收。
