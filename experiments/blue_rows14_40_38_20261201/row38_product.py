@@ -30,10 +30,16 @@ class RowsExtension(AcceptanceExtension):
             assert not hasattr(self,'_row_trace_hooks')
             self._row_trace={'hidden':[],'logits':[]}
             self._row_trace_phase=options['phase']
+            request_rows=None
+            if options.get('request_rows'):
+                from recovery_request_rows import RequestRows
+                request_rows=RequestRows(self.model_runner)
+                self._row_request_rows=request_rows
             if self._row_trace_phase=='normal' and options.get('hash_only') is not True:self._row_reference_ids=[]
             def observe(kind):
                 def hook(mod,args,output):
                     values=[output] if torch.is_tensor(output) else list(output) if isinstance(output,(list,tuple)) else []
+                    if request_rows is not None:request_rows.observe(kind,values)
                     records=[]
                     for x in values:
                         if not torch.is_tensor(x):continue
@@ -70,6 +76,9 @@ class RowsExtension(AcceptanceExtension):
                 del self._row_boundary_observer
             for h in self._row_trace_hooks:h.remove()
             del self._row_trace_hooks
+            if hasattr(self,'_row_request_rows'):
+                try:self._row_trace['request_rows']=self._row_request_rows.finish()
+                finally:del self._row_request_rows
             result=dict(self._row_trace,rank=self.rank,pid=os.getpid());del self._row_trace
             return result
         if action=='site_negatives':

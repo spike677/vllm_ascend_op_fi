@@ -53,9 +53,8 @@ class TraceTests(unittest.TestCase):
         self.assertFalse(model._forward_hooks);self.assertFalse(model.processor._forward_hooks)
 
     def test_b8_is_one_real_batch_not_eight_serial_canaries(self):
-        batch=trace()
-        for rank in batch:
-            for step in rank['logits']:step[0]['shape'][0]=8
+        from test_recovery_request_rows import fixture
+        batch=fixture([[(i,pos) for i in range(8)] for pos in range(4)],'batch')
         ex=Executor([copy.deepcopy(batch),copy.deepcopy(batch)]);calls=[]
         def infer(prompts):
             calls.append(prompts)

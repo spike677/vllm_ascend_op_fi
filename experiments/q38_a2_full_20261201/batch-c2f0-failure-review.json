@@ -1,0 +1,255 @@
+{
+  "schema": "dcat.q38.batch.recovery.failure.v1",
+  "status": "NOT_PASSED",
+  "error": "ValueError('PUBLIC_FULL_RECOVERY_NOT_EXACT')",
+  "traceback": "Traceback (most recent call last):\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 325, in main\n    finish_recovery(scope['batch_recovery_trace'],ex,inference,canary_text)\n  File \"/source/experiments/q38_a2_full_20261201/public_trace.py\", line 84, in finish_recovery\n    if not record['exact']:raise ValueError('PUBLIC_FULL_RECOVERY_NOT_EXACT')\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: PUBLIC_FULL_RECOVERY_NOT_EXACT\n",
+  "source_manifest_sha256": "c2f0e7f3068a6f76d2407afc399c290be20bb9d52e34cb114ab00be42a70d2f2",
+  "original": {
+    "local": "r7.json",
+    "bytes": 18725555,
+    "sha256": "0ec80759b4eac51f88a3668f2ecaaf0178e353d4e168ae15e9061dfa18346467"
+  },
+  "job_seconds": 578.8687598705292,
+  "failure_audit": [
+    {
+      "rank": 0,
+      "leases": 0,
+      "owners": 0,
+      "bindings": 0,
+      "wrappers": 0
+    },
+    {
+      "rank": 1,
+      "leases": 0,
+      "owners": 0,
+      "bindings": 0,
+      "wrappers": 0
+    }
+  ],
+  "window": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796191793771246000/effect_batch",
+        "exit_code": 2
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-02T06:19:45.188915+00:00"
+  },
+  "isolation": [
+    {
+      "utc": "2026-12-02T06:09:54.148357+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 4200,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-02T06:09:55.312849+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-multinomialtensor-d2",
+      "id": "d564d021653f514be305cad51cc9443559e7a2cedf6d4e83e3d19d6e0621ba7b",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T06:10:01.113749+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-multinomial-d5",
+      "id": "050b523f827da34c76e16ec6888d5452f1c657b4265f091bc238be4c858f1e98",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T06:10:17.078874+00:00",
+      "event": "stop",
+      "container": "/atk_q_l1loss-9d515cee83844816a8f39fd99bfd56ba_dev2_slot0_47813753",
+      "id": "d07ed94500dcc8be34d30747a4d7775d319a7e388a739714b547023fb85b883f",
+      "image": "cann:9.1.0-910b-torch2.10.0_npu-atk26.7.8",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T06:19:45.139397+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ],
+  "scopes": [
+    {
+      "scope": 0,
+      "serial_exact": true,
+      "batch_exact": true,
+      "schedule": {
+        "normal": [
+          {
+            "rank": 0,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          },
+          {
+            "rank": 1,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          }
+        ],
+        "off": [
+          {
+            "rank": 0,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          },
+          {
+            "rank": 1,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          }
+        ],
+        "health": [
+          {
+            "rank": 0,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          },
+          {
+            "rank": 1,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          }
+        ]
+      }
+    },
+    {
+      "scope": 1,
+      "serial_exact": true,
+      "batch_exact": false,
+      "schedule": {
+        "normal": [
+          {
+            "rank": 0,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          },
+          {
+            "rank": 1,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          }
+        ],
+        "off": [
+          {
+            "rank": 0,
+            "rows": [
+              1,
+              6,
+              8,
+              8,
+              7,
+              2
+            ],
+            "finite": true
+          },
+          {
+            "rank": 1,
+            "rows": [
+              1,
+              6,
+              8,
+              8,
+              7,
+              2
+            ],
+            "finite": true
+          }
+        ],
+        "health": [
+          {
+            "rank": 0,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          },
+          {
+            "rank": 1,
+            "rows": [
+              1,
+              8,
+              8,
+              8,
+              7
+            ],
+            "finite": true
+          }
+        ]
+      }
+    }
+  ],
+  "conclusion": "OFF packing differs: whole-batch hashes cannot establish per-request equality. No per-request row evidence exists in this original. Neither numerical recovery nor numerical defect is proven for that OFF run; new exact row-join evidence required."
+}

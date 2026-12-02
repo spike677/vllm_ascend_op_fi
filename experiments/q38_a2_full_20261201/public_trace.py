@@ -37,7 +37,7 @@ def validate(trace, steps, *, finite=True):
 
 def capture(ex,inference,prompts,phase,*,batched=False):
     prompts=prompts if isinstance(prompts,list) else [prompts]
-    ex.collective_rpc('rows_control',args=('trace_start',dict(phase=phase,hash_only=batched)))
+    ex.collective_rpc('rows_control',args=('trace_start',dict(phase=phase,hash_only=batched,request_rows=batched)))
     failure=None
     try:
         if batched:
@@ -55,7 +55,10 @@ def capture(ex,inference,prompts,phase,*,batched=False):
         failure.recovery_trace_diagnostic=dict(phase=phase,batched=batched,trace=trace)
         raise failure
     try:
-        if batched:validate_batch(trace,finite=False)
+        if batched:
+            validate_batch(trace,finite=False)
+            from recovery_request_rows import normalized
+            normalized(trace)
         else:validate(trace,4*len(prompts),finite=False)
     except ValueError as error:
         error.recovery_trace_diagnostic=dict(phase=phase,batched=batched,trace=trace)
@@ -68,7 +71,7 @@ def stable_baseline(ex,inference,prompts,*,batched=False):
     for _ in range(6):
         history.append(capture(ex,inference,prompts,'normal',batched=batched))
         all_finite=all(t['finite'] is True for r in history[-1] for k in ('hidden','logits') for step in r[k] for t in step)
-        if len(history)>=2 and all_finite and history[-1]==history[-2]:
+        if len(history)>=2 and all_finite and equivalent(history[-1],history[-2],batched=batched):
             return dict(warmup=history,normal=history[-1],steps=len(history[-1][0]['logits']) if batched else 4*(len(prompts) if isinstance(prompts,list) else 1),
                         request_mode='B8_REQUEST_LIST' if batched else 'SERIAL_REQUESTS')
     error=ValueError('PUBLIC_FULL_BASELINE_UNSTABLE')
@@ -80,7 +83,7 @@ def finish_recovery(record,ex,inference,prompts):
     batched=record.get('request_mode')=='B8_REQUEST_LIST'
     record['off']=capture(ex,inference,prompts,'off',batched=batched)
     record['health']=capture(ex,inference,prompts,'health',batched=batched)
-    record['exact']=record['normal']==record['off']==record['health']
+    record['exact']=equivalent(record['normal'],record['off'],batched=batched) and equivalent(record['normal'],record['health'],batched=batched)
     if not record['exact']:raise ValueError('PUBLIC_FULL_RECOVERY_NOT_EXACT')
 
 
@@ -92,8 +95,18 @@ def verify(record):
     history=record.get('warmup',[])
     if not 2<=len(history)<=6:raise ValueError('RECOVERY_TRACE_WARMUP_MISSING')
     values=history[-2:]+[record.get(k) for k in ('normal','off','health')]
-    for trace in values:validate(trace,steps)
     if batched:
         for trace in values:validate_batch(trace)
-    if not all(t==values[0] for t in values):raise ValueError('OFF_HEALTH_FULL_OUTPUT_NOT_EXACT')
+    else:
+        for trace in values:validate(trace,steps)
+    if not all(equivalent(t,values[0],batched=batched) for t in values):raise ValueError('OFF_HEALTH_FULL_OUTPUT_NOT_EXACT')
     return True
+
+
+def equivalent(a,b,*,batched):
+    if batched and (any('request_rows' in r for r in a) or any('request_rows' in r for r in b)):
+        from recovery_request_rows import normalized
+        return normalized(a)==normalized(b)
+    # Historical traces without row joins can only retain their original exact
+    # whole-batch proof. They cannot be retrospectively relabeled as per-request.
+    return a==b
