@@ -155,3 +155,9 @@ D019 验证：固定镜像完整CPU cpu-1796224927223488100.json，SHA256 `4fe02
 R5源码9aaca29d，680个产品文件、555个安装文件纳入清单，实现SHA `2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755`。R4至R5只新增/修改普通宿主C隔离两文件，其余678文件及Native一致；完整CPU655项、无设备安装通过。发行说明 release-9aaca29d-note.md。仍待A2强制失败，不能称RF；下一文本修复窗口使用R5，原R1保持不变。
 
 D020 工具补充：普通C强制失败现在还须核对两个rank的同一蓝区测试authority，未授权/缺rank/黄区authority在提交后端前拒绝。固定镜像相关23项通过，cpu-1796225280900834500.json，SHA256 `ae4e5f30308a661d0910a0d47a153359e8ee4508f62e7308ea0ba2a0cca2df89`。仅测试工具修改，R5产品身份不变，原窗口不热改。
+
+## D021 · 2026-12-02T23:43:00+08:00 · 第九项收尾与恢复核对
+
+实际核对原窗口容器仍存活、没有 summary/exit、隔离仅 start；当前执行 10.qmm_pertoken_scale_gain。不启动第二窗口，不重置已收尾项。
+external.quant_result_saturation 三循环独立审查通过，3575.903秒。两rank各循环 applied/consumed/restored 为19456、9728、9728，failed均0；真实消费者、区域恢复、资源清零、精确金丝雀及缺许可负例通过。原件索引和审查见 R1-saturation-summary.json；验收侧内容地址链再次通过既有门禁，304个真实目标。仍非RF资格。
+离线同前缀强制decode的平均ΔNLL=1.2835607566、PPL比=3.6094693123；数值有限，首token分歧在位置1。耗时只记录；不加效果分级。下一修复窗口仍使用R5，合并持久A/B/C实测。
