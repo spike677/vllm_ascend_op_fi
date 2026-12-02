@@ -645,3 +645,13 @@ external.conv3d_internal_recompute：三循环独立审查及便携证据门禁�
 六个已收尾视觉项均以其原始完整hidden/logits和服务基线核对检查点，通过；检查点审查SHA `0c615ca78021954ea57640426ee7ab1b75f03a835e1523699241b9a3a41bf6cb`。首段六项证据保留，后续失败不抹除该段。逐项仍待RF/L3，不登记正式通过。
 
 P5制品准备只归档同一R6身份：680源文件逐字节核对（其中599在候选source.zip、81为该源码提交的非安装文件），完整身份源码ZIP约2MB；三Native及sidecar、两类构建回执与来源SHA已核对。P5-R6-artifacts-preparation.json明确PREPARATION_ONLY_NOT_P5，不新增资格或更换候选。
+
+## D085 · 2026-12-02T22:11:52.408883+00:00 · 新收尾项审查与续跑
+
+20.operator_input_precision_transform.bits4：三循环独立审查及便携证据门禁通过；145.571秒，实际目标1。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":16,"attempted":16,"changed":16,"consumed":16,"eligible":16,"failed":0,"observed":16,"restored":16}},{"rank":1,"counts":{"applied":16,"attempted":16,"changed":16,"consumed":16,"eligible":16,"failed":0,"observed":16,"restored":16}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}},{"rank":1,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}},{"rank":1,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}}]}]`。
+
+离线ΔNLL=0.12156159144553237，PPL比=1.1292589164723221，非有限数=0。汇总R6-vis-bits4-summary.json SHA `2f99005d027ba632b43a308ee9a542577a532dd057f02cc9953ca51f801b5626`；原件索引SHA `377cf7d85f961f0b38294bcef9fcb5d977a3f37f63cce2d33a15006df53a837e`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R6视觉窗口，不重跑已收尾项。
