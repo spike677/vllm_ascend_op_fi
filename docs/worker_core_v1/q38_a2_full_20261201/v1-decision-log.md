@@ -519,3 +519,11 @@ external.row40_cross_block：三循环独立审查及便携证据门禁通过；
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
 
 41适用性：native_kv41.py只把已证明同请求writer/consumer的paged decode列为eligible；prefill明确记录PREFILL_DIRECT_KV_NOT_PAGED_DECODE。首循环两rank各observed=1024、eligible=768，后两循环512/384，不把被观测的prefill冒充已注入。34项现已审查，R1尚待全服务收尾和隔离撤销，row24与alias留在修复窗口。
+
+## D069 · 2026-12-02T21:05:18.446470+00:00 · R1收尾与R6修复窗口
+
+恢复现场核对：R1控制器正常退出，完整服务收尾34项通过，2项FAILED_SAFE_TO_CONTINUE；原件和隔离end已归档，审查SHA `a4aed645f6da9e6b735d682ce5bf7df76b59f530c2dc6ff0f58c2f2e12024d13`。已推送的34项不重跑三循环；汇总实际目标行数3146，不是模型层数或正式资格数。
+
+新环境与原环境硬件、镜像、软件、模型SHA、TP/eager完全一致，比较见R6-repair-environment-comparison.json。启动R6修复窗口 `/home/dcat-q38-full-20261201/p1-1796245504394451524`，PID 4097282，源码清单SHA `284095814b60a883716ac24f84c42a0477d8c7526fd1b591e4fa109ccbcbaf52`，实现SHA `2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755`。仅跑row24与alias；此前合并row2 B、row14 A/B强制恢复，后续row24三循环证明服务可继续；结尾做C防护。卡2/5有界隔离，窗口结束撤销。
+
+row24使用已CPU验证的采集修正；alias仅作原机制一次确认，如仍因未写原始base字节波动导致指纹不一致，则v1关闭，不人为清零。R6尚未获得强制失败实测，不能写成RF或L3资格。

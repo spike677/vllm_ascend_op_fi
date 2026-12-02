@@ -1,0 +1,274 @@
+{
+  "status": "WINDOW_CLOSED_AND_ARCHIVED_ACCEPTANCE_ITEMS_VERIFIED",
+  "root": "/home/dcat-q38-full-20261201/p1-1796218137484134859",
+  "originals": {
+    "summary.json": {
+      "path": "experiments/q38_a2_full_20261201/evidence/R1-window-final/summary.json",
+      "bytes": 213,
+      "sha256": "90c825839cce0bcf579001bfae405213a50510d66c2f7aa391b3543dc22c102f"
+    },
+    "isolation.jsonl": {
+      "path": "experiments/q38_a2_full_20261201/evidence/R1-window-final/isolation.jsonl",
+      "bytes": 377,
+      "sha256": "fdba6a0fc4ff3a960bb718804558c86fcf944e07a91b821c4e075fa3b0bf2b7d"
+    },
+    "full_text/exit.json": {
+      "path": "experiments/q38_a2_full_20261201/evidence/R1-window-final/full_text/exit.json",
+      "bytes": 2297,
+      "sha256": "517c24cc2c33c950ff3b1a7a46dfdf24602b26b5cccb6506454dd88bb3431aa6"
+    },
+    "full_text/evidence/report.json": {
+      "path": "experiments/q38_a2_full_20261201/evidence/R1-window-final/full_text/evidence/report.json",
+      "bytes": 188249,
+      "sha256": "8c09d14e85ddc12dc3bc6644c78cc89c767d244920b448fe8c11d1705c30323d"
+    },
+    "full_text/evidence/service-closing.json": {
+      "path": "experiments/q38_a2_full_20261201/evidence/R1-window-final/full_text/evidence/service-closing.json",
+      "bytes": 724772,
+      "sha256": "90a75e55c35d487ec1792eb377d2dc31dbb4f13ff029795406255dce67aa7449"
+    }
+  },
+  "isolation_end": {
+    "utc": "2026-12-02T21:03:50.486815+00:00",
+    "event": "end",
+    "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+  },
+  "job_exit": {
+    "command": [
+      "docker",
+      "run",
+      "--runtime",
+      "runc",
+      "--name",
+      "dcat-q38-p1-1796218137484134859-full_text",
+      "--label",
+      "dcat.task=q38-full",
+      "--network",
+      "none",
+      "--cpus",
+      "12",
+      "--memory",
+      "64g",
+      "--shm-size",
+      "4g",
+      "--device",
+      "/dev/davinci2",
+      "--device",
+      "/dev/davinci5",
+      "--device",
+      "/dev/davinci_manager",
+      "--device",
+      "/dev/devmm_svm",
+      "--device",
+      "/dev/hisi_hdc",
+      "-v",
+      "/home/dcat-q38-full-20261201/p1-1796218137484134859/source:/source:ro",
+      "-v",
+      "/home/models/Eco-Tech/Qwen3.8-27B-w8a8:/model:ro",
+      "-v",
+      "/home/dcat-q38-full-20261201/p1-1796218137484134859/full_text/evidence:/evidence:rw",
+      "-v",
+      "/home/dcat-q38-full-20261201/p1-1796218137484134859/full_text/cmd.sh:/cmd.sh:ro",
+      "-v",
+      "/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro",
+      "-v",
+      "/usr/local/dcmi:/usr/local/dcmi:ro",
+      "-v",
+      "/dev/null:/etc/ld.so.preload:ro",
+      "-v",
+      "/home/17-fault-c2c3-20261117/r7-native-build-20261123-a1/build:/native:ro",
+      "-e",
+      "DCAT_JOB_CASE=full_text",
+      "-e",
+      "PYTHONPATH=/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201:/source/experiments/blue_rows28_6_8_20261201",
+      "-e",
+      "PYTHONDONTWRITEBYTECODE=1",
+      "-e",
+      "VLLM_WORKER_MULTIPROC_METHOD=spawn",
+      "-e",
+      "VLLM_ALLOW_INSECURE_SERIALIZATION=1",
+      "-e",
+      "VLLM_HOST_IP=127.0.0.1",
+      "-e",
+      "GLOO_SOCKET_IFNAME=lo",
+      "-e",
+      "HCCL_CONNECT_TIMEOUT=120",
+      "-e",
+      "HCCL_EXEC_TIMEOUT=120",
+      "-e",
+      "OMP_NUM_THREADS=4",
+      "-e",
+      "TASK_QUEUE_ENABLE=0",
+      "-e",
+      "VLLM_SERVER_DEV_MODE=1",
+      "-e",
+      "HF_HUB_OFFLINE=1",
+      "-e",
+      "TRANSFORMERS_OFFLINE=1",
+      "-e",
+      "TOKENIZERS_PARALLELISM=false",
+      "-e",
+      "BLUE_HCCL_AUDIT_DIR=/evidence",
+      "-e",
+      "DCAT_ROW38_EVIDENCE=/evidence",
+      "--entrypoint",
+      "bash",
+      "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "/cmd.sh"
+    ],
+    "started_epoch": 1796218148.2976213,
+    "job_env_sha256": "70d88b8da10b3c6f0ef2bed340ec6bc5ae9a2db0b8faa794b9351fee0bb237f9",
+    "exit_code": 0,
+    "seconds": 27277.17265367508
+  },
+  "report_status": "SHARED_SERVICE_COMPLETE_WITH_FAILED_ITEMS",
+  "results": [
+    {
+      "mechanism": "external.row2_faulty_requant",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.module_input_gain",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.mlp_output_rows",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.quant_result_saturation",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "10.qmm_pertoken_scale_gain",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "11.faulty_requant_half",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row12_lm_head_weight",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row14_int8_token_post",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row14_int8_head_post",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row14_fp8_token_post",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row14_fp8_head_post",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row14_int8_token_pre_saturating",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row14_int8_head_pre_saturating",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row14_fp8_token_pre_saturating",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row14_fp8_head_pre_saturating",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "18.api_half",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "20.buffer_substitute",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row21_param_perturb",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "22.wrong_row",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "39.output_proxy",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "26.fia_destination",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "28.fia.query_partition_proxy",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "18.variance_over4",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "18.variance_under4",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "31.scale_transfer_break",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "31.dequant_requant_path",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row37_rounding_trunc",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "39.matmul_range",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row40_in_block",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "external.row40_cross_block",
+      "status": "PASSED"
+    },
+    {
+      "mechanism": "41.tail_column",
+      "status": "PASSED"
+    }
+  ],
+  "failed_items": [
+    {
+      "mechanism": "external.row24_exponential_noise",
+      "status": "FAILED_SAFE_TO_CONTINUE"
+    },
+    {
+      "mechanism": "15.alias_detach",
+      "status": "FAILED_SAFE_TO_CONTINUE"
+    }
+  ],
+  "qualification_granted": false
+}
