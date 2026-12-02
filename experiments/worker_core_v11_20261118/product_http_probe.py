@@ -4,6 +4,15 @@ from pathlib import Path
 from demoncat.runtime.vllm_ascend.controller import DemoncatWorkerExtension
 
 
+def completion_exit_code(status):
+    # Collection completion is not registration or cross-process qualification.
+    # Incomplete frozen collection must not be mistaken for a successful job.
+    if status in ('HTTP_FROZEN_BATCH_THREE_CYCLES_COMPLETE',
+                  'HTTP_FROZEN_BATCH_CROSS_PENDING_PAIR'):
+        return 0
+    return 0 if status.startswith('HTTP_PRODUCT') else 2
+
+
 class AcceptanceExtension(DemoncatWorkerExtension):
     def demoncat_acceptance_bootstrap(self,action,options):
         if action.startswith('effect_raw_'):
@@ -472,6 +481,6 @@ def main():
             try:server.wait(timeout=60)
             except subprocess.TimeoutExpired:server.kill();server.wait(timeout=30)
     print(json.dumps(dict(status=report['status'],error=report.get('error'))),flush=True)
-    return 0 if report['status'].startswith('HTTP_PRODUCT') else 2
+    return completion_exit_code(report['status'])
 
 if __name__=='__main__':raise SystemExit(main())

@@ -7,6 +7,13 @@ from product_http_probe import HTTPExecutor
 
 
 class HTTPFailureEvidence(unittest.TestCase):
+    def test_frozen_collection_completion_exit_without_granting_partial_success(self):
+        from product_http_probe import completion_exit_code
+        for status in ('HTTP_FROZEN_BATCH_THREE_CYCLES_COMPLETE','HTTP_FROZEN_BATCH_CROSS_PENDING_PAIR'):
+            self.assertEqual(completion_exit_code(status),0)
+        for status in ('FAILED','STARTED','HTTP_FROZEN_BATCH_PENDING_SERVICE_CLOSING','HTTP_FROZEN_BATCH_UNKNOWN'):
+            self.assertEqual(completion_exit_code(status),2)
+
     def test_body_preserved_without_turning_refusal_into_success(self):
         error=HTTPError('http://localhost/v1/completions',400,'bad',{},io.BytesIO(b'{"error":"actual server reason"}'))
         with patch('urllib.request.urlopen',side_effect=error), self.assertRaises(RuntimeError) as caught:
