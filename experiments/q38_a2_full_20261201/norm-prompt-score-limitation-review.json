@@ -1,0 +1,125 @@
+{
+  "status": "FAULT_API_PROMPT_SCORE_UNSUPPORTED_CONFIRMED",
+  "source_manifest_sha256": "32fc48a05e2cb362ee6b06493d12841a45b77555f266a7fdb6dccc37cd8d2eec",
+  "qualification_granted": false,
+  "mechanism": "18.api_half",
+  "combination": "A2 Qwen3.8 W8A8 0.26 TP2",
+  "first_error": "PRODUCT_NORM_FINAL_LOGITS_CONSUMER_PENDING",
+  "call_chain": [
+    "_bookkeeping_sync",
+    "_get_prompt_logprobs_dict",
+    "model.compute_logits(prompt_hidden_states)",
+    "product_request.py:logits"
+  ],
+  "runtime_source_sha256": "83b06c3809ac9312796c60aedbbe082c21b7de7e61758bb87eea82b58322b805",
+  "receipt_sha256": "77b9f10f0260676688f9debf9837fbf6fea02a6af91bec5467e888201f7015dd",
+  "server_log_sha256": "b53d969ec659fb2afeddbc167ab11f94f9d3664e3bc43062bd18b208d476e3e1",
+  "resolution": "Tool marks fault API prompt scoring unavailable for this exact source; retains baseline API and real reference-forced decode scoring. Runtime unchanged.",
+  "cli": {
+    "status": "PASSED",
+    "sha256": "ec716724eb73d8d819bf7f7b99e964e64595d24e03ef0672964d2f5aae441f97",
+    "commands": [
+      {
+        "command": "list fault",
+        "interface": "dcat",
+        "expected_exit": 0,
+        "expected_code": null,
+        "exit_code": 0,
+        "stdout_sha256": "0b74a09bbb094f60f3a721161d96b120cb462de367c2da11ae56b7d3065ae2bb",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "show 18.api_half",
+        "interface": "dcat",
+        "expected_exit": 0,
+        "expected_code": null,
+        "exit_code": 0,
+        "stdout_sha256": "9c24a6bbafe58476f55136d28760fb1a31a442c0663af45d5bda25b28aa1e5b3",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "inject 18.api_half",
+        "interface": "dcat",
+        "expected_exit": 0,
+        "expected_code": null,
+        "exit_code": 0,
+        "stdout_sha256": "343930796f8cc16b681ba506555bc3acbb43987ba57ead23ae8e556305040abc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "inject 18.api_half",
+        "interface": "dcat",
+        "expected_exit": 4,
+        "expected_code": "PRODUCT_SESSION_ALREADY_ACTIVE",
+        "exit_code": 4,
+        "stdout_sha256": "3fe9ef7762c5b44dec05d6c495b846cb06ea78ccb1be2c0568f29ec279f06054",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "inject 22.wrong_row",
+        "interface": "dcat",
+        "expected_exit": 4,
+        "expected_code": "PRODUCT_SESSION_ALREADY_ACTIVE",
+        "exit_code": 4,
+        "stdout_sha256": "3fe9ef7762c5b44dec05d6c495b846cb06ea78ccb1be2c0568f29ec279f06054",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "enable 18.api_half",
+        "interface": "registry",
+        "expected_exit": 4,
+        "expected_code": "PRODUCT_SESSION_ALREADY_ACTIVE",
+        "exit_code": 4,
+        "stdout_sha256": "3fe9ef7762c5b44dec05d6c495b846cb06ea78ccb1be2c0568f29ec279f06054",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "enable 22.wrong_row",
+        "interface": "registry",
+        "expected_exit": 4,
+        "expected_code": "PRODUCT_SESSION_ALREADY_ACTIVE",
+        "exit_code": 4,
+        "stdout_sha256": "3fe9ef7762c5b44dec05d6c495b846cb06ea78ccb1be2c0568f29ec279f06054",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "query 18.api_half",
+        "interface": "dcat",
+        "expected_exit": 0,
+        "expected_code": null,
+        "exit_code": 0,
+        "stdout_sha256": "25b9469efd5b1cb848eff3ff56b13aea682ba24c57e82d22ac1a5b3344e3b386",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "clean 18.api_half",
+        "interface": "dcat",
+        "expected_exit": 0,
+        "expected_code": null,
+        "exit_code": 0,
+        "stdout_sha256": "e5f95904debe8581f74e2bb910f6b6ccf9ca6266bcdbf0b01a3375c5c647c403",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "clean 18.api_half",
+        "interface": "dcat",
+        "expected_exit": 4,
+        "expected_code": "PRODUCT_SESSION_NOT_ACTIVE",
+        "exit_code": 4,
+        "stdout_sha256": "191eb905c41061fc253373073a76666b3016c20a44f7443c2a95d69e1be9c7e8",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "command": "disable 18.api_half",
+        "interface": "registry",
+        "expected_exit": 4,
+        "expected_code": "PRODUCT_SESSION_NOT_ACTIVE",
+        "exit_code": 4,
+        "stdout_sha256": "191eb905c41061fc253373073a76666b3016c20a44f7443c2a95d69e1be9c7e8",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "resources_zero": true
+  },
+  "npu_job_seconds": 451.224436044693
+}

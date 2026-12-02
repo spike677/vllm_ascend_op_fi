@@ -1,0 +1,81 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796180090114403294",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796180090114403294/public_core",
+        "exit_code": 137
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-02T02:55:54.688705+00:00"
+  },
+  "jobs": [
+    {
+      "case": "public_core",
+      "exit": {
+        "started_epoch": 1796180100.4929106,
+        "job_env_sha256": "fa3d91a42417179f90249a61ce04d1b8ee7326dd4d80f88b80ddbaa53b55b8e2",
+        "exit_code": 137,
+        "seconds": 51.08046889305115
+      }
+    },
+    {
+      "case": "wave_approved_scale",
+      "exit": null
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-02T02:54:50.481501+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-02T02:54:51.730293+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-normaltensorfloat-d2",
+      "id": "dc8edfc014a8aaadaaacd99b561511df9bdc62a81223b550098343bdee7d69e3",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T02:54:52.534186+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-dropoutgenmaskv2tensor-d5",
+      "id": "aa3920ec83ac57ed81d642aa2d27b51d39739ecfa91e2a445dcd529c2e6c2bbe",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T02:54:58.496940+00:00",
+      "event": "stop",
+      "container": "/ptq_112f5b7663f7759c_op14-op5-pf-01_dev5_slot0_3bfd5e53",
+      "id": "cf5c1ee77d54d26c535b2075e4eca83a71bc67ee88a0d03dcb760aac9fa4cad7",
+      "image": "cann:9.3.0-910b-ttk-atk26.7.8-campaign",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T02:55:54.648179+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

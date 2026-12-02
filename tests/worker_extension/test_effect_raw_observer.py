@@ -5,6 +5,18 @@ from tools.effect_raw_observer import ModelEffectObserver
 
 
 class Observer(unittest.TestCase):
+    def test_event_join_failure_is_evidence_failure_not_engine_failure(self):
+        o,r=self.setup_observer()
+        class BrokenReader:
+            def begin(self):pass
+            def read(self,ids):raise ValueError('EFFECT_SITE_REQUEST_JOIN_UNPROVEN')
+        o.hit_reader=BrokenReader();o.begin('baseline')
+        out=self.forward(o,[[0,1,2,3,4],[4,3,2,1,0]])
+        self.assertEqual(out.sampled_token_ids.tolist(),[[4],[0]])
+        phase=o.end()
+        self.assertEqual(phase['hit_observations'][0]['status'],'SITE_EVENT_OBSERVATION_FAILED')
+        self.assertEqual(o.close()['retained_tensor_bytes'],0)
+
     def setup_observer(self):
         requests={rid:NS(prompt_token_ids=[i+10],output_token_ids=[],mm_features=[],sampling_params=NS(logprobs=None)) for i,rid in enumerate(('a','b'))}
         runner=NS(input_batch=NS(req_ids=['a','b']),requests=requests)

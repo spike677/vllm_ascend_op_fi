@@ -336,6 +336,18 @@ def main():
                         run_canary=lambda spec:[inference(p) for p in spec['prompt']] if batch else inference(spec['prompt']),drain=lambda:None,timeout=120)
                 def send_effect(prompts,sampling):
                     if visual:return visual_effect_reply(ex,prompts,sampling,images)
+                    if a.effect_raw:
+                        def send_one(item):
+                            i,prompt=item;start=time.monotonic()
+                            payload=effect_payload(prompt,sampling);payload['return_token_ids']=True
+                            reply=ex.post('/v1/completions',payload);elapsed=time.monotonic()-start
+                            assert len(reply['choices'])==1
+                            return dict(reply['choices'][0],index=i),dict(index=i,seconds=elapsed,api_request_id=reply.get('id'),includes_queue_time=True)
+                        if batch:
+                            from concurrent.futures import ThreadPoolExecutor
+                            with ThreadPoolExecutor(max_workers=8) as pool:results=list(pool.map(send_one,enumerate(prompts)))
+                        else:results=[send_one(item) for item in enumerate(prompts)]
+                        return dict(choices=[r[0] for r in results],request_timings=[r[1] for r in results])
                     payload=effect_payload(prompts,sampling)
                     if a.effect_raw:payload['return_token_ids']=True
                     return ex.post('/v1/completions',payload)
@@ -363,23 +375,36 @@ def main():
                     assert not visual and mechanism!='39.output_proxy','EFFECT_RAW_SITE_JOIN_PENDING'
                     from tools.effect_raw_questions import manifest as question_manifest
                     from tools.effect_raw_adapter import ScalarCollector
-                    questions=question_manifest(batch)
+                    questions=question_manifest(True)
                     prompts=[q['prompt'] for q in questions['questions']]
+                    prompt_limitation=None
+                    if mechanism in ('18.api_half','18.variance_over4','18.variance_under4'):
+                        from demoncat.runtime.vllm_ascend.worker_extension import product_request
+                        runtime_sha=hashlib.sha256(Path(product_request.__file__).read_bytes()).hexdigest()
+                        if runtime_sha=='83b06c3809ac9312796c60aedbbe082c21b7de7e61758bb87eea82b58322b805':
+                            prompt_limitation=dict(reason='PRODUCT_NORM_FINAL_LOGITS_CONSUMER_PENDING_ON_SECOND_COMPUTE_LOGITS',
+                                evidence_sha256='77b9f10f0260676688f9debf9837fbf6fea02a6af91bec5467e888201f7015dd',
+                                runtime_source_sha256=runtime_sha,
+                                evidence_scope='18.api_half observed; same explicit norm branch covers variance variants')
                     def collector_factory(session):
-                        target=root/('EFFECT-RAW-'+key+'-'+session.owner+'.json')
+                        target=root/('EFFECT-RAW-'+key+'-'+session.owner+'-cycle'+str(session.effect_cycle)+'.json')
                         return ScalarCollector(lambda action,**options:ex.collective_rpc('demoncat_acceptance_bootstrap',args=(action,options)),
                             session,mechanism=mechanism,implementation_sha256=source_sha,questions=questions,output=target,batch=batch,
-                            prompt_sender=lambda payload:ex.post('/v1/completions',payload))
+                            prompt_sender=lambda payload:ex.post('/v1/completions',payload),fault_prompt_limitation=prompt_limitation)
+                if mechanism=='18.api_half' and os.environ.get('DCAT_JOB_CASE')=='public_core':
+                    from dcat_smoke import run as dcat_run
+                    other=ProductClient.from_deployment(ex,paths['22'],operator='product-acceptance',run_canary=lambda spec:inference(spec['prompt']),drain=lambda:None,timeout=120) if '22' in paths else None
+                    report['dcat_smoke']=dcat_run(root/'dcat-public',factory(),lambda:inference('What is seven plus six?'),lambda:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{})),other_client=other)
+                    save()
                 target_effect=root/('effect_'+key+'.json')
-                effect=effect_run(ProductAdapter(factory,send_effect,identity,phase_sender=phase_effect if mechanism=='39.output_proxy' else None,scalar_collector_factory=collector_factory),prompts,
+                effect=effect_run(ProductAdapter(factory,send_effect,identity,phase_sender=phase_effect if mechanism=='39.output_proxy' else None,scalar_collector_factory=collector_factory,consistency_contract=a.effect_raw),prompts,
                     checkpoint=lambda raw:target_effect.write_bytes(canonical(raw)+b'\n'))
+                if a.effect_raw:
+                    from tools.effect_consistency import review_files
+                    effect['consistency_review']=review_files(effect)
                 raw=canonical(effect)+b'\n';target_effect.write_bytes(raw)
                 page=summarize(effect,raw);verify(page)
                 (root/('effect_'+key+'_page.json')).write_bytes(canonical(page)+b'\n')
-                if mechanism=='18.api_half' and os.environ.get('DCAT_JOB_CASE')=='public_core':
-                    from dcat_smoke import run as dcat_run
-                    report['dcat_smoke']=dcat_run(root/'dcat-public',factory(),lambda:inference('What is seven plus six?'),lambda:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{})))
-                    save()
                 ex.collective_rpc('demoncat_acceptance_bootstrap',args=('remove_permit',{}))
     except BaseException as error:
         report.update(status='FAILED',error=repr(error),traceback=traceback.format_exc(),

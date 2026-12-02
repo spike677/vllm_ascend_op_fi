@@ -21,6 +21,26 @@ class Collector:
 
 
 class AdapterTests(unittest.TestCase):
+    def test_proven_fault_api_limitation_uses_decode_without_sending_request(self):
+        sent=[]
+        session=SimpleNamespace(owner='owner',client=SimpleNamespace(capabilities=lambda:[dict(registration_sha256='b'*64,range=dict(max_context=1024))]*2))
+        c=ScalarCollector(None,session,mechanism='18.api_half',implementation_sha256='a'*64,
+            questions={},output=None,prompt_sender=sent.append,
+            fault_prompt_limitation=dict(reason='observed second logits refusal',evidence_sha256='c'*64,runtime_source_sha256='d'*64))
+        c.score_reference('fault');self.assertEqual(sent,[])
+        c.fault_prompt_limitation.pop('evidence_sha256')
+        with self.assertRaisesRegex(ValueError,'LIMITATION_EVIDENCE_REQUIRED'):c.score_reference('fault')
+
+    def test_third_cycle_reuses_same_owner_without_private_lifecycle_reset(self):
+        events=[];a=fixtures.Adapter();a.consistency_contract=True
+        a.scalar_collector_factory=lambda s:Collector(s,events)
+        raw=run(a,['prompt'])
+        self.assertEqual(a.n,2)
+        self.assertEqual(raw['reopen_scope']['owner'],raw['scopes'][1]['owner'])
+        self.assertTrue(raw['reopen_scope']['reuse_existing_client'])
+        actions=[raw['control_sequence'][i-1]['action'] for i in raw['reopen_scope']['controls']]
+        self.assertEqual(actions,['enable','status','disable','detach'])
+
     def test_api_prompt_is_joined_to_real_worker_reference_not_reply_order(self):
         data=report_fixtures.Report().inputs();workers=data['workers']
         logical=hashlib.sha256(canonical(dict(prompt=[9,10],images=[]))).hexdigest()
@@ -29,7 +49,7 @@ class AdapterTests(unittest.TestCase):
             for phase in worker['phases']:
                 for row in phase['logits']+phase['samples']:row['logical_request']=logical
         with tempfile.TemporaryDirectory() as tmp:
-            session=SimpleNamespace(owner='owner',client=SimpleNamespace(capabilities=lambda:[dict(registration_sha256='b'*64,range=dict(max_context=1024))]*2))
+            session=SimpleNamespace(owner='owner',worker_identity=[dict(rank=r,pid=r+1) for r in (0,1)],client=SimpleNamespace(capabilities=lambda:[dict(registration_sha256='b'*64,range=dict(max_context=1024))]*2))
             sent=[]
             def prompt_sender(request):
                 sent.append(request)

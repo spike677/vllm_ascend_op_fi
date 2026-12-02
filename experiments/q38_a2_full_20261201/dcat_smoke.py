@@ -8,7 +8,7 @@ import hashlib,json,os,socket,struct,subprocess,sys,threading
 from pathlib import Path
 
 
-def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/metadata.json'):
+def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/metadata.json',other_client=None):
     from dcatpfi_tools.records import digest, export_cfe
     from demoncat.runtime.vllm_ascend.worker_extension.product_cli import TrustedProductSession
     root=Path(root);root.mkdir(exist_ok=False);root.chmod(0o750)
@@ -27,15 +27,24 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         mode='PRODUCT_ACCEPTANCE_ONLY',implementation_status='CPU_PASSED',
         applicability='ACCEPTANCE_REQUIRED',qualification_granted=False)
     entry['registration_sha256']=digest(entry)
-    l3=root/'acceptance-l3.json';l3.write_text(json.dumps(dict(records=[entry])))
-    cfe=root/'acceptance.cnf';cfe.write_text(export_cfe(metadata,[entry],'PRODUCT_ACCEPTANCE_ONLY')[0])
+    entries=[entry];clients={'smoke':client};other_name=name
+    if other_client is not None:
+        other_name=other_client.config.mechanism
+        other_caps=other_client.capabilities()
+        if any(c.get('registration_sha256')!=sha or c.get('mode')!='PRODUCT_ACCEPTANCE_ONLY' for c in other_caps):
+            raise ValueError('DCAT_NEGATIVE_OTHER_DEPLOYMENT_MISMATCH')
+        other_meta=next(m for m in metadata if m['mechanism']==other_name)
+        other=dict(entry,mechanism=other_name,class_id=other_meta['class_id']);other.pop('registration_sha256')
+        other['registration_sha256']=digest(other);entries.append(other);clients['other']=other_client
+    l3=root/'acceptance-l3.json';l3.write_text(json.dumps(dict(records=entries)))
+    cfe=root/'acceptance.cnf';cfe.write_text(export_cfe(metadata,entries,'PRODUCT_ACCEPTANCE_ONLY')[0])
     binpath=root/'bin';binpath.mkdir()
     for executable,module in [('dcatpfi-product','product'),('dcatpfi-registry','registry')]:
         p=binpath/executable;p.write_text('#!'+sys.executable+'\nfrom dcatpfi_tools.'+module+' import main\nraise SystemExit(main())\n');p.chmod(0o700)
     env=dict(os.environ,PATH=str(binpath)+os.pathsep+os.environ['PATH'],DCAT_L3=str(l3),
         DCAT_METADATA=str(metadata_path),DEMONCAT_RUNTIME_DIR=str(root/'runtime'))
     sockpath=root/'session.sock';env['DCAT_SOCKET']=str(sockpath)
-    session=TrustedProductSession({'smoke':client},authorize_operator=lambda uid,action:uid==os.getuid())
+    session=TrustedProductSession(clients,authorize_operator=lambda uid,action:uid==os.getuid())
     server=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);server.bind(str(sockpath));sockpath.chmod(0o600)
     server.listen(4);server.settimeout(.1);stop=threading.Event();errors=[]
     def serve():
@@ -56,20 +65,29 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         mode='PRODUCT_ACCEPTANCE_ONLY',deployment_sha256=sha,owner=client.identity.owner,
         capabilities=caps,commands=[],qualification_granted=False)
     def save():(root/'smoke.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
-    def command(text):
-        proc=subprocess.run([sys.executable,'-m','dcatpfi_tools.dcat_compat',text,'--cfe',str(cfe)],
+    def command(text,*,registry=False,expected=0,code=None):
+        args=[sys.executable,'-m','dcatpfi_tools.registry',*text.split()] if registry else [sys.executable,'-m','dcatpfi_tools.dcat_compat',text,'--cfe',str(cfe)]
+        proc=subprocess.run(args,
             env=env,capture_output=True,timeout=1810)
         index=len(result['commands'])
         stdout=root/(str(index)+'-stdout.txt');stderr=root/(str(index)+'-stderr.txt')
         stdout.write_bytes(proc.stdout);stderr.write_bytes(proc.stderr)
-        result['commands'].append(dict(command=text,exit_code=proc.returncode,
+        result['commands'].append(dict(command=text,interface='registry' if registry else 'dcat',expected_exit=expected,expected_code=code,exit_code=proc.returncode,
             stdout_sha256=hashlib.sha256(proc.stdout).hexdigest(),stderr_sha256=hashlib.sha256(proc.stderr).hexdigest()))
         save()
-        if proc.returncode:raise RuntimeError('DCAT_SMOKE_COMMAND_REFUSED:'+text+':'+str(proc.returncode))
+        if proc.returncode!=expected or code and code.encode() not in proc.stdout:
+            raise RuntimeError('DCAT_SMOKE_COMMAND_UNEXPECTED:'+text+':'+str(proc.returncode))
     try:
         command('list fault');command('show '+name);command('inject '+name)
+        for registry in (False,True):
+            command(('enable ' if registry else 'inject ')+name,registry=registry,expected=4,code='PRODUCT_SESSION_ALREADY_ACTIVE')
+            if other_name!=name:
+                command(('enable ' if registry else 'inject ')+other_name,registry=registry,expected=4,code='PRODUCT_SESSION_ALREADY_ACTIVE')
+            if session.active is not client:raise RuntimeError('DCAT_DUPLICATE_ENABLE_CHANGED_ACTIVE_CLIENT')
         result['real_request']=infer();save()
         command('query '+name);command('clean '+name)
+        for registry in (False,True):
+            command(('disable ' if registry else 'clean ')+name,registry=registry,expected=4,code='PRODUCT_SESSION_NOT_ACTIVE')
         result['audit']=audit()
         if not result['audit'] or any(any(r.get(k)!=0 for k in ('leases','owners')) for r in result['audit']):
             raise RuntimeError('DCAT_SMOKE_AUDIT_NOT_ZERO')

@@ -111,12 +111,15 @@ class EffectTests(unittest.TestCase):
         from tools.product_effect_probe import run_negatives
         class A:
             def check_negative(self,name):
-                return dict(name=name,engine_alive=True,exit_code=4,code='REFUSED',resources_zero_after_cleanup=True,
+                return dict(name=name,engine_alive=True,exit_code=4,code={'already_enabled':'PRODUCT_SESSION_ALREADY_ACTIVE','repeat_disable':'PRODUCT_SESSION_NOT_ACTIVE'}.get(name,'REFUSED'),resources_zero_after_cleanup=True,
                     positive_control=True,original_session_unchanged=True,original_receipt_sha256='a'*64)
         self.assertEqual(len(run_negatives(A())['cases']),4)
         class Bad(A):
             def check_negative(self,name):return dict(super().check_negative(name),original_session_unchanged=False)
         with self.assertRaisesRegex(ValueError,'DUPLICATE_ENABLE'):run_negatives(Bad())
+        class Idempotent(A):
+            def check_negative(self,name):return dict(super().check_negative(name),exit_code=0 if name=='repeat_disable' else 4)
+        with self.assertRaisesRegex(ValueError,'NEGATIVE_EXIT'):run_negatives(Idempotent())
     def test_raw_api_reply_changes_are_not_hidden_by_text_equality(self):
         r=response();r['choices'][0]['logprobs']['token_logprobs'][0]=-.5
         self.assertFalse(compare(response(),r)['exact'])

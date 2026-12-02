@@ -21,12 +21,20 @@ class DcatServiceSmoke(unittest.TestCase):
                     range={},named_variant=name,registration_issue=None,external_provider=None)]*2,
                 enable=control('enable',dict(enabled=True)),status=control('status',dict(enabled=True)),
                 disable=control('disable',dict(resources_zero=True)),detach=control('detach',dict(detached=True)))
+            import copy
+            other=copy.copy(client);other.config=NS(mechanism='22.wrong_row')
+            other.identity=NS(owner='other-cpu-owner')
+            other.capabilities=lambda:[dict(c,mechanism='22.wrong_row',named_variant='22.wrong_row') for c in client.capabilities()]
+            data=json.loads(metadata.read_text());meta=dict(data['mechanisms'][0],mechanism='22.wrong_row')
+            data['mechanisms'].append(meta);metadata.write_text(json.dumps(data))
             repo=Path(__file__).resolve().parents[2]
             with patch.dict(os.environ,{'PYTHONPATH':str(repo)+os.pathsep+str(repo/'src')}):
                 result=run(root/'smoke',client,control('request',dict(choices=[dict(text='cpu fixture only')])),
-                    lambda:[dict(rank=r,leases=0,owners=0) for r in (0,1)],metadata_path=metadata)
+                    lambda:[dict(rank=r,leases=0,owners=0) for r in (0,1)],metadata_path=metadata,other_client=other)
             self.assertEqual(calls,['enable','request','status','status','disable','detach'])
             self.assertEqual(result['status'],'PASSED')
-            self.assertEqual(len(result['commands']),5)
-            self.assertTrue(all(r['exit_code']==0 for r in result['commands']))
+            self.assertEqual(len(result['commands']),11)
+            self.assertTrue(all(r['exit_code']==r['expected_exit'] for r in result['commands']))
+            self.assertEqual([r['expected_code'] for r in result['commands'] if r['expected_exit']==4],
+                ['PRODUCT_SESSION_ALREADY_ACTIVE']*4+['PRODUCT_SESSION_NOT_ACTIVE']*2)
             self.assertFalse(result['qualification_granted'])

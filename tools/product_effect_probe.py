@@ -79,11 +79,17 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
     def infer(phase):
         method=getattr(adapter,'infer_phase',None)
         return method(prompts,sampling,phase) if method else adapter.infer(prompts,sampling)
-    for index in range(2):
-        session = adapter.new_session()
+    consistency=bool(getattr(adapter,'consistency_contract',False))
+    raw['consistency_required']=consistency
+    previous_session=None
+    for index in range(3 if consistency else 2):
+        session = previous_session if index==2 else adapter.new_session()
+        previous_session=session
+        session.effect_cycle=index
         scope = dict(index=index, owner=session.owner, worker_identity=session.worker_identity,
                      controls=[], outputs={})
-        raw['scopes'].append(scope)
+        if index==2:raw['reopen_scope']=scope
+        else:raw['scopes'].append(scope)
 
         def control(name):
             sequence = len(raw['control_sequence']) + 1
@@ -98,7 +104,8 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
                 checkpoint(raw)
             return row['result']
 
-        control('attach')
+        if index!=2:control('attach')
+        else:scope['reuse_existing_client']=True
         factory=getattr(adapter,'scalar_collector_factory',None)
         collector=None
         def collected(phase):
@@ -153,6 +160,12 @@ def summarize(raw, raw_bytes):
     scopes = raw.get('scopes', [])
     require(len(scopes) == 2 and len({s['owner'] for s in scopes}) == 2, 'TWO_DISTINCT_OWNERS_REQUIRED')
     require(scopes[0]['worker_identity'] == scopes[1]['worker_identity'], 'WORKERS_CHANGED')
+    consistency=raw.get('consistency_required',False)
+    if consistency:
+        require(raw.get('consistency_review',{}).get('status')=='PASSED','TOOL_CONSISTENCY_NOT_PASSED')
+        reopen=raw.get('reopen_scope',{})
+        require(reopen.get('owner')==scopes[1]['owner'] and reopen.get('worker_identity')==scopes[1]['worker_identity'], 'SAME_OWNER_REOPEN_REQUIRED')
+        scopes=scopes+[reopen]
     identity = raw['identity']; tp = identity.get('tp')
     require(type(tp) is int and tp > 0, 'TP_REQUIRED')
     rows = []; issues = []
@@ -182,7 +195,7 @@ def summarize(raw, raw_bytes):
         rows.append(dict(owner=s['owner'], provider_owners=[r.get('provider_owner') for r in sorted(e['ranks'],key=lambda x:x['rank'])], seq=s['controls'], ranks=packed,
                          effect=[f['tokens_changed'], f['top5_changed'], f['text_changed'], f.get('full_logits_changed',e.get('logits_changed'))],
                          recovery=[True, True, True], off_exact=off['exact']))
-    out = dict(schema='dcat.effect.page.v1', identity=identity, scopes=rows,
+    out = dict(schema='dcat.effect.page.v2' if consistency else 'dcat.effect.page.v1', identity=identity, scopes=rows,
                rank_columns=['rank', *COUNTERS, 'changed_elements'],
                effect_columns=['tokens_changed', 'top5_changed', 'text_changed', 'full_logits_changed'],
                recovery_columns=['bytes_restored', 'resources_zero', 'canary_exact'],
@@ -190,6 +203,7 @@ def summarize(raw, raw_bytes):
                tool_sha256=raw.get('tool_sha256'),
                original=dict(bytes=len(raw_bytes), sha256=sha(raw_bytes)),
                identity_issues=issues, registration_ready=not issues, qualification_granted=False)
+    if consistency:out['consistency_sha256']=sha(canonical(raw['consistency_review']))
     out['extract_sha256'] = sha(canonical(out))
     require(len(canonical(out)) + 1 <= 4096, 'PAGE_EXCEEDS_4096_NO_TRUNCATION')
     return out
@@ -199,8 +213,11 @@ def verify(page):
     value = dict(page); digest = value.pop('extract_sha256', None)
     require(sha(canonical(value)) == digest, 'EXTRACT_SHA_MISMATCH')
     require(len(canonical(page)) + 1 <= 4096, 'PAGE_EXCEEDS_4096_NO_TRUNCATION')
-    require(page['schema'] == 'dcat.effect.page.v1', 'PAGE_SCHEMA')
-    require(len(page['scopes']) == 2 and len({s['owner'] for s in page['scopes']}) == 2, 'TWO_OWNERS_REQUIRED')
+    require(page['schema'] in ('dcat.effect.page.v1','dcat.effect.page.v2'), 'PAGE_SCHEMA')
+    count=3 if page['schema']=='dcat.effect.page.v2' else 2
+    require(len(page['scopes']) == count and len({s['owner'] for s in page['scopes']}) == 2, 'TWO_OWNERS_REQUIRED')
+    if count==3:
+        require(page['scopes'][1]['owner']==page['scopes'][2]['owner'] and len(page.get('consistency_sha256',''))==64,'SAME_OWNER_REOPEN_REQUIRED')
     require(not set(page['scopes'][0]['provider_owners']).intersection(page['scopes'][1]['provider_owners']), 'PROVIDER_OWNER_REUSED')
     from tools.extract_registration_record import DEPLOYMENT
     from demoncat.runtime.vllm_ascend.worker_extension.deployment_identity import registration_identity_issues
@@ -230,8 +247,9 @@ def run_negatives(adapter):
     for name in ('missing_permit','unknown_name','already_enabled','repeat_disable'):
         r=adapter.check_negative(name)
         require(r.get('name')==name and r.get('engine_alive') is True, 'NEGATIVE_ENGINE_OR_ASSOCIATION')
-        allowed=(0,4) if name=='repeat_disable' else (4,)
-        require(r.get('exit_code') in allowed and (r['exit_code']!=4 or r.get('code')), 'NEGATIVE_EXIT_OR_CODE')
+        require(r.get('exit_code')==4 and r.get('code'), 'NEGATIVE_EXIT_OR_CODE')
+        expected={'already_enabled':'PRODUCT_SESSION_ALREADY_ACTIVE','repeat_disable':'PRODUCT_SESSION_NOT_ACTIVE'}.get(name)
+        if expected:require(r['code']==expected,'NEGATIVE_FIXED_CODE_MISMATCH')
         require(r.get('resources_zero_after_cleanup') is True and r.get('positive_control') is True, 'NEGATIVE_CLEANUP_OR_POSITIVE')
         if name=='already_enabled':require(r.get('original_session_unchanged') is True, 'DUPLICATE_ENABLE_CHANGED_SESSION')
         require(r.get('original_receipt_sha256'), 'NEGATIVE_ORIGINAL_SHA_REQUIRED')

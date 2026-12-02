@@ -1,0 +1,65 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796179601406403695",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796179601406403695/public_core",
+        "exit_code": 2
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-02T02:54:28.027541+00:00"
+  },
+  "jobs": [
+    {
+      "case": "public_core",
+      "exit": {
+        "started_epoch": 1796179611.7853067,
+        "job_env_sha256": "2aeb6579689a9c4a1bb84ba2f8bc713dccf01052fc3f6e51f6addf89e1ee1746",
+        "exit_code": 2,
+        "seconds": 451.224436044693
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796179601406403695/public_core/evidence/product_http_18.json",
+        "bytes": 26101883,
+        "sha256": "77b9f10f0260676688f9debf9837fbf6fea02a6af91bec5467e888201f7015dd",
+        "status": "FAILED",
+        "error": "RuntimeError('HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\\\"error\\\\\":{\\\\\"message\\\\\":\\\\\"EngineCore encountered an issue. See stack trace (above) for the root cause.\\\\\",\\\\\"type\\\\\":\\\\\"InternalServerError\\\\\",\\\\\"param\\\\\":null,\\\\\"code\\\\\":500}}\", \"body_truncated\": false}')",
+        "source_manifest_sha256": "32fc48a05e2cb362ee6b06493d12841a45b77555f266a7fdb6dccc37cd8d2eec",
+        "scopes": [
+          {
+            "scope": 0
+          },
+          {
+            "scope": 1
+          }
+        ]
+      }
+    },
+    {
+      "case": "wave_approved_scale",
+      "exit": null
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-02T02:46:41.772411+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-02T02:54:27.988746+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

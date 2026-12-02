@@ -1,0 +1,126 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796178126105988741",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796178126105988741/public_core",
+        "exit_code": 0
+      },
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796178126105988741/effect_raw_smoke",
+        "exit_code": 0
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-02T02:37:40.407062+00:00"
+  },
+  "jobs": [
+    {
+      "case": "effect_raw_smoke",
+      "exit": {
+        "started_epoch": 1796178752.298229,
+        "job_env_sha256": "ea60fa3366c7c3261eeb699d25a5f4001d08f4ec9429ba1b165b47915cb65814",
+        "exit_code": 0,
+        "seconds": 306.82665634155273
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      }
+    },
+    {
+      "case": "public_core",
+      "exit": {
+        "started_epoch": 1796178136.4832745,
+        "job_env_sha256": "48151912195eeb7ae54e05a0e7ed8e148b06ae909827419eb866db8d7fbed983",
+        "exit_code": 0,
+        "seconds": 615.7210302352905
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796178126105988741/public_core/evidence/product_http_22.json",
+        "bytes": 1770382,
+        "sha256": "278db629a18cf7e4dad12d5a15838797da3b04ccac9f11b2f024e20b4c3edad6",
+        "status": "HTTP_PRODUCT_TWO_SCOPES_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "437cd49efc698df785c988401960c310278a8c7c6e4cd806b991490e092ca0f8",
+        "scopes": [
+          {
+            "scope": 0
+          },
+          {
+            "scope": 1
+          }
+        ]
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-02T02:22:06.470963+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-02T02:22:07.448271+00:00",
+      "event": "stop",
+      "container": "/ptq_112f5b7663f7759c_op14-op4-c03_dev2_slot0_267b084c",
+      "id": "b5b17f30d7a0a3ec5f6b81b81180f7195f8298010dd1cb63c787ca36fb4c545b",
+      "image": "cann:9.3.0-910b-ttk-atk26.7.8-campaign",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T02:22:13.113251+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-inplacerandom-d5",
+      "id": "a3fdbab3972adbb36295543db1fd55d6cc93cf4543795fb400c9fc4f236e2f42",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T02:33:54.651530+00:00",
+      "event": "stop",
+      "container": "/atk-sin-nearzero-930-20261202-d2",
+      "id": "3de1787f2055a200fc866a9274f9d258f8a2df19967eeea510dea0a998c6b3c0",
+      "image": "cann:9.3.0-910b-ttk-64bfa8a2",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T02:34:00.475119+00:00",
+      "event": "stop",
+      "container": "/atk-tanh-nearzero-930-20261202-d5",
+      "id": "acb2764a4833dab84d8df80f437b3b41d6043a93658f537b27ff3a0142d7a704",
+      "image": "cann:9.3.0-910b-ttk-64bfa8a2",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T02:37:40.396259+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

@@ -9,10 +9,11 @@ from .effect_raw import WorkerStatistics,token_sha,tensor_sha,canonical
 
 
 class ModelEffectObserver:
-    def __init__(self,runner,*,owner,rank,maximum_bytes=134217728):
+    def __init__(self,runner,*,owner,rank,maximum_bytes=134217728,hit_reader=None):
         self.runner=runner;self.owner=owner;self.rank=rank
         self.statistics=WorkerStatistics(owner=owner,rank=rank,maximum_bytes=maximum_bytes)
         self.hooks=[];self.phase=None;self.reference={};self.prompts={};self.phases=[];self.pending=None
+        self.hit_reader=hit_reader
 
     def install(self,model,logits_processor,sampler):
         if self.hooks:raise ValueError('EFFECT_OBSERVER_ALREADY_INSTALLED')
@@ -29,6 +30,8 @@ class ModelEffectObserver:
         if teacher_forcing and not self.reference:raise ValueError('EFFECT_REFERENCE_REQUIRED')
         self.phase=phase;self.teacher_forcing=teacher_forcing
         self.current=dict(phase=phase,teacher_forcing=teacher_forcing,hidden=[],logits=[],samples=[])
+        self.current.update(hidden_calls=[],hit_observations=[])
+        if self.hit_reader:self.hit_reader.begin()
 
     def identities(self,rows):
         ids=list(self.runner.input_batch.req_ids)
@@ -63,12 +66,22 @@ class ModelEffectObserver:
         from tools.nonfinite_effect import counts
         self.current['hidden'].append([dict(shape=list(x.shape),dtype=str(x.dtype),
             sha256=tensor_sha(x),nonfinite=counts(x)) for x in values if torch.is_tensor(x)])
+        self.current['hidden_calls'].append(dict(
+            requests=[dict(logical_request=i['logical_request'],generation_position=i['position']) for i in self.identities(len(self.runner.input_batch.req_ids))],
+            tensors=self.current['hidden'][-1]))
 
     def logits(self,module,args,output):
         if self.phase is None:return
         import torch
         if not torch.is_tensor(output) or output.ndim!=2:raise ValueError('EFFECT_LOGITS_MATRIX_REQUIRED')
         identities=self.identities(output.shape[0]);self.pending=identities
+        if self.hit_reader:
+            try:observation=self.hit_reader.read(identities)
+            except ValueError as error:
+                # Missing observation proof invalidates the review; it must not
+                # turn a read-only event join into a model execution failure.
+                observation=dict(status='SITE_EVENT_OBSERVATION_FAILED',reason=str(error),hits=[])
+            self.current['hit_observations'].append(observation)
         from tools.nonfinite_effect import counts
         for i,identity in enumerate(identities):
             key=identity['logical_request']+':'+str(identity['position']);v=output[i]

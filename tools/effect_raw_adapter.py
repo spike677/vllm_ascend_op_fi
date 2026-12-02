@@ -6,18 +6,19 @@ from .effect_raw_report import assemble,write
 
 
 class ScalarCollector:
-    def __init__(self,bootstrap,session,*,mechanism,implementation_sha256,questions,output,batch=False,prompt_sender=None):
+    def __init__(self,bootstrap,session,*,mechanism,implementation_sha256,questions,output,batch=False,prompt_sender=None,fault_prompt_limitation=None):
         self.boot=bootstrap;self.session=session;self.owner=session.owner
         self.mechanism=mechanism;self.implementation=implementation_sha256
         self.questions=questions;self.output=output;self.batch=batch;self.replies={};self.installed=False
         self.prompt_sender=prompt_sender;self.phase_rows={};self.prompt_scores={}
+        self.fault_prompt_limitation=fault_prompt_limitation
         caps=session.client.capabilities();digests={r.get('registration_sha256') for r in caps}
         if len(digests)!=1 or len(caps)!=2:raise ValueError('EFFECT_CURRENT_DEPLOYMENT_IDENTITY_REQUIRED')
         self.deployment=digests.pop()
         self.max_context=min(r.get('range',{}).get('max_context',0) for r in caps)
 
     def install(self):
-        self.boot('effect_raw_install',owner=self.owner);self.installed=True
+        self.boot('effect_raw_install',owner=self.owner,mechanism=self.mechanism);self.installed=True
 
     def begin(self,phase):
         self.boot('effect_raw_begin',phase=phase,teacher_forcing=phase=='fault_tf')
@@ -28,6 +29,10 @@ class ScalarCollector:
     def score_reference(self,phase):
         if self.prompt_sender is None:return
         if phase not in ('baseline','fault'):raise ValueError('EFFECT_PROMPT_SCORE_PHASE_INVALID')
+        if phase=='fault' and self.fault_prompt_limitation:
+            if not all(self.fault_prompt_limitation.get(k) for k in ('reason','evidence_sha256','runtime_source_sha256')):
+                raise ValueError('EFFECT_PROMPT_LIMITATION_EVIDENCE_REQUIRED')
+            return
         rows=self.phase_rows['baseline'];scores=[]
         for choice in sorted(self.replies['baseline']['choices'],key=lambda c:c['index']):
             prompt=choice.get('prompt_token_ids')
@@ -70,7 +75,11 @@ class ScalarCollector:
         record=assemble(mechanism=self.mechanism,owner=self.owner,implementation_sha256=self.implementation,
             deployment_sha256=self.deployment,workers=workers,question_manifest=self.questions,answers=answers,
             prompt_logprobs=dict(api_supported=True if self.prompt_scores else None,
-                primary_method='COMPLETIONS_PROMPT_LOGPROBS' if self.prompt_scores else 'WORKER_REFERENCE_FORCED_DECODE',
+                primary_method='COMPLETIONS_PROMPT_LOGPROBS' if 'fault' in self.prompt_scores else 'WORKER_REFERENCE_FORCED_DECODE',
+                fault_unavailable=self.fault_prompt_limitation,
                 phases=self.prompt_scores,decode_method='WORKER_REFERENCE_FORCED_DECODE',
                 limitation='Prompt-logprob scoring uses prefill; decode-only effects require the separate real decode statistics'))
+        record['cycle_index']=getattr(self.session,'effect_cycle',None)
+        record['worker_identity']=self.session.worker_identity
+        record['request_timings']={phase:reply.get('request_timings') for phase,reply in self.replies.items()}
         return write(self.output,record)

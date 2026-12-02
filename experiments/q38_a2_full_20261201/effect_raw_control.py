@@ -10,7 +10,9 @@ def control(worker,action,options):
         sampler=getattr(runner,'sampler',None)
         if sampler is None or not callable(getattr(sampler,'register_forward_hook',None)):
             raise ValueError('EFFECT_REAL_SAMPLER_UNPROVEN')
-        observer=ModelEffectObserver(runner,owner=options['owner'],rank=worker.rank)
+        from tools.effect_raw_hits import ProductHitReader
+        hits=ProductHitReader(worker,options['mechanism']) if options.get('mechanism') else None
+        observer=ModelEffectObserver(runner,owner=options['owner'],rank=worker.rank,hit_reader=hits)
         observer.install(model,processors[0][1],sampler);worker._effect_raw=observer
         return dict(rank=worker.rank,owner=options['owner'],logits_site=processors[0][0],
                     sampler_type=type(sampler).__module__+'.'+type(sampler).__qualname__)
