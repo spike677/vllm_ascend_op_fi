@@ -451,3 +451,13 @@ external.row21_param_perturb：三循环独立审查及便携证据门禁通过�
 新增离线final_registration.py，先核验完整RF证据链，再用现有L3门禁生成登记与正式CFE；拒绝仅验收记录、错误RF身份、重复项和损坏原件，保留原件字节。固定镜像完整CPU679项：677通过、2个既有研究入口跳过；原件`experiments/q38_a2_full_20261201/cpu-1796239763972778500.json` SHA `7534c330d2fc44c40008dc6205dd57016ed35361b8313ed62cd16faa067620cb`。680个产品文件与R5一致，不改变正在运行的R1。工具尚未用于真实正式登记，仍待RF实测。
 
 现场恢复核查：唯一窗口p1-1796218137484134859、容器beae2e911fd7仍在运行，无summary/exit或isolation end；已读取现行任务、计划、最新发布及Git记录，继续现有窗口，不另开并发NPU任务。
+
+## D061 · 2026-12-02T19:31:19.972275+00:00 · 新收尾项审查与续跑
+
+31.dequant_requant_path：三循环独立审查及便携证据门禁通过；324.403秒，实际目标1。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":64,"attempted":64,"changed":64,"consumed":64,"eligible":64,"failed":0,"observed":19456,"restored":64}},{"rank":1,"counts":{"applied":64,"attempted":64,"changed":64,"consumed":64,"eligible":64,"failed":0,"observed":19456,"restored":64}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":32,"attempted":32,"changed":32,"consumed":32,"eligible":32,"failed":0,"observed":9728,"restored":32}},{"rank":1,"counts":{"applied":32,"attempted":32,"changed":32,"consumed":32,"eligible":32,"failed":0,"observed":9728,"restored":32}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":32,"attempted":32,"changed":32,"consumed":32,"eligible":32,"failed":0,"observed":9728,"restored":32}},{"rank":1,"counts":{"applied":32,"attempted":32,"changed":32,"consumed":32,"eligible":32,"failed":0,"observed":9728,"restored":32}}]}]`。
+
+离线ΔNLL=0.01686785034163462，PPL比=1.0170109157994713，非有限数=0。汇总R1-requant31-summary.json SHA `4d925d56428c0db0ebe311c61b21a4578b0a1b9931bccfa8b7ee8f7a7d91e85f`；原件索引SHA `c97b815a444e27e001794e78d390ce068a4c4c719d22e5a6b365151982ab02f7`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
