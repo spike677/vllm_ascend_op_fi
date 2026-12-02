@@ -1,7 +1,7 @@
 import unittest
 import torch
 import test_persistent_weight_example as fixture
-from parameter_provider import Row21Provider
+from demoncat.runtime.vllm_ascend.worker_extension.qwen38.parameter_provider import Row21Provider
 
 
 class ParameterProviderTests(fixture.WeightExampleTests):

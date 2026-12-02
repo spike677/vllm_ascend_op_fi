@@ -2,7 +2,7 @@ import ctypes,sys,unittest
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 import torch
-from physical_storage_witness import PhysicalStorageWitness
+from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageWitness
 
 class Copy:
     def __call__(self,dst,maximum,src,size,kind):
@@ -18,7 +18,7 @@ class PhysicalWitnessTests(unittest.TestCase):
         self.stream=NS(synchronize=lambda:None);self.key=['same']
         fake=NS(get_storage_size=lambda t:8,get_npu_format=lambda t:29)
         for p in (patch.dict(sys.modules,torch_npu=fake),patch.object(torch,'npu',NS(current_stream=lambda:self.stream),create=True),
-            patch('physical_storage_witness.identity',side_effect=lambda t:tuple(self.key)),patch('physical_storage_witness.ctypes.CDLL',return_value=NS(aclrtMemcpy=Copy()))):
+            patch('demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness.identity',side_effect=lambda t:tuple(self.key)),patch('demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness.ctypes.CDLL',return_value=NS(aclrtMemcpy=Copy()))):
             p.start();self.addCleanup(p.stop)
         return PhysicalStorageWitness(self.tensor,maximum_bytes=8)
     def test_padding_is_checked_without_any_write_function(self):

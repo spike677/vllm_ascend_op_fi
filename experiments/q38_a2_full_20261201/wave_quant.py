@@ -25,14 +25,16 @@ def record_site(site, family, variant):
         site.evidence_written=True
 
 
-def evidence_site(model, runner, *, fault, region_leases, variant, scale_multiplier=1.0):
-    from fault_injection.sites.activation_quant import ActivationQuantSite
-    class EvidenceSite(ActivationQuantSite):
-        def close(self):
-            super().close()
-            record_site(self,'quant',self.variant)
-    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,
-        variant=variant,scale_multiplier=scale_multiplier)
+def evidence_site(*args, **kwargs):
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories import evidence_site as factory
+    site = factory(*args, **kwargs)
+    original_close = site.close
+    def close():
+        original_close()
+        self = site
+        record_site(site, 'quant', self.variant)
+    site.close = close
+    return site
 
 
 def saturation_evidence(model,runner,*,fault,region_leases):
@@ -44,80 +46,88 @@ def trunc_evidence(model,runner,*,fault,region_leases):
     return evidence_site(model,runner,fault=fault,region_leases=region_leases,variant='rounding_trunc')
 
 
-def vision_evidence(model,runner,*,fault,region_leases):
-    from fault_injection.sites.conv_precision import ConvPrecisionSite
-    class EvidenceSite(ConvPrecisionSite):
-        def close(self):
-            super().close();record_site(self,'vision',self.variant)
-    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,variant='compute_fp16')
+def vision_evidence(*args, **kwargs):
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories import vision_evidence as factory
+    site = factory(*args, **kwargs)
+    original_close = site.close
+    def close():
+        original_close()
+        self = site
+        record_site(site, 'vision', self.variant)
+    site.close = close
+    return site
 
 
-def reverse_evidence(model,runner,*,fault,region_leases):
-    from fault_injection.sites.reverse_matmul import ReverseHeadSite
-    class EvidenceSite(ReverseHeadSite):
-        def close(self):
-            super().close();record_site(self,'reverse','splitk4_bf16')
-    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+def reverse_evidence(*args, **kwargs):
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories import reverse_evidence as factory
+    site = factory(*args, **kwargs)
+    original_close = site.close
+    def close():
+        original_close()
+        self = site
+        record_site(site, 'reverse', 'splitk4_bf16')
+    site.close = close
+    return site
 
 
-def input_evidence(model,runner,*,fault,region_leases):
-    from fault_injection.sites.module_input import PairedModuleInputSite
-    class EvidenceSite(PairedModuleInputSite):
-        def close(self):
-            super().close();record_site(self,'module','input_gain')
-    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+def input_evidence(*args, **kwargs):
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories import input_evidence as factory
+    site = factory(*args, **kwargs)
+    original_close = site.close
+    def close():
+        original_close()
+        self = site
+        record_site(site, 'module', 'input_gain')
+    site.close = close
+    return site
 
 
-def mlp_evidence(model,runner,*,fault,region_leases):
-    from fault_injection.sites.mlp_output import MlpOutputRowsSite
-    class EvidenceSite(MlpOutputRowsSite):
-        def close(self):
-            super().close();record_site(self,'module','mlp_rows')
-    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+def mlp_evidence(*args, **kwargs):
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories import mlp_evidence as factory
+    site = factory(*args, **kwargs)
+    original_close = site.close
+    def close():
+        original_close()
+        self = site
+        record_site(site, 'module', 'mlp_rows')
+    site.close = close
+    return site
 
 
-def vision_gain_evidence(model,runner,*,fault,region_leases):
-    from fault_injection.sites.conv_output import ExternalVisionGainSite
-    from fault_injection.effect_summary import numeric_change
-    from fault_injection.sites.mla28 import fingerprint
-    class EvidenceSite(ExternalVisionGainSite):
-        def replacement(self,value,producer,event):
-            result=super().replacement(value,producer,event)
-            event.update(paired_output=numeric_change(value.detach().cpu(),result.detach().cpu()),
-                producer_output_sha256=fingerprint(value),output_gain=.75)
-            return result
-        def close(self):
-            super().close();record_site(self,'vision','output_gain')
-    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+def vision_gain_evidence(*args, **kwargs):
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories import vision_gain_evidence as factory
+    site = factory(*args, **kwargs)
+    original_close = site.close
+    def close():
+        original_close()
+        self = site
+        record_site(site, 'vision', 'output_gain')
+    site.close = close
+    return site
 
 
-def sampler_evidence(model,runner,*,fault,region_leases):
-    from demoncat.runtime.vllm_ascend.worker_extension.external_sampling import ExponentialNoiseSite
-    class EvidenceSite(ExponentialNoiseSite):
-        def close(self):
-            super().close();record_site(self,'sampler','odd_noise_x2')
-    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases)
+def sampler_evidence(*args, **kwargs):
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories import sampler_evidence as factory
+    site = factory(*args, **kwargs)
+    original_close = site.close
+    def close():
+        original_close()
+        self = site
+        record_site(site, 'sampler', 'odd_noise_x2')
+    site.close = close
+    return site
 
 
-def approved_site(model,runner,*,fault,region_leases,variant):
-    from fault_injection.sites.approved_quant import ApprovedQuantSite
-    class EvidenceSite(ApprovedQuantSite):
-        def leased_input(self,name,x):
-            private=super().leased_input(name,x)
-            if self.fault and self.variant=='act_fn_output_fp16_round':
-                from tools.fp16_roundtrip_evidence import summarize
-                self.inputs[id(private)]['roundtrip_diagnostic']=summarize(x,private)
-            return private
-        def qmm(self,c,q,w,ws,kwargs):
-            diagnostic=self.inputs.get(id(c['x']),{}).get('roundtrip_diagnostic')
-            previous=len(self.events)
-            result=super().qmm(c,q,w,ws,kwargs)
-            if diagnostic is not None and len(self.events)>previous:
-                self.events[-1]['roundtrip_diagnostic']=diagnostic
-            return result
-        def close(self):
-            super().close();record_site(self,'approved',self.variant)
-    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,variant=variant)
+def approved_site(*args, **kwargs):
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories import approved_site as factory
+    site = factory(*args, **kwargs)
+    original_close = site.close
+    def close():
+        original_close()
+        self = site
+        record_site(site, 'approved', self.variant)
+    site.close = close
+    return site
 
 
 def act3_evidence(model,runner,*,fault,region_leases):
@@ -136,12 +146,16 @@ def requant11_evidence(model,runner,*,fault,region_leases):
     return approved_site(model,runner,fault=fault,region_leases=region_leases,variant='faulty_requant_half')
 
 
-def input32_evidence(model,runner,*,fault,region_leases):
-    from fault_injection.sites.conv_precision import ConvPrecisionSite
-    class EvidenceSite(ConvPrecisionSite):
-        def close(self):
-            super().close();record_site(self,'vision',self.variant)
-    return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,variant='input_e4m3range')
+def input32_evidence(*args, **kwargs):
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories import input32_evidence as factory
+    site = factory(*args, **kwargs)
+    original_close = site.close
+    def close():
+        original_close()
+        self = site
+        record_site(site, 'vision', self.variant)
+    site.close = close
+    return site
 
 
 def mechanism_name(variant):

@@ -23,6 +23,7 @@ def main():
     parser.add_argument('--run-only',nargs='+')
     parser.add_argument('--dcat-smoke',action='store_true')
     parser.add_argument('--entry-census',action='store_true')
+    parser.add_argument('--sampler-diagnostic',action='store_true')
     parser.add_argument('--native-library');parser.add_argument('--native-sha256')
     args=parser.parse_args();names=args.mechanisms
     from shared_profile_control import persistent_factories
@@ -40,7 +41,7 @@ def main():
         if any(n.startswith(('external.row14_','external.row40_')) for n in names):
             plugin=root/'owned-plugin';metadata=plugin/'dcat_page_probe-0.0.0.dist-info';metadata.mkdir(parents=True)
             (metadata/'METADATA').write_text('Metadata-Version: 2.1\nName: dcat-page-probe\nVersion: 0.0.0\n')
-            (metadata/'entry_points.txt').write_text('[vllm.general_plugins]\ndcat_page_probe = external_kv_engine_plugin:register\n')
+            (metadata/'entry_points.txt').write_text('[vllm.general_plugins]\ndcat_page_probe = demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_engine:register\n')
             os.environ['PYTHONPATH']=str(plugin)+os.pathsep+os.environ.get('PYTHONPATH','')
             os.environ['DCAT_V2_KV_PAGE_PROBE']='1';os.environ['DCAT_V2_KV_PRODUCT']='1'
         command=[sys.executable,'-m','vllm.entrypoints.openai.api_server','--model','/model',
@@ -91,6 +92,12 @@ def main():
         report['configuration']=suite('configure',mechanisms=names,censuses=censuses,
             canary_tokens=captured[0][0]['tokens'],native_library=args.native_library,native_sha256=args.native_sha256);save()
         if args.entry_census:
+            if args.sampler_diagnostic:
+                ex.collective_rpc('sampler_read_diagnostic',args=('start',))
+                send(canary,dict(logprobs=5))
+                send(canary)
+                diagnostic=ex.collective_rpc('sampler_read_diagnostic',args=('stop',))
+                (root/'sampler-read-diagnostic.json').write_text(json.dumps(diagnostic,indent=2)+'\n')
             from entry_census import shared
             report['entry_census']=shared(ex,root,args.profile,names,descriptors,suite)
             report['status']='ENTRY_CENSUS_COMPLETE';save();return

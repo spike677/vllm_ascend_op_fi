@@ -1,6 +1,6 @@
 import unittest
 from types import SimpleNamespace
-from external_persistent_census import tensor_format
+from demoncat.runtime.vllm_ascend.worker_extension.qwen38.census import tensor_format
 
 class CensusFormatTests(unittest.TestCase):
     def test_cpu_auxiliary_never_calls_npu_operator(self):

@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import importlib
 import importlib.metadata
+import inspect
 import json
 from pathlib import Path
 import sys
@@ -58,9 +59,30 @@ def check(site, candidate):
             issues.append('IMPORT_ORIGIN:' + name)
     if not (site/'dcatpfi_tools/metadata.json').is_file():
         issues.append('REGISTRY_METADATA_NOT_INSTALLED')
+    # These must load from the wheel alone. Importing the acceptance harness
+    # here would conceal an incomplete execution package again.
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.catalog import persistent_factories
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.extension import configure_qwen38_bootstrap
+    from demoncat.runtime.vllm_ascend.worker_extension.persistent_cli_capabilities import NAMES
+    persistent = {}
+    factories = persistent_factories()
+    if set(factories) != set(NAMES) or len(factories) != 14:
+        issues.append('PERSISTENT_CATALOG_INCOMPLETE')
+    for name, factory in factories.items():
+        files = sorted({inspect.getsourcefile(cls) for cls in factory.__mro__ if cls.__module__ != 'builtins'})
+        persistent[name] = dict(factory=factory.__module__+'.'+factory.__qualname__, files=files)
+        for filename in files:
+            if not Path(filename).resolve().is_relative_to(site):
+                issues.append('PERSISTENT_IMPLEMENTATION_ORIGIN:'+name)
+    if not Path(inspect.getsourcefile(configure_qwen38_bootstrap)).resolve().is_relative_to(site):
+        issues.append('PERSISTENT_BOOTSTRAP_ORIGIN')
+    if any(name in sys.modules for name in ('shared_profile_control','kv_rows_product','wave_quant',
+            'external_persistent_product_probe','weight_body_provider','lm_head_provider')):
+        issues.append('INSTALL_CHECK_IMPORTED_EXPERIMENT_HARNESS')
     return dict(schema='dcat.q38.install_candidate.check.v1', passed=not issues,
         issues=issues, source_commit=manifest['source_commit'], versions=versions,
         installed_files_checked=len(checked), entries=entries, imports=origins,
+        persistent_implementations=persistent,
         worker_created=False, qualification_granted=False, final_identity_verified=False)
 
 

@@ -1,0 +1,295 @@
+{
+  "schema": "demoncat.execution-migration.v1",
+  "baseline_commit": "03377819",
+  "entries": [
+    {
+      "source": "experiments/worker_core_v11_20261118/external_weight_scale_v2_example.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py",
+      "source_sha256": "03965f0a6e6ddb7b04233f4837a919cd09f80a724ea6da1423dd7c66467f5560",
+      "symbols": [
+        "WeightScaleProvider"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/worker_core_v11_20261118/external_kv_v2_example.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+      "source_sha256": "96e6e583f8eca5f95f52c70dea6eb021b8df347835d9e396c64ae92d8f0c9940",
+      "symbols": [
+        "KVProvider"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/q38_a2_full_20261201/parameter_provider.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py",
+      "source_sha256": "283400e3027918a69acd16ae2240e7ce5ec7b7f0e127a65f7fb2f22ba1091577",
+      "symbols": [
+        "Row21Provider"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/q38_a2_full_20261201/weight_body_provider.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
+      "source_sha256": "be5949987c6b967f21d09ded2afd478439c5ac67b645abd345a64ab8035f0ff7",
+      "symbols": [
+        "WeightBodyProvider"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/q38_a2_full_20261201/lm_head_provider.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+      "source_sha256": "d8077f837028fdb3e10a7be85b47e39d43ef53ef880a5698154880eef6747c37",
+      "symbols": [
+        "audit_sources",
+        "LMHeadProvider"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/q38_a2_full_20261201/physical_storage_witness.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py",
+      "source_sha256": "45cc527866fd2cb32c9ccb04dd19b0192e8f0f65e7de58e1e58ffd169a280122",
+      "symbols": [
+        "PhysicalStorageWitness"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/blue_rows14_40_38_20261201/kv_rows_provider.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+      "source_sha256": "73b0fce2111df42fe0e4c8fe52997ff5d568d4b6c5e1c0064ebbf5704ac59a76",
+      "symbols": [
+        "outside_digest",
+        "Row14Provider"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/blue_rows14_40_38_20261201/kv_misdirect_provider.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py",
+      "source_sha256": "dbd6d68e4650ff52cdc10564265897642fffaa2276ca60fbad06a788e35d874e",
+      "symbols": [
+        "choose_destination",
+        "Row40Provider"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/blue_rows14_40_38_20261201/kv_byte_audit.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_byte_audit.py",
+      "source_sha256": "21bbdec20e9998cdd6f383d663041265cd23a47b1dbcb6372885f6fdf60eb979",
+      "symbols": [
+        "KVByteAudit"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/blue_rows14_40_38_20261201/kv_pre_rope.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pre_rope.py",
+      "source_sha256": "abbcddfbb18e9dfb270b6c4c6451ce626248f6c9389ec6bd564aec1a52453fdc",
+      "symbols": [
+        "identity_cos_sin",
+        "PreRopeReference"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/worker_core_v11_20261118/external_persistent_census.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/census.py",
+      "source_sha256": "ad46000d10449631e98cb272eb16ec8a4ec9ae9e1c9f08c233bfe4b0e1a50d70",
+      "symbols": [
+        "tensor_format",
+        "CensusExtension"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    },
+    {
+      "source": "experiments/worker_core_v11_20261118/external_kv_page_probe.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pages.py",
+      "source_sha256": "3a1fef2fde90ac7e138a414288b4b9817e46cb0c89e54bf15a97cc865d1ef140",
+      "symbols": [
+        "KVPageExtension"
+      ],
+      "imports": {},
+      "ancestry_only": false
+    },
+    {
+      "source": "experiments/worker_core_v11_20261118/external_kv_product_probe.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pages.py",
+      "source_sha256": "8810cdbd4bbe1f2e97135b9c152c59a5312a7e7e7b1be59b2f861fa2e31d0e03",
+      "symbols": [
+        "KVProductExtension"
+      ],
+      "imports": {},
+      "ancestry_only": true
+    },
+    {
+      "source": "experiments/worker_core_v11_20261118/external_kv_engine_plugin.py",
+      "destination": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_engine.py",
+      "source_sha256": "720e9311463f369ed742556328fe75d76a87abc3bd02dbe42cbac8c7acaeb4da",
+      "symbols": [
+        "register"
+      ],
+      "imports": {
+        "external_weight_scale_v2_example": ".weight_scale",
+        "external_kv_v2_example": ".kv_base",
+        "weight_scale": ".weight_scale",
+        "kv_base": ".kv_base",
+        "parameter_provider": ".parameter_provider",
+        "weight_body_provider": ".weight_body_provider",
+        "lm_head_provider": ".lm_head_provider",
+        "physical_storage_witness": ".physical_storage_witness",
+        "kv_rows_provider": ".kv_rows_provider",
+        "kv_misdirect_provider": ".kv_misdirect_provider",
+        "kv_byte_audit": ".kv_byte_audit",
+        "kv_pre_rope": ".kv_pre_rope"
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ from unittest.mock import patch
 import torch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'experiments/worker_core_v11_20261118'))
-import external_weight_scale_v2_example as example
+import demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_scale as example
 
 
 class AscendW8A8DynamicLinearMethod:pass

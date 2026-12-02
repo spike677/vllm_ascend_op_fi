@@ -82,6 +82,7 @@ for _label in ('text','vision','communication'):
     CASES['entry_'+_label]=CASES['full_'+_label]+['--entry-census']
 CASES['entry_batch']=PUBLIC_PROBE+['--mechanism','batch','--entry-census']
 CASES['entry_rope8k']=CASES['public_rope6']
+CASES['entry_text_diagnostic']=CASES['entry_text']+['--sampler-diagnostic']
 
 for _case in ('wave_persistent12','wave_persistent2_requant','wave_persistent2_xor'):CASES[_case]=CASES['wave_persistent21']
 for _case in ('wave_persistent2_requant','wave_persistent2_xor','wave_persistent12'):CASES['effect_'+_case]=CASES[_case]

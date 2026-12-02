@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace as NS
 import torch
-import lm_head_provider as implementation
+import demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_provider as implementation
 
 LIB=torch.library.Library('dcat_lm_weight_test','DEF')
 LIB.define('linear(Tensor input, Tensor weight, Tensor? bias=None) -> Tensor')

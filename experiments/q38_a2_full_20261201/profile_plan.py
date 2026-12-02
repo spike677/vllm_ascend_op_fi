@@ -10,7 +10,7 @@ PROFILES = {'text_1024_tokens4': ['external.row2_faulty_requant', 'external.row2
 # First final runs exercise the previously unproven bridges before the rest.
 # The configured set stays complete; cross-process --run-only keeps this order.
 for _profile, _first in {
-    'text_1024_tokens4': ['external.row2_faulty_requant', 'external.row14_int8_token_post',
+    'text_1024_tokens4': ['external.row14_int8_token_post', 'external.row2_faulty_requant',
         'external.row40_in_block', 'external.row24_exponential_noise', 'external.row12_lm_head_weight'],
     'text_1024_tokens16': ['external.row38_hccl_int8'],
 }.items():

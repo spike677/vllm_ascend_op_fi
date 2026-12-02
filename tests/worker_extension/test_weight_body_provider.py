@@ -3,7 +3,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 import torch
 import test_persistent_weight_example as base
-from weight_body_provider import WeightBodyProvider
+from demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_body_provider import WeightBodyProvider
 
 LIB=torch.library.Library('dcat_weight_body_test','DEF')
 LIB.define('qmm(Tensor x1, Tensor x2, Tensor scale) -> Tensor')
@@ -27,7 +27,7 @@ class BodyTests(unittest.TestCase):
         self.worker.model_runner=Runner();self.worker.model_runner.model=self.model
         self.worker._v2_weight_example_context['boundary']=lambda:dict(dedicated_instance=True,accepting=False,inflight=0)
         stream=NS(synchronize=lambda:None)
-        for p in (patch.object(torch,'npu',NS(current_stream=lambda:stream),create=True),patch('weight_body_provider.PhysicalStorageWitness',Witness)):
+        for p in (patch.object(torch,'npu',NS(current_stream=lambda:stream),create=True),patch('demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_body_provider.PhysicalStorageWitness',Witness)):
             p.start();self.addCleanup(p.stop)
     def test_two_owners_both_named_variants_real_consumer_and_restore(self):
         self.prepare();before=self.layer.weight.clone()

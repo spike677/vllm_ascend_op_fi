@@ -1,0 +1,45 @@
+# 执行代码迁入产品（开发中，未重新冻结）
+
+已按负责人要求先完成并报告 49 项盘点。旧身份 `730b2e9b…` 缺少持久实现，不能再作为完整产品资格依据。旧 35 项窗口已停止；作废记录见 `text35-invalidated-20261202.json`，原件不改写。新冻结后的顺序为文本 36 项（KV、row2、row40、row24、LM-head 优先），然后 B8、8K、视觉、tokens16、补跑和跨进程。
+
+迁入 `demoncat.runtime.vllm_ascend.worker_extension.qwen38`：
+
+| 内容 | 产品模块 | 保留边界 |
+|---|---|---|
+| 5 个持久 provider | parameter_provider、weight_body_provider、lm_head_provider、kv_rows_provider、kv_misdirect_provider | 14 个名称，算法、写入、恢复和拒绝条件原样迁移 |
+| 基类及存储辅助 | weight_scale、kv_base、physical_storage_witness、kv_byte_audit、kv_pre_rope | 真实消费者、物理字节范围和恢复证明 |
+| 请求页面协议 | kv_pages、kv_engine | 原请求代际/序号检查和释放屏障；原来的 v2 Runtime 不变 |
+| 部署探查及关闭证明 | census、canary | 实际张量/消费者探查；完整 hidden/logits 金丝雀 |
+| 命名变体与配置 | catalog、site_factories、quant31_config | 不依赖工具提供数值参数；不从 RPC 动态导入代码 |
+| 可信安装入口 | bootstrap、extension | 部署提供 authority/鉴权回调，沿用现有准入与租约，不在产品里创建蓝区测试权限 |
+
+实验目录的 provider 文件仅兼容导入产品类。`SharedProfileExtension` 调用产品 bootstrap 和控制函数；保留在测试中的部分是测试权限初始化、算术观测、原件输出及审查。`wave_quant` 的 JSONL 输出只包装产品工厂，不再拥有数学实现。历史专项测试入口不代表产品安装入口。
+
+安装后的部署接线：
+
+```python
+from demoncat.runtime.vllm_ascend.worker_extension.qwen38.extension import (
+    Qwen38PersistentExtension, configure_qwen38_bootstrap,
+)
+
+# 在真实 Worker 模型加载之后的可信本地初始化中调用。
+# authority 为部署现有的身份/鉴权对象，不能从用户 RPC 创建。
+configure_qwen38_bootstrap(
+    worker,
+    authority=authority,
+    operator=deployment_operator,
+    options={
+        "mechanisms": reviewed_explicit_mechanisms,
+        "censuses": actual_rank_local_census_records,
+        "canary_tokens": actual_processed_canary_tokens,
+        "native_library": reviewed_native_path_or_none,
+        "native_sha256": reviewed_native_sha_or_none,
+    },
+)
+```
+
+Worker 使用上述产品扩展，或在现有扩展中组合它。控制 RPC 为 `demoncat_qwen38_control(action, payload, operator)`，提供 select、audit、boundary、canary_start/end、permit/cleanup；它不能安装自己的权限。现有 `PersistentProductClient`、`PersistentIngress` 和全 rank 控制协议不变。产品权重/KV范围不因此扩大。KV 部署通过 `demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_engine:register` 安装原释放屏障，且必须显式设置 `DCAT_V2_KV_PAGE_PROBE=1`。
+
+本轮证明分开记录：原算法/守卫/恢复函数的归一化 AST 相等；真实 CPU 正负例；全新 wheel 的导入路径及 14 项工厂；A2 实际入口；最终冻结后 49 项回归。迁移前的安装结果和实机结果不能替代这些检查。
+
+LM-head 消费守卫保持原样。正在用无注入的真实采样路径分别观测带/不带 API logprobs 的请求，排除仅由强制解码导致的假设。尚未修改引擎异常处理策略。

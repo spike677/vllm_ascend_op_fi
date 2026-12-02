@@ -3,7 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import torch
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'experiments/worker_core_v11_20261118'))
-from external_kv_v2_example import KVProvider
+from demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_base import KVProvider
 from fault_injection.engines.region_lease import RegionLeases
 from demoncat.runtime.vllm_ascend.worker_extension.persistent_kv_regions import RequestKVRegions
 
