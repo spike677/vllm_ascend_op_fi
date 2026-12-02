@@ -33,7 +33,14 @@ def original(ref,base=None):
     if isinstance(base,dict):
         if path.name not in base:raise ValueError('SERVICE_ORIGINAL_NOT_IN_TRANSFER_MANIFEST')
         path=Path(base[path.name])
-    elif not path.is_absolute():path=Path(base or '.')/path
+    elif base is not None:
+        # An exported bundle retains original JSON bytes, including absolute
+        # container paths. Different windows may use the same path; select the
+        # original by its mandatory SHA, never by an ambiguous basename.
+        archived=Path(base)/'originals'/ref['sha256']
+        if archived.is_file():path=archived
+        elif not path.is_absolute():path=Path(base)/path
+    elif not path.is_absolute():path=Path('.')/path
     if not path.is_file() or sha_file(path)!=ref['sha256']:
         raise ValueError('SERVICE_BASELINE_ORIGINAL_SHA_MISMATCH')
     return load(path)

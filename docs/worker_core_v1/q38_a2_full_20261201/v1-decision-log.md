@@ -111,3 +111,10 @@ R1 的 row14_int8_token_post、row2_faulty_requant、row40_in_block、row12_lm_h
 范围：只改测试工具和 CPU fixture；R3 产品实现、机制与运行中 R1 均不改。HTTP 防护证明仅覆盖实际走可信 ingress 的私有后端部署。未接通边界不冒充 A/B。
 验证：固定镜像 cpu-1796222465655212600.json，SHA256 `c744b5408cafceb41c4f7cf943186721cd9a112af9d445c23fc92f6c22346063`，33 项通过；新增 fixture 已正确清理授权 mock，前一次3项初始化失败的 CPU 记录保留，不计通过。A2 强制失败仍待窗口实测。
 另：module_input_gain 三循环独立审查通过，669.962秒；证据见 R1-module-input-summary.json，仍待 RF/L3/P5。
+
+## D015 · 2026-12-02 · 可迁移原件定位及 L3 验收侧实证
+
+问题：不同窗口的原件均含 /evidence/service-baseline.json 等容器绝对路径；跨窗口等价链不能只按 basename 选取，也不能改写原件 JSON。
+选择：离线审查器支持显式 base 下 originals/<SHA256>，重新验证文件 SHA；不同窗口同名原件用各自 SHA 精确区分。无内容地址原件时保留既有路径规则，损坏或缺失仍拒绝。只改 dcatpfi_tools/service_baseline.py，不改 Host/Worker、机制或原件，不放宽指纹。
+验证：固定镜像完整 CPU cpu-1796222775544219200.json，SHA256 `521ee1d43e833d3a7486dd850b4a31546d3a29fa6244d4f8d89de48a8169e6ce`，640项（638通过、2跳过）；实际 module_input_gain 三循环原件已生成可迁移验收侧记录，并通过既有 verify_evidence(_acceptance_only=True)，304个真实目标，见 R1-module-input-acceptance-bundle-review.json。仍没有 RF 链，不登记正式通过。
+发布：下个候选纳入离线审查修复；R1 不热改，既有三循环不重跑，最终统一 RF 复核。MLP 输出三循环也已审查通过，244.181秒。

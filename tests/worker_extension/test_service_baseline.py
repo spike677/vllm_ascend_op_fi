@@ -6,6 +6,22 @@ from dcatpfi_tools.service_baseline import expand,verify_closing
 
 
 class ServiceBaseline(unittest.TestCase):
+    def test_bundle_same_container_path_resolves_distinct_unchanged_originals_by_sha(self):
+        import hashlib
+        from dcatpfi_tools.service_baseline import original
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);store=root/'originals';store.mkdir()
+            refs=[]
+            for value in (dict(window='R1'),dict(window='RF')):
+                raw=canonical(value);sha=hashlib.sha256(raw).hexdigest()
+                (store/sha).write_bytes(raw)
+                refs.append(dict(path='/evidence/service-baseline.json',sha256=sha))
+            self.assertEqual([original(r,root)['window'] for r in refs],['R1','RF'])
+            (store/refs[0]['sha256']).write_bytes(canonical(dict(window='modified')))
+            with self.assertRaisesRegex(ValueError,'SHA_MISMATCH'):original(refs[0],root)
+            missing=dict(refs[0],sha256='f'*64)
+            with self.assertRaisesRegex(ValueError,'SHA_MISMATCH'):original(missing,root)
+
     def fixture(self,root):
         record=fixtures.Consistency().record('owner')
         record.update(tool_manifest_sha256='1'*64,profile='text_1024_tokens4',
