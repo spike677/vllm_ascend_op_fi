@@ -12,7 +12,7 @@ from fault_injection.engines.persistent_parameters import lm_head_rows,BACKUP_LI
 from fault_injection.engines.region_lease import RegionLeases,identity,exact
 from fault_injection.sites.mla28 import fingerprint
 from fault_injection.effect_summary import numeric_change
-from fault_injection.sites.norm18_variance import FullNormConsumerMode
+from .lm_head_sampler import LMHeadSamplerMode
 from demoncat.runtime.vllm_ascend.worker_extension.external_persistent_regions import PersistentRegions,PersistentRegion
 from demoncat.runtime.vllm_ascend.worker_extension.providers._scope import Scope,reject_unknown
 from demoncat.runtime.vllm_ascend.worker_extension.serving_context import require
@@ -98,7 +98,7 @@ class LMHeadProvider(WeightScaleProvider):
             state=provider.runner.execute_model_state
             require(state is not None and isinstance(state.logits,torch.Tensor),'LM_HEAD_REAL_SAMPLER_LOGITS_REQUIRED')
             event=dict(request_id=provider.current_request,eligible=True,applied=False,changed=0,consumed=False,restored=False,failed=False)
-            mode=FullNormConsumerMode(provider)
+            mode=LMHeadSamplerMode(provider)
             mode.watch(state.logits,event,inject=False)
             with mode:result=sample_original(*args,**kwargs)
             require(not mode.pending and event['consumed'],'LM_HEAD_SAMPLER_VALUE_READER_UNPROVEN')

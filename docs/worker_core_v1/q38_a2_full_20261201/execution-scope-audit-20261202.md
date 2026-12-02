@@ -73,3 +73,7 @@
 ## 第 12 行
 
 现有证据证明正常 fault 自由生成已返回，随后 fault_tf 阶段两个 rank 的采样消费者守卫失败。是否为采样快速路径/观测边界问题仍待定；不得把 sampled.clone 的猜测写成根因。迁移保持算法与守卫原状；修复单独记录。引擎异常处理策略本轮仅评估，不擅自改变。
+
+## Native 边界补记
+
+Python 静态导入闭包之外，三个既有 ELF 的字节已在旧冻结清单的 native 字段中；它们不嵌入 Python wheel，最终 P5 仍须随包附带。postwrite 用于当前 20、26fia、41；39op 当前走 Torch 输出代理，hccl_quant 用于 38 原生变体，hccl_observe 用于 38 证据。逐项关联及 ELF SHA 已加入本盘点 JSON。此次不重建或更换 ELF。

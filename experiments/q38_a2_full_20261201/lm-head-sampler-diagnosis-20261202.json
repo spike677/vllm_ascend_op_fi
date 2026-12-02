@@ -1,0 +1,60 @@
+{
+  "status": "ROOT_CAUSE_IDENTIFIED_NORMAL_DECODE_GUARD_FALSE_REJECTION",
+  "mechanism": "external.row12_lm_head_weight",
+  "fault_tf_specific": false,
+  "cause": "NPU aten::to has alias return schema but creates FP32 storage from BF16 logits; full-region guard skipped actual copy. Without requested logprobs no log_softmax consumes old storage.",
+  "raw": {
+    "path": "experiments\\q38_a2_full_20261201\\evidence\\migration-entry\\sampler-read-diagnostic.json",
+    "bytes": 30133,
+    "sha256": "867f143e1f3c2ff1ca9e35208be59e84fe278d7b21deaf7682e800684ad90e0a"
+  },
+  "window": "/home/dcat-q38-full-20261201/p1-1796213214419064773",
+  "summary": [
+    {
+      "rank": 0,
+      "api_logprobs": 5,
+      "calls": 4,
+      "same_storage_read_ops": [
+        "aten::log_softmax",
+        "aten::to"
+      ],
+      "alias_only": false,
+      "sampling_argmax_observed": true
+    },
+    {
+      "rank": 0,
+      "api_logprobs": null,
+      "calls": 4,
+      "same_storage_read_ops": [
+        "aten::to"
+      ],
+      "alias_only": true,
+      "sampling_argmax_observed": true
+    },
+    {
+      "rank": 1,
+      "api_logprobs": 5,
+      "calls": 4,
+      "same_storage_read_ops": [
+        "aten::log_softmax",
+        "aten::to"
+      ],
+      "alias_only": false,
+      "sampling_argmax_observed": true
+    },
+    {
+      "rank": 1,
+      "api_logprobs": null,
+      "calls": 4,
+      "same_storage_read_ops": [
+        "aten::to"
+      ],
+      "alias_only": true,
+      "sampling_argmax_observed": true
+    }
+  ],
+  "fix": "LMHead-only verified full BF16-to-FP32 copy reader; unchanged shared norm guard",
+  "engine_failure_policy": "UNCHANGED_PENDING_OWNER_DECISION",
+  "new_A2_fault_validation": "PENDING",
+  "qualification_granted": false
+}

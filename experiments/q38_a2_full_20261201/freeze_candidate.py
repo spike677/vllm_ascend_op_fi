@@ -27,7 +27,7 @@ def build(repo,candidate,install,native,cpu):
     for name,sha in checked['files'].items():
         if name in manifest['files'] and manifest['files'][name]['sha256']!=sha:
             raise ValueError('CPU_VS_IMPLEMENTATION_MISMATCH:'+name)
-    return dict(state='PREPARED_NOT_FROZEN_AWAIT_B8',implementation_sha256=digest(manifest),manifest=manifest,
+    return dict(state='PREPARED_NOT_FROZEN_AWAIT_FINAL_REGRESSION',implementation_sha256=digest(manifest),manifest=manifest,
         source_commit=cm['source_commit'],installation=dict(path=str(install),sha256=hashlib.sha256(install.read_bytes()).hexdigest(),installed_source_files=sorted(installed)),
         cpu=dict(path=str(cpu),sha256=hashlib.sha256(cpu.read_bytes()).hexdigest()),
         qualification_granted=False,final_identity_regression_required=49)

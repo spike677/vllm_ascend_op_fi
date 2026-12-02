@@ -16,4 +16,10 @@ class RelocationEquivalence(unittest.TestCase):
             with self.subTest(file=filename,symbol=symbol):
                 tree=ast.parse((root/filename).read_text())
                 node=next(n for n in tree.body if isinstance(n,(ast.ClassDef,ast.FunctionDef)) and n.name==symbol)
+                if symbol == 'LMHeadProvider':
+                    changes=0
+                    for item in ast.walk(node):
+                        if isinstance(item,ast.Name) and item.id == 'LMHeadSamplerMode':
+                            item.id='FullNormConsumerMode';changes+=1
+                    self.assertEqual(changes,1, 'Only the separately tested LM-head sampler guard may differ')
                 self.assertEqual(hashlib.sha256(ast.dump(node,include_attributes=False).encode()).hexdigest(),expected)
