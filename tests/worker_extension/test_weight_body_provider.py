@@ -53,3 +53,23 @@ class BodyTests(unittest.TestCase):
         self.census['parameter_readers']['projection.weight'].update(argument='weight',readers=[dict(operator='npu::npu_quant_matmul',argument='weight')])
         with self.assertRaisesRegex(RuntimeError,'WEIGHT_BODY_ACTUAL_READER_REQUIRED'):
             Provider(self.worker,self.model,{'rank':0},mechanism='external.row2_faulty_requant',region_kind='persistent_weight')
+
+    def test_post_consumer_proof_failure_keeps_result_and_standard_byte_restore(self):
+        self.prepare();before=self.layer.weight.clone()
+        provider=Provider(self.worker,self.model,{'rank':0},mechanism='external.row2_faulty_requant',region_kind='persistent_weight')
+        for action in ('prepare','register','check','enable'):provider.dispatch(action,{},owner='one',generation=1)
+        with patch('demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_body_provider.numeric_change',side_effect=ValueError('paired proof unavailable')):
+            result=self.worker.model_runner.execute_model(NS(num_scheduled_tokens={'req':1}))
+        self.assertEqual(tuple(result.shape),(1,4))
+        state=provider.query(owner='one',generation=1)
+        self.assertEqual(state['model_failure']['classification'],'RECOVERY_PENDING')
+        self.assertEqual(state['item_status'],'FAILED')
+        self.assertEqual(state['reader_observations'],1)
+        for action in ('disable','unregister','clean'):provider.dispatch(action,{},owner='one',generation=1)
+        state=provider.query(owner='one',generation=1)
+        self.assertTrue(state['recovery']['bytes_restored'])
+        self.assertTrue(state['recovery']['resources_zero'])
+        self.assertTrue(torch.equal(before,self.layer.weight))
+        # Only the all-rank host proof, including a new canary, may conclude B.
+        self.assertEqual(state['model_failure']['classification'],'RECOVERY_PENDING')
+        self.assertEqual(state['model_failure']['failure']['message'],'paired proof unavailable')

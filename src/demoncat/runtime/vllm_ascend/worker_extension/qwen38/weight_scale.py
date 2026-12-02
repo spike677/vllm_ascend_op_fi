@@ -14,6 +14,7 @@ from fault_injection.engines.region_lease import RegionLeases,identity,exact
 from demoncat.runtime.vllm_ascend.worker_extension.external_persistent_regions import PersistentRegions,PersistentRegion
 from demoncat.runtime.vllm_ascend.worker_extension.providers._scope import Scope,reject_unknown
 from demoncat.runtime.vllm_ascend.worker_extension.serving_context import require
+from ..model_failure import provider_action,provider_query,model_step,after_real_result
 
 SCHEME_SHA='ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de'
 WRAPPER_SHA='6cff93c740685821e773333f65f193044962c560e9dee136759acb1994efd6b1'
@@ -77,14 +78,15 @@ class WeightScaleProvider(Scope):
                     original_values['scale']=provider.regions.leases._get(provider.regions.entries['scale']['token'])['backup']
                     control=func(**original_values)
                 result=func(*args,**kwargs)
-                if match:
-                    from fault_injection.effect_summary import numeric_change
-                    from fault_injection.sites.mla28 import fingerprint
-                    provider.regions.consumed('scale','npu::npu_quant_matmul:scale',request_generation=provider.current_request)
-                    provider.requests.append(dict(request_id=provider.current_request,consumer='npu::npu_quant_matmul',
-                        consumed_changed_scale=True,device_read_complete=True,
-                        input_before_sha256=fingerprint(original_values['scale']),input_after_sha256=fingerprint(scale),
-                        paired_output=numeric_change(control.detach().cpu(),result.detach().cpu())))
+                with after_real_result():
+                    if match:
+                        from fault_injection.effect_summary import numeric_change
+                        from fault_injection.sites.mla28 import fingerprint
+                        provider.regions.consumed('scale','npu::npu_quant_matmul:scale',request_generation=provider.current_request)
+                        provider.requests.append(dict(request_id=provider.current_request,consumer='npu::npu_quant_matmul',
+                            consumed_changed_scale=True,device_read_complete=True,
+                            input_before_sha256=fingerprint(original_values['scale']),input_after_sha256=fingerprint(scale),
+                            paired_output=numeric_change(control.detach().cpu(),result.detach().cpu())))
                 return result
         def execute(scheduler,*args,**kwargs):
             ids=list(scheduler.num_scheduled_tokens)
@@ -92,7 +94,7 @@ class WeightScaleProvider(Scope):
             if not ids:return original(scheduler,*args,**kwargs)
             provider.current_request=ids[0];provider.inside+=1
             try:
-                with Consumers():return original(scheduler,*args,**kwargs)
+                with model_step(provider),Consumers():return original(scheduler,*args,**kwargs)
             except BaseException as error:
                 provider.failure=str(error);raise
             finally:provider.inside-=1
@@ -115,6 +117,7 @@ class WeightScaleProvider(Scope):
             self.module.weight_scale_fp32=self.derived;self.invalidated=False
         self.enabled=False
 
+    @provider_action
     def dispatch(self,action,settings,*,owner,generation):
         if action=='prepare':self.bind(owner,generation)
         self.verify(owner,generation);reject_unknown(settings)
@@ -141,6 +144,7 @@ class WeightScaleProvider(Scope):
         else:raise ValueError('V2_EXAMPLE_UNSUPPORTED_ACTION')
         return self.query(owner=owner,generation=generation)
 
+    @provider_query
     def query(self,*,owner,generation):
         self.verify(owner,generation)
         count=len(self.regions.entries) if self.regions else 0

@@ -22,6 +22,9 @@ def outside_digest(cache,intervals):
     return h.hexdigest()
 
 
+from ..model_failure import provider_action,model_step,after_real_result
+
+
 class Row14Provider(KVProvider):
     def __init__(self,worker,model,worker_identity,*,mechanism,region_kind):
         variants={'external.row14_int8_token_post':('int8','per_token'),
@@ -44,6 +47,7 @@ class Row14Provider(KVProvider):
 
     def before_writer(self,name,impl,arguments):return None
 
+    @provider_action
     def dispatch(self,action,settings,*,owner,generation):
         result=super().dispatch(action,settings,owner=owner,generation=generation)
         if action=='register':self.regions.maximum_bytes=4*1024**3
@@ -72,6 +76,10 @@ class Row14Provider(KVProvider):
         # version counter; retained fault bytes must remain exact.
         for key in list(self.regions.entries):
             if key.startswith(name+'|'):self.regions.acknowledge_disjoint_writer(key)
+        if getattr(getattr(self,'_model_failure_state',None),'first_failure',None) is not None:
+            # The real cache writer already ran. Keep old leases synchronized
+            # with proven disjoint writes, but submit no new fault writes.
+            return
         self.sequence+=1;event=dict(site=name,request_id=self.current_request,sequence=self.sequence,observed=1,eligible=1,attempted=1,applied=0,changed=0,changed_elements=0,consumed=0,restored=0,failed=0,regions=[],slot_mapping=slots)
         self.call_events.append(event)
         used=sum(e['tensor'].numel()*e['tensor'].element_size() for e in self.regions.entries.values())
@@ -124,7 +132,9 @@ class Row14Provider(KVProvider):
                     def writer(*args,_name=name,_impl=impl,_original=original,_sig=signature,**kwargs):
                         bound=_sig.bind(*args,**kwargs);provider.before_writer(_name,_impl,bound.arguments)
                         result=_original(*args,**kwargs)
-                        provider.after_writer(_name,_impl,bound.arguments);return result
+                        with after_real_result('kv_writer_post'):
+                            provider.after_writer(_name,_impl,bound.arguments)
+                        return result
                     wrapper=writer
                 else:
                     class Consumer(TorchDispatchMode):
@@ -146,12 +156,13 @@ class Row14Provider(KVProvider):
                                     lease=provider.regions.leases._get(entry['token']);require(exact(entry['tensor'],lease['expected']),'KV_READER_BYTES_CHANGED')
                                     selected.append((key,entry,positions[0],seq[0]))
                             result=func(*args,**kwargs)
-                            for key,entry,position,seq_len in selected:
-                                provider.regions.consumed(key)
-                                if not entry.get('reader_proof'):
-                                    entry['reader_proof']=dict(operator=func._schema.name,request_id=provider.current_request,kernel_page=entry['kernel_page'],block_table_position=position,start=entry['start'],end=entry['end'],seq_len=seq_len,device_read_completed=True)
-                                    provider.readers.append(dict(region=key,**entry['reader_proof']))
-                                call=entry['call'];call['consumed']=int(all(provider.regions.entries[n]['event']['consumed'] for n in call['regions']))
+                            with after_real_result('kv_consumer_post'):
+                                for key,entry,position,seq_len in selected:
+                                    provider.regions.consumed(key)
+                                    if not entry.get('reader_proof'):
+                                        entry['reader_proof']=dict(operator=func._schema.name,request_id=provider.current_request,kernel_page=entry['kernel_page'],block_table_position=position,start=entry['start'],end=entry['end'],seq_len=seq_len,device_read_completed=True)
+                                        provider.readers.append(dict(region=key,**entry['reader_proof']))
+                                    call=entry['call'];call['consumed']=int(all(provider.regions.entries[n]['event']['consumed'] for n in call['regions']))
                             return result
                     def consumer(*args,_name=name,_original=original,**kwargs):
                         with Consumer(_name):return _original(*args,**kwargs)
@@ -164,7 +175,7 @@ class Row14Provider(KVProvider):
             if not ids:return original(scheduler,*args,**kwargs)
             self.current_request=ids[0];self.owner_observation();self.inside+=1
             try:
-                with (provider.pre_observer if provider.pre_observer is not None else nullcontext()):
+                with model_step(provider),(provider.pre_observer if provider.pre_observer is not None else nullcontext()):
                     result=original(scheduler,*args,**kwargs)
                 require(provider.pre_observer is None or not provider.pre_observer.pending,'PRE_ROPE_WRITER_NOT_JOINED')
                 return result

@@ -21,6 +21,7 @@ class PersistentProductClient(ProductClient):
                          run_canary=run_canary,drain=lambda:None,timeout=timeout)
         self.ingress=ingress;self.canary_request=deepcopy(canary_request)
         self.control_boundary=control_boundary
+        self.model_failure=None;self._failure_identities=None;self._settling_model_failure=False
 
     def _pause(self):
         snapshot=self.ingress.pause_and_drain(self.identity.owner,timeout=self.timeout)
@@ -62,6 +63,8 @@ class PersistentProductClient(ProductClient):
 
     def enable(self,scope=None):
         with self._lock:
+            require(not (self.model_failure or {}).get('recovery_required'),
+                    'PRODUCT_RECOVERY_REQUIRED_ENABLE_REFUSED')
             require(scope in (None,{}, {'mode':'all'}),'EXTERNAL_V2_ALL_REQUESTS_ONLY')
             require(self.clients and not self.bound,'PRODUCT_NEW_ATTACHMENT_REQUIRED')
             if self.recovery and not self.recovery.get('enable_rollback'):
@@ -78,6 +81,7 @@ class PersistentProductClient(ProductClient):
                 for action in ('prepare','register','check','enable'):self._all(action)
                 # Reopen only after every rank committed. No conditional hit
                 # invokes a collective; this is the common host control boundary.
+                self._failure_identities=None;self.model_failure=None
                 self.enabled=True;self.ingress.resume(self.identity.owner)
                 return self.status()
             except Exception:
@@ -101,13 +105,51 @@ class PersistentProductClient(ProductClient):
         self.recovery=dict(resources_zero=True,enable_rollback=True,canary_exact=None,restored=False)
 
     def status(self):
+        with self._lock:
+            try:return self._model_status()
+            except Exception as error:
+                if not self.enabled or self._settling_model_failure:raise
+                # An uncorrelated/missing rank is not a recoverable proof. Close
+                # the real ingress before reporting C; keep the first error.
+                if self.model_failure is None:
+                    self.model_failure=dict(item_status='FAILED',recovery_required=True,
+                        classification='C',error=repr(error),ranks=[])
+                try:self._pause()
+                except Exception as drain_error:
+                    self.model_failure.setdefault('drain_error',repr(drain_error))
+                return dict(enabled=self.enabled,ranks=[],recovery=deepcopy(self.recovery),
+                    model_failure=deepcopy(self.model_failure),readiness=self.readiness(),
+                    ingress=self.ingress.snapshot(),product_qualified=False)
+
+    def _model_status(self):
+        from .persistent_failure import observed_states,settle
         rows=self._all('query') if self.enabled else []
+        if rows and not self._settling_model_failure:
+            states=observed_states(rows,self.members)
+            if states:
+                identities={s['rank']:(s['owner'],s['generation']) for s in states}
+                if self._failure_identities is None:
+                    require(not any(s['failure'] for s in states),'FAILURE_BASELINE_IDENTITY_NOT_PINNED')
+                    self._failure_identities=identities
+                require(identities==self._failure_identities,'FAILURE_CONTROL_PROVIDER_IDENTITY_CHANGED')
+                if any(s['failure'] for s in states):
+                    with self._lock:settle(self,states)
         return dict(enabled=self.enabled,ranks=rows,recovery=deepcopy(self.recovery),
                     canary=deepcopy(self.canary_evidence),cleanup=deepcopy(self.cleanup_evidence),
-                    ingress=self.ingress.snapshot(),product_qualified=False)
+                    ingress=self.ingress.snapshot(),model_failure=deepcopy(self.model_failure),
+                    readiness=self.readiness(),product_qualified=False)
+
+    def readiness(self):
+        unsafe=(self.model_failure or {}).get('recovery_required') is True
+        accepting=self.ingress.snapshot()['accepting']
+        return dict(ready=accepting and not unsafe,recovery_required=unsafe,
+                    http_status=200 if accepting and not unsafe else 503)
 
     def disable(self):
         with self._lock:
+            if self.enabled and not self._settling_model_failure:
+                self.status()
+                if self.model_failure is not None:return self.status()
             if self._enable_failure_pending:
                 self._rollback_enable();return self.status()
             require(self.bound,'PRODUCT_NEW_ATTACHMENT_REQUIRED')
@@ -126,6 +168,8 @@ class PersistentProductClient(ProductClient):
 
     def detach(self):
         with self._lock:
+            require(not (self.model_failure or {}).get('recovery_required'),
+                    'PRODUCT_RECOVERY_REQUIRED_INGRESS_REMAINS_CLOSED')
             require(not self.enabled and self.recovery and self.recovery.get('restored') is True,
                     'PRODUCT_CONFIRMED_RECOVERY_REQUIRED')
             self.ingress.release(self.identity.owner);self.bound=False

@@ -12,6 +12,7 @@ from fault_injection.engines.region_lease import RegionLeases,identity,exact
 from demoncat.runtime.vllm_ascend.worker_extension.persistent_kv_regions import RequestKVRegions
 from demoncat.runtime.vllm_ascend.worker_extension.providers._scope import Scope,reject_unknown
 from demoncat.runtime.vllm_ascend.worker_extension.serving_context import require
+from ..model_failure import provider_action,provider_query,model_step,after_real_result
 
 ATTENTION_SHA='4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076'
 
@@ -119,7 +120,8 @@ class KVProvider(Scope):
             require(len(ids)<=1,'KV_EXAMPLE_SERIAL_ONLY')
             if not ids:return original(scheduler,*args,**kwargs)
             self.current_request=ids[0];self.owner_observation();self.inside+=1
-            try:return original(scheduler,*args,**kwargs)
+            try:
+                with model_step(provider):return original(scheduler,*args,**kwargs)
             except BaseException as error:self.failure=str(error);raise
             finally:self.inside-=1
         self.runner.execute_model=execute;self.patches.append((self.runner,'execute_model',execute))
@@ -139,6 +141,7 @@ class KVProvider(Scope):
         if getattr(self.worker,'_v2_active_kv_provider',None) is self:del self.worker._v2_active_kv_provider
         self.enabled=False
 
+    @provider_action
     def dispatch(self,action,settings,*,owner,generation):
         if action=='prepare':self.bind(owner,generation)
         self.verify(owner,generation);reject_unknown(settings)
@@ -154,6 +157,7 @@ class KVProvider(Scope):
         else:raise ValueError('KV_ACTION_UNSUPPORTED')
         return self.query(owner=owner,generation=generation)
 
+    @provider_query
     def query(self,*,owner,generation):
         self.verify(owner,generation);count=len(self.regions.entries) if self.regions else 0
         torch.npu.current_stream().synchronize()

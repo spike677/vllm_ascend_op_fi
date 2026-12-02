@@ -10,6 +10,7 @@ from fault_injection.sites.mla28 import fingerprint
 from demoncat.runtime.vllm_ascend.worker_extension.external_persistent_regions import PersistentRegions,PersistentRegion
 from demoncat.runtime.vllm_ascend.worker_extension.providers._scope import reject_unknown
 from demoncat.runtime.vllm_ascend.worker_extension.serving_context import require
+from ..model_failure import provider_action,model_step,after_real_result
 
 
 class WeightBodyProvider(WeightScaleProvider):
@@ -52,19 +53,20 @@ class WeightBodyProvider(WeightScaleProvider):
                     require(values.get('scale') is provider.scale,'WEIGHT_BODY_SCALE_READER_CHANGED')
                     control_args=dict(values);control_args['x2']=lease['backup'];control=func(**control_args)
                 result=func(*args,**kwargs)
-                if match:
-                    provider.regions.consumed('weight',provider.operator+':x2',request_generation=provider.current_request)
-                    provider.requests.append(dict(request_id=provider.current_request,consumer='npu::npu_quant_matmul',
-                        consumed_changed_body=True,scale_reader_proven=True,device_read_complete=True,
-                        input_before_sha256=fingerprint(lease['backup']),input_after_sha256=fingerprint(provider.body),
-                        paired_output=numeric_change(control.cpu(),result.cpu())))
+                with after_real_result():
+                    if match:
+                        provider.regions.consumed('weight',provider.operator+':x2',request_generation=provider.current_request)
+                        provider.requests.append(dict(request_id=provider.current_request,consumer='npu::npu_quant_matmul',
+                            consumed_changed_body=True,scale_reader_proven=True,device_read_complete=True,
+                            input_before_sha256=fingerprint(lease['backup']),input_after_sha256=fingerprint(provider.body),
+                            paired_output=numeric_change(control.cpu(),result.cpu())))
                 return result
         def execute(scheduler,*args,**kwargs):
             ids=list(scheduler.num_scheduled_tokens);require(len(ids)<=1,'WEIGHT_BODY_SERIAL_REQUESTS_ONLY')
             if not ids:return original(scheduler,*args,**kwargs)
             provider.current_request=ids[0];provider.inside+=1
             try:
-                with Reader():return original(scheduler,*args,**kwargs)
+                with model_step(provider),Reader():return original(scheduler,*args,**kwargs)
             except BaseException as e:provider.failure=str(e);raise
             finally:provider.inside-=1
         self.runner.execute_model=execute;self.hook=execute
@@ -78,6 +80,7 @@ class WeightBodyProvider(WeightScaleProvider):
         except BaseException as e:
             self.failure=str(e);raise
 
+    @provider_action
     def dispatch(self,action,settings,*,owner,generation):
         if action=='prepare':self.bind(owner,generation)
         self.verify(owner,generation);reject_unknown(settings)

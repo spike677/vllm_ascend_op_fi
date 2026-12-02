@@ -34,6 +34,8 @@ class RegionLeases:
             raise ValueError('LEASE_SCOPE_REQUIRED')
         self.owner=owner;self.generation=generation
         self.stream=stream;self.complete=complete;self.active={};self.sequence=0
+        from fault_injection.failure_boundary import current
+        self._failure_state=current()
 
     def acquire(self,t):
         key=identity(t)
@@ -60,8 +62,11 @@ class RegionLeases:
         lease=self._get(token);t=lease['tensor']
         if lease['written'] or version(t)!=lease['version'] or not exact(t,lease['expected']):
             raise RuntimeError('LEASE_INTERVENING_MUTATION')
+        from fault_injection.failure_boundary import record_write_submission, record_write_completion
+        ticket=record_write_submission(self,token)
         t.copy_(value);self.complete(lease['stream'])
         lease.update(written=True,version=version(t),expected=value.detach().clone())
+        record_write_completion(ticket)
 
     def consumed(self,token):
         lease=self._get(token)

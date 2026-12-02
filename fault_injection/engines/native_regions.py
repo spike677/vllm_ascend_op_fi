@@ -17,6 +17,8 @@ class NativeRegions:
         self.transport=NativePostwriteLibrary(library,sha256)
         self.owner_text=owner;self.owner=int.from_bytes(hashlib.sha256(owner.encode()).digest()[:8],'little') or 1
         self.generation=generation;self.thread=threading.get_ident();self.active={};self.serial=0
+        from fault_injection.failure_boundary import current
+        self._failure_state=current()
         lib=self.transport.lib;u64=ctypes.c_uint64;ptr=ctypes.c_void_p
         signatures={'dcat_pw_open_stream_v2':([ptr,u64,ctypes.c_int32,u64,u64,u64,ctypes.POINTER(u64)],ctypes.c_int),
                     'dcat_pw_copy_region_v2':([u64,u64,u64,u64,ctypes.POINTER(u64)],ctypes.c_int)}
@@ -69,9 +71,12 @@ class NativeRegions:
         if type(mode)!=int or mode not in (0,1,2,3,4,5) or not indices or any(type(i)!=int or i<0 for i in indices):
             raise PostwriteRefused('NATIVE_TYPED_MODE_AND_INDICES_REQUIRED')
         selected=(ctypes.c_uint64*len(indices))(*indices);changed=ctypes.c_uint64()
+        from fault_injection.failure_boundary import record_write_submission,record_write_completion
+        ticket=record_write_submission(self,token)
         # Mark before the C call: a failed transfer may have partially written.
         row['applied']=True
         self._call('dcat_pw_apply',row['handle'],self.owner,self.generation,mode,selected,len(indices),ctypes.byref(changed))
+        record_write_completion(ticket)
         return changed.value
 
     def copy(self,target,source):
@@ -79,8 +84,11 @@ class NativeRegions:
         self._unmodified(dst);self._unmodified(src)
         if dst['applied'] or src['applied'] or dst['stream']!=src['stream']:
             raise PostwriteRefused('NATIVE_COPY_REQUIRES_FRESH_SAME_STREAM_OBJECTS')
+        from fault_injection.failure_boundary import record_write_submission,record_write_completion
+        ticket=record_write_submission(self,target)
         changed=ctypes.c_uint64();dst['applied']=True
         self._call('dcat_pw_copy_region_v2',dst['handle'],src['handle'],self.owner,self.generation,ctypes.byref(changed))
+        record_write_completion(ticket)
         return changed.value
 
     def consumed(self,token):

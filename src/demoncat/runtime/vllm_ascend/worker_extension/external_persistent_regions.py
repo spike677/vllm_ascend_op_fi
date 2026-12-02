@@ -104,8 +104,11 @@ class PersistentRegions:
                     # Rewrites need their own reader completion before another write.
                     require(version(r.tensor)==lease['version'] and exact(r.tensor,lease['expected']),
                             'V2_INTERVENING_WRITE_NO_OVERWRITE')
+                    from fault_injection.failure_boundary import record_write_submission,record_write_completion
+                    ticket=record_write_submission(self.leases,entry['token'])
                     r.tensor.copy_(value);self.leases.complete(lease['stream'])
                     lease.update(version=version(r.tensor),expected=value.detach().clone(),consumed=False)
+                    record_write_completion(ticket)
                 else:
                     self.leases.write(entry['token'],value)
             entry['readers'].clear()

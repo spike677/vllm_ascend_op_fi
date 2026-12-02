@@ -40,6 +40,8 @@ modules+=['test_effect_hidden_rows']
 modules+=['test_batch_service']
 modules+=['test_qwen38_packaged','test_qwen38_migration_equivalence','test_lm_head_sampler','test_item_closing','test_segment_checkpoint']
 modules+=['test_model_guard_trace','test_mechanism_identity']
+modules+=['test_failure_boundary','test_final_equivalence','test_effect_offline_summary']
+modules+=['test_forced_model_failure']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

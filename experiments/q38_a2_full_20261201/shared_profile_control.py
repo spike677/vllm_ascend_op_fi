@@ -7,6 +7,13 @@ from demoncat.runtime.vllm_ascend.worker_extension.qwen38.bootstrap import bind,
 
 
 class SharedProfileExtension(KVRowsExtension, QuantExtension):
+    def forced_model_failure(self, action, options):
+        from forced_model_failure import control as force
+        # Test control refuses structurally instead of terminating an executor.
+        try:return force(self, action, options)
+        except Exception as error:
+            return dict(status='FORCED_FAILURE_REFUSED',rank=self.rank,reason=str(error))
+
     def sampler_read_diagnostic(self, action):
         from sampler_read_diagnostic import control as diagnostic
         return diagnostic(self, action)
@@ -22,6 +29,7 @@ class SharedProfileExtension(KVRowsExtension, QuantExtension):
                 raise ValueError('SUITE_INITIALIZE_BEFORE_FIRST_PRODUCT_RPC_REQUIRED')
             authority = configure_deployment_acceptance(self, source='BLUE_COMBINATION',
                 authorize_operator=lambda p,a:p in ('product-acceptance','v2-example'))
+            self._dcat_suite_test_authority=authority
             bind(self, authority=authority, product_operator='product-acceptance', persistent_operator='v2-example')
             return idle(self)
         if action == 'configure':

@@ -2,6 +2,10 @@
 
 Expected digests are ASTs of original functions/classes with only relative
 imports (and the two equivalent page-protocol bases) normalized.
+
+The v1 failure-containment additions are removed ONLY for this relocation
+comparison; their behavior is checked separately by failure-boundary tests.
+This test does not claim byte identity or prove cross-release equivalence.
 """
 import ast, hashlib, unittest
 from pathlib import Path
@@ -16,6 +20,23 @@ class RelocationEquivalence(unittest.TestCase):
             with self.subTest(file=filename,symbol=symbol):
                 tree=ast.parse((root/filename).read_text())
                 node=next(n for n in tree.body if isinstance(n,(ast.ClassDef,ast.FunctionDef)) and n.name==symbol)
+                class FailureAdditions(ast.NodeTransformer):
+                    def visit_If(self,n):
+                        expected=ast.parse("if getattr(getattr(self,'_model_failure_state',None),'first_failure',None) is not None:\n    return").body[0]
+                        if symbol=='Row14Provider' and ast.dump(n)==ast.dump(expected):
+                            # Explicit v1 failure-only no-new-write branch, not
+                            # part of the earlier relocation equivalence claim.
+                            return None
+                        return self.generic_visit(n)
+                    def visit_FunctionDef(self,n):
+                        n.decorator_list=[d for d in n.decorator_list if not isinstance(d,ast.Name) or d.id not in ('provider_action','provider_query')]
+                        return self.generic_visit(n)
+                    def visit_With(self,n):
+                        n=self.generic_visit(n)
+                        n.items=[i for i in n.items if not (isinstance(i.context_expr,ast.Call)
+                            and isinstance(i.context_expr.func,ast.Name) and i.context_expr.func.id in ('model_step','after_real_result'))]
+                        return n if n.items else n.body
+                node=FailureAdditions().visit(node)
                 if symbol == 'LMHeadProvider':
                     changes=0
                     for item in ast.walk(node):

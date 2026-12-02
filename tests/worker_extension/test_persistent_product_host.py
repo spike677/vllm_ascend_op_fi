@@ -88,5 +88,63 @@ class PersistentHostTests(unittest.TestCase):
         self.assertFalse(self.gate.snapshot()['accepting'])
         self.assertFalse(self.providers)
 
+    def failure_client(self):
+        from fault_injection.failure_boundary import BoundaryState
+        c=self.client();self.fail_states={}
+        for rank,worker in enumerate(self.workers):
+            provider=self.resolve(worker);original=provider.query
+            def query(*,owner,generation,_rank=rank,_original=original):
+                state=self.fail_states.setdefault(_rank,BoundaryState(owner,generation,_rank,writes_accounted=True))
+                return dict(_original(owner=owner,generation=generation),owner=owner,generation=generation,
+                            model_failure=state.snapshot())
+            provider.query=query
+        return c
+
+    def test_one_rank_failure_standard_recovery_returns_B_and_reopens_ingress(self):
+        c=self.failure_client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable();state=self.fail_states[1]
+            state.begin_write('w');state.complete_write('w')
+            state.fail(ValueError('consumer evidence missing'),'operator_post',resumable=True)
+            result=c.status()
+        self.assertFalse(result['enabled']);self.assertFalse(c.bound)
+        self.assertEqual([r['classification'] for r in result['model_failure']['ranks']],['B','B'])
+        self.assertTrue(result['readiness']['ready'])
+        self.assertEqual(result['model_failure']['item_status'],'FAILED')
+        self.assertTrue(all(not w._demoncat_worker_fault_runtime._leases for w in self.workers))
+
+    def test_recovery_canary_failure_returns_C_and_blocks_requests_and_enable(self):
+        c=self.failure_client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable();self.canary_drift=True
+            self.fail_states[0].fail(ValueError('proof missing'),'operator_post',resumable=True)
+            result=c.disable()
+            self.assertTrue(result['model_failure']['recovery_required'])
+            self.assertEqual(result['readiness']['http_status'],503)
+            with self.assertRaisesRegex(RuntimeError,'ENABLE_REFUSED'):c.enable()
+            with self.assertRaisesRegex(IngressRefused,'PAUSED'):
+                with self.gate.request({'tokens':4}):self.fail('must not submit inference')
+
+    def test_changed_rank_identity_is_C_and_cannot_release_ingress(self):
+        c=self.failure_client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable();self.fail_states[1].owner='unrelated-owner'
+            result=c.status()
+        self.assertTrue(result['model_failure']['recovery_required'])
+        self.assertIn('IDENTITY_MISMATCH',result['model_failure']['error'])
+        self.assertFalse(c.readiness()['ready'])
+        with self.assertRaisesRegex(RuntimeError,'INGRESS_REMAINS_CLOSED'):c.detach()
+
+    def test_unresumable_boundary_stays_C_even_if_byte_restore_succeeds(self):
+        c=self.failure_client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable()
+            self.fail_states[1].fail(ValueError('no safe model return'),'collective',resumable=False)
+            result=c.status()
+        self.assertTrue(c.recovery['restored'])
+        self.assertEqual([r['classification'] for r in result['model_failure']['ranks']],['C','C'])
+        self.assertFalse(result['readiness']['ready'])
+        with self.assertRaisesRegex(RuntimeError,'INGRESS_REMAINS_CLOSED'):c.detach()
+
 
 if __name__=='__main__':unittest.main()
