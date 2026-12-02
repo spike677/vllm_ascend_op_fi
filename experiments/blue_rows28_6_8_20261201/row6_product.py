@@ -5,6 +5,32 @@ from product_http_probe import AcceptanceExtension,HTTPExecutor
 
 MECHANISM='external.row6_rope_clip4096'
 
+def validate_short_negative(record):
+    if record['normal']['choices']!=record['fault']['choices']:
+        raise ValueError('ROW6_SHORT_REQUEST_CHANGED')
+    requests=record['status'].get('requests',[])
+    if len(requests)!=1:raise ValueError('ROW6_SHORT_NEGATIVE_REQUEST_REQUIRED')
+    ranks=requests[0].get('ranks',[])
+    if sorted(r.get('rank',-1) for r in ranks)!=[0,1]:
+        raise ValueError('ROW6_SHORT_NEGATIVE_TWO_RANKS_REQUIRED')
+    for rank in ranks:
+        counts=rank.get('coverage',{});sites=rank.get('sites',[])
+        # Product OBSERVED means real calls occurred, not that any were eligible.
+        # The per-site reason is the evidence for this variant's 4096 boundary.
+        if (rank.get('status')!='OBSERVED' or rank.get('reasons')!=[]
+                or type(counts.get('observed')) is not int or counts['observed']<=0
+                or any(type(counts.get(k)) is not int or counts[k]!=0 for k in
+                    ('eligible','attempted','applied','changed','consumed','restored','failed'))
+                or len(sites)!=counts['observed']
+                or any(s.get('eligible') is not False or s.get('reason')!='POSITIONS_WITHIN_4096_UNCHANGED'
+                    or s.get('changed')!=0 or s.get('changed_elements')!=0
+                    or s.get('consumed') is not False or s.get('restored') is not False for s in sites)):
+            raise ValueError('ROW6_SHORT_NEGATIVE_NOT_PROVEN')
+    if any(record.get('disable',{}).get('recovery',{}).get(k) is not True for k in
+            ('bytes_restored','resources_zero','canary_exact','restored')):
+        raise ValueError('ROW6_SHORT_NEGATIVE_RECOVERY_UNPROVEN')
+    return True
+
 class ClipExtension(AcceptanceExtension):
     def rows_control(self,action,options):
         import torch
@@ -162,13 +188,7 @@ def main():
                 try:short_fault=inference(short_prompt);short_status=negative.status()
                 finally:short_disable=negative.disable();negative.detach()
                 report['short_negative']=dict(normal=short_normal,fault=short_fault,status=short_status,disable=short_disable)
-                if short_normal['choices']!=short_fault['choices']:raise ValueError('ROW6_SHORT_REQUEST_CHANGED')
-                if len(short_status.get('requests',[]))!=1:raise ValueError('ROW6_SHORT_NEGATIVE_REQUEST_REQUIRED')
-                for request in short_status['requests']:
-                    if sorted(r['rank'] for r in request.get('ranks',[]))!=[0,1]:raise ValueError('ROW6_SHORT_NEGATIVE_TWO_RANKS_REQUIRED')
-                    for rank in request['ranks']:
-                        if rank['status']!='NOT_INJECTED' or rank['coverage']['applied']!=0 or not rank['reasons']:
-                            raise ValueError('ROW6_SHORT_NEGATIVE_NOT_PROVEN')
+                validate_short_negative(report['short_negative'])
                 q=rope8k(tokenizer);sampling=dict(temperature=0,seed=42,logprobs=5,max_tokens=4)
                 members=sorted([r['worker'] for r in HostAdapter(ex,timeout=120).discover_workers()],key=lambda r:r['rank'])
                 service_capture=ServiceCapture(boot,root=root,identities=identities,worker_identity=members,

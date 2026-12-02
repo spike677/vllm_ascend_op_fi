@@ -4,6 +4,25 @@ from launcher import CASES, NATIVE_SHA
 
 
 class PublicJobs(unittest.TestCase):
+    def test_rope_short_negative_requires_actual_ineligible_sites_and_both_ranks(self):
+        import copy
+        from row6_product import validate_short_negative
+        site=dict(eligible=False,reason='POSITIONS_WITHIN_4096_UNCHANGED',changed=0,
+                  changed_elements=0,consumed=False,restored=False)
+        counts=dict(observed=1,eligible=0,attempted=0,applied=0,changed=0,consumed=0,restored=0,failed=0)
+        good=dict(normal=dict(choices=[1]),fault=dict(choices=[1]),
+            status=dict(requests=[dict(ranks=[dict(rank=i,status='OBSERVED',reasons=[],coverage=counts,sites=[site]) for i in (0,1)])]),
+            disable=dict(recovery=dict(bytes_restored=True,resources_zero=True,canary_exact=True,restored=True)))
+        self.assertTrue(validate_short_negative(good))
+        mutations=[lambda d:d['fault'].update(choices=[2]),lambda d:d['status']['requests'][0]['ranks'].pop(),
+            lambda d:d['status']['requests'][0]['ranks'][0]['coverage'].update(applied=1),
+            lambda d:d['status']['requests'][0]['ranks'][0]['sites'].clear(),
+            lambda d:d['status']['requests'][0]['ranks'][0]['sites'][0].update(reason='UNKNOWN'),
+            lambda d:d['disable']['recovery'].update(resources_zero=False)]
+        for mutate in mutations:
+            bad=copy.deepcopy(good);mutate(bad)
+            with self.assertRaises(ValueError):validate_short_negative(bad)
+
     def test_prior_deployments_reuse_real_harnesses(self):
         self.assertTrue(CASES['public_query28'][-1].endswith('/row28_product.py'))
         self.assertTrue(CASES['public_rope6'][-1].endswith('/row6_product.py'))
