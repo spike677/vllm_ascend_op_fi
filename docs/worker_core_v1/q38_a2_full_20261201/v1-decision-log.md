@@ -209,3 +209,9 @@ B8预检发现原来的非串行金丝雀拒绝不能当缺许可证明。工具
 原summarize_closed_item只读共享文本的mechanisms列表，不能审查B8/8K独立报告。现按实际报告形状分别读取，不伪造共享报告；B8必须保留并核对独立的product_batch_canary_negative.json，分别证明非串行前置拒绝和两rank真正缺许可拒绝、审计全零，并复核单请求不注入。8K复用既有短请求阈值负例检查。缺完整三循环、服务收尾或任何既有一致性证明仍拒绝；未记录的耗时为null，不填0。
 
 补充负例原件进入内容地址归档和admission引用。相关CPU27项通过，cpu-1796228895108209800.json SHA256 `052d4afb45899dd067db5ea86b2f82fc1603ed9abaa52f8494a05713078de803`。仅离线工具/测试，产品R5和实机R1不变；不声称B8/8K已验收。
+
+## D030 · 2026-12-03 · 第十项三循环独立审查通过
+
+10.qmm_pertoken_scale_gain已收尾，3466.848秒；原窗口进入11.faulty_requant_half。保持原R1快照，未新增窗口。第10行完整原件独立审查PASSED，两owner A/B/B重开，同组Worker；两rank各循环applied/consumed/restored为19456、9728、9728，failed均0。缺许可负例、真实消费者、区域字节恢复、资源归零及完整指纹/金丝雀通过。
+
+审查与原件SHA索引见R1-row10-summary.json和evidence/R1-row10-closed/sources.json，验收侧内容地址门禁再次通过，304个实际目标；环境记录由两rank原件生成。离线平均ΔNLL=10.1000618167、PPL比=24344.5142764，logits有限、首token分歧在位置0，8题均为截断待人工判题；不依据4token截断给错误率或E1–E4等级。正式资格仍等待RF链与L3，更新计划只记R1_THREE_CYCLES_REVIEWED。
