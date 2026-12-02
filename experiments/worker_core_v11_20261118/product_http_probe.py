@@ -446,6 +446,9 @@ def main():
                     page=summarize(effect,raw);verify(page)
                     (root/('effect_'+key+'_page.json')).write_bytes(canonical(page)+b'\n')
                 ex.collective_rpc('demoncat_acceptance_bootstrap',args=('remove_permit',{}))
+                if service_capture is not None:
+                    report['status']='HTTP_FROZEN_BATCH_CROSS_PENDING_PAIR' if service_capture.cross else 'HTTP_FROZEN_BATCH_THREE_CYCLES_COMPLETE'
+                    save()
     except BaseException as error:
         report.update(status='FAILED',error=repr(error),traceback=traceback.format_exc(),
                       status_diagnostic=getattr(error,'status_diagnostic',None));save()

@@ -182,6 +182,8 @@ def main():
             report['effect_cleanup']=boot('remove_permit');save()
             if service_capture is not None:
                 report['service_closing']=service_capture.close();report['effect_consistency']=report['service_closing']['results'][0];save()
+                if not service_capture.cross and report['effect_consistency']['status']!='PASSED':
+                    raise ValueError('FROZEN_ROW6_CONSISTENCY_NOT_PASSED')
         report['status']='ROW6_CROSS_PROCESS_SINGLE_CYCLE_PENDING_PAIR' if frozen and service_capture.cross else 'ROW6_TWO_OWNERS_COMPLETE_4096_THRESHOLD_8K_DEPLOYMENT'
         report['qualification_granted']=False;save()
     except BaseException:report.update(status='FAILED',error=traceback.format_exc());save();raise
