@@ -54,7 +54,7 @@ def run(*,mechanism,ex,suite,boot,persistent,send,canary,http_state,source_sha,o
         record['armed']=force('arm',dict(mechanism=mechanism,ranks=[1]));save()
         if len(record['armed'])!=2 or any(r.get('status')!='ARMED' for r in record['armed']):
             raise ValueError('FORCED_RECOVERY_ARM_ALL_RANKS_REQUIRED')
-        with gate.request({'tokens':4}):record['request']=send(canary)
+        with client.request({'tokens':4}):record['request']=send(canary)
         record['after_request']=force('query',{})
         record['settled']=client.status();save()
         settled=record['settled'];failure=settled.get('model_failure') or {}

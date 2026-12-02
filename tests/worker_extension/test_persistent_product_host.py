@@ -113,6 +113,36 @@ class PersistentHostTests(unittest.TestCase):
         self.assertEqual(result['model_failure']['item_status'],'FAILED')
         self.assertTrue(all(not w._demoncat_worker_fault_runtime._leases for w in self.workers))
 
+    def test_request_boundary_recovers_after_request_token_is_released(self):
+        c=self.failure_client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable()
+            with c.request({'tokens':4}):
+                self.assertEqual(c.ingress.snapshot()['inflight'],1)
+                state=self.fail_states[1];state.begin_write('w');state.complete_write('w')
+                state.fail(ValueError('after real consumer'),'operator_post',resumable=True)
+            self.assertFalse(c.enabled)
+            self.assertEqual([r['classification'] for r in c.model_failure['ranks']],['B','B'])
+            self.assertTrue(c.readiness()['ready'])
+            with c.request({'tokens':4}):self.assertEqual(c.ingress.snapshot()['inflight'],1)
+
+    def test_request_boundary_quarantines_C_before_next_submission(self):
+        c=self.failure_client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable()
+            with c.request({'tokens':4}):
+                self.fail_states[1].fail(ValueError('no safe return'),'collective',resumable=False)
+            self.assertEqual(c.readiness()['http_status'],503)
+            with self.assertRaisesRegex(RuntimeError,'INFERENCE_REFUSED'):
+                with c.request({'tokens':4}):self.fail('backend must not be called')
+
+    def test_request_exception_is_not_masked_by_control_failure(self):
+        c=self.client()
+        with patch.object(c,'status',side_effect=[{},ValueError('control failed')]):
+            with self.assertRaisesRegex(RuntimeError,'backend failed') as caught:
+                with c.request({'tokens':4}):raise RuntimeError('backend failed')
+        self.assertIn('control failed',caught.exception.__notes__[0])
+
     def test_recovery_canary_failure_returns_C_and_blocks_requests_and_enable(self):
         c=self.failure_client()
         with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):

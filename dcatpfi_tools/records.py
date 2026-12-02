@@ -44,7 +44,11 @@ def resolve(name,rows,available=None):
     if len(choices)!=1:raise Refusal('AMBIGUOUS_ROW: '+','.join(r['mechanism'] for r in choices),2)
     return choices[0]
 
-def verify_evidence(record,base):
+def verify_evidence(record,base,*,_acceptance_only=False):
+    if record.get("release_chain") is not None:
+        if _acceptance_only:raise Refusal("NESTED_RELEASE_CHAIN_REFUSED")
+        from .release_chain import verify
+        return verify(record,base)
     if effect_absent(record):raise Refusal('E0_CANNOT_REGISTER_FORMAL_PASS')
     verify_census(record,base)
     for key in ('result','effect','review','admission'):
@@ -109,7 +113,7 @@ def verify_evidence(record,base):
     for field in ('deployment_sha256','mode','mechanism'):
         if ad.get(field)!=record.get(field):raise Refusal('ADMISSION_IDENTITY_MISMATCH:'+field)
     from .consistency_gate import verify as verify_consistency
-    verify_consistency(record,base)
+    verify_consistency(record,base,acceptance_only=_acceptance_only)
 
 def generate(metadata,inputs,admissions,base):
     validate_metadata(metadata);by={r['mechanism']:r for r in inputs['records']}

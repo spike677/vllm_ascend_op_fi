@@ -5,6 +5,7 @@ and real backend drain. Device fences and byte evidence come from Workers.
 This facade does not grant registration or install a provider from user input.
 """
 from copy import deepcopy
+from contextlib import contextmanager
 from .external_persistent_runtime import PersistentFaultConfig
 from .persistent_ingress import PersistentIngress
 from .product_host import ProductClient, released_resources
@@ -144,6 +145,30 @@ class PersistentProductClient(ProductClient):
         accepting=self.ingress.snapshot()['accepting']
         return dict(ready=accepting and not unsafe,recovery_required=unsafe,
                     http_status=200 if accepting and not unsafe else 503)
+
+    @contextmanager
+    def request(self, request):
+        """Trusted serial ingress around submission through response completion.
+
+        Poll only at the common host boundary, outside the active request gate:
+        recovery must not wait for the very request that invokes it. Deployment
+        must expose this ingress, rather than the private backend, to users.
+        """
+        with self._lock:
+            self.status()
+            require(self.readiness()['ready'],'PRODUCT_RECOVERY_REQUIRED_INFERENCE_REFUSED')
+            try:
+                with self.ingress.request(request):
+                    yield
+            except BaseException as error:
+                try:self.status()
+                except Exception as control_error:
+                    error.add_note('Failure control boundary: '+repr(control_error))
+                raise
+            else:
+                # The context manager above has removed the request token.
+                # All-rank recovery can now drain the actual backend safely.
+                self.status()
 
     def disable(self):
         with self._lock:

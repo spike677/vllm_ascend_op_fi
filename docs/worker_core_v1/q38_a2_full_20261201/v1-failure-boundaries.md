@@ -30,6 +30,8 @@
 
 持久区 C 保留 `PersistentIngress` 的关闭状态，`readiness()` 为 503，拒绝普通请求、enable 和释放入口的 detach。部署方必须让所有普通请求经过现有可信 ingress，并将 readiness 结果暴露到服务入口；绕开该入口直连 vLLM 不在此证明内。当前 A2 执行器的部署接线及非持久区 HTTP 防护还需实测，不能仅凭 CPU 将这项写成完成。
 
+`PersistentProductClient.request(metadata)` 是同步串行部署的可信请求边界：提交前检查状态，使用现有 ingress 覆盖实际提交至响应/取消完成；请求 token 已退出后再汇总全部 rank、执行标准恢复。这样恢复不会等待自己的在途 token。B 后开放下一请求；C 拒绝下一请求。首次推理异常不被后续控制异常覆盖。只调用底层 HTTP 而不经过这一边界，不在防护证明内。
+
 ## 还未完成的门禁
 
 - C 的实际 HTTP/readiness 与普通推理拒绝接线，以及其他共享站点接线。
