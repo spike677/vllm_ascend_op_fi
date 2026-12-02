@@ -687,3 +687,13 @@ P5制品准备只归档同一R6身份：680源文件逐字节核对（其中599�
 远端控制器354762仍存活，仅本任务通信容器e4a25af5b51c运行；当前root `/home/dcat-q38-full-20261201/p1-1796249800965568550` 无summary，隔离仅start尚无end，原生HCCL项STARTED。继续原窗口，不另开NPU作业。HEAD 9e53afac；无产品代码改动。
 
 46份验收侧证据重新通过final_run_plan门禁，需41次新进程运行、19个类别/实际部署分组；计划SHA `8940b5e6601ae8f237c5f3a82cf2945b2bf5e9d502fe989ea1340cebb5956095`。通信结束后纳入两项并生成最终计划。RF试点按规则选持久row14_fp8_head_post、临时18.api_half，并加入external.module_input_gain作为第三项，一次完成持久/公共/外部的安装后dcat路径；B8路径已有R6原件。试点精确指纹门禁通过才展开其余，不授予提前资格。
+
+## D090 · 2026-12-02T22:40:34.851047+00:00 · 新收尾项审查与续跑
+
+external.row38_hccl_int8：三循环独立审查及便携证据门禁通过；965.33秒，实际目标1。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":33024,"attempted":33024,"changed":33011,"consumed":33024,"eligible":33024,"failed":0,"observed":33024,"restored":33024}},{"rank":1,"counts":{"applied":33024,"attempted":33024,"changed":32781,"consumed":33024,"eligible":33024,"failed":0,"observed":33024,"restored":33024}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":16512,"attempted":16512,"changed":16504,"consumed":16512,"eligible":16512,"failed":0,"observed":16512,"restored":16512}},{"rank":1,"counts":{"applied":16512,"attempted":16512,"changed":16392,"consumed":16512,"eligible":16512,"failed":0,"observed":16512,"restored":16512}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":16512,"attempted":16512,"changed":16504,"consumed":16512,"eligible":16512,"failed":0,"observed":16512,"restored":16512}},{"rank":1,"counts":{"applied":16512,"attempted":16512,"changed":16392,"consumed":16512,"eligible":16512,"failed":0,"observed":16512,"restored":16512}}]}]`。
+
+离线ΔNLL=0.21078621238603262，PPL比=1.2346483743144594，非有限数=0。汇总R6-comm-native-summary.json SHA `dc89257c988802abe65893d985a42232ad41bf08b4464f26b02b236867c625c7`；原件索引SHA `1425d3a0938381a646a3ad4581afb89ef4ab43a88ecbc72dec87269f74514ef6`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R6通信窗口，不重跑已收尾项。
