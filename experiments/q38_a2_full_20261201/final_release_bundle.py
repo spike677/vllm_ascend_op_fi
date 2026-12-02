@@ -21,6 +21,51 @@ def copy_objects(source, destination):
         archive(path, destination, path.name)
 
 
+def representative(*, acceptance, acceptance_environment, representative_bundle, output):
+    """RF acceptance may reuse an already verified RF class/deployment run.
+
+    Keep this item's own targets and three-cycle originals. Never substitute
+    the representative's hits or use this route for prior-release acceptance.
+    """
+    acceptance, representative_bundle, output=map(Path,(acceptance,representative_bundle,output))
+    if output.exists():raise ValueError('NEW_FINAL_BUNDLE_DIRECTORY_REQUIRED')
+    own=load(acceptance/'acceptance-record.json')
+    rep=load(representative_bundle/'final-record.json')
+    verify_evidence(own,acceptance,_acceptance_only=True)
+    verify_evidence(rep,representative_bundle)
+    if own['implementation_sha256']!=rep['implementation_sha256']:
+        raise ValueError('REPRESENTATIVE_PRIOR_RELEASE_NEEDS_OWN_RUN')
+    chain=load(representative_bundle/rep['release_chain']['path'])
+    source=load(representative_bundle/chain['acceptance_record']['path'])
+    if source['implementation_sha256']!=rep['implementation_sha256'] or chain.get('representative_acceptance_record'):
+        raise ValueError('REPRESENTATIVE_ACCEPTANCE_ON_RF_REQUIRED')
+    if own['class_id']!=source['class_id']:
+        raise ValueError('REPRESENTATIVE_SAME_CLASS_REQUIRED')
+    env=load(acceptance_environment)
+    rep_env=load(representative_bundle/chain['final_environment']['path'])
+    if environment_key(env)!=environment_key(rep_env):
+        raise ValueError('REPRESENTATIVE_SAME_ENVIRONMENT_REQUIRED')
+    for key in ('implementation_sha256','deployment_sha256'):
+        if env.get(key)!=own[key] or own[key]!=rep[key]:
+            raise ValueError('REPRESENTATIVE_EXACT_DEPLOYMENT_IDENTITY_REQUIRED:'+key)
+    output.mkdir(parents=True)
+    copy_objects(acceptance,output);copy_objects(representative_bundle,output)
+    def save(name,value):
+        path=output/name
+        with path.open('x',encoding='utf8') as f:json.dump(value,f,ensure_ascii=False,indent=2);f.write('\n')
+        return archive(path,output)
+    joined=dict(chain,acceptance_record=archive(acceptance/'acceptance-record.json',output),
+        acceptance_environment=archive(acceptance_environment,output),
+        final_environment=archive(acceptance_environment,output),
+        representative_acceptance_record=chain['acceptance_record'],
+        representative_environment=chain['acceptance_environment'])
+    final=dict(own,qualification_granted=False,release_chain=save('release-chain.json',joined))
+    verify_evidence(final,output)
+    ref=save('final-record.json',final)
+    return dict(status='FINAL_RELEASE_REPRESENTATIVE_CHAIN_VERIFIED',mechanism=own['mechanism'],
+        representative=source['mechanism'],record=ref,qualification_granted=False,l3_registration_still_required=True)
+
+
 def build(*, acceptance, final_directory, final_effect, before_environment,
           final_environment, semantic_review, source_comparison, output):
     acceptance, final_directory, output = map(Path, (acceptance, final_directory, output))

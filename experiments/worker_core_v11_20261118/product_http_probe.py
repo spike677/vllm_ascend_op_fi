@@ -292,6 +292,13 @@ def main():
                 with urllib.request.urlopen(ex.base+'/health',timeout=10) as response:negative['health_http']=response.status
                 negative['resources']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{}))
                 assert negative['health_http']==200 and all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in negative['resources'])
+                if Path('/source/implementation_manifest.json').is_file():
+                    from batch_service import missing_permit
+                    negative['serial_missing_permit']=missing_permit(
+                        lambda:ProductClient.from_deployment(ex,paths[key],operator='product-acceptance',
+                            run_canary=lambda spec:[inference(p) for p in spec['prompt']],drain=lambda:None,timeout=120),
+                        lambda:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{})),
+                        lambda:inference(canary_text[0]))
                 (root/'product_batch_canary_negative.json').write_text(json.dumps(negative,indent=2)+'\n')
                 rejected.run_canary=lambda:[inference(p) for p in canary_text]
             frozen_batch=batch and Path('/source/implementation_manifest.json').is_file()

@@ -2,6 +2,23 @@
 import os
 
 
+def missing_permit(factory,audit,inference):
+    """Serial canary prevents the Batch precondition masking permit refusal."""
+    from demoncat.runtime.vllm_ascend.worker_extension.product_errors import product_control_reply
+    client=factory();attached=client.attach();reply=product_control_reply(client.enable)
+    if (reply.get('exit_code')!=4 or reply.get('error_type')!='ProductContractRefused'
+            or sorted(r.get('rank',-1) for r in reply.get('refusals',[]))!=[0,1]
+            or any(r.get('code')!='ORDINARY_ROUTE_NOT_ACCEPTED_FOR_DEPLOYMENT' for r in reply['refusals'])
+            or client.bound or not (client.recovery or {}).get('resources_zero')):
+        raise ValueError('B8_MISSING_PERMIT_REFUSAL_MASKED_OR_UNCLEAN')
+    rows=audit()
+    if (sorted(r.get('rank',-1) for r in rows)!=[0,1]
+            or any(any(r.get(k)!=0 for k in ('leases','owners','bindings','wrappers')) for r in rows)):
+        raise ValueError('B8_MISSING_PERMIT_AUDIT_NOT_ZERO')
+    return dict(attachment=attached,missing_permit_cli=reply,rollback=client.cleanup_evidence,
+                audit=rows,healthy_inference_after_refusal=inference())
+
+
 def actual_deployment(rows):
     common=lambda row:{k:v for k,v in row['deployment'].items() if k!='hardware_logical_device'}
     if (sorted(r.get('rank',-1) for r in rows)!=[0,1] or common(rows[0])!=common(rows[1])

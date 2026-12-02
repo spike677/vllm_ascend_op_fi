@@ -181,3 +181,11 @@ profile_environment.py 将两rank配置、实际Worker版本、模型制品SHA�
 ## D025 · 2026-12-03 · 历史CPU原件归档与任务SHA一致性
 
 补提交此前保留的三份开发CPU原件（61、20、632项），逐文件SHA见historical-cpu-record-index-20261203.json；它们只对应各自源码映射，不代替R5完整门禁或RF实机。修正计划中重复的controlling_task_sha256，使其与controlling_task.sha256及现行任务文件字节一致。没有改变49项状态、产品、运行中的窗口或任何原件。
+
+## D026 · 2026-12-03 · RF代表项合并和B8缺许可负例准备
+
+final_release_bundle.representative只接受RF上三循环已通过的同类、同精确部署身份项，保留本项自己的目标、三循环及负例原件；代表项只提供跨进程证明。旧发布项、异环境、不同部署摘要均不能借用。不同机制的CPU夹具确认本项目标不会被代表项替换。产品登记门禁未改。
+B8预检发现原来的非串行金丝雀拒绝不能当缺许可证明。工具现在先保留该负例，再用合法串行金丝雀单独测缺许可，两rank必须明确返回ORDINARY_ROUTE_NOT_ACCEPTED_FOR_DEPLOYMENT，回滚审计全零、正常推理仍成功。后续正式B8窗口执行，不给当前R1加调用。
+固定镜像CPU cpu-1796227710977671400.json：19项通过，SHA256 `e1c0c9127c8058ddfea9a3e964d633c5470e07c7c709c573afe8089824e8f9bc`。
+固定镜像CPU cpu-1796227851313799700.json：22项通过，SHA256 `184082c5410eec77d881af7fe42fef83691e559348bfb4577276a12f78d9f8af`。
+两项均为工具准备，R5实现不变，不能替代后续A2或RF实测。
