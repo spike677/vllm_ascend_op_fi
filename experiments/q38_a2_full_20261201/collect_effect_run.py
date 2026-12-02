@@ -20,6 +20,11 @@ def selected_receipts(root,effect):
     scopes=record.get('scopes',[])+([record['reopen_scope']] if record.get('reopen_scope') else [])
     if len(scopes)!=(1 if record.get('cross_process_only') is True else 3):raise ValueError('THREE_COMPLETE_CYCLES_REQUIRED')
     files={effect:root/effect}
+    if record.get('identity',{}).get('mechanism')=='quant.batch_shared_scale':
+        negative=root/'product_batch_canary_negative.json'
+        if not negative.is_file() or negative.is_symlink():
+            raise ValueError('B8_SEPARATE_NEGATIVE_ORIGINAL_REQUIRED')
+        files[negative.name]=negative
     for scope in scopes:
         ref=scope.get('effect_raw') or {};name=Path(ref.get('path','')).name
         if not name.startswith('EFFECT-RAW-') or not name.endswith('.json'):

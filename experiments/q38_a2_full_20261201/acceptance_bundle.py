@@ -34,6 +34,9 @@ def build(directory,review_path,mechanism,root,release_source,release_tag):
     for name,item in mapping.items():
         refs[name]=archive(directory/item['local'],root,item['sha256'])
     report_ref=archive(directory/'window-report-snapshot.json',root)
+    negative_supplement=summary.get('negative_supplement')
+    if negative_supplement:
+        negative_supplement=archive(negative_supplement['path'],root,negative_supplement['sha256'])
     review_ref=archive(review_path,root)
     reviewed_original=load(review_path)[0]['original']['remote_name']
     raw_ref=refs[reviewed_original];raw=load(root/raw_ref['path'])
@@ -89,7 +92,7 @@ def build(directory,review_path,mechanism,root,release_source,release_tag):
         admissions.append(dict(rank=rank,implementation_sha256=identity['implementation_sha256'],
             owners=[s['owner'] for s in owned],scopes=owned,real_requests=all(s['real_requests'] for s in owned),
             rank_counts=True,real_consumer=True,off_exact=True,health_exact=True,audit_zero=True,
-            negative_controls=True,negative_original=report_ref))
+            negative_controls=True,negative_original=report_ref,negative_supplement=negative_supplement))
     admission=write('admission.json',dict(**identity,scope='ACCEPTANCE_SIDE_ONLY_RF_PENDING',ranks=admissions,
         original_product_receipt=raw_ref,independent_consistency_review=review_ref,qualification_granted=False))
     consistency=write('consistency.json',dict(schema='dcat.tool_consistency.bundle.v1',**identity,

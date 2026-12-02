@@ -203,3 +203,9 @@ B8预检发现原来的非串行金丝雀拒绝不能当缺许可证明。工具
 下一窗口预检查发现专用B8/8K报告虽有actual_deployment_by_rank，但不具备共享文本报告的profile/configured_mechanisms完整关联。两类测试工具现在显式记录profile、机制及verify_source得到的实现身份；环境审查器接受原有逐rank实测字段名，但仍要求所有身份关联、两个rank及capability范围一致，字段缺失不补默认值。补四种身份缺失/缺rank负例。
 
 固定镜像相关CPU22项通过，cpu-1796228529394126500.json，SHA256 `e2ec74f788e7d897cd6e3825d7e4d84b0050e3796e3c69b03591fb7a7e1523a1`。只改工具与测试，不改变产品或R5实现SHA；原R1不停、不热改。B8/8K实机仍按队列顺序执行。
+
+## D029 · 2026-12-03 · 专用profile离线收尾与负例原件支持
+
+原summarize_closed_item只读共享文本的mechanisms列表，不能审查B8/8K独立报告。现按实际报告形状分别读取，不伪造共享报告；B8必须保留并核对独立的product_batch_canary_negative.json，分别证明非串行前置拒绝和两rank真正缺许可拒绝、审计全零，并复核单请求不注入。8K复用既有短请求阈值负例检查。缺完整三循环、服务收尾或任何既有一致性证明仍拒绝；未记录的耗时为null，不填0。
+
+补充负例原件进入内容地址归档和admission引用。相关CPU27项通过，cpu-1796228895108209800.json SHA256 `052d4afb45899dd067db5ea86b2f82fc1603ed9abaa52f8494a05713078de803`。仅离线工具/测试，产品R5和实机R1不变；不声称B8/8K已验收。
