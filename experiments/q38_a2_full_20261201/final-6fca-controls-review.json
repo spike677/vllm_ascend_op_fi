@@ -1,0 +1,50 @@
+{
+  "status": "PASSED",
+  "qualification_granted": false,
+  "implementation_sha256": "730b2e9b5c341c41f56f0873cc924a7d4ada94be4071c24bec6b3b58b0352c9d",
+  "source_manifest_sha256": "6fcaa72a82ae9cad3095f06316d61427582fb5993dd345899c3dfbd972cded1e",
+  "originals": {
+    "full_batch/evidence/product_http_batch.json": {
+      "local": "r0.json",
+      "bytes": 805736,
+      "sha256": "0b465d80946090496e204e36efff49bc7ecaddeea3eb507360a1e808236f66c1"
+    },
+    "full_batch/evidence/product_batch_canary_negative.json": {
+      "local": "r1.json",
+      "bytes": 2418,
+      "sha256": "b3ec11d74a8ac84a378e65585c3d700e243fdf5fc82c7f00447ff40eda3cbbe6"
+    },
+    "full_rope8k/evidence/report.json": {
+      "local": "r2.json",
+      "bytes": 245221,
+      "sha256": "3e3ba83f1dcfadac0c51bf359585cc7ef30673dea1e483073a03a15beb03ed5f"
+    }
+  },
+  "batch": {
+    "single_request_negative": "PASSED",
+    "nonserial_canary_negative": "PASSED",
+    "refusal_exit": 4,
+    "health_http": 200,
+    "all_rank_resources_zero": true
+  },
+  "rope8k": {
+    "short_negative": "PASSED",
+    "missing_permit": "PASSED",
+    "unknown_threshold": "PASSED",
+    "api_prompt_scoring": {
+      "reason": "API_PROMPT_SCORING_NOT_APPLICABLE_8K",
+      "baseline_api_requested": false,
+      "fault_api_requested": false,
+      "method": "WORKER_REFERENCE_FORCED_DECODE",
+      "deployment_parameters_changed": false,
+      "oom_log": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796199770823500353/full_rope8k/evidence/http-server.log",
+        "sha256": "3a91055d31e66da2036bd7d7a4da3b0f197b6e1d0015f01cde84b06a72f900f9"
+      },
+      "oom_receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796199770823500353/full_rope8k/evidence/report.json",
+        "sha256": "91126af848bbd19e5c6ccc54359a2a28d0f2d31beb07a9a59436a2ef4881c7ed"
+      }
+    }
+  }
+}
