@@ -313,3 +313,13 @@ R1-eighteen-effects-census.json 汇总18项、1491条机制—实际目标记录
 同一首请求、两rank、同一层3、首decode（call_serial17/generation_position1）：三循环prefix相同，真实writer的intended SHA一致，但未被写入的base原始SHA各异，消费者SHA及该位置logits随之不同；prefill logits一致。源码torch.empty只登记自然分配，写入重定向到clone并保持base不变。因而不是审查器误报，也不是恢复残留的证据；差异来自故障刻意保留的未初始化输出字节。
 
 自主处理：不清零base、不重放快照、不把decode排除、不放宽指纹。修复窗口合并row24及alias一次不改机制的确认；如再次出现同源差异，按v1无法满足确定性契约关闭alias并保留后续设计计划，不让它阻塞其他项或P5。尚未直接登记关闭或通过。
+
+## D045 · 新收尾项审查与续跑
+
+18.api_half：三循环独立审查及便携证据门禁通过；324.358秒，实际目标161。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":10304,"attempted":10304,"changed":10298,"consumed":10304,"eligible":10304,"failed":0,"observed":10304,"restored":10304}},{"rank":1,"counts":{"applied":10304,"attempted":10304,"changed":10298,"consumed":10304,"eligible":10304,"failed":0,"observed":10304,"restored":10304}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":5152,"attempted":5152,"changed":5149,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}},{"rank":1,"counts":{"applied":5152,"attempted":5152,"changed":5149,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":5152,"attempted":5152,"changed":5149,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}},{"rank":1,"counts":{"applied":5152,"attempted":5152,"changed":5149,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}}]}]`。
+
+离线ΔNLL=0.09138126051695258，PPL比=1.0956866676996522，非有限数=0。汇总R1-api18-summary.json SHA `6d6226a915a36404d91fc7fac5bc6fa74a3aa2a063513f86270709927329a7d8`；原件索引SHA `f1e8b7c2c351cd36404426159cfa56e63a43b0c142f8df236742df0340de60f0`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
