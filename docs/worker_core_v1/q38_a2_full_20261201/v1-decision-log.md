@@ -305,3 +305,11 @@ external.row14_fp8_head_pre_saturating：三循环独立审查及便携证据门
 R1-eighteen-effects-census.json 汇总18项、1491条机制—实际目标记录，SHA `ec17408864d76f552792526a3a110c02fe7312aab37c9f1fe7921a3f71ab07d5`。逐项核对原汇总、内容地址验收记录、census和效果原件SHA；早期row10使用相对对象路径及summary封装，按实际结构读取，不制造缺字段或修改原件。保留R1-nine-effects-census.json历史文件。
 
 这是阶段产物，剩余31项尚无本轮完整审查，全部正式资格仍待RF/L3。效果含ΔNLL、PPL比、KL/JS、完整指纹变化及非有限说明，不以截断文本自动认定答案错误，不分E1–E4。
+
+## D044 · alias首个decode旧字节波动，不放宽指纹
+
+15.alias_detach三循环失败，hidden/logits完整指纹不同，命中指纹相同；独立重审原件复现失败。三次恢复审查全部PASSED，故障调用的failed计数为0，原窗口安全继续18.api_half，不影响检查点18。诊断R1-alias-diagnosis.json SHA `c27239a86af9e43c20fdbde8a1ce21c564877bc4849fb85e0a4dbc18614c5409`。
+
+同一首请求、两rank、同一层3、首decode（call_serial17/generation_position1）：三循环prefix相同，真实writer的intended SHA一致，但未被写入的base原始SHA各异，消费者SHA及该位置logits随之不同；prefill logits一致。源码torch.empty只登记自然分配，写入重定向到clone并保持base不变。因而不是审查器误报，也不是恢复残留的证据；差异来自故障刻意保留的未初始化输出字节。
+
+自主处理：不清零base、不重放快照、不把decode排除、不放宽指纹。修复窗口合并row24及alias一次不改机制的确认；如再次出现同源差异，按v1无法满足确定性契约关闭alias并保留后续设计计划，不让它阻塞其他项或P5。尚未直接登记关闭或通过。

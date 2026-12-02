@@ -16,10 +16,10 @@ R1：`/home/dcat-q38-full-20261201/p1-1796218137484134859`。只读检查：
 
 ## 原窗口结束后的文本修复
 
-先用 `capture_release_environment.py` 写入新的目录，核对卡2/5、驱动/固件、镜像、CANN、模型制品。将本窗口所有实际失败/未完成项合并为 `--run-only`，排除已收尾项。当前已知待修复是 row24；最终列表必须从收尾报告读取，不能固定为一项。
+先用 `capture_release_environment.py` 写入新的目录，核对卡2/5、驱动/固件、镜像、CANN、模型制品。将本窗口所有实际失败/未完成项合并为 `--run-only`，排除已收尾项。当前已知待修复是 row24；alias需按D044做一次不改机制的三循环确认；最终列表必须从收尾报告读取，不能固定为一项。
 
 ```powershell
-& ..\..\.codex-tmp\unified-env\Scripts\python.exe -X utf8 experiments/q38_a2_full_20261201/start_p1.py --cases full_text --run-only external.row24_exponential_noise --forced-recovery-before both_persistent --implementation experiments/q38_a2_full_20261201/release-9aaca29d-provenance.json --native-directory experiments/q38_a2_full_20261201/evidence/native-freeze-1796197060600190400
+& ..\..\.codex-tmp\unified-env\Scripts\python.exe -X utf8 experiments/q38_a2_full_20261201/start_p1.py --cases full_text --run-only external.row24_exponential_noise 15.alias_detach --forced-recovery-before both_persistent --implementation experiments/q38_a2_full_20261201/release-9aaca29d-provenance.json --native-directory experiments/q38_a2_full_20261201/evidence/native-freeze-1796197060600190400
 ```
 
 R5 是当前已完成 CPU/安装/Native 检查的候选，尚非 RF。若运行前已出现更新候选，使用计划 `next_window_candidate`，不机械照抄本页。强制 row2 B、row14 A/B 与后继原计划三循环同 Worker，最后服务收尾之后再做 C；不能为此另起独立强制失败窗口，也不能用后来的另一个成功项替代紧接项。
