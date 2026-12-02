@@ -639,3 +639,9 @@ external.conv3d_internal_recompute：三循环独立审查及便携证据门禁�
 离线ΔNLL=0.005535482477598684，PPL比=1.0055508315692019，非有限数=0。汇总R6-vis-recompute-summary.json SHA `5e7800b1e41404c23644de9a4e0dc96c0bb768d0c40d2a3531a0b336ec4477e9`；原件索引SHA `7f68fba78eda30e5ed9a6048013bf101f8568f3b2dc3a705ee13b95a3b1124af`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R6视觉窗口，不重跑已收尾项。
+
+## D084 · 2026-12-02T22:09:16.499536+00:00 · 视觉六项检查点
+
+六个已收尾视觉项均以其原始完整hidden/logits和服务基线核对检查点，通过；检查点审查SHA `0c615ca78021954ea57640426ee7ab1b75f03a835e1523699241b9a3a41bf6cb`。首段六项证据保留，后续失败不抹除该段。逐项仍待RF/L3，不登记正式通过。
+
+P5制品准备只归档同一R6身份：680源文件逐字节核对（其中599在候选source.zip、81为该源码提交的非安装文件），完整身份源码ZIP约2MB；三Native及sidecar、两类构建回执与来源SHA已核对。P5-R6-artifacts-preparation.json明确PREPARATION_ONLY_NOT_P5，不新增资格或更换候选。
