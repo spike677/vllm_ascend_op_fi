@@ -31,7 +31,8 @@ def control(worker,action,options):
         if options.get('mechanism','').startswith(('external.row14_','external.row40_')):
             from tools.effect_kv import KVHitReader
             hits=KVHitReader(worker,options['mechanism'])
-        observer=ModelEffectObserver(runner,owner=options['owner'],rank=worker.rank,hit_reader=hits)
+        observer=ModelEffectObserver(runner,owner=options['owner'],rank=worker.rank,hit_reader=hits,
+            request_hidden=options.get('request_hidden',False) or options.get('mechanism')=='quant.batch_shared_scale')
         if options.get('baseline_cache_key'):
             from tools.effect_service_cache import restore
             restore(worker,options['baseline_cache_key'],observer)

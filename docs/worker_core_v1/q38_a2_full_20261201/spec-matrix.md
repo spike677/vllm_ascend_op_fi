@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 |1|CONFIG_ONLY|—|X.param|不执行|文档/范围关闭|
 |2|MECHANISM|external.row2_faulty_requant, external.row2_param_perturb|W.quant|已有部分命名变体开发证据；最终统一身份未验收|W5 + P4|
-|3|MECHANISM|external.row3_gate_fp16_round|A.precision|需要实现/真实模型接线|W2 + P4|
+|3|MECHANISM|3.act_fn_output_mantissa3_round|A.precision|k=3 A2 TP2 三循环开发验证通过；旧 FP16 档保留 E0；最终统一身份未验收|W2 + P4|
 |4|CONFIG_ONLY|—|X.quant|不执行|文档/范围关闭|
 |5|NOEXEC|—|X.state|不执行|文档/范围关闭|
 |6|MECHANISM|external.row6_rope_clip4096|I.address|已有A2证据；最终身份须重跑|P4|

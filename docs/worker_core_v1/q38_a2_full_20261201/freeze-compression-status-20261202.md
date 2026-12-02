@@ -23,7 +23,9 @@
 
 已接线的共享 text/vision/communication profile：服务开始采每种刺激集合的 baseline/repeat1（B8 需 repeat2），保留一次 CPU 参考；三循环只第一个循环做 fault_tf；跨进程只跑一个循环。循环结果在服务收尾之前标为 `PENDING_SERVICE_CLOSING`，不能登记。缓存只保留 CPU 数据，总量每 rank 不超过 128 MiB，结束显式清零。
 
-尚未完成：B8 和 8K 独立 profile 的压缩接线、所有新路径的真实 A2 验证、完整冻结身份/安装核对，以及最终 49 项和跨进程回归。不得把开发窗口或本轮 CPU 门禁当成这些项通过。
+B8 和 8K 独立 profile 的压缩接线已补入，并通过完整 CPU 门禁（538 项、536 通过、2 项既定跳过）。尚未完成：所有压缩新路径的真实 A2 验证、完整冻结身份/安装核对，以及最终 49 项和跨进程回归。不得把开发窗口或本轮 CPU 门禁当成这些项通过。
+
+无注入 B8 对照已结束，逐请求完整 hidden/logits 和观测层边界均精确一致，详见 b8-no-injection-result-20261202.md。a7e2 保持 NOT_PASSED，修正证据路径后的三循环复测进行中。k=3 开发三循环通过，详见 mantissa3-a2-result-20261202.md。
 
 ## 耗时统计已停止
 

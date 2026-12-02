@@ -10,6 +10,9 @@ class AcceptanceExtension(DemoncatWorkerExtension):
             from effect_raw_control import control
             return control(self,action,options)
         from product_mode_probe import trusted_bootstrap
+        if action=='actual_deployment':
+            from demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance import observe_deployment
+            return dict(rank=self.rank,deployment=observe_deployment(self,self.model_runner.model))
         if action=='quant31_options':
             from public_quant31 import configure
             return configure(self,options)
@@ -253,7 +256,8 @@ def main():
                 assert negative['health_http']==200 and all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in negative['resources'])
                 (root/'product_batch_canary_negative.json').write_text(json.dumps(negative,indent=2)+'\n')
                 rejected.run_canary=lambda:[inference(p) for p in canary_text]
-            for index in range(2):
+            frozen_batch=batch and Path('/source/implementation_manifest.json').is_file()
+            for index in range(0 if frozen_batch else 2):
                 recovery_trace=None
                 batch_recovery_trace=None
                 if a.full_recovery_trace:
@@ -336,7 +340,11 @@ def main():
                 from tools.product_effect_adapter import ProductAdapter
                 assert not a.external_sampling,'Use the trusted sampling adapter for that site'
                 ex.collective_rpc('demoncat_acceptance_bootstrap',args=('permit',dict(mechanisms=[mechanism],attempt='effect',source_manifest_sha256=source_sha)))
-                actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
+                if frozen_batch:
+                    from batch_service import actual_deployment
+                    report['actual_deployment_by_rank']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('actual_deployment',{}))
+                    actual=actual_deployment(report['actual_deployment_by_rank'])
+                else:actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
                 from tools.extract_registration_record import DEPLOYMENT
                 identity={k:actual.get(k) for k in DEPLOYMENT}
                 identity.update(mechanism=mechanism,source_manifest_sha256=source_sha,api_logprob_keys='token_id')
@@ -356,8 +364,15 @@ def main():
                             assert len(reply['choices'])==1
                             return dict(reply['choices'][0],index=i),dict(index=i,seconds=elapsed,api_request_id=reply.get('id'),includes_queue_time=True)
                         if batch:
-                            from concurrent.futures import ThreadPoolExecutor
-                            with ThreadPoolExecutor(max_workers=8) as pool:results=list(pool.map(send_one,enumerate(prompts)))
+                            # One prompt-list HTTP submission still creates eight
+                            # real engine requests. Avoid client-thread arrival
+                            # races changing the shared-scale partners between
+                            # cycles; record and validate the actual schedule.
+                            payload=effect_payload(prompts,sampling);payload['return_token_ids']=True
+                            reply=ex.post('/v1/completions',payload)
+                            if len(reply.get('choices',[]))!=8 or sorted(c['index'] for c in reply['choices'])!=list(range(8)):
+                                raise ValueError('B8_EIGHT_REAL_HTTP_PROMPT_REPLIES_REQUIRED')
+                            return dict(reply,submission='ONE_HTTP_PROMPT_LIST_EIGHT_ENGINE_REQUESTS')
                         else:results=[send_one(item) for item in enumerate(prompts)]
                         return dict(choices=[r[0] for r in results],request_timings=[r[1] for r in results])
                     payload=effect_payload(prompts,sampling)
@@ -411,14 +426,25 @@ def main():
                     report['dcat_smoke']=dcat_run(root/'dcat-public',factory(),lambda:inference('What is seven plus six?'),lambda:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{})),other_client=other)
                     save()
                 target_effect=root/('effect_'+key+'.json')
+                service_capture=None
+                if frozen_batch:
+                    from batch_service import prepare
+                    service_capture,report['batch_single_negative']=prepare(ex,root,factory,inference,send_effect,questions)
+                    report['service_baseline']=service_capture.reference;save()
                 effect=effect_run(ProductAdapter(factory,send_effect,identity,phase_sender=phase_effect if mechanism=='39.output_proxy' else None,scalar_collector_factory=collector_factory,consistency_contract=a.effect_raw),prompts,
                     checkpoint=lambda raw:target_effect.write_bytes(canonical(raw)+b'\n'))
-                if a.effect_raw:
+                if service_capture is not None:
+                    service_capture.defer(effect,target_effect)
+                    report['service_closing']=service_capture.close();save()
+                    if any(r['status']!='PASSED' for r in report['service_closing']['results']) and not service_capture.cross:
+                        raise ValueError('FROZEN_BATCH_CONSISTENCY_NOT_PASSED')
+                elif a.effect_raw:
                     from tools.effect_consistency import review_files
                     effect['consistency_review']=review_files(effect)
-                raw=canonical(effect)+b'\n';target_effect.write_bytes(raw)
-                page=summarize(effect,raw);verify(page)
-                (root/('effect_'+key+'_page.json')).write_bytes(canonical(page)+b'\n')
+                if service_capture is None:
+                    raw=canonical(effect)+b'\n';target_effect.write_bytes(raw)
+                    page=summarize(effect,raw);verify(page)
+                    (root/('effect_'+key+'_page.json')).write_bytes(canonical(page)+b'\n')
                 ex.collective_rpc('demoncat_acceptance_bootstrap',args=('remove_permit',{}))
     except BaseException as error:
         report.update(status='FAILED',error=repr(error),traceback=traceback.format_exc(),
@@ -433,6 +459,11 @@ def main():
             except Exception as audit_error:report['failure_audit_error']=repr(audit_error)
             save()
     finally:
+        if server is not None and server.poll() is None:
+            from tools.effect_service_session import ACTIVE
+            if ACTIVE is not None:
+                try:report['service_cache_cleanup']=ACTIVE.abort();save()
+                except Exception as cleanup_error:report['service_cache_cleanup_error']=repr(cleanup_error);save()
         if server is not None:
             server.terminate()
             try:server.wait(timeout=60)

@@ -9,12 +9,13 @@ from .effect_raw import WorkerStatistics,token_sha,tensor_sha,canonical
 
 
 class ModelEffectObserver:
-    def __init__(self,runner,*,owner,rank,maximum_bytes=134217728,hit_reader=None):
+    def __init__(self,runner,*,owner,rank,maximum_bytes=134217728,hit_reader=None,request_hidden=False):
         self.runner=runner;self.owner=owner;self.rank=rank
         self.statistics=WorkerStatistics(owner=owner,rank=rank,maximum_bytes=maximum_bytes)
         self.hooks=[];self.phase=None;self.reference={};self.prompts={};self.phases=[];self.pending=None
         self.hit_reader=hit_reader
         self.image_inputs={}
+        self.request_hidden=request_hidden
 
     def install(self,model,logits_processor,sampler):
         if self.hooks:raise ValueError('EFFECT_OBSERVER_ALREADY_INSTALLED')
@@ -78,6 +79,24 @@ class ModelEffectObserver:
         self.current['hidden_calls'].append(dict(
             requests=[dict(logical_request=i['logical_request'],generation_position=i['position']) for i in self.identities(len(self.runner.input_batch.req_ids))],
             tensors=self.current['hidden'][-1]))
+        if self.request_hidden:
+            identities=self.identities(len(self.runner.input_batch.req_ids))
+            tensors=[x for x in values if torch.is_tensor(x)];rows=[];offset=0
+            for identity in identities:
+                req=self.runner.requests[identity['request_id']]
+                prompt=len(req.prompt_token_ids);position=identity['position']
+                if identity['image_identifiers'] or not 0<=position<4:
+                    raise ValueError('EFFECT_REQUEST_HIDDEN_TEXT_FOUR_POSITIONS_ONLY')
+                n=prompt if position==0 else 1
+                rows.append(dict(logical_request=identity['logical_request'],generation_position=position,
+                    prompt_length=prompt,offset=offset,count=n,tensors=[]));offset+=n
+            if not tensors or any(x.ndim!=2 or x.shape[0]!=offset for x in tensors):
+                raise ValueError('EFFECT_REQUEST_FULL_HIDDEN_INTERVAL_UNPROVEN')
+            for row in rows:
+                for x in tensors:
+                    part=x[row['offset']:row['offset']+row['count']]
+                    row['tensors'].append(dict(shape=list(part.shape),dtype=str(part.dtype),sha256=tensor_sha(part),nonfinite=counts(part)))
+            self.current['hidden_calls'][-1]['request_tensors']=rows
 
     def logits(self,module,args,output):
         if self.phase is None:return

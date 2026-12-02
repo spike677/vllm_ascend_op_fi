@@ -30,7 +30,10 @@ def review_recovery(record):
                 issues.append('RECOVERY_FULL_HIDDEN_MISSING_OR_NONFINITE')
             if {(r['logical_request'],r['generation_position']) for c in rows for r in c.get('requests',[])}!=set(bm):
                 issues.append('RECOVERY_HIDDEN_POSITION_JOIN_INCOMPLETE')
-            return sorted(rows,key=lambda c:canonical(c['requests']))
+            from .hidden_rows import normalized
+            try:return normalized(rows)
+            except (ValueError,KeyError,TypeError) as error:
+                issues.append('RECOVERY_HIDDEN_SLICE_INVALID:'+str(error));return []
         bh=hidden(base);hsha=hashlib.sha256(canonical(bh)).hexdigest()
         for name in phases_required:
             p=phases[name];rows=p.get('logits',[])

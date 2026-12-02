@@ -36,7 +36,10 @@ def fingerprint(record):
         rank=worker['rank'];phase=next(p for p in worker['phases'] if p['phase']=='fault')
         positions={}
         if not phase.get('hidden_calls'):issues.append('FULL_HIDDEN_CALL_JOIN_MISSING')
-        hidden.extend(dict(rank=rank,**call) for call in phase.get('hidden_calls',[]))
+        from .hidden_rows import normalized
+        calls=phase.get('hidden_calls',[])
+        try:hidden.extend(dict(rank=rank,**call) for call in (normalized(calls) if any('request_tensors' in c for c in calls) else calls))
+        except (ValueError,KeyError,TypeError) as error:issues.append('FULL_HIDDEN_SLICE_INVALID:'+str(error))
         observations=phase.get('hit_observations',[])
         if not observations or any(o.get('status')!='ACTUAL_SITE_EVENTS' for o in observations):
             issues.append('ACTUAL_HIT_LOCATION_UNPROVEN')

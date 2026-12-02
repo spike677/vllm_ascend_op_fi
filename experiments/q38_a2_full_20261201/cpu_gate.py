@@ -35,6 +35,8 @@ modules+=['test_effect_collection','test_mantissa3','test_recovery_request_rows'
 modules+=['test_effect_service_cache','test_batch_no_injection']
 modules+=['test_frozen_snapshot']
 modules+=['test_service_protocol']
+modules+=['test_effect_hidden_rows']
+modules+=['test_batch_service']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

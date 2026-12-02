@@ -35,7 +35,7 @@ class ServiceCapture:
                 from dcatpfi_tools.service_baseline import validate_case_baseline
                 for attempt in range(6):
                     owner='service-baseline-'+uuid.uuid4().hex
-                    self.boot('effect_raw_install',owner=owner)
+                    self.boot('effect_raw_install',owner=owner,request_hidden=bool(plan.get('batched')))
                     replies={};phase_rows={};started=time.monotonic()
                     for phase in ['baseline','repeat1']+(['repeat2'] if plan.get('batched') else []):
                         self.boot('effect_raw_begin',phase=phase)
@@ -90,7 +90,8 @@ class ServiceCapture:
             **{k:self.record[k] for k in ('implementation_sha256','tool_manifest_sha256','worker_identity','profile')},cases={})
         try:
             for case_id,plan in self.plans.items():
-                self.boot('effect_raw_install',owner='service-closing-'+uuid.uuid4().hex,baseline_cache_key=case_id)
+                self.boot('effect_raw_install',owner='service-closing-'+uuid.uuid4().hex,baseline_cache_key=case_id,
+                    request_hidden=bool(plan.get('batched')))
                 self.boot('effect_raw_begin',phase='closing')
                 reply=plan['sender']([q['prompt'] for q in plan['questions']['questions']],plan['sampling'])
                 self.boot('effect_raw_end');workers=self.boot('effect_raw_close')

@@ -18,4 +18,4 @@ scope1 的 normal/health 有 5 次前向，logits 行数为 1/8/8/8/7；OFF 有 
 
 CPU：514 项，512 通过，2 项按既定理由跳过。包含不同真实请求装批下全量切片比对，以及隐藏值变化、缺行、错归属、重叠、错误形状的拒绝测试。677 个 CPU/NPU 共有文件 SHA 一致，详见 batch-request-cpu-npu-match.json。
 
-新实机窗口 p1-1796192899363959813，源码清单 a7e25c82376bf5244c402b1fdfde1f8ae0e079df13add507f1717cc7d3ce3e57。运行中，未判通过；以新的完整原件独立审查为准。
+新实机窗口 p1-1796192899363959813，源码清单 a7e25c82376bf5244c402b1fdfde1f8ae0e079df13add507f1717cc7d3ce3e57。已结束，940.523 秒，exit 2，隔离已撤销。两个 owner 的按请求恢复通过，但三循环 EFFECT-RAW 指纹不一致，整体 NOT_PASSED。正在按负责人新决定做从未附着故障的服务对照；详见 freeze-compression-status-20261202.md。

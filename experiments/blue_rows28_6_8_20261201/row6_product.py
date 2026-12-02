@@ -9,6 +9,10 @@ class ClipExtension(AcceptanceExtension):
     def rows_control(self,action,options):
         import torch
         from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import configure_deployment_acceptance,authority_for
+        if action=='actual_deployment':
+            if options:raise ValueError('ACTUAL_DEPLOYMENT_NO_OPTIONS')
+            from demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance import observe_deployment
+            return dict(rank=self.rank,deployment=observe_deployment(self,self.model_runner.model))
         if action=='configure':
             from demoncat.runtime.vllm_ascend.worker_extension.external_provider import ExternalSite,register_external_site,factory_sha256
             from demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance import observe_deployment
@@ -71,7 +75,8 @@ def main():
     from demoncat.runtime.vllm_ascend.worker_extension.external_provider import ExternalFaultConfig
     from demoncat.runtime.vllm_ascend.worker_extension.product_errors import product_control_reply
     from fault_injection.engines.collective_quant_error import compare_logprob_positions
-    root=Path('/evidence');report=dict(status='STARTED',mechanism=MECHANISM,scopes=[]);server=None
+    root=Path('/evidence');report=dict(status='STARTED',mechanism=MECHANISM,scopes=[]);server=None;service_capture=None
+    frozen=Path('/source/implementation_manifest.json').is_file()
     def save(): (root/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     try:
         cmd=[sys.executable,'-m','vllm.entrypoints.openai.api_server','--model','/model','--served-model-name','acceptance','--host','127.0.0.1','--port','18937','--dtype','bfloat16','--quantization','ascend','--tensor-parallel-size','2','--distributed-executor-backend','mp','--enforce-eager','--no-enable-prefix-caching','--no-async-scheduling','--enable-chunked-prefill','--max-num-batched-tokens','8192','--max-model-len','8192','--max-num-seqs','1','--block-size','128','--gpu-memory-utilization','0.8','--seed','42','--trust-remote-code','--worker-extension-cls','row6_product.ClipExtension','--limit-mm-per-prompt','{"image":0,"video":0}']
@@ -107,7 +112,7 @@ def main():
         denied=client();denied.attach();report['missing_permit']=product_control_reply(denied.enable)
         assert report['missing_permit']['exit_code']==4,report['missing_permit']
         report['after_negative']=boot('audit');save()
-        for index in range(2):
+        for index in range(0 if frozen else 2):
             scope={'owner_index':index};report['scopes'].append(scope);save()
             scope['warmup']=[]
             for unused in range(6):
@@ -141,13 +146,49 @@ def main():
             boot('permit',mechanisms=[MECHANISM],attempt='effect-rope6',source_manifest_sha256=source_sha)
             from tools.effect_text_runner import run as effect_run
             from tools.effect_long_questions import rope8k
-            actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
+            if frozen:
+                from frozen_snapshot import verify_source
+                from tools.effect_service_session import ServiceCapture
+                from tools.effect_text_runner import send
+                from demoncat.runtime.vllm_ascend.worker_extension.host import HostAdapter
+                observations=rpc('actual_deployment');report['actual_deployment_by_rank']=observations
+                common=lambda r:{k:v for k,v in r['deployment'].items() if k!='hardware_logical_device'}
+                if (sorted(r['rank'] for r in observations)!=[0,1] or common(observations[0])!=common(observations[1])
+                        or len({r['deployment'].get('hardware_logical_device') for r in observations})!=2
+                        or any(r['deployment'].get('hardware_logical_device') is None for r in observations)):
+                    raise ValueError('ROW6_ACTUAL_DEPLOYMENT_RANK_MISMATCH')
+                actual=observations[0]['deployment'];identities=verify_source('/source');report.update(identities)
+                short_normal=inference(short_prompt);negative=client();negative.attach();negative.enable()
+                try:short_fault=inference(short_prompt);short_status=negative.status()
+                finally:short_disable=negative.disable();negative.detach()
+                report['short_negative']=dict(normal=short_normal,fault=short_fault,status=short_status,disable=short_disable)
+                if short_normal['choices']!=short_fault['choices']:raise ValueError('ROW6_SHORT_REQUEST_CHANGED')
+                if len(short_status.get('requests',[]))!=1:raise ValueError('ROW6_SHORT_NEGATIVE_REQUEST_REQUIRED')
+                for request in short_status['requests']:
+                    if sorted(r['rank'] for r in request.get('ranks',[]))!=[0,1]:raise ValueError('ROW6_SHORT_NEGATIVE_TWO_RANKS_REQUIRED')
+                    for rank in request['ranks']:
+                        if rank['status']!='NOT_INJECTED' or rank['coverage']['applied']!=0 or not rank['reasons']:
+                            raise ValueError('ROW6_SHORT_NEGATIVE_NOT_PROVEN')
+                q=rope8k(tokenizer);sampling=dict(temperature=0,seed=42,logprobs=5,max_tokens=4)
+                members=sorted([r['worker'] for r in HostAdapter(ex,timeout=120).discover_workers()],key=lambda r:r['rank'])
+                service_capture=ServiceCapture(boot,root=root,identities=identities,worker_identity=members,
+                    profile='text_8192_tokens4',cross_process_only=os.environ.get('DCAT_JOB_CASE','').startswith('cross_'))
+                report['service_baseline']=service_capture.prepare([dict(questions=q,sampling=sampling,
+                    sender=lambda prompts,sampling:send(ex,prompts,sampling),max_context=8192,
+                    prompt_sender=lambda request:ex.post('/v1/completions',request))])
+            else:actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
             report['effect_consistency']=effect_run(ex,client,boot,mechanism=client().config.mechanism,
                 actual=actual,source_sha=source_sha,root=root,questions=rope8k(tokenizer))
             report['effect_cleanup']=boot('remove_permit');save()
-        report['status']='ROW6_TWO_OWNERS_COMPLETE_4096_THRESHOLD_8K_DEPLOYMENT';report['qualification_granted']=False;save()
+            if service_capture is not None:
+                report['service_closing']=service_capture.close();report['effect_consistency']=report['service_closing']['results'][0];save()
+        report['status']='ROW6_CROSS_PROCESS_SINGLE_CYCLE_PENDING_PAIR' if frozen and service_capture.cross else 'ROW6_TWO_OWNERS_COMPLETE_4096_THRESHOLD_8K_DEPLOYMENT'
+        report['qualification_granted']=False;save()
     except BaseException:report.update(status='FAILED',error=traceback.format_exc());save();raise
     finally:
+        if service_capture is not None:
+            try:report['service_cache_cleanup']=service_capture.abort();save()
+            except Exception as error:report['service_cache_cleanup_error']=repr(error);save()
         if server is not None:
             server.terminate()
             try:server.wait(timeout=30)
