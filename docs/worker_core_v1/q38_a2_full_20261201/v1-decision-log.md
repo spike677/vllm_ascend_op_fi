@@ -579,3 +579,13 @@ R6现满足完整CPU/安装/Native/选定强制失败A2条件，登记为RF候�
 ## D077 · 2026-12-02T21:52:34.511271+00:00 · B8/8K部分产物与37项RF计划
 
 B8-8K-effects-profile-summary-r6.json 与 b8-8k-profile-reviewed-results.md 已按原件生成，保留实际部署、逐rank计数、同前缀decode指标、API评分不适用原因及截断回答限制，不增加资格。37项验收bundle重新经原门禁检查，RF预案为37次实际运行、15个精确部署/类别分组；34项旧发布逐项各一循环，R6上的row24/B8/8K各有自己的代表请求，不能跨profile借用。试点row14_fp8_head_post与18.api_half，当前尚未执行。计划SHA `a7d594b2d4637d3740193572cb4858e9254e5eb608d38ae08698ab07e36d9ede`。视觉窗口已出现STARTED报告，继续监控。
+
+## D078 · 2026-12-02T21:56:33.881101+00:00 · 新收尾项审查与续跑
+
+external.conv3d_compute_downcast：三循环独立审查及便携证据门禁通过；145.443秒，实际目标1。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":16,"attempted":16,"changed":16,"consumed":16,"eligible":16,"failed":0,"observed":16,"restored":16}},{"rank":1,"counts":{"applied":16,"attempted":16,"changed":16,"consumed":16,"eligible":16,"failed":0,"observed":16,"restored":16}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}},{"rank":1,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}},{"rank":1,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}}]}]`。
+
+离线ΔNLL=0.005535482477598684，PPL比=1.0055508315692019，非有限数=0。汇总R6-vis-downcast-summary.json SHA `b55d8db661f3c74fec996a70de382ad4c8397edf0b6c9295216c72ad7c056021`；原件索引SHA `e5729f48ab0616c69cc8ec3aca3df9ee9886575846f42411a8e86f0704134a92`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R6视觉窗口，不重跑已收尾项。
