@@ -97,3 +97,17 @@ LM-head R1 三循环已独立重审通过，非目标词表 rank 有真实调用
 R1 的 row14_int8_token_post、row2_faulty_requant、row40_in_block、row12_lm_head_weight、row2_param_perturb、3.act_fn_output_mantissa3_round 三循环及第6项分段检查点独立审查通过。检查点 SHA256 `f3369d8a18a01a3e9dd03c3da20e9a8915d9627931769f39e0611cdbaadae1ff`，审查见 `R1-checkpoint6-review.json`。
 这六项按检查点保护，不因后续单项失败自动重跑；仍需 RF 等价及 L3/P5。row24 仍为工具修复后待三循环，不计入这六项。
 离线效果汇总发现 answer_review 为结构化对象，旧工具按整个对象字符串计数；现改按 label 汇总，5 项 CPU 测试通过，仅重新计算派生报告，不改原件或产品。
+
+## D013 · 2026-12-02T22:25:35+08:00 · 队列任务恢复现场
+
+依据：`experiments/q38_a2_full_20261201/resume-20261202-222533-review.json`，SHA256 `88940d932268f179140fbcb40e26308513b6489e08bc300e1bb668fe0ca2d138`；附件原文已保存为 `v1-queue-task-20261202.txt`，以生效任务为准，无新增冲突。
+发现：R1 容器和控制器仍活跃，卡2/5隔离 start 存在而无 end，窗口没有 summary/exit，属于正在运行而非异常中断。首六项检查点已通过，第8个排队项 module_input_gain 正在执行。
+选择：不另开窗口、不重置已审查项；继续监控原 R1，结束后收取原件与隔离结束证据，修复 row24 并合并强制失败；按文本、B8、8K、视觉、tokens16 顺序推进到 P5。
+新增队列纪律：同项同根因至多修3次；未通过项诚实关闭；超过10项关闭或第5节其他停机条件才提请负责人。
+
+## D014 · 2026-12-02 · 合并强制 A/B/C 与修复窗口
+
+选择：下一原计划文本修复窗口先运行 row2 消费后单 rank B、row14 写前全 rank A及消费后单 rank B，再执行原计划失败项三循环。全部使用同组 Worker；不能借后续另一项成功替换紧接项。正常项和服务收尾后才做 C，真实金丝雀仍执行，仅测试回调扣留证明；C 后 readiness/普通推理503、新 enable4、后端不得再接收请求，随后结束服务。
+范围：只改测试工具和 CPU fixture；R3 产品实现、机制与运行中 R1 均不改。HTTP 防护证明仅覆盖实际走可信 ingress 的私有后端部署。未接通边界不冒充 A/B。
+验证：固定镜像 cpu-1796222465655212600.json，SHA256 `c744b5408cafceb41c4f7cf943186721cd9a112af9d445c23fc92f6c22346063`，33 项通过；新增 fixture 已正确清理授权 mock，前一次3项初始化失败的 CPU 记录保留，不计通过。A2 强制失败仍待窗口实测。
+另：module_input_gain 三循环独立审查通过，669.962秒；证据见 R1-module-input-summary.json，仍待 RF/L3/P5。

@@ -4,7 +4,7 @@ HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
 from launcher import CASES,case_timeout,window_timeout,run_command
 parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=sorted(CASES),default=['smoke18','smoke38']);parser.add_argument('--run-only',nargs='+')
 parser.add_argument('--implementation',type=Path);parser.add_argument('--native-directory',type=Path)
-parser.add_argument('--forced-recovery-before',choices=['external.row2_faulty_requant','external.row14_int8_token_post']);args=parser.parse_args()
+parser.add_argument('--forced-recovery-before',choices=['external.row2_faulty_requant','external.row14_int8_token_post','both_persistent']);args=parser.parse_args()
 final=any(c.startswith(('full_','cross_')) for c in args.cases)
 entry=all(c.startswith('entry_') for c in args.cases)
 if entry and (args.implementation or not args.native_directory):

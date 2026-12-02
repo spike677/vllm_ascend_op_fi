@@ -42,6 +42,7 @@ modules+=['test_qwen38_packaged','test_qwen38_migration_equivalence','test_lm_he
 modules+=['test_model_guard_trace','test_mechanism_identity']
 modules+=['test_failure_boundary','test_final_equivalence','test_effect_offline_summary']
 modules+=['test_forced_model_failure']
+modules+=['test_forced_quarantine_ingress']
 modules+=['test_release_chain']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected

@@ -10,13 +10,22 @@ from demoncat.runtime.vllm_ascend.worker_extension.persistent_product_host impor
 from demoncat.runtime.vllm_ascend.worker_extension.external_persistent_runtime import PersistentFaultConfig
 
 
+def selected_cases(value):
+    cases=('external.row2_faulty_requant','external.row14_int8_token_post')
+    if value is None:return ()
+    if value=='both_persistent':return cases
+    if value not in cases:raise ValueError('FORCED_RECOVERY_CASE_NOT_REVIEWED')
+    return (value,)
+
+
 def finish(record,item,output):
     """Link the immediately following planned item, never a later substitute."""
-    if record['status']!='B_RECOVERY_PASSED_NEXT_PLANNED_THREE_CYCLES_REQUIRED':
+    kind=record.get('expected_classification','B')
+    if kind not in ('A','B') or record['status']!=kind+'_RECOVERY_PASSED_NEXT_PLANNED_THREE_CYCLES_REQUIRED':
         raise ValueError('FORCED_RECOVERY_NOT_PENDING_NEXT_ITEM')
     record['next_item']=dict(mechanism=item['mechanism'],status=item['status'])
     if item['status']!='ITEM_CLOSED':
-        record['status']='B_RECOVERED_NEXT_ITEM_NOT_PASSED'
+        record['status']=kind+'_RECOVERED_NEXT_ITEM_NOT_PASSED'
     else:
         if item['worker_group']!=record['workers']:
             raise ValueError('FORCED_RECOVERY_NEXT_ITEM_WORKERS_CHANGED')
@@ -27,14 +36,18 @@ def finish(record,item,output):
         if len(result.get('scopes',[]))!=3 or result.get('consistency_review',{}).get('status')!='PASSED':
             raise ValueError('FORCED_RECOVERY_NEXT_ITEM_THREE_CYCLES_REQUIRED')
         record['next_item']['original']=ref
-        record['status']='B_RECOVERY_AND_NEXT_PLANNED_THREE_CYCLES_PASSED'
+        record['status']=kind+'_RECOVERY_AND_NEXT_PLANNED_THREE_CYCLES_PASSED'
     output.write_text(json.dumps(record,indent=2)+'\n')
 
 
-def run(*,mechanism,ex,suite,boot,persistent,send,canary,http_state,source_sha,output):
+def run(*,mechanism,ex,suite,boot,persistent,send,canary,http_state,source_sha,output,point='after_consumer'):
     if mechanism not in ('external.row2_faulty_requant','external.row14_int8_token_post'):
         raise ValueError('FORCED_RECOVERY_CASE_NOT_REVIEWED')
-    record=dict(mechanism=mechanism,status='STARTED',scope='TEST_ONLY_NOT_QUALIFICATION',source_manifest_sha256=source_sha)
+    if point not in ('after_consumer','before_kv_write') or (point=='before_kv_write' and mechanism!='external.row14_int8_token_post'):
+        raise ValueError('FORCED_RECOVERY_POINT_NOT_REVIEWED')
+    kind='A' if point=='before_kv_write' else 'B'
+    record=dict(mechanism=mechanism,status='STARTED',point=point,expected_classification=kind,
+        scope='TEST_ONLY_NOT_QUALIFICATION',source_manifest_sha256=source_sha)
     def save():output.write_text(json.dumps(record,indent=2)+'\n')
     save()
     record['selection']=suite('select',mechanism=mechanism)
@@ -51,7 +64,7 @@ def run(*,mechanism,ex,suite,boot,persistent,send,canary,http_state,source_sha,o
     try:
         record['attachment']=client.attach();record['workers']=client.members
         record['enabled']=client.enable();save()
-        record['armed']=force('arm',dict(mechanism=mechanism,ranks=[1]));save()
+        record['armed']=force('arm',dict(mechanism=mechanism,ranks=[0,1] if kind=='A' else [1],point=point));save()
         if len(record['armed'])!=2 or any(r.get('status')!='ARMED' for r in record['armed']):
             raise ValueError('FORCED_RECOVERY_ARM_ALL_RANKS_REQUIRED')
         with client.request({'tokens':4}):record['request']=send(canary)
@@ -60,11 +73,14 @@ def run(*,mechanism,ex,suite,boot,persistent,send,canary,http_state,source_sha,o
         settled=record['settled'];failure=settled.get('model_failure') or {}
         rows=failure.get('ranks',[])
         if (failure.get('item_status')!='FAILED' or len(rows)!=2
-                or any(r.get('classification')!='B' for r in rows)
+                or any(r.get('classification')!=kind for r in rows)
                 or settled.get('enabled') is not False or not settled.get('readiness',{}).get('ready')):
-            raise ValueError('FORCED_RECOVERY_ALL_RANK_B_REQUIRED')
+            raise ValueError('FORCED_RECOVERY_ALL_RANK_'+kind+'_REQUIRED')
         observed=sorted(record['after_request'],key=lambda r:r['rank'])
-        if [r.get('fired') for r in observed]!=[False,True] or observed[1].get('real_consumer_completed') is not True:
+        if kind=='A' and (any(r.get('fired') is not True or r.get('region_write_started') is not False for r in observed)
+                or any(r.get('writes') or r.get('writes_accounted') is not True for r in rows)):
+            raise ValueError('FORCED_RECOVERY_UNWRITTEN_ALL_RANK_REQUIRED')
+        if kind=='B' and ([r.get('fired') for r in observed]!=[False,True] or observed[1].get('real_consumer_completed') is not True):
             raise ValueError('FORCED_RECOVERY_SINGLE_RANK_REAL_CONSUMER_REQUIRED')
         record['removed']=force('remove',{})
         if any(r.get('status')!='REMOVED' for r in record['removed']):
@@ -73,7 +89,7 @@ def run(*,mechanism,ex,suite,boot,persistent,send,canary,http_state,source_sha,o
         record['audit']=suite('audit')
         if len(record['audit'])!=2 or any(any(r.get(k)!=0 for k in ('leases','owners','bindings','wrappers')) for r in record['audit']):
             raise ValueError('FORCED_RECOVERY_RESOURCES_NOT_ZERO')
-        record['status']='B_RECOVERY_PASSED_NEXT_PLANNED_THREE_CYCLES_REQUIRED';save()
+        record['status']=kind+'_RECOVERY_PASSED_NEXT_PLANNED_THREE_CYCLES_REQUIRED';save()
         return record
     except Exception as error:
         record.update(status='FAILED',error=repr(error));save()

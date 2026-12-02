@@ -112,7 +112,7 @@ def run_command(case, requested=None, forced_recovery=None):
     grouped=case in ('full_text','full_vision','full_communication','cross_text','cross_vision','cross_communication')
     if forced_recovery is not None:
         if (case!='full_text' or forced_recovery not in
-                ('external.row2_faulty_requant','external.row14_int8_token_post')):
+                ('external.row2_faulty_requant','external.row14_int8_token_post','both_persistent')):
             raise ValueError('FORCED_RECOVERY_EXISTING_TEXT_WINDOW_REQUIRED')
         command+=['--forced-recovery-before',forced_recovery]
     if requested is None:return command
