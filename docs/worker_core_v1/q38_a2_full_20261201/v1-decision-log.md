@@ -215,3 +215,7 @@ B8预检发现原来的非串行金丝雀拒绝不能当缺许可证明。工具
 10.qmm_pertoken_scale_gain已收尾，3466.848秒；原窗口进入11.faulty_requant_half。保持原R1快照，未新增窗口。第10行完整原件独立审查PASSED，两owner A/B/B重开，同组Worker；两rank各循环applied/consumed/restored为19456、9728、9728，failed均0。缺许可负例、真实消费者、区域字节恢复、资源归零及完整指纹/金丝雀通过。
 
 审查与原件SHA索引见R1-row10-summary.json和evidence/R1-row10-closed/sources.json，验收侧内容地址门禁再次通过，304个实际目标；环境记录由两rank原件生成。离线平均ΔNLL=10.1000618167、PPL比=24344.5142764，logits有限、首token分歧在位置0，8题均为截断待人工判题；不依据4token截断给错误率或E1–E4等级。正式资格仍等待RF链与L3，更新计划只记R1_THREE_CYCLES_REVIEWED。
+
+## D031 · 2026-12-03 · 续跑命令与原件恢复索引
+
+补入v1-resume-commands.md，将已有工具的恢复、失败项修复及最终复核顺序集中列出；不会自动启动或改变窗口。R1-ten-collection-index.json保存前十项原件的远端文件名、字节数、SHA与本地短名对应，SHA256 `1d7eab764e331740de8590ac015df27c1fe2b6466c15606e5933fcbfd2aad0e1`。大型原件仍只留本地/124，以索引提交；旧索引和记录均不覆盖。没有增加资格声明或新的产品代码。
