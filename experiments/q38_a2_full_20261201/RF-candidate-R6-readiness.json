@@ -1,0 +1,49 @@
+{
+  "schema": "dcat.rf.candidate.readiness.v1",
+  "status": "RF_CANDIDATE_READY_FOR_REMAINING_PROFILES",
+  "final_qualification": false,
+  "source_commit": "1dcadf472e1dc7b8424eda7f8a16aa008c9b3a0d",
+  "release_commit": "a7541815bd2a81572a0dec8d9faafabda8a27479",
+  "release_tag": "blue-q38-a2-v1-candidate-20261202-r6",
+  "implementation_sha256": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
+  "evidence": {
+    "cpu": {
+      "path": "experiments/q38_a2_full_20261201/R5-latest-cpu-preflight-D060.json",
+      "sha256": "87e2132d94d0dacfc0a1f93c99b2c1c3ece90bac81da6aafda1c78ff6f8bb017"
+    },
+    "no_device_install": {
+      "path": "experiments/q38_a2_full_20261201/install-1dcadf47-check.json",
+      "sha256": "1ea89c10013e378d439f9404ede25468a0956bb895f6ceb146aeaf33731015ff"
+    },
+    "native_and_product_bytes": {
+      "path": "experiments/q38_a2_full_20261201/release-1dcadf47-byte-comparison.json",
+      "sha256": "ccb9ddb1108db1dec87dcf4a60ccbbed0d5991e616a0a7407cd470cb564e2741"
+    },
+    "provenance": {
+      "path": "experiments/q38_a2_full_20261201/release-1dcadf47-provenance.json",
+      "sha256": "25121576aa24989bc4ddd2cc70446e044df4047ed4ad80683772bd78c2d38244"
+    },
+    "persistent_A_B": {
+      "path": "experiments/q38_a2_full_20261201/R6-forced-recovery-review.json",
+      "sha256": "61504eb9745fc58a1852857bb2685b3d9e8e9f36123dbb3703ce0d4989bfeec2"
+    },
+    "persistent_C": {
+      "path": "experiments/q38_a2_full_20261201/R6-window-quarantine-review.json",
+      "sha256": "9ba0a0d71d4c8cc2ddc58c90ae90c9f98a113969e5be218dc02b17ecd9eb63c3"
+    },
+    "public_C_and_installed_B8": {
+      "path": "experiments/q38_a2_full_20261201/R6-batch-controls-review.json",
+      "sha256": "3e76c253f100217559fd23bd0d64b5c8132a1ebd6d74b1f611fbb02e0125d071"
+    }
+  },
+  "explicit_fallbacks": [
+    "row2 model prewrite A not claimed: weights written at enable",
+    "18/Native20 model A/B not proven; keep original exception, C ingress quarantine",
+    "unproven collective synchronization retains original exception; C may exit engine"
+  ],
+  "pending": [
+    "remaining_profile_acceptance",
+    "RF_exact_equivalence_and_cross_process",
+    "L3_CFE_census_effects_dcat_remaining_P5"
+  ]
+}

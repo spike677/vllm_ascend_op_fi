@@ -24,7 +24,7 @@
 
 当前 qwen38 的已接线 provider 控制方法不吞异常：prepare/register/check/enable/disable 仍走原结构化控制拒绝。只有明示的真实结果后置块能软返回。模型整个步骤没有返回值时保留原异常。失败证据通过 `model_failure` 返回，保留本 rank 的真实租约 owner/generation，不假定各 rank 的内部 owner token 相同。
 
-## 宿主固定控制边界（持久A2已验证，普通宿主C待B8）
+## 宿主固定控制边界（持久A2已验证，普通宿主C也已完成B8实测）
 
 持久区 `status/disable` 检查逐 rank 的 `model_failure`，与 enable 时固定的 Worker 和底层 owner/generation 对照。异常由现有 `disable` 执行排空、恢复、资源释放和新请求金丝雀；全部证明成功才全组判 B，失败项仍为 FAILED。无写入的 A 同样要求清理完成。任一 rank 不能恢复、身份不符或边界不可安全返回，则全组 C。
 
@@ -51,7 +51,7 @@
 
 最后在服务收尾后运行 C：真实恢复金丝雀照常计算，测试回调仅扣留证明；真实 HTTP 入口必须拒绝后续请求，后端提交计数不得增长。此测试不改变张量、八项计数或原始输出，不授予注入资格。C 后只允许审计并结束该服务，不继续验收。
 
-## 普通宿主的 C 兜底（开发中，A2 尚待）
+## 普通宿主的 C 兜底（D074 A2实测通过）
 
 ProductClient 增加可信 `request()` 提交边界：部署须在进入此上下文前完成参数校验，将真正的后端提交及响应完成放在上下文内，且后端不可被用户绕过直接访问。它不登记请求、不改变 Worker 自动发现、不重放推理。提交后异常只锁存 C 和首次错误；普通请求、enable、disable、detach 均拒绝，readiness 为503。
 
@@ -82,3 +82,9 @@ C 的处理必须在真实对外入口落实：私有 vLLM 后端不能被用户
 `R6-window-quarantine-review.json` SHA `9ba0a0d71d4c8cc2ddc58c90ae90c9f98a113969e5be218dc02b17ecd9eb63c3`：持久C真实HTTP门禁通过，后续普通推理503、ready503、enable4，后端只提交一次；服务结束、隔离撤销。全部仅测试authority，不能作为普通故障变体启用。
 
 普通ProductClient的HTTP C合入当前B8窗口，仍待实测。row2在enable时已改权重，所以不声称模型步骤A；18/Native20 A/B没有实机证明，按上述C兜底。最新完整CPU为679项、677通过、2既有跳过（D060），最终RF尚待完成剩余门禁。
+
+## D074：普通宿主C和候选门禁完成
+
+R6-batch-controls-review.json SHA `3e76c253f100217559fd23bd0d64b5c8132a1ebd6d74b1f611fbb02e0125d071`：正式B8收尾后，真实后端响应完成，测试仅扣留完成证明；first、ready、next均503，enable4，后端提交1次；status/failure_audit报告recovery_required，真实两rank审计为0，随即结束服务。Host与两Worker实际导入来自安装wheel并逐字节核对。
+
+该实测完成普通宿主隔离门禁，仍不声称18/Native20模型步骤A/B已证明。R6成为RF候选，最终资格取决于剩余profile及精确RF链/L3，不由失败防护测试授予。前述“尚待”段保留历史计划；当前进度以本节和D072原件为准。

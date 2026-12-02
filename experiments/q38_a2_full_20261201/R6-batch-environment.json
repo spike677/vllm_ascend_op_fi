@@ -1,0 +1,63 @@
+{
+  "schema": "dcat.profile.environment.v1",
+  "qualification_granted": false,
+  "hardware_device_name": "Ascend910B4",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0.post4",
+  "model_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+  "quant_model_description_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+  "safetensors_index_sha256": {
+    "quant_model_weights.safetensors.index.json": "939c73d639e0ad8b758e7d9f17b282b0d2ce5fbc39ce751fbd2b49ef508cbe92"
+  },
+  "tp": 2,
+  "eager": true,
+  "driver": "25.5.0.b060",
+  "firmware": "7.8.0.5.201",
+  "cann": "9.1.0",
+  "vllm": "0.26.0+empty",
+  "vllm_ascend": "0.26.0rc1",
+  "profile": "text_1024_batch8_tokens4",
+  "deployment_parameters": {
+    "max_model_len": 1024,
+    "max_num_batched_tokens": 8192,
+    "max_num_seqs": 8,
+    "dtype": "torch.bfloat16",
+    "pp": 1,
+    "dp": 1
+  },
+  "range": {
+    "image_grid": null,
+    "max_context": 1024,
+    "max_num_seqs": 8,
+    "max_tokens": 4,
+    "single_chunk": true
+  },
+  "range_source": {
+    "kind": "OBSERVED_TWO_RANK_CAPABILITY_BODY"
+  },
+  "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+  "runtime_reported_versions": {
+    "vllm": "0.26.0",
+    "vllm_ascend": "0.26.0rc1"
+  },
+  "implementation_sha256": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
+  "deployment_sha256": "fb37464fe8c3b5006f54f0dbd8dab96d26686afd41608140c8c33fc990293777",
+  "originals": [
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\R6-batch-closed\\r11.json",
+      "sha256": "094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\R6-batch-closed\\window-report-snapshot.json",
+      "sha256": "eab21085bfa5c369a49b065b2afe2e4103939b69ece8f1c986816b1222ac5185"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\R6-batch-closed\\r0.json",
+      "sha256": "8c7bc591d01b326bb328f26ae533ffc887ef45d8f9544efe59f22d73e4f5ad86"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\release-environment-r6-b8-20261202\\environment.json",
+      "sha256": "b9638a9a6e47a8de1c4fb0cb2d0a6508b5a78fc5bf955592abc9d280a3d62fc5"
+    }
+  ]
+}

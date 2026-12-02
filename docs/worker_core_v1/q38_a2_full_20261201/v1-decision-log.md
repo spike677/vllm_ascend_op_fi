@@ -555,3 +555,13 @@ C原件独立核对通过：单rank故障全组C，真实第一请求200，扣�
 已按逐项审查原件生成text-profile-effects-census-r1-r6.json，SHA `b45b75c403282684493637e9608b8b459055af84a1d5fc0c8101dfe48941f60f`：35项三循环审查通过、1项关闭、3147条机制目标行；正式通过数仍0，RF/L3待补。text-profile-reviewed-results.md逐项列实际发布、目标数和两rank首循环changed/applied，并明确其余循环引用、39mr/41/28范围、非有限及采样效果限制。
 
 B8已安装wheel用户路径和前置负例正在执行，最终结果仍待完整收尾；此条不提前登记B8。剩余其他profile共13项。
+
+## D074 · 2026-12-02T21:35:49.814887+00:00 · B8完成、RF候选与8K启动
+
+B8三循环原件独立审查通过，实际目标304；两rank首循环applied1824，changed1820/1816，后两循环applied912、changed910/908，failed全0。完整指纹、消费者、字节/资源/OFF/health、单请求负例和非串行金丝雀拒绝均通过。ΔNLL0.1583468，PPL比1.1715724，首分歧位置1；prefill prompt NLL不变不抵消decode效果。摘要SHA `e50a06faf1c2acfa2f1314f438425c6b09e011d24cc8bb7e1f0f255593530ca2`。
+
+安装wheel检查477文件；真实Host37模块、rank0/1各95模块逐文件SHA与wheel核对一致。dcat9条命令及重复inject/clean负例通过、两rank审计零；明确Python兼容入口、PRODUCT_ACCEPTANCE_ONLY，不冒充黄区ELF或免许可资格。普通C扣留真实返回的完成证明后first/next/ready503、enable4、后端只提交1次、首次失败保留；窗口正常结束并撤销隔离。控制审查SHA `3e76c253f100217559fd23bd0d64b5c8132a1ebd6d74b1f611fbb02e0125d071`。
+
+R6现满足完整CPU/安装/Native/选定强制失败A2条件，登记为RF候选（尚非最终资格），readiness SHA `f917bd34e3288ae01a44cabbe001f5ea16af2f73acde528912ab9fc3f9a663fc`。后续若共享代码再修才换候选；未证明的18/Native20等模型边界继续显式C兜底。
+
+8K安装版窗口启动 `/home/dcat-q38-full-20261201/p1-1796247329134135359`，PID 97451，源码清单 `094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d`。按固定8192部署、真实4096阈值、短请求负例、三循环；API prompt scoring关闭以避免既知采集OOM，保留同前缀真实decode采集。不重跑已通过项。
