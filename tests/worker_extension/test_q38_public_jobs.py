@@ -42,6 +42,10 @@ class PublicJobs(unittest.TestCase):
                          ['41','26fia','20'])
         self.assertEqual(command[command.index('--native-sha256')+1],NATIVE_SHA)
         self.assertIn('--full-recovery-trace',command)
+        representative=CASES['effect_native']
+        self.assertEqual(representative[representative.index('--mechanism')+1],'20')
+        self.assertIn('--effect-raw',representative)
+        self.assertEqual(representative[representative.index('--native-sha256')+1],NATIVE_SHA)
 
 
 class WindowBudgetTests(unittest.TestCase):

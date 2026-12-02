@@ -10,6 +10,9 @@ from product_http_probe import HTTPExecutor
 VARIANTS=('quant_result_saturation','row37_rounding_trunc')
 
 
+def job_case():return os.environ.get('DCAT_JOB_CASE','').removeprefix('effect_')
+
+
 def record_site(site, family, variant):
     if site.fault and site.events and not getattr(site,'evidence_written',False):
         import torch.distributed as dist
@@ -143,30 +146,30 @@ def mechanism_name(variant):
 
 
 def variants():
-    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_act':
+    if job_case()=='wave_approved_act':
         return [('row3_gate_fp16_round',act3_evidence,'model')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_requant':
+    if job_case()=='wave_approved_requant':
         return [('row11_faulty_requant',requant11_evidence,'model')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_scale':
+    if job_case()=='wave_approved_scale':
         return [('quant_argument_rowscale',scale10_evidence,'model')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_quant':
+    if job_case()=='wave_approved_quant':
         return [('row3_gate_fp16_round',act3_evidence,'model'),('quant_argument_rowscale',scale10_evidence,'model'),('row11_faulty_requant',requant11_evidence,'model')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_vision':
+    if job_case()=='wave_approved_vision':
         return [('conv3d_input_cast',input32_evidence,'vision')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_conv20':
+    if job_case()=='wave_conv20':
         from demoncat.runtime.vllm_ascend.worker_extension.conv20_binding import VARIANTS,make_site
         return [(name,make_site,'vision') for name in VARIANTS]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_vision':
+    if job_case()=='wave_vision':
         return [('conv3d_compute_downcast',vision_evidence,'vision')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_reverse':
+    if job_case()=='wave_reverse':
         return [('row19_bf16_reverse_splitk',reverse_evidence,'model')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_module':
+    if job_case()=='wave_module':
         return [('module_input_gain',input_evidence,'model'),('row19_bf16_reverse_splitk',reverse_evidence,'model')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_outputs':
+    if job_case()=='wave_outputs':
         return [('mlp_output_rows',mlp_evidence,'model'),('row19_bf16_reverse_splitk',reverse_evidence,'model')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_visual_more':
+    if job_case()=='wave_visual_more':
         return [('conv3d_internal_recompute',vision_evidence,'vision'),('conv3d_output_gain',vision_gain_evidence,'vision')]
-    if os.environ.get('DCAT_JOB_CASE')=='wave_sampling':
+    if job_case()=='wave_sampling':
         return [('row24_exponential_noise',sampler_evidence,'sampler')]
     return [(VARIANTS[0],saturation_evidence,'model'),(VARIANTS[1],trunc_evidence,'model')]
 
@@ -205,7 +208,7 @@ def main():
     root=Path('/evidence');report=dict(status='STARTED',mechanisms=[],scope='A2_Qwen3.8_0.26_TP2_ACCEPTANCE_ONLY');server=None
     source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
     report['source_manifest_sha256']=source_sha
-    visual=os.environ.get('DCAT_JOB_CASE') in ('wave_vision','wave_visual_more','wave_conv20','wave_approved_vision')
+    visual=job_case() in ('wave_vision','wave_visual_more','wave_conv20','wave_approved_vision')
     sampling=os.environ.get('DCAT_JOB_CASE')=='wave_sampling'
     def save():
         # In-progress state lives only here; each final receipt is copied and
@@ -310,6 +313,12 @@ def main():
                 item['dcat_smoke']=dcat_run(root/'dcat-external',client(),lambda:infer(prompt),lambda:boot('audit'))
                 boot('remove_permit')
             item['status']='TWO_OWNERS_EFFECT_NOT_OBSERVED' if any(s.get('effect_observed') is False for s in item['scopes']) else 'TWO_OWNERS_PENDING_REVIEW';save()
+            if visual and os.environ.get('DCAT_JOB_CASE','').startswith('effect_'):
+                from tools.effect_visual_runner import run as visual_effect_run
+                boot('permit',mechanisms=[mechanism],attempt='visual-effect',source_manifest_sha256=source_sha)
+                actual=item['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
+                item['effect_raw']=visual_effect_run(ex,client,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root)
+                boot('remove_permit');save()
         report['status']='COMPLETE_PENDING_REVIEW';save()
     except BaseException:
         report.update(status='FAILED',error=traceback.format_exc());save();raise

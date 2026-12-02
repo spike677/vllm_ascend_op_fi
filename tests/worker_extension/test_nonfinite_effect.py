@@ -33,3 +33,20 @@ class NonfiniteEvidence(unittest.TestCase):
         self.assertEqual(len(observer.events),1);self.assertEqual(observer.events[0]['step'],1)
         self.assertEqual(observer.events[0]['module'],'0')
         self.assertTrue(all(not m._forward_hooks and not m._forward_pre_hooks for m in model.modules()))
+
+    def test_full_scalar_counts_join_and_probability_absence(self):
+        from tools.nonfinite_effect import join_scalar_rows
+        boundary=dict(ranks=self.rows());workers=[]
+        for rank in (0,1):
+            rows=[dict(logical_request='real',position=p,statistics=dict(
+                fault_nonfinite=copy.deepcopy(boundary['ranks'][rank]['logits'][p][0]['nonfinite']),
+                statistics_status='UNAVAILABLE_NONFINITE',fault_first_nonfinite_index=0,
+                fault_nll=None,base_nll=None,kl_base_fault=None,js=None)) for p in range(4)]
+            workers.append(dict(rank=rank,phases=[dict(phase='fault',logits=rows)]))
+        self.assertEqual(len(join_scalar_rows(workers,boundary,steps=4)),8)
+        for kind in ('counts','probability','position'):
+            changed=copy.deepcopy(workers);s=changed[0]['phases'][0]['logits'][0]['statistics']
+            if kind=='counts':s['fault_nonfinite']['nan']=0
+            elif kind=='probability':s['fault_nll']=0.0
+            else:s['fault_first_nonfinite_index']=None
+            with self.subTest(kind=kind),self.assertRaises(ValueError):join_scalar_rows(changed,boundary,steps=4)

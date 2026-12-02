@@ -1,6 +1,7 @@
 """Conservative full-fingerprint and actual-site comparison, no qualification grant."""
 import hashlib
 from .records import canonical
+from .effect_modalities import VISUAL_PREFILL_MECHANISMS
 
 
 def process_keys(rows):
@@ -17,6 +18,11 @@ def process_keys(rows):
 
 def fingerprint(record):
     logits=[];hidden=[];hits=[];requests={};issues=[]
+    visual=record.get('mechanism') in VISUAL_PREFILL_MECHANISMS
+    kv_decode=record.get('mechanism')=='41.tail_column'
+    expected_tokens=16 if record.get('mechanism') in ('external.row38_entry_int8','external.row38_hccl_int8') else 4
+    if record.get('questions',{}).get('generation_tokens',4)!=expected_tokens:
+        issues.append('DECLARED_GENERATION_RANGE_MISMATCH')
     workers=record.get('workers',[])
     if sorted(w.get('rank',-1) for w in workers)!=[0,1]:issues.append('EXACT_TP2_RANKS_REQUIRED')
     for worker in sorted(record['workers'],key=lambda w:w['rank']):
@@ -27,17 +33,44 @@ def fingerprint(record):
         observations=phase.get('hit_observations',[])
         if not observations or any(o.get('status')!='ACTUAL_SITE_EVENTS' for o in observations):
             issues.append('ACTUAL_HIT_LOCATION_UNPROVEN')
+        if visual:
+            refs=worker.get('references',{})
+            for o in observations:
+                if o.get('execution_scope')!='VISUAL_ENCODER_PREFILL' or not o.get('image_identifiers'):
+                    issues.append('VISUAL_REAL_ENCODER_SCOPE_UNPROVEN')
+                for h in o.get('hits',[]):
+                    for request in h.get('requests',[]):
+                        ref=refs.get(request['logical_request'],{})
+                        if request['generation_position']!=0 or ref.get('image_identifiers')!=o.get('image_identifiers'):
+                            issues.append('VISUAL_HIT_IMAGE_OR_PREFILL_MISMATCH')
+            for row in phase['logits']:
+                if not row.get('image_identifiers') or row['image_identifiers']!=refs.get(row['logical_request'],{}).get('image_identifiers'):
+                    issues.append('VISUAL_LOGITS_IMAGE_JOIN_UNPROVEN')
         hits.extend(dict(rank=rank,**hit) for o in observations for hit in o.get('hits',[]))
         for row in phase['logits']:
             s=row['statistics'];key=(rank,row['logical_request'])
             positions.setdefault(row['logical_request'],[]).append(row['position'])
             requests[key]=requests.get(key,False) or s['base_sha256']!=s['fault_sha256'] or any(s['fault_nonfinite'][k] for k in ('nan','posinf','neginf'))
             logits.append(dict(rank=rank,logical_request=row['logical_request'],position=row['position'],sha256=s['fault_sha256']))
-        if len(positions)!=8 or any(sorted(v)!=list(range(4)) for v in positions.values()):
-            issues.append('EIGHT_REQUESTS_FOUR_POSITIONS_PER_RANK_REQUIRED')
+        if len(positions)!=8 or any(sorted(v)!=list(range(expected_tokens)) for v in positions.values()):
+            issues.append('EIGHT_REQUESTS_'+str(expected_tokens)+'_POSITIONS_PER_RANK_REQUIRED')
         joined={(request['logical_request'],request['generation_position'])
                 for observation in observations for hit in observation.get('hits',[]) for request in hit.get('requests',[])}
-        expected={(logical,pos) for logical,values in positions.items() for pos in values}
+        if kv_decode:
+            excluded=set()
+            for observation in observations:
+                if observation.get('execution_scope')!='KV_PAGED_DECODE':issues.append('KV_ACTUAL_DECODE_SCOPE_UNPROVEN')
+                for call in observation.get('ineligible_calls',[]):
+                    if (call.get('reason')!='PREFILL_DIRECT_KV_NOT_PAGED_DECODE' or call.get('applied') is not False
+                            or call.get('failed') is not False or not call.get('site') or not call.get('requests')):
+                        issues.append('KV_INELIGIBLE_REASON_UNPROVEN')
+                    for request in call.get('requests',[]):
+                        if request['generation_position']!=0:issues.append('KV_DECODE_CALL_INCORRECTLY_EXCLUDED')
+                        excluded.add((request['logical_request'],request['generation_position']))
+            if excluded!={(logical,0) for logical in positions}:issues.append('KV_PREFILL_OBSERVATION_INCOMPLETE')
+            if any(pos==0 for _,pos in joined):issues.append('KV_PREFILL_HIT_CONTRADICTS_DECODE_SCOPE')
+        expected={(logical,pos) for logical,values in positions.items() for pos in values
+            if (not visual or pos==0) and (not kv_decode or pos>0)}
         if not expected.issubset(joined):issues.append('HIT_REQUEST_POSITION_COVERAGE_INCOMPLETE')
         if worker.get('retained_tensor_bytes')!=0:issues.append('COLLECTOR_RESOURCES_NOT_ZERO')
     if not hits or any(not h['applied'] for h in hits):issues.append('ELIGIBLE_SITE_NOT_APPLIED')
@@ -71,7 +104,7 @@ def review_three(records,*,documented_no_effect=None):
                     issues.append('REQUEST_WITHOUT_EFFECT_OR_EVIDENCE_REASON:'+str(i)+':'+request['logical_request'])
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=sorted(set(issues)),
         owners=owners,cycles=fingerprints,documented_no_effect=documented_no_effect,
-        comparison='BITWISE_EXACT; differing B8 fingerprints require an independently measured noise-bound review',
+        comparison='BITWISE_EXACT; B8 differences fail and require diagnosis; no noise exemption',
         qualification_granted=False)
 
 

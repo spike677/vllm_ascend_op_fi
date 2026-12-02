@@ -6,12 +6,14 @@ from .effect_raw_report import assemble,write
 
 
 class ScalarCollector:
-    def __init__(self,bootstrap,session,*,mechanism,implementation_sha256,questions,output,batch=False,prompt_sender=None,fault_prompt_limitation=None):
+    def __init__(self,bootstrap,session,*,mechanism,implementation_sha256,questions,output,batch=False,prompt_sender=None,fault_prompt_limitation=None,visual=False):
         self.boot=bootstrap;self.session=session;self.owner=session.owner
         self.mechanism=mechanism;self.implementation=implementation_sha256
         self.questions=questions;self.output=output;self.batch=batch;self.replies={};self.installed=False
         self.prompt_sender=prompt_sender;self.phase_rows={};self.prompt_scores={}
         self.fault_prompt_limitation=fault_prompt_limitation
+        self.visual=visual
+        if visual and prompt_sender is not None:raise ValueError('EFFECT_IMAGE_TEXT_ONLY_PROMPT_SCORING_FORBIDDEN')
         caps=session.client.capabilities();digests={r.get('registration_sha256') for r in caps}
         if len(digests)!=1 or len(caps)!=2:raise ValueError('EFFECT_CURRENT_DEPLOYMENT_IDENTITY_REQUIRED')
         self.deployment=digests.pop()
@@ -25,6 +27,13 @@ class ScalarCollector:
 
     def end(self,phase,reply):
         self.phase_rows[phase]=self.boot('effect_raw_end');self.replies[phase]=reply
+        errors=[dict(rank=r['rank'],errors=r['phase']['observation_errors']) for r in self.phase_rows[phase]
+                if r['phase'].get('observation_errors')]
+        if errors:
+            from pathlib import Path
+            diagnostic=Path(str(self.output)+'.failed-phase.json')
+            diagnostic.write_bytes(canonical(dict(phase=phase,errors=errors,phase_rows=self.phase_rows,replies=self.replies))+b'\n')
+            raise ValueError('EFFECT_PHASE_OBSERVATION_FAILED:'+str(diagnostic))
 
     def score_reference(self,phase):
         if self.prompt_sender is None:return
@@ -64,7 +73,13 @@ class ScalarCollector:
         for question,normal,changed in zip(self.questions['questions'],baseline,fault):
             ids=normal.get('prompt_token_ids')
             if not isinstance(ids,list) or not ids:raise ValueError('EFFECT_API_PROMPT_TOKEN_JOIN_REQUIRED')
-            logical=hashlib.sha256(canonical(dict(prompt=ids,images=[]))).hexdigest()
+            if self.visual:
+                from .effect_visual import logical_request
+                logical=logical_request(normal,self.phase_rows['baseline'])
+                if (logical_request(changed,self.phase_rows['fault'])!=logical
+                        or changed.get('image_identity')!=normal.get('image_identity')):
+                    raise ValueError('EFFECT_FAULT_IMAGE_CHANGED')
+            else:logical=hashlib.sha256(canonical(dict(prompt=ids,images=[]))).hexdigest()
             if logical not in refs:raise ValueError('EFFECT_API_WORKER_PROMPT_JOIN_FAILED')
             if changed.get('prompt_token_ids')!=ids:raise ValueError('EFFECT_FAULT_PROMPT_CHANGED')
             base_text=normal.get('text',normal.get('message',{}).get('content'))
@@ -72,6 +87,7 @@ class ScalarCollector:
             if not isinstance(base_text,str) or not isinstance(fault_text,str):raise ValueError('EFFECT_ANSWER_TEXT_REQUIRED')
             answers.append(dict(question_id=question['id'],logical_request=logical,base_text=base_text,fault_text=fault_text,
                 answer_review=answer_review(fault_text,question['expected_answer'],changed.get('finish_reason'))))
+            if self.visual:answers[-1]['image_identity']=normal['image_identity']
         record=assemble(mechanism=self.mechanism,owner=self.owner,implementation_sha256=self.implementation,
             deployment_sha256=self.deployment,workers=workers,question_manifest=self.questions,answers=answers,
             prompt_logprobs=dict(api_supported=True if self.prompt_scores else None,
@@ -82,4 +98,10 @@ class ScalarCollector:
         record['cycle_index']=getattr(self.session,'effect_cycle',None)
         record['worker_identity']=self.session.worker_identity
         record['request_timings']={phase:reply.get('request_timings') for phase,reply in self.replies.items()}
+        if 'nonfinite_logits' in self.replies['fault']:
+            boundary=self.replies['fault']['nonfinite_logits']
+            from .nonfinite_effect import join_scalar_rows
+            record['nonfinite_positions']=join_scalar_rows(workers,boundary,steps=len(self.questions['questions'])*self.questions['generation_tokens'])
+            record['first_nonfinite_boundaries']=boundary
+            record['nonfinite_statistics_policy']='COUNTS_AND_FIRST_OBSERVED_MODULE; NLL_KL_UNAVAILABLE'
         return write(self.output,record)

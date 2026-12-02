@@ -28,14 +28,31 @@ class ProductHitReader:
         if not isinstance(events,list):return dict(status='SITE_EVENT_BOUNDARY_NOT_ADAPTED',hits=[])
         if self.events is not events:self.events=events;self.offset=0
         if self.offset>len(events):raise ValueError('EFFECT_SITE_EVENTS_RESET_WITHOUT_NEW_OBJECT')
-        current={i['request_id']:i for i in identities};rows=[]
+        current={i['request_id']:i for i in identities};rows=[];ineligible=[]
         for event in events[self.offset:]:
             self.serial+=1
-            if not event.get('eligible'):continue
+            if not event.get('eligible') and self.mechanism!='41.tail_column':continue
             ids=event.get('request_ids')
             if not ids or any(rid not in current for rid in ids):raise ValueError('EFFECT_SITE_REQUEST_JOIN_UNPROVEN')
             if not isinstance(event.get('site'),str):raise ValueError('EFFECT_SITE_NAME_REQUIRED')
-            rows.append(dict(site=event['site'],call_serial=self.serial,applied=bool(event.get('applied')),
-                requests=[dict(logical_request=current[rid]['logical_request'],generation_position=current[rid]['position']) for rid in ids]))
+            item=dict(site=event['site'],call_serial=self.serial,applied=bool(event.get('applied')),
+                requests=[dict(logical_request=current[rid]['logical_request'],generation_position=current[rid]['position']) for rid in ids])
+            if not event.get('eligible'):
+                item.update(reason=event.get('reason'),failed=event.get('failed'))
+                ineligible.append(item)
+            else:rows.append(item)
         self.offset=len(events)
-        return dict(status='ACTUAL_SITE_EVENTS',hits=rows)
+        result=dict(status='ACTUAL_SITE_EVENTS',hits=rows)
+        if self.mechanism=='41.tail_column':
+            result.update(execution_scope='KV_PAGED_DECODE',ineligible_calls=ineligible)
+        session=getattr(getattr(lease.provider,'observer',None),'session',None)
+        if getattr(session,'visual',False):
+            feature=getattr(session,'feature',None)
+            if feature is None or not getattr(feature,'identifier',None):
+                raise ValueError('EFFECT_VISUAL_FEATURE_UNPROVEN')
+            matching=[i for i in identities if i.get('runtime_image_identifiers')==[str(feature.identifier)]]
+            if len(matching)!=1 or not matching[0].get('image_identifiers'):
+                raise ValueError('EFFECT_VISUAL_RUNTIME_CONTENT_JOIN_UNPROVEN')
+            result.update(execution_scope='VISUAL_ENCODER_PREFILL',image_identifiers=matching[0]['image_identifiers'],
+                runtime_image_identifiers=[str(feature.identifier)])
+        return result

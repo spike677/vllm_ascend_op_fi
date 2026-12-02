@@ -8,7 +8,7 @@
 
 每个循环在开启期间发送同一组 8 个固定问题，每个生成 4 token。完整 logits、每次前向完整 hidden 和实际站点的层/调用序号/请求位置/rank 分别计算指纹。不得由计数推断命中位置。缺 rank、缺位置或未证明的事件边界均不能通过。适配器尚未支持的站点会明确返回 SITE_EVENT_BOUNDARY_NOT_ADAPTED。
 
-确定性路径要求逐位相同。B8 不同指纹须由独立测得的底噪界限审查；当前审查器不会自动将差异当作底噪放行。无效果请求必须附具体原因和证据 SHA。E0 仍不可 FORMAL_PASS。
+确定性路径和 B8 均要求逐位相同。按最新任务，B8 沿用已验证的 baseline/两次 repeat 逐位一致对照；不同指纹视为问题定位，不引入底噪豁免，也不再另测底噪。无效果请求必须附具体原因和证据 SHA。E0 仍不可 FORMAL_PASS。
 
 跨进程复现按 p4-regression-plan.json 的 cross_process_representatives 执行：每个 class_id 一个代表，相同 profile 共用一个新服务依次验证；Worker 的 process_start_identity 必须与首轮不同（不能只比较容器内 PID），源码和部署身份必须相同。计划不是实测证据。
 

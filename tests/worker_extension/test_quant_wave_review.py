@@ -49,6 +49,15 @@ class Review(unittest.TestCase):
     def test_counts_without_sidecar_do_not_prove_consumption(self):
         (self.root/'quant-saturation-rank1.jsonl').unlink()
         self.assertEqual(self.run_review()['status'],'NOT_PASSED')
+    def test_distinct_cli_smoke_owner_is_not_a_third_acceptance_scope(self):
+        item=self.data['mechanisms'][0]
+        item['dcat_smoke']=dict(status='PASSED',mechanism=item['mechanism'],owner='cli-owner',audit=item['negative_audit'])
+        for rank in (0,1):
+            with (self.root/('quant-saturation-rank'+str(rank)+'.jsonl')).open('a') as f:
+                f.write(json.dumps(dict(rank=rank,owner='cli-owner',resources_zero=True))+'\n')
+        self.assertEqual(self.run_review()['status'],'PASSED')
+        item['dcat_smoke']['owner']='other-owner'
+        self.assertEqual(self.run_review()['status'],'NOT_PASSED')
     def test_false_recovery_and_other_owner_are_rejected(self):
         self.data['mechanisms'][0]['scopes'][1]['owner']='wrong-owner'
         self.data['mechanisms'][0]['scopes'][0]['off']['trace'][0]['hidden'][0][0]['sha256']='f'*64

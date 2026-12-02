@@ -14,6 +14,9 @@ FULL_TRACE_VARIANTS=('row21_param_perturb','row12_lm_head_weight','row2_faulty_r
 
 class PersistentExampleExtension(CensusExtension):
     def demoncat_persistent_example(self,action,options):
+        if action.startswith('effect_raw_'):
+            from effect_raw_control import control
+            return control(self,action,options)
         import torch
         from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import (
             configure_deployment_acceptance,authority_for,install_deployment_acceptance_permit,remove_deployment_acceptance_permit)
@@ -126,11 +129,15 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
         def rpc(action,options=None):return ex.collective_rpc('demoncat_persistent_example',args=(action,options or {}))
         prompt='Explain why the sky appears blue.'
         submissions={'pending':0,'uncertain':0,'completed':[]}
-        def send(text):
+        def send(text,sampling=None):
             submissions['pending']+=1
             try:
-                value=ex.post('/v1/completions',dict(model='acceptance',prompt=text,temperature=0,
-                    max_tokens=4,min_tokens=4,ignore_eos=True,seed=42,logprobs=3))
+                payload=dict(model='acceptance',prompt=text,temperature=0,
+                    max_tokens=4,min_tokens=4,ignore_eos=True,seed=42,logprobs=3)
+                if sampling is not None:
+                    payload.pop('logprobs');payload.update(sampling)
+                    payload.update(return_token_ids=True,return_tokens_as_token_ids=True)
+                value=ex.post('/v1/completions',payload)
                 if (not value.get('id') or not value.get('choices')
                         or any(c.get('finish_reason')!='length' for c in value['choices'])
                         or value.get('usage',{}).get('completion_tokens')!=4):
@@ -233,6 +240,13 @@ def main(extension='external_persistent_product_probe.PersistentExampleExtension
                 finally:submissions['pending']-=1
             cancel['status']=client.status();cancel['disable']=client.disable();cancel['detach']=client.detach()
             cancel['cleanup']=rpc('cleanup');save()
+        if os.environ.get('DCAT_EFFECT_RAW')=='1':
+            if variant!='row21_param_perturb':raise ValueError('PERSISTENT_EFFECT_VARIANT_NOT_ADAPTED')
+            rpc('permit',dict(attempt='effect-persistent21',source_sha=source_sha))
+            from tools.effect_persistent_runner import collect
+            report['effect_consistency']=collect(create=create,rpc=rpc,send=send,
+                actual=report['configure'][0]['deployment'],source_sha=source_sha,root=root)
+            report['effect_cleanup']=rpc('cleanup');save()
         report['observer_cleanup']=rpc('finish')
         label='WEIGHT' if variant=='weight_scale_half' else variant.upper()
         report['status']='TWO_OWNER_'+label+'_EXAMPLE_COMPLETE_NOT_RELEASE_QUALIFICATION'

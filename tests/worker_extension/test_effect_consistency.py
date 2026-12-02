@@ -5,6 +5,61 @@ from tools.effect_consistency import review_three,review_processes
 
 
 class Consistency(unittest.TestCase):
+    def test_communication_sixteen_positions_cannot_borrow_four_token_proof(self):
+        from tools.effect_communication_runner import questions
+        from tools.product_effect_probe import canonical
+        import hashlib
+        a,b=self.record('a'),self.record('b')
+        for r in (a,b):
+            r['mechanism']='external.row38_entry_int8';r['questions']=questions()
+            self.assertEqual(r['questions']['sha256'],hashlib.sha256(canonical(r['questions']['questions'])).hexdigest())
+        self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'NOT_PASSED')
+        for r in (a,b):
+            for w in r['workers']:
+                p=w['phases'][0]
+                for logical in ('prompt'+str(i) for i in range(8)):
+                    template=next(x for x in p['logits'] if x['logical_request']==logical)
+                    hit=next(x for x in p['hit_observations'][0]['hits'] if x['requests'][0]['logical_request']==logical)
+                    for pos in range(4,16):
+                        row=copy.deepcopy(template);row['position']=pos;p['logits'].append(row)
+                        h=copy.deepcopy(hit);h['call_serial']=len(p['hit_observations'][0]['hits'])+1
+                        h['requests'][0]['generation_position']=pos;p['hit_observations'][0]['hits'].append(h)
+        self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'PASSED')
+        c=copy.deepcopy(b);c['workers'][1]['phases'][0]['logits'].pop()
+        self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
+        c=copy.deepcopy(b);c['mechanism']='18.api_half'
+        self.assertIn('DECLARED_GENERATION_RANGE_MISMATCH',review_three([a,b,c])['issues'])
+
+    def test_kv41_requires_observed_prefill_exclusion_and_every_decode_hit(self):
+        a,b=self.record('a'),self.record('b')
+        for r in (a,b):
+            r['mechanism']='41.tail_column'
+            for w in r['workers']:
+                o=w['phases'][0]['hit_observations'][0]
+                o['execution_scope']='KV_PAGED_DECODE'
+                o['ineligible_calls']=[dict(h,applied=False,failed=False,reason='PREFILL_DIRECT_KV_NOT_PAGED_DECODE')
+                    for h in o['hits'] if h['requests'][0]['generation_position']==0]
+                o['hits']=[h for h in o['hits'] if h['requests'][0]['generation_position']>0]
+        self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'PASSED')
+        for kind in ('missing_prefill','missing_decode','excluded_decode','failure','reason','scope'):
+            c=copy.deepcopy(b);o=c['workers'][0]['phases'][0]['hit_observations'][0]
+            if kind=='missing_prefill':o['ineligible_calls'].pop()
+            elif kind=='missing_decode':o['hits'].pop()
+            elif kind=='excluded_decode':o['ineligible_calls'][0]['requests'][0]['generation_position']=2
+            elif kind=='failure':o['ineligible_calls'][0]['failed']=True
+            elif kind=='reason':o['ineligible_calls'][0]['reason']='UNKNOWN'
+            else:o.pop('execution_scope')
+            with self.subTest(kind=kind):self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
+
+    def test_kv_reader_reports_real_ineligible_event_not_synthesized_prefill(self):
+        site=N(events=[dict(site='actual.attn',request_ids=['r'],eligible=False,applied=False,
+            failed=False,reason='PREFILL_DIRECT_KV_NOT_PAGED_DECODE')])
+        worker=N(_demoncat_worker_fault_runtime=N(_leases={'41.tail_column':N(provider=N(observer=N(session=N(site=site))))}))
+        reader=ProductHitReader(worker,'41.tail_column')
+        result=reader.read([dict(request_id='r',logical_request='p',position=0)])
+        self.assertEqual(result['hits'],[]);self.assertEqual(len(result['ineligible_calls']),1)
+        self.assertEqual(reader.read([dict(request_id='r',logical_request='p',position=1)])['ineligible_calls'],[])
+
     def record(self,owner):
         workers=[]
         for rank in (0,1):

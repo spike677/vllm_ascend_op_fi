@@ -14,6 +14,7 @@ class ModelEffectObserver:
         self.statistics=WorkerStatistics(owner=owner,rank=rank,maximum_bytes=maximum_bytes)
         self.hooks=[];self.phase=None;self.reference={};self.prompts={};self.phases=[];self.pending=None
         self.hit_reader=hit_reader
+        self.image_inputs={}
 
     def install(self,model,logits_processor,sampler):
         if self.hooks:raise ValueError('EFFECT_OBSERVER_ALREADY_INSTALLED')
@@ -42,7 +43,13 @@ class ModelEffectObserver:
             prompt=list(req.prompt_token_ids);generated=list(req.output_token_ids)
             # Image IDs are part of the join, so equal text with different images
             # cannot borrow a reference continuation.
-            images=[str(f.identifier) for f in (getattr(req,'mm_features',None) or [])]
+            features=getattr(req,'mm_features',None) or []
+            runtime_images=[str(f.identifier) for f in features]
+            image_key=(rid,tuple(runtime_images))
+            if features and image_key not in self.image_inputs:
+                from .effect_visual import feature_content_identity
+                self.image_inputs[image_key]=[feature_content_identity(f) for f in features]
+            images=self.image_inputs.get(image_key,[])
             import hashlib
             logical=hashlib.sha256(canonical(dict(prompt=prompt,images=images))).hexdigest()
             if self.phase=='baseline':self.prompts[logical]=dict(prompt_token_ids=prompt,image_identifiers=images)
@@ -53,6 +60,8 @@ class ModelEffectObserver:
                 if getattr(params,'logprobs',None) is not None:
                     raise ValueError('EFFECT_FORCED_API_SAMPLE_LOGPROBS_FORBIDDEN')
             result.append(dict(request_id=rid,logical_request=logical,position=len(generated),
+                               image_identifiers=images,
+                               runtime_image_identifiers=runtime_images,
                                external_request_id=getattr(req,'external_req_id',None),
                                prefix_sha256=token_sha(prompt+generated)))
         if len({r['logical_request'] for r in result})!=rows:
@@ -91,6 +100,17 @@ class ModelEffectObserver:
                 self.statistics.baseline(key,v,prefix_sha256=identity['prefix_sha256'],reference_token=token)
                 self.current['logits'].append(dict(identity,sha256=tensor_sha(v),nonfinite=counts(v)))
             else:
+                if key not in self.statistics.saved:
+                    # Association failure is a failed evidence check, not a
+                    # reason to kill the inference engine inside a Torch hook.
+                    # Preserve the actual identity and baseline candidates for
+                    # the controller; never substitute a neighbouring row.
+                    self.current.setdefault('observation_errors',[]).append(dict(
+                        reason='EFFECT_BASELINE_POSITION_MISSING',identity=identity,
+                        baseline_prompts=self.prompts))
+                    self.current['logits'].append(dict(identity,sha256=tensor_sha(v),nonfinite=counts(v),
+                        statistics=dict(status='UNAVAILABLE_BASELINE_POSITION_MISSING')))
+                    continue
                 row=self.statistics.compare(key,v,phase=self.phase,prefix_sha256=identity['prefix_sha256'])
                 self.current['logits'].append(dict(identity,**row))
 

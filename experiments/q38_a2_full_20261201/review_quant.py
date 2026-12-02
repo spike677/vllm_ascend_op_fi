@@ -47,6 +47,17 @@ def review(root, family='quant'):
         for rank in (0,1):
             path=root/(site_family+'-'+variant+'-rank'+str(rank)+'.jsonl')
             sides[rank]=[json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+            scope_owners={s.get('owner') for s in scopes}
+            extra=[s for s in sides[rank] if s.get('owner') not in scope_owners]
+            if extra:
+                smoke=item.get('dcat_smoke',{})
+                documented=(smoke.get('status')=='PASSED' and smoke.get('mechanism')==name
+                    and smoke.get('owner') not in scope_owners and bool(smoke.get('owner'))
+                    and audit(smoke.get('audit',[])) and len(extra)==1
+                    and extra[0].get('owner')==smoke['owner'] and extra[0].get('rank')==rank
+                    and extra[0].get('resources_zero') is True)
+                check(documented,prefix+'UNDOCUMENTED_EXTRA_SIDECAR_RANK_'+str(rank))
+                if documented:sides[rank]=[s for s in sides[rank] if s.get('owner') in scope_owners]
             check(len(sides[rank])==2,prefix+'SIDECARS_RANK_'+str(rank))
         for index,s in enumerate(scopes):
             label=prefix+str(index)+':'

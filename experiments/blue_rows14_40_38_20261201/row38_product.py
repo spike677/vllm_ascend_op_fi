@@ -145,6 +145,13 @@ def main():
             assert scope['all_positions_changed'],'ROW38_POSITION_PROBABILITY_NOT_CHANGED'
             assert all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in scope['audit']),scope['audit']
             save()
+        if os.environ.get('DCAT_EFFECT_RAW')=='1':
+            boot('permit',mechanisms=[MECHANISM],attempt='effect-comm38',source_manifest_sha256=source_sha)
+            from tools.effect_communication_runner import collect
+            actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
+            report['effect_consistency']=collect(ex=ex,client_factory=client,boot=lambda action,**kw:boot(action,**kw),
+                actual=actual,mechanism=MECHANISM,source_sha=source_sha,root=root)
+            report['effect_cleanup']=boot('remove_permit');save()
         report['status']='TWO_OWNERS_COMPLETE_MISSING_RANK_NEGATIVE_PENDING';save()
     except BaseException:report.update(status='FAILED',error=traceback.format_exc());save();raise
     finally:

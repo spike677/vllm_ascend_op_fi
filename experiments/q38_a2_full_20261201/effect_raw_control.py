@@ -12,6 +12,9 @@ def control(worker,action,options):
             raise ValueError('EFFECT_REAL_SAMPLER_UNPROVEN')
         from tools.effect_raw_hits import ProductHitReader
         hits=ProductHitReader(worker,options['mechanism']) if options.get('mechanism') else None
+        if options.get('mechanism')=='external.row21_param_perturb':
+            from tools.effect_persistent_hits import PersistentScaleHitReader
+            hits=PersistentScaleHitReader(worker,options['mechanism'])
         observer=ModelEffectObserver(runner,owner=options['owner'],rank=worker.rank,hit_reader=hits)
         observer.install(model,processors[0][1],sampler);worker._effect_raw=observer
         return dict(rank=worker.rank,owner=options['owner'],logits_site=processors[0][0],

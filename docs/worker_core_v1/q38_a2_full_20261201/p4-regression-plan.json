@@ -380,7 +380,13 @@
       ],
       "formal_qualification": false,
       "required_cycles": 3,
-      "consistency_status": "PENDING_REAL_EVIDENCE"
+      "consistency_status": "PENDING_REAL_EVIDENCE",
+      "development_consistency_status": "THREE_CYCLES_PASSED_FINAL_IDENTITY_PENDING",
+      "development_consistency_evidence": {
+        "path": "experiments/q38_a2_full_20261201/effect-visual17-three-cycle-review.json",
+        "sha256": "dc251fcbe4aa232b32d4b3820e9c4472ea28cb304a8d556c81e1eaaa5b2a34c3",
+        "source_manifest_sha256": "01f5885998c8461b36b01b2c7b9e3307d7bde7af4113baef9fd462cce48a3feb"
+      }
     },
     {
       "mechanism": "external.conv3d_output_gain",
@@ -414,7 +420,12 @@
       ],
       "formal_qualification": false,
       "required_cycles": 3,
-      "consistency_status": "PENDING_REAL_EVIDENCE"
+      "consistency_status": "PENDING_REAL_EVIDENCE",
+      "development_consistency_status": "THREE_CYCLES_PASSED_FINAL_IDENTITY_PENDING",
+      "development_consistency_evidence": {
+        "path": "experiments/q38_a2_full_20261201/owner-reopen-18-review.json",
+        "sha256": "8871b9822b91a6799830b09d4b6bbbdc5e386f32aee94b75d104ebeb04248303"
+      }
     },
     {
       "mechanism": "external.row19_bf16_reverse_splitk",
@@ -499,7 +510,12 @@
       ],
       "formal_qualification": false,
       "required_cycles": 3,
-      "consistency_status": "PENDING_REAL_EVIDENCE"
+      "consistency_status": "PENDING_REAL_EVIDENCE",
+      "development_consistency_status": "THREE_CYCLES_PASSED_FINAL_IDENTITY_PENDING",
+      "development_consistency_evidence": {
+        "path": "experiments/q38_a2_full_20261201/owner-reopen-22-review.json",
+        "sha256": "51f66eb35cd67ef54c86aa1aeccad14e59331985bc1651ae42710adcb0841ea8"
+      }
     },
     {
       "mechanism": "39.output_proxy",
@@ -516,7 +532,10 @@
       ],
       "formal_qualification": false,
       "required_cycles": 3,
-      "consistency_status": "PENDING_REAL_EVIDENCE"
+      "consistency_status": "PENDING_REAL_EVIDENCE",
+      "development_consistency_status": "PASSED_FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "development_consistency_evidence": "experiments/q38_a2_full_20261201/effect-nonfinite39-complete-review.json",
+      "development_source_manifest_sha256": "e69126b3466d8ca338f4e0423088a9dd3f57268692bedbaaec30e78710a2b1e7"
     },
     {
       "mechanism": "external.row24_exponential_noise",
@@ -851,9 +870,7 @@
     "negative controls",
     "operator/model/user effect records"
   ],
-  "p2_blockers": [
-    "CONTRACT_IMPLEMENTED_CPU_PASSED_A2_HANDSHAKE_AND_DCAT_SMOKE_PENDING"
-  ],
+  "p2_blockers": [],
   "nonexecuting_rows": [
     1,
     4,
@@ -877,7 +894,8 @@
     "generation_tokens": 4,
     "full_hidden_logits_and_hit_positions_required": true,
     "timings_gate": false,
-    "formal_pass_blocked_until_complete": true
+    "formal_pass_blocked_until_complete": true,
+    "batch_policy": "BITWISE_EXACT; any difference is a defect/investigation, no noise exemption or new noise calibration"
   },
   "cross_process_representatives": [
     {
@@ -977,5 +995,28 @@
       "status": "PENDING_NEW_PROCESS_EVIDENCE"
     }
   ],
-  "cross_process_execution": "Group representatives by profile; launch one new service per profile; replay sequentially on that new Worker group. Require different observed process_start_identity for every rank; container-local PIDs may repeat. Do not reuse old source snapshots."
+  "cross_process_execution": "Group representatives by profile; launch one new service per profile; replay sequentially on that new Worker group. Require different observed process_start_identity for every rank; container-local PIDs may repeat. Do not reuse old source snapshots.",
+  "p2_evidence": {
+    "status": "DEVELOPMENT_A2_HANDSHAKE_AND_DCAT_SMOKE_PASSED",
+    "source_manifest_sha256": "447f8e104e42b88d11cfea0dcccc9d720e07438b4cda4d802878c039165d3cfa",
+    "originals": [
+      {
+        "path": "experiments/q38_a2_full_20261201/evidence/reopen447f/dcat-smoke.json",
+        "sha256": "476095831730b9cb9f547b9c568397a65edf3f0cb42bb6ab38c36e0c031939a0"
+      },
+      {
+        "path": "experiments/q38_a2_full_20261201/evidence/reopen447f/dcat-acceptance-l3.json",
+        "sha256": "eeec1e89b1cbac7ded2ffd907568457b6b9c32e04e7d261a554b7474c4ddb7b0"
+      }
+    ],
+    "final_identity_regression_required": true
+  },
+  "profile_order": [
+    "text_1024_tokens4",
+    "vision_deterministic_64_tokens4",
+    "text_1024_tokens16",
+    "text_1024_batch8_tokens4",
+    "text_8192_tokens4"
+  ],
+  "resume_policy": "Reuse independently reviewed mechanisms only with identical frozen source/deployment identity; resume at interrupted mechanism; never reuse partial cycles"
 }

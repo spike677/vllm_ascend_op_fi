@@ -1,0 +1,143 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796181104606731526",
+  "controller": null,
+  "jobs": [
+    {
+      "case": "public_core",
+      "exit": {
+        "started_epoch": 1796181114.9872627,
+        "job_env_sha256": "28d4f8d8a993ecb7a4c9da0ed0485ff9373e458c9a5ff0ef745483375619855d",
+        "exit_code": 0,
+        "seconds": 1088.4652831554413
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796181104606731526/public_core/evidence/product_http_22.json",
+        "bytes": 1770380,
+        "sha256": "04c44c8a4c01fa84ff48c2c60218ece5d275c60a57ec5261a34c5b36e7d88484",
+        "status": "HTTP_PRODUCT_TWO_SCOPES_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "447f8e104e42b88d11cfea0dcccc9d720e07438b4cda4d802878c039165d3cfa",
+        "scopes": [
+          {
+            "scope": 0
+          },
+          {
+            "scope": 1
+          }
+        ]
+      }
+    },
+    {
+      "case": "wave_approved_scale",
+      "exit": null,
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796181104606731526/wave_approved_scale/evidence/report.json",
+        "bytes": 8361022,
+        "sha256": "34f0bfc6a8699ae4969dbed05e4469ea6e59c469b2fc1fc520e5bbfa9746c20a",
+        "status": "STARTED",
+        "error": "None",
+        "source_manifest_sha256": "447f8e104e42b88d11cfea0dcccc9d720e07438b4cda4d802878c039165d3cfa",
+        "scopes": []
+      },
+      "mechanisms": [
+        {
+          "mechanism": "10.qmm_pertoken_scale_gain",
+          "status": null,
+          "scopes": 2
+        }
+      ]
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-02T03:11:44.974464+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-02T03:11:46.051614+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-inplacerandom-d5",
+      "id": "d4ccce4b89a12c376dc74ed108813662a04f95a624659ef91843a520602dab7b",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T03:12:48.132102+00:00",
+      "event": "stop",
+      "container": "/atk_q_l1loss-4bed71fe22b64820ada20cf683ba5ddd-smoke_dev2_slot0_318a1ef4",
+      "id": "55b32410b5dcfe585e9f8a04db1b40fbfbb529182e95a4fb385a2120c78e090b",
+      "image": "cann:9.1.0-910b-torch2.10.0_npu-atk26.7.8",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T03:14:26.092233+00:00",
+      "event": "stop",
+      "container": "/atk_q_l1loss-4bed71fe22b64820ada20cf683ba5ddd-smoke_dev2_slot0_4b0ac769",
+      "id": "a49b15298921ffa85fdb5f18cfd88dc6007d46f6d581b3dcb5f266a6f307ef25",
+      "image": "cann:9.1.0-910b-torch2.10.0_npu-atk26.7.8",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T03:16:04.738438+00:00",
+      "event": "stop",
+      "container": "/atk_q_l1loss-4bed71fe22b64820ada20cf683ba5ddd_dev5_slot0_d9eab3e3",
+      "id": "06797ba63eda961db0f25ba88f1d21ac730009a89123644b4d0f7b318073a63c",
+      "image": "cann:9.1.0-910b-torch2.10.0_npu-atk26.7.8",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T03:16:57.231682+00:00",
+      "event": "stop",
+      "container": "/atk_q_l1loss-4bed71fe22b64820ada20cf683ba5ddd_dev2_slot0_0235208f",
+      "id": "181cd979a656788bc79e84d2df67241159b9fe5d78da48d9774b694686556fe0",
+      "image": "cann:9.1.0-910b-torch2.10.0_npu-atk26.7.8",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T03:37:42.438605+00:00",
+      "event": "stop",
+      "container": "/atk_q_l1loss-13faaddd-smoke_dev5_slot0_98cc51bd",
+      "id": "490ba3b8bd87083a42c7b3745519fe7572122bec505c16d10727d8d7b291d310",
+      "image": "cann:9.1.0-910b-torch2.10.0_npu-atk26.7.8",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    }
+  ]
+}

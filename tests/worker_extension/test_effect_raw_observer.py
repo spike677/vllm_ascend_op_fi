@@ -5,6 +5,16 @@ from tools.effect_raw_observer import ModelEffectObserver
 
 
 class Observer(unittest.TestCase):
+    def test_missing_baseline_identity_records_failure_without_killing_engine(self):
+        o,r=self.setup_observer();o.begin('baseline')
+        self.forward(o,[[0,1,2,3,4],[4,3,2,1,0]]);o.end()
+        r.requests['a'].prompt_token_ids=[99]
+        o.begin('repeat1');out=self.forward(o,[[0,1,2,3,4],[4,3,2,1,0]])
+        self.assertEqual(out.sampled_token_ids.tolist(),[[4],[0]])
+        phase=o.end();self.assertEqual(phase['observation_errors'][0]['reason'],'EFFECT_BASELINE_POSITION_MISSING')
+        self.assertIn('baseline_prompts',phase['observation_errors'][0])
+        self.assertEqual(o.close()['retained_tensor_bytes'],0)
+
     def test_event_join_failure_is_evidence_failure_not_engine_failure(self):
         o,r=self.setup_observer()
         class BrokenReader:

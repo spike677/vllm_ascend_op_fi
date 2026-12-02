@@ -1,0 +1,59 @@
+# EFFECT-RAW 分类接线进度（开发记录）
+
+依据 next-stage-20261202.txt；冻结基线仍为 c6d7f450，最终身份尚未冻结。以下均为 A2 / Qwen3.8 W8A8 / 0.26 / CANN 9.1 / TP2（卡 2、5）开发证据，不授予 A3 或最终身份资格。
+
+| 类别 | 首项 | 当前结果 |
+| --- | --- | --- |
+| 文本公共入口 | 18.api_half、22.wrong_row | owner A/B/B 三循环开发审查通过；最终身份待回归 |
+| 视觉 | 17.spatial_padding | 修正图片关联后三循环独立审查通过；其余 8 项接入同一工具，待最终身份实测 |
+| 非有限 | 39.output_proxy | 全量计数与首次边界关联工具已写，A2 三循环运行中 |
+| Native | 20.buffer_substitute | 复用既有 Native 库的三循环入口已准备，待非有限首项完成 |
+| 持久区 | external.row21_param_perturb | 待接三循环 |
+| 通信 | 第 38 行通信入口 | 待接三循环 |
+
+## 视觉首轮失败的确定原因
+
+窗口 p1-1796183116773621648，源码清单 SHA bdf45fe58a1f7c468753f74205d8a66465438dbb877f78fa77979a1996ba3406，耗时 401.59 秒。原 product_http_17.json SHA d94e544e2c95ea32c40ed2f99c45013ba220dfe27a796dab9ea474ed2bf02397。原有两个 owner 完成后，新增三循环在第一个循环的 repeat1 阶段遇到 EFFECT_BASELINE_POSITION_MISSING；尚未 enable，不能归因于故障机制。
+
+固定镜像 sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702 的 vllm/renderers/base.py，文件 SHA d3f748aafa3729fa0a27f29ed7e845e60460148a18c11c893ba02c638e9fd644，在 `_process_mm_uuids` 中明确规定：图片处理缓存为零且 prefix cache 关闭时，改用 `<mm_req_id>-<modality>-<index>`，覆盖用户提供的 UUID。input_processor.py 又将该标识传到 MultiModalFeatureSpec.identifier。因此相同图片的新请求不具有相同缓存标识。
+
+修正仅在工具层：保留 runtime_image_identifiers 作为请求追溯；对 Worker 实际 MultiModalFeatureSpec.data 中 pixel_values、image_grid_thw 及其他字段计算内容 SHA，作为跨阶段图片身份。用真实 API ID、prompt token、处理后图片内容和两 rank 进行关联。命中记录另核对真实 runtime identifier 与该内容身份的映射。未开启任何缓存，未给产品注入人工请求清单。缺失关联保留为明确失败证据，不在模型 hook 中用该审查错误杀死引擎。
+
+修正后 38 项相关 CPU 通过；重跑窗口 p1-1796183841428091651，清单 SHA 01f5885998c8461b36b01b2c7b9e3307d7bde7af4113baef9fd462cce48a3feb，644.63 秒、exit 0。独立拉回审查 effect-visual17-three-cycle-review.json 为 PASSED：owner A=e20ebfa9…、owner B=0e487d5b…，第三循环复用 B；每 rank 每循环 16 次 eligible/applied/changed/consumed/restored，failed=0、changed_elements=294128（自由生成 8 请求和 reference-forced 8 请求）。fault 阶段 8 题 × 4 位置的完整 logits、hidden、命中指纹三循环一致；消费者、区域恢复、金丝雀、OFF/health 和资源归零均有原件。图片编码器只在实际 prefill 调用触发，不虚构 decode 图片调用。
+
+本地原件及 SHA 映射在 evidence/vis01/sources.json；一页总结 2792 字节，SHA 6774aa22f8751ad489732afacbcf56c9d984d5cec0e5125923acbb655ad8292a。该窗口北京时间 11:57:21 开始，12:08:16 结束并解除隔离，没有额外停止外部实例。其余 8 项视觉三循环桥接已完成工具接线，相关 31 项 CPU 通过，不能据此标为实机通过。
+
+下一窗口 p1-1796184541519392133 在卡 2/5 验证 39op；源码清单 SHA e69126b3466d8ca338f4e0423088a9dd3f57268692bedbaaec30e78710a2b1e7，与视觉快照分别登记。
+
+39op 已完成并独立审查通过：effect-nonfinite39-complete-review.json / evidence/nan02/sources.json，981.85 秒，exit 0。owner A=0c4d9fcc…、B=f91742ad…、第三循环同 B 同 Worker；每循环每 rank 的 observed/eligible/attempted/applied/changed/consumed/restored 均 19456，failed=0，changed_elements=19456。三个循环完整 logits、hidden、实际命中位置指纹一致，消费者与三项恢复通过。每循环 64 个 rank-请求-位置记录：每位置完整词表 248320 个 NaN，首次词表下标 0；首次观测模块是 language_model.model.layers.0.linear_attn.norm，不将该模块宣称为 kernel 根因。非有限位置的 NLL/KL 不可用。
+
+原始 effect_39.json 为 422368307 字节、SHA 7c7566e5b132e8ae7b11dbcf789eca7e3a38f20bec4a5d4a8d77c76ebb3772c9；一页总结 2747 字节、SHA d3f909684c8f3febeac7ae638e1f434412e2193bd1ab61d3ab71032147f21537。窗口北京时间 12:09:01—12:25:36；停止卡 5 inplaceuniform、卡 2 op14-op6 外部实例，名称/镜像/完整 ID 见 effect-nonfinite39-window.json；12:25:36 已撤销监控，未修改派发配置。
+
+Native 20 首代表随后启动：p1-1796185602545014424，清单 SHA 2ff9fbacc6a16b15d78608ce2144f3d5c285377f5c824ed38acce72946b36b96。尚待结果，不作为通过证据。
+
+首轮隔离：北京时间 11:45:17 开始，11:52:09 结束；停止仅占卡 2 的 pt-930-pointwise-inplacenormaltensor-d2 和仅占卡 5 的 pt-930-pointwise-inplacerandom-d5，镜像均为 cann:9.3.0-910b-ttk。未改派发配置、未删除容器；窗口结束停止监控。绝对时间与容器 ID 见 visual-first-window-failed.json。
+
+## 第 10 行旧窗口审查勘误
+
+owner-reopen-scale-review.json 保留旧的 SIDECARS_RANK_0/1 失败结论。原件包含两个验收 owner 和一个独立真实 dcat CLI 冒烟 owner；审查器原先把三个混计。修正审查器后，只有 CLI 机制、owner、rank、资源归零和 audit 全部吻合才允许剥离该额外记录，未知额外记录仍拒绝。
+
+owner-reopen-scale-review-r2.json 重新审查同一原件，SHA b12956a1ffb1e0d15098afd899038406e15f16a8eb550a3d6165bdb6818bb63c；两个 owner 的每 rank eligible/applied/changed/consumed/restored 均为 1216，failed=0，changed_elements=110960，完整恢复通过。它仍是两 owner 旧开发证据，不能替代本轮三循环和最终冻结回归。
+
+## 不变门禁
+
+2026-12-02 接线补充（尚非全部实机通过）：
+
+- Native 首代表选 20，使用原 d9aa0d94… 库和真实 residual → DynamicQuant → QMM 证据。41 的采集另保留实际 `PREFILL_DIRECT_KV_NOT_PAGED_DECODE` 事件；要求每题 prefill 确有不适用记录、后续每个 decode 均命中，未知理由或遗漏仍失败。相关 31 项 CPU 通过。
+- 持久区先接第 21 行：真实区域写入仍只计一次，实际 QMM 读取逐次记录位置，不能把 reader 次数伪装为重复写入。采集通过现有 PersistentIngress；关闭期间的 OFF/health 走可信、独占且排空后的 canary 窗口，公共入口不恢复接流。26 项相关 CPU 通过，宿主重开例外待批准，未做持久区三循环实机。
+- 通信入口代表已接 16-token EFFECT-RAW，并保留原长前缀。审查要求 8 题 × 16 位置；不能借用 4-token 记录，也不扩展旧公共能力的生成范围。39 项相关 CPU 通过，尚未实机；原生 HCCL 变体须等首代表通过后接入。
+- `effect-nonfinite39-three-cycle-review.json` / `evidence/nan01` 是运行未结束时的部分抓取：当时只落下第一个循环的检查点，缺少 EFFECT-RAW 文件，审查自然返回 `THREE_CYCLES_REQUIRED`。保留这份原件，不将它定性为机制失败，也不覆盖；完成后另抓完整原件审查。
+
+B8 逐位一致，无底噪豁免。非有限结果记录数量、首个词表位置和首次观测模块，不计算 NLL/KL。第 3 行 k=3 是冻结前最后一项机制改动；第 29 行排在 P5 之后。剩余 harness、49 项最终身份回归、16 个跨进程代表、正式 L3/cfe/census/效果表与 P5 尚未完成。
+
+## 持久宿主的待批准最小例外
+
+CPU 原件 cpu-1796184110600927100.json：同一个 PersistentProductClient 完成 enable/disable/detach 后再次 enable，在 1 rank、2 rank 都被 NEW_CLIENT_REQUIRED_AFTER_PREPARE_ATTEMPT 拒绝。该子类覆盖 enable，未执行父类已修复的 `_renew_restored_cycle`。
+
+已请求允许在 persistent_product_host.py 的 enable 中、设置 bound 之前增加两行：若存在前一循环的非 rollback 恢复记录，调用现有 `_renew_restored_cycle()`。该函数已核对完整恢复、实际子客户端释放、Worker 启动身份，保留原 owner 并创建新的底层客户端。尚未修改该宿主文件。由于当前任务只允许 product_host.py 与第 3 行相关文件变化，批准前保留失败测试，不隐藏或跳过。其余类别的工具和实机工作不受此确认阻塞。
+
+完整 CPU 检查 cpu-1796185449970188200.json：475 tests，2 个有理由的历史 skip；唯一失败测试是本节的持久宿主重开，两个 subtest（1 rank、2 rank）各报一次错误，其余通过。当前门禁为 NOT_PASSED，不能冻结。`git diff --name-only c6d7f450 -- src fault_injection` 仍只列 product_host.py。

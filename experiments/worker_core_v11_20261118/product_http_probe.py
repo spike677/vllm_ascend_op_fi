@@ -43,21 +43,25 @@ def effect_payload(prompts,sampling):
 def visual_effect_payload(prompt,image,sampling):
     payload=effect_payload(None,sampling)
     payload.pop('prompt')
-    payload.update(logprobs=True,top_logprobs=sampling['logprobs'],messages=[
+    payload.update(return_token_ids=True,messages=[
         dict(role='user',content=[dict(type='image_url',image_url={'url':image}),
                                   dict(type='text',text=prompt)])])
+    if 'logprobs' in sampling:payload.update(logprobs=True,top_logprobs=sampling['logprobs'])
     return payload
 
 
-def visual_effect_reply(ex,prompts,sampling,images):
+def visual_effect_reply(ex,prompts,sampling,images,image_identities=None):
     # Preserve each real API reply. The aggregate index only records request order.
-    replies=[];choices=[]
+    replies=[];choices=[];timings=[]
     for index,prompt in enumerate(prompts):
+        started=time.monotonic()
         reply=ex.post('/v1/chat/completions',visual_effect_payload(prompt,images[1+index%2],sampling))
         if len(reply.get('choices',[]))!=1:raise ValueError('VISUAL_SINGLE_CHOICE_REQUIRED')
         replies.append(reply)
-        choices.append(dict(reply['choices'][0],index=index))
-    return dict(choices=choices,raw_api_replies=replies,aggregation='SERIAL_IMAGE_REQUEST_ORDER')
+        choices.append(dict(reply['choices'][0],index=index,api_request_id=reply.get('id'),prompt_token_ids=reply.get('prompt_token_ids')))
+        if image_identities is not None:choices[-1]['image_identity']=image_identities[1+index%2]
+        timings.append(dict(index=index,seconds=time.monotonic()-started,api_request_id=reply.get('id'),includes_queue_time=True))
+    return dict(choices=choices,raw_api_replies=replies,request_timings=timings,aggregation='SERIAL_IMAGE_REQUEST_ORDER')
 
 
 class HTTPExecutor:
@@ -335,7 +339,9 @@ def main():
                     return ProductClient.from_deployment(ex,paths[key],operator='product-acceptance',
                         run_canary=lambda spec:[inference(p) for p in spec['prompt']] if batch else inference(spec['prompt']),drain=lambda:None,timeout=120)
                 def send_effect(prompts,sampling):
-                    if visual:return visual_effect_reply(ex,prompts,sampling,images)
+                    if visual:return visual_effect_reply(ex,prompts,sampling,images,
+                        [dict(pixel_sha256=pixel,encoded_sha256=hashlib.sha256(base64.b64decode(data.split(',',1)[1])).hexdigest())
+                         for pixel,data in zip(report['image_pixel_sha256'],images)])
                     if a.effect_raw:
                         def send_one(item):
                             i,prompt=item;start=time.monotonic()
@@ -359,20 +365,22 @@ def main():
                     choices=[]
                     try:
                         for i,prompt in enumerate(prompts):
-                            payload=effect_payload(prompt,sampling);payload.pop('logprobs')
+                            payload=effect_payload(prompt,sampling);payload.pop('logprobs',None)
+                            if a.effect_raw:payload['return_token_ids']=True
+                            started=time.monotonic()
                             reply=ex.post('/v1/completions',payload)
                             assert len(reply['choices'])==1
-                            choices.append(dict(reply['choices'][0],index=i))
+                            choices.append(dict(reply['choices'][0],index=i,request_seconds=time.monotonic()-started,api_request_id=reply.get('id')))
                     finally:
                         trace=ex.collective_rpc('rows_control',args=('trace_stop',{}))
                     from tools.nonfinite_effect import validate
                     validate(trace,ranks=identity['tp'],steps=len(prompts)*sampling['max_tokens'])
-                    return dict(choices=choices,nonfinite_logits=dict(tp=identity['tp'],max_tokens=sampling['max_tokens'],ranks=trace),probabilities='UNAVAILABLE_NONFINITE_LOGITS')
+                    return dict(choices=choices,nonfinite_logits=dict(tp=identity['tp'],max_tokens=sampling['max_tokens'],ranks=trace),probabilities='UNAVAILABLE_NONFINITE_LOGITS',
+                        request_timings=[dict(index=c['index'],seconds=c['request_seconds'],api_request_id=c['api_request_id'],includes_queue_time=True) for c in choices])
                 prompts=['Name a city with a river.','Explain how a bicycle moves.','What is seven plus six?']
                 if batch:prompts=['Explain briefly '+t for t in ['weather','cities','plants','rivers','physics','music','bikes','oceans']]
                 collector_factory=None
                 if a.effect_raw:
-                    assert not visual and mechanism!='39.output_proxy','EFFECT_RAW_SITE_JOIN_PENDING'
                     from tools.effect_raw_questions import manifest as question_manifest
                     from tools.effect_raw_adapter import ScalarCollector
                     questions=question_manifest(True)
@@ -390,7 +398,7 @@ def main():
                         target=root/('EFFECT-RAW-'+key+'-'+session.owner+'-cycle'+str(session.effect_cycle)+'.json')
                         return ScalarCollector(lambda action,**options:ex.collective_rpc('demoncat_acceptance_bootstrap',args=(action,options)),
                             session,mechanism=mechanism,implementation_sha256=source_sha,questions=questions,output=target,batch=batch,
-                            prompt_sender=lambda payload:ex.post('/v1/completions',payload),fault_prompt_limitation=prompt_limitation)
+                            prompt_sender=None if visual or mechanism=='39.output_proxy' else lambda payload:ex.post('/v1/completions',payload),fault_prompt_limitation=prompt_limitation,visual=visual)
                 if mechanism=='18.api_half' and os.environ.get('DCAT_JOB_CASE')=='public_core':
                     from dcat_smoke import run as dcat_run
                     other=ProductClient.from_deployment(ex,paths['22'],operator='product-acceptance',run_canary=lambda spec:inference(spec['prompt']),drain=lambda:None,timeout=120) if '22' in paths else None

@@ -1,0 +1,85 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796183116773621648",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796183116773621648/effect_visual",
+        "exit_code": 2
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-02T03:52:09.606300+00:00"
+  },
+  "jobs": [
+    {
+      "case": "effect_visual",
+      "exit": {
+        "started_epoch": 1796183127.153251,
+        "job_env_sha256": "16c727b9c3f99ca4a22059169e9207b62dce03a8a8159982e658dbd33498a2f9",
+        "exit_code": 2,
+        "seconds": 401.5899705886841
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796183116773621648/effect_visual/evidence/product_http_17.json",
+        "bytes": 698102,
+        "sha256": "d94e544e2c95ea32c40ed2f99c45013ba220dfe27a796dab9ea474ed2bf02397",
+        "status": "FAILED",
+        "error": "RuntimeError('HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\\\"error\\\\\":{\\\\\"message\\\\\":\\\\\"EngineCore encountered an issue. See stack trace (above) for the root cause.\\\\\",\\\\\"type\\\\\":\\\\\"InternalServerError\\\\\",\\\\\"param\\\\\":null,\\\\\"code\\\\\":500}}\", \"body_truncated\": false}')",
+        "source_manifest_sha256": "bdf45fe58a1f7c468753f74205d8a66465438dbb877f78fa77979a1996ba3406",
+        "scopes": [
+          {
+            "scope": 0
+          },
+          {
+            "scope": 1
+          }
+        ]
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-02T03:45:17.140006+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 1800,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-02T03:45:28.167712+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-inplacenormaltensor-d2",
+      "id": "853cf80a323d504dab481c37e7f1bdbdceec80f484f67025d6afb005a200c3fb",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T03:45:34.049441+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-inplacerandom-d5",
+      "id": "1f2cb60e03d5ff68e527790f6045201493e1568d42c8ce5d7dfc984ad755b3d2",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T03:52:09.593781+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

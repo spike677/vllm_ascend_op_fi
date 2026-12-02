@@ -1,0 +1,85 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796184541519392133",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796184541519392133/effect_nonfinite",
+        "exit_code": 0
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-02T04:25:36.899038+00:00"
+  },
+  "jobs": [
+    {
+      "case": "effect_nonfinite",
+      "exit": {
+        "started_epoch": 1796184551.9093657,
+        "job_env_sha256": "508fce378bcd99f74c88725ca54d062f32d9a96ae63421e5b61c19a115d6eca8",
+        "exit_code": 0,
+        "seconds": 981.8498570919037
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796184541519392133/effect_nonfinite/evidence/product_http_39.json",
+        "bytes": 54602195,
+        "sha256": "9a19ae0b3599e236794b87f936cddfb28bf8948ab86a738bebb09d29645a08e4",
+        "status": "HTTP_PRODUCT_TWO_SCOPES_PENDING_REVIEW",
+        "error": "None",
+        "source_manifest_sha256": "e69126b3466d8ca338f4e0423088a9dd3f57268692bedbaaec30e78710a2b1e7",
+        "scopes": [
+          {
+            "scope": 0
+          },
+          {
+            "scope": 1
+          }
+        ]
+      }
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-02T04:09:01.895951+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 1800,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-02T04:09:02.939907+00:00",
+      "event": "stop",
+      "container": "/pt-930-pointwise-inplaceuniform-d5",
+      "id": "911486c06b4a9cd051514abaceffa0b9f3fe5e58dd2d97b2e7bfbc80b15c4359",
+      "image": "cann:9.3.0-910b-ttk",
+      "cards": [
+        5
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T04:09:03.550745+00:00",
+      "event": "stop",
+      "container": "/ptq_112f5b7663f7759c_op14-op6-pf-01_dev2_slot0_7c2c96fe",
+      "id": "9c4bce697a0930be41e0e580112c1d14fbb36038143d3e80c170c55db639f7f7",
+      "image": "cann:9.3.0-910b-ttk-atk26.7.8-campaign",
+      "cards": [
+        2
+      ],
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "utc": "2026-12-02T04:25:36.843352+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}

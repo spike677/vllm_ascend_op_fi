@@ -50,3 +50,25 @@ class BoundaryObserver:
     def close(self):
         for hook in self.hooks:hook.remove()
         self.hooks.clear()
+
+
+def join_scalar_rows(workers,boundary,*,steps):
+    """Cross-check independent module trace against full-vocabulary scalar rows."""
+    validate(boundary['ranks'],ranks=2,steps=steps)
+    if sorted(w.get('rank') for w in workers)!=[0,1]:raise ValueError('NONFINITE_SCALAR_RANKS_REQUIRED')
+    joined=[]
+    for worker in workers:
+        phase=next(p for p in worker['phases'] if p['phase']=='fault')
+        trace=next(r for r in boundary['ranks'] if r['rank']==worker['rank'])
+        if len(phase['logits'])!=steps:raise ValueError('NONFINITE_SCALAR_STEPS_REQUIRED')
+        for row,step in zip(phase['logits'],trace['logits']):
+            s=row['statistics'];nonfinite=s['fault_nonfinite']
+            if nonfinite!=step[0]['nonfinite']:raise ValueError('NONFINITE_SCALAR_TRACE_DISAGREEMENT')
+            if nonfinite['nan']+nonfinite['posinf']+nonfinite['neginf']:
+                if (s.get('statistics_status')!='UNAVAILABLE_NONFINITE'
+                        or any(s.get(k) is not None for k in ('fault_nll','base_nll','kl_base_fault','js'))
+                        or type(s.get('fault_first_nonfinite_index')) is not int):
+                    raise ValueError('NONFINITE_PROBABILITY_OR_POSITION_INVALID')
+                joined.append(dict(rank=worker['rank'],logical_request=row['logical_request'],
+                    generation_position=row['position'],first_vocab_index=s['fault_first_nonfinite_index'],counts=nonfinite))
+    return joined
