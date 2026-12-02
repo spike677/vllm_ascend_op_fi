@@ -19,6 +19,9 @@ for job in sorted(root.iterdir()):
   file=ev/name
   if not file.exists():continue
   raw=file.read_bytes();data=json.loads(raw)
+  if name=='persistent_census.json' and isinstance(data,list):
+   r['persistent_census']=dict(path=str(file),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),rank_entries=len(data))
+   continue
   r['receipt']=dict(path=str(file),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),status=data.get('status'),error=str(data.get('error'))[-1500:],source_manifest_sha256=data.get('source_manifest_sha256'),scopes=[])
   for scope in data.get('scopes',[]):
    r['receipt']['scopes'].append({k:scope[k] for k in ('scope','owner_index','owner','recovery_exact','all_positions_changed','audit') if k in scope})
