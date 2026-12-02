@@ -163,8 +163,12 @@ def verify_closing(record,closing_ref,base=None):
     resolved=resolve(record,base)
     if resolved is None:return True
     service,case=resolved;closing=original(closing_ref,base)
+    if closing.get('invalidated') is True:
+        raise ValueError('SERVICE_SEGMENT_INVALIDATED')
     if closing.get('schema') == 'dcat.item.closing.v1':
         return verify_item_closing(record, closing, base)
+    if closing.get('schema') == 'dcat.service.checkpoint.v1':
+        return verify_checkpoint(record, closing, base)
     if (closing.get('schema')!='dcat.service.closing.v1'
             or closing.get('baseline_sha256')!=record['service_baseline']['sha256']):
         raise ValueError('SERVICE_CLOSING_BASELINE_MISMATCH')
@@ -175,8 +179,40 @@ def verify_closing(record,closing_ref,base=None):
             or any(r.get('service_cache_bytes')!=0 or type(r.get('released_cpu_bytes')) is not int
                    or r['released_cpu_bytes']<=0 for r in release)):
         raise ValueError('SERVICE_CLOSING_CACHE_RELEASE_UNPROVEN')
-    # Every declared stimulus subset must be checked, even if this mechanism
-    # uses only one. An incomplete service end cannot qualify earlier items.
+    return verify_observation_cases(service, closing)
+
+
+def verify_checkpoint(record, checkpoint, base=None):
+    if checkpoint.get('schema') != 'dcat.service.checkpoint.v1' or checkpoint.get('invalidated') is True:
+        raise ValueError('CHECKPOINT_INVALID')
+    service, _ = resolve(record, base)
+    for key in ('implementation_sha256','tool_manifest_sha256','worker_identity','profile'):
+        if checkpoint.get(key) != service[key]:
+            raise ValueError('CHECKPOINT_IDENTITY_MISMATCH:'+key)
+    if checkpoint.get('baseline_sha256') != record['service_baseline']['sha256']:
+        raise ValueError('CHECKPOINT_BASELINE_MISMATCH')
+    audit = checkpoint.get('resource_audit', [])
+    if (sorted(r.get('rank',-1) for r in audit) != [0,1]
+            or any(type(r.get(k)) is not int or r[k] != 0 for r in audit
+                   for k in ('leases','owners','bindings','wrappers'))):
+        raise ValueError('CHECKPOINT_RESOURCE_ZERO_UNPROVEN')
+    refs = checkpoint.get('completed_items', [])
+    if (not refs or len(refs) % 6 or checkpoint.get('completed_count') != len(refs)):
+        raise ValueError('CHECKPOINT_SIX_ITEM_BOUNDARY_REQUIRED')
+    certificates = [original(ref, base) for ref in refs]
+    names = [c.get('mechanism') for c in certificates]
+    if len(names) != len(set(names)) or any(c.get('schema') != 'dcat.item.closing.v1' for c in certificates):
+        raise ValueError('CHECKPOINT_DISTINCT_ITEM_PROOFS_REQUIRED')
+    matched = [c for c in certificates if c.get('mechanism') == record['mechanism']]
+    if len(matched) != 1:
+        raise ValueError('ITEM_AFTER_CHECKPOINT_NOT_COVERED')
+    verify_item_closing(record, matched[0], base)
+    return verify_observation_cases(service, checkpoint)
+
+
+def verify_observation_cases(service, closing):
+    # A segment checkpoint and a normal service end cover every stimulus set.
+    # Checkpoints retain the baseline cache; only a normal end releases it.
     if set(closing.get('cases',{}))!=set(service['cases']):
         raise ValueError('SERVICE_CLOSING_ALL_CASES_REQUIRED')
     from .effect_recovery import review_recovery

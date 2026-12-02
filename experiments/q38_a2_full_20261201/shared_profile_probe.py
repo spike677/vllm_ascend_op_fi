@@ -188,6 +188,10 @@ def main():
                     item['unsafe_continuation']=traceback.format_exc();save();raise
             finally:
                 item['wall_seconds']=time.monotonic()-started;save()
+            if service_capture is not None and service_capture.checkpoint_due():
+                report.setdefault('segment_checkpoints',[]).append(
+                    service_capture.segment_checkpoint(suite('audit')))
+                save()
         if service_capture is not None:
             report['service_closing']=service_capture.close()
             for item in report['mechanisms']:

@@ -29,6 +29,9 @@ def verify(record, base):
         service_closing=bundle.get('service_closing'),base=base)
     if checked['status']!='PASSED':raise Refusal('CONSISTENCY_NOT_PASSED:'+','.join(checked['issues']))
     raw=original(bundle.get('product_effect_raw'))
+    if any('service_baseline' in cycle for cycle in cycles):
+        if raw.get('service_closing') != bundle.get('service_closing'):
+            raise Refusal('CONSISTENCY_CLOSING_REFERENCE_MISMATCH')
     scopes=raw.get('scopes',[])+([raw['reopen_scope']] if raw.get('reopen_scope') else [])
     if len(scopes)!=3:raise Refusal('CONSISTENCY_RECOVERY_THREE_CYCLES_REQUIRED')
     for i,(scope,cycle) in enumerate(zip(scopes,cycles)):

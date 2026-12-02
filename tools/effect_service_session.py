@@ -22,6 +22,9 @@ class ServiceCapture:
         self.record=dict(schema='dcat.service.baseline.v1',**identities,worker_identity=worker_identity,profile=profile,cases={})
         self.reference=None
         self.failure_containment=False
+        self.item_certificates=[]
+        self.checkpoint_covered=0
+        self.checkpoints=[]
 
     def prepare(self,plans):
         global ACTIVE
@@ -90,8 +93,8 @@ class ServiceCapture:
     def defer(self,result,target):
         if not self.reference:raise ValueError('SERVICE_BASELINE_NOT_READY')
         target=Path(target)
-        self.pending.append((result,target))
         if self.cross:
+            self.pending.append((result,target))
             return dict(status='PENDING_SERVICE_CLOSING',qualification_granted=False,raw=original(target.with_suffix('.pending.json'),result))
         # Seal only the already completed three-cycle facts. No inference or
         # extra lifecycle operation is introduced by this evidence checkpoint.
@@ -108,8 +111,63 @@ class ServiceCapture:
             raise ValueError('ITEM_CLOSING_NOT_PASSED:'+','.join(result['consistency_review']['issues']))
         page=summarize(result,raw);verify(page)
         target.with_name(target.stem+'_page.json').write_bytes(canonical(page)+b'\n')
+        self.pending.append((result,target))
+        self.item_certificates.append(result['service_closing'])
         return dict(status='ITEM_CLOSED',qualification_granted=False,
             raw=dict(path=str(target),sha256=hashlib.sha256(raw).hexdigest()),closing=result['service_closing'])
+
+    def checkpoint_due(self):
+        return not self.cross and len(self.pending)-self.checkpoint_covered >= 6
+
+    def invalidate_segment(self, record, filename, reason):
+        from tools.effect_consistency import review_files
+        record['invalidated']=True
+        ref=original(self.root/filename,record)
+        for result,target in self.pending[self.checkpoint_covered:]:
+            result['service_closing']=ref
+            result['consistency_review']=review_files(result)
+            target.write_bytes(canonical(result)+b'\n')
+            target.with_name(target.stem+'_page.json').write_bytes(canonical(dict(
+                status='NOT_PASSED',reason=reason,service_closing=ref,
+                registration_ready=False,qualification_granted=False))+b'\n')
+        return ref
+
+    def segment_checkpoint(self, resource_audit):
+        if not self.checkpoint_due():raise ValueError('SEGMENT_CHECKPOINT_NOT_DUE')
+        from tools.effect_failure_guard import clean_ranks
+        from dcatpfi_tools.service_baseline import verify_checkpoint
+        from dcatpfi_tools.records import load
+        from tools.effect_consistency import review_files
+        from tools.product_effect_probe import summarize,verify
+        checkpoint=dict(schema='dcat.service.checkpoint.v1',baseline_sha256=self.reference['sha256'],
+            **{k:self.record[k] for k in ('implementation_sha256','tool_manifest_sha256','worker_identity','profile')},
+            completed_count=len(self.pending),completed_items=list(self.item_certificates),
+            resource_audit=resource_audit,cases={})
+        name='service-checkpoint-'+str(len(self.pending))
+        try:
+            clean_ranks(resource_audit)
+            for case_id,plan in self.plans.items():
+                self.boot('effect_raw_install',owner='segment-check-'+uuid.uuid4().hex,
+                    baseline_cache_key=case_id,request_hidden=bool(plan.get('batched')))
+                self.boot('effect_raw_begin',phase='closing')
+                reply=plan['sender']([q['prompt'] for q in plan['questions']['questions']],plan['sampling'])
+                self.boot('effect_raw_end');workers=self.boot('effect_raw_close')
+                checkpoint['cases'][case_id]=dict(workers=workers,reply=reply)
+            for result,target in self.pending:
+                verify_checkpoint(load(result['scopes'][0]['effect_raw']['path']),checkpoint)
+        except Exception as error:
+            checkpoint['error']=str(error)
+            self.invalidate_segment(checkpoint,name+'-failed.json','SEGMENT_CHECKPOINT_FAILED')
+            raise
+        ref=original(self.root/(name+'.json'),checkpoint)
+        for result,target in self.pending:
+            result['service_closing']=ref
+            result['consistency_review']=review_files(result)
+            raw=canonical(result)+b'\n';target.write_bytes(raw)
+            page=summarize(result,raw);verify(page)
+            target.with_name(target.stem+'_page.json').write_bytes(canonical(page)+b'\n')
+        self.checkpoint_covered=len(self.pending);self.checkpoints.append(ref)
+        return ref
 
     def checkpoint(self,label):
         """Failure continuation check, not a replacement baseline or final closing."""
@@ -177,16 +235,8 @@ class ServiceCapture:
         except Exception as error:
             closing['collection_error']=str(error)
             if closing.get('drift_detected'):
-                # Known normal-end drift invalidates EVERY completed item.
-                ref=original(self.root/'service-closing.json',closing)
-                from tools.effect_consistency import review_files
-                for result,target in self.pending:
-                    result['service_closing']=ref
-                    result['consistency_review']=review_files(result)
-                    target.write_bytes(canonical(result)+b'\n')
-                    target.with_name(target.stem+'_page.json').write_bytes(canonical(dict(
-                        status='NOT_PASSED',reason='SERVICE_CLOSING_DRIFT',service_closing=ref,
-                        registration_ready=False,qualification_granted=False))+b'\n')
+                # The latest verified checkpoint protects its completed prefix.
+                self.invalidate_segment(closing,'service-closing.json','SERVICE_CLOSING_DRIFT')
             elif not (self.root/'service-closing.json').exists():
                 # An interrupted service end is not fabricated as a normal one.
                 # Previously sealed item proofs remain; the interrupted item has none.
