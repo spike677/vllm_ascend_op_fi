@@ -33,8 +33,32 @@ class ApprovedQuantSite(QuantCallSite):
                 'APPROVED_QUANT_BF16_TOKEN_MATRIX_REQUIRED')
         with _disable_current_modes():
             value = getattr(math, self.variant)(x) if self.fault else x
+            arithmetic = None
             if self.fault:
                 reference=getattr(math,self.variant)(x.detach().cpu())
+                if self.variant == 'faulty_requant_half':
+                    # The approved definition is round-to-nearest-even with the
+                    # CPU Torch reference. Device division can cross half ties;
+                    # do not loosen the elementwise requirement or change gain.
+                    device_value=value.detach().cpu()
+                    changed=(device_value != reference).flatten()
+                    indices=changed.nonzero().flatten()[:8]
+                    cpu_x=x.detach().cpu();cpu_y=cpu_x.float()*.5
+                    cpu_scale=(cpu_y.abs().amax(-1,keepdim=True)/127).clamp_min(1e-12)
+                    npu_y=x.float()*.5
+                    npu_scale=(npu_y.abs().amax(-1,keepdim=True)/127).clamp_min(1e-12)
+                    npu_ratio=(npu_y/npu_scale).detach().cpu()
+                    cpu_ratio=cpu_y/cpu_scale
+                    arithmetic=dict(execution='torch_cpu_reference_to_original_device',
+                        npu_candidate_changed_elements=int(changed.sum().item()),
+                        npu_candidate_comparison_only=True,samples=[])
+                    for i in indices.tolist():
+                        row=i//x.shape[-1]
+                        arithmetic['samples'].append(dict(index=i,input=float(cpu_x.flatten()[i]),
+                            cpu_scale=float(cpu_scale[row,0]),npu_scale=float(npu_scale[row,0].item()),
+                            cpu_ratio=float(cpu_ratio.flatten()[i]),npu_ratio=float(npu_ratio.flatten()[i]),
+                            cpu_result=float(reference.flatten()[i]),npu_result=float(device_value.flatten()[i])))
+                    value=reference.to(device=x.device,dtype=x.dtype)
                 require(exact(value.detach().cpu(),reference),'APPROVED_QUANT_CPU_REFERENCE_MISMATCH')
             private = x.clone() if self.fault else x
             token = self.region_leases.acquire(private) if self.fault else None
@@ -42,7 +66,8 @@ class ApprovedQuantSite(QuantCallSite):
                 self.region_leases.write(token, value)
                 require(exact(private, value), 'APPROVED_QUANT_INPUT_READBACK_FAILED')
             self.inputs[id(private)] = dict(original=x, private=private, token=token,
-                site=name, before=fingerprint(x), changed_elements=int((x != value).sum().item()))
+                site=name, before=fingerprint(x), changed_elements=int((x != value).sum().item()),
+                arithmetic=arithmetic)
             return private
 
     def prepare_input(self, name, module, x):
@@ -121,6 +146,7 @@ class ApprovedQuantSite(QuantCallSite):
                     event['changed_elements'] = joined['changed_elements']
                     event.update(dynamic_quant_consumed=True, quantizer='npu::npu_dynamic_quant',
                         modified_input_sha256=fingerprint(x), original_input_sha256=joined['before'])
+                    if joined.get('arithmetic') is not None:event['arithmetic']=joined['arithmetic']
                     before = joined['before']
                 for token in tokens:self.region_leases.consumed(token)
                 self.region_leases.complete(c['stream'])

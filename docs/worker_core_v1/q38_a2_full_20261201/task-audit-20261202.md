@@ -105,3 +105,13 @@
 代码已接入实际SwiGLU、DynamicQuant、QMM、Conv3d边界，参数拒绝前移到任何会话请求之前；capabilities提供部署公共摘要并单列admission_record_sha256。39op效果工具支持实际逐rank逐步非有限统计，不输出伪造概率。完整CPU409项：407通过、2项既有研究入口跳过。
 
 开发NPU窗口 p1-1796173845784136462，源码清单7de0e0f3abae1ab8f9f92fa77f5e5c014d0fc9798446815b675d6ba6b3b2e686，卡2/5，两项有界作业wave_approved_quant与wave_approved_vision；尚未取得结果。P4未冻结，所有最终资格仍为false。
+
+## 2026-12-02 第二轮开发结果
+
+- p1-1796174281999021572：源码清单509f32dad8a02bd6c7eecb0b01968b930b0b385f02297aafd5150b8c753fd32a，量化组696.44秒；第11行失败后停止队列，视觉项未运行。窗口2026-12-02T01:18:02.373444Z开始、01:29:53.841660Z结束，隔离已撤销，没有外部停止记录。
+- 第3行两owner均完整命中：每rank/owner应用、消费、恢复256，failed0；changed为186/189，changed_elements为267939/283387。原SwiGLU输出确实变化，但真实量化/QMM和最终概率均未变化。判为当前组合未产生下游效果，不登记、不替换成其它机制。
+- 第10行两个owner开发审查通过：每rank/owner应用、消费、恢复、changed均1216，failed0；changed_elements110960。CPU参考、真实QMM消费、原Q与scale不变、区域/资源/金丝雀及完整OFF/health均通过，概率变化。耗时约113.6–114.0倍，仅记录。
+- 第11行首个owner故障请求被APPROVED_QUANT_CPU_REFERENCE_MISMATCH阻断，NPU伪量化结果与CPU参考不同，尚无合格恢复回执，不登记。修正采用明确的Torch CPU参考结果送回原设备，由原DynamicQuant/QMM消费，不放宽逐元素门限；另保留NPU候选值、CPU/NPU scale及除法结果的差异样本来定位数值原因。待实机复核，不预判通过。
+- approved-second-review.json同时保留整组失败与各条目开发结论，不能把已完成的第10行篡改成整组通过。
+- 76b13cba固定规范名/别名路由、持久权重只读会话能力回包和真实dcat子进程冒烟工具。完整CPU413项：411通过、2项历史研究测试带理由跳过。此能力回包不授予资格或安装许可。
+- 新窗口p1-1796175098220458002使用清单74eba987b4dcf53c256e012051ee3b27d4bb75708ff21d5765fa9d86795962ef，验证39op和32；与随后第11行的修正分开记源码身份。

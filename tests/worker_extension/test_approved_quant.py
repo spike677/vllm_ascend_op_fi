@@ -37,6 +37,21 @@ class ApprovedMath(unittest.TestCase):
 
 
 class ActualOperandChain(unittest.TestCase):
+    def test_device_candidate_disagreement_never_reaches_consumer(self):
+        from fault_injection.sites import approved_quant
+        x=torch.tensor([[1.0,3.0,-2.0]],dtype=torch.bfloat16)
+        reference=faulty_requant_half(x)
+        leases=RegionLeases('owner',1,stream=lambda:'s',complete=lambda s:None)
+        site=ApprovedQuantSite(None,None,fault=True,region_leases=leases,variant='faulty_requant_half')
+        with patch.object(approved_quant.math,'faulty_requant_half',side_effect=[reference+1,reference]):
+            private=site.leased_input('real.projection',x)
+        self.assertTrue(exact(private,reference))
+        joined=site.inputs[id(private)]
+        self.assertEqual(joined['arithmetic']['npu_candidate_changed_elements'],3)
+        self.assertEqual(joined['arithmetic']['execution'],'torch_cpu_reference_to_original_device')
+        leases.consumed(joined['token']);leases.complete('s');leases.restore(joined['token'])
+        self.assertTrue(exact(private,x));self.assertEqual(leases.count(),0)
+
     def test_each_private_operand_consumed_and_exactly_restored(self):
         for variant in ('act_fn_output_fp16_round','faulty_requant_half','qmm_pertoken_scale_gain'):
             with self.subTest(variant=variant),patch.object(torch,'npu',NS(current_stream=lambda:'s'),create=True):

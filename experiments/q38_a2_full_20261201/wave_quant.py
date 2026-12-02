@@ -130,6 +130,10 @@ def mechanism_name(variant):
 
 
 def variants():
+    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_requant':
+        return [('row11_faulty_requant',requant11_evidence,'model')]
+    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_scale':
+        return [('quant_argument_rowscale',scale10_evidence,'model')]
     if os.environ.get('DCAT_JOB_CASE')=='wave_approved_quant':
         return [('row3_gate_fp16_round',act3_evidence,'model'),('quant_argument_rowscale',scale10_evidence,'model'),('row11_faulty_requant',requant11_evidence,'model')]
     if os.environ.get('DCAT_JOB_CASE')=='wave_approved_vision':

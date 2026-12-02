@@ -11,7 +11,7 @@ class Review(unittest.TestCase):
         trace=[dict(rank=r,hidden=[[dict(finite=True,sha256='a'*64)] for _ in range(4)],logits=[[dict(finite=True,sha256='b'*64)] for _ in range(4)]) for r in (0,1)]
         self.data=dict(status='COMPLETE_PENDING_REVIEW',mechanisms=[])
         for mechanism,variant in [('external.quant_result_saturation','saturation'),('external.row37_rounding_trunc','rounding_trunc')]:
-            item=dict(mechanism=mechanism,missing_permit=dict(exit_code=4),negative_audit=audit,scopes=[])
+            item=dict(mechanism=mechanism,status='TWO_OWNERS_PENDING_REVIEW',missing_permit=dict(exit_code=4),negative_audit=audit,scopes=[])
             side={r:[] for r in (0,1)}
             for index in range(2):
                 owner=mechanism+str(index);rid='request-'+owner
@@ -37,6 +37,15 @@ class Review(unittest.TestCase):
         (self.root/'report.json').write_text(json.dumps(self.data));return review(self.root)
 
     def test_valid_changed_below_applied_passes(self):self.assertEqual(self.run_review()['status'],'PASSED')
+    def test_later_failure_does_not_promote_run_or_incomplete_mechanism(self):
+        self.data['status']='FAILED'
+        self.data['mechanisms'][1]['status']=None
+        self.data['mechanisms'][1]['scopes']=self.data['mechanisms'][1]['scopes'][:1]
+        result=self.run_review()
+        self.assertEqual(result['status'],'NOT_PASSED')
+        self.assertEqual(result['mechanism_results']['external.quant_result_saturation']['status'],'PASSED')
+        self.assertEqual(result['mechanism_results']['external.row37_rounding_trunc']['status'],'NOT_PASSED')
+        self.assertFalse(result['mechanism_results']['external.quant_result_saturation']['qualification_granted'])
     def test_counts_without_sidecar_do_not_prove_consumption(self):
         (self.root/'quant-saturation-rank1.jsonl').unlink()
         self.assertEqual(self.run_review()['status'],'NOT_PASSED')

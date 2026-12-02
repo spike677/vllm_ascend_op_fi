@@ -17,6 +17,8 @@ def review(root, family='quant'):
     groups={
         'approved':{'3.act_fn_output_fp16_round':('approved','act_fn_output_fp16_round'),'10.qmm_pertoken_scale_gain':('approved','qmm_pertoken_scale_gain'),'11.faulty_requant_half':('approved','faulty_requant_half')},
         'approved_vision':{'32.conv3d_input_e4m3range_fakequant':('vision','input_e4m3range')},
+        'approved_requant':{'11.faulty_requant_half':('approved','faulty_requant_half')},
+        'approved_scale':{'10.qmm_pertoken_scale_gain':('approved','qmm_pertoken_scale_gain')},
         'quant':{'external.quant_result_saturation':('quant','saturation'),'external.row37_rounding_trunc':('quant','rounding_trunc')},
         'vision':{'external.conv3d_compute_downcast':('vision','compute_fp16')},
         'module':{'external.module_input_gain':('module','input_gain'),'external.row19_bf16_reverse_splitk':('reverse','splitk4_bf16')},
@@ -34,6 +36,7 @@ def review(root, family='quant'):
         if spec is None:continue
         site_family,variant=spec
         prefix=name+':'
+        check(item.get('status') in ('TWO_OWNERS_PENDING_REVIEW','TWO_OWNERS_EFFECT_NOT_OBSERVED'),prefix+'ITEM_INCOMPLETE')
         check(item.get('missing_permit',{}).get('exit_code')==4,prefix+'MISSING_PERMIT')
         check(audit(item.get('negative_audit',[])),prefix+'NEGATIVE_RESOURCES')
         scopes=item.get('scopes',[])
@@ -116,14 +119,25 @@ def review(root, family='quant'):
                     and r.get('completed') and r.get('bytes_restored') and all(v==0 for v in r.get('coverage',{}).values())
                     for r in row['ranks']) for row in greedy),label+'GREEDY_EXPLICIT_REFUSAL')
     check(bool(workers) and all(w and w==workers[0] for w in workers),'SAME_WORKER_GROUP')
+    # A later mechanism can fail after an earlier one has completed both owners,
+    # OFF/health and zero-resource audit. Retain that bounded development result;
+    # the enclosing run still fails and cannot become final qualification.
+    global_issues=[i for i in issues if ':' not in i and i!='RUN_INCOMPLETE']
+    mechanism_results={}
+    for name in expected:
+        local=sorted(set(global_issues+[i for i in issues if i.startswith(name+':')]))
+        if not any(i.get('mechanism')==name for i in data.get('mechanisms',[])):local.append('MECHANISM_MISSING')
+        mechanism_results[name]=dict(status='PASSED' if not local else 'NOT_PASSED',issues=local,
+            qualification_granted=False,scope='DEVELOPMENT_ONLY')
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=sorted(set(issues)),summary=summary,
+        mechanism_results=mechanism_results,
         report_sha256=hashlib.sha256(raw).hexdigest(),source_manifest_sha256=data.get('source_manifest_sha256'),
         combination='BLUE_A2_QWEN38_W8A8_026_TP2',qualification_granted=False,
         scope='DEVELOPMENT_WAVE_ONLY_FINAL_IDENTITY_REGRESSION_REQUIRED')
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--family',choices=('quant','vision','module','reverse','outputs','visual_more','conv20','sampling','approved','approved_vision'),default='quant');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--family',choices=('quant','vision','module','reverse','outputs','visual_more','conv20','sampling','approved','approved_vision','approved_requant','approved_scale'),default='quant');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     result=review(a.root,a.family)
     with a.output.open('x',encoding='utf8') as f:json.dump(result,f,indent=2);f.write('\n')
     print(json.dumps(result,indent=2));raise SystemExit(result['status']!='PASSED')
