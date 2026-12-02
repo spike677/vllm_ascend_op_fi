@@ -34,8 +34,9 @@ class ForcedFailure(unittest.TestCase):
         from forced_recovery_check import finish
         with tempfile.TemporaryDirectory() as td:
             path=Path(td)/'effect.json';out=Path(td)/'forced.json'
-            raw=json.dumps(dict(scopes=[{}, {}, {}],consistency_review=dict(status='PASSED'))).encode();path.write_bytes(raw)
             pending=dict(status='B_RECOVERY_PASSED_NEXT_PLANNED_THREE_CYCLES_REQUIRED',workers=[dict(rank=0,pid=8),dict(rank=1,pid=9)])
+            scopes=[dict(owner=o,worker_identity=pending['workers']) for o in ('A','B','B')]
+            raw=json.dumps(dict(scopes=scopes[:2],reopen_scope=scopes[2],consistency_review=dict(status='PASSED'))).encode();path.write_bytes(raw)
             item=dict(mechanism='next',status='ITEM_CLOSED',worker_group=pending['workers'],effect=dict(raw=dict(path=str(path),sha256=hashlib.sha256(raw).hexdigest())))
             changed=deepcopy(item);changed['worker_group'][1]['pid']=10
             with self.assertRaisesRegex(ValueError,'WORKERS_CHANGED'):finish(deepcopy(pending),changed,out)
@@ -45,6 +46,26 @@ class ForcedFailure(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'SHA_MISMATCH'):finish(deepcopy(pending),item,out)
             failed=deepcopy(pending);finish(failed,dict(mechanism='next',status='FAILED_SAFE_TO_CONTINUE'),out)
             self.assertEqual(failed['status'],'B_RECOVERED_NEXT_ITEM_NOT_PASSED')
+
+    def test_next_item_rejects_missing_reopen_wrong_owner_and_hidden_worker_change(self):
+        import hashlib,json,tempfile
+        from pathlib import Path
+        from copy import deepcopy
+        from forced_recovery_check import finish
+        workers=[dict(rank=0,pid=8),dict(rank=1,pid=9)]
+        pending=dict(status='B_RECOVERY_PASSED_NEXT_PLANNED_THREE_CYCLES_REQUIRED',workers=workers)
+        base=dict(scopes=[dict(owner=o,worker_identity=workers) for o in ('A','B')],
+                  reopen_scope=dict(owner='B',worker_identity=workers),consistency_review=dict(status='PASSED'))
+        for defect,code in [('no_reopen','THREE_CYCLES'),('owner','A_B_B'),('worker','WORKERS_CHANGED')]:
+            with self.subTest(defect=defect),tempfile.TemporaryDirectory() as td:
+                value=deepcopy(base)
+                if defect=='no_reopen':value.pop('reopen_scope')
+                if defect=='owner':value['reopen_scope']['owner']='C'
+                if defect=='worker':value['reopen_scope']['worker_identity']=[dict(rank=0,pid=10),dict(rank=1,pid=11)]
+                path=Path(td)/'effect.json';path.write_text(json.dumps(value))
+                item=dict(mechanism='next',status='ITEM_CLOSED',worker_group=workers,
+                    effect=dict(raw=dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest())))
+                with self.assertRaisesRegex(ValueError,code):finish(deepcopy(pending),item,Path(td)/'out.json')
 
     def worker(self, rank=1):
         worker=SimpleNamespace(rank=rank,model_runner=SimpleNamespace(model=object()))

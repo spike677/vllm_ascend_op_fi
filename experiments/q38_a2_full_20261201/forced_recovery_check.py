@@ -33,8 +33,18 @@ def finish(record,item,output):
         if hashlib.sha256(raw).hexdigest()!=ref['sha256']:
             raise ValueError('FORCED_RECOVERY_NEXT_ITEM_SHA_MISMATCH')
         result=json.loads(raw)
-        if len(result.get('scopes',[]))!=3 or result.get('consistency_review',{}).get('status')!='PASSED':
+        scopes=result.get('scopes',[])
+        reopened=result.get('reopen_scope')
+        if (len(scopes)!=2 or not isinstance(reopened,dict)
+                or result.get('consistency_review',{}).get('status')!='PASSED'):
             raise ValueError('FORCED_RECOVERY_NEXT_ITEM_THREE_CYCLES_REQUIRED')
+        cycles=scopes+[reopened]
+        owners=[s.get('owner') for s in cycles]
+        if (not all(isinstance(o,str) and o for o in owners)
+                or owners[0]==owners[1] or owners[1]!=owners[2]):
+            raise ValueError('FORCED_RECOVERY_NEXT_ITEM_A_B_B_REQUIRED')
+        if any(s.get('worker_identity')!=record['workers'] for s in cycles):
+            raise ValueError('FORCED_RECOVERY_NEXT_ITEM_WORKERS_CHANGED')
         record['next_item']['original']=ref
         record['status']=kind+'_RECOVERY_AND_NEXT_PLANNED_THREE_CYCLES_PASSED'
     output.write_text(json.dumps(record,indent=2)+'\n')

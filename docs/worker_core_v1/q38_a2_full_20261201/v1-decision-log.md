@@ -161,3 +161,8 @@ D020 工具补充：普通C强制失败现在还须核对两个rank的同一蓝�
 实际核对原窗口容器仍存活、没有 summary/exit、隔离仅 start；当前执行 10.qmm_pertoken_scale_gain。不启动第二窗口，不重置已收尾项。
 external.quant_result_saturation 三循环独立审查通过，3575.903秒。两rank各循环 applied/consumed/restored 为19456、9728、9728，failed均0；真实消费者、区域恢复、资源清零、精确金丝雀及缺许可负例通过。原件索引和审查见 R1-saturation-summary.json；验收侧内容地址链再次通过既有门禁，304个真实目标。仍非RF资格。
 离线同前缀强制decode的平均ΔNLL=1.2835607566、PPL比=3.6094693123；数值有限，首token分歧在位置1。耗时只记录；不加效果分级。下一修复窗口仍使用R5，合并持久A/B/C实测。
+
+## D022 · 2026-12-02 · 强制恢复后继项回执格式修复
+
+预检查发现测试工具把三循环错误写成scopes长度3；实际产品原件为两个owner的scopes加reopen_scope。修正forced_recovery_check.finish，核对两owner加B重开、各循环真实Worker身份一致、完整SHA和既有consistency PASSED。新增缺重开、错误owner、仅原件内部Worker变更负例。不是产品缺陷，不改变R5实现或当前R1。
+固定镜像相关CPU18项通过，原件cpu-1796226286450153300.json，SHA256 `135e6d76afdf11bd3d870f3abf4e3d14ec022112b82e03e461e630820e7eb22f`。强制A2仍待原计划修复窗口，不用CPU冒充实机。
