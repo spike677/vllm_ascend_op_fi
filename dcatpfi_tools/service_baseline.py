@@ -111,10 +111,60 @@ def expand(record,base=None):
     return out
 
 
+def verify_item_closing(record, closing, base=None):
+    """Recompute a completed item's proof; a later service crash cannot erase it."""
+    if closing.get('schema') != 'dcat.item.closing.v1':
+        raise ValueError('ITEM_CLOSING_SCHEMA')
+    service, _ = resolve(record, base)
+    for key in ('implementation_sha256', 'tool_manifest_sha256', 'worker_identity', 'profile'):
+        if closing.get(key) != service[key]:
+            raise ValueError('ITEM_CLOSING_IDENTITY_MISMATCH:' + key)
+    if (closing.get('mechanism') != record.get('mechanism')
+            or closing.get('baseline_sha256') != record['service_baseline']['sha256']):
+        raise ValueError('ITEM_CLOSING_BASELINE_OR_MECHANISM_MISMATCH')
+    completed = original(closing.get('completed_result'), base)
+    scopes = completed.get('scopes', []) + ([completed['reopen_scope']] if completed.get('reopen_scope') else [])
+    if (len(scopes) != 3 or [s.get('index') for s in scopes] != [0, 1, 2]
+            or scopes[0].get('owner') == scopes[1].get('owner')
+            or scopes[1].get('owner') != scopes[2].get('owner')):
+        raise ValueError('ITEM_CLOSING_THREE_COMPLETE_CYCLES_REQUIRED')
+    if completed.get('identity', {}).get('mechanism') != record['mechanism']:
+        raise ValueError('ITEM_CLOSING_RESULT_MECHANISM_MISMATCH')
+    cycles = []
+    for scope in scopes:
+        cycle = original(scope.get('effect_raw'), base)
+        if (cycle.get('cycle_index') != scope['index'] or cycle.get('owner') != scope['owner']
+                or scope.get('worker_identity') != service['worker_identity']
+                or cycle.get('worker_identity') != service['worker_identity']
+                or cycle.get('service_baseline') != record['service_baseline']
+                or cycle.get('mechanism') != record['mechanism']
+                or cycle.get('implementation_sha256') != record['implementation_sha256']
+                or cycle.get('deployment_sha256') != record['deployment_sha256']):
+            raise ValueError('ITEM_CLOSING_CYCLE_ASSOCIATION_MISMATCH')
+        if not scope.get('detached'):
+            raise ValueError('ITEM_CLOSING_DETACH_REQUIRED')
+        ranks = scope.get('evidence', {}).get('ranks', [])
+        if (sorted(r.get('rank', -1) for r in ranks) != [0, 1]
+                or any(r.get('owner') != scope['owner'] or any(r.get(k) is not True
+                    for k in ('consumer', 'bytes_restored', 'resources_zero', 'canary_exact')) for r in ranks)):
+            raise ValueError('ITEM_CLOSING_RANK_RECOVERY_UNPROVEN')
+        cycles.append(cycle)
+    if not any(canonical(cycle) == canonical(record) for cycle in cycles):
+        raise ValueError('ITEM_CLOSING_RECORD_NOT_IN_COMPLETED_RESULT')
+    from .effect_recovery import review_recovery
+    # This expands against the service's original baseline, never a fresh local baseline.
+    recovery = review_recovery(expand(cycles[-1], base))
+    if recovery['status'] != 'PASSED':
+        raise ValueError('ITEM_CLOSING_NOT_BITWISE_EXACT:' + ','.join(recovery['issues']))
+    return True
+
+
 def verify_closing(record,closing_ref,base=None):
     resolved=resolve(record,base)
     if resolved is None:return True
     service,case=resolved;closing=original(closing_ref,base)
+    if closing.get('schema') == 'dcat.item.closing.v1':
+        return verify_item_closing(record, closing, base)
     if (closing.get('schema')!='dcat.service.closing.v1'
             or closing.get('baseline_sha256')!=record['service_baseline']['sha256']):
         raise ValueError('SERVICE_CLOSING_BASELINE_MISMATCH')

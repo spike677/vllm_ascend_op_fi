@@ -89,8 +89,27 @@ class ServiceCapture:
 
     def defer(self,result,target):
         if not self.reference:raise ValueError('SERVICE_BASELINE_NOT_READY')
-        self.pending.append((result,Path(target)))
-        return dict(status='PENDING_SERVICE_CLOSING',qualification_granted=False,raw=original(target.with_suffix('.pending.json'),result))
+        target=Path(target)
+        self.pending.append((result,target))
+        if self.cross:
+            return dict(status='PENDING_SERVICE_CLOSING',qualification_granted=False,raw=original(target.with_suffix('.pending.json'),result))
+        # Seal only the already completed three-cycle facts. No inference or
+        # extra lifecycle operation is introduced by this evidence checkpoint.
+        completed=original(target.with_suffix('.completed.json'),result)
+        closing=dict(schema='dcat.item.closing.v1',baseline_sha256=self.reference['sha256'],
+            mechanism=result['identity']['mechanism'],completed_result=completed,
+            **{k:self.record[k] for k in ('implementation_sha256','tool_manifest_sha256','worker_identity','profile')})
+        result['service_closing']=original(target.with_suffix('.item-closing.json'),closing)
+        from tools.effect_consistency import review_files
+        from tools.product_effect_probe import summarize,verify
+        result['consistency_review']=review_files(result)
+        raw=canonical(result)+b'\n';target.write_bytes(raw)
+        if result['consistency_review']['status']!='PASSED':
+            raise ValueError('ITEM_CLOSING_NOT_PASSED:'+','.join(result['consistency_review']['issues']))
+        page=summarize(result,raw);verify(page)
+        target.with_name(target.stem+'_page.json').write_bytes(canonical(page)+b'\n')
+        return dict(status='ITEM_CLOSED',qualification_granted=False,
+            raw=dict(path=str(target),sha256=hashlib.sha256(raw).hexdigest()),closing=result['service_closing'])
 
     def checkpoint(self,label):
         """Failure continuation check, not a replacement baseline or final closing."""
@@ -125,9 +144,11 @@ class ServiceCapture:
                 reply=plan['sender']([q['prompt'] for q in plan['questions']['questions']],plan['sampling'])
                 self.boot('effect_raw_end');workers=self.boot('effect_raw_close')
                 closing['cases'][case_id]=dict(workers=workers,reply=reply)
-                if self.failure_containment:
-                    from .effect_failure_guard import same_observation
-                    same_observation(self.record['cases'][case_id]['workers'],workers)
+                from .effect_failure_guard import same_observation
+                try:same_observation(self.record['cases'][case_id]['workers'],workers)
+                except ValueError:
+                    closing['drift_detected']=True
+                    raise
             closing['cache_release']=self.boot('effect_raw_service_release')
             if sorted(r.get('rank',-1) for r in closing['cache_release'])!=[0,1] or any(r.get('service_cache_bytes')!=0 for r in closing['cache_release']):
                 raise ValueError('SERVICE_CACHE_RELEASE_UNPROVEN')
@@ -153,6 +174,24 @@ class ServiceCapture:
                 results.append(dict(mechanism=result['identity']['mechanism'],status=result['consistency_review']['status'],
                     raw=dict(path=str(target),sha256=hashlib.sha256(raw).hexdigest())))
             return dict(closing=ref,results=results)
+        except Exception as error:
+            closing['collection_error']=str(error)
+            if closing.get('drift_detected'):
+                # Known normal-end drift invalidates EVERY completed item.
+                ref=original(self.root/'service-closing.json',closing)
+                from tools.effect_consistency import review_files
+                for result,target in self.pending:
+                    result['service_closing']=ref
+                    result['consistency_review']=review_files(result)
+                    target.write_bytes(canonical(result)+b'\n')
+                    target.with_name(target.stem+'_page.json').write_bytes(canonical(dict(
+                        status='NOT_PASSED',reason='SERVICE_CLOSING_DRIFT',service_closing=ref,
+                        registration_ready=False,qualification_granted=False))+b'\n')
+            elif not (self.root/'service-closing.json').exists():
+                # An interrupted service end is not fabricated as a normal one.
+                # Previously sealed item proofs remain; the interrupted item has none.
+                original(self.root/'service-closing-incomplete.json',closing)
+            raise
         finally:
             ACTIVE=None
             # Observer/cache cleanup is independent of fault leases. Failure to

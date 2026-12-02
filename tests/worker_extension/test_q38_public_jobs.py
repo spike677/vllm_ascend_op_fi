@@ -4,6 +4,14 @@ from launcher import CASES, NATIVE_SHA
 
 
 class PublicJobs(unittest.TestCase):
+    def test_host_run_selection_has_no_product_or_torch_import(self):
+        import os,subprocess,sys
+        from pathlib import Path
+        root=Path(__file__).resolve().parents[2]/'experiments/q38_a2_full_20261201'
+        code="import sys;sys.path.insert(0,sys.argv[1]);from launcher import run_command;run_command('cross_text',['18.api_half']);assert not any(x=='demoncat' or x=='torch' for x in sys.modules)"
+        result=subprocess.run([sys.executable,'-I','-S','-c',code,str(root)],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_rope_short_negative_requires_actual_ineligible_sites_and_both_ranks(self):
         import copy
         from row6_product import validate_short_negative

@@ -46,7 +46,10 @@ def serial_descriptors(names,persistent,profile):
     return {name:resolve(name,persistent) for name in names}
 
 
-from demoncat.runtime.vllm_ascend.worker_extension.qwen38.catalog import resolve
+def resolve(*args, **kwargs):
+    # The host-side launcher also imports selected_run without product sys.path.
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.catalog import resolve as product_resolve
+    return product_resolve(*args, **kwargs)
 
 
 def selected_run(configured, requested=None):

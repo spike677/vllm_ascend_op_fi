@@ -37,7 +37,7 @@ modules+=['test_frozen_snapshot']
 modules+=['test_service_protocol']
 modules+=['test_effect_hidden_rows']
 modules+=['test_batch_service']
-modules+=['test_qwen38_packaged','test_qwen38_migration_equivalence','test_lm_head_sampler']
+modules+=['test_qwen38_packaged','test_qwen38_migration_equivalence','test_lm_head_sampler','test_item_closing']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

@@ -182,6 +182,7 @@ def fingerprint(record):
 
 def review_three(records,*,documented_no_effect=None,service_closing=None,base=None):
     issues=[];documented_no_effect=documented_no_effect or {}
+    completion_basis='INLINE_CYCLE_RECOVERY'
     if len(records)!=3:return dict(status='NOT_PASSED',issues=['THREE_CYCLES_REQUIRED'],qualification_granted=False)
     if any('service_baseline' in r for r in records):
         from .service_baseline import expand,verify_closing
@@ -191,6 +192,8 @@ def review_three(records,*,documented_no_effect=None,service_closing=None,base=N
                 raise ValueError('COMPRESSED_THREE_CYCLES_REQUIRED')
             if len({canonical(r['service_baseline']) for r in records})!=1:raise ValueError('SAME_SERVICE_BASELINE_REQUIRED')
             for r in records:verify_closing(r,service_closing,base)
+            from .service_baseline import original
+            completion_basis=original(service_closing,base)['schema']
             records=[expand(r,base) for r in records]
         except ValueError as error:return dict(status='NOT_PASSED',issues=[str(error)],qualification_granted=False)
     owners=[r['owner'] for r in records]
@@ -216,6 +219,7 @@ def review_three(records,*,documented_no_effect=None,service_closing=None,base=N
                     issues.append('REQUEST_WITHOUT_EFFECT_OR_EVIDENCE_REASON:'+str(i)+':'+request['logical_request'])
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=sorted(set(issues)),
         owners=owners,cycles=fingerprints,recovery_reviews=recoveries,documented_no_effect=documented_no_effect,
+        completion_basis=completion_basis,
         comparison='BITWISE_EXACT; B8 differences fail and require diagnosis; no noise exemption',
         qualification_granted=False)
 
