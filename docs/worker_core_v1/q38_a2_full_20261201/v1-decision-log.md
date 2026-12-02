@@ -323,3 +323,13 @@ R1-eighteen-effects-census.json 汇总18项、1491条机制—实际目标记录
 离线ΔNLL=0.09138126051695258，PPL比=1.0956866676996522，非有限数=0。汇总R1-api18-summary.json SHA `6d6226a915a36404d91fc7fac5bc6fa74a3aa2a063513f86270709927329a7d8`；原件索引SHA `f1e8b7c2c351cd36404426159cfa56e63a43b0c142f8df236742df0340de60f0`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+## D046 · 新收尾项审查与续跑
+
+external.row19_bf16_reverse_splitk：三循环独立审查及便携证据门禁通过；171.98秒，实际目标1。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":64,"attempted":64,"changed":26,"consumed":64,"eligible":64,"failed":0,"observed":64,"restored":64}},{"rank":1,"counts":{"applied":64,"attempted":64,"changed":30,"consumed":64,"eligible":64,"failed":0,"observed":64,"restored":64}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":32,"attempted":32,"changed":13,"consumed":32,"eligible":32,"failed":0,"observed":32,"restored":32}},{"rank":1,"counts":{"applied":32,"attempted":32,"changed":15,"consumed":32,"eligible":32,"failed":0,"observed":32,"restored":32}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":32,"attempted":32,"changed":13,"consumed":32,"eligible":32,"failed":0,"observed":32,"restored":32}},{"rank":1,"counts":{"applied":32,"attempted":32,"changed":15,"consumed":32,"eligible":32,"failed":0,"observed":32,"restored":32}}]}]`。
+
+离线ΔNLL=2.8514186860045983e-07，PPL比=1.0000002851419092，非有限数=0。汇总R1-rev19-summary.json SHA `b398c4b08ff8c02e00e22c0dabb42164173ca7f3ac4f17dc8e2ee1558db4e004`；原件索引SHA `5142f4a7801b5b6f5bcd4d2b0dda61e6e5e5aa1e0cc9c12cf57f684ab0313cf9`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
