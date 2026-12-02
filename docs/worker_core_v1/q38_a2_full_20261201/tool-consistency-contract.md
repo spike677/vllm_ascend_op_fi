@@ -1,6 +1,6 @@
 # v1 工具一致性契约（开发中）
 
-依据 consistency-contract-20261202.txt，原文 SHA256 为 4f717378ed5ce8e3ca3f6008dfa747814f839d7f754e75198a12979aa1e721e9。仅修改采集/审查工具、测试、元数据和文档；本轮不改机制或产品生命周期。第 29 行在当前部分闭环后另行实现。
+依据 consistency-contract-20261202.txt，原文 SHA256 为 4f717378ed5ce8e3ca3f6008dfa747814f839d7f754e75198a12979aa1e721e9。默认仅修改采集/审查工具、测试、元数据和文档；负责人随后明确批准一项例外：product_host.py 在完整恢复、解绑及 Worker 身份未变后重开同 owner。机制、Worker Runtime 和旧站点不改。第 29 行在当前部分闭环后另行实现。
 
 ## 验收要求
 
@@ -25,7 +25,7 @@ EFFECT-RAW 的 request_timings 记录各阶段单请求 wall time（包含排队
 - CPU 首轮 447 项：445 通过、2 项既有跳过。后续增加逐 rank/位置完整性及两机制 CLI 互斥检查，相关 20 项 CPU 通过；最终全量待最后修改完成后重跑。
 - 清单 437cd49e… 的 18/22 两 owner、完整恢复和真实 dcat 基础路径开发审查通过。它只有旧的两循环与 4 题，不能充当新契约证据。
 - 同清单 B8 无注入 API 检查通过：8 请求，每 rank 32 位置，参考 token 身份一致；API prefill 与 decode 的最大 NLL 差为 0.13548307047560826，按独立路径记录。见 effect-b8-api-review.json。
-- 新清单 32fc48a05e2cb362ee6b06493d12841a45b77555f266a7fdb6dccc37cd8d2eec 正在 public_core 现有队列中验证新契约；未完成前不授予资格。
+- 清单 32fc48a05e2cb362ee6b06493d12841a45b77555f266a7fdb6dccc37cd8d2eec 因下述 fault prompt_logprobs 限制失败，不授予资格。
 - 视觉、非有限、Native、持久区和通信等 harness 尚需逐一接入并核验，不能因为通用采集器已写就声称全覆盖。
 
 当前不冻结、不生成 FORMAL_PASS，不发布 P5；跨进程复现和最终身份统一回归仍未完成。
@@ -35,9 +35,9 @@ EFFECT-RAW 的 request_timings 记录各阶段单请求 wall time（包含排队
 1. 命中增量读取器在阶段切换时必须从当前事件列表末尾开始。不能把前一阶段的请求 ID 关联到下一阶段。已加 CPU 反例；关联失败记为观测证据失败，不能让只读采集错误击穿推理服务。
 2. 当前 product_request.py（SHA 83b06c3809ac9312796c60aedbbe082c21b7de7e61758bb87eea82b58322b805）在 18 开启时不支持 prompt_logprobs 引发的第二次 compute_logits。A2 实测错误为 PRODUCT_NORM_FINAL_LOGITS_CONSUMER_PENDING；原件及源码身份见 norm-prompt-score-limitation-review.json。工具对该精确版本将 fault API 评分记为不可用，保留 baseline API 和真实 reference-forced decode 评分，不修改产品守卫。三个 norm 变体共享同一显式分支，其中 api_half 为实测证据，另两项是源码适用性判断，尚待各自实测。
 3. 首轮窗口耗时 451.22 秒，2026-12-02 02:54:28 UTC 结束且解除隔离。第二个窗口在确认上项后主动取消，51.08 秒、exit 137；这是本任务执行 docker stop 的结果，不是外部抢占或 OOM。停止的外部容器和恢复时间见 consistency-cancelled-run-summary.json。
-4. 新快照 31cb8cdd567710f8c55e66a91e784e0a68112ff543193c8f1fd302dca1b35fcc 继续现有队列验证，未取得完成回执。首轮已经通过的 11 条真实 CLI 命令单独保留，不将整轮标为通过。
+4. 快照 31cb8cdd567710f8c55e66a91e784e0a68112ff543193c8f1fd302dca1b35fcc 前两循环完整指纹一致，第三循环同 owner 重开在两 rank 均报 NEW_CLIENT_REQUIRED_AFTER_PREPARE_ATTEMPT。负责人批准最小宿主修复；依据、影响和回归见 owner-reopen-analysis.md。首轮已经通过的 11 条真实 CLI 命令单独保留，不将失败整轮标为通过。
 
-本轮 457 个机制/Host/Worker 文件与 c6d7f450 逐字节一致，详见 consistency-runtime-byte-comparison.json。
+授权宿主修复之前，457 个机制/Host/Worker 文件与 c6d7f450 逐字节一致，历史证明见 consistency-runtime-byte-comparison.json。修复后有且仅有 product_host.py 改变，其余 456 个文件逐字节一致，当前证明见 consistency-host-exception-byte-comparison.json。
 
 最终工具快照完整 CPU：451 项、449 通过、2 项既有跳过，记录 cpu-1796180283137221700.json。之后仅更正元数据第6行 position 的零基边界说明（≥4096），没有修改可执行 Python。
 

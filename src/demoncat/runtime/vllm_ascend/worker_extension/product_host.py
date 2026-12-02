@@ -138,8 +138,10 @@ class ProductClient:
     def enable(self, scope=None):
         with self._lock:
             # A second enable must never roll back an already active session.
-            if not self.clients or self.bound:
+            if not self.clients or self.bound or self.enabled:
                 raise ValueError('PRODUCT_NEW_ATTACHMENT_REQUIRED')
+            if self.recovery and not self.recovery.get('enable_rollback'):
+                self._renew_restored_cycle()
             if self.recovery and self.recovery.get('enable_rollback') and self.recovery.get('resources_zero'):
                 self.clients = [WorkerFaultClient(HostAdapter(self.executor,
                     select_worker=lambda c, rows, m=member: m, timeout=self.timeout), self.config,
@@ -156,6 +158,37 @@ class ProductClient:
                         raise RuntimeError('PRODUCT_ENABLE_RECOVERY_REQUIRED:' + str(error)
                                            + '; cleanup=' + str(cleanup_error)) from error
                 raise
+
+    def _renew_restored_cycle(self):
+        """Reopen the same owner only after a completely closed prior cycle.
+
+        WorkerFaultClient's one-prepare guard stays intact. New client objects
+        retain the group identity; Runtime continues issuing fresh generations.
+        Previously returned disable receipts are independent deep copies.
+        """
+        if (self.enabled or self.bound or self._enable_failure_pending
+                or any(self.recovery.get(k) is not True for k in
+                       ('bytes_restored', 'resources_zero', 'canary_exact', 'restored'))
+                or not released_resources(self.cleanup_evidence or {})):
+            raise ValueError('PRODUCT_PREVIOUS_CYCLE_RECOVERY_REQUIRED')
+        for client in self.clients:
+            state = client.snapshot()
+            if state.get('attachment') is not None or state.get('ownership_retained') is not False:
+                raise ValueError('PRODUCT_PREVIOUS_CYCLE_OWNERSHIP_RETAINED')
+        members = sorted([r['worker'] for r in self.host.discover_workers()], key=lambda r: r['rank'])
+        if members != self.members:
+            raise ValueError('PRODUCT_REOPEN_WORKER_IDENTITY_CHANGED')
+        clients = [WorkerFaultClient(HostAdapter(self.executor,
+            select_worker=lambda c, rows, m=member: m, timeout=self.timeout), self.config,
+            _group_identity=self.identity, receipt_mode='latest') for member in self.members]
+        self.clients = clients
+        self.requests = []
+        self.cursor = 0
+        self.baseline = None
+        self.canary_evidence = None
+        self.cleanup_evidence = None
+        self.recovery = None
+        self.registration = None
 
     def _rollback_enable(self):
         """Use Runtime tenant cleanup, including prepare without a lease ticket.

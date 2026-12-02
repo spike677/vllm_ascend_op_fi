@@ -1,0 +1,65 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796180210406934073",
+  "controller": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796180210406934073/public_core",
+        "exit_code": 2
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-02T03:08:26.981830+00:00"
+  },
+  "jobs": [
+    {
+      "case": "public_core",
+      "exit": {
+        "started_epoch": 1796180220.783724,
+        "job_env_sha256": "aa9a3bb630e12aac63d56eee67a64770388f003289adc7cb9ecf5266a73d1400",
+        "exit_code": 2,
+        "seconds": 681.1557219028473
+      },
+      "preflight": {
+        "status": "PASSED",
+        "issues": []
+      },
+      "receipt": {
+        "path": "/home/dcat-q38-full-20261201/p1-1796180210406934073/public_core/evidence/product_http_18.json",
+        "bytes": 25242815,
+        "sha256": "9dca5dc946e9fb0dd9980267f5e1e80287b511390cf0f089d372584623841ad1",
+        "status": "FAILED",
+        "error": "ProductContractRefused(\"PRODUCT_ALL_RANK_PREPARE_FAILED:[{'rank': 0, 'code': 'NEW_CLIENT_REQUIRED_AFTER_PREPARE_ATTEMPT', 'status': 'HOST_REJECTED'}, {'rank': 1, 'code': 'NEW_CLIENT_REQUIRED_AFTER_PREPARE_ATTEMPT', 'status': 'HOST_REJECTED'}]\")",
+        "source_manifest_sha256": "31cb8cdd567710f8c55e66a91e784e0a68112ff543193c8f1fd302dca1b35fcc",
+        "scopes": [
+          {
+            "scope": 0
+          },
+          {
+            "scope": 1
+          }
+        ]
+      }
+    },
+    {
+      "case": "wave_approved_scale",
+      "exit": null
+    }
+  ],
+  "isolation": [
+    {
+      "utc": "2026-12-02T02:56:50.770705+00:00",
+      "event": "start",
+      "cards": [
+        2,
+        5
+      ],
+      "seconds": 3300,
+      "method": "bounded docker stop for containers exclusively mapping cards 2/5; no dispatcher configuration changes"
+    },
+    {
+      "utc": "2026-12-02T03:08:26.935638+00:00",
+      "event": "end",
+      "restoration": "stop loop exited; dispatch configuration was never changed; stopped instances retained"
+    }
+  ]
+}
