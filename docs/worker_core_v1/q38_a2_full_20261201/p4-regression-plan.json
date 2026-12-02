@@ -1,9 +1,9 @@
 {
   "schema": "dcat.q38.full.regression.plan.v1",
-  "implementation_sha256": null,
+  "implementation_sha256": "57943a09c8773838b1e39b34f2e13cc32ece371229b3c6e03972d77d11ce43fd",
   "source_manifest_sha256": null,
   "combination": "BLUE_A2_QWEN38_W8A8_026_CANN91_TP2",
-  "state": "NOT_FROZEN",
+  "state": "IMPLEMENTATION_FROZEN_FINAL_REGRESSION_IN_PROGRESS",
   "entries": [
     {
       "mechanism": "external.row2_faulty_requant",
@@ -62,7 +62,7 @@
         6
       ],
       "profile": "text_8192_tokens4",
-      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "status": "FINAL_PROFILE_SHORT_NEGATIVE_TOOL_FIX_REQUIRES_RERUN",
       "reason": null,
       "required_owners": 2,
       "expected_ranks": [
@@ -71,7 +71,8 @@
       ],
       "formal_qualification": false,
       "required_cycles": 3,
-      "consistency_status": "PENDING_REAL_EVIDENCE"
+      "consistency_status": "PENDING_REAL_EVIDENCE",
+      "diagnosis": "experiments/q38_a2_full_20261201/frozen-rope8k-08b1-diagnosis.json"
     },
     {
       "mechanism": "external.module_input_gain",
@@ -130,7 +131,7 @@
         10
       ],
       "profile": "text_1024_batch8_tokens4",
-      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "status": "FINAL_PROFILE_TOOL_EXIT_FIX_RERUN_IN_PROGRESS",
       "reason": null,
       "required_owners": 2,
       "expected_ranks": [
@@ -139,7 +140,9 @@
       ],
       "formal_qualification": false,
       "required_cycles": 3,
-      "consistency_status": "PENDING_REAL_EVIDENCE"
+      "consistency_status": "PENDING_REAL_EVIDENCE",
+      "evidence_review": "experiments/q38_a2_full_20261201/frozen-batch-bf0c-final-review.json",
+      "run": "/home/dcat-q38-full-20261201/p1-1796199031479807963"
     },
     {
       "mechanism": "10.qmm_pertoken_scale_gain",
@@ -1031,13 +1034,13 @@
     "final_identity_regression_required": true
   },
   "profile_order": [
+    "text_1024_batch8_tokens4",
+    "text_8192_tokens4",
     "text_1024_tokens4",
     "vision_deterministic_64_tokens4",
-    "text_1024_tokens16",
-    "text_1024_batch8_tokens4",
-    "text_8192_tokens4"
+    "text_1024_tokens16"
   ],
-  "resume_policy": "Reuse independently reviewed mechanisms only with identical frozen source/deployment identity; resume at interrupted mechanism; never reuse partial cycles",
+  "resume_policy": "Only use complete independently reviewed final originals with matching frozen implementation and observed deployment; collector changes rerun the affected profile; missing service closing rejects all affected receipts.",
   "historical_entries": [
     {
       "mechanism": "3.act_fn_output_fp16_round",
@@ -1059,8 +1062,22 @@
       "consistency_status": "PENDING_REAL_EVIDENCE"
     }
   ],
-  "cross_process_policy": "负责人批准：按 class_id + 实际 deployment_sha256 补足；保持原登记门禁，source_manifest 必须同一冻结身份。",
+  "cross_process_policy": "按 class_id + 实际 deployment_sha256 补足；implementation_sha256 必须相同；窗口 source/tool 清单另存，不混同产品身份。",
   "cross_process_representatives_are_seed_only": true,
   "cross_process_final_count": null,
-  "cross_process_final_groups": null
+  "cross_process_final_groups": null,
+  "implementation_record": "experiments/q38_a2_full_20261201/frozen-implementation-20261202.json",
+  "source_manifest_policy": "Per-window source/tool manifests; installed implementation and Native ELF identity must equal the frozen record.",
+  "profile_first_bridges": {
+    "text_1024_tokens4": [
+      "external.row2_faulty_requant",
+      "external.row14_int8_token_post",
+      "external.row40_in_block",
+      "external.row24_exponential_noise",
+      "external.row12_lm_head_weight"
+    ],
+    "text_1024_tokens16": [
+      "external.row38_hccl_int8"
+    ]
+  }
 }
