@@ -389,3 +389,13 @@ external.row21_param_perturb：三循环独立审查及便携证据门禁通过�
 ## D053 · 明确非致命恢复的实际覆盖与C兜底
 
 核对当前model_failure、Norm18和Native20调用路径；文档区分辅助函数存在、产品接线、A2证明。row2/row14合并窗口强制A/B/C仍待；18/Native20及未证明合法返回的路径按任务说明§4保留原异常、宿主C隔离，不再把它们写成待补非致命接线阻塞RF，也不声称A/B通过。说明SHA `8fc20df7e2a8fbf5c2dbe512fbcfb067cf8ada5383c213b12bbd5860b6fce31d`。产品和正在运行的R1均未改动，后续实际结果再补原件。
+
+## D054 · 新收尾项审查与续跑
+
+26.fia_destination：三循环独立审查及便携证据门禁通过；167.863秒，实际目标16。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":1024,"attempted":1024,"changed":1024,"consumed":1024,"eligible":1024,"failed":0,"observed":1024,"restored":1024}},{"rank":1,"counts":{"applied":1024,"attempted":1024,"changed":1024,"consumed":1024,"eligible":1024,"failed":0,"observed":1024,"restored":1024}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}},{"rank":1,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}},{"rank":1,"counts":{"applied":512,"attempted":512,"changed":512,"consumed":512,"eligible":512,"failed":0,"observed":512,"restored":512}}]}]`。
+
+离线ΔNLL=0.19319789412049715，PPL比=1.213122839643884，非有限数=0。汇总R1-fia26-summary.json SHA `de0e4e637de8dfba8621f7c4ad2297f37d667c13c3d879b40d0ade024eb6ce6a`；原件索引SHA `64243c78d9834f665d42158d7562e702d9b810deef9b73a255af854d81387b3c`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
