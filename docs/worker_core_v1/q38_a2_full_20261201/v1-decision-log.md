@@ -575,3 +575,7 @@ R6现满足完整CPU/安装/Native/选定强制失败A2条件，登记为RF候�
 8K三循环原件和便携门禁通过，目标16；每rank首循环eligible/applied/changed/consumed/restored各1024、后两循环各512，failed全0。8192部署、4608真实请求越过4096阈值；512短请求无写入且输出精确相同，两个rank拒绝错误阈值/类型。完整恢复/服务收尾通过，477安装文件核对通过、窗口597.419秒并撤销隔离。摘要SHA `04322f766d9d9054a8d8ea9068e9f5f1c1419f640179afbd62ac075b4cf695d5`，控制审查SHA `f86f4b63f216532af7f6acf3409a8180fcc3fe7fde22c8b4807766c208f85d57`。ΔNLL0.102889、PPL比1.10837、文本变化、无非有限；API prompt scoring按8K既定口径不适用，不冒充已有。正式资格仍待RF/L3。
 
 视觉9项安装R6窗口 `/home/dcat-q38-full-20261201/p1-1796248003976986038`，PID 169294，源码清单 `094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d`，环境与8K相同。随后通信两项，原生HCCL优先。源码语义审查索引与R6同版本字节证据已准备，仅供后续实际RF链引用，不代替运行指纹。
+
+## D077 · 2026-12-02T21:52:34.511271+00:00 · B8/8K部分产物与37项RF计划
+
+B8-8K-effects-profile-summary-r6.json 与 b8-8k-profile-reviewed-results.md 已按原件生成，保留实际部署、逐rank计数、同前缀decode指标、API评分不适用原因及截断回答限制，不增加资格。37项验收bundle重新经原门禁检查，RF预案为37次实际运行、15个精确部署/类别分组；34项旧发布逐项各一循环，R6上的row24/B8/8K各有自己的代表请求，不能跨profile借用。试点row14_fp8_head_post与18.api_half，当前尚未执行。计划SHA `a7d594b2d4637d3740193572cb4858e9254e5eb608d38ae08698ab07e36d9ede`。视觉窗口已出现STARTED报告，继续监控。

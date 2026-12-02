@@ -1,0 +1,656 @@
+{
+  "schema": "dcat.profile.partial_results.v1",
+  "status": "ACCEPTANCE_REVIEWED_RF_AND_L3_PENDING",
+  "qualification_granted": false,
+  "items": [
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "profile": "text_1024_batch8_tokens4",
+      "deployment": {
+        "max_model_len": 1024,
+        "max_num_batched_tokens": 8192,
+        "max_num_seqs": 8,
+        "dtype": "torch.bfloat16",
+        "pp": 1,
+        "dp": 1
+      },
+      "range": {
+        "image_grid": null,
+        "max_context": 1024,
+        "max_num_seqs": 8,
+        "max_tokens": 4,
+        "single_chunk": true
+      },
+      "implementation": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
+      "cycles": [
+        {
+          "cycle": 0,
+          "owner": "worker-group-3d237abc0d82456e88bfb466e87c796b",
+          "ranks": [
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 28686782,
+              "consumer": true,
+              "counts": {
+                "applied": 1824,
+                "attempted": 1824,
+                "changed": 1820,
+                "consumed": 1824,
+                "eligible": 1824,
+                "failed": 0,
+                "observed": 5472,
+                "restored": 1824
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-3d237abc0d82456e88bfb466e87c796b",
+              "provider_owner": "864247c3df6904139f4c4650e1be23a1",
+              "rank": 0,
+              "request_ids": [
+                "cmpl-8a642b56fe740721-0-bf0145c0",
+                "cmpl-8a642b56fe740721-7-bc5c462c",
+                "cmpl-8a642b56fe740721-1-845066ce",
+                "cmpl-8a642b56fe740721-2-b0cb116c",
+                "cmpl-8a642b56fe740721-3-855a2839",
+                "cmpl-8a642b56fe740721-4-ab110367",
+                "cmpl-8a642b56fe740721-5-a6111646",
+                "cmpl-8a642b56fe740721-6-8c8a7860",
+                "cmpl-8fa2891ec1c9e8e6-0-aea14de1",
+                "cmpl-8fa2891ec1c9e8e6-7-9c9f9f08",
+                "cmpl-8fa2891ec1c9e8e6-1-9a46d288",
+                "cmpl-8fa2891ec1c9e8e6-2-94834719",
+                "cmpl-8fa2891ec1c9e8e6-3-bc8ed946",
+                "cmpl-8fa2891ec1c9e8e6-4-99fc452c",
+                "cmpl-8fa2891ec1c9e8e6-5-a504cacf",
+                "cmpl-8fa2891ec1c9e8e6-6-ac848008",
+                "cmpl-8a363452e4384171-0-a4bcc2b6",
+                "cmpl-90bc55836a43c879-0-b9775329",
+                "cmpl-b46af6c0e1c0c133-0-a583a9a9",
+                "cmpl-917d30434d1fea34-0-a7cffa9a",
+                "cmpl-a3b30c774763e388-0-a46a0e9b",
+                "cmpl-94efbceb4d1e5463-0-85992e95",
+                "cmpl-8e6f64f3f270cddb-0-b82c4dd7",
+                "cmpl-ad83350a327d9eff-0-815cc33f"
+              ],
+              "resources_zero": true
+            },
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 28950628,
+              "consumer": true,
+              "counts": {
+                "applied": 1824,
+                "attempted": 1824,
+                "changed": 1816,
+                "consumed": 1824,
+                "eligible": 1824,
+                "failed": 0,
+                "observed": 5472,
+                "restored": 1824
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-3d237abc0d82456e88bfb466e87c796b",
+              "provider_owner": "4479b666a5adb7785c4b4e7fecba5e59",
+              "rank": 1,
+              "request_ids": [
+                "cmpl-8a642b56fe740721-0-bf0145c0",
+                "cmpl-8a642b56fe740721-7-bc5c462c",
+                "cmpl-8a642b56fe740721-1-845066ce",
+                "cmpl-8a642b56fe740721-2-b0cb116c",
+                "cmpl-8a642b56fe740721-3-855a2839",
+                "cmpl-8a642b56fe740721-4-ab110367",
+                "cmpl-8a642b56fe740721-5-a6111646",
+                "cmpl-8a642b56fe740721-6-8c8a7860",
+                "cmpl-8fa2891ec1c9e8e6-0-aea14de1",
+                "cmpl-8fa2891ec1c9e8e6-7-9c9f9f08",
+                "cmpl-8fa2891ec1c9e8e6-1-9a46d288",
+                "cmpl-8fa2891ec1c9e8e6-2-94834719",
+                "cmpl-8fa2891ec1c9e8e6-3-bc8ed946",
+                "cmpl-8fa2891ec1c9e8e6-4-99fc452c",
+                "cmpl-8fa2891ec1c9e8e6-5-a504cacf",
+                "cmpl-8fa2891ec1c9e8e6-6-ac848008",
+                "cmpl-8a363452e4384171-0-a4bcc2b6",
+                "cmpl-90bc55836a43c879-0-b9775329",
+                "cmpl-b46af6c0e1c0c133-0-a583a9a9",
+                "cmpl-917d30434d1fea34-0-a7cffa9a",
+                "cmpl-a3b30c774763e388-0-a46a0e9b",
+                "cmpl-94efbceb4d1e5463-0-85992e95",
+                "cmpl-8e6f64f3f270cddb-0-b82c4dd7",
+                "cmpl-ad83350a327d9eff-0-815cc33f"
+              ],
+              "resources_zero": true
+            }
+          ]
+        },
+        {
+          "cycle": 1,
+          "owner": "worker-group-728d9be2bbb548eaab5146741a1f1067",
+          "ranks": [
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 14322707,
+              "consumer": true,
+              "counts": {
+                "applied": 912,
+                "attempted": 912,
+                "changed": 910,
+                "consumed": 912,
+                "eligible": 912,
+                "failed": 0,
+                "observed": 1520,
+                "restored": 912
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-728d9be2bbb548eaab5146741a1f1067",
+              "provider_owner": "1dcbd35c26442467e1058a3fb77ec2a5",
+              "rank": 0,
+              "request_ids": [
+                "cmpl-b445b04fe554931a-0-8e26dd22",
+                "cmpl-b445b04fe554931a-7-8d3fe582",
+                "cmpl-b445b04fe554931a-1-adb97d27",
+                "cmpl-b445b04fe554931a-2-8056eb5b",
+                "cmpl-b445b04fe554931a-3-82ef2aaa",
+                "cmpl-b445b04fe554931a-4-9b62b606",
+                "cmpl-b445b04fe554931a-5-83369a28",
+                "cmpl-b445b04fe554931a-6-ab83bfbb"
+              ],
+              "resources_zero": true
+            },
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 14503456,
+              "consumer": true,
+              "counts": {
+                "applied": 912,
+                "attempted": 912,
+                "changed": 908,
+                "consumed": 912,
+                "eligible": 912,
+                "failed": 0,
+                "observed": 1520,
+                "restored": 912
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-728d9be2bbb548eaab5146741a1f1067",
+              "provider_owner": "91072628e7ca5a9fcb96430b73fd4c1f",
+              "rank": 1,
+              "request_ids": [
+                "cmpl-b445b04fe554931a-0-8e26dd22",
+                "cmpl-b445b04fe554931a-7-8d3fe582",
+                "cmpl-b445b04fe554931a-1-adb97d27",
+                "cmpl-b445b04fe554931a-2-8056eb5b",
+                "cmpl-b445b04fe554931a-3-82ef2aaa",
+                "cmpl-b445b04fe554931a-4-9b62b606",
+                "cmpl-b445b04fe554931a-5-83369a28",
+                "cmpl-b445b04fe554931a-6-ab83bfbb"
+              ],
+              "resources_zero": true
+            }
+          ]
+        },
+        {
+          "cycle": 2,
+          "owner": "worker-group-728d9be2bbb548eaab5146741a1f1067",
+          "ranks": [
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 14322707,
+              "consumer": true,
+              "counts": {
+                "applied": 912,
+                "attempted": 912,
+                "changed": 910,
+                "consumed": 912,
+                "eligible": 912,
+                "failed": 0,
+                "observed": 1520,
+                "restored": 912
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-728d9be2bbb548eaab5146741a1f1067",
+              "provider_owner": "d54ae8e15d9df8c42bd24c116f8af025",
+              "rank": 0,
+              "request_ids": [
+                "cmpl-b16ffb019306e192-0-afd44ad3",
+                "cmpl-b16ffb019306e192-7-a831bcdd",
+                "cmpl-b16ffb019306e192-1-8f556dd8",
+                "cmpl-b16ffb019306e192-2-864f7559",
+                "cmpl-b16ffb019306e192-3-82957139",
+                "cmpl-b16ffb019306e192-4-be27e83b",
+                "cmpl-b16ffb019306e192-5-a258aeb6",
+                "cmpl-b16ffb019306e192-6-bbeb0cc9"
+              ],
+              "resources_zero": true
+            },
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 14503456,
+              "consumer": true,
+              "counts": {
+                "applied": 912,
+                "attempted": 912,
+                "changed": 908,
+                "consumed": 912,
+                "eligible": 912,
+                "failed": 0,
+                "observed": 1520,
+                "restored": 912
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-728d9be2bbb548eaab5146741a1f1067",
+              "provider_owner": "b072c9c082e5a477a1419b78b63d908b",
+              "rank": 1,
+              "request_ids": [
+                "cmpl-b16ffb019306e192-0-afd44ad3",
+                "cmpl-b16ffb019306e192-7-a831bcdd",
+                "cmpl-b16ffb019306e192-1-8f556dd8",
+                "cmpl-b16ffb019306e192-2-864f7559",
+                "cmpl-b16ffb019306e192-3-82957139",
+                "cmpl-b16ffb019306e192-4-be27e83b",
+                "cmpl-b16ffb019306e192-5-a258aeb6",
+                "cmpl-b16ffb019306e192-6-bbeb0cc9"
+              ],
+              "resources_zero": true
+            }
+          ]
+        }
+      ],
+      "effects": {
+        "mechanism": "quant.batch_shared_scale",
+        "owner": "worker-group-3d237abc0d82456e88bfb466e87c796b",
+        "delta_nll_mean": 0.1583467532940936,
+        "ppl_ratio": 1.171572370861005,
+        "nll_reason": null,
+        "forced_decode_positions": 48,
+        "kl": {
+          "mean": 0.9743857287736423,
+          "maximum": 8.897478508180075,
+          "positions": 64
+        },
+        "js": {
+          "mean": 0.09509780017890969,
+          "maximum": 0.6699867401555698,
+          "positions": 64
+        },
+        "top1_agreement": 0.75,
+        "reference_token_fault_rank_median": 1.0,
+        "relative_l2": {
+          "mean": 0.18606203220272835,
+          "maximum": 0.7497581562205088,
+          "positions": 64
+        },
+        "nonfinite_count": 0,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": null,
+        "first_divergent_token": 1,
+        "text_changed": true,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 7,
+          "MATCHES_FIXED_ANSWER": 1
+        },
+        "api_prompt_nll": {
+          "baseline_mean": 1.2847580289926555,
+          "fault_mean": 1.2847580289926555,
+          "delta_mean": 0.0,
+          "positions": 32,
+          "reason": null,
+          "method": "COMPLETIONS_PROMPT_LOGPROBS_PREFILL_NOT_DECODE"
+        },
+        "api_prompt_nll_reason": null,
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "source_index": {
+        "path": "experiments/q38_a2_full_20261201/evidence/R6-batch-closed/sources.json",
+        "bytes": 2751,
+        "sha256": "2caef34b4b3f5c55e06aa1e2a9e4e6ba62f4525c619e6e420042f6a5069fc4ab"
+      },
+      "summary": "R6-batch-summary.json"
+    },
+    {
+      "mechanism": "external.row6_rope_clip4096",
+      "profile": "text_8192_tokens4",
+      "deployment": {
+        "max_model_len": 8192,
+        "max_num_batched_tokens": 8192,
+        "max_num_seqs": 1,
+        "dtype": "torch.bfloat16",
+        "pp": 1,
+        "dp": 1
+      },
+      "range": {
+        "image_grid": null,
+        "max_context": 8192,
+        "max_num_seqs": 1,
+        "max_tokens": 4,
+        "single_chunk": true
+      },
+      "implementation": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
+      "cycles": [
+        {
+          "cycle": 0,
+          "owner": "worker-group-61df471337f140ef9d00f6a93afce951",
+          "ranks": [
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 21497664,
+              "consumer": true,
+              "counts": {
+                "applied": 1024,
+                "attempted": 1024,
+                "changed": 1024,
+                "consumed": 1024,
+                "eligible": 1024,
+                "failed": 0,
+                "observed": 1024,
+                "restored": 1024
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-61df471337f140ef9d00f6a93afce951",
+              "provider_owner": "644442c7dcca3097c06581e398393d60",
+              "rank": 0,
+              "request_ids": [
+                "cmpl-a2b6a718a4b95ed6-0-b4fda590",
+                "cmpl-a3f5662ee4222a4b-0-b6608290",
+                "cmpl-b737debda17fb472-0-9341ae12",
+                "cmpl-9a6d9ddb01985453-0-8dafed37",
+                "cmpl-ab9d76be603ded5f-0-810808f2",
+                "cmpl-95085d9229de62f2-0-9292f066",
+                "cmpl-96d146024ac942b2-0-9368003d",
+                "cmpl-8062a609bd82b2cd-0-bc52d8d0",
+                "cmpl-a1dfad475bb3037e-0-9cee0237",
+                "cmpl-836ff04ef537b62a-0-871d3ead",
+                "cmpl-91ef8b0be697694f-0-b0782bfd",
+                "cmpl-88013302e6b8aaef-0-a1f7da5b",
+                "cmpl-97841eb4cf6a8b5c-0-9205d0b2",
+                "cmpl-9880f214f3fc007e-0-899cc1d1",
+                "cmpl-acfd6cb6074d89bb-0-97892dbc",
+                "cmpl-9f9df84f705d86ea-0-8737e375"
+              ],
+              "resources_zero": true
+            },
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 21497664,
+              "consumer": true,
+              "counts": {
+                "applied": 1024,
+                "attempted": 1024,
+                "changed": 1024,
+                "consumed": 1024,
+                "eligible": 1024,
+                "failed": 0,
+                "observed": 1024,
+                "restored": 1024
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-61df471337f140ef9d00f6a93afce951",
+              "provider_owner": "d3a70e02d2919351334dde68e93cf049",
+              "rank": 1,
+              "request_ids": [
+                "cmpl-a2b6a718a4b95ed6-0-b4fda590",
+                "cmpl-a3f5662ee4222a4b-0-b6608290",
+                "cmpl-b737debda17fb472-0-9341ae12",
+                "cmpl-9a6d9ddb01985453-0-8dafed37",
+                "cmpl-ab9d76be603ded5f-0-810808f2",
+                "cmpl-95085d9229de62f2-0-9292f066",
+                "cmpl-96d146024ac942b2-0-9368003d",
+                "cmpl-8062a609bd82b2cd-0-bc52d8d0",
+                "cmpl-a1dfad475bb3037e-0-9cee0237",
+                "cmpl-836ff04ef537b62a-0-871d3ead",
+                "cmpl-91ef8b0be697694f-0-b0782bfd",
+                "cmpl-88013302e6b8aaef-0-a1f7da5b",
+                "cmpl-97841eb4cf6a8b5c-0-9205d0b2",
+                "cmpl-9880f214f3fc007e-0-899cc1d1",
+                "cmpl-acfd6cb6074d89bb-0-97892dbc",
+                "cmpl-9f9df84f705d86ea-0-8737e375"
+              ],
+              "resources_zero": true
+            }
+          ]
+        },
+        {
+          "cycle": 1,
+          "owner": "worker-group-ea279e66ce644a21b9e55bfcf80bc88f",
+          "ranks": [
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 10748832,
+              "consumer": true,
+              "counts": {
+                "applied": 512,
+                "attempted": 512,
+                "changed": 512,
+                "consumed": 512,
+                "eligible": 512,
+                "failed": 0,
+                "observed": 512,
+                "restored": 512
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-ea279e66ce644a21b9e55bfcf80bc88f",
+              "provider_owner": "9b0ce8f6bf7277077d97a5722c7413d7",
+              "rank": 0,
+              "request_ids": [
+                "cmpl-b3451298e5cba58a-0-9cfe8123",
+                "cmpl-8fdf3f404b5a26cb-0-b8ed28d2",
+                "cmpl-b6594842077c7e50-0-8af36dee",
+                "cmpl-8600ecd6133b0a1b-0-ae4331c4",
+                "cmpl-bf20bcdff1095cb0-0-a2c68b5e",
+                "cmpl-88ace968c31cf2ba-0-8d3fd92d",
+                "cmpl-892abf1289343689-0-a8e37d7d",
+                "cmpl-b31b258b6362c62e-0-a2280c4f"
+              ],
+              "resources_zero": true
+            },
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 10748832,
+              "consumer": true,
+              "counts": {
+                "applied": 512,
+                "attempted": 512,
+                "changed": 512,
+                "consumed": 512,
+                "eligible": 512,
+                "failed": 0,
+                "observed": 512,
+                "restored": 512
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-ea279e66ce644a21b9e55bfcf80bc88f",
+              "provider_owner": "006275f1cf7e51987519441c5eb6dd20",
+              "rank": 1,
+              "request_ids": [
+                "cmpl-b3451298e5cba58a-0-9cfe8123",
+                "cmpl-8fdf3f404b5a26cb-0-b8ed28d2",
+                "cmpl-b6594842077c7e50-0-8af36dee",
+                "cmpl-8600ecd6133b0a1b-0-ae4331c4",
+                "cmpl-bf20bcdff1095cb0-0-a2c68b5e",
+                "cmpl-88ace968c31cf2ba-0-8d3fd92d",
+                "cmpl-892abf1289343689-0-a8e37d7d",
+                "cmpl-b31b258b6362c62e-0-a2280c4f"
+              ],
+              "resources_zero": true
+            }
+          ]
+        },
+        {
+          "cycle": 2,
+          "owner": "worker-group-ea279e66ce644a21b9e55bfcf80bc88f",
+          "ranks": [
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 10748832,
+              "consumer": true,
+              "counts": {
+                "applied": 512,
+                "attempted": 512,
+                "changed": 512,
+                "consumed": 512,
+                "eligible": 512,
+                "failed": 0,
+                "observed": 512,
+                "restored": 512
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-ea279e66ce644a21b9e55bfcf80bc88f",
+              "provider_owner": "a061d0ff7fe0ab304739305124a0c870",
+              "rank": 0,
+              "request_ids": [
+                "cmpl-b39f79d116d0488a-0-b3882327",
+                "cmpl-a72a324b94fa7638-0-b091c3cf",
+                "cmpl-a680c0a966ce5bcd-0-9795a77a",
+                "cmpl-8a45a8591e2fd260-0-b7fe191a",
+                "cmpl-b70d385529194650-0-a59123da",
+                "cmpl-a7484375a845d971-0-93995d30",
+                "cmpl-9dc4152210e5ad19-0-85328328",
+                "cmpl-aa7a648fa52c206c-0-82238d3a"
+              ],
+              "resources_zero": true
+            },
+            {
+              "bytes_restored": true,
+              "canary_exact": true,
+              "changed_elements": 10748832,
+              "consumer": true,
+              "counts": {
+                "applied": 512,
+                "attempted": 512,
+                "changed": 512,
+                "consumed": 512,
+                "eligible": 512,
+                "failed": 0,
+                "observed": 512,
+                "restored": 512
+              },
+              "evidence_paths": [
+                "disabled.requests.*.ranks",
+                "disabled.cleanup.unregister",
+                "disabled.canary"
+              ],
+              "owner": "worker-group-ea279e66ce644a21b9e55bfcf80bc88f",
+              "provider_owner": "63e72e5f95b60d19ed0ec1e68002e65f",
+              "rank": 1,
+              "request_ids": [
+                "cmpl-b39f79d116d0488a-0-b3882327",
+                "cmpl-a72a324b94fa7638-0-b091c3cf",
+                "cmpl-a680c0a966ce5bcd-0-9795a77a",
+                "cmpl-8a45a8591e2fd260-0-b7fe191a",
+                "cmpl-b70d385529194650-0-a59123da",
+                "cmpl-a7484375a845d971-0-93995d30",
+                "cmpl-9dc4152210e5ad19-0-85328328",
+                "cmpl-aa7a648fa52c206c-0-82238d3a"
+              ],
+              "resources_zero": true
+            }
+          ]
+        }
+      ],
+      "effects": {
+        "mechanism": "external.row6_rope_clip4096",
+        "owner": "worker-group-61df471337f140ef9d00f6a93afce951",
+        "delta_nll_mean": 0.10288852737615214,
+        "ppl_ratio": 1.1083678495170068,
+        "nll_reason": null,
+        "forced_decode_positions": 48,
+        "kl": {
+          "mean": 0.8505597299408045,
+          "maximum": 11.954502834512935,
+          "positions": 64
+        },
+        "js": {
+          "mean": 0.102180547302425,
+          "maximum": 0.693064213423378,
+          "positions": 64
+        },
+        "top1_agreement": 0.78125,
+        "reference_token_fault_rank_median": 1.0,
+        "relative_l2": {
+          "mean": 0.3613682012780351,
+          "maximum": 1.6610287016686498,
+          "positions": 64
+        },
+        "nonfinite_count": 0,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": null,
+        "first_divergent_token": 1,
+        "text_changed": true,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 7,
+          "MATCHES_FIXED_ANSWER": 1
+        },
+        "api_prompt_nll": {
+          "baseline_mean": null,
+          "fault_mean": null,
+          "delta_mean": null,
+          "positions": 0,
+          "reason": "API_PROMPT_SCORING_NOT_APPLICABLE_8K"
+        },
+        "api_prompt_nll_reason": "API_PROMPT_SCORING_NOT_APPLICABLE_8K",
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "source_index": {
+        "path": "experiments/q38_a2_full_20261201/evidence/R6-rope8k-closed/sources.json",
+        "bytes": 2671,
+        "sha256": "5636c1aeacc270dd9cfa6698a8aa24595ceaa42ed30d2175dec244e27a3812de"
+      },
+      "summary": "R6-rope8k-summary.json"
+    }
+  ]
+}
