@@ -425,3 +425,13 @@ external.row21_param_perturb：三循环独立审查及便携证据门禁通过�
 ## D057 · 2026-12-02T19:17:51.458789+00:00 · P5接入与恢复说明草稿
 
 新增v1-install-and-recovery.md，SHA `47038526af0929e8577c2258a729ac59a2c20553ad6bbab23c4912d553f7952f`。限定A2组合、实际导入身份、可信bootstrap/socket、正式与验收cfe、Python兼容入口与黄区ELF的区别、C后拒绝流量及服务重建。所有实测和RF身份仍待补，不提前填通过数量；不改变产品和R1窗口。
+
+## D058 · 2026-12-02T19:24:32.941381+00:00 · 新收尾项审查与续跑
+
+18.variance_under4：三循环独立审查及便携证据门禁通过；402.278秒，实际目标161。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":10304,"attempted":10304,"changed":10304,"consumed":10304,"eligible":10304,"failed":0,"observed":10304,"restored":10304}},{"rank":1,"counts":{"applied":10304,"attempted":10304,"changed":10304,"consumed":10304,"eligible":10304,"failed":0,"observed":10304,"restored":10304}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":5152,"attempted":5152,"changed":5152,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}},{"rank":1,"counts":{"applied":5152,"attempted":5152,"changed":5152,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":5152,"attempted":5152,"changed":5152,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}},{"rank":1,"counts":{"applied":5152,"attempted":5152,"changed":5152,"consumed":5152,"eligible":5152,"failed":0,"observed":5152,"restored":5152}}]}]`。
+
+离线ΔNLL=9.686289934509077，PPL比=16095.418326978725，非有限数=0。汇总R1-under18-summary.json SHA `1f303211cc06836525b8c217168406527481122ca72df825dc081898b9d55f6a`；原件索引SHA `5f6f76afe5456c6b56d050980f258627bb078d0919363ff0a57dbd2dfd918450`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
