@@ -239,3 +239,7 @@ B8预检发现原来的非串行金丝雀拒绝不能当缺许可证明。工具
 11.faulty_requant_half三循环独立审查通过，3505.916秒，304个实际目标；两个rank applied/consumed/restored均为19456、9728、9728，failed=0。external.row14_int8_head_post三循环通过，268.070秒，16个目标。两项消费者、字节恢复、资源清零、金丝雀和缺许可负例均由原件审查，仍待RF链。离线ΔNLL分别7.550032与0.097673，PPL比分别1900.8036与1.10260；无E1–E4分级，也不把截断答案自动判错。
 
 第12项分段检查点逐一复核12项通过，原件SHA `bafeb8ba672ce00e9e8f677e6d5f8b937a5018b80a35a3ace7453672336e0e5e`，审查见R1-checkpoint12-review.json（SHA `d6c534916854078b5ddd035997147ec7d6f7751dce34d5ca9c3633f4fc7672f4`）。完整文件映射见R1-twelve-collection-index.json（SHA `e6f25c8e05b1ea9b22acdf670713a98f31374cee026ccf2c25629b949584d1ee`）。保留首6项旧检查点及所有旧原件，继续文本剩余项。
+
+## D035 · 后续窗口完整CPU门禁
+
+当前工具与产品在固定镜像执行669项CPU检查，667通过、2个既有跳过，116.930秒。原件cpu-1796233436340898600.json SHA `1427d130afa4dd40eae2c3766b6de25678e9fe52c2be5a0c76ba36ff20a4f342`，逐个核对记录中的源码SHA与当前文件一致。680个产品文件和Native形成的实现SHA仍为R5的2c4d0c83…，没有生成新产品身份，也没有热改R1。核对记录R5-latest-cpu-preflight-D035.json。强制失败A2仍须合并文本修复窗口验证，CPU成功不代替实机。
