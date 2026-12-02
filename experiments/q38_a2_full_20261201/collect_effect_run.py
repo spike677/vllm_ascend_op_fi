@@ -13,6 +13,7 @@ def collect(remote,target):
     code='''import io,pathlib,sys,tarfile
 r=pathlib.Path(ROOT)
 assert r.name=='evidence' and r.is_dir()
+assert (r.parent/'exit.json').is_file() and (r.parent.parent/'summary.json').is_file(), 'WINDOW_NOT_COMPLETE_USE_INSPECTION_ONLY'
 files={p.name:p for p in r.glob('*.json') if p.is_file()}
 files['source_manifest.json']=r.parent.parent/'source/source_manifest.json'
 for name in ('summary.json','isolation.jsonl'):
@@ -44,7 +45,9 @@ def review(target,mapping):
         if not name.startswith('effect_') or name.endswith('_page.json'):continue
         original=(target/entry['local']).read_bytes();raw=json.loads(original)
         if raw.get('schema')!='dcat.effect.raw.v1':continue
-        local=copy.deepcopy(raw)
+        # JSON parsing already creates a separate in-memory object. Avoid a
+        # second copy of the large raw control receipts; files remain unchanged.
+        local=raw
         for scope in local.get('scopes',[])+([local['reopen_scope']] if local.get('reopen_scope') else []):
             reference=scope.get('effect_raw')
             if reference:
@@ -54,6 +57,9 @@ def review(target,mapping):
         result.update(original=dict(remote_name=name,**entry),source_manifest_sha256=hashlib.sha256(
             (target/mapping['source_manifest.json']['local']).read_bytes()).hexdigest(),
             reviewer_sha256=hashlib.sha256((repo/'dcatpfi_tools/effect_consistency.py').read_bytes()).hexdigest(),
+            reviewer_files={name:hashlib.sha256((repo/name).read_bytes()).hexdigest() for name in (
+                'dcatpfi_tools/effect_consistency.py','dcatpfi_tools/effect_recovery.py',
+                'dcatpfi_tools/effect_modalities.py','dcatpfi_tools/records.py','tools/effect_consistency.py')},
             scope='DEVELOPMENT_ONLY_FINAL_IDENTITY_REGRESSION_REQUIRED')
         results.append(result)
     return results

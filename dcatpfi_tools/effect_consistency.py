@@ -20,6 +20,7 @@ def fingerprint(record):
     logits=[];hidden=[];hits=[];requests={};issues=[]
     visual=record.get('mechanism') in VISUAL_PREFILL_MECHANISMS
     kv_decode=record.get('mechanism')=='41.tail_column'
+    batch_decode=record.get('mechanism')=='quant.batch_shared_scale'
     expected_tokens=16 if record.get('mechanism') in ('external.row38_entry_int8','external.row38_hccl_int8') else 4
     if record.get('questions',{}).get('generation_tokens',4)!=expected_tokens:
         issues.append('DECLARED_GENERATION_RANGE_MISMATCH')
@@ -69,9 +70,27 @@ def fingerprint(record):
                         excluded.add((request['logical_request'],request['generation_position']))
             if excluded!={(logical,0) for logical in positions}:issues.append('KV_PREFILL_OBSERVATION_INCOMPLETE')
             if any(pos==0 for _,pos in joined):issues.append('KV_PREFILL_HIT_CONTRADICTS_DECODE_SCOPE')
+        batch_excluded=set()
+        if batch_decode:
+            for observation in observations:
+                if observation.get('execution_scope')!='BATCH_REAL_DECODE_FRAMES':issues.append('BATCH_REAL_FRAME_SCOPE_UNPROVEN')
+                for eligible,call in ([(True,c) for c in observation.get('hits',[])]+[(False,c) for c in observation.get('ineligible_calls',[])]):
+                    rs=call.get('requests',[]);ps=[r['generation_position'] for r in rs]
+                    if type(call.get('batch_frame')) is not int or not 1<=len(rs)<=8:issues.append('BATCH_REAL_FRAME_IDENTITY_MISSING')
+                    if eligible:
+                        if len(rs)<2 or any(p<=0 for p in ps) or call.get('method')!='_forward_decode':
+                            issues.append('BATCH_ELIGIBLE_FRAME_CONTRADICTS_DECODE')
+                    else:
+                        reason=call.get('reason')
+                        allowed=(reason=='PREFILL_OR_MIXED_BATCH_NOT_INJECTED' and 0 in ps and call.get('method')=='_forward_prefill') or (
+                            reason=='DECODE_BATCH_SIZE_ONE' and len(ps)==1 and ps[0]>0 and call.get('method')=='_forward_decode')
+                        if not allowed or call.get('failed') is not False or call.get('applied') is not False:
+                            issues.append('BATCH_INELIGIBLE_REASON_UNPROVEN')
+                        batch_excluded.update((r['logical_request'],r['generation_position']) for r in rs)
+            if {logical for logical,_ in joined}!=set(positions):issues.append('BATCH_REQUEST_WITHOUT_ELIGIBLE_CALL')
         expected={(logical,pos) for logical,values in positions.items() for pos in values
             if (not visual or pos==0) and (not kv_decode or pos>0)}
-        if not expected.issubset(joined):issues.append('HIT_REQUEST_POSITION_COVERAGE_INCOMPLETE')
+        if not expected.issubset(joined|batch_excluded):issues.append('HIT_REQUEST_POSITION_COVERAGE_INCOMPLETE')
         if worker.get('retained_tensor_bytes')!=0:issues.append('COLLECTOR_RESOURCES_NOT_ZERO')
     if not hits or any(not h['applied'] for h in hits):issues.append('ELIGIBLE_SITE_NOT_APPLIED')
     rows=[dict(rank=k[0],logical_request=k[1],effect_observed=v) for k,v in sorted(requests.items())]
@@ -92,6 +111,10 @@ def review_three(records,*,documented_no_effect=None):
     for key in ('mechanism','implementation_sha256','deployment_sha256'):
         if len({r[key] for r in records})!=1:issues.append('CYCLE_IDENTITY_MISMATCH:'+key)
     fingerprints=[fingerprint(r) for r in records]
+    from .effect_recovery import review_recovery
+    recoveries=[review_recovery(r) for r in records]
+    for recovery in recoveries:issues.extend(recovery['issues'])
+    if len({canonical(r['ranks']) for r in recoveries})!=1:issues.append('CYCLE_BASELINE_FINGERPRINT_MISMATCH')
     for f in fingerprints:issues.extend(f['issues'])
     for key in ('logits_sha256','hidden_sha256','hit_locations_sha256'):
         if len({f[key] for f in fingerprints})!=1:issues.append('CYCLE_FINGERPRINT_MISMATCH:'+key)
@@ -103,7 +126,7 @@ def review_three(records,*,documented_no_effect=None):
                 if not isinstance(reason,dict) or not reason.get('reason') or not reason.get('evidence_sha256'):
                     issues.append('REQUEST_WITHOUT_EFFECT_OR_EVIDENCE_REASON:'+str(i)+':'+request['logical_request'])
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=sorted(set(issues)),
-        owners=owners,cycles=fingerprints,documented_no_effect=documented_no_effect,
+        owners=owners,cycles=fingerprints,recovery_reviews=recoveries,documented_no_effect=documented_no_effect,
         comparison='BITWISE_EXACT; B8 differences fail and require diagnosis; no noise exemption',
         qualification_granted=False)
 
@@ -117,6 +140,8 @@ def review_processes(first,second):
     for key in ('mechanism','implementation_sha256','deployment_sha256'):
         if first[key]!=second[key]:issues.append('CROSS_PROCESS_IDENTITY_MISMATCH:'+key)
     a,b=fingerprint(first),fingerprint(second);issues+=a['issues']+b['issues']
+    from .effect_recovery import review_recovery
+    issues+=review_recovery(first)['issues']+review_recovery(second)['issues']
     for key in ('logits_sha256','hidden_sha256','hit_locations_sha256'):
         if a[key]!=b[key]:issues.append('CROSS_PROCESS_FINGERPRINT_MISMATCH:'+key)
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=sorted(set(issues)),qualification_granted=False)

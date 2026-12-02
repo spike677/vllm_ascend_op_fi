@@ -41,6 +41,12 @@ owner-reopen-scale-review-r2.json 重新审查同一原件，SHA b12956a1ffb1e0d
 
 ## 不变门禁
 
+公共审查器补强：把之前部分记录中独立做的全量恢复核查收进 `effect_recovery.py`，对 baseline/repeat/OFF/health 的完整 hidden 与完整词表 logits、位置集合、有限性与前缀逐一比较；三个循环的基线指纹也必须相同。不能只依赖金丝雀或 API top5。B8 额外要求 repeat2。这是工具审查修正，未改产品机制。
+
+保存的 18、22、17、39 原件均通过补强后的审查，分别见 effect-18/22/17/39-strict-review.json；原件逐文件 SHA 先核对，报告包含审查器所有依赖文件 SHA。每循环每 rank 均为 32 个真实位置，repeat1/OFF/health 全量精确。新门禁的相关 33 项 CPU 通过。原审查记录保留，不覆盖。
+
+B8 调度接线记录真实 `PREFILL_OR_MIXED_BATCH_NOT_INJECTED` 和 `DECODE_BATCH_SIZE_ONE`，检查理由与实际请求数、位置、前向类型一致；未知不适用理由、遗漏 eligible 调用仍失败。44 项相关 CPU 已通过，B8 新三循环尚未实机，不标通过。
+
 2026-12-02 接线补充（尚非全部实机通过）：
 
 - Native 首代表选 20，使用原 d9aa0d94… 库和真实 residual → DynamicQuant → QMM 证据。41 的采集另保留实际 `PREFILL_DIRECT_KV_NOT_PAGED_DECODE` 事件；要求每题 prefill 确有不适用记录、后续每个 decode 均命中，未知理由或遗漏仍失败。相关 31 项 CPU 通过。

@@ -31,12 +31,16 @@ class ProductHitReader:
         current={i['request_id']:i for i in identities};rows=[];ineligible=[]
         for event in events[self.offset:]:
             self.serial+=1
-            if not event.get('eligible') and self.mechanism!='41.tail_column':continue
+            if not event.get('eligible') and self.mechanism not in ('41.tail_column','quant.batch_shared_scale'):continue
             ids=event.get('request_ids')
             if not ids or any(rid not in current for rid in ids):raise ValueError('EFFECT_SITE_REQUEST_JOIN_UNPROVEN')
             if not isinstance(event.get('site'),str):raise ValueError('EFFECT_SITE_NAME_REQUIRED')
             item=dict(site=event['site'],call_serial=self.serial,applied=bool(event.get('applied')),
                 requests=[dict(logical_request=current[rid]['logical_request'],generation_position=current[rid]['position']) for rid in ids])
+            if self.mechanism=='quant.batch_shared_scale':
+                if type(event.get('batch_frame')) is not int or event.get('method') not in ('_forward_prefill','_forward_decode'):
+                    raise ValueError('EFFECT_BATCH_REAL_FRAME_UNPROVEN')
+                item.update(batch_frame=event['batch_frame'],method=event['method'])
             if not event.get('eligible'):
                 item.update(reason=event.get('reason'),failed=event.get('failed'))
                 ineligible.append(item)
@@ -45,6 +49,8 @@ class ProductHitReader:
         result=dict(status='ACTUAL_SITE_EVENTS',hits=rows)
         if self.mechanism=='41.tail_column':
             result.update(execution_scope='KV_PAGED_DECODE',ineligible_calls=ineligible)
+        if self.mechanism=='quant.batch_shared_scale':
+            result.update(execution_scope='BATCH_REAL_DECODE_FRAMES',ineligible_calls=ineligible)
         session=getattr(getattr(lease.provider,'observer',None),'session',None)
         if getattr(session,'visual',False):
             feature=getattr(session,'feature',None)

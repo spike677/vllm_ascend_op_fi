@@ -1,0 +1,24 @@
+PROPOSED ONLY — NOT APPLIED — WAITING FOR OWNER APPROVAL
+
+Additional exception to task item 5: persistent_product_host.py only.
+The existing approved product_host.py renewal helper remains unchanged.
+
+--- src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py
++++ src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py
+@@ PersistentProductClient.enable
+             require(self.clients and not self.bound,'PRODUCT_NEW_ATTACHMENT_REQUIRED')
++            if self.recovery and not self.recovery.get('enable_rollback'):
++                self._renew_restored_cycle()
+             self.bound=True
+
+Reason: subclass enable bypasses parent enable, hence the restored child's
+one-prepare guard rejects the next cycle. Do not reset the child's private
+guard or replace the public owner. Renew only after the existing helper
+proves byte restore, resources zero, exact canary, released ownership and
+unchanged real Worker start identities.
+
+Required validation after approval:
+- existing one-rank/two-rank persistent reopen regression;
+- incomplete restore / retained ownership / Worker drift still rejected;
+- A2 TP2 Qwen3.8 actual owner A, B, B, full EFFECT-RAW and persistent readers;
+- complete CPU gate and amended byte-comparison exception list.

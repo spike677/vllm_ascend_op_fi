@@ -16,6 +16,7 @@ CASES['public_batch']=PUBLIC_PROBE+['--mechanism','batch','--batch-canary-negati
 CASES['public_vision']=PUBLIC_PROBE+['--mechanism','17','--effect-probe']
 CASES['effect_visual']=PUBLIC_PROBE+['--mechanism','17','--effect-probe','--effect-raw']
 CASES['effect_nonfinite']=PUBLIC_PROBE+['--mechanism','39','--effect-probe','--effect-raw']
+CASES['effect_batch']=PUBLIC_PROBE+['--mechanism','batch','--batch-canary-negative','--effect-probe','--effect-raw']
 CASES['public_controls']=PUBLIC_PROBE+['--mechanism','18','--negative-regression']
 NATIVE_DIRECTORY='/home/17-fault-c2c3-20261117/r7-native-build-20261123-a1/build'
 NATIVE_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'

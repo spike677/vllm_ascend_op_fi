@@ -5,6 +5,56 @@ from tools.effect_consistency import review_three,review_processes
 
 
 class Consistency(unittest.TestCase):
+    def with_recovery(self,record):
+        for w in record['workers']:
+            fault=w['phases'][0];hidden=[];baseline=[];clean=[]
+            for r in fault['logits']:
+                nf=dict(elements=5,nan=0,posinf=0,neginf=0)
+                b=dict(logical_request=r['logical_request'],position=r['position'],prefix_sha256='p',sha256='a'*64,nonfinite=nf)
+                baseline.append(b)
+                clean.append(dict(logical_request=b['logical_request'],position=b['position'],prefix_sha256='p',
+                    statistics=dict(same_prefix=True,base_sha256=b['sha256'],fault_sha256=b['sha256'],fault_nonfinite=nf)))
+                hidden.append(dict(requests=[dict(logical_request=b['logical_request'],generation_position=b['position'])],
+                    tensors=[dict(sha256='c'*64,nonfinite=nf)]))
+            fault['hidden_calls']=copy.deepcopy(hidden)
+            names=['repeat1','off','health']+(['repeat2'] if record['mechanism']=='quant.batch_shared_scale' else [])
+            w['phases']=[fault,dict(phase='baseline',logits=baseline,hidden_calls=copy.deepcopy(hidden))]+[
+                dict(phase=name,logits=copy.deepcopy(clean),hidden_calls=copy.deepcopy(hidden)) for name in names]
+        return record
+
+    def test_hidden_or_logits_clean_request_drift_is_not_hidden_by_canary(self):
+        for phase in ('repeat1','off','health'):
+            for kind in ('hidden','logits','missing','nonfinite'):
+                a,b=self.record('a'),self.record('b');c=copy.deepcopy(b)
+                p=next(p for p in c['workers'][1]['phases'] if p['phase']==phase)
+                if kind=='hidden':p['hidden_calls'][-1]['tensors'][0]['sha256']='f'*64
+                elif kind=='logits':p['logits'][-1]['statistics']['fault_sha256']='f'*64
+                elif kind=='missing':p['logits'].pop()
+                else:p['logits'][-1]['statistics']['fault_nonfinite']['nan']=1
+                with self.subTest(phase=phase,kind=kind):self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
+
+    def test_batch_actual_eligibility_is_not_a_noise_exemption(self):
+        a,b=self.record('a'),self.record('b')
+        for r in (a,b):
+            r['mechanism']='quant.batch_shared_scale'
+            for w in r['workers']:
+                o=w['phases'][0]['hit_observations'][0];o.update(execution_scope='BATCH_REAL_DECODE_FRAMES',hits=[],ineligible_calls=[])
+                for pos in range(4):
+                    call=dict(site='actual.quant',call_serial=pos+1,batch_frame=pos,method='_forward_decode' if pos else '_forward_prefill',
+                        applied=bool(pos),requests=[dict(logical_request='prompt'+str(i),generation_position=pos) for i in range(8)])
+                    if pos:o['hits'].append(call)
+                    else:o['ineligible_calls'].append(dict(call,failed=False,reason='PREFILL_OR_MIXED_BATCH_NOT_INJECTED'))
+        self.with_recovery(a);self.with_recovery(b)
+        self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'PASSED')
+        for kind in ('missing_prefill','missing_decode','single_eligible','fake_exclusion','difference'):
+            c=copy.deepcopy(b);p=c['workers'][0]['phases'][0];o=p['hit_observations'][0]
+            if kind=='missing_prefill':o['ineligible_calls']=[]
+            elif kind=='missing_decode':o['hits'].pop()
+            elif kind=='single_eligible':o['hits'][0]['requests']=o['hits'][0]['requests'][:1]
+            elif kind=='fake_exclusion':o['ineligible_calls'][0]['reason']='BOTTOM_NOISE'
+            else:p['logits'][0]['statistics']['fault_sha256']='f'*64
+            with self.subTest(kind=kind):self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
+
     def test_communication_sixteen_positions_cannot_borrow_four_token_proof(self):
         from tools.effect_communication_runner import questions
         from tools.product_effect_probe import canonical
@@ -24,6 +74,7 @@ class Consistency(unittest.TestCase):
                         row=copy.deepcopy(template);row['position']=pos;p['logits'].append(row)
                         h=copy.deepcopy(hit);h['call_serial']=len(p['hit_observations'][0]['hits'])+1
                         h['requests'][0]['generation_position']=pos;p['hit_observations'][0]['hits'].append(h)
+        self.with_recovery(a);self.with_recovery(b)
         self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'PASSED')
         c=copy.deepcopy(b);c['workers'][1]['phases'][0]['logits'].pop()
         self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
@@ -71,7 +122,7 @@ class Consistency(unittest.TestCase):
                     hits.append(dict(site='actual.norm',call_serial=i*4+position+1,applied=True,requests=[dict(logical_request=logical,generation_position=position)]))
                     hidden.append(dict(requests=[dict(logical_request=logical,generation_position=position)],tensors=[dict(sha256='c'*64)]))
             workers.append(dict(rank=rank,retained_tensor_bytes=0,phases=[dict(phase='fault',logits=rows,hidden_calls=hidden,hit_observations=[dict(status='ACTUAL_SITE_EVENTS',hits=hits)])]))
-        return dict(owner=owner,mechanism='18.api_half',implementation_sha256='d'*64,deployment_sha256='e'*64,workers=workers,worker_identity=[dict(rank=r,pid=r+1,process_start_identity=f'proc:fixture:{r+1}:10',worker_start_identity=f'w{r}') for r in (0,1)])
+        return self.with_recovery(dict(owner=owner,mechanism='18.api_half',implementation_sha256='d'*64,deployment_sha256='e'*64,workers=workers,worker_identity=[dict(rank=r,pid=r+1,process_start_identity=f'proc:fixture:{r+1}:10',worker_start_identity=f'w{r}') for r in (0,1)]))
 
     def test_three_cycles_and_cross_process_full_fingerprints(self):
         a,b=self.record('a'),self.record('b')
