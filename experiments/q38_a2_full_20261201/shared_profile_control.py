@@ -27,7 +27,7 @@ def idle(worker):
     boundary=getattr(worker,'_v2_example_boundary',{})
     if boundary and (boundary.get('accepting') is not False or boundary.get('inflight')!=0):
         raise ValueError('SUITE_PERSISTENT_BOUNDARY_NOT_DRAINED')
-    return dict(rank=worker.rank,pid=os.getpid(),leases=0,owners=0,bindings=0)
+    return dict(rank=worker.rank,pid=os.getpid(),leases=0,owners=0,bindings=0,wrappers=0)
 
 
 def persistent_factories():

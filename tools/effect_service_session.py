@@ -21,6 +21,7 @@ class ServiceCapture:
         self.boot=boot;self.root=Path(root);self.cross=cross_process_only;self.plans={};self.pending=[]
         self.record=dict(schema='dcat.service.baseline.v1',**identities,worker_identity=worker_identity,profile=profile,cases={})
         self.reference=None
+        self.failure_containment=False
 
     def prepare(self,plans):
         global ACTIVE
@@ -29,6 +30,10 @@ class ServiceCapture:
         try:
             for plan in plans:
                 q=plan['questions'];sampling=plan['sampling'];case_id=key(q,sampling)
+                if plan.get('api_prompt_scoring') is not None:
+                    from .effect_8k_scoring import validate,policy,MECHANISM
+                    if plan['api_prompt_scoring']!=policy():raise ValueError('8K_SCORING_POLICY_IDENTITY_MISMATCH')
+                    validate(MECHANISM,plan['max_context'],q,plan.get('prompt_sender'))
                 if case_id in self.plans:raise ValueError('SERVICE_CAPTURE_DUPLICATE_CASE')
                 self.plans[case_id]=plan
                 attempts=[]
@@ -65,6 +70,9 @@ class ServiceCapture:
                 self.record['cases'][case_id]=dict(questions_sha256=q['sha256'],generation_tokens=q['generation_tokens'],
                     sampling=sampling,batched=bool(plan.get('batched')),workers=workers,replies=replies,phase_rows=phase_rows,
                     prompt_logprobs=scores,failed_warmup_attempts=len(attempts),collection_seconds=time.monotonic()-started)
+                if plan.get('api_prompt_scoring') is not None:
+                    if plan.get('prompt_sender') is not None or scores:raise ValueError('8K_API_PROMPT_SCORING_FORBIDDEN')
+                    self.record['cases'][case_id]['api_prompt_scoring']=plan['api_prompt_scoring']
             self.reference=original(self.root/'service-baseline.json',self.record)
             ACTIVE=self
         except BaseException:
@@ -84,6 +92,22 @@ class ServiceCapture:
         self.pending.append((result,Path(target)))
         return dict(status='PENDING_SERVICE_CLOSING',qualification_granted=False,raw=original(target.with_suffix('.pending.json'),result))
 
+    def checkpoint(self,label):
+        """Failure continuation check, not a replacement baseline or final closing."""
+        from .effect_failure_guard import same_observation
+        record=dict(schema='dcat.service.failure_checkpoint.v1',baseline=self.reference,cases={})
+        for case_id,plan in self.plans.items():
+            self.boot('effect_raw_install',owner='failure-check-'+uuid.uuid4().hex,
+                baseline_cache_key=case_id,request_hidden=bool(plan.get('batched')))
+            try:
+                self.boot('effect_raw_begin',phase='closing')
+                reply=plan['sender']([q['prompt'] for q in plan['questions']['questions']],plan['sampling'])
+                self.boot('effect_raw_end')
+            finally:workers=self.boot('effect_raw_close')
+            record['cases'][case_id]=dict(workers=workers,reply=reply,
+                review=same_observation(self.record['cases'][case_id]['workers'],workers))
+        return original(self.root/('service-checkpoint-'+label+'.json'),record)
+
     def close(self):
         global ACTIVE
         closing=dict(schema='dcat.service.closing.v1',baseline_sha256=self.reference['sha256'],
@@ -96,6 +120,9 @@ class ServiceCapture:
                 reply=plan['sender']([q['prompt'] for q in plan['questions']['questions']],plan['sampling'])
                 self.boot('effect_raw_end');workers=self.boot('effect_raw_close')
                 closing['cases'][case_id]=dict(workers=workers,reply=reply)
+                if self.failure_containment:
+                    from .effect_failure_guard import same_observation
+                    same_observation(self.record['cases'][case_id]['workers'],workers)
             closing['cache_release']=self.boot('effect_raw_service_release')
             if sorted(r.get('rank',-1) for r in closing['cache_release'])!=[0,1] or any(r.get('service_cache_bytes')!=0 for r in closing['cache_release']):
                 raise ValueError('SERVICE_CACHE_RELEASE_UNPROVEN')
@@ -110,8 +137,14 @@ class ServiceCapture:
                 result['consistency_review']=review_files(result)
                 raw=canonical(result)+b'\n';target.write_bytes(raw)
                 if not self.cross:
-                    page=summarize(result,raw);verify(page)
-                    target.with_name(target.stem+'_page.json').write_bytes(canonical(page)+b'\n')
+                    try:
+                        page=summarize(result,raw);verify(page)
+                        target.with_name(target.stem+'_page.json').write_bytes(canonical(page)+b'\n')
+                    except ValueError as error:
+                        if not self.failure_containment:raise
+                        results.append(dict(mechanism=result['identity']['mechanism'],status='NOT_PASSED',
+                            error=str(error),raw=dict(path=str(target),sha256=hashlib.sha256(raw).hexdigest())))
+                        continue
                 results.append(dict(mechanism=result['identity']['mechanism'],status=result['consistency_review']['status'],
                     raw=dict(path=str(target),sha256=hashlib.sha256(raw).hexdigest())))
             return dict(closing=ref,results=results)

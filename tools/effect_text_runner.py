@@ -29,7 +29,7 @@ def nonfinite_phase(ex,prompts,sampling,phase,*,tp):
         probabilities='UNAVAILABLE_NONFINITE_LOGITS')
 
 
-def run(ex,client_factory,boot,*,mechanism,actual,source_sha,root,sampler=False,questions=None):
+def run(ex,client_factory,boot,*,mechanism,actual,source_sha,root,sampler=False,questions=None,api_prompt_policy=None):
     from tools.effect_raw_questions import manifest
     from tools.effect_raw_adapter import ScalarCollector
     from tools.product_effect_adapter import ProductAdapter
@@ -45,7 +45,7 @@ def run(ex,client_factory,boot,*,mechanism,actual,source_sha,root,sampler=False,
     identity.update(mechanism=mechanism,source_manifest_sha256=source_sha,api_logprob_keys='token_id')
     def collector(session):
         return ScalarCollector(boot,session,mechanism=mechanism,implementation_sha256=source_sha,
-            questions=questions,sampler=sampler,output=root/('EFFECT-RAW-'+mechanism+'-'+session.owner+'-cycle'+str(session.effect_cycle)+'.json'))
+            questions=questions,sampler=sampler,api_prompt_policy=api_prompt_policy,output=root/('EFFECT-RAW-'+mechanism+'-'+session.owner+'-cycle'+str(session.effect_cycle)+'.json'))
     target=root/('effect_'+mechanism+'.json')
     result=probe(ProductAdapter(client_factory,lambda prompts,sampling:send(ex,prompts,sampling),identity,
         phase_sender=(lambda prompts,sampling,phase:nonfinite_phase(ex,prompts,sampling,phase,tp=identity['tp']))
@@ -54,6 +54,7 @@ def run(ex,client_factory,boot,*,mechanism,actual,source_sha,root,sampler=False,
         [q['prompt'] for q in questions['questions']],temperature=.8 if sampler else 0,
         checkpoint=lambda raw:target.write_bytes(canonical(raw)+b'\n'))
     from tools.effect_service_session import finish_or_defer
+    if api_prompt_policy is not None:result['api_prompt_scoring']=api_prompt_policy
     pending=finish_or_defer(result,target)
     if pending is not None:return pending
     result['consistency_review']=review_files(result);raw=canonical(result)+b'\n';target.write_bytes(raw)

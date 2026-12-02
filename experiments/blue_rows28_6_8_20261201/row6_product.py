@@ -193,12 +193,15 @@ def main():
                 members=sorted([r['worker'] for r in HostAdapter(ex,timeout=120).discover_workers()],key=lambda r:r['rank'])
                 service_capture=ServiceCapture(boot,root=root,identities=identities,worker_identity=members,
                     profile='text_8192_tokens4',cross_process_only=os.environ.get('DCAT_JOB_CASE','').startswith('cross_'))
+                from tools.effect_8k_scoring import policy
+                report['api_prompt_scoring']=policy()
                 report['service_baseline']=service_capture.prepare([dict(questions=q,sampling=sampling,
                     sender=lambda prompts,sampling:send(ex,prompts,sampling),max_context=8192,
-                    prompt_sender=lambda request:ex.post('/v1/completions',request))])
+                    prompt_sender=None,api_prompt_scoring=policy())])
             else:actual=report['scopes'][-1]['disable']['cleanup']['unregister'][0]['response']['provider_state']['deployment_acceptance_use']['actual']
             report['effect_consistency']=effect_run(ex,client,boot,mechanism=client().config.mechanism,
-                actual=actual,source_sha=source_sha,root=root,questions=rope8k(tokenizer))
+                actual=actual,source_sha=source_sha,root=root,questions=rope8k(tokenizer),
+                api_prompt_policy=policy() if frozen else None)
             report['effect_cleanup']=boot('remove_permit');save()
             if service_capture is not None:
                 report['service_closing']=service_capture.close();report['effect_consistency']=report['service_closing']['results'][0];save()

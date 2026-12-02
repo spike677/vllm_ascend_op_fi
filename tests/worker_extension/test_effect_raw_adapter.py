@@ -21,6 +21,33 @@ class Collector:
 
 
 class AdapterTests(unittest.TestCase):
+    def test_8k_api_scoring_is_never_requested_and_worker_metrics_use_real_long_positions(self):
+        from tools.effect_8k_scoring import policy,validate,annotate,MECHANISM
+        from tools.effect_service_session import ServiceCapture
+        questions=dict(sha256='e'*64,generation_tokens=4,questions=[dict(prompt=[1]*4608)])
+        session=SimpleNamespace(owner='owner',client=SimpleNamespace(capabilities=lambda:[dict(registration_sha256='b'*64,range=dict(max_context=8192))]*2))
+        collector=ScalarCollector(None,session,mechanism=MECHANISM,implementation_sha256='a'*64,
+            questions=questions,output=None,api_prompt_policy=policy())
+        collector.score_reference('baseline');collector.score_reference('fault')
+        self.assertIsNone(collector.prompt_sender);self.assertTrue(collector.teacher_forcing_required)
+        with self.assertRaises(ValueError):validate(MECHANISM,8192,questions,lambda request:None)
+        with self.assertRaises(ValueError):validate(MECHANISM,1024,questions,None)
+        with self.assertRaises(ValueError):validate('18.api_half',8192,questions,None)
+        calls=[]
+        with tempfile.TemporaryDirectory() as tmp:
+            capture=ServiceCapture(lambda *a,**k:[],root=tmp,identities={},worker_identity=[],profile='text_8192_tokens4')
+            with self.assertRaises(ValueError):capture.prepare([dict(questions=questions,sampling={},max_context=8192,
+                api_prompt_scoring=policy(),prompt_sender=calls.append,sender=lambda *a:None)])
+        self.assertEqual(calls,[])
+        record=dict(mechanism=MECHANISM,workers=[dict(rank=r,references={'q':dict(prompt_token_ids=[1]*4608)},phases=[dict(
+            phase='fault_tf',teacher_forcing=True,logits=[dict(logical_request='q',position=i,
+                statistics=dict(same_prefix=True,base_nll=1.,fault_nll=2.,kl_base_fault=.1)) for i in range(4)])]) for r in (0,1)])
+        annotate(record);rows=record['reference_forced_long_position_metrics']
+        self.assertEqual(len(rows),8);self.assertEqual([r['absolute_input_position'] for r in rows[:4]],[4607,4608,4609,4610])
+        self.assertEqual([r['forward_kind'] for r in rows[:4]],['PREFILL_LAST_POSITION','DECODE','DECODE','DECODE'])
+        record['workers'][0]['phases'][0]['logits'][0]['statistics']['same_prefix']=False
+        with self.assertRaises(ValueError):annotate(record)
+
     def test_sampling_probe_does_not_replace_real_generated_tokens(self):
         events=[];a=fixtures.Adapter();a.consistency_contract=True
         class SamplingCollector(Collector):

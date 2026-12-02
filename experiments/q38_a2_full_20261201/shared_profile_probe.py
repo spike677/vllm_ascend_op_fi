@@ -99,69 +99,92 @@ def main():
             members=sorted([r['worker'] for r in HostAdapter(ex,timeout=120).discover_workers()],key=lambda r:r['rank'])
             service_capture=ServiceCapture(boot,root=root,identities=identities,worker_identity=members,
                 profile=args.profile,cross_process_only=os.environ.get('DCAT_JOB_CASE','').startswith('cross_'))
+            service_capture.failure_containment=True
+            from tools.effect_failure_guard import canary_capture
+            canary_reference=canary_capture(boot,lambda:send(canary))
+            from tools.effect_service_session import original
+            report['failure_guard_canary']=original(root/'failure-guard-canary.json',canary_reference)
             report['service_baseline']=service_capture.prepare(plans(ex,args.profile,run_names));save()
         for mechanism in run_names:
-            item=dict(mechanism=mechanism,selection=suite('select',mechanism=mechanism));report['mechanisms'].append(item);save()
-            is_persistent=descriptors[mechanism][0]=='persistent'
-            config=config_for(mechanism,descriptors[mechanism])
-            if is_persistent:
-                gate=PersistentIngress(validate_request=lambda request:None if request=={'tokens':4} else 'SUITE_REQUEST_OUTSIDE_RANGE',
-                    drain_backend=lambda **unused:dict(inflight=state['pending']+state['uncertain'],
-                        pending_submissions=state['pending'],aborts_completed=state['uncertain']==0))
-                def canary_run():
-                    persistent('canary_start');send(canary);return persistent('canary_end')
-                def create():return PersistentProductClient(ex,config,
-                    operator='v2-example',ingress=gate,run_canary=canary_run,canary_request={'tokens':4},
-                    control_boundary=lambda owner,snapshot:persistent('boundary',dict(owner=owner,snapshot=snapshot)),timeout=120)
-            else:
-                def create():return ProductClient(ex,config,profile=mechanism,
-                    operator='product-acceptance',run_canary=lambda:send(canary,dict(temperature=.8))
-                        if mechanism=='external.row24_exponential_noise' else send(canary),drain=lambda:None,timeout=120)
-            negative=create();item['negative_attach']=negative.attach()
-            item['missing_permit']=product_control_reply(negative.enable)
-            if item['missing_permit']['exit_code']!=4:raise ValueError('SHARED_PROFILE_MISSING_PERMIT_NOT_REJECTED')
-            item['negative_audit']=suite('audit')
-            current=negative.members
-            if worker_group is None:worker_group=current
-            if current!=worker_group:raise ValueError('SHARED_PROFILE_ACTUAL_WORKERS_CHANGED')
-            item['worker_group']=current;save()
-            boot('permit',mechanisms=[mechanism],attempt='shared-profile-'+mechanism,source_manifest_sha256=source_sha)
-            if is_persistent:
-                from tools.effect_persistent_runner import collect
-                item['effect']=collect(create=create,rpc=persistent,send=send,actual=actual,
-                    source_sha=source_sha,root=root,variant=mechanism.removeprefix('external.'),
-                    trace=lambda action,**options:ex.collective_rpc('rows_control',args=(action,options)))
-            elif visual:
-                from tools.effect_visual_runner import run
-                item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root)
-            elif args.profile=='text_1024_tokens16':
-                from tools.effect_communication_runner import collect
-                item['effect']=collect(ex=ex,client_factory=create,boot=boot,actual=actual,mechanism=mechanism,
-                    source_sha=source_sha,root=root)
-            else:
-                from tools.effect_text_runner import run
-                from tools.effect_long_questions import query_prefill
-                item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root,
-                    sampler=mechanism=='external.row24_exponential_noise',
-                    questions=query_prefill() if mechanism=='28.fia.query_partition_proxy' else None)
-            if args.dcat_smoke:
-                from dcat_smoke import run as dcat_run
-                dcat_client=create();dcat_client.attach()
-                from tools.effect_long_questions import query_prefill
-                prompt=query_prefill()['questions'][0]['prompt'] if mechanism=='28.fia.query_partition_proxy' else canary
-                item['dcat']=dcat_run(root/('dcat-'+mechanism),dcat_client,lambda:send(prompt),lambda:suite('audit'))
-            item['remove_permit']=boot('remove_permit');item['final_audit']=suite('audit')
-            expected='PENDING_SERVICE_CLOSING' if service_capture is not None else 'PASSED'
-            if item['effect']['status']!=expected:raise ValueError('SHARED_PROFILE_EFFECT_REVIEW_FAILED')
-            item['status']='PENDING_SERVICE_CLOSING' if service_capture is not None else 'DEVELOPMENT_THREE_CYCLE_PASSED';save()
+            started=time.monotonic();item=dict(mechanism=mechanism,status='STARTED')
+            report['mechanisms'].append(item);save()
+            try:
+                item['selection']=suite('select',mechanism=mechanism);save()
+                is_persistent=descriptors[mechanism][0]=='persistent'
+                config=config_for(mechanism,descriptors[mechanism])
+                if is_persistent:
+                    gate=PersistentIngress(validate_request=lambda request:None if request=={'tokens':4} else 'SUITE_REQUEST_OUTSIDE_RANGE',
+                        drain_backend=lambda **unused:dict(inflight=state['pending']+state['uncertain'],
+                            pending_submissions=state['pending'],aborts_completed=state['uncertain']==0))
+                    def canary_run():
+                        persistent('canary_start');send(canary);return persistent('canary_end')
+                    def create():return PersistentProductClient(ex,config,
+                        operator='v2-example',ingress=gate,run_canary=canary_run,canary_request={'tokens':4},
+                        control_boundary=lambda owner,snapshot:persistent('boundary',dict(owner=owner,snapshot=snapshot)),timeout=120)
+                else:
+                    def create():return ProductClient(ex,config,profile=mechanism,
+                        operator='product-acceptance',run_canary=lambda:send(canary,dict(temperature=.8))
+                            if mechanism=='external.row24_exponential_noise' else send(canary),drain=lambda:None,timeout=120)
+                negative=create();item['negative_attach']=negative.attach()
+                item['missing_permit']=product_control_reply(negative.enable)
+                if item['missing_permit']['exit_code']!=4:raise ValueError('SHARED_PROFILE_MISSING_PERMIT_NOT_REJECTED')
+                item['negative_audit']=suite('audit')
+                current=negative.members
+                if worker_group is None:worker_group=current
+                if current!=worker_group:raise ValueError('SHARED_PROFILE_ACTUAL_WORKERS_CHANGED')
+                item['worker_group']=current;save()
+                boot('permit',mechanisms=[mechanism],attempt='shared-profile-'+mechanism,source_manifest_sha256=source_sha)
+                if is_persistent:
+                    from tools.effect_persistent_runner import collect
+                    item['effect']=collect(create=create,rpc=persistent,send=send,actual=actual,
+                        source_sha=source_sha,root=root,variant=mechanism.removeprefix('external.'),
+                        trace=lambda action,**options:ex.collective_rpc('rows_control',args=(action,options)))
+                elif visual:
+                    from tools.effect_visual_runner import run
+                    item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root)
+                elif args.profile=='text_1024_tokens16':
+                    from tools.effect_communication_runner import collect
+                    item['effect']=collect(ex=ex,client_factory=create,boot=boot,actual=actual,mechanism=mechanism,
+                        source_sha=source_sha,root=root)
+                else:
+                    from tools.effect_text_runner import run
+                    from tools.effect_long_questions import query_prefill
+                    item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root,
+                        sampler=mechanism=='external.row24_exponential_noise',
+                        questions=query_prefill() if mechanism=='28.fia.query_partition_proxy' else None)
+                if args.dcat_smoke:
+                    from dcat_smoke import run as dcat_run
+                    dcat_client=create();dcat_client.attach()
+                    from tools.effect_long_questions import query_prefill
+                    prompt=query_prefill()['questions'][0]['prompt'] if mechanism=='28.fia.query_partition_proxy' else canary
+                    item['dcat']=dcat_run(root/('dcat-'+mechanism),dcat_client,lambda:send(prompt),lambda:suite('audit'))
+                item['remove_permit']=boot('remove_permit');item['final_audit']=suite('audit')
+                expected='PENDING_SERVICE_CLOSING' if service_capture is not None else 'PASSED'
+                if item['effect']['status']!=expected:raise ValueError('SHARED_PROFILE_EFFECT_REVIEW_FAILED')
+                item['status']='PENDING_SERVICE_CLOSING' if service_capture is not None else 'DEVELOPMENT_THREE_CYCLE_PASSED';save()
+
+            except Exception:
+                item.update(status='FAILED',error=traceback.format_exc());save()
+                if service_capture is None:raise
+                try:
+                    from tools.effect_failure_guard import recover
+                    item['safe_continuation']=recover(suite=suite,boot=boot,service=service_capture,
+                        send_canary=lambda:send(canary),canary_reference=canary_reference,root=root,
+                        index=len(report['mechanisms'])-1)
+                    item['status']='FAILED_SAFE_TO_CONTINUE';save()
+                except Exception:
+                    item['unsafe_continuation']=traceback.format_exc();save();raise
+            finally:
+                item['wall_seconds']=time.monotonic()-started;save()
         if service_capture is not None:
             report['service_closing']=service_capture.close()
             for item in report['mechanisms']:
+                if item['status']=='FAILED_SAFE_TO_CONTINUE':continue
                 item['effect']=next(r for r in report['service_closing']['results'] if r['mechanism']==item['mechanism'])
                 item['status']=item['effect']['status']
             save()
         if any(d[0]=='persistent' for d in descriptors.values()):report['persistent_observer_cleanup']=persistent('finish')
-        report['status']='SHARED_SERVICE_COMPLETE_PENDING_INDEPENDENT_REVIEW';save()
+        report['status']='SHARED_SERVICE_COMPLETE_WITH_FAILED_ITEMS' if any(i.get('status') in ('FAILED_SAFE_TO_CONTINUE','NOT_PASSED') for i in report['mechanisms']) else 'SHARED_SERVICE_COMPLETE_PENDING_INDEPENDENT_REVIEW';save()
     except BaseException:report.update(status='FAILED',error=traceback.format_exc());save();raise
     finally:
         if service_capture is not None:

@@ -6,7 +6,7 @@ from .effect_raw_report import assemble,write
 
 
 class ScalarCollector:
-    def __init__(self,bootstrap,session,*,mechanism,implementation_sha256,questions,output,batch=False,prompt_sender=None,fault_prompt_limitation=None,visual=False,sampler=False):
+    def __init__(self,bootstrap,session,*,mechanism,implementation_sha256,questions,output,batch=False,prompt_sender=None,fault_prompt_limitation=None,visual=False,sampler=False,api_prompt_policy=None):
         self.boot=bootstrap;self.session=session;self.owner=session.owner
         self.mechanism=mechanism;self.implementation=implementation_sha256
         self.questions=questions;self.output=output;self.batch=batch;self.replies={};self.installed=False
@@ -20,6 +20,11 @@ class ScalarCollector:
         if len(digests)!=1 or len(caps)!=2:raise ValueError('EFFECT_CURRENT_DEPLOYMENT_IDENTITY_REQUIRED')
         self.deployment=digests.pop()
         self.max_context=min(r.get('range',{}).get('max_context',0) for r in caps)
+        self.api_prompt_policy=api_prompt_policy
+        if api_prompt_policy is not None:
+            from .effect_8k_scoring import validate,policy
+            if api_prompt_policy!=policy():raise ValueError('8K_SCORING_POLICY_IDENTITY_MISMATCH')
+            validate(mechanism,self.max_context,questions,prompt_sender)
         from .effect_service_session import ACTIVE
         self.service=ACTIVE;self.case=None;self.service_context=None
         if self.service is not None:
@@ -36,6 +41,7 @@ class ScalarCollector:
             self.replies['baseline']=self.case['replies']['baseline']
             self.phase_rows['baseline']=self.case['phase_rows']['baseline']
             if self.case['prompt_logprobs']:self.prompt_scores['baseline']=self.case['prompt_logprobs']
+            if api_prompt_policy is not None and self.prompt_scores:raise ValueError('8K_API_PROMPT_BASELINE_FORBIDDEN')
 
     def install(self):
         extra={'baseline_cache_key':self.cache_key} if self.service is not None else {}
@@ -115,6 +121,11 @@ class ScalarCollector:
                 phases=self.prompt_scores,decode_method='WORKER_REFERENCE_FORCED_DECODE',
                 limitation='Prompt-logprob scoring uses prefill; decode-only effects require the separate real decode statistics'))
         record['cycle_index']=getattr(self.session,'effect_cycle',None)
+        if self.api_prompt_policy is not None:
+            from .effect_8k_scoring import annotate
+            annotate(record)
+            record['prompt_logprobs']['api_supported']=False
+            record['prompt_logprobs']['limitation']=self.api_prompt_policy['reason']
         record['worker_identity']=self.session.worker_identity
         record['request_timings']={phase:reply.get('request_timings') for phase,reply in self.replies.items()}
         if 'nonfinite_logits' in self.replies['fault']:

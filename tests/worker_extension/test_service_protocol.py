@@ -1,4 +1,6 @@
 import unittest
+import copy,tempfile
+from pathlib import Path
 from types import SimpleNamespace as N
 from unittest.mock import patch
 from tools.product_effect_probe import run
@@ -6,6 +8,32 @@ import test_product_effect_probe as fixture
 
 
 class Protocol(unittest.TestCase):
+    def test_failure_guard_requires_zero_resources_and_exact_all_rank_observations(self):
+        from tools.effect_failure_guard import clean_ranks,same_observation,recover
+        from test_service_baseline import ServiceBaseline
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);_,service,closing,_=ServiceBaseline().fixture(root)
+            before=service['cases']['standard']['workers'];after=closing['cases']['standard']['workers']
+            self.assertEqual(same_observation(before,after)['status'],'PASSED')
+            bad=copy.deepcopy(after);bad[0]['phases'][0]['logits'][0]['statistics']['fault_sha256']='f'*64
+            with self.assertRaises(ValueError):same_observation(before,bad)
+            with self.assertRaises(ValueError):same_observation(before,after[:1])
+            rows=[dict(rank=i,leases=0,owners=0,bindings=0,wrappers=0) for i in (0,1)]
+            self.assertTrue(clean_ranks(rows))
+            for field in ('leases','owners','bindings','wrappers'):
+                dirty=copy.deepcopy(rows);dirty[1][field]=1
+                with self.assertRaises(ValueError):clean_ranks(dirty)
+            events=[]
+            capture=N(checkpoint=lambda label:events.append(label) or {'fixture':'checked'})
+            with patch('tools.effect_failure_guard.canary_capture',return_value=dict(workers=after)):
+                ref=recover(suite=lambda action:rows,boot=lambda action:events.append(action),service=capture,
+                    send_canary=lambda:None,canary_reference=dict(workers=before),root=root,index=1)
+                self.assertTrue(Path(ref['path']).is_file());self.assertEqual(events,['remove_permit','failed-item-1'])
+                with self.assertRaises(ValueError):
+                    recover(suite=lambda action:dirty,boot=lambda action:events.append(action),service=capture,
+                        send_canary=lambda:None,canary_reference=dict(workers=before),root=root,index=2)
+                self.assertEqual(events,['remove_permit','failed-item-1'])
+
     def exercise(self,cross):
         phases=[];scores=[];collectors=[]
         class Collector:
