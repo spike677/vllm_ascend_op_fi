@@ -599,3 +599,13 @@ external.conv3d_compute_downcast：三循环独立审查及便携证据门禁通
 离线ΔNLL=0.2875618865950416，PPL比=1.333173095153722，非有限数=0。汇总R6-vis17-summary.json SHA `8188c9af7a1c7bf88a12bdb17547bc32acc8a53d07e35c84ba787d5660b51a20`；原件索引SHA `4e386c98648be6766f72b5a61b43329f7102cb1851824ec45d95ea17fba8b38c`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R6视觉窗口，不重跑已收尾项。
+
+## D080 · 2026-12-02T22:01:15.560591+00:00 · 新收尾项审查与续跑
+
+external.conv3d_output_gain：三循环独立审查及便携证据门禁通过；145.583秒，实际目标1。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":16,"attempted":16,"changed":16,"consumed":16,"eligible":16,"failed":0,"observed":16,"restored":16}},{"rank":1,"counts":{"applied":16,"attempted":16,"changed":16,"consumed":16,"eligible":16,"failed":0,"observed":16,"restored":16}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}},{"rank":1,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}},{"rank":1,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}}]}]`。
+
+离线ΔNLL=0.08122709911563787，PPL比=1.0846171842031878，非有限数=0。汇总R6-vis-gain-summary.json SHA `522934896aeb79d22653ae4a63837116880ef9bef155c91cbf9974d4db2ebbff`；原件索引SHA `126fccbfd68b0dfd8b6e2a433dea9825df4b128065ec3be33aa373758ef420e1`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R6视觉窗口，不重跑已收尾项。
