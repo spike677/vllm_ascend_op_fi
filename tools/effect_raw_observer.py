@@ -1,0 +1,118 @@
+"""Test-only hooks on real model/logits/sampler modules, outside fault lifecycle.
+
+Default operation is read-only. Explicit teacher-forcing runs return reference
+sample IDs to the test scheduler, preserving real decode and B8 scheduling.
+They must not request API sample logprobs (those would describe another token).
+"""
+import copy
+from .effect_raw import WorkerStatistics,token_sha,tensor_sha,canonical
+
+
+class ModelEffectObserver:
+    def __init__(self,runner,*,owner,rank,maximum_bytes=134217728):
+        self.runner=runner;self.owner=owner;self.rank=rank
+        self.statistics=WorkerStatistics(owner=owner,rank=rank,maximum_bytes=maximum_bytes)
+        self.hooks=[];self.phase=None;self.reference={};self.phases=[];self.pending=None
+
+    def install(self,model,logits_processor,sampler):
+        if self.hooks:raise ValueError('EFFECT_OBSERVER_ALREADY_INSTALLED')
+        try:
+            self.hooks.append(model.register_forward_hook(self.hidden))
+            self.hooks.append(logits_processor.register_forward_hook(self.logits))
+            self.hooks.append(sampler.register_forward_hook(self.sample))
+        except BaseException:
+            self.close();raise
+
+    def begin(self,phase,*,teacher_forcing=False):
+        if self.phase is not None:raise ValueError('EFFECT_PHASE_ALREADY_ACTIVE')
+        if not isinstance(phase,str) or not phase:raise ValueError('EFFECT_PHASE_REQUIRED')
+        if teacher_forcing and not self.reference:raise ValueError('EFFECT_REFERENCE_REQUIRED')
+        self.phase=phase;self.teacher_forcing=teacher_forcing
+        self.current=dict(phase=phase,teacher_forcing=teacher_forcing,hidden=[],logits=[],samples=[])
+
+    def identities(self,rows):
+        ids=list(self.runner.input_batch.req_ids)
+        if len(ids)!=rows or len(set(ids))!=rows:raise ValueError('EFFECT_LOGITS_ROW_JOIN_UNPROVEN')
+        result=[]
+        for rid in ids:
+            req=self.runner.requests[rid]
+            prompt=list(req.prompt_token_ids);generated=list(req.output_token_ids)
+            # Image IDs are part of the join, so equal text with different images
+            # cannot borrow a reference continuation.
+            images=[str(f.identifier) for f in (getattr(req,'mm_features',None) or [])]
+            import hashlib
+            logical=hashlib.sha256(canonical(dict(prompt=prompt,images=images))).hexdigest()
+            if self.teacher_forcing:
+                if generated!=self.reference.get(logical,[])[:len(generated)]:
+                    raise ValueError('EFFECT_FORCED_PREFIX_MISMATCH')
+                params=req.sampling_params
+                if getattr(params,'logprobs',None) is not None:
+                    raise ValueError('EFFECT_FORCED_API_SAMPLE_LOGPROBS_FORBIDDEN')
+            result.append(dict(request_id=rid,logical_request=logical,position=len(generated),
+                               prefix_sha256=token_sha(prompt+generated)))
+        if len({r['logical_request'] for r in result})!=rows:
+            raise ValueError('EFFECT_DUPLICATE_PROMPT_JOIN_AMBIGUOUS')
+        return result
+
+    def hidden(self,module,args,output):
+        if self.phase is None:return
+        import torch
+        values=[output] if torch.is_tensor(output) else list(output) if isinstance(output,(tuple,list)) else []
+        from tools.nonfinite_effect import counts
+        self.current['hidden'].append([dict(shape=list(x.shape),dtype=str(x.dtype),
+            sha256=tensor_sha(x),nonfinite=counts(x)) for x in values if torch.is_tensor(x)])
+
+    def logits(self,module,args,output):
+        if self.phase is None:return
+        import torch
+        if not torch.is_tensor(output) or output.ndim!=2:raise ValueError('EFFECT_LOGITS_MATRIX_REQUIRED')
+        identities=self.identities(output.shape[0]);self.pending=identities
+        from tools.nonfinite_effect import counts
+        for i,identity in enumerate(identities):
+            key=identity['logical_request']+':'+str(identity['position']);v=output[i]
+            if self.phase=='baseline':
+                if not torch.isfinite(v).all():raise ValueError('EFFECT_BASELINE_NONFINITE')
+                token=int(v.argmax().item())
+                self.statistics.baseline(key,v,prefix_sha256=identity['prefix_sha256'],reference_token=token)
+                self.current['logits'].append(dict(identity,sha256=tensor_sha(v),nonfinite=counts(v)))
+            else:
+                row=self.statistics.compare(key,v,phase=self.phase,prefix_sha256=identity['prefix_sha256'])
+                self.current['logits'].append(dict(identity,**row))
+
+    def sample(self,module,args,output):
+        if self.phase is None:return
+        import torch
+        sampled=getattr(output,'sampled_token_ids',None)
+        if self.pending is None or not torch.is_tensor(sampled) or list(sampled.shape)!=[len(self.pending),1]:
+            raise ValueError('EFFECT_SAMPLER_ROW_JOIN_UNPROVEN')
+        new=sampled.clone() if self.teacher_forcing else sampled
+        for i,identity in enumerate(self.pending):
+            token=int(sampled[i,0].item());logical=identity['logical_request'];pos=identity['position']
+            if self.phase=='baseline':
+                values=self.reference.setdefault(logical,[])
+                if pos!=len(values):raise ValueError('EFFECT_REFERENCE_POSITION_GAP')
+                values.append(token)
+            if self.teacher_forcing:
+                values=self.reference[logical]
+                if pos>=len(values):raise ValueError('EFFECT_REFERENCE_POSITION_MISSING')
+                new[i,0]=values[pos]
+            self.current['samples'].append(dict(identity,natural_sample_token_id=token,
+                scheduler_token_id=int(new[i,0].item()),reference_forced=self.teacher_forcing))
+        self.pending=None
+        if self.teacher_forcing:
+            result=copy.copy(output);result.sampled_token_ids=new;return result
+
+    def end(self):
+        if self.phase is None or self.pending is not None:raise ValueError('EFFECT_PHASE_INCOMPLETE')
+        if not self.current['hidden'] or not self.current['logits'] or not self.current['samples']:
+            raise ValueError('EFFECT_REAL_CALLS_REQUIRED')
+        canonical(self.current);self.phases.append(self.current);self.phase=None
+        return self.current
+
+    def close(self):
+        for handle in reversed(self.hooks):handle.remove()
+        self.hooks=[];self.pending=None;self.phase=None
+        scalar=self.statistics.close()
+        return dict(schema='dcat.effect_raw.worker.v1',owner=self.owner,rank=self.rank,
+            references={k:dict(token_ids=v,sha256=token_sha(v)) for k,v in self.reference.items()},
+            phases=self.phases,full_logits_persisted=False,retained_tensor_bytes=scalar['retained_tensor_bytes'])

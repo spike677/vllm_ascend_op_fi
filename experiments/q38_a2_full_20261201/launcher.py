@@ -20,6 +20,8 @@ NATIVE_SHA='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'
 CASES['public_native']=PUBLIC_PROBE+['--mechanism','41','26fia','20','--effect-probe',
     '--native-library','/native/libdcat_postwrite.so','--native-sha256',NATIVE_SHA]
 CASES['wave_quant']=['python','-u','/source/experiments/q38_a2_full_20261201/wave_quant.py']
+CASES['effect_raw_smoke']=['python','-u','/source/experiments/q38_a2_full_20261201/effect_raw_smoke.py']
+CASES['wave_approved_act']=CASES['wave_quant']
 CASES['wave_vision']=CASES['wave_quant']
 CASES['wave_reverse']=CASES['wave_quant']
 CASES['wave_module']=CASES['wave_quant']

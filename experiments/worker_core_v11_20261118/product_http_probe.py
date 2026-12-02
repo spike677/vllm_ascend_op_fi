@@ -6,6 +6,9 @@ from demoncat.runtime.vllm_ascend.controller import DemoncatWorkerExtension
 
 class AcceptanceExtension(DemoncatWorkerExtension):
     def demoncat_acceptance_bootstrap(self,action,options):
+        if action.startswith('effect_raw_'):
+            from effect_raw_control import control
+            return control(self,action,options)
         from product_mode_probe import trusted_bootstrap
         if action=='quant31_options':
             from public_quant31 import configure

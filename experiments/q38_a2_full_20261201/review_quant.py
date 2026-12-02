@@ -15,6 +15,7 @@ def review(root, family='quant'):
             all(r.get(k)==0 for k in ('leases','owners','bindings','wrappers')) for r in rows)
     check(data.get('status')=='COMPLETE_PENDING_REVIEW','RUN_INCOMPLETE')
     groups={
+        'approved_act':{'3.act_fn_output_fp16_round':('approved','act_fn_output_fp16_round')},
         'approved':{'3.act_fn_output_fp16_round':('approved','act_fn_output_fp16_round'),'10.qmm_pertoken_scale_gain':('approved','qmm_pertoken_scale_gain'),'11.faulty_requant_half':('approved','faulty_requant_half')},
         'approved_vision':{'32.conv3d_input_e4m3range_fakequant':('vision','input_e4m3range')},
         'approved_requant':{'11.faulty_requant_half':('approved','faulty_requant_half')},
@@ -137,7 +138,7 @@ def review(root, family='quant'):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--family',choices=('quant','vision','module','reverse','outputs','visual_more','conv20','sampling','approved','approved_vision','approved_requant','approved_scale'),default='quant');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('root',type=Path);p.add_argument('--family',choices=('quant','vision','module','reverse','outputs','visual_more','conv20','sampling','approved','approved_vision','approved_requant','approved_scale','approved_act'),default='quant');p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     result=review(a.root,a.family)
     with a.output.open('x',encoding='utf8') as f:json.dump(result,f,indent=2);f.write('\n')
     print(json.dumps(result,indent=2));raise SystemExit(result['status']!='PASSED')

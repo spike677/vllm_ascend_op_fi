@@ -1,4 +1,5 @@
 import hashlib,json,re
+from .deployment_metadata import effect_absent,verify_census
 from pathlib import Path
 MODES={'PRODUCT_REGISTERED','PRODUCT_ACCEPTANCE_ONLY'}
 COUNTS=('observed','eligible','attempted','applied','changed','consumed','restored','failed')
@@ -44,6 +45,8 @@ def resolve(name,rows,available=None):
     return choices[0]
 
 def verify_evidence(record,base):
+    if effect_absent(record):raise Refusal('E0_CANNOT_REGISTER_FORMAL_PASS')
+    verify_census(record,base)
     for key in ('result','effect','review','admission'):
         ev=record.get(key)
         if not isinstance(ev,dict) or not hexsha(ev.get('sha256')) or not ev.get('path'):raise Refusal('FORMAL_EVIDENCE_MISSING:'+key)
@@ -51,6 +54,9 @@ def verify_evidence(record,base):
         if not path.is_file() or sha_file(path)!=ev['sha256']:raise Refusal('EVIDENCE_SHA_MISMATCH:'+key)
     review_path=Path(record['review']['path']);review=load(review_path if review_path.is_absolute() else base/review_path)
     if review.get('status')!='PASSED':raise Refusal('REVIEW_NOT_PASSED')
+    if effect_absent(review):raise Refusal('E0_CANNOT_REGISTER_FORMAL_PASS')
+    effect_path=Path(record['effect']['path']);effect=load(effect_path if effect_path.is_absolute() else base/effect_path)
+    if effect_absent(effect):raise Refusal('E0_CANNOT_REGISTER_FORMAL_PASS')
     if review.get('mechanism')!=record['mechanism']:raise Refusal('REVIEW_MECHANISM_MISMATCH')
     for field in ('implementation_sha256','deployment_sha256','mode'):
         if review.get(field)!=record.get(field):raise Refusal('REVIEW_IDENTITY_MISMATCH:'+field)
@@ -134,7 +140,7 @@ def export_cfe(metadata,records,mode):
     validate_metadata(metadata);verify_l3(records)
     if mode not in MODES:raise Refusal('CFE_MODE_INVALID')
     states={'FORMAL_PASS'} if mode=='PRODUCT_REGISTERED' else {'CPU_PASSED','DEV_VERIFIED'}
-    by={r['mechanism']:r for r in records if r['mode']==mode and r['implementation_status'] in states and (mode!='PRODUCT_REGISTERED' or r.get('admission'))}
+    by={r['mechanism']:r for r in records if r['mode']==mode and r['implementation_status'] in states and not effect_absent(r) and r.get('applicability') in ('AVAILABLE','ACCEPTANCE_REQUIRED') and (mode!='PRODUCT_REGISTERED' or r.get('admission'))}
     result=['# UTF-8 DemonCATPFI '+mode];used=set();row_aliases=set();included=[]
     for m in metadata:
         name=m['mechanism']

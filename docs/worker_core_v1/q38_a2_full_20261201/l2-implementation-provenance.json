@@ -1,0 +1,237 @@
+{
+  "schema": "dcat.l2.implementation_provenance.v1",
+  "mechanisms": {
+    "external.row2_faulty_requant": {
+      "implementation_files": [
+        "fault_injection/engines/persistent_parameters.py",
+        "experiments/q38_a2_full_20261201/weight_body_provider.py",
+        "experiments/q38_a2_full_20261201/physical_storage_witness.py"
+      ],
+      "execution_layer": "PYTHON_TORCH_WITH_ACL_READONLY_BYTE_WITNESS"
+    },
+    "external.row2_param_perturb": {
+      "implementation_files": [
+        "fault_injection/engines/persistent_parameters.py",
+        "experiments/q38_a2_full_20261201/weight_body_provider.py",
+        "experiments/q38_a2_full_20261201/physical_storage_witness.py"
+      ],
+      "execution_layer": "PYTHON_TORCH_WITH_ACL_READONLY_BYTE_WITNESS"
+    },
+    "3.act_fn_output_fp16_round": {
+      "implementation_files": [
+        "fault_injection/engines/approved_quant_variants.py",
+        "fault_injection/sites/approved_quant.py"
+      ],
+      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR"
+    },
+    "external.row6_rope_clip4096": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.module_input_gain": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.mlp_output_rows": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.quant_result_saturation": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "quant.batch_shared_scale": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "10.qmm_pertoken_scale_gain": {
+      "implementation_files": [
+        "fault_injection/engines/approved_quant_variants.py",
+        "fault_injection/sites/approved_quant.py"
+      ],
+      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR"
+    },
+    "11.faulty_requant_half": {
+      "implementation_files": [
+        "fault_injection/engines/approved_quant_variants.py",
+        "fault_injection/sites/approved_quant.py"
+      ],
+      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR"
+    },
+    "external.row12_lm_head_weight": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row14_int8_token_post": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row14_int8_head_post": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row14_fp8_token_post": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row14_fp8_head_post": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row14_int8_token_pre_saturating": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row14_int8_head_pre_saturating": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row14_fp8_token_pre_saturating": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row14_fp8_head_pre_saturating": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "15.alias_detach": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.conv3d_compute_downcast": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "17.spatial_padding": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.conv3d_output_gain": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "18.api_half": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row19_bf16_reverse_splitk": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "20.buffer_substitute": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "20.operator_input_precision_transform": {
+      "implementation_files": [
+        "fault_injection/engines/precision_transforms.py",
+        "fault_injection/sites/conv_precision.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
+      ],
+      "execution_layer": "PYTHON"
+    },
+    "external.row21_param_perturb": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "22.wrong_row": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "39.output_proxy": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row24_exponential_noise": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "26.fia_destination": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "28.fia.query_partition_proxy": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "18.variance_over4": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "18.variance_under4": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "31.scale_transfer_break": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "31.dequant_requant_path": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "32.conv3d_input_e4m3range_fakequant": {
+      "implementation_files": [
+        "fault_injection/engines/approved_quant_variants.py",
+        "fault_injection/sites/conv_precision.py"
+      ],
+      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR"
+    },
+    "external.conv3d_internal_recompute": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row37_rounding_trunc": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row38_entry_int8": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row38_hccl_int8": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "39.matmul_range": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row40_in_block": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "external.row40_cross_block": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "41.tail_column": {
+      "implementation_files": [],
+      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED"
+    },
+    "20.operator_input_precision_transform.bits4": {
+      "implementation_files": [
+        "fault_injection/engines/precision_transforms.py",
+        "fault_injection/sites/conv_precision.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
+      ],
+      "execution_layer": "PYTHON"
+    },
+    "20.operator_input_precision_transform.bits2": {
+      "implementation_files": [
+        "fault_injection/engines/precision_transforms.py",
+        "fault_injection/sites/conv_precision.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
+      ],
+      "execution_layer": "PYTHON"
+    },
+    "20.operator_input_precision_transform.to_fp16": {
+      "implementation_files": [
+        "fault_injection/engines/precision_transforms.py",
+        "fault_injection/sites/conv_precision.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
+      ],
+      "execution_layer": "PYTHON"
+    }
+  }
+}

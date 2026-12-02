@@ -43,6 +43,9 @@ class Registration(unittest.TestCase):
   scopes=[dict(owner=o,coverage=dict(observed=4,eligible=4,attempted=4,applied=4,changed=3,consumed=4,restored=4,failed=0),request_ids=['request-'+o],real_requests=True,real_consumer=True,region_bytes_restored=True,off_exact=True,health_exact=True,resources_zero=True,audit_zero=True,negative_controls=True) for o in ('a','b')]
   ad=dict(mode='PRODUCT_REGISTERED',mechanism='18.api_half',deployment_sha256=self.deploy,ranks=[dict(rank=r,implementation_sha256=self.identity,owners=['a','b'],scopes=scopes,real_requests=True,rank_counts=True,real_consumer=True,off_exact=True,health_exact=True,audit_zero=True,negative_controls=True) for r in (0,1)])
   p=self.root/'admission.json';p.write_text(json.dumps(ad));self.record['admission']=dict(path=p.name,sha256=sha_file(p))
+  targets=['model.actual.norm']
+  p=self.root/'census.json';p.write_text(json.dumps(dict(implementation_sha256=self.identity,deployment_sha256=self.deploy,mechanisms=[dict(mechanism='18.api_half',resolved_targets=targets,resolved_target_count=1)])))
+  self.record.update(resolved_targets=targets,census=dict(path=p.name,sha256=sha_file(p)))
  def generated(self,record=None):
   record=record or self.record
   return generate(META,dict(implementation_sha256=self.identity,records=[record]),{'18.api_half':record['admission']},self.root)
@@ -50,7 +53,7 @@ class Registration(unittest.TestCase):
   first=self.generated();self.assertEqual(first,self.generated());verify_l3(first['records'])
   r=dict(first['records'][0]);h=r.pop('registration_sha256');self.assertEqual(h,digest(r))
  def test_each_evidence_missing_refuses(self):
-  for key in ('result','effect','review','admission'):
+  for key in ('result','effect','review','admission','census'):
    r=copy.deepcopy(self.record);r[key]={}
    with self.subTest(key=key),self.assertRaises(Refusal):self.generated(r)
  def test_file_mutation_refuses(self):
@@ -99,6 +102,41 @@ class Registration(unittest.TestCase):
   with self.assertRaises(Refusal):export_cfe(META,r,'PRODUCT_ACCEPTANCE_ONLY')
  def test_duplicate_metadata_refuses(self):
   with self.assertRaises(Refusal):generate(META*2,dict(implementation_sha256=self.identity,records=[]),{},self.root)
+ def test_e0_cannot_formal_register_or_export(self):
+  with self.assertRaisesRegex(Refusal,'E0_CANNOT_REGISTER'):self.generated(dict(self.record,effect_status='E0'))
+  rows=self.generated(dict(self.record,implementation_status='DEV_VERIFIED',mode='PRODUCT_ACCEPTANCE_ONLY',effect_status='E0'))['records']
+  self.assertEqual(export_cfe(META,rows,'PRODUCT_ACCEPTANCE_ONLY')[1],[])
+ def test_e0_in_effect_evidence_cannot_be_hidden_by_passed_review(self):
+  p=self.root/'effect.json';p.write_text(json.dumps(dict(status='PASSED',effect_status='E0')));self.record['effect']['sha256']=sha_file(p)
+  with self.assertRaisesRegex(Refusal,'E0_CANNOT_REGISTER'):self.generated()
+ def test_census_identity_and_targets_and_digest(self):
+  old=self.generated()['records'][0]['registration_sha256']
+  p=self.root/'census.json';original=load(p)
+  p.write_text(json.dumps(dict(original,annotation='added evidence')));self.record['census']['sha256']=sha_file(p)
+  self.assertNotEqual(old,self.generated()['records'][0]['registration_sha256'])
+  for change in ({'deployment_sha256':'c'*64},{'implementation_sha256':'c'*64},{'mechanisms':[]}):
+   p.write_text(json.dumps(dict(original,**change)));self.record['census']['sha256']=sha_file(p)
+   with self.subTest(change=change),self.assertRaises(Refusal):self.generated()
+  p.write_text(json.dumps(original));self.record['census']['sha256']=sha_file(p)
+  with self.assertRaisesRegex(Refusal,'TARGETS_UNPROVEN'):self.generated(dict(self.record,resolved_targets=['guessed.path']))
+
+class DeploymentDisplay(unittest.TestCase):
+ def test_current_l3_only_includes_e0_and_not_applicable(self):
+  from dcatpfi_tools.registry import main
+  import io,contextlib
+  with tempfile.TemporaryDirectory() as t:
+   root=Path(t);meta=root/'meta.json';l3=root/'l3.json'
+   other=dict(META[0],mechanism='18.other',aliases=[])
+   meta.write_text(json.dumps(dict(mechanisms=META+[other])))
+   record=dict(mechanism='18.api_half',mode='PRODUCT_ACCEPTANCE_ONLY',implementation_status='DEV_VERIFIED',applicability='AVAILABLE',effect_status='E0',resolved_targets=['actual.norm'])
+   record['registration_sha256']=digest(record);l3.write_text(json.dumps(dict(records=[record])))
+   for action in (['list'],['show','18.api_half']):
+    out=io.StringIO()
+    with patch.object(sessions,'select',return_value={'candidates':[]}),patch.object(sessions,'match_records',return_value=[record]),contextlib.redirect_stdout(out):
+     self.assertEqual(main(['--metadata',str(meta),'--l3-registry',str(l3)]+action+['--json']),0)
+    data=json.loads(out.getvalue());view=data['groups']['A.perturb'][0] if action[0]=='list' else data
+    self.assertEqual(view['applicability_label'],'效果不成立');self.assertEqual(view['resolved_targets'],['actual.norm'])
+    self.assertNotIn('18.other',out.getvalue())
 
 class Session(unittest.TestCase):
  def test_socket_path_absolute(self):

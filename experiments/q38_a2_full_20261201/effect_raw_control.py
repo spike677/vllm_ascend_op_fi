@@ -1,0 +1,26 @@
+"""Isolated acceptance RPC for scalar-only effect collection; no authority grant."""
+def control(worker,action,options):
+    if action=='effect_raw_install':
+        from tools.effect_raw_observer import ModelEffectObserver
+        from vllm.model_executor.layers.logits_processor import LogitsProcessor
+        if hasattr(worker,'_effect_raw'):raise ValueError('EFFECT_OBSERVER_ALREADY_INSTALLED')
+        runner=worker.model_runner;model=runner.model
+        processors=[(n,m) for n,m in model.named_modules() if isinstance(m,LogitsProcessor)]
+        if len(processors)!=1:raise ValueError('EFFECT_LOGITS_PROCESSOR_UNPROVEN')
+        sampler=getattr(runner,'sampler',None)
+        if sampler is None or not callable(getattr(sampler,'register_forward_hook',None)):
+            raise ValueError('EFFECT_REAL_SAMPLER_UNPROVEN')
+        observer=ModelEffectObserver(runner,owner=options['owner'],rank=worker.rank)
+        observer.install(model,processors[0][1],sampler);worker._effect_raw=observer
+        return dict(rank=worker.rank,owner=options['owner'],logits_site=processors[0][0],
+                    sampler_type=type(sampler).__module__+'.'+type(sampler).__qualname__)
+    observer=getattr(worker,'_effect_raw',None)
+    if observer is None:raise ValueError('EFFECT_OBSERVER_NOT_INSTALLED')
+    if action=='effect_raw_begin':
+        observer.begin(options['phase'],teacher_forcing=options.get('teacher_forcing',False))
+        return dict(rank=worker.rank,owner=observer.owner,phase=options['phase'])
+    if action=='effect_raw_end':return dict(rank=worker.rank,owner=observer.owner,phase=observer.end())
+    if action=='effect_raw_close':
+        try:return observer.close()
+        finally:del worker._effect_raw
+    raise ValueError('EFFECT_OBSERVER_ACTION_UNKNOWN')

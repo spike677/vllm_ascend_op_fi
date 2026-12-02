@@ -3,6 +3,7 @@ import argparse,json,os,sys
 from pathlib import Path
 from .records import Refusal,load,validate_metadata,verify_l3,resolve,generate,export_cfe,digest,canonical
 from . import sessions
+from .deployment_metadata import effect_absent,deployment_view
 
 def output(value):print(json.dumps(value,ensure_ascii=False,indent=2))
 def session_line(s):return '会话='+str(s.get('session_name','无'))+' 部署='+str(s.get('deployment_identity','未连接'))+' 模式='+str(s.get('mode','STATIC'))
@@ -58,10 +59,10 @@ def main(argv=None):
             groups={}
             for m in metadata:
                 record=by.get(m['mechanism']);app=(record or {}).get('applicability','PENDING_REVIEW')
-                if not a.all and (m['mechanism'] not in available or app not in ('AVAILABLE','ACCEPTANCE_REQUIRED')):continue
+                if not a.all and record is None:continue
                 if a.class_id and m['class_id']!=a.class_id:continue
                 if a.row and a.row not in [r['row'] for r in m['coverage']]:continue
-                groups.setdefault(m['class_id'],[]).append(dict(m,applicability=app,record=record))
+                groups.setdefault(m['class_id'],[]).append(dict(m,record=record,**deployment_view(record)))
             if a.json:output(dict(session=s,groups=groups))
             else:
                 print(session_line(info))
@@ -71,13 +72,15 @@ def main(argv=None):
             return 0
         meta=resolve(a.mechanism,metadata,available if s else None) if a.mechanism else None
         if a.action=='show':
-            data=dict(meta,session=s,registration=by.get(meta['mechanism']))
+            record=by.get(meta['mechanism'])
+            data=dict(meta,session=s,registration=record,**deployment_view(record))
             if a.json:output(data)
             else:print(session_line(info));output(data)
             return 0
         if a.action=='enable':
             if a.check:raise Refusal('CHECK_REQUIRES_PHASE_B')
             record=by.get(meta['mechanism'])
+            if record and effect_absent(record):raise Refusal('EFFECT_NOT_ESTABLISHED_E0')
             allowed={'FORMAL_PASS'} if info['mode']=='PRODUCT_REGISTERED' else {'FORMAL_PASS','CPU_PASSED','DEV_VERIFIED'}
             if not record or record['implementation_status'] not in allowed or record.get('applicability') not in ('AVAILABLE','ACCEPTANCE_REQUIRED') or meta['mechanism'] not in available:raise Refusal('PRODUCT_NOT_REGISTERED_OR_NOT_APPLICABLE')
         if a.action=='disable' and meta:

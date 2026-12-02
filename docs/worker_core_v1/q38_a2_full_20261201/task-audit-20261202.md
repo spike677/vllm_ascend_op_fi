@@ -115,3 +115,16 @@
 - approved-second-review.json同时保留整组失败与各条目开发结论，不能把已完成的第10行篡改成整组通过。
 - 76b13cba固定规范名/别名路由、持久权重只读会话能力回包和真实dcat子进程冒烟工具。完整CPU413项：411通过、2项历史研究测试带理由跳过。此能力回包不授予资格或安装许可。
 - 新窗口p1-1796175098220458002使用清单74eba987b4dcf53c256e012051ee3b27d4bb75708ff21d5765fa9d86795962ef，验证39op和32；与随后第11行的修正分开记源码身份。
+
+- 39op在该快照完成452.09秒实测，public39-nonfinite-proof-review.json独立审查通过。每owner/rank记录12步完整logits，每步248320个NaN、正负Inf均0；首次观测模块边界为language_model.model.layers.0.linear_attn.norm，明确不是kernel起源声明。真实API省略非有限概率序列化，保留结构化计数；两owner、同组Worker、完整OFF/health及资源恢复通过。第32行排队作业仍运行中。
+- 第11行修正及逐机制审查CPU门禁415项：413通过、2项既有研究测试带理由跳过。提交b60f4637已推送开发分支；未合入main、未改冻结发行物。
+
+## 最新结果与冻结前新增工作
+
+第32行已完成独立开发审查，通过；第11行重测两owner通过（每rank1216次应用/消费/恢复，failed0），原NPU候选与CPU参考差异已用舍入边界样本核实。原件SHA及统计见 input32-proof-review.json、requant11-proof-review.json 和 requant11-arithmetic-diagnostics.json。以上仍不是最终冻结身份的回归。
+
+本次新增工具和元数据的第一轮完整CPU为426项、424通过、2项既有跳过；其后新增Worker观测器的10项针对性CPU测试全通过。当前继续做最终工具整合和实机采集验证，不能把这两轮结果合称最终门禁。详细边界见 effect-raw-implementation.md。
+
+第29行按最新消息后置到当前部分闭环之后；附件存档，不提前改为已覆盖。
+
+采集器接线后的最新完整CPU：430项，428通过，2项既有跳过。下一步是 effect_raw_smoke 的真实Qwen B8无注入控制；尚未宣称EFFECT-RAW全项接线完成或P4冻结。

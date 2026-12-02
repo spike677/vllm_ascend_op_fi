@@ -6,6 +6,7 @@ class VocabGuardAdmission(unittest.TestCase):
     setUp=fixture.Registration.setUp
     def prepare(self):
         name='external.row12_lm_head_weight';self.record['mechanism']=name;self.record['class_id']='W.quant'
+        p=self.root/'census.json';c=load(p);c['mechanisms'][0]['mechanism']=name;p.write_text(json.dumps(c));self.record['census']['sha256']=sha_file(p)
         for key in ('result','effect','review'):
             p=self.root/(key+'.json');d=load(p);d['mechanism']=name;p.write_text(json.dumps(d));self.record[key]['sha256']=sha_file(p)
         p=self.root/'admission.json';d=load(p);d['mechanism']=name

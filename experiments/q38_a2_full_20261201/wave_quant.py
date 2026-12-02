@@ -99,6 +99,19 @@ def sampler_evidence(model,runner,*,fault,region_leases):
 def approved_site(model,runner,*,fault,region_leases,variant):
     from fault_injection.sites.approved_quant import ApprovedQuantSite
     class EvidenceSite(ApprovedQuantSite):
+        def leased_input(self,name,x):
+            private=super().leased_input(name,x)
+            if self.fault and self.variant=='act_fn_output_fp16_round':
+                from tools.fp16_roundtrip_evidence import summarize
+                self.inputs[id(private)]['roundtrip_diagnostic']=summarize(x,private)
+            return private
+        def qmm(self,c,q,w,ws,kwargs):
+            diagnostic=self.inputs.get(id(c['x']),{}).get('roundtrip_diagnostic')
+            previous=len(self.events)
+            result=super().qmm(c,q,w,ws,kwargs)
+            if diagnostic is not None and len(self.events)>previous:
+                self.events[-1]['roundtrip_diagnostic']=diagnostic
+            return result
         def close(self):
             super().close();record_site(self,'approved',self.variant)
     return EvidenceSite(model,runner,fault=fault,region_leases=region_leases,variant=variant)
@@ -130,6 +143,8 @@ def mechanism_name(variant):
 
 
 def variants():
+    if os.environ.get('DCAT_JOB_CASE')=='wave_approved_act':
+        return [('row3_gate_fp16_round',act3_evidence,'model')]
     if os.environ.get('DCAT_JOB_CASE')=='wave_approved_requant':
         return [('row11_faulty_requant',requant11_evidence,'model')]
     if os.environ.get('DCAT_JOB_CASE')=='wave_approved_scale':
@@ -286,7 +301,7 @@ def main():
                 assert all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in scope['audit'])
                 if not sampling:
                     scope['effect_observed']=all(any(p['probability_values_changed'] for p in r['positions']) for r in scope['probability_changes'])
-                    if os.environ.get('DCAT_JOB_CASE')!='wave_approved_quant':
+                    if os.environ.get('DCAT_JOB_CASE') not in ('wave_approved_quant','wave_approved_act'):
                         assert scope['effect_observed'],'QUANT_FINAL_PROBABILITY_UNCHANGED'
                     save()
             if mechanism=='10.qmm_pertoken_scale_gain' and all(s.get('effect_observed') for s in item['scopes']):

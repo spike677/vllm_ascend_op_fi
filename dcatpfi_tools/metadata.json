@@ -13,16 +13,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
-      "execution_layer": "PYTHON_TORCH_WITH_ACL_READONLY_BYTE_WITNESS",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/persistent_parameters.py",
-        "experiments/q38_a2_full_20261201/weight_body_provider.py",
-        "experiments/q38_a2_full_20261201/physical_storage_witness.py"
-      ],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影int8权重主体",
+      "transform": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row2_param_perturb",
@@ -36,16 +34,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
-      "execution_layer": "PYTHON_TORCH_WITH_ACL_READONLY_BYTE_WITNESS",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/persistent_parameters.py",
-        "experiments/q38_a2_full_20261201/weight_body_provider.py",
-        "experiments/q38_a2_full_20261201/physical_storage_witness.py"
-      ],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影int8权重主体",
+      "transform": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "3.act_fn_output_fp16_round",
@@ -63,15 +59,16 @@
         "output_dtype_roundtrip": "float16"
       },
       "fidelity": "机理模拟：在 SwiGLU 的输出上做 fp16 取整，不是融合算子内部的 gate",
-      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/approved_quant_variants.py",
-        "fault_injection/sites/approved_quant.py"
-      ],
-      "implementation_status": "CPU_PASSED"
+      "implementation_status": "CPU_PASSED",
+      "semantic_role": "融合SwiGLU输出",
+      "transform": "机理模拟：在 SwiGLU 的输出上做 fp16 取整，不是融合算子内部的 gate",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "output_dtype_roundtrip": "format"
+      }
     },
     {
       "mechanism": "external.row6_rope_clip4096",
@@ -85,12 +82,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "RoPE实际position输入",
+      "transform": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.module_input_gain",
@@ -104,12 +103,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "投影模块输入",
+      "transform": "现象：贡献丢失；dense模型无MoE超容量",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.mlp_output_rows",
@@ -123,12 +124,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "MLP输出行",
+      "transform": "现象：贡献丢失；dense模型无MoE超容量",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.quant_result_saturation",
@@ -142,12 +145,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+      "transform": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "quant.batch_shared_scale",
@@ -161,12 +166,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "须观测共享/增大scale造成的量化分辨率降低",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "同decode批次DynamicQuant共享scale",
+      "transform": "须观测共享/增大scale造成的量化分辨率降低",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "10.qmm_pertoken_scale_gain",
@@ -184,15 +191,16 @@
         "pertoken_scale_gain": 2.0
       },
       "fidelity": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
-      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/approved_quant_variants.py",
-        "fault_injection/sites/approved_quant.py"
-      ],
-      "implementation_status": "CPU_PASSED"
+      "implementation_status": "CPU_PASSED",
+      "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+      "transform": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "pertoken_scale_gain": "scale"
+      }
     },
     {
       "mechanism": "11.faulty_requant_half",
@@ -213,15 +221,19 @@
         "minimum_scale": 1e-12
       },
       "fidelity": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
-      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/approved_quant_variants.py",
-        "fault_injection/sites/approved_quant.py"
-      ],
-      "implementation_status": "CPU_PASSED"
+      "implementation_status": "CPU_PASSED",
+      "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+      "transform": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "input_gain": "scale",
+        "qmin": "quantization_integer_bound",
+        "qmax": "quantization_integer_bound",
+        "minimum_scale": "scale"
+      }
     },
     {
       "mechanism": "external.row12_lm_head_weight",
@@ -235,12 +247,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "lm_head词表权重行",
+      "transform": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row14_int8_token_post",
@@ -254,12 +268,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "KV持久性按请求/页代际恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row14_int8_head_post",
@@ -273,12 +289,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "KV持久性按请求/页代际恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row14_fp8_token_post",
@@ -292,12 +310,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "KV持久性按请求/页代际恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row14_fp8_head_post",
@@ -311,12 +331,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "KV持久性按请求/页代际恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row14_int8_token_pre_saturating",
@@ -330,12 +352,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "KV持久性按请求/页代际恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row14_int8_head_pre_saturating",
@@ -349,12 +373,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "KV持久性按请求/页代际恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row14_fp8_token_pre_saturating",
@@ -368,12 +394,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "KV持久性按请求/页代际恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row14_fp8_head_pre_saturating",
@@ -387,12 +415,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "KV持久性按请求/页代际恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "15.alias_detach",
@@ -410,12 +440,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "ND别名断开现象；无私有格式触发条件",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "Attention预分配output视图",
+      "transform": "ND别名断开现象；无私有格式触发条件",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.conv3d_compute_downcast",
@@ -429,12 +461,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "17.spatial_padding",
@@ -448,12 +482,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.conv3d_output_gain",
@@ -467,12 +503,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "18.api_half",
@@ -486,12 +524,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "当前api_half只缩放单元素，非FP16强转原机理",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "真实RMSNorm返回",
+      "transform": "当前api_half只缩放单元素，非FP16强转原机理",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row19_bf16_reverse_splitk",
@@ -505,12 +545,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "有限微扰不证明累加顺序改变；实测变体单列",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "非量化词表投影",
+      "transform": "有限微扰不证明累加顺序改变；实测变体单列",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "20.buffer_substitute",
@@ -524,12 +566,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "DynamicQuant真实输入缓冲",
+      "transform": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "20.operator_input_precision_transform",
@@ -543,16 +587,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
-      "execution_layer": "PYTHON",
       "trigger": "one real 64x64 image, TP2, 1-4 tokens; symmetric 8-bit operands",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/precision_transforms.py",
-        "fault_injection/sites/conv_precision.py",
-        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
-      ],
-      "implementation_status": "CPU_PASSED_NPU_PENDING"
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row21_param_perturb",
@@ -566,12 +608,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影持久weight_scale",
+      "transform": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "22.wrong_row",
@@ -585,12 +629,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "错位置行代理；核对真实rotary消费者",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "融合mRoPE的Q/K行",
+      "transform": "错位置行代理；核对真实rotary消费者",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "39.output_proxy",
@@ -604,12 +650,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "投影BF16 ND输出",
+      "transform": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row24_exponential_noise",
@@ -623,12 +671,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "修改真实采样噪声，采样除法读取后恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "采样器指数噪声除法",
+      "transform": "修改真实采样噪声，采样除法读取后恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "26.fia_destination",
@@ -642,12 +692,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "仅fia_destination；residual_stomp保持排除。",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "FIA真实residual目的缓冲",
+      "transform": "仅fia_destination；residual_stomp保持排除。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "28.fia.query_partition_proxy",
@@ -665,12 +717,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention query分区",
+      "transform": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "18.variance_over4",
@@ -684,12 +738,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "真实RMSNorm返回",
+      "transform": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "18.variance_under4",
@@ -703,12 +759,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "真实RMSNorm返回",
+      "transform": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "31.scale_transfer_break",
@@ -722,12 +780,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "与黄区重量化能力合并，按命名变体登记",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影scale或反量化重算边界",
+      "transform": "与黄区重量化能力合并，按命名变体登记",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "31.dequant_requant_path",
@@ -741,12 +801,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "与黄区重量化能力合并，按命名变体登记",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影scale或反量化重算边界",
+      "transform": "与黄区重量化能力合并，按命名变体登记",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "32.conv3d_input_e4m3range_fakequant",
@@ -765,15 +827,17 @@
         "scale": "per_tensor_absmax/448"
       },
       "fidelity": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
-      "execution_layer": "PYTHON_TORCH_REAL_OPERATOR",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/approved_quant_variants.py",
-        "fault_injection/sites/conv_precision.py"
-      ],
-      "implementation_status": "CPU_PASSED"
+      "implementation_status": "CPU_PASSED",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "symmetric_bound": "quantization_integer_bound",
+        "scale": "scale"
+      }
     },
     {
       "mechanism": "external.conv3d_internal_recompute",
@@ -787,12 +851,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row37_rounding_trunc",
@@ -806,12 +872,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+      "transform": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row38_entry_int8",
@@ -825,12 +893,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "独立HCCL通道；引用黄区结论",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "TP通信入口",
+      "transform": "独立HCCL通道；引用黄区结论",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row38_hccl_int8",
@@ -844,12 +914,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "独立HCCL通道；引用黄区结论",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "原生HCCL归约边界",
+      "transform": "独立HCCL通道；引用黄区结论",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "39.matmul_range",
@@ -863,12 +935,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "投影累加输出",
+      "transform": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row40_in_block",
@@ -882,12 +956,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "污染在请求后续token生效，释放/重建边界恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "external.row40_cross_block",
@@ -901,12 +977,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "污染在请求后续token生效，释放/重建边界恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "41.tail_column",
@@ -920,12 +998,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
-      "execution_layer": "NATIVE_OR_PYTHON_REVIEW_REQUIRED",
       "trigger": "validated real requests only",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [],
-      "implementation_status": "PENDING_REVIEW"
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "真实KV写入区域",
+      "transform": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "20.operator_input_precision_transform.bits4",
@@ -939,16 +1019,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
-      "execution_layer": "PYTHON",
       "trigger": "one real 64x64 image, TP2, 1-4 tokens; symmetric 4-bit operands",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/precision_transforms.py",
-        "fault_injection/sites/conv_precision.py",
-        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
-      ],
-      "implementation_status": "CPU_PASSED_NPU_PENDING"
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "20.operator_input_precision_transform.bits2",
@@ -962,16 +1040,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
-      "execution_layer": "PYTHON",
       "trigger": "one real 64x64 image, TP2, 1-4 tokens; symmetric 2-bit operands",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/precision_transforms.py",
-        "fault_injection/sites/conv_precision.py",
-        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
-      ],
-      "implementation_status": "CPU_PASSED_NPU_PENDING"
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     },
     {
       "mechanism": "20.operator_input_precision_transform.to_fp16",
@@ -985,16 +1061,14 @@
       "aliases": [],
       "parameters": {},
       "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
-      "execution_layer": "PYTHON",
       "trigger": "one real 64x64 image, TP2, 1-4 tokens; FP16 input/weight/bias compute; output cast back",
       "expected_effect": "三层效果按实际证据记录",
       "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
-      "implementation_files": [
-        "fault_injection/engines/precision_transforms.py",
-        "fault_injection/sites/conv_precision.py",
-        "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py"
-      ],
-      "implementation_status": "CPU_PASSED_NPU_PENDING"
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
     }
   ]
 }
