@@ -10,10 +10,13 @@ from forced_quarantine_check import ingress
 from demoncat.runtime.vllm_ascend.worker_extension.product_errors import product_control_reply
 
 
-def run(client, send, audit, output):
+def run(client, send, audit, output, *, authority):
+    if (not isinstance(authority,list) or sorted(r.get('rank',-1) for r in authority)!=[0,1]
+            or any(r.get('authorized') is not True or r.get('source')!='BLUE_COMBINATION' for r in authority)):
+        raise PermissionError('PUBLIC_C_DEDICATED_ALL_RANK_TEST_AUTHORITY_REQUIRED')
     record=dict(status='STARTED',scope='TEST_ONLY_PUBLIC_C_NOT_INJECTION_QUALIFICATION',
         backend_private=True,service_reuse_forbidden=True,
-        forced_failure='WITHHELD_COMPLETION_PROOF_AFTER_REAL_BACKEND_RESPONSE')
+        forced_failure='WITHHELD_COMPLETION_PROOF_AFTER_REAL_BACKEND_RESPONSE',authority=authority)
     def save():output.write_text(json.dumps(record,indent=2)+'\n')
     save()
     try:

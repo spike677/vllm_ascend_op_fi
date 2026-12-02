@@ -14,6 +14,14 @@ def completion_exit_code(status):
 
 
 class AcceptanceExtension(DemoncatWorkerExtension):
+    def public_quarantine_test_authority(self):
+        from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import authority_for
+        authority=authority_for(self)
+        allowed=(authority is not None and authority is getattr(self,'_public_quarantine_test_authority',None)
+            and authority.source=='BLUE_COMBINATION'
+            and authority.authorize_operator('product-acceptance','public_quarantine_test') is True)
+        return dict(rank=self.rank,authorized=allowed,source=authority.source if authority else None)
+
     def installed_wheel_origins(self):
         from installed_wheel_probe import observe
         return observe(self.rank)
@@ -49,7 +57,11 @@ class AcceptanceExtension(DemoncatWorkerExtension):
             del self.model_runner.execute_model
             assert 1<=len(self._http_canary)<=8
             return self._http_canary
-        return trusted_bootstrap(self,action,options)
+        result=trusted_bootstrap(self,action,options)
+        if action=='configure':
+            from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import authority_for
+            self._public_quarantine_test_authority=authority_for(self)
+        return result
 
 
 def effect_payload(prompts,sampling):
@@ -484,7 +496,8 @@ def main():
                         report['forced_public_quarantine']=public_c_probe(factory(),
                             lambda:inference('What is seven plus six?'),
                             lambda:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{})),
-                            root/'forced-public-quarantine-after.json')
+                            root/'forced-public-quarantine-after.json',
+                            authority=ex.collective_rpc('public_quarantine_test_authority'))
                         save()
     except BaseException as error:
         report.update(status='FAILED',error=repr(error),traceback=traceback.format_exc(),

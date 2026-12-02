@@ -73,12 +73,22 @@ class PublicQuarantineHTTP(unittest.TestCase):
         send=Mock(return_value=dict(actual_response='CPU_FIXTURE_NOT_NPU'))
         audit=lambda:[dict(rank=r,leases=0,owners=0,bindings=0,wrappers=0) for r in (0,1)]
         with tempfile.TemporaryDirectory() as tmp:
-            result=run(client,send,audit,Path(tmp)/'public-c.json')
+            result=run(client,send,audit,Path(tmp)/'public-c.json',
+                authority=[dict(rank=r,authorized=True,source='BLUE_COMBINATION') for r in (0,1)])
         self.assertEqual(result['status'],'PUBLIC_C_QUARANTINE_PASSED_SERVICE_MUST_END')
         self.assertEqual(send.call_count,1)
         self.assertEqual(result['backend_submissions'],1)
         self.assertIsNone(result['failure_audit']['resources_zero'])
         client.executor.collective_rpc.assert_not_called()
+
+    def test_public_c_refuses_missing_or_nonblue_test_authority(self):
+        from forced_public_quarantine import run
+        for authority in ([],[dict(rank=0,authorized=True,source='BLUE_COMBINATION')],
+                [dict(rank=r,authorized=True,source='YELLOW_DEDICATED_INSTANCE') for r in (0,1)]):
+            send=Mock()
+            with self.assertRaisesRegex(PermissionError,'TEST_AUTHORITY'):
+                run(None,send,None,None,authority=authority)
+            send.assert_not_called()
 
 
 if __name__ == '__main__':
