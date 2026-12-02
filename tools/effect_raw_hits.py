@@ -51,7 +51,10 @@ class ProductHitReader:
                         or type(proof['changed_elements']) is not int or proof['changed_elements']<=0):
                     raise ValueError('EFFECT_SAMPLING_VALUE_OR_RESTORE_UNPROVEN')
                 proof['score_changed_elements']=event.get('paired_output',{}).get('changed_elements')
-                if type(proof['score_changed_elements']) is not int or proof['score_changed_elements']<=0:
+                # A zero probability divided by modified q is still zero. The
+                # real write/read/restore is a hit even when this score did not
+                # change. Request-level effect is checked separately.
+                if type(proof['score_changed_elements']) is not int or proof['score_changed_elements']<0:
                     raise ValueError('EFFECT_SAMPLING_SCORE_CHANGE_UNPROVEN')
             if self.mechanism=='quant.batch_shared_scale':
                 if type(event.get('batch_frame')) is not int or event.get('method') not in ('_forward_prefill','_forward_decode'):

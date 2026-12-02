@@ -9,6 +9,25 @@ from demoncat.runtime.vllm_ascend.worker_extension.external_provider import Exte
 
 
 class SamplingConsumerTests(unittest.TestCase):
+    def test_zero_probability_positions_keep_real_hit_without_score_change(self):
+        from tools.effect_raw_hits import ProductHitReader
+        leases=RegionLeases('owner',1,stream=lambda:1,complete=lambda s:None)
+        site=NS(active=True,runner=NS(input_batch=NS(req_ids=['actual-request'])),events=[],
+                forward_calls=[{}],region_leases=leases,pending={},fault=True)
+        probs=torch.tensor([[.4,0.,.6,0.]],dtype=torch.float32)
+        q=torch.tensor([[1.,2.,3.,4.]]);expected=probs/q
+        with _NoiseConsumer(site,probs):result=probs.div_(q)
+        self.assertTrue(torch.equal(result,expected))
+        self.assertEqual(site.events[0]['changed_elements'],2)
+        self.assertEqual(site.events[0]['paired_output']['changed_elements'],0)
+        worker=NS(_demoncat_worker_fault_runtime=NS(_leases={'external.row24_exponential_noise':
+            NS(provider=NS(observer=NS(session=NS(site=site))))}))
+        reader=ProductHitReader(worker,'external.row24_exponential_noise')
+        observation=reader.read([dict(request_id='actual-request',logical_request='logical',position=0)])
+        self.assertEqual(observation['status'],'ACTUAL_SITE_EVENTS')
+        self.assertEqual(len(observation['hits']),1)
+        self.assertEqual(observation['hits'][0]['sampling_evidence']['score_changed_elements'],0)
+
     def test_real_division_reads_modified_noise_then_bytes_restore(self):
         for fault in (False,True):
             leases=RegionLeases('owner',1,stream=lambda:1,complete=lambda s:None)

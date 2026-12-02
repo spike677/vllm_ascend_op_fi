@@ -68,7 +68,7 @@ def fingerprint(record):
             for observation in observations:
                 for hit in observation.get('hits',[]):
                     proof=hit.get('sampling_evidence',{})
-                    valid=(type(proof.get('score_changed_elements')) is int and proof['score_changed_elements']>0
+                    valid=(type(proof.get('score_changed_elements')) is int and proof['score_changed_elements']>=0
                         and type(proof.get('changed_elements')) is int and proof['changed_elements']>0
                         and all(isinstance(proof.get(k),str) and len(proof[k])==64 for k in
                             ('before_sha256','consumer_input_sha256','restored_sha256','sampling_score_sha256','model_probability_sha256'))
@@ -78,7 +78,7 @@ def fingerprint(record):
                     for request in hit.get('requests',[]):
                         key=(rank,request['logical_request'])
                         if key not in requests:issues.append('SAMPLER_REQUEST_JOIN_UNPROVEN')
-                        elif valid:requests[key]=True
+                        elif valid and proof['score_changed_elements']>0:requests[key]=True
         if len(positions)!=8 or any(sorted(v)!=list(range(expected_tokens)) for v in positions.values()):
             issues.append('EIGHT_REQUESTS_'+str(expected_tokens)+'_POSITIONS_PER_RANK_REQUIRED')
         joined={(request['logical_request'],request['generation_position'])

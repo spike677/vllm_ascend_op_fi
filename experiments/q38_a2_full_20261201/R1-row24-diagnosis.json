@@ -1,0 +1,21 @@
+{
+  "status": "R1_FAILED_SAFE_TO_CONTINUE",
+  "mechanism": "external.row24_exponential_noise",
+  "formal_qualification": false,
+  "source_manifest_sha256": "5fc690023a2669d76c3f01ac332cf5b87422acc31efe47c9dbdbfd49b2aa3e9f",
+  "error": "Traceback (most recent call last):\n  File \"/source/experiments/q38_a2_full_20261201/shared_profile_probe.py\", line 164, in main\n    item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root,\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/tools/effect_text_runner.py\", line 58, in run\n    pending=finish_or_defer(result,target)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/tools/effect_service_session.py\", line 260, in finish_or_defer\n    if ACTIVE is not None:return ACTIVE.defer(result,target)\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/tools/effect_service_session.py\", line 111, in defer\n    raise ValueError('ITEM_CLOSING_NOT_PASSED:'+','.join(result['consistency_review']['issues']))\nValueError: ITEM_CLOSING_NOT_PASSED:ACTUAL_HIT_LOCATION_UNPROVEN,HIT_REQUEST_POSITION_COVERAGE_INCOMPLETE\n",
+  "recovery_original": {
+    "path": "/evidence/failure-recovery-3.json",
+    "sha256": "4e0d48ddf85106a14a7e135b7b79e66ab51bd54dfae6157d492858c834c3b9af",
+    "bytes": 13313
+  },
+  "review": {
+    "path": "experiments/q38_a2_full_20261201/R1-row24-review.json",
+    "sha256": "9a0ceaa7ff83ac2df95110a3ad5cc324b5633a3726cb11462831400d640cd3f8"
+  },
+  "diagnosis": "TOOL_CONFLATED_APPLIED_NOISE_WRITE_WITH_PER_CALL_SCORE_CHANGE",
+  "evidence": "Each rank cycle0 contains 26 retained hit observations and 6 EFFECT_SAMPLING_SCORE_CHANGE_UNPROVEN records. Product counts: observed/eligible/attempted/applied/changed/consumed/restored=32, failed=0.",
+  "correction": "Retain applied/read/restored events with observed score_changed_elements==0. Require request-level effect and all original coverage/fingerprint/recovery checks. Do not reconstruct missing old events.",
+  "rerun": "Only row24 three cycles in the next repair window; R1 remaining items continue.",
+  "wall_seconds": 194.04249279107898
+}

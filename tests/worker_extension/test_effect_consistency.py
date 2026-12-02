@@ -61,9 +61,22 @@ class Consistency(unittest.TestCase):
             if kind=='missing':h.pop('sampling_evidence')
             elif kind=='restore':h['sampling_evidence']['restored_sha256']='f'*64
             elif kind=='unchanged':h['sampling_evidence']['consumer_input_sha256']='a'*64
-            elif kind=='score':h['sampling_evidence']['score_changed_elements']=0
+            elif kind=='score':h['sampling_evidence']['score_changed_elements']=-1
             else:c.pop('sampler_effect')
             with self.subTest(kind=kind):self.assertEqual(review_three([a,b,c])['status'],'NOT_PASSED')
+        # Preserve complete coverage for unchanged individual score calls.
+        # Every request still needs an actual effect in at least one position.
+        for r in (a,b):
+            for w in r['workers']:
+                for h in w['phases'][0]['hit_observations'][0]['hits']:
+                    if h['requests'][0]['generation_position']==0:
+                        h['sampling_evidence']['score_changed_elements']=0
+        self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'PASSED')
+        for r in (a,b):
+            for w in r['workers']:
+                for h in w['phases'][0]['hit_observations'][0]['hits']:
+                    h['sampling_evidence']['score_changed_elements']=0
+        self.assertEqual(review_three([a,b,copy.deepcopy(b)])['status'],'NOT_PASSED')
 
     def with_recovery(self,record):
         for w in record['workers']:
