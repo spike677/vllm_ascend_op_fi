@@ -166,3 +166,9 @@ external.quant_result_saturation 三循环独立审查通过，3575.903秒。两
 
 预检查发现测试工具把三循环错误写成scopes长度3；实际产品原件为两个owner的scopes加reopen_scope。修正forced_recovery_check.finish，核对两owner加B重开、各循环真实Worker身份一致、完整SHA和既有consistency PASSED。新增缺重开、错误owner、仅原件内部Worker变更负例。不是产品缺陷，不改变R5实现或当前R1。
 固定镜像相关CPU18项通过，原件cpu-1796226286450153300.json，SHA256 `135e6d76afdf11bd3d870f3abf4e3d14ec022112b82e03e461e630820e7eb22f`。强制A2仍待原计划修复窗口，不用CPU冒充实机。
+
+## D023 · 2026-12-02 · 九项实际环境事实接入最终复核准备
+
+profile_environment.py 将两rank配置、实际Worker版本、模型制品SHA、卡2/5驱动固件及镜像元数据逐项核对；缺rank、模型/软件/部署漂移均拒绝，不补默认值。R1旧回执缺capability完整body，范围仅按当次源码推导并明确标注SOURCE_INFERENCE_NOT_RUNTIME_OBSERVED；四个源文件的当前字节与R1清单SHA完全一致，不能跨用到其他profile。RF须用新的实测capability对照。
+九项真实原件已生成环境记录，索引R1-nine-environment-index.json SHA256 `3157edd30ea3bc60309436ecccb73070d3190b533a70ec98498431a9b8f9e8fd`；它们仍不授予资格或代表RF完成。vLLM镜像distribution版本与运行时简写分别保留，不改写原观测。
+固定镜像相关CPU19项通过，cpu-1796226709788990100.json SHA256 `6dfd9ce9cde9d193a3b5c4e4c6674b7f623e2ba2cebda4faca08cd69dbaf0c5c`。仅工具/派生记录，不改变产品候选或运行中R1。
