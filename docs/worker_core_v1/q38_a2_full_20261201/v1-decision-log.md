@@ -655,3 +655,13 @@ P5制品准备只归档同一R6身份：680源文件逐字节核对（其中599�
 离线ΔNLL=0.12156159144553237，PPL比=1.1292589164723221，非有限数=0。汇总R6-vis-bits4-summary.json SHA `2f99005d027ba632b43a308ee9a542577a532dd057f02cc9953ca51f801b5626`；原件索引SHA `377cf7d85f961f0b38294bcef9fcb5d977a3f37f63cce2d33a15006df53a837e`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R6视觉窗口，不重跑已收尾项。
+
+## D086 · 2026-12-02T22:14:01.722858+00:00 · 新收尾项审查与续跑
+
+20.operator_input_precision_transform.bits2：三循环独立审查及便携证据门禁通过；145.458秒，实际目标1。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":16,"attempted":16,"changed":16,"consumed":16,"eligible":16,"failed":0,"observed":16,"restored":16}},{"rank":1,"counts":{"applied":16,"attempted":16,"changed":16,"consumed":16,"eligible":16,"failed":0,"observed":16,"restored":16}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}},{"rank":1,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}},{"rank":1,"counts":{"applied":8,"attempted":8,"changed":8,"consumed":8,"eligible":8,"failed":0,"observed":8,"restored":8}}]}]`。
+
+离线ΔNLL=0.04631451389438058，PPL比=1.0474037822008346，非有限数=0。汇总R6-vis-bits2-summary.json SHA `940ea2c39b973bc622a10820b17df80828588e96056af377a236599aee78d156`；原件索引SHA `483857d3deaa743e4b4cf0af7dba72d709433abf7f5f059ce4e38731392078a0`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R6视觉窗口，不重跑已收尾项。
