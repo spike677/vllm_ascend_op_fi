@@ -8,7 +8,7 @@ def text_descriptors(names,persistent):
     for name,(kind,factory,stage) in result.items():
         if stage=='vision' or name.startswith(('17.','20.operator_input_precision_transform','external.row38_','external.row6_')) or name=='quant.batch_shared_scale':
             raise ValueError('SUITE_SEPARATE_SCHEDULER_PROFILE_REQUIRED:'+name)
-        allowed={'3.act_fn_output_fp16_round','external.module_input_gain','external.mlp_output_rows',
+        allowed={'3.act_fn_output_mantissa3_round','3.act_fn_output_fp16_round','external.module_input_gain','external.mlp_output_rows',
             'external.quant_result_saturation','10.qmm_pertoken_scale_gain','11.faulty_requant_half',
             '15.alias_detach','18.api_half','external.row19_bf16_reverse_splitk','20.buffer_substitute',
             '22.wrong_row','39.output_proxy','external.row24_exponential_noise','26.fia_destination',
@@ -48,11 +48,12 @@ def serial_descriptors(names,persistent,profile):
 
 def resolve(name,persistent):
     if name in persistent:return 'persistent',persistent[name],None
-    from wave_quant import (act3_evidence,scale10_evidence,requant11_evidence,input32_evidence,
+    from wave_quant import (act3_evidence,act3_mantissa_evidence,scale10_evidence,requant11_evidence,input32_evidence,
         input_evidence,mlp_evidence,saturation_evidence,trunc_evidence,reverse_evidence,
         sampler_evidence,vision_evidence,vision_gain_evidence)
     external={
         '3.act_fn_output_fp16_round':(act3_evidence,'model'),
+        '3.act_fn_output_mantissa3_round':(act3_mantissa_evidence,'model'),
         '10.qmm_pertoken_scale_gain':(scale10_evidence,'model'),
         '11.faulty_requant_half':(requant11_evidence,'model'),
         '32.conv3d_input_e4m3range_fakequant':(input32_evidence,'vision'),

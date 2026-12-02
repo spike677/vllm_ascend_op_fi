@@ -33,6 +33,10 @@ class Capability:
 
 
 CAPABILITIES = (
+    Capability('3.act_fn_output_mantissa3_round', 'SwiGLU output to real DynamicQuant and QMM consumer', 'trusted_external_product_only',
+        'DEVELOPMENT_NOT_ACCEPTED',
+        'Fixed BF16 k=3 nearest-even; exponent range preserved; final identity regression required',
+        'fault_injection/sites/approved_quant.py', None, None, ('FINAL_IDENTITY_REGRESSION_REQUIRED',), None),
     Capability('3.act_fn_output_fp16_round', 'SwiGLU output to real DynamicQuant consumer', 'trusted_external_product_only',
         'CPU passed; development NPU evidence is not final qualification',
         'Requires explicitly registered source-bound site and current permit; fixed named variant only',

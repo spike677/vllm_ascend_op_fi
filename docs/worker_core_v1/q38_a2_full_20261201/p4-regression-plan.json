@@ -40,21 +40,19 @@
       "consistency_status": "PENDING_REAL_EVIDENCE"
     },
     {
-      "mechanism": "3.act_fn_output_fp16_round",
+      "mechanism": "3.act_fn_output_mantissa3_round",
       "rows": [
         3
       ],
       "profile": "text_1024_tokens4",
-      "status": "DEVELOPMENT_E0_FINAL_IDENTITY_RECORD_REQUIRED",
-      "reason": "ACTUAL_ROUNDTRIP_CHANGE_ABSORBED_BY_INT8_Q_SCALE_AND_QMM",
+      "status": "FINAL_IDENTITY_REGRESSION_REQUIRED",
+      "reason": null,
       "required_owners": 2,
       "expected_ranks": [
         0,
         1
       ],
       "formal_qualification": false,
-      "effect_status": "E0",
-      "development_review": "experiments/q38_a2_full_20261201/act3-e0-cause-review.json",
       "required_cycles": 3,
       "consistency_status": "PENDING_REAL_EVIDENCE"
     },
@@ -1027,5 +1025,26 @@
     "text_1024_batch8_tokens4",
     "text_8192_tokens4"
   ],
-  "resume_policy": "Reuse independently reviewed mechanisms only with identical frozen source/deployment identity; resume at interrupted mechanism; never reuse partial cycles"
+  "resume_policy": "Reuse independently reviewed mechanisms only with identical frozen source/deployment identity; resume at interrupted mechanism; never reuse partial cycles",
+  "historical_entries": [
+    {
+      "mechanism": "3.act_fn_output_fp16_round",
+      "rows": [
+        3
+      ],
+      "profile": "text_1024_tokens4",
+      "status": "DEVELOPMENT_E0_FINAL_IDENTITY_RECORD_REQUIRED",
+      "reason": "ACTUAL_ROUNDTRIP_CHANGE_ABSORBED_BY_INT8_Q_SCALE_AND_QMM",
+      "required_owners": 2,
+      "expected_ranks": [
+        0,
+        1
+      ],
+      "formal_qualification": false,
+      "effect_status": "E0",
+      "development_review": "experiments/q38_a2_full_20261201/act3-e0-cause-review.json",
+      "required_cycles": 3,
+      "consistency_status": "PENDING_REAL_EVIDENCE"
+    }
+  ]
 }

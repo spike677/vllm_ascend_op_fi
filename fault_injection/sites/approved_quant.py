@@ -12,7 +12,8 @@ from fault_injection.effect_summary import numeric_change
 from .mla28 import fingerprint, require
 from .quant_call import QuantCallSite
 
-VARIANTS = ('act_fn_output_fp16_round', 'qmm_pertoken_scale_gain', 'faulty_requant_half')
+ACTIVATION_VARIANTS = ('act_fn_output_fp16_round', 'act_fn_output_mantissa3_round')
+VARIANTS = (*ACTIVATION_VARIANTS, 'qmm_pertoken_scale_gain', 'faulty_requant_half')
 
 
 class ApprovedQuantSite(QuantCallSite):
@@ -35,7 +36,11 @@ class ApprovedQuantSite(QuantCallSite):
             value = getattr(math, self.variant)(x) if self.fault else x
             arithmetic = None
             if self.fault:
-                reference=getattr(math,self.variant)(x.detach().cpu())
+                if self.variant == 'act_fn_output_mantissa3_round':
+                    from fault_injection.engines.mantissa3 import reference_cpu
+                    reference = reference_cpu(x.detach().cpu())
+                else:
+                    reference=getattr(math,self.variant)(x.detach().cpu())
                 if self.variant == 'faulty_requant_half':
                     # The approved definition is round-to-nearest-even with the
                     # CPU Torch reference. Device division can cross half ties;
@@ -77,7 +82,7 @@ class ApprovedQuantSite(QuantCallSite):
 
     def install(self):
         super().install()
-        if self.variant == 'act_fn_output_fp16_round':
+        if self.variant in ACTIVATION_VARIANTS:
             from vllm.model_executor.layers.activation import SiluAndMul
             for name, module in self.model.named_modules():
                 if name.endswith('.mlp.act_fn') and isinstance(module, SiluAndMul):
@@ -96,7 +101,7 @@ class ApprovedQuantSite(QuantCallSite):
                 'APPROVED_QUANT_QMM_JOIN_UNPROVEN')
         require(torch.npu.current_stream() == c['stream'], 'APPROVED_QUANT_STREAM_CHANGED')
         joined = self.inputs.get(id(c['x']))
-        if self.variant == 'act_fn_output_fp16_round' and joined is None:
+        if self.variant in ACTIVATION_VARIANTS and joined is None:
             return self.real_qmm(q, w, ws, **kwargs)
         require(set(kwargs) <= {'pertoken_scale', 'bias', 'output_dtype'}, 'APPROVED_QUANT_QMM_SCHEMA_CHANGED')
         x = c['x']

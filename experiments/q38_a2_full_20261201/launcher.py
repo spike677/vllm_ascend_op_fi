@@ -56,6 +56,7 @@ CASES['effect_persistent21']=CASES['wave_persistent21']
 CASES['effect_communication38']=CASES['smoke38']
 CASES['effect_shared_text_smoke']=['python','-u','/source/experiments/q38_a2_full_20261201/shared_profile_probe.py']
 SHARED=CASES['effect_shared_text_smoke']
+CASES['effect_shared_mantissa3']=SHARED+['--mechanisms','3.act_fn_output_mantissa3_round']
 CASES['effect_shared_weight_more']=SHARED+['--mechanisms','external.row2_faulty_requant','external.row2_param_perturb','external.row12_lm_head_weight']
 CASES['effect_shared_kv']=SHARED+['--mechanisms']+[
     'external.row14_'+fmt+'_'+gran+'_'+scale for scale in ('post','pre_saturating') for fmt in ('int8','fp8') for gran in ('token','head')
@@ -72,7 +73,7 @@ def case_timeout(case):
     if case not in CASES:raise ValueError('UNKNOWN_JOB_CASE')
     # Declared before launch, including complete A/B/B controls for each item.
     # These are development groups, not a frozen full-profile qualification.
-    grouped={'effect_shared_weight_more':3600,'effect_shared_kv':7200,
+    grouped={'effect_shared_mantissa3':2400,'effect_shared_weight_more':3600,'effect_shared_kv':7200,
         'effect_shared_visual':7200,'effect_shared_communication':5400}
     if case in grouped:return grouped[case]
     # The eight-variant KV suite took 1362s before unified preflight.

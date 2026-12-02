@@ -12,6 +12,7 @@ INTEGRATION_STATUS = 'INNER_FRAMEWORK_INTEGRATION_PENDING'
 # the existing catalog/reports; these decisions never rewrite C2/C3 results.
 _SCOPES = {
     '3.act_fn_output_fp16_round': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),
+    '3.act_fn_output_mantissa3_round': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),
     '10.qmm_pertoken_scale_gain': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),
     '11.faulty_requant_half': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),
     '32.conv3d_input_e4m3range_fakequant': ('DEVELOPMENT_NOT_ACCEPTED', ['trusted_external_site', 'current_permit', 'real_consumer_and_exact_recovery'], 'Fixed 2026-12-02 definition; final identity qualification required.'),

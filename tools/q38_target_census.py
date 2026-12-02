@@ -43,6 +43,7 @@ def rule(name):
 
 SIDECARS={
  'quant-saturation':'external.quant_result_saturation','quant-rounding_trunc':'external.row37_rounding_trunc',
+ 'approved-act_fn_output_mantissa3_round':'3.act_fn_output_mantissa3_round',
  'approved-act_fn_output_fp16_round':'3.act_fn_output_fp16_round','approved-qmm_pertoken_scale_gain':'10.qmm_pertoken_scale_gain',
  'approved-faulty_requant_half':'11.faulty_requant_half','vision-input_e4m3range':'32.conv3d_input_e4m3range_fakequant',
  'vision-compute_fp16':'external.conv3d_compute_downcast','vision-output_gain':'external.conv3d_output_gain',

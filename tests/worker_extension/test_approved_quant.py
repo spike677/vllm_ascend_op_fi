@@ -53,7 +53,7 @@ class ActualOperandChain(unittest.TestCase):
         self.assertTrue(exact(private,x));self.assertEqual(leases.count(),0)
 
     def test_each_private_operand_consumed_and_exactly_restored(self):
-        for variant in ('act_fn_output_fp16_round','faulty_requant_half','qmm_pertoken_scale_gain'):
+        for variant in ('act_fn_output_mantissa3_round','act_fn_output_fp16_round','faulty_requant_half','qmm_pertoken_scale_gain'):
             with self.subTest(variant=variant),patch.object(torch,'npu',NS(current_stream=lambda:'s'),create=True):
                 complete=[];leases=RegionLeases('owner',1,stream=lambda:'s',complete=complete.append)
                 site=ApprovedQuantSite(None,NS(input_batch=NS(req_ids=['real'])),fault=True,region_leases=leases,variant=variant)
@@ -67,7 +67,7 @@ class ActualOperandChain(unittest.TestCase):
                     seen.append((q.clone(),kw['pertoken_scale'].clone()))
                     return ((q.float()@w.float())*kw['pertoken_scale'][:,None]*ws).to(torch.bfloat16)
                 site.real_quant=quant;site.real_qmm=qmm
-                actual=site.leased_input('mlp.act_fn',x) if variant=='act_fn_output_fp16_round' else site.prepare_input('proj',None,x)
+                actual=site.leased_input('mlp.act_fn',x) if variant.startswith('act_fn_output_') else site.prepare_input('proj',None,x)
                 q,scale=quant(actual);qs=q.clone();ss=scale.clone()
                 c=dict(x=actual,quant=(q,scale),stream='s',name='proj')
                 output=site.qmm(c,q,torch.ones(3,2,dtype=torch.int8),torch.ones(2),dict(pertoken_scale=scale,output_dtype=torch.bfloat16))

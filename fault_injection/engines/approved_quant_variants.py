@@ -1,5 +1,6 @@
 """Fixed numerical definitions approved 2026-12-02; no free user parameters."""
 import torch
+from .mantissa3 import act_fn_output_mantissa3_round
 
 
 def finite_float(x):

@@ -1,5 +1,6 @@
-"""Four explicit canonical routes; no arbitrary numbered external mechanism."""
+"""Explicit canonical routes; no arbitrary numbered external mechanism."""
 ALIASES = {
+    'external.row3_mantissa3_round': '3.act_fn_output_mantissa3_round',
     'external.row3_gate_fp16_round': '3.act_fn_output_fp16_round',
     'external.quant_argument_rowscale': '10.qmm_pertoken_scale_gain',
     'external.row11_faulty_requant': '11.faulty_requant_half',

@@ -73,12 +73,12 @@ class CoreDiscoveryTests(unittest.TestCase):
 class RegistryTests(unittest.TestCase):
     def test_inventory_retains_history_but_fault25_has_no_rpc_route(self):
         manifest = registry.worker_core_manifest()
-        self.assertEqual(manifest['mechanism_count'], 30)
+        self.assertEqual(manifest['mechanism_count'], 31)
         self.assertEqual(manifest['rpc_provider_count'], 25)
         self.assertEqual(len(provider_capabilities()), 25)
         pending = [r for r in manifest['mechanisms'] if not r['rpc_available']]
         self.assertEqual({row['mechanism'] for row in pending}, {
-            '25.reduce_scatter', '3.act_fn_output_fp16_round', '10.qmm_pertoken_scale_gain',
+            '25.reduce_scatter', '3.act_fn_output_mantissa3_round', '3.act_fn_output_fp16_round', '10.qmm_pertoken_scale_gain',
             '11.faulty_requant_half', '32.conv3d_input_e4m3range_fakequant'})
         unsupported = next(row for row in pending if row['mechanism'] == '25.reduce_scatter')
         self.assertEqual(unsupported['status'], 'UNSUPPORTED')

@@ -124,6 +124,10 @@ def act3_evidence(model,runner,*,fault,region_leases):
     return approved_site(model,runner,fault=fault,region_leases=region_leases,variant='act_fn_output_fp16_round')
 
 
+def act3_mantissa_evidence(model,runner,*,fault,region_leases):
+    return approved_site(model,runner,fault=fault,region_leases=region_leases,variant='act_fn_output_mantissa3_round')
+
+
 def scale10_evidence(model,runner,*,fault,region_leases):
     return approved_site(model,runner,fault=fault,region_leases=region_leases,variant='qmm_pertoken_scale_gain')
 

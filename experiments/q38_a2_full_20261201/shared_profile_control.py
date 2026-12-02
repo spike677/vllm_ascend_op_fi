@@ -122,5 +122,9 @@ class SharedProfileExtension(KVRowsExtension,QuantExtension):
                 profiles[name].update(native_library=(options['native_library'],options['native_sha256']),native_source='BLUE_COMBINATION')
         if profiles:configure_product_profiles(self,profiles=profiles,authority=authority,operator='product-acceptance')
         self._suite_mechanisms=tuple(names);self._suite_persistent=selected_persistent;self._suite_configured=True
+        proof=None
+        if '3.act_fn_output_mantissa3_round' in names:
+            from mantissa3_probe import arithmetic_proof
+            proof=arithmetic_proof(self.rank)
         return dict(rank=self.rank,pid=os.getpid(),deployment=actual,registrations=registrations,
-            mechanisms=names,status='CONFIGURED_NOT_QUALIFIED')
+            mechanisms=names,mantissa3_arithmetic=proof,status='CONFIGURED_NOT_QUALIFIED')
