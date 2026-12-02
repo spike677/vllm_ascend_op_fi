@@ -120,6 +120,10 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual([s['prompt'] for s in sent],[[9,10,4]]*2)
             self.assertEqual(c.prompt_scores['fault'][0]['positions'][0]['nll'],.2)
             self.assertGreater(c.finish()['bytes'],0)
+            import json
+            saved=json.loads((Path(tmp)/'EFFECT-RAW.json').read_text())
+            self.assertEqual(saved['product_capabilities'],session.client.capabilities())
+            self.assertEqual(saved['deployment_sha256'],saved['product_capabilities'][0]['registration_sha256'])
             c.install();c.replies['fault']=dict(choices=[dict(index=0,prompt_token_ids=[9,11],text='4')])
             with self.assertRaisesRegex(ValueError,'FAULT_PROMPT_CHANGED'):c.finish()
 

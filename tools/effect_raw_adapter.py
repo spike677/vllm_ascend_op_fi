@@ -1,5 +1,6 @@
 """Optional scalar collector for the existing product-effect test adapter."""
 import hashlib
+from copy import deepcopy
 from .effect_raw import canonical,teacher_forcing_request,prompt_nll
 from .effect_raw_questions import answer_review
 from .effect_raw_report import assemble,write
@@ -18,6 +19,7 @@ class ScalarCollector:
         if visual and prompt_sender is not None:raise ValueError('EFFECT_IMAGE_TEXT_ONLY_PROMPT_SCORING_FORBIDDEN')
         caps=session.client.capabilities();digests={r.get('registration_sha256') for r in caps}
         if len(digests)!=1 or len(caps)!=2:raise ValueError('EFFECT_CURRENT_DEPLOYMENT_IDENTITY_REQUIRED')
+        self.product_capabilities=deepcopy(caps)
         self.deployment=digests.pop()
         self.max_context=min(r.get('range',{}).get('max_context',0) for r in caps)
         self.api_prompt_policy=api_prompt_policy
@@ -121,6 +123,9 @@ class ScalarCollector:
                 phases=self.prompt_scores,decode_method='WORKER_REFERENCE_FORCED_DECODE',
                 limitation='Prompt-logprob scoring uses prefill; decode-only effects require the separate real decode statistics'))
         record['cycle_index']=getattr(self.session,'effect_cycle',None)
+        # Preserve the exact read-only replies, not a range reconstructed from
+        # a later source revision. This adds evidence without another RPC.
+        record['product_capabilities']=deepcopy(self.product_capabilities)
         if self.api_prompt_policy is not None:
             from .effect_8k_scoring import annotate
             annotate(record)

@@ -1,0 +1,63 @@
+{
+  "schema": "dcat.profile.environment.draft.v1",
+  "qualification_granted": false,
+  "status": "SOURCE_BOUND_FACTS_PENDING_FINAL_CLOSING",
+  "hardware_device_name": "Ascend910B4",
+  "driver": "25.5.0.b060",
+  "firmware": "7.8.0.5.201",
+  "cann": "9.1.0",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0.post4",
+  "vllm": "0.26.0+empty",
+  "vllm_ascend": "0.26.0rc1",
+  "model_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+  "quant_model_description_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+  "safetensors_index_sha256": {
+    "quant_model_weights.safetensors.index.json": "939c73d639e0ad8b758e7d9f17b282b0d2ce5fbc39ce751fbd2b49ef508cbe92"
+  },
+  "tp": 2,
+  "eager": true,
+  "profile": "text_1024_tokens4",
+  "deployment_parameters": {
+    "max_model_len": 1024,
+    "max_num_batched_tokens": 1024,
+    "max_num_seqs": 1,
+    "dtype": "torch.bfloat16",
+    "pp": 1,
+    "dp": 1
+  },
+  "range": {
+    "max_context": 1024,
+    "max_tokens": 4,
+    "max_num_seqs": 1,
+    "single_chunk": true,
+    "image_grid": null
+  },
+  "runtime_reported_versions": {
+    "vllm": "0.26.0",
+    "vllm_ascend": "0.26.0rc1"
+  },
+  "implementation_sha256": "938406be90e37e3b4945a53054c0c9d1240cb401db7a239f9b7bd9eba735d94c",
+  "range_source": {
+    "kind": "INFERRED_FROM_EXACT_ACCEPTANCE_SOURCE_NOT_CAPTURED_CAPABILITY_BODY",
+    "source_commit": "b62c2e075f2666dc0db94b784da812069d3d3838",
+    "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+    "sha256": "e649d6efdcd47aa423953eb2c8a90c42b4df2591f6292fac2e8b788661031cd8",
+    "scope": "PERSISTENT_TEXT_ONLY"
+  },
+  "sources": [
+    {
+      "path": "experiments/q38_a2_full_20261201/evidence/R1-row12-closed/window-report-snapshot.json",
+      "sha256": "e8a9dba78948b5141de7ea6fcc59862dd4e9a2e253633827a471b18191836e4e"
+    },
+    {
+      "path": "experiments/q38_a2_full_20261201/evidence/release-environment-20261202-evening/environment.json",
+      "sha256": "a7655c2fb21ba946681d613904b7553b8a8bc8512d4c15655a4ca7b55592b1df"
+    }
+  ],
+  "notes": [
+    "vllm 比较字段保留镜像 distribution 的完整版本 0.26.0+empty；Worker 报告的 0.26.0 单列，不伪造为两个观测相同。",
+    "range 由当次源码返回值推导；原 scalar 回执保存 capability SHA 但未保存完整 body，因此明确标为源码推导。",
+    "不得跨用到视觉、B8、8K、tokens16，也不得替代 profile 最终收尾或 RF 新进程证明。"
+  ]
+}
