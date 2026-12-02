@@ -78,12 +78,17 @@ CASES['full_batch']=CASES['effect_batch']
 CASES['full_rope8k']=CASES['effect_rope6']
 CASES['cross_batch']=CASES['full_batch']
 CASES['cross_rope8k']=CASES['full_rope8k']
+for _label in ('text','vision','communication'):
+    CASES['entry_'+_label]=CASES['full_'+_label]+['--entry-census']
+CASES['entry_batch']=PUBLIC_PROBE+['--mechanism','batch','--entry-census']
+CASES['entry_rope8k']=CASES['public_rope6']
 
 for _case in ('wave_persistent12','wave_persistent2_requant','wave_persistent2_xor'):CASES[_case]=CASES['wave_persistent21']
 for _case in ('wave_persistent2_requant','wave_persistent2_xor','wave_persistent12'):CASES['effect_'+_case]=CASES[_case]
 
 def case_timeout(case):
     if case not in CASES:raise ValueError('UNKNOWN_JOB_CASE')
+    if case.startswith('entry_'):return 2400
     full={'full_text':33000,'full_vision':8400,'full_communication':5400,'full_batch':2400,'full_rope8k':3600,
         'cross_text':33000,'cross_vision':8400,'cross_communication':5400,'cross_batch':2400,'cross_rope8k':3600}
     if case in full:return full[case]
@@ -134,28 +139,29 @@ def read_env(path):
 def execute(job):
     cfg=read_env(job/'job.env');ev=job/'evidence';ev.mkdir(exist_ok=False)
     frozen=(Path(cfg['SOURCE'])/'implementation_manifest.json').is_file()
+    pinned_native=frozen or cfg['CASE'].startswith('entry_')
     if cfg['CASE'].startswith(('full_','cross_')) and not frozen:
         raise ValueError('FINAL_PROFILE_FROZEN_IMPLEMENTATION_REQUIRED')
     script='set -euo pipefail\nsource /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\n'
     if frozen:script+='python /source/experiments/q38_a2_full_20261201/frozen_snapshot.py > /evidence/window-identities.json\n'
     script+='python /source/experiments/q38_a2_full_20261201/image_preflight.py\n'
     script+='torchrun --nnodes=1 --node-rank=0 --master-addr=127.0.0.1 --master-port=29451 --nproc-per-node=2 /source/experiments/q38_a2_full_20261201/hccl_check.py\n'
-    if cfg['CASE'] in ('smoke38','missing_rank38','effect_communication38','effect_shared_communication','full_communication','cross_communication'):
-        if frozen:script+='export LD_PRELOAD=/source/native/libhccl_observe.so\n'
+    if cfg['CASE'] in ('smoke38','missing_rank38','effect_communication38','effect_shared_communication','full_communication','cross_communication','entry_communication'):
+        if pinned_native:script+='export LD_PRELOAD=/source/native/libhccl_observe.so\n'
         else:
             script+='g++ -std=c++17 -shared -fPIC -O2 -I/usr/local/Ascend/cann/aarch64-linux/include /source/experiments/blue_rows14_40_38_20261201/hccl_observe.cpp -ldl -o /evidence/libhccl_observe.so\n'
             script+='sha256sum /evidence/libhccl_observe.so > /evidence/native-sha.txt\nexport LD_PRELOAD=/evidence/libhccl_observe.so\n'
-    if cfg['CASE'] in ('collective38_native','missing_rank38_native','effect_communication38_native','effect_shared_communication','full_communication','cross_communication'):
-        binary='/source/native/libblue_hccl_quant.so' if frozen else '/evidence/libblue_hccl_quant.so'
-        if not frozen:script+='python /source/experiments/blue_rows14_40_38_20261201/build_native.py --out /evidence\n'
+    if cfg['CASE'] in ('collective38_native','missing_rank38_native','effect_communication38_native','effect_shared_communication','full_communication','cross_communication','entry_communication'):
+        binary='/source/native/libblue_hccl_quant.so' if pinned_native else '/evidence/libblue_hccl_quant.so'
+        if not pinned_native:script+='python /source/experiments/blue_rows14_40_38_20261201/build_native.py --out /evidence\n'
         script+='export BLUE_NATIVE_LIBRARY='+binary+'\n'
         script+='export BLUE_NATIVE_SHA256=$(sha256sum '+binary+' | cut -d " " -f 1)\n'
         script+='export LD_PRELOAD='+binary+'\n'
-    if cfg['CASE'] in ('effect_shared_communication','full_communication','cross_communication'):
-        directory='/source/native' if frozen else '/evidence'
+    if cfg['CASE'] in ('effect_shared_communication','full_communication','cross_communication','entry_communication'):
+        directory='/source/native' if pinned_native else '/evidence'
         script+='export LD_PRELOAD='+directory+'/libhccl_observe.so:'+directory+'/libblue_hccl_quant.so\n'
     command=run_command(cfg['CASE'],json.loads(cfg['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in cfg else None)
-    if frozen:command=['/source/native/libdcat_postwrite.so' if x=='/native/libdcat_postwrite.so' else x for x in command]
+    if pinned_native:command=['/source/native/libdcat_postwrite.so' if x=='/native/libdcat_postwrite.so' else x for x in command]
     script+='exec '+shlex.join(command)+'\n'
     with (job/'cmd.sh').open('x') as f:f.write(script)
     name='dcat-q38-'+job.parent.name+'-'+job.name

@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--mechanisms',nargs='+',default=['18.api_half','22.wrong_row','external.row21_param_perturb'])
     parser.add_argument('--run-only',nargs='+')
     parser.add_argument('--dcat-smoke',action='store_true')
+    parser.add_argument('--entry-census',action='store_true')
     parser.add_argument('--native-library');parser.add_argument('--native-sha256')
     args=parser.parse_args();names=args.mechanisms
     from shared_profile_control import persistent_factories
@@ -89,6 +90,10 @@ def main():
         (root/'persistent_census.json').write_text(json.dumps(censuses,indent=2)+'\n')
         report['configuration']=suite('configure',mechanisms=names,censuses=censuses,
             canary_tokens=captured[0][0]['tokens'],native_library=args.native_library,native_sha256=args.native_sha256);save()
+        if args.entry_census:
+            from entry_census import shared
+            report['entry_census']=shared(ex,root,args.profile,names,descriptors,suite)
+            report['status']='ENTRY_CENSUS_COMPLETE';save();return
         actual=report['configuration'][0]['deployment'];worker_group=None
         if Path('/source/implementation_manifest.json').is_file():
             from frozen_snapshot import verify_source

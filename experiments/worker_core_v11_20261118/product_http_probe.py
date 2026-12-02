@@ -14,6 +14,9 @@ def completion_exit_code(status):
 
 
 class AcceptanceExtension(DemoncatWorkerExtension):
+    def entry_census_audit(self):
+        from entry_census import worker_audit
+        return worker_audit(self)
     def demoncat_acceptance_bootstrap(self,action,options):
         if action.startswith('effect_raw_'):
             from effect_raw_control import control
@@ -99,6 +102,7 @@ def main():
     p.add_argument('--negative-regression',action='store_true')
     p.add_argument('--batch-canary-negative',action='store_true')
     p.add_argument('--batch-no-injection-contrast',action='store_true')
+    p.add_argument('--entry-census',action='store_true')
     p.add_argument('--effect-probe',action='store_true')
     p.add_argument('--effect-raw',action='store_true',help='Collect complete Worker scalar statistics on fixed questions; text deployments only')
     p.add_argument('--external-example',action='store_true')
@@ -212,6 +216,15 @@ def main():
         if a.external_example or a.external_sampling or a.external_vision or a.external_input:
             ex.collective_rpc('demoncat_acceptance_bootstrap',args=('external_configure',dict(canary_tokens=canary,sampling=a.external_sampling,vision=a.external_vision,input_site=a.external_input)))
         else:ex.collective_rpc('demoncat_acceptance_bootstrap',args=('configure',dict(paths=list(paths.values()),canary_tokens={mechanisms[k]:canary for k in a.mechanism})))
+        if a.entry_census:
+            if a.mechanism!=['batch']:raise ValueError('ENTRY_BATCH_PROFILE_REQUIRED')
+            from entry_census import census
+            def forbidden(*args,**kwargs):raise AssertionError('ENTRY_CENSUS_NO_ENABLE_OR_CANARY')
+            factories={mechanisms[k]:lambda k=k:ProductClient.from_deployment(ex,paths[k],operator='product-acceptance',
+                run_canary=forbidden,drain=forbidden,timeout=120) for k in a.mechanism}
+            report['entry_census']=census(ex,root,'text_1024_batch8_tokens4',factories,
+                lambda:ex.collective_rpc('entry_census_audit'))
+            report['status']='ENTRY_CENSUS_COMPLETE';save();return 0
         for key in a.mechanism:
             mechanism=mechanisms[key];target=root/('product_http_'+key+'.json')
             report=dict(status='STARTED',entry='VLLM_HTTP_API',host_per_request_hooks=False,mechanism=mechanism,scopes=[],source_manifest_sha256=source_sha)

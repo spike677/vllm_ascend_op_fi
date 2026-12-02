@@ -8,6 +8,25 @@ import test_product_effect_probe as fixture
 
 
 class Protocol(unittest.TestCase):
+    def test_no_enable_no_disable_for_readonly_product_attach(self):
+        class Session(fixture.Session):
+            attach_is_read_only=True
+            def disable(self):raise AssertionError('disable before enable')
+            def detach(self):raise AssertionError('detach without restoration')
+        class Adapter(fixture.Adapter):
+            def new_session(self):return Session(self,'unused')
+            def scalar_collector_factory(self,session):raise ValueError('original capability refusal')
+        with self.assertRaisesRegex(ValueError,'original capability refusal'):run(Adapter(),['prompt'])
+
+    def test_optional_observer_cleanup_does_not_fabricate_finished_evidence(self):
+        from effect_raw_control import control
+        w=N(rank=1)
+        self.assertEqual(control(w,'effect_raw_close_if_present',{})['status'],'EFFECT_OBSERVER_ABSENT_NO_ACTION')
+        with self.assertRaisesRegex(ValueError,'NOT_INSTALLED'):control(w,'effect_raw_close',{})
+        w._effect_raw=N(close=lambda:dict(actual='record'))
+        self.assertEqual(control(w,'effect_raw_close_if_present',{})['observation'],dict(actual='record'))
+        self.assertFalse(hasattr(w,'_effect_raw'))
+
     def test_failure_guard_requires_zero_resources_and_exact_all_rank_observations(self):
         from tools.effect_failure_guard import clean_ranks,same_observation,recover
         from test_service_baseline import ServiceBaseline

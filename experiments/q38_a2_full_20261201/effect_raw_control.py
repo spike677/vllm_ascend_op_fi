@@ -40,6 +40,13 @@ def control(worker,action,options):
         return dict(rank=worker.rank,owner=options['owner'],logits_site=processors[0][0],
                     sampler_type=type(sampler).__module__+'.'+type(sampler).__qualname__)
     observer=getattr(worker,'_effect_raw',None)
+    if action=='effect_raw_close_if_present':
+        if options:raise ValueError('EFFECT_OPTIONAL_CLOSE_NO_OPTIONS')
+        if observer is None:return dict(rank=worker.rank,status='EFFECT_OBSERVER_ABSENT_NO_ACTION')
+        try:
+            result=observer.close()
+            return dict(rank=worker.rank,status='EFFECT_OBSERVER_CLOSED',observation=result)
+        finally:del worker._effect_raw
     if observer is None:raise ValueError('EFFECT_OBSERVER_NOT_INSTALLED')
     if action=='effect_raw_begin':
         observer.begin(options['phase'],teacher_forcing=options.get('teacher_forcing',False))

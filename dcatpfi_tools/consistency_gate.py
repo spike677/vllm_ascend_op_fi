@@ -41,9 +41,21 @@ def verify(record, base):
             if r.get('owner')!=scope['owner'] or any(r.get(k) is not True for k in ('consumer','bytes_restored','resources_zero','canary_exact')):
                 raise Refusal('CONSISTENCY_CYCLE_RECOVERY_UNPROVEN')
             c=r.get('counts',{})
-            if (any(type(c.get(k)) is not int or c[k]<0 for k in COUNTS)
-                    or not (c['observed']>=c['eligible']>0 and c['eligible']==c['attempted']==c['applied']==c['consumed']==c['restored']
-                            and c['changed']<=c['applied'] and c['failed']==0)):
+            if any(type(c.get(k)) is not int or c[k]<0 for k in COUNTS):
+                raise Refusal('CONSISTENCY_CYCLE_COVERAGE_UNPROVEN')
+            if c['eligible']==0:
+                worker=next(w for w in cycle['workers'] if w['rank']==r['rank'])
+                observations=[o for p in worker['phases'] if p['phase']=='fault' for o in p.get('hit_observations',[])]
+                # review_three above verifies actual shard bounds, non-overlap,
+                # exactly one owning rank and all observed nonowner calls.
+                if (record['mechanism']!='external.row12_lm_head_weight' or c['observed']<=0
+                        or any(c[k]!=0 for k in COUNTS if k!='observed')
+                        or r.get('guard_reason')!='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK'
+                        or r.get('target_token_ids')!=[10,11,12] or not observations
+                        or any(o.get('vocab_ownership',{}).get('guard') is not True or o.get('hits') for o in observations)):
+                    raise Refusal('CONSISTENCY_VOCAB_GUARD_UNPROVEN')
+            elif not (c['observed']>=c['eligible'] and c['eligible']==c['attempted']==c['applied']==c['consumed']==c['restored']
+                      and c['changed']<=c['applied'] and c['failed']==0):
                 raise Refusal('CONSISTENCY_CYCLE_COVERAGE_UNPROVEN')
         if not scope.get('detached'):raise Refusal('CONSISTENCY_CYCLE_DETACH_UNPROVEN')
     cross=[original(x) for x in bundle.get('cross_process',[])]

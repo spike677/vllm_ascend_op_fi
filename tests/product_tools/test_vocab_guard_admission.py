@@ -23,6 +23,22 @@ class VocabGuardAdmission(unittest.TestCase):
         write(self.root,self.record)
         verify_evidence(self.record,self.root)
     def test_vocab_owner_and_observed_nonowner_are_distinct(self):self.run_record(self.prepare())
+    def test_consistency_guard_has_real_zero_writes_and_rejects_false_guard(self):
+        self.run_record(self.prepare())
+        from dcatpfi_tools.consistency_gate import verify
+        bundle_path=self.root/'consistency-bundle.json';bundle=load(bundle_path)
+        product_path=self.root/bundle['product_effect_raw']['path'];original=load(product_path)
+        self.assertEqual(original['scopes'][0]['evidence']['ranks'][1]['counts']['eligible'],0)
+        for kind in ('reason','targets','false_write','owner_guard','unobserved'):
+            data=copy.deepcopy(original);r=data['scopes'][0]['evidence']['ranks'][1]
+            if kind=='reason':r['guard_reason']='unknown'
+            elif kind=='targets':r['target_token_ids']=[99]
+            elif kind=='false_write':r['counts']['applied']=1
+            elif kind=='unobserved':r['counts']['observed']=0
+            else:data['scopes'][0]['evidence']['ranks'][0]=dict(r,rank=0)
+            product_path.write_text(json.dumps(data));bundle['product_effect_raw']['sha256']=sha_file(product_path)
+            bundle_path.write_text(json.dumps(bundle));self.record['consistency']['sha256']=sha_file(bundle_path)
+            with self.subTest(kind=kind),self.assertRaises(Refusal):verify(self.record,self.root)
     def test_unproven_skip_overlap_split_and_false_write_refused(self):
         original=self.prepare()
         for kind in ('reason','positive','overlap','split','changed','census','drift'):

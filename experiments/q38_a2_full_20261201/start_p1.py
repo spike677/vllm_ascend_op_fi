@@ -5,7 +5,10 @@ from launcher import CASES,case_timeout,window_timeout,run_command
 parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=sorted(CASES),default=['smoke18','smoke38']);parser.add_argument('--run-only',nargs='+')
 parser.add_argument('--implementation',type=Path);parser.add_argument('--native-directory',type=Path);args=parser.parse_args()
 final=any(c.startswith(('full_','cross_')) for c in args.cases)
-if bool(args.implementation)!=bool(args.native_directory) or (final and not args.implementation):
+entry=all(c.startswith('entry_') for c in args.cases)
+if entry and (args.implementation or not args.native_directory):
+    parser.error('Entry census requires Native binaries but must not claim a frozen implementation')
+if not entry and (bool(args.implementation)!=bool(args.native_directory) or (final and not args.implementation)):
     parser.error('Final profiles require the frozen implementation record and all three Native binaries')
 if len(args.cases)>2 or len(set(args.cases))!=len(args.cases):
     parser.error('Each bounded isolation window permits one or two distinct jobs')
@@ -17,6 +20,9 @@ identities={}
 if args.implementation:
     from frozen_snapshot import build
     files,identities=build(REPO,args.implementation,args.native_directory)
+elif entry:
+    from entry_census import candidate_snapshot
+    files,identities=candidate_snapshot(REPO,args.native_directory)
 monitor=(REPO/'experiments/historical_three_qwen38_20261130/exclusive_window.py').read_text()
 monitor=monitor.replace("c['Config'].get('Labels',{}).get", "(c['Config'].get('Labels') or {}).get").replace("=='historical-three'", "in ('historical-three','q38-full')")
 files['experiments/q38_a2_full_20261201/exclusive_window.py']=monitor.encode()

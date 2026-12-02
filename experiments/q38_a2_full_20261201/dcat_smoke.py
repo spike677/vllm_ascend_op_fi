@@ -8,7 +8,7 @@ import hashlib,json,os,socket,struct,subprocess,sys,threading
 from pathlib import Path
 
 
-def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/metadata.json',other_client=None):
+def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/metadata.json',other_client=None,read_only=False):
     from dcatpfi_tools.records import digest, export_cfe
     from demoncat.runtime.vllm_ascend.worker_extension.product_cli import TrustedProductSession
     root=Path(root);root.mkdir(exist_ok=False);root.chmod(0o750)
@@ -25,7 +25,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
     entry=dict(mechanism=name,class_id=meta['class_id'],deployment_sha256=sha,
         deployment_id=sha,deployment_identity='BLUE_A2_QWEN38_TP2_ACCEPTANCE_SMOKE',
         mode='PRODUCT_ACCEPTANCE_ONLY',implementation_status='CPU_PASSED',
-        applicability='ACCEPTANCE_REQUIRED',qualification_granted=False)
+        applicability='ACCEPTANCE_REQUIRED',qualification_granted=False,range=caps[0].get('range'))
     entry['registration_sha256']=digest(entry)
     entries=[entry];clients={'smoke':client};other_name=name
     if other_client is not None:
@@ -44,7 +44,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
     env=dict(os.environ,PATH=str(binpath)+os.pathsep+os.environ['PATH'],DCAT_L3=str(l3),
         DCAT_METADATA=str(metadata_path),DEMONCAT_RUNTIME_DIR=str(root/'runtime'))
     sockpath=root/'session.sock';env['DCAT_SOCKET']=str(sockpath)
-    session=TrustedProductSession(clients,authorize_operator=lambda uid,action:uid==os.getuid())
+    session=TrustedProductSession(clients,authorize_operator=lambda uid,action:uid==os.getuid() and (not read_only or action=='product_cli.list'))
     server=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);server.bind(str(sockpath));sockpath.chmod(0o600)
     server.listen(4);server.settimeout(.1);stop=threading.Event();errors=[]
     def serve():
@@ -78,7 +78,13 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         if proc.returncode!=expected or code and code.encode() not in proc.stdout:
             raise RuntimeError('DCAT_SMOKE_COMMAND_UNEXPECTED:'+text+':'+str(proc.returncode))
     try:
-        command('list fault');command('show '+name);command('inject '+name)
+        command('list fault',code=name);command('show '+name,code=name)
+        if read_only:
+            result['audit']=audit()
+            if any(any(r.get(k)!=0 for k in ('leases','owners','bindings','wrappers')) or r.get('permit_present') is not False for r in result['audit']):
+                raise RuntimeError('ENTRY_CENSUS_MUST_REMAIN_UNBOUND_AND_UNPERMITTED')
+            result['status']='READ_ONLY_ENTRY_PASSED';result['read_only']=True;save();return result
+        command('inject '+name)
         for registry in (False,True):
             command(('enable ' if registry else 'inject ')+name,registry=registry,expected=4,code='PRODUCT_SESSION_ALREADY_ACTIVE')
             if other_name!=name:

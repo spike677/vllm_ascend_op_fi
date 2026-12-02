@@ -114,7 +114,7 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
         else:scope['reuse_existing_client']=True
         factory=getattr(adapter,'scalar_collector_factory',None)
         if service is not None:require(consistency and callable(factory),'SERVICE_BASELINE_SCALAR_COLLECTOR_REQUIRED')
-        collector=None
+        collector=None;enable_attempted=False
         def collected(phase):
             if collector:collector.begin(phase)
             if phase=='fault_tf':
@@ -136,6 +136,7 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
                         if collector.batch:scope['outputs']['repeat2']=collected('repeat2')
                     scorer=getattr(collector,'score_reference',None)
                     if scorer and service is None:scorer('baseline')
+                enable_attempted=True
                 control('enable')
                 scope['outputs']['fault'] = collected('fault')
                 if collector and getattr(collector,'teacher_forcing_required',True):scope['outputs']['fault_tf']=collected('fault_tf')
@@ -144,7 +145,11 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
             finally:
                 # An uncertain enable is still the adapter's recovery responsibility.
                 # If disable raises, retain the binding for explicit recovery.
-                scope['disabled'] = control('disable')
+                if enable_attempted or not getattr(session,'attach_is_read_only',False):
+                    scope['disabled'] = control('disable')
+                else:
+                    scope['cleanup_not_required']='READ_ONLY_ATTACH_ENABLE_NOT_ATTEMPTED'
+                    checkpoint(raw)
             scope['outputs']['off'] = collected('off')
             if collector:
                 scope['outputs']['health']=collected('health')

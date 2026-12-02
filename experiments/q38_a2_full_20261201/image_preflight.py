@@ -31,7 +31,7 @@ def main():
         return dict(public18=True,external_site=True,a3_qualification=False)
     check('routes',route)
     selected=os.environ.get('DCAT_JOB_CASE')
-    if selected in ('full_text','cross_text'):
+    if selected in ('full_text','cross_text','entry_text'):
         def native_sidecar():
             raw=Path('/source/native/dcat-native-build.json').read_bytes();metadata=json.loads(raw)
             expected='d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274'

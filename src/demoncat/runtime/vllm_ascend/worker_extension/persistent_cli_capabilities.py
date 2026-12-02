@@ -1,10 +1,15 @@
 """Read-only v2 capabilities in the same product CLI shape as transient sites.
 
-This neither installs a permit nor enables a provider. Only the four source-
-reviewed Qwen weight variants have a published request range in this version.
+This neither installs a permit nor enables a provider. Names are explicit;
+the reviewed Qwen weight and KV variants share this serial 1024/4 profile.
 """
 NAMES = frozenset(('external.row21_param_perturb', 'external.row12_lm_head_weight',
-                  'external.row2_faulty_requant', 'external.row2_param_perturb'))
+                  'external.row2_faulty_requant', 'external.row2_param_perturb',
+                  'external.row14_int8_token_post', 'external.row14_int8_head_post',
+                  'external.row14_fp8_token_post', 'external.row14_fp8_head_post',
+                  'external.row14_int8_token_pre_saturating', 'external.row14_int8_head_pre_saturating',
+                  'external.row14_fp8_token_pre_saturating', 'external.row14_fp8_head_pre_saturating',
+                  'external.row40_in_block', 'external.row40_cross_block'))
 
 
 def capability(worker, spec):

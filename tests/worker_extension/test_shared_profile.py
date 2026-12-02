@@ -5,6 +5,32 @@ from shared_profile_control import SharedProfileExtension,idle
 
 
 class SharedProfile(unittest.TestCase):
+    def test_entry_census_checks_all_49_names_and_exact_ranges_without_granting_qualification(self):
+        import tempfile,json
+        from pathlib import Path
+        from entry_census import census,check_caps,expected_range
+        from profile_plan import PROFILES
+        self.assertEqual([len(v) for v in PROFILES.values()],[36,9,2,1,1])
+        for profile,names in PROFILES.items():
+            caps=[dict(mechanism=names[0],mode='PRODUCT_ACCEPTANCE_ONLY',product_qualified=False,
+                       registration_sha256='a'*64,range=expected_range(profile))]*2
+            self.assertTrue(check_caps(caps,names[0],profile))
+            with self.assertRaises(ValueError):check_caps([dict(c,range={}) for c in caps],names[0],profile)
+            with self.assertRaises(ValueError):check_caps([dict(c,registration_sha256=None) for c in caps],names[0],profile)
+        profile='text_1024_tokens16';names=PROFILES[profile]
+        def factory(name):
+            caps=[dict(mechanism=name,mode='PRODUCT_ACCEPTANCE_ONLY',product_qualified=False,
+                       registration_sha256='a'*64,range=expected_range(profile))]*2
+            if name==names[0]:caps=[dict(c,range={}) for c in caps]
+            return N(members=[dict(rank=r) for r in (0,1)],capabilities=lambda:caps)
+        audit=lambda:[dict(rank=r,leases=0,owners=0,bindings=0,wrappers=0,permit_present=False) for r in (0,1)]
+        with tempfile.TemporaryDirectory() as td,patch('dcat_smoke.run',return_value={'status':'READ_ONLY_ENTRY_PASSED'}) as cli:
+            result=census(None,Path(td),profile,{n:lambda n=n:factory(n) for n in names},audit)
+            self.assertEqual([r['status'] for r in result['entries']],['GAP','PASSED'])
+            self.assertFalse(result['qualification_granted']);self.assertTrue(result['no_enable'])
+            self.assertEqual(cli.call_count,1);self.assertTrue(cli.call_args.kwargs['read_only'])
+            self.assertEqual(json.loads((Path(td)/'entry-census.json').read_text())['status'],'GAPS_FOUND')
+
     def worker(self):return N(rank=0,model_runner=N(model=N()))
 
     def test_text_profile_preserves_exact_config_names_and_rejects_other_schedulers(self):

@@ -76,7 +76,7 @@ class ServiceCapture:
             self.reference=original(self.root/'service-baseline.json',self.record)
             ACTIVE=self
         except BaseException:
-            try:self.boot('effect_raw_close')
+            try:self.boot('effect_raw_close_if_present')
             except Exception:pass
             self.boot('effect_raw_service_release')
             raise
@@ -161,7 +161,7 @@ class ServiceCapture:
     def abort(self):
         global ACTIVE
         try:
-            try:self.boot('effect_raw_close')
+            try:self.boot('effect_raw_close_if_present')
             except Exception:pass
             return self.boot('effect_raw_service_release')
         finally:ACTIVE=None

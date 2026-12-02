@@ -9,6 +9,9 @@ from demoncat.runtime.vllm_ascend.worker_extension.product_host import released_
 
 
 class ProductSession:
+    # ProductClient.attach only discovers Workers and creates host clients.
+    # Runtime ownership starts with enable, including an uncertain enable.
+    attach_is_read_only = True
     def __init__(self, client):
         self.client = client
         self.owner = client.identity.owner

@@ -135,6 +135,11 @@ def main():
         source_sha=hashlib.sha256(Path('/source/source_manifest.json').read_bytes()).hexdigest()
         report['source_manifest_sha256']=source_sha
         def client():return ProductClient(ex,ExternalFaultConfig('external','row6_rope_clip4096'),profile=MECHANISM,operator='product-acceptance',run_canary=lambda:inference(canary,4),drain=lambda:None,timeout=120)
+        if os.environ.get('DCAT_JOB_CASE')=='entry_rope8k':
+            from entry_census import census
+            report['entry_census']=census(ex,root,'text_8192_tokens4',{MECHANISM:client},
+                lambda:ex.collective_rpc('entry_census_audit'))
+            report['status']='ENTRY_CENSUS_COMPLETE';save();return
         denied=client();denied.attach();report['missing_permit']=product_control_reply(denied.enable)
         assert report['missing_permit']['exit_code']==4,report['missing_permit']
         report['after_negative']=boot('audit');save()

@@ -42,6 +42,10 @@ def write(root,record):
         records.append(data);refs.append(save('consistency-cycle'+str(index),data))
         counts=dict(observed=32,eligible=32,attempted=32,applied=32,changed=32,consumed=32,restored=32,failed=0)
         scopes.append(dict(index=index,owner=owner,worker_identity=data['worker_identity'],effect_raw=refs[-1],detached={'status':'detached'},evidence=dict(ranks=[dict(rank=r,owner=owner,counts=counts,consumer=True,bytes_restored=True,resources_zero=True,canary_exact=True) for r in (0,1)])))
+        if record['mechanism']=='external.row12_lm_head_weight':
+            guard=scopes[-1]['evidence']['ranks'][1]
+            guard.update(counts=dict.fromkeys(counts,0),guard_reason='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK',target_token_ids=[10,11,12])
+            guard['counts']['observed']=32
     metadata=load(Path(__file__).resolve().parents[2]/'dcatpfi_tools/metadata.json')['mechanisms']
     representative=next(m['mechanism'] for m in metadata if m['class_id']==record['class_id'])
     cross=[]

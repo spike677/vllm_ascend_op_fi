@@ -44,6 +44,9 @@ def persistent_factories():
 
 
 class SharedProfileExtension(KVRowsExtension,QuantExtension):
+    def entry_census_audit(self):
+        from entry_census import worker_audit
+        return worker_audit(self)
     def suite_control(self,action,options):
         from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import (
             authority_for,configure_deployment_acceptance)
