@@ -533,3 +533,11 @@ row24使用已CPU验证的采集修正；alias仅作原机制一次确认，如�
 34项验收便携原件重新走现有门禁，通过；以R6实现预演最终计划，34项都来自R1，因此各自需要新进程单循环，不能借同类别代表替代。分组12仅用于实际部署分类，不减少这34次复核。试点为external.row14_fp8_head_post及18.api_half。计划SHA `e911e13d611a2ac903b106019849806355ad308c444e6800362c89f12992db91`，尚未确定RF、不给正式资格。
 
 首次组装输入把row10内容寻址原件目录误当bundle根，门禁FileNotFoundError拒绝；原件不动，仅更正计划输入的目录，r2输入通过。失败草稿移至evidence留痕，产品/测试源码均未变化。当前R6模型已启动，持续等待强制失败和修复项实测。
+
+## D071 · 2026-12-02T21:16:12.591904+00:00 · row24修复闭合与持久恢复实测
+
+row24三循环独立审查通过，133.828秒，每rank每循环eligible/applied/changed/consumed/restored各32、failed=0，原件完整计入32次真实采样消费。每rank29次sampling score变化、3次未新增score变化；模型logits和最终4-token文本未变化。沿用第24行已声明的采样专用语义TOKEN_DISTRIBUTION_NO_LOGITS_CHANGE_REQUIREMENT，不把sampling score称为模型概率/回答退化；不做teacher forcing，NLL/PPL为null并附原因。摘要SHA `abadcb805196b8386f96b910a5a820f44d67499ae69965a72753e925b62fcad2`；尚无RF/L3资格。
+
+row2写后B、row14写前A及写后B原件独立审查通过，SHA `61504eb9745fc58a1852857bb2685b3d9e8e9f36123dbb3703ce0d4989bfeec2`。B仅在rank1制造证明不足，两个rank均完成真实标准恢复：排空、字节、资源、金丝雀；无挂死。A两rank写入账本为空。恢复后紧接的row24三循环A/B/B、原Worker身份和原件SHA全部吻合。故障项本身仍记FAILED，不掩盖失败；C防护与窗口收尾待后续。row2 A、18/Native20 A/B未获实机证明，仍明确保留C兜底，不借用本结果。
+
+alias正在进行唯一原机制确认；不重放或初始化原base缓冲。

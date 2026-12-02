@@ -2508,7 +2508,7 @@
           "source_manifest_sha256": "0d164e03aa5a4ef3e23cc77b792d41c3053eb836afa7d7308deadfbc6b7138e0"
         }
       },
-      "status": "R1_FAILED_SAFE_TO_CONTINUE",
+      "status": "R6_THREE_CYCLES_REVIEWED",
       "required_cycles": 3,
       "required_owners": 2,
       "expected_ranks": [
@@ -2517,12 +2517,22 @@
       ],
       "cross_process_cycles": 1,
       "formal_qualification": false,
-      "window": "/home/dcat-q38-full-20261201/p1-1796218137484134859",
+      "window": "/home/dcat-q38-full-20261201/p1-1796245504394451524",
       "repair_required": true,
       "diagnosis": {
         "path": "experiments/q38_a2_full_20261201/R1-row24-diagnosis.json",
         "sha256": "f1b1a545484062deec8d68bc67ef359c10e0be07c1fb2dc0a63229d8398044e0"
-      }
+      },
+      "previous_failed_R1": {
+        "status": "R1_FAILED_SAFE_TO_CONTINUE",
+        "window": "/home/dcat-q38-full-20261201/p1-1796218137484134859",
+        "review": null
+      },
+      "R6_review": {
+        "path": "experiments/q38_a2_full_20261201/R6-sample24-summary.json",
+        "sha256": "abadcb805196b8386f96b910a5a820f44d67499ae69965a72753e925b62fcad2"
+      },
+      "effect_scope": "SAMPLING_SCORE_CONSUMER_CHANGED; MODEL_LOGITS_AND_GENERATED_TEXT_UNCHANGED"
     },
     {
       "mechanism": "26.fia_destination",
@@ -4096,9 +4106,9 @@
   "release_tag": "blue-q38-a2-v1-candidate-20261202-r1",
   "controlling_task": {
     "path": "docs/worker_core_v1/q38_a2_full_20261201/v1-effective-task.md",
-    "sha256": "07dc38466793a178c34da4f24bb339530eaa88b66275ab2a96af87dc267126b1"
+    "sha256": "0c78b0cdf813222778fe4d4cf67174a06b033ff2d586f310cbcf23ad69adb4a3"
   },
-  "controlling_task_sha256": "07dc38466793a178c34da4f24bb339530eaa88b66275ab2a96af87dc267126b1",
+  "controlling_task_sha256": "0c78b0cdf813222778fe4d4cf67174a06b033ff2d586f310cbcf23ad69adb4a3",
   "required_parallel_work": [
     "shared_boundary_failure_handling_A_B_C",
     "equivalence_chain_gate",
@@ -4144,5 +4154,9 @@
   "rf_plan_preview": {
     "path": "experiments/q38_a2_full_20261201/R1-thirtyfour-R6-plan-preview.json",
     "sha256": "e911e13d611a2ac903b106019849806355ad308c444e6800362c89f12992db91"
+  },
+  "forced_recovery_review": {
+    "path": "experiments/q38_a2_full_20261201/R6-forced-recovery-review.json",
+    "sha256": "61504eb9745fc58a1852857bb2685b3d9e8e9f36123dbb3703ce0d4989bfeec2"
   }
 }
