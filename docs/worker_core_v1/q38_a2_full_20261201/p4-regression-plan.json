@@ -3441,7 +3441,7 @@
     "full_vision",
     "full_communication",
     "retries",
-    "cross_process_every_item"
+    "RF_pilot_then_prior_release_equivalence_and_RF_group_representatives"
   ],
   "checkpoint": {
     "per_item_closing": true,
@@ -3449,19 +3449,31 @@
     "invalidate": "current_segment_only"
   },
   "cross_process": {
-    "every_item": true,
+    "every_item": false,
     "cycles": 1,
-    "fresh_process": true
+    "fresh_process": true,
+    "prior_release_passes": "per_item_RF_equivalence_also_counts_as_cross_process",
+    "RF_passes": "one_representative_per_fault_class_and_actual_deployment",
+    "pilot": {
+      "count_min": 2,
+      "count_max": 3,
+      "required": [
+        "persistent_row2_or_row14",
+        "transient_e_g_18"
+      ],
+      "on_mismatch": "diagnose_log_fix_before_expansion"
+    },
+    "final_selection": "derive_from_reviewed_pass_release_and_RF_never_hardcode_49"
   },
   "rerun_rules": {
-    "environment_change": "new_combination_full_acceptance",
-    "semantic_change": "affected_mechanism_three_cycles_and_cross_process",
-    "implementation_only": "full_cpu_and_affected_mechanism_fresh_process_one_cycle_equivalence",
-    "unknown_impact": "whole_profile_equivalence",
-    "shared_core": "all_49_equivalence",
+    "environment_change": "affected_profile_full_three_cycles",
+    "semantic_change": "affected_mechanism_three_cycles_only_for_implementation_semantics_correction",
+    "implementation_only": "defer_to_final_RF_equivalence_for_prior_release_passes_only",
+    "unknown_impact": "diagnose_and_pilot_before_selecting_affected_scope",
+    "shared_core": "defer_to_final_RF_equivalence_for_prior_release_passes_only",
     "reviewer_only": "review_originals",
     "collector_only": "recapture_affected_paths",
-    "fingerprint_mismatch": "affected_mechanism_full_acceptance",
+    "fingerprint_mismatch": "diagnose_log_then_fix_or_acceptance_of_semantically_changed_item_only",
     "equivalence": [
       "same_environment",
       "fault_full_logits_hidden_hit_fingerprints_exact",
@@ -3470,12 +3482,23 @@
     ]
   },
   "deferred": [
-    "guard_tracing",
-    "mechanism_closure_identity",
-    "nonfatal_guard_handling",
     "E1_E4",
-    "row29"
+    "row29",
+    "role_adapters",
+    "CANN85_CANN92"
   ],
   "release_source_commit": "b62c2e075f2666dc0db94b784da812069d3d3838",
-  "release_tag": "blue-q38-a2-v1-candidate-20261202-r1"
+  "release_tag": "blue-q38-a2-v1-candidate-20261202-r1",
+  "controlling_task": "v1-effective-task.md",
+  "controlling_task_sha256": "799239fe51a7f5066115606496c3612d93ae79226b87f535d40a6d65a110b2bc",
+  "required_parallel_work": [
+    "shared_boundary_failure_handling_A_B_C",
+    "equivalence_chain_gate",
+    "offline_effects"
+  ],
+  "retry_schedule": "after_each_profile",
+  "stopped_work": [
+    "guard_tracing",
+    "mechanism_closure_identity"
+  ]
 }
