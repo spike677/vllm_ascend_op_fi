@@ -399,3 +399,15 @@ external.row21_param_perturb：三循环独立审查及便携证据门禁通过�
 离线ΔNLL=0.19319789412049715，PPL比=1.213122839643884，非有限数=0。汇总R1-fia26-summary.json SHA `de0e4e637de8dfba8621f7c4ad2297f37d667c13c3d879b40d0ade024eb6ce6a`；原件索引SHA `64243c78d9834f665d42158d7562e702d9b810deef9b73a255af854d81387b3c`。
 
 消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+## D055 · 新收尾项审查与续跑
+
+28.fia.query_partition_proxy：三循环独立审查及便携证据门禁通过；176.616秒，实际目标16。
+
+逐rank计数：`[{"cycle":0,"ranks":[{"rank":0,"counts":{"applied":256,"attempted":256,"changed":256,"consumed":256,"eligible":256,"failed":0,"observed":1024,"restored":256}},{"rank":1,"counts":{"applied":256,"attempted":256,"changed":208,"consumed":256,"eligible":256,"failed":0,"observed":1024,"restored":256}}]},{"cycle":1,"ranks":[{"rank":0,"counts":{"applied":128,"attempted":128,"changed":128,"consumed":128,"eligible":128,"failed":0,"observed":512,"restored":128}},{"rank":1,"counts":{"applied":128,"attempted":128,"changed":104,"consumed":128,"eligible":128,"failed":0,"observed":512,"restored":128}}]},{"cycle":2,"ranks":[{"rank":0,"counts":{"applied":128,"attempted":128,"changed":128,"consumed":128,"eligible":128,"failed":0,"observed":512,"restored":128}},{"rank":1,"counts":{"applied":128,"attempted":128,"changed":104,"consumed":128,"eligible":128,"failed":0,"observed":512,"restored":128}}]}]`。
+
+离线ΔNLL=0.08343829313572101，PPL比=1.0870181367426623，非有限数=0。汇总R1-query28-summary.json SHA `2f50468f44fc068eb92652772e3a84b70a7fcb41f1767f317db843982cd6466d`；原件索引SHA `17be8c4a1bb8422337889d67c015578f77820ae44b33f9e9f3c8ee88c90185a8`。
+
+消费者、字节恢复、资源清零、OFF/health及两owner同Worker重开由原件审查；仍待RF和L3，不授予正式资格、不分E1–E4。继续原R1窗口，不重跑已收尾项。
+
+28适用性补充：当前命名代理只覆盖fresh prefill；源码fia28_query_partition.py明确把decode/cached prefix记为DECODE_OR_CACHED_PREFIX_OUTSIDE_PREFILL_VARIANT。本轮两rank首循环observed=1024、eligible/applied/consumed/restored=256，后两循环512/128。保留观察调用与合格调用的区别，不把decode写成已注入，不扩大历史效果代理的资格说明。
