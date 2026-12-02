@@ -1,0 +1,75 @@
+{
+  "remote": "/home/dcat-q38-full-20261201/p1-1796207725766125738",
+  "candidate_implementation_sha256": "730b2e9b5c341c41f56f0873cc924a7d4ada94be4071c24bec6b3b58b0352c9d",
+  "profiles": [
+    {
+      "profile": "text_1024_batch8_tokens4",
+      "status": "PASSED",
+      "seconds": 281.21430826187134,
+      "entries": [
+        {
+          "mechanism": "quant.batch_shared_scale",
+          "status": "PASSED",
+          "range": {
+            "max_context": 1024,
+            "max_tokens": 4,
+            "max_num_seqs": 8,
+            "single_chunk": true,
+            "image_grid": null
+          },
+          "error": null,
+          "registration_sha256": "c51a984f3d22b686d01b2002196452994a3a421286f4c00963e51e370e693779",
+          "ranks": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "text_1024_tokens16",
+      "status": "PASSED",
+      "seconds": 346.68401861190796,
+      "entries": [
+        {
+          "mechanism": "external.row38_hccl_int8",
+          "status": "PASSED",
+          "range": {
+            "max_context": 1024,
+            "max_tokens": 16,
+            "max_num_seqs": 1,
+            "single_chunk": true,
+            "image_grid": null
+          },
+          "error": null,
+          "registration_sha256": "c56446a0a64488af0b6590f2f7f44a0a105be56912719d0a2c176e2ebbcc3cf9",
+          "ranks": [
+            0,
+            1
+          ]
+        },
+        {
+          "mechanism": "external.row38_entry_int8",
+          "status": "PASSED",
+          "range": {
+            "max_context": 1024,
+            "max_tokens": 16,
+            "max_num_seqs": 1,
+            "single_chunk": true,
+            "image_grid": null
+          },
+          "error": null,
+          "registration_sha256": "c56446a0a64488af0b6590f2f7f44a0a105be56912719d0a2c176e2ebbcc3cf9",
+          "ranks": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "status": "PASSED",
+  "source_manifest_sha256": "bf183d31fcacf1828a1e0e035d5ad9f1475e87b95b0462457fe36ebcd4be9b5e",
+  "originals_manifest_sha256": "df91bfcc8f3eb947a527a879e8a05d74b32b03e26821d17b821943b03ac0f9d6"
+}
