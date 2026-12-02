@@ -15,6 +15,14 @@ class Protocol(unittest.TestCase):
             root=Path(directory);_,service,closing,_=ServiceBaseline().fixture(root)
             before=service['cases']['standard']['workers'];after=closing['cases']['standard']['workers']
             self.assertEqual(same_observation(before,after)['status'],'PASSED')
+            independent=copy.deepcopy(after)
+            for first,last in zip(before,independent):
+                last['phases']=[copy.deepcopy(first['phases'][0])]
+            self.assertEqual(same_observation(before,independent)['status'],'PASSED')
+            for field in ('sha256','prefix_sha256','nonfinite'):
+                broken=copy.deepcopy(independent);row=broken[1]['phases'][0]['logits'][0]
+                row[field]='f'*64 if field!='nonfinite' else dict(elements=5,nan=1,posinf=0,neginf=0)
+                with self.subTest(field=field),self.assertRaises(ValueError):same_observation(before,broken)
             bad=copy.deepcopy(after);bad[0]['phases'][0]['logits'][0]['statistics']['fault_sha256']='f'*64
             with self.assertRaises(ValueError):same_observation(before,bad)
             with self.assertRaises(ValueError):same_observation(before,after[:1])
@@ -33,6 +41,15 @@ class Protocol(unittest.TestCase):
                     recover(suite=lambda action:dirty,boot=lambda action:events.append(action),service=capture,
                         send_canary=lambda:None,canary_reference=dict(workers=before),root=root,index=2)
                 self.assertEqual(events,['remove_permit','failed-item-1'])
+                import json
+                failed=json.loads((root/'failure-recovery-2.json').read_text())
+                self.assertFalse(failed['safe_to_continue']);self.assertEqual(failed['before'],dirty)
+            with patch('tools.effect_failure_guard.canary_capture',return_value=dict(workers=bad)):
+                with self.assertRaises(ValueError):
+                    recover(suite=lambda action:rows,boot=lambda action:None,service=capture,
+                        send_canary=lambda:None,canary_reference=dict(workers=before),root=root,index=3)
+                failed=json.loads((root/'failure-recovery-3.json').read_text())
+                self.assertEqual(failed['canary']['workers'],bad);self.assertFalse(failed['safe_to_continue'])
 
     def exercise(self,cross):
         phases=[];scores=[];collectors=[]

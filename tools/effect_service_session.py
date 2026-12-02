@@ -96,17 +96,22 @@ class ServiceCapture:
         """Failure continuation check, not a replacement baseline or final closing."""
         from .effect_failure_guard import same_observation
         record=dict(schema='dcat.service.failure_checkpoint.v1',baseline=self.reference,cases={})
-        for case_id,plan in self.plans.items():
-            self.boot('effect_raw_install',owner='failure-check-'+uuid.uuid4().hex,
-                baseline_cache_key=case_id,request_hidden=bool(plan.get('batched')))
-            try:
-                self.boot('effect_raw_begin',phase='closing')
-                reply=plan['sender']([q['prompt'] for q in plan['questions']['questions']],plan['sampling'])
-                self.boot('effect_raw_end')
-            finally:workers=self.boot('effect_raw_close')
-            record['cases'][case_id]=dict(workers=workers,reply=reply,
-                review=same_observation(self.record['cases'][case_id]['workers'],workers))
-        return original(self.root/('service-checkpoint-'+label+'.json'),record)
+        try:
+            for case_id,plan in self.plans.items():
+                self.boot('effect_raw_install',owner='failure-check-'+uuid.uuid4().hex,
+                    baseline_cache_key=case_id,request_hidden=bool(plan.get('batched')))
+                case=record['cases'][case_id]={}
+                try:
+                    self.boot('effect_raw_begin',phase='closing')
+                    case['reply']=plan['sender']([q['prompt'] for q in plan['questions']['questions']],plan['sampling'])
+                    self.boot('effect_raw_end')
+                finally:case['workers']=self.boot('effect_raw_close')
+                case['review']=same_observation(self.record['cases'][case_id]['workers'],case['workers'])
+        except Exception as error:
+            record['error']=str(error);raise
+        finally:
+            ref=original(self.root/('service-checkpoint-'+label+'.json'),record)
+        return ref
 
     def close(self):
         global ACTIVE
