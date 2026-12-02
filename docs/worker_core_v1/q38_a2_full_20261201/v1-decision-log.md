@@ -132,3 +132,9 @@ R4 源码6190a004，发行3d16fdaa，标签 blue-q38-a2-v1-candidate-20261202-r4
 恢复核对：R1 原窗口 p1-1796218137484134859 的容器 beae2e911fd7 仍存活，隔离只有 start，无 summary 或 exit；继续原窗口，不另开服务。quant_result_saturation 已完成首循环标量采集并进入后续循环，尚未收尾。
 
 八项已审查三循环均已生成内容地址原件和验收侧 L3 记录，逐项执行现有 verify_evidence(_acceptance_only=True) 通过；索引 R1-eight-acceptance-bundle-index.json，SHA256 `8bd58539c7d87c2f3971b7df9ae48e8ddd736eff71e1434e71858c5f9e2e8290`。实际目标由命中原件提取，离线效果已生成；所有记录仍 qualification_granted=false，不能替代 RF 等价和跨进程。已通过项不重置，row24 仍待工具修复后三循环。
+
+## D018 · 2026-12-02 · RF 证据链打包门禁准备
+
+新增 final_release_bundle.py，仅拼接已审查三循环与该项自己的新进程单循环；保留全部原件字节，RF census 从 RF 实际命中提取，并重新调用现有 verify_evidence 完整门禁。环境、语义审查、目标、指纹、同进程复用或 SHA 有问题均拒绝。工具输出仍非正式登记，需后续 L3。
+
+固定镜像相关 CPU 19 项通过：cpu-1796224275771359100.json，SHA256 `a55f1a96f10f121dfd98f324b8661d3d6b8cfe34e79617df973bac122499c4dc`。本地初次 fixture 的进程身份格式错误已纠正为现有 proc:boot:pid:start 格式，未放宽进程门禁。产品实现与 R4 一致；没有新发布或 A2 复核完成声明。R1 饱和变体后续循环仍在运行。
