@@ -713,3 +713,7 @@ external.row38_entry_int8：三循环独立审查及便携证据门禁通过；9
 通信2项三循环与服务收尾通过，477安装源码核对、exit0、隔离end；审查SHA `dfa5a1c5193dd8eab4e80beee9721fa7a7922c1c28d48af06ccefa1e4c427940`。49项中48项验收侧通过，alias1项关闭；正式资格仍待RF/L3。最终计划42次运行、20个类别/部署分组，SHA `1863210da121261043b0750db218f387b9601cb8215aafbaa594d17f2827f09b`。
 
 环境身份不变且旧容器退出后，启动RF三项试点：row14_fp8_head_post、18.api_half、module_input_gain，并合并dcat路径。窗口 `/home/dcat-q38-full-20261201/p1-1796252362518764155`，PID 620988，源码清单 `094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d`。试点未通过前不展开其余复核。
+
+## D093 · 2026-12-02T22:59:43.933599+00:00 · 通信profile产物
+
+两项效果/census表已生成：R6-communication-effects-census.json SHA `b0753b550074325ccbf740b98c4bb0f7880fd1d713f42401d155cef27e3c5659`，实际通信站点各1处、两个owner三循环八项计数、ΔNLL/PPL/完整离线指标及原件索引保留。16token截断不作准确率评级，API prompt故障匹配位置缺失保留null，不冒充强制decode指标。RF试点仍运行，未改变已验收产品字节和许可门禁。
