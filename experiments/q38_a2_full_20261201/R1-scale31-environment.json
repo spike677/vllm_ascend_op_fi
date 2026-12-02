@@ -1,0 +1,139 @@
+{
+  "schema": "dcat.profile.environment.v1",
+  "qualification_granted": false,
+  "hardware_device_name": "Ascend910B4",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0.post4",
+  "model_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+  "quant_model_description_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+  "safetensors_index_sha256": {
+    "quant_model_weights.safetensors.index.json": "939c73d639e0ad8b758e7d9f17b282b0d2ce5fbc39ce751fbd2b49ef508cbe92"
+  },
+  "tp": 2,
+  "eager": true,
+  "driver": "25.5.0.b060",
+  "firmware": "7.8.0.5.201",
+  "cann": "9.1.0",
+  "vllm": "0.26.0+empty",
+  "vllm_ascend": "0.26.0rc1",
+  "profile": "text_1024_tokens4",
+  "deployment_parameters": {
+    "max_model_len": 1024,
+    "max_num_batched_tokens": 1024,
+    "max_num_seqs": 1,
+    "dtype": "torch.bfloat16",
+    "pp": 1,
+    "dp": 1
+  },
+  "range": {
+    "max_context": 1024,
+    "max_tokens": 4,
+    "max_num_seqs": 1,
+    "single_chunk": true,
+    "image_grid": null
+  },
+  "range_source": {
+    "kind": "SOURCE_INFERENCE_NOT_RUNTIME_OBSERVED",
+    "review": {
+      "status": "SOURCE_REVIEWED_NOT_RUNTIME_OBSERVED",
+      "profile": "text_1024_tokens4",
+      "mechanisms": [
+        "external.row14_int8_token_post",
+        "external.row2_faulty_requant",
+        "external.row40_in_block",
+        "external.row24_exponential_noise",
+        "external.row12_lm_head_weight",
+        "external.row2_param_perturb",
+        "3.act_fn_output_mantissa3_round",
+        "external.module_input_gain",
+        "external.mlp_output_rows",
+        "external.quant_result_saturation",
+        "10.qmm_pertoken_scale_gain",
+        "11.faulty_requant_half",
+        "external.row14_int8_head_post",
+        "external.row14_fp8_token_post",
+        "external.row14_fp8_head_post",
+        "external.row14_int8_token_pre_saturating",
+        "external.row14_int8_head_pre_saturating",
+        "external.row14_fp8_token_pre_saturating",
+        "external.row14_fp8_head_pre_saturating",
+        "15.alias_detach",
+        "18.api_half",
+        "external.row19_bf16_reverse_splitk",
+        "20.buffer_substitute",
+        "external.row21_param_perturb",
+        "22.wrong_row",
+        "39.output_proxy",
+        "26.fia_destination",
+        "28.fia.query_partition_proxy",
+        "18.variance_over4",
+        "18.variance_under4",
+        "31.scale_transfer_break",
+        "31.dequant_requant_path",
+        "external.row37_rounding_trunc",
+        "39.matmul_range",
+        "external.row40_cross_block",
+        "41.tail_column"
+      ],
+      "implementation_sha256": "938406be90e37e3b4945a53054c0c9d1240cb401db7a239f9b7bd9eba735d94c",
+      "source_manifest_sha256": "5fc690023a2669d76c3f01ac332cf5b87422acc31efe47c9dbdbfd49b2aa3e9f",
+      "source_commit": "b62c2e075f2666dc0db94b784da812069d3d3838",
+      "reason": "R1 scalar retained capability digest but not capability body. Exact source: persistent explicit names return 1024/4/1; transient capabilities use context_limit (all this profile excepts row6/33), bootstrap sets generation 4 except row38; this profile has no vision, Batch, row6, row38 or 33. All selected text names therefore use the same stated range. This is source inference and must be compared with RF observed capabilities; not a fabricated runtime observation.",
+      "sources": [
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/product_binding.py",
+          "sha256": "5c4d86ea722a27d231133c91521756be7b764f66c18bc11b7c5ca500429e7930"
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+          "sha256": "e649d6efdcd47aa423953eb2c8a90c42b4df2591f6292fac2e8b788661031cd8"
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/external_context_range.py",
+          "sha256": "2634f2b4209c481514650e2ee77108bff9f74f1a50e2b5765940e9b51c7f2e48"
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py",
+          "sha256": "dafcae82f6892e411a1ed58ba3c5081541c363abbceea9eb286e90ff937be1a7"
+        }
+      ],
+      "range": {
+        "max_context": 1024,
+        "max_tokens": 4,
+        "max_num_seqs": 1,
+        "single_chunk": true,
+        "image_grid": null
+      },
+      "qualification_granted": false
+    }
+  },
+  "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+  "runtime_reported_versions": {
+    "vllm": "0.26.0",
+    "vllm_ascend": "0.26.0rc1"
+  },
+  "implementation_sha256": "938406be90e37e3b4945a53054c0c9d1240cb401db7a239f9b7bd9eba735d94c",
+  "deployment_sha256": "3b1a8986280eb504cd2d5c0318ade0dc9ebfd9611f2ff9e654714b5a3f2b8b6a",
+  "originals": [
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\R1-scale31-closed\\r9.json",
+      "sha256": "5fc690023a2669d76c3f01ac332cf5b87422acc31efe47c9dbdbfd49b2aa3e9f"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\R1-scale31-closed\\window-report-snapshot.json",
+      "sha256": "a233e70a3b20f9babd3efaf0752da1315d41114c83b87965862ac6a55fc5bf3c"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\R1-scale31-closed\\r2.json",
+      "sha256": "6f3601ab959b615c3d567a2912b66c33dce2a369ee9563bdb8a0653c955efbc5"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\release-environment-20261202-evening\\environment.json",
+      "sha256": "a7655c2fb21ba946681d613904b7553b8a8bc8512d4c15655a4ca7b55592b1df"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\R1-text-range-source-review.json",
+      "sha256": "e336d17a6d9b9762997bf6c20fcd411f7278cb23e67569ea7a4b5383c4dba495"
+    }
+  ]
+}
