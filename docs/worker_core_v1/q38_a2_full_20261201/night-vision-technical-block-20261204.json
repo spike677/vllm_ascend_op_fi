@@ -1,0 +1,876 @@
+{
+  "schema": "dcat.night.vision.block.v1",
+  "archive_sha256": "a5b0d21c8916d3b36b01ae387e8ac8a19fe4ead23f22f4cfaaa8ee964527107e",
+  "window": "range-vision-q1796332032293411568",
+  "planned_scenarios_unmeasured": 12,
+  "configured_names": [],
+  "injection_performed": false,
+  "qualification_granted": false,
+  "assessment_sha256": "ae92a63bf68109b5ed0f7adfa525aaaac1d973e5c8e80eef1c0a00b28d7a3113",
+  "items": [
+    {
+      "rank": 0,
+      "mechanism": "external.conv3d_compute_downcast",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "external.conv3d_compute_downcast",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "18e5d3077269bd3232c6a9725558b1378a265df0946db81e3d0fbd1aaa7cf5a6"
+      }
+    },
+    {
+      "rank": 0,
+      "mechanism": "17.spatial_padding",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "17.spatial_padding",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "5a091ca857408e9a599f76f9614592d85a9bd6d44f35446984709d623fde2d66"
+      }
+    },
+    {
+      "rank": 0,
+      "mechanism": "external.conv3d_output_gain",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "external.conv3d_output_gain",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "5b8eed64acc46e9a91d83e95877017f8af9691fcb4a273bfb4c5cec740be2d89"
+      }
+    },
+    {
+      "rank": 0,
+      "mechanism": "20.operator_input_precision_transform",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "20.operator_input_precision_transform",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "b22a78c9363f4e8193ea2df81aeccaba5f516539aad400a7e4fa6fa3abd43dec"
+      }
+    },
+    {
+      "rank": 0,
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "32.conv3d_input_e4m3range_fakequant",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "0bd4d0d8f4ee5297dd4b1e4126de0e9c5e76555c37a29a1aa817a16111d802dc"
+      }
+    },
+    {
+      "rank": 0,
+      "mechanism": "external.conv3d_internal_recompute",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "external.conv3d_internal_recompute",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "e9aa69d815780e88e2753a72e77aeb107cc309e73af30621428d05d47d28afe2"
+      }
+    },
+    {
+      "rank": 0,
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "20.operator_input_precision_transform.bits4",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "5f642e70c09ea7bf1c2aa9fc56a370410652b551790573990f287994c9f76884"
+      }
+    },
+    {
+      "rank": 0,
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "20.operator_input_precision_transform.bits2",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "7147edcd1b4ba228deb11a6fb82ccb8ba42076ab798daf809e489091b6604311"
+      }
+    },
+    {
+      "rank": 0,
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "20.operator_input_precision_transform.to_fp16",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "dc41afaeb749989493d92711b7e6d526dcba8ce8a5b7d81945d7627f6c0d8bb1"
+      }
+    },
+    {
+      "rank": 1,
+      "mechanism": "external.conv3d_compute_downcast",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "external.conv3d_compute_downcast",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "18e5d3077269bd3232c6a9725558b1378a265df0946db81e3d0fbd1aaa7cf5a6"
+      }
+    },
+    {
+      "rank": 1,
+      "mechanism": "17.spatial_padding",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "17.spatial_padding",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "5a091ca857408e9a599f76f9614592d85a9bd6d44f35446984709d623fde2d66"
+      }
+    },
+    {
+      "rank": 1,
+      "mechanism": "external.conv3d_output_gain",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "external.conv3d_output_gain",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "5b8eed64acc46e9a91d83e95877017f8af9691fcb4a273bfb4c5cec740be2d89"
+      }
+    },
+    {
+      "rank": 1,
+      "mechanism": "20.operator_input_precision_transform",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "20.operator_input_precision_transform",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "b22a78c9363f4e8193ea2df81aeccaba5f516539aad400a7e4fa6fa3abd43dec"
+      }
+    },
+    {
+      "rank": 1,
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "32.conv3d_input_e4m3range_fakequant",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "0bd4d0d8f4ee5297dd4b1e4126de0e9c5e76555c37a29a1aa817a16111d802dc"
+      }
+    },
+    {
+      "rank": 1,
+      "mechanism": "external.conv3d_internal_recompute",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "external.conv3d_internal_recompute",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "e9aa69d815780e88e2753a72e77aeb107cc309e73af30621428d05d47d28afe2"
+      }
+    },
+    {
+      "rank": 1,
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "20.operator_input_precision_transform.bits4",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "5f642e70c09ea7bf1c2aa9fc56a370410652b551790573990f287994c9f76884"
+      }
+    },
+    {
+      "rank": 1,
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "20.operator_input_precision_transform.bits2",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "7147edcd1b4ba228deb11a6fb82ccb8ba42076ab798daf809e489091b6604311"
+      }
+    },
+    {
+      "rank": 1,
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "assessment": {
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_message": "已验证环境",
+        "environment_differences": {},
+        "missing_identity_fields": [],
+        "chip_model": "Ascend910B4",
+        "qualification_granted": false,
+        "technical": {
+          "mechanism": "20.operator_input_precision_transform.to_fp16",
+          "applicable": false,
+          "reasons": [
+            "TARGET_MODULE_MISMATCH",
+            "TARGET_QUALNAME_MISMATCH",
+            "TARGET_SIGNATURE_MISMATCH",
+            "TARGET_SOURCE_SHA256_MISMATCH"
+          ],
+          "observations": [
+            {
+              "target": {
+                "root": "model",
+                "module_path": "visual.patch_embed.proj",
+                "attribute": "forward"
+              },
+              "observed": {
+                "module": "vllm.model_executor.custom_op",
+                "qualname": "CustomOp.forward",
+                "signature": "(self, *args, **kwargs)",
+                "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+              },
+              "differences": [
+                "module",
+                "qualname",
+                "signature",
+                "source_sha256"
+              ]
+            }
+          ]
+        },
+        "applicability": "NOT_APPLICABLE",
+        "applicability_message": "当前环境不适用",
+        "reference_source": "BLUE_COMBINATION",
+        "registry_sha256": "cc2c345a06e9c99e87eb3d5ce1de4cb902fb3256f022adc0533fd1925ff02f72",
+        "reference_l3_sha256": "dc41afaeb749989493d92711b7e6d526dcba8ce8a5b7d81945d7627f6c0d8bb1"
+      }
+    }
+  ]
+}

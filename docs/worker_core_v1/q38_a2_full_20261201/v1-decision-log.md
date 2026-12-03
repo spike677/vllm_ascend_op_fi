@@ -1146,3 +1146,7 @@ CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。
 第20窗口51原件本地重放通过，归档10f91884bb94566b9958d9603c661da1796761e757e065450a9a01188415d9cd。256生成只有一个请求，逐rank observed=77824（304站点×256步），applied=0；排除原因是prefill/mixed或decode batch size one，接口无变化，OFF/health精确恢复。它不是单请求可注入的证明。
 
 双提交max_simultaneous_ingress=2，两次并发baseline一致，两个fault请求都出现接口变化，OFF/health和资源清零通过。按原件frame index及事件SHA核对：5个真实模型帧，只有frame2/3是两请求各1 token的纯decode；每rank去重批调用observed=1520、applied=608、changed=577、restored=608、failed=0。每请求参与计数observed=1216、applied=608、changed=577；汇总两个请求为observed=2432、applied=1216、changed=1154，不能当作独立物理调用数。完整帧证据见night-b8-count-review-20261204.json。当前视觉窗口已开启；不改产品资格或冻结版本。
+
+## 12-04 05:17：视觉技术模板拒绝，继续非依赖阶段
+
+第21窗口configure前九个视觉名称在两rank均被技术身份拒绝；无配置或注入。30原件SHA复核通过，归档a5b0d21c8916d3b36b01ae387e8ac8a19fe4ead23f22f4cfaaa8ee964527107e。environment_review_capture.py在文本模型没有视觉塔时的torch.nn.Conv3d类预期与真实CustomOp不一致；这是新增技术模板未由实际视觉身份闭合的问题。冻结包和登记不改，不绕过门禁。12范围场景记未测/阻塞，不能当作通过或执行失败；晨间提出候选修订建议。队列r7已自动停止，隔离撤销。审查后单独开启有界通信窗口range-communication-q1796332448517971994（05:14），随后按原顺序Qwen只读、V2只读。停止入口仍由同一窗口账本覆盖。

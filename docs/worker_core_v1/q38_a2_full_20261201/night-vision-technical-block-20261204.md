@@ -1,0 +1,9 @@
+# 视觉范围观察：注入前技术身份阻塞
+
+北京时间05:12，第21窗口的服务已正常启动，登记初始化两rank成功；随后九个视觉名称的技术身份均被拒绝，configured_names为空。没有configure、enable或fault请求。30份原件已校验SHA并保留，归档SHA为a5b0d21c8916d3b36b01ae387e8ac8a19fe4ead23f22f4cfaaa8ee964527107e。四个类别代表的12个范围场景全部未测，不能记作执行失败或通过。
+
+实际目标visual.patch_embed.proj.forward是vllm.model_executor.custom_op.CustomOp.forward，签名(self, *args, **kwargs)，源码SHA 4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e。登记技术模板预期torch.nn.modules.conv.Conv3d.forward，签名(self, input: torch.Tensor) -> torch.Tensor，SHA d8810912dfd48bd1ecf322986cb1e7452c61a7bf7f400324fe2346269a24d344。两rank一致报告module、qualname、signature、source_sha256四项不匹配。
+
+来源已定位：environment_review_capture.py在文本实例缺少视觉塔时，对这九个名称使用torch.nn.Conv3d类方法作预期，并标记FROZEN_CONV3D_SOURCE_CLASS; NOT_LIVE_VISUAL_EVIDENCE。该预期不是实际Qwen视觉对象的身份。P5-B历史视觉执行证据不能替代P5-B.1新增技术模板的实时检查，不能据此宣称本发布版本视觉入口已通过。本次没有改变冻结登记、机制或门禁。不能通过把实际观测值直接抄成登记值来规避审查；后续应结合真实视觉实现、包装内层函数、原有选点与恢复契约审查修订候选，再验证入口和视觉效果。
+
+今晚按负责人“失败只记录、不为通过放宽检查”执行：保留阻塞，跳过这12个未测范围场景，继续通信及Qwen/V2只读普查。黄区套件READY仅表示已完成的T0–T7文本用例与回滚，不代表此处视觉能力通过；冻结演示文件不改。此问题写入晨间建议，不自动发布B.2。

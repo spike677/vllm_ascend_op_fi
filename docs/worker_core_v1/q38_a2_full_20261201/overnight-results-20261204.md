@@ -1,5 +1,5 @@
 # 夜间结果快照（未结束）
-本页截至北京时间12月4日05:13；实际运行状态和后续阶段以 releases/yellow-handoff/p5-b1/overnight-state.json 为准。负责人尚未停止夜间工作。以下不把未完成的阶段记为通过。
+本页截至北京时间12月4日05:17；实际运行状态和后续阶段以 releases/yellow-handoff/p5-b1/overnight-state.json 为准。负责人尚未停止夜间工作。以下不把未完成的阶段记为通过。
 
 | 交付/阶段 | 实际状态与证据 |
 |---|---|
@@ -14,6 +14,8 @@
 | 架构草案 | v11-architecture-draft-20261204.md，未发布实现 |
 
 范围发现：row3 k=3长prefill受标量CPU参考计算拖慢，Worker超时；256生成超过HTTP900秒。18、MLP、量化饱和、alias15、row19和22长输入在后续prefill触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED。以上均保留首错并隔离服务，不放宽门禁。row2的两个变体三场景均已复核；18的256生成、双提交和row3双提交恢复通过。双提交被宿主串行化，不证明模型级并行。row14三个范围场景均已完成真实KV消费者与区域恢复审查，并用本地归档重新复算一致。当前结果不改变v1正式资格。
+
+05:12新增阻塞：第21视觉窗口九个名称均因技术模板的torch.nn.Conv3d.forward与实际vLLM CustomOp.forward不一致，在configure前被拒；四个代表项的12场景未测。模板来自文本实例的明确非现场视觉预期，不能当作视觉实测。原件已封存，未改冻结登记；详见night-vision-technical-block-20261204.md。第22通信窗口05:14启动，之后继续只读普查。上表视觉“正在继续”是此前状态，以本段和状态文件为准。
 
 套件CANN差别已经写入 overlay-runtime-note.md：P5-B和首次套件都是镜像overlay，差别是B.1新增映射身份准入；同一image原字节只读挂回原路径使maps/stat可核验。产品和Native注入库字节、算法、选点、恢复协议没改；不承诺inode/地址/性能不变。最终套件效果和恢复已实跑。
 

@@ -14,11 +14,11 @@
 | quant.batch_shared_scale | b8 | 失败已记录 | 复核完成，接口无变化 | 复核完成，接口有变化 |
 | external.row14_int8_token_post | text | 复核完成，接口有变化 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | 15.alias_detach | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
-| external.conv3d_compute_downcast | vision | 待测/待复核 | 待测/待复核 | 待测/待复核 |
-| 17.spatial_padding | vision | 待测/待复核 | 待测/待复核 | 待测/待复核 |
-| external.conv3d_output_gain | vision | 待测/待复核 | 待测/待复核 | 待测/待复核 |
+| external.conv3d_compute_downcast | vision | 技术身份阻塞，未测 | 技术身份阻塞，未测 | 技术身份阻塞，未测 |
+| 17.spatial_padding | vision | 技术身份阻塞，未测 | 技术身份阻塞，未测 | 技术身份阻塞，未测 |
+| external.conv3d_output_gain | vision | 技术身份阻塞，未测 | 技术身份阻塞，未测 | 技术身份阻塞，未测 |
 | external.row19_bf16_reverse_splitk | text | 失败已记录 | 复核完成，接口无变化 | 复核完成，接口无变化 |
-| 20.operator_input_precision_transform | vision | 待测/待复核 | 待测/待复核 | 待测/待复核 |
+| 20.operator_input_precision_transform | vision | 技术身份阻塞，未测 | 技术身份阻塞，未测 | 技术身份阻塞，未测 |
 | 22.wrong_row | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | external.row24_exponential_noise | text | 刺激无效 | 复核完成，接口无变化 | 复核完成，接口无变化 |
 | external.row38_entry_int8 | communication | 待测/待复核 | 待测/待复核 | 待测/待复核 |
