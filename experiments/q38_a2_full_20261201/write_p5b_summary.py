@@ -67,6 +67,19 @@ def write(records, large, tag):
         '本包实测为Python兼容CLI，不声称已经测试黄区ELF。', '']
     target = DOCS / 'P5-B-one-page-summary.md'
     target.write_text('\n'.join(lines), encoding='utf8', newline='\n')
+    transition_path = HERE / 'R6-R7-authorization-transition-r2.json'
+    transition = load(transition_path)
+    impact = dict(status='R7_REVIEWED_CHANGES_AND_ALL_49_NPU_EQUIVALENCE_COMPLETE',
+        implementation_sha256=proof['implementation_sha256'], source_commit=proof['source_commit'],
+        transition_sha256=sha_file(transition_path), unchanged_files=transition['unchanged_files'],
+        changes=transition['changed'], native_unchanged=transition['native_unchanged'],
+        actual_no_permit_cycles=49, new_process_proof='registration/l3.json release_chain per item',
+        historical_transition_kept='Original transition says NPU pending at source review time; this final record closes it',
+        admission='Reviewed formal identity replaces temporary acceptance permit only in PRODUCT_REGISTERED',
+        policies='Service range follows actual deployment; ordinary host requests queue; Batch remains concurrent',
+        safety='Ownership, device drain, KV page generation and exact restore guards retained',
+        inference='All 49 joined to historical fingerprints; alias15 only fault-value repeat exemption; no transform changed')
+    (DOCS / 'P5-B-impact-review.json').write_text(json.dumps(impact, ensure_ascii=False, indent=2) + '\n', encoding='utf8', newline='\n')
     return dict(path=str(target), sha256=sha_file(target), counts=status['counts'])
 
 

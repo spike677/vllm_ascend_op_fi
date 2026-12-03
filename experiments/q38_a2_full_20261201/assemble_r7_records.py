@@ -66,9 +66,15 @@ def assemble(state_path, provenance, authority, output):
     # Preserve the original generated view; the frontend adds only independently
     # checked observed admission-token references, never new runtime authority.
     (reg / 'evidence-l3.json').write_bytes((reg / 'l3.json').read_bytes())
+    (reg / 'evidence-registered.cfe').write_bytes((reg / 'registered.cfe').read_bytes())
+    result['initial_evidence_view_files'] = {
+        'evidence-l3.json': result['files']['l3.json'],
+        'evidence-registered.cfe': result['files']['registered.cfe']}
     binding = bind(reg, authority, reviews, load(REPO / 'dcatpfi_tools/metadata.json')['mechanisms'], output / 'frontend')
     for name in ('formal-registry.json', 'l3.json', 'registered.cfe', 'binding-review.json'):
         (reg / name).write_bytes((output / 'frontend' / name).read_bytes())
+    result['files'] = {name: sha_file(reg / name) for name in
+        ('formal-registry.json', 'l3.json', 'registered.cfe', 'binding-review.json', 'registration-sources.json')}
     formal = load(reg / 'l3.json'); verify_l3(formal['records'])
     rows, effects, coverage = [], [], []
     for record in formal['records']:

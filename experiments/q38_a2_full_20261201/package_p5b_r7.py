@@ -29,6 +29,8 @@ def package(records, large, output, archive, delivery_tag):
     require(status.get('counts') == {'FORMAL_PASS': 49}
             and review.get('status') == 'RF_L3_VERIFIED' and review.get('actual_new_process_runs') == 49
             and review.get('binding', {}).get('status') == 'R7_FRONTEND_BOUND_TO_OBSERVED_AUTHORITY', 'P5_B_49_VERIFIED_REQUIRED')
+    for name, expected in {**review['files'], **review['initial_evidence_view_files']}.items():
+        require(sha(reg / name) == expected, 'P5_B_REGISTRATION_VIEW_SHA_MISMATCH:' + name)
     require(large_review.get('status') == 'R7_LARGE_CLI_ORIGINALS_VERIFIED'
             and large_review['window_summary'].get('isolation_removed') is True
             and all(r['exit_code'] == 0 for r in large_review['window_summary']['results']), 'P5_B_LARGE_CLOSING_REQUIRED')
