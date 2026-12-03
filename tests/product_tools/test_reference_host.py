@@ -143,4 +143,13 @@ class ReferencePersistentTests(unittest.TestCase):
             result=session.dispatch(dict(schema='demoncat.product.cli.v1',action='disable',mechanism='other'),principal=0)
         self.assertEqual(result['exit_code'],4)
 
+    def test_close_reply_growth_is_not_a_user_request(self):
+        c=self.client()
+        c._observe_snapshot(0,'query',{'payload':'x'*100},None)
+        c._observe_snapshot(0,'query',{'payload':'x'*200},None)
+        self.assertEqual(c.max_growth[0],100)
+        c._observe_snapshot(0,'disable',{'payload':'x'*2000},None)
+        self.assertEqual(c.max_growth[0],100)
+        self.assertGreater(c.snapshot_bytes[0],2000)
+
 if __name__=='__main__':unittest.main()

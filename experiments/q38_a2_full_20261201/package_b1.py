@@ -48,7 +48,7 @@ def package(primary,originals,review,cpu,output,tag):
     cp(originals/'originals.tar.gz','evidence/originals.tar.gz')
     cp(originals/'collection.json','evidence/collection.json')
     cp(review,'reports/independent-review.json');cp(cpu,'reports/cpu.json')
-    reports=('b1-f3268027-provenance.json','b1-f3268027-install-check.json','b1-shared-byte-comparison.json','b1-impact-review.json','b1-reference-install-r4.json','b1-historical-four-reference.json','optional-effect-install-r4.json','legacy-entry-actual-r5.json','B1-artifacts-preparation.json')
+    reports=('b1-f3268027-provenance.json','b1-f3268027-install-check.json','b1-shared-byte-comparison.json','b1-impact-review.json','b1-reference-install-r5.json','b1-historical-four-reference.json','optional-effect-install-r4.json','legacy-entry-actual-r5.json','B1-artifacts-preparation.json')
     for name in reports:cp(HERE/name,Path('reports')/name)
     for name in ('dcat','dcatpfi-registry','demo.sh'):cp(REPO/'tools/legacy-cfe-bin'/name,Path('host-entry')/name)
     for name in ('merge_cfe.py','bind_acceptance_frontend.py','check_legacy_dcat_matrix.py','check_legacy_entry.py'):

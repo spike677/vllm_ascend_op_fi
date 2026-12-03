@@ -121,7 +121,8 @@ class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
         size=byte_size(reply);old=self.snapshot_bytes.get(rank)
         self.snapshot_bytes[rank]=size
         if rank not in self.snapshot_baseline:self.snapshot_baseline[rank]=dict(bytes=size,requests=self.request_count)
-        if old is not None:self.max_growth[rank]=max(self.max_growth.get(rank,0),max(0,size-old))
+        # disable adds restoration evidence; it is not another user request.
+        if action=='query' and old is not None:self.max_growth[rank]=max(self.max_growth.get(rank,0),max(0,size-old))
         coverage=reply.get('provider_state',{}).get('coverage')
         if coverage is None:
             events=reply.get('provider_state',{}).get('events')
