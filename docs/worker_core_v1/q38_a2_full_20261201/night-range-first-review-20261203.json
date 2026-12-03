@@ -1,0 +1,111 @@
+{
+  "sha256": "6b7b035f49628a7efe179aa702e5d72d59a8a14ca2f94e2256c34e37771b1432",
+  "data": {
+    "schema": "dcat.night.range.review.v1",
+    "items": [
+      {
+        "mechanism": "external.row2_faulty_requant",
+        "scenario": "generation256",
+        "source": "/home/dcat-overnight-20261203/range-text-r1/service/range-external.row2_faulty_requant-generation256/result.json",
+        "sha256": "06472c57545561a1ebc9b3ae43799024766e47ef8faa57f1bf2066679e40173a",
+        "observed_status": "STARTING",
+        "qualification_granted": false,
+        "review": "IN_PROGRESS"
+      },
+      {
+        "mechanism": "external.row2_faulty_requant",
+        "scenario": "long_prompt",
+        "source": "/home/dcat-overnight-20261203/range-text-r1/service/range-external.row2_faulty_requant-long_prompt/result.json",
+        "sha256": "dd01c9d174aa905bc9ffbe31f3b45a68b6fb6cbd439ec15cfeb162a3f4630269",
+        "observed_status": "OBSERVED",
+        "qualification_granted": false,
+        "effects": [
+          true
+        ],
+        "usage": [
+          {
+            "prompt_tokens": 3650,
+            "total_tokens": 3654,
+            "completion_tokens": 4,
+            "prompt_tokens_details": null
+          }
+        ],
+        "rank_counts": [
+          {
+            "rank": 0,
+            "state": "KNOWN",
+            "counters": {
+              "observed": 1,
+              "eligible": 1,
+              "attempted": 1,
+              "applied": 1,
+              "changed": 1,
+              "consumed": 1,
+              "restored": 0,
+              "failed": 0
+            }
+          },
+          {
+            "rank": 1,
+            "state": "KNOWN",
+            "counters": {
+              "observed": 1,
+              "eligible": 1,
+              "attempted": 1,
+              "applied": 1,
+              "changed": 1,
+              "consumed": 1,
+              "restored": 0,
+              "failed": 0
+            }
+          }
+        ],
+        "completed_requests": 1,
+        "readiness_before_clean": {
+          "ready": true,
+          "recovery_required": false,
+          "http_status": 200
+        },
+        "persistent_reader_steps": {
+          "0": {
+            "reader_observations": 7,
+            "rows": 7,
+            "request_ids": [
+              "cmpl-b119f6885c5dc4a7-0-8a1c7b65"
+            ],
+            "row_sizes": [
+              1024,
+              1024,
+              1024,
+              578,
+              1,
+              1,
+              1
+            ]
+          },
+          "1": {
+            "reader_observations": 7,
+            "rows": 7,
+            "request_ids": [
+              "cmpl-b119f6885c5dc4a7-0-8a1c7b65"
+            ],
+            "row_sizes": [
+              1024,
+              1024,
+              1024,
+              578,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "expected_single_site_steps": 7,
+        "counter_basis": "one persistent region write; actual QMM reads counted separately",
+        "review": "OBSERVATION_REVIEWED",
+        "issues": []
+      }
+    ],
+    "qualification_granted": false
+  }
+}

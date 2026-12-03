@@ -1,0 +1,89 @@
+"""Read originals; separate measured range behavior from product qualification."""
+import argparse,hashlib,json,math,tarfile
+from pathlib import Path
+
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def norm(response):return [{k:r.get(k) for k in ('text','logprobs','token_ids','finish_reason')} for r in response['choices']]
+def segmented_lines(chunks):
+    pending=b''
+    for chunk in chunks:
+        parts=(pending+chunk).split(b'\n');pending=parts.pop()
+        yield from parts
+    if pending:raise ValueError('EVIDENCE_JSONL_TRUNCATED')
+
+def archived_snapshots(path):
+    snapshots={0:[],1:[]}
+    with tarfile.open(path) as t:
+        segments=[json.loads(x) for x in t.extractfile('segments.jsonl').read().splitlines()]
+        records=[json.loads(x) for x in t.extractfile('records.jsonl').read().splitlines()]
+        for rank in snapshots:
+            selected=sorted((s for s in segments if s['rank']==rank),key=lambda s:s['segment'])
+            if [s['segment'] for s in selected]!=list(range(len(selected))):raise ValueError('EVIDENCE_SEGMENT_GAP')
+            expected=sorted((r for r in records if r['rank']==rank),key=lambda r:r['ordinal'])
+            def chunks():
+                for s in selected:
+                    raw=t.extractfile(s['path']).read()
+                    if len(raw)!=s['bytes'] or hashlib.sha256(raw).hexdigest()!=s['sha256']:raise ValueError('EVIDENCE_SEGMENT_SHA')
+                    yield raw
+            count=0
+            for count,raw in enumerate(segmented_lines(chunks()),1):
+                if count>len(expected):raise ValueError('EVIDENCE_EXTRA_RECORD')
+                ref=expected[count-1]
+                if len(raw)!=ref['bytes'] or hashlib.sha256(raw).hexdigest()!=ref['sha256']:raise ValueError('EVIDENCE_RECORD_SHA')
+                row=json.loads(raw);s=row.get('response',{}).get('provider_state')
+                if s and row.get('action')=='query':snapshots[rank].append(s)
+            if count!=len(expected):raise ValueError('EVIDENCE_MISSING_RECORD')
+    return snapshots
+def review(path):
+    d=json.loads(path.read_bytes());issues=[];result=dict(mechanism=d['mechanism'],scenario=d['scenario']['name'],
+        source=str(path),sha256=sha(path),observed_status=d['status'],qualification_granted=False)
+    if 'ended_at' not in d:return dict(result,review='IN_PROGRESS')
+    if d.get('stop_service'):issues.append('SERVICE_ISOLATED:'+d.get('recovery_error','UNSPECIFIED'))
+    fault=[r['response'] for r in d.get('fault',[]) if 'response' in r]
+    result['effects']=[norm(r)!=norm(d['baseline']) for r in fault]
+    result['usage']=[r.get('usage') for r in fault]
+    for key,ref in [('off','baseline'),('health','baseline_health')]:
+        if key not in d or ref not in d or norm(d[key])!=norm(d[ref]):issues.append(key.upper()+'_NOT_EXACT')
+    q=d.get('query',{}).get('result',{});ranks=q.get('ranks',[])
+    if d.get('enable',{}).get('exit_code')==0:
+        if {r.get('rank') for r in ranks}!={0,1} or len(ranks)!=2:issues.append('RANK_COUNTS_INCOMPLETE')
+        if not q.get('counts',{}).get('complete'):issues.append('COUNTS_UNKNOWN')
+        for r in ranks:
+            c=r.get('counters',{})
+            if set(c)!={'observed','eligible','attempted','applied','changed','consumed','restored','failed'} or any(type(v)is not int or v<0 for v in c.values()):issues.append('COUNTERS_INVALID')
+            elif c['changed']>c['applied'] or c['applied']>c['attempted']:issues.append('COUNTERS_ORDER')
+            if c.get('failed'):issues.append('FAILED_COUNTER_NONZERO')
+        result['rank_counts']=ranks;result['completed_requests']=q.get('completed_requests')
+        result['readiness_before_clean']=d.get('readiness_before_clean')
+        clean=d.get('clean',{});recovery=clean.get('detach',{}).get('recovery',{})
+        if clean.get('exit_code')!=0 or not all(recovery.get(k)is True for k in ('bytes_restored','resources_zero','canary_exact','restored')):issues.append('RECOVERY_PROOF_INCOMPLETE')
+        archive=clean.get('detach',{}).get('evidence_archive',{})
+        if archive:
+            # /evidence is the service directory in the container.
+            service=path.parent.parent;ap=service/Path(archive['path']).relative_to('/evidence')
+            if not ap.is_file() or sha(ap)!=archive['sha256']:issues.append('EVIDENCE_ARCHIVE_SHA_MISMATCH')
+            else:
+                snapshots=archived_snapshots(ap)
+                readers={}
+                for rank,values in snapshots.items():
+                    active=[v for v in values if v.get('enabled') and v.get('reader_count_basis')=='actual_qmm_calls']
+                    if active:
+                        v=max(active,key=lambda x:x.get('reader_observations',0));rows=v.get('readers',[])
+                        readers[str(rank)]=dict(reader_observations=v.get('reader_observations'),rows=len(rows),
+                            request_ids=sorted({r.get('request_id') for r in rows if r.get('request_id')}),
+                            row_sizes=[r.get('paired_output',{}).get('shape',[None])[0] for r in rows])
+                if readers:
+                    result['persistent_reader_steps']=readers
+                    expected=sum(math.ceil(r['usage']['prompt_tokens']/1024)+r['usage']['completion_tokens']-1 for r in fault)
+                    result['expected_single_site_steps']=expected
+                    if len(readers)!=2 or any(r['reader_observations']!=expected or r['rows']!=expected for r in readers.values()):issues.append('PERSISTENT_READER_STEP_MISMATCH')
+                    result['counter_basis']='one persistent region write; actual QMM reads counted separately'
+                else:result['step_count_review']='RAW_SITE_STEP_ASSOCIATION_REQUIRED'
+    result.update(review='OBSERVATION_REVIEWED' if not issues else 'ISSUES_RECORDED',issues=issues)
+    return result
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+    rows=[review(x) for x in sorted(a.root.glob('range-*/service/range-*/result.json'))]
+    a.output.write_text(json.dumps(dict(schema='dcat.night.range.review.v1',items=rows,qualification_granted=False),ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps({'cases':len(rows),'complete':sum(r['review']!='IN_PROGRESS' for r in rows),'issues':sum(r['review']=='ISSUES_RECORDED' for r in rows)}))
