@@ -513,7 +513,7 @@ def main():
                     raw=canonical(effect)+b'\n';target_effect.write_bytes(raw)
                     page=summarize(effect,raw);verify(page)
                     (root/('effect_'+key+'_page.json')).write_bytes(canonical(page)+b'\n')
-                ex.collective_rpc('demoncat_acceptance_bootstrap',args=('formal_audit' if os.environ.get('DCAT_FORMAL_REGISTRY_SHA') else 'remove_permit',{}))
+                report['effect_cleanup']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('formal_audit' if os.environ.get('DCAT_FORMAL_REGISTRY_SHA') else 'remove_permit',{}))
                 if service_capture is not None:
                     report['status']='HTTP_FROZEN_BATCH_CROSS_PENDING_PAIR' if service_capture.cross else 'HTTP_FROZEN_BATCH_THREE_CYCLES_COMPLETE'
                     save()

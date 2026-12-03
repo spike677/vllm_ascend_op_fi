@@ -7,6 +7,20 @@ from tools.compile_formal_registry import runtime_identity
 from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import RUNTIME_PACKAGES
 
 class FormalProbe(unittest.TestCase):
+    def test_window_review_requires_observed_no_permit_cleanup_on_every_rank(self):
+        import copy
+        from review_r7_window import formal_audits
+        rows=[dict(rank=r,mode='PRODUCT_REGISTERED',permit_present=False,registry_sha256='a'*64) for r in (0,1)]
+        report=dict(formal_before=rows,formal_negatives=rows,configured_mechanisms=['example'],effect_cleanup=rows)
+        self.assertEqual(formal_audits(report),'a'*64)
+        for issue in ('missing','rank','permit','sha'):
+            bad=copy.deepcopy(report)
+            if issue=='missing':bad.pop('effect_cleanup')
+            elif issue=='rank':bad['effect_cleanup']=bad['effect_cleanup'][:1]
+            elif issue=='permit':bad['effect_cleanup'][1]['permit_present']=True
+            else:bad['effect_cleanup']=[dict(r,registry_sha256='b'*64) for r in rows]
+            with self.subTest(issue=issue),self.assertRaises(ValueError):formal_audits(bad)
+
     def test_formal_failure_cleanup_never_removes_absent_permit(self):
         from tools.effect_failure_guard import recover
         rows=[dict(rank=r,leases=0,owners=0,bindings=0,wrappers=0) for r in (0,1)]

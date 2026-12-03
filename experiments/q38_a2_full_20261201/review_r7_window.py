@@ -10,6 +10,26 @@ HERE=Path(__file__).resolve().parent
 REPO=HERE.parents[1]
 def load(p):return json.loads(Path(p).read_bytes())
 def sha(data):return hashlib.sha256(data).hexdigest()
+
+def formal_audits(report):
+    """Require observed before/after no-permit identity, not a harness assertion."""
+    def check(rows):
+        if (not isinstance(rows,list) or sorted(r.get('rank',-1) for r in rows)!=[0,1]
+                or any(r.get('permit_present') is not False or r.get('mode')!='PRODUCT_REGISTERED' for r in rows)):
+            raise ValueError('R7_ALL_RANK_NO_PERMIT_REQUIRED')
+        shas={r.get('registry_sha256') for r in rows}
+        if len(shas)!=1 or any(not isinstance(s,str) or len(s)!=64 or any(c not in '0123456789abcdef' for c in s) for s in shas):
+            raise ValueError('R7_PINNED_REGISTRY_SHA_REQUIRED')
+        return shas.pop()
+    pinned=check(report.get('formal_before'))
+    if check(report.get('formal_negatives'))!=pinned:raise ValueError('R7_FORMAL_REGISTRY_CHANGED')
+    names=report.get('run_mechanisms',report.get('configured_mechanisms',[]))
+    if not names:raise ValueError('R7_RUN_NAMES_REQUIRED')
+    items={x['mechanism']:x for x in report.get('mechanisms',[])}
+    for name in names:
+        rows=items[name].get('formal_after') if name in items else report.get('effect_cleanup')
+        if check(rows)!=pinned:raise ValueError('R7_FORMAL_REGISTRY_CHANGED')
+    return pinned
 def save(path,value):
     with Path(path).open('x',encoding='utf8',newline='\n') as stream:
         json.dump(value,stream,ensure_ascii=False,indent=2);stream.write('\n')
@@ -27,6 +47,7 @@ def run(remote,label,report_name='report.json',semantic_index=None):
     source_review=load(semantic_index or HERE/'R7-semantic-review-index.json')
     expected=source_review['implementation_sha256']
     if report.get('implementation_sha256')!=expected:raise ValueError('R7_RUNTIME_IDENTITY_REQUIRED')
+    formal_audits(report)
     for field in ('formal_before','formal_negatives'):
         rows=report.get(field,[])
         if sorted(r.get('rank',-1) for r in rows)!=[0,1] or any(r.get('permit_present') is not False or r.get('mode')!='PRODUCT_REGISTERED' for r in rows):
