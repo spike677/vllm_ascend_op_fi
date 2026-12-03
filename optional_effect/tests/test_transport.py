@@ -13,7 +13,7 @@ class Transport(unittest.TestCase):
     def invoke(self,request,callback):
         left,right=socket.socketpair()
         with left,right:
-            task=threading.Thread(target=serve_connection,args=(right,SimpleNamespace(run=callback)))
+            task=threading.Thread(target=serve_connection,args=(right,SimpleNamespace(command=callback)))
             task.start();left.sendall(json.dumps(request).encode()+b'\n');data=bytearray()
             while not data.endswith(b'\n'):data.extend(left.recv(4096))
             task.join(timeout=2);self.assertFalse(task.is_alive())
@@ -21,8 +21,8 @@ class Transport(unittest.TestCase):
 
     def test_peer_is_observed_not_accepted_from_json(self):
         observed=[]
-        def run(name,*,principal,suite):observed.append(principal);return {'fixture':True}
-        request=dict(schema=SCHEMA,action='run',mechanism='18.api_half',suite='validation4')
+        def run(action,name,*,principal,suite):observed.append(principal);return {'fixture':True}
+        request=dict(schema=SCHEMA,action='baseline',mechanism='18.api_half',suite='validation4')
         self.assertEqual(self.invoke(request,run)['exit_code'],0)
         self.assertEqual(observed[0]['uid'],os.getuid())
         request['principal']={'uid':0}
@@ -31,7 +31,7 @@ class Transport(unittest.TestCase):
 
     def test_denied_operator_is_structured_without_running_measurement(self):
         def run(*args,**kwargs):raise PermissionError('EFFECT_TRUSTED_DEPLOYMENT_OPERATOR_REQUIRED')
-        request=dict(schema=SCHEMA,action='run',mechanism='18.api_half',suite='validation4')
+        request=dict(schema=SCHEMA,action='baseline',mechanism='18.api_half',suite='validation4')
         response=self.invoke(request,run)
         self.assertEqual(response['exit_code'],4)
         self.assertIn('TRUSTED',response['error']['reason'])

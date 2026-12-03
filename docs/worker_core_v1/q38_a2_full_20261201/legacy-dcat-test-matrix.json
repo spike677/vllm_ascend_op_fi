@@ -9,8 +9,8 @@
   ],
   "authority_input_sha256": "827593faeead716a6129d5e14fb29825461ed1899924f0d15be62e20c3ae090a",
   "mechanisms": 49,
-  "cases": 450,
-  "passed": 450,
+  "cases": 452,
+  "passed": 452,
   "rows": [
     {
       "command": "dcat \"show external.row2_faulty_requant\"",
@@ -19,7 +19,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row2_faulty_requant",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row2_faulty_requant\",\n  \"class_id\": \"W.quant\",\n  \"coverage\": [\n    {\n      \"row\": 2,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影int8权重主体\",\n  \"transform\": \"真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row2_faulty_requant\"",
@@ -28,7 +31,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row2_faulty_requant\"",
@@ -37,7 +43,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row2_faulty_requant\"",
@@ -46,7 +55,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row2_param_perturb\"",
@@ -55,7 +67,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row2_param_perturb",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row2_param_perturb\",\n  \"class_id\": \"W.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 2,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影int8权重主体\",\n  \"transform\": \"真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row2_param_perturb\"",
@@ -64,7 +79,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row2_param_perturb\"",
@@ -73,7 +91,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row2_param_perturb\"",
@@ -82,7 +103,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 3.act_fn_output_mantissa3_round\"",
@@ -91,7 +115,10 @@
       "actual_exit": 0,
       "expected_output_contains": "3.act_fn_output_mantissa3_round",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"3.act_fn_output_mantissa3_round\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 3,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [\n    \"external.row3_mantissa3_round\"\n  ],\n  \"parameters\": {\n    \"mantissa_bits\": 3,\n    \"rounding\": \"nearest_even\"\n  },\n  \"fidelity\": \"机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障\",\n  \"trigger\": \"开启期间新进入且满足已登记部署范围的真实调用；全 rank 持续触发；尚无最终身份资格\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"融合SwiGLU输出\",\n  \"transform\": \"机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {\n    \"mantissa_bits\": \"fraction_bits\",\n    \"rounding\": \"rule\"\n  },\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 3.act_fn_output_mantissa3_round\"",
@@ -100,7 +127,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 3.act_fn_output_mantissa3_round\"",
@@ -109,7 +139,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 3.act_fn_output_mantissa3_round\"",
@@ -118,7 +151,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row6_rope_clip4096\"",
@@ -127,7 +163,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row6_rope_clip4096",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row6_rope_clip4096\",\n  \"class_id\": \"I.address\",\n  \"coverage\": [\n    {\n      \"row\": 6,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须使用已审查的 8K 档，实际 position ≥4096；短请求无效果须记录原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"RoPE实际position输入\",\n  \"transform\": \"真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 8192、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row6_rope_clip4096\"",
@@ -136,7 +175,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row6_rope_clip4096\"",
@@ -145,7 +187,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row6_rope_clip4096\"",
@@ -154,7 +199,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.module_input_gain\"",
@@ -163,7 +211,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.module_input_gain",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.module_input_gain\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 7,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"现象：贡献丢失；dense模型无MoE超容量\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"投影模块输入\",\n  \"transform\": \"现象：贡献丢失；dense模型无MoE超容量\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.module_input_gain\"",
@@ -172,7 +223,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.module_input_gain\"",
@@ -181,7 +235,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.module_input_gain\"",
@@ -190,7 +247,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.mlp_output_rows\"",
@@ -199,7 +259,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.mlp_output_rows",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.mlp_output_rows\",\n  \"class_id\": \"O.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 7,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"现象：贡献丢失；dense模型无MoE超容量\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"MLP输出行\",\n  \"transform\": \"现象：贡献丢失；dense模型无MoE超容量\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.mlp_output_rows\"",
@@ -208,7 +271,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.mlp_output_rows\"",
@@ -217,7 +283,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.mlp_output_rows\"",
@@ -226,7 +295,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.quant_result_saturation\"",
@@ -235,7 +307,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.quant_result_saturation",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.quant_result_saturation\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 9,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"须证明真实scale除法及clip；仅改变反量化乘数不等价\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"W8A8投影DynamicQuant/QMM输入\",\n  \"transform\": \"须证明真实scale除法及clip；仅改变反量化乘数不等价\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.quant_result_saturation\"",
@@ -244,7 +319,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.quant_result_saturation\"",
@@ -253,7 +331,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.quant_result_saturation\"",
@@ -262,7 +343,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show quant.batch_shared_scale\"",
@@ -271,7 +355,10 @@
       "actual_exit": 0,
       "expected_output_contains": "quant.batch_shared_scale",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"quant.batch_shared_scale\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 10,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"须观测共享/增大scale造成的量化分辨率降低\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；验收使用 B8；同一实际 decode 批次至少两个请求，单请求批不注入并记录原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"同decode批次DynamicQuant共享scale\",\n  \"transform\": \"须观测共享/增大scale造成的量化分辨率降低\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"已验证范围：上下文 1024、生成 4 个 token、8 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject quant.batch_shared_scale\"",
@@ -280,7 +367,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query quant.batch_shared_scale\"",
@@ -289,7 +379,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean quant.batch_shared_scale\"",
@@ -298,7 +391,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 10.qmm_pertoken_scale_gain\"",
@@ -307,7 +403,10 @@
       "actual_exit": 0,
       "expected_output_contains": "10.qmm_pertoken_scale_gain",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"10.qmm_pertoken_scale_gain\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 10,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [\n    \"external.quant_argument_rowscale\"\n  ],\n  \"parameters\": {\n    \"pertoken_scale_gain\": 2.0\n  },\n  \"fidelity\": \"现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED\",\n  \"semantic_role\": \"W8A8投影DynamicQuant/QMM输入\",\n  \"transform\": \"现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {\n    \"pertoken_scale_gain\": \"scale\"\n  },\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 10.qmm_pertoken_scale_gain\"",
@@ -316,7 +415,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 10.qmm_pertoken_scale_gain\"",
@@ -325,7 +427,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 10.qmm_pertoken_scale_gain\"",
@@ -334,7 +439,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 11.faulty_requant_half\"",
@@ -343,7 +451,10 @@
       "actual_exit": 0,
       "expected_output_contains": "11.faulty_requant_half",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"11.faulty_requant_half\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 11,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [\n    \"external.row11_faulty_requant\"\n  ],\n  \"parameters\": {\n    \"input_gain\": 0.5,\n    \"qmin\": -127,\n    \"qmax\": 127,\n    \"minimum_scale\": 1e-12\n  },\n  \"fidelity\": \"机理模拟，步骤顺序由负责人指定，黄区原件未保存\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED\",\n  \"semantic_role\": \"W8A8投影DynamicQuant/QMM输入\",\n  \"transform\": \"机理模拟，步骤顺序由负责人指定，黄区原件未保存\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {\n    \"input_gain\": \"scale\",\n    \"qmin\": \"quantization_integer_bound\",\n    \"qmax\": \"quantization_integer_bound\",\n    \"minimum_scale\": \"scale\"\n  },\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 11.faulty_requant_half\"",
@@ -352,7 +463,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 11.faulty_requant_half\"",
@@ -361,7 +475,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 11.faulty_requant_half\"",
@@ -370,7 +487,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row12_lm_head_weight\"",
@@ -379,7 +499,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row12_lm_head_weight",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row12_lm_head_weight\",\n  \"class_id\": \"W.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 12,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；仅命中指定词表权重行的实际所属 rank；其它 rank 守卫，不制造调用\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"lm_head词表权重行\",\n  \"transform\": \"已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row12_lm_head_weight\"",
@@ -388,7 +511,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row12_lm_head_weight\"",
@@ -397,7 +523,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row12_lm_head_weight\"",
@@ -406,7 +535,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row14_int8_token_post\"",
@@ -415,7 +547,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row14_int8_token_post",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_int8_token_post\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row14_int8_token_post\"",
@@ -424,7 +559,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row14_int8_token_post\"",
@@ -433,7 +571,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row14_int8_token_post\"",
@@ -442,7 +583,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row14_int8_head_post\"",
@@ -451,7 +595,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row14_int8_head_post",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_int8_head_post\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row14_int8_head_post\"",
@@ -460,7 +607,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row14_int8_head_post\"",
@@ -469,7 +619,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row14_int8_head_post\"",
@@ -478,7 +631,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row14_fp8_token_post\"",
@@ -487,7 +643,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row14_fp8_token_post",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_fp8_token_post\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row14_fp8_token_post\"",
@@ -496,7 +655,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row14_fp8_token_post\"",
@@ -505,7 +667,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row14_fp8_token_post\"",
@@ -514,7 +679,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row14_fp8_head_post\"",
@@ -523,7 +691,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row14_fp8_head_post",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_fp8_head_post\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row14_fp8_head_post\"",
@@ -532,7 +703,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row14_fp8_head_post\"",
@@ -541,7 +715,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row14_fp8_head_post\"",
@@ -550,7 +727,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row14_int8_token_pre_saturating\"",
@@ -559,7 +739,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row14_int8_token_pre_saturating",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_int8_token_pre_saturating\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row14_int8_token_pre_saturating\"",
@@ -568,7 +751,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row14_int8_token_pre_saturating\"",
@@ -577,7 +763,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row14_int8_token_pre_saturating\"",
@@ -586,7 +775,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row14_int8_head_pre_saturating\"",
@@ -595,7 +787,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row14_int8_head_pre_saturating",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_int8_head_pre_saturating\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row14_int8_head_pre_saturating\"",
@@ -604,7 +799,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row14_int8_head_pre_saturating\"",
@@ -613,7 +811,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row14_int8_head_pre_saturating\"",
@@ -622,7 +823,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row14_fp8_token_pre_saturating\"",
@@ -631,7 +835,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row14_fp8_token_pre_saturating",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_fp8_token_pre_saturating\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row14_fp8_token_pre_saturating\"",
@@ -640,7 +847,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row14_fp8_token_pre_saturating\"",
@@ -649,7 +859,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row14_fp8_token_pre_saturating\"",
@@ -658,7 +871,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row14_fp8_head_pre_saturating\"",
@@ -667,7 +883,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row14_fp8_head_pre_saturating",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_fp8_head_pre_saturating\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row14_fp8_head_pre_saturating\"",
@@ -676,7 +895,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row14_fp8_head_pre_saturating\"",
@@ -685,7 +907,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row14_fp8_head_pre_saturating\"",
@@ -694,7 +919,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 15.alias_detach\"",
@@ -703,7 +931,10 @@
       "actual_exit": 0,
       "expected_output_contains": "15.alias_detach",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"15.alias_detach\",\n  \"class_id\": \"M.storage\",\n  \"coverage\": [\n    {\n      \"row\": 15,\n      \"type\": \"phenomenon\"\n    },\n    {\n      \"row\": 27,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"ND别名断开现象；无私有格式触发条件\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"Attention预分配output视图\",\n  \"transform\": \"ND别名断开现象；无私有格式触发条件\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\",\n    \"故障数值依赖未初始化内存，不逐位可复现；命中位置与OFF/health恢复仍须精确。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 15.alias_detach\"",
@@ -712,7 +943,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 15.alias_detach\"",
@@ -721,7 +955,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 15.alias_detach\"",
@@ -730,7 +967,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.conv3d_compute_downcast\"",
@@ -739,7 +979,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.conv3d_compute_downcast",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.conv3d_compute_downcast\",\n  \"class_id\": \"O.precision\",\n  \"coverage\": [\n    {\n      \"row\": 16,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.conv3d_compute_downcast\"",
@@ -748,7 +991,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.conv3d_compute_downcast\"",
@@ -757,7 +1003,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.conv3d_compute_downcast\"",
@@ -766,7 +1015,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 17.spatial_padding\"",
@@ -775,7 +1027,10 @@
       "actual_exit": 0,
       "expected_output_contains": "17.spatial_padding",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"17.spatial_padding\",\n  \"class_id\": \"O.param\",\n  \"coverage\": [\n    {\n      \"row\": 17,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 17.spatial_padding\"",
@@ -784,7 +1039,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 17.spatial_padding\"",
@@ -793,7 +1051,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 17.spatial_padding\"",
@@ -802,7 +1063,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.conv3d_output_gain\"",
@@ -811,7 +1075,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.conv3d_output_gain",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.conv3d_output_gain\",\n  \"class_id\": \"O.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 17,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.conv3d_output_gain\"",
@@ -820,7 +1087,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.conv3d_output_gain\"",
@@ -829,7 +1099,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.conv3d_output_gain\"",
@@ -838,7 +1111,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 18.api_half\"",
@@ -847,7 +1123,10 @@
       "actual_exit": 0,
       "expected_output_contains": "18.api_half",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"18.api_half\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 18,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实RMSNorm返回\",\n  \"transform\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 18.api_half\"",
@@ -856,7 +1135,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 18.api_half\"",
@@ -865,7 +1147,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 18.api_half\"",
@@ -874,7 +1159,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row19_bf16_reverse_splitk\"",
@@ -883,7 +1171,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row19_bf16_reverse_splitk",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row19_bf16_reverse_splitk\",\n  \"class_id\": \"O.accumulate\",\n  \"coverage\": [\n    {\n      \"row\": 19,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"有限微扰不证明累加顺序改变；实测变体单列\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"非量化词表投影\",\n  \"transform\": \"有限微扰不证明累加顺序改变；实测变体单列\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row19_bf16_reverse_splitk\"",
@@ -892,7 +1183,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row19_bf16_reverse_splitk\"",
@@ -901,7 +1195,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row19_bf16_reverse_splitk\"",
@@ -910,7 +1207,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 20.buffer_substitute\"",
@@ -919,7 +1219,10 @@
       "actual_exit": 0,
       "expected_output_contains": "20.buffer_substitute",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.buffer_substitute\",\n  \"class_id\": \"M.storage\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"输入内容替换；不声称原kernel地址槽错误。降精度为另一能力\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"DynamicQuant真实输入缓冲\",\n  \"transform\": \"输入内容替换；不声称原kernel地址槽错误。降精度为另一能力\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 20.buffer_substitute\"",
@@ -928,7 +1231,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 20.buffer_substitute\"",
@@ -937,7 +1243,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 20.buffer_substitute\"",
@@ -946,7 +1255,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 20.operator_input_precision_transform\"",
@@ -955,7 +1267,10 @@
       "actual_exit": 0,
       "expected_output_contains": "20.operator_input_precision_transform",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.operator_input_precision_transform\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 20.operator_input_precision_transform\"",
@@ -964,7 +1279,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 20.operator_input_precision_transform\"",
@@ -973,7 +1291,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 20.operator_input_precision_transform\"",
@@ -982,7 +1303,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row21_param_perturb\"",
@@ -991,7 +1315,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row21_param_perturb",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row21_param_perturb\",\n  \"class_id\": \"W.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 21,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"若改weight/scale等持久参数必须v2，不能v1局部恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影持久weight_scale\",\n  \"transform\": \"若改weight/scale等持久参数必须v2，不能v1局部恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row21_param_perturb\"",
@@ -1000,7 +1327,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row21_param_perturb\"",
@@ -1009,7 +1339,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row21_param_perturb\"",
@@ -1018,7 +1351,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 22.wrong_row\"",
@@ -1027,7 +1363,10 @@
       "actual_exit": 0,
       "expected_output_contains": "22.wrong_row",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"22.wrong_row\",\n  \"class_id\": \"I.address\",\n  \"coverage\": [\n    {\n      \"row\": 22,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"错位置行代理；核对真实rotary消费者\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"融合mRoPE的Q/K行\",\n  \"transform\": \"错位置行代理；核对真实rotary消费者\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 22.wrong_row\"",
@@ -1036,7 +1375,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 22.wrong_row\"",
@@ -1045,7 +1387,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 22.wrong_row\"",
@@ -1054,7 +1399,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 39.output_proxy\"",
@@ -1063,7 +1411,10 @@
       "actual_exit": 0,
       "expected_output_contains": "39.output_proxy",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"39.output_proxy\",\n  \"class_id\": \"O.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 23,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"投影BF16 ND输出\",\n  \"transform\": \"有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 39.output_proxy\"",
@@ -1072,7 +1423,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 39.output_proxy\"",
@@ -1081,7 +1435,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 39.output_proxy\"",
@@ -1090,7 +1447,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row24_exponential_noise\"",
@@ -1099,7 +1459,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row24_exponential_noise",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row24_exponential_noise\",\n  \"class_id\": \"R.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 24,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"修改真实采样噪声，采样除法读取后恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须进入实际非贪心采样路径；temperature=0 不触发\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"采样器指数噪声除法\",\n  \"transform\": \"修改真实采样噪声，采样除法读取后恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row24_exponential_noise\"",
@@ -1108,7 +1471,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row24_exponential_noise\"",
@@ -1117,7 +1483,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row24_exponential_noise\"",
@@ -1126,7 +1495,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 26.fia_destination\"",
@@ -1135,7 +1507,10 @@
       "actual_exit": 0,
       "expected_output_contains": "26.fia_destination",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"26.fia_destination\",\n  \"class_id\": \"M.storage\",\n  \"coverage\": [\n    {\n      \"row\": 26,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"仅fia_destination；residual_stomp保持排除。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"FIA真实residual目的缓冲\",\n  \"transform\": \"仅fia_destination；residual_stomp保持排除。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 26.fia_destination\"",
@@ -1144,7 +1519,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 26.fia_destination\"",
@@ -1153,7 +1531,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 26.fia_destination\"",
@@ -1162,7 +1543,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 28.fia.query_partition_proxy\"",
@@ -1171,7 +1555,10 @@
       "actual_exit": 0,
       "expected_output_contains": "28.fia.query_partition_proxy",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"28.fia.query_partition_proxy\",\n  \"class_id\": \"O.accumulate\",\n  \"coverage\": [\n    {\n      \"row\": 28,\n      \"type\": \"phenomenon\"\n    },\n    {\n      \"row\": 35,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须命中 full-attention 的 fresh prefill；decode 和复用前缀不作为该变体命中证据\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention query分区\",\n  \"transform\": \"合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 28.fia.query_partition_proxy\"",
@@ -1180,7 +1567,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 28.fia.query_partition_proxy\"",
@@ -1189,7 +1579,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 28.fia.query_partition_proxy\"",
@@ -1198,7 +1591,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 18.variance_over4\"",
@@ -1207,7 +1603,10 @@
       "actual_exit": 0,
       "expected_output_contains": "18.variance_over4",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"18.variance_over4\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 30,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实RMSNorm返回\",\n  \"transform\": \"固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 18.variance_over4\"",
@@ -1216,7 +1615,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 18.variance_over4\"",
@@ -1225,7 +1627,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 18.variance_over4\"",
@@ -1234,7 +1639,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 18.variance_under4\"",
@@ -1243,7 +1651,10 @@
       "actual_exit": 0,
       "expected_output_contains": "18.variance_under4",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"18.variance_under4\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 30,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实RMSNorm返回\",\n  \"transform\": \"固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 18.variance_under4\"",
@@ -1252,7 +1663,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 18.variance_under4\"",
@@ -1261,7 +1675,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 18.variance_under4\"",
@@ -1270,7 +1687,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 31.scale_transfer_break\"",
@@ -1279,7 +1699,10 @@
       "actual_exit": 0,
       "expected_output_contains": "31.scale_transfer_break",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"31.scale_transfer_break\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 31,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"与黄区重量化能力合并，按命名变体登记\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影scale或反量化重算边界\",\n  \"transform\": \"与黄区重量化能力合并，按命名变体登记\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 31.scale_transfer_break\"",
@@ -1288,7 +1711,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 31.scale_transfer_break\"",
@@ -1297,7 +1723,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 31.scale_transfer_break\"",
@@ -1306,7 +1735,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 31.dequant_requant_path\"",
@@ -1315,7 +1747,10 @@
       "actual_exit": 0,
       "expected_output_contains": "31.dequant_requant_path",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"31.dequant_requant_path\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 31,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"与黄区重量化能力合并，按命名变体登记\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影scale或反量化重算边界\",\n  \"transform\": \"与黄区重量化能力合并，按命名变体登记\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 31.dequant_requant_path\"",
@@ -1324,7 +1759,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 31.dequant_requant_path\"",
@@ -1333,7 +1771,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 31.dequant_requant_path\"",
@@ -1342,7 +1783,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 32.conv3d_input_e4m3range_fakequant\"",
@@ -1351,7 +1795,10 @@
       "actual_exit": 0,
       "expected_output_contains": "32.conv3d_input_e4m3range_fakequant",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"32.conv3d_input_e4m3range_fakequant\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 32,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [\n    \"external.conv3d_input_cast\"\n  ],\n  \"parameters\": {\n    \"symmetric_bound\": 448,\n    \"scale\": \"per_tensor_absmax/448\"\n  },\n  \"fidelity\": \"FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {\n    \"symmetric_bound\": \"quantization_integer_bound\",\n    \"scale\": \"scale\"\n  },\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 32.conv3d_input_e4m3range_fakequant\"",
@@ -1360,7 +1807,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 32.conv3d_input_e4m3range_fakequant\"",
@@ -1369,7 +1819,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 32.conv3d_input_e4m3range_fakequant\"",
@@ -1378,7 +1831,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.conv3d_internal_recompute\"",
@@ -1387,7 +1843,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.conv3d_internal_recompute",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.conv3d_internal_recompute\",\n  \"class_id\": \"O.precision\",\n  \"coverage\": [\n    {\n      \"row\": 32,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"输入cast与内部低精度重算须分别记变体；3D/图片待验收\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"输入cast与内部低精度重算须分别记变体；3D/图片待验收\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.conv3d_internal_recompute\"",
@@ -1396,7 +1855,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.conv3d_internal_recompute\"",
@@ -1405,7 +1867,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.conv3d_internal_recompute\"",
@@ -1414,7 +1879,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row37_rounding_trunc\"",
@@ -1423,7 +1891,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row37_rounding_trunc",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row37_rounding_trunc\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 37,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"固定输入与scale，仅改变局部舍入，不全局替换torch.round\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"W8A8投影DynamicQuant/QMM输入\",\n  \"transform\": \"固定输入与scale，仅改变局部舍入，不全局替换torch.round\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row37_rounding_trunc\"",
@@ -1432,7 +1903,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row37_rounding_trunc\"",
@@ -1441,7 +1915,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row37_rounding_trunc\"",
@@ -1450,7 +1927,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row38_entry_int8\"",
@@ -1459,7 +1939,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row38_entry_int8",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row38_entry_int8\",\n  \"class_id\": \"C.comm\",\n  \"coverage\": [\n    {\n      \"row\": 38,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"独立HCCL通道；引用黄区结论\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"TP通信入口\",\n  \"transform\": \"独立HCCL通道；引用黄区结论\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 16 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row38_entry_int8\"",
@@ -1468,7 +1951,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row38_entry_int8\"",
@@ -1477,7 +1963,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row38_entry_int8\"",
@@ -1486,7 +1975,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row38_hccl_int8\"",
@@ -1495,7 +1987,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row38_hccl_int8",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row38_hccl_int8\",\n  \"class_id\": \"C.comm\",\n  \"coverage\": [\n    {\n      \"row\": 38,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"独立HCCL通道；引用黄区结论\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"原生HCCL归约边界\",\n  \"transform\": \"独立HCCL通道；引用黄区结论\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 16 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row38_hccl_int8\"",
@@ -1504,7 +1999,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row38_hccl_int8\"",
@@ -1513,7 +2011,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row38_hccl_int8\"",
@@ -1522,7 +2023,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 39.matmul_range\"",
@@ -1531,7 +2035,10 @@
       "actual_exit": 0,
       "expected_output_contains": "39.matmul_range",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"39.matmul_range\",\n  \"class_id\": \"O.accumulate\",\n  \"coverage\": [\n    {\n      \"row\": 39,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"需真实非有限结果才覆盖溢出；有限误差只能说明精度损失\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"投影累加输出\",\n  \"transform\": \"需真实非有限结果才覆盖溢出；有限误差只能说明精度损失\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 39.matmul_range\"",
@@ -1540,7 +2047,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 39.matmul_range\"",
@@ -1549,7 +2059,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 39.matmul_range\"",
@@ -1558,7 +2071,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row40_in_block\"",
@@ -1567,7 +2083,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row40_in_block",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row40_in_block\",\n  \"class_id\": \"K.address\",\n  \"coverage\": [\n    {\n      \"row\": 40,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"污染在请求后续token生效，释放/重建边界恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"污染在请求后续token生效，释放/重建边界恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row40_in_block\"",
@@ -1576,7 +2095,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row40_in_block\"",
@@ -1585,7 +2107,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row40_in_block\"",
@@ -1594,7 +2119,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row40_cross_block\"",
@@ -1603,7 +2131,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row40_cross_block",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row40_cross_block\",\n  \"class_id\": \"K.address\",\n  \"coverage\": [\n    {\n      \"row\": 40,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"污染在请求后续token生效，释放/重建边界恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"污染在请求后续token生效，释放/重建边界恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row40_cross_block\"",
@@ -1612,7 +2143,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query external.row40_cross_block\"",
@@ -1621,7 +2155,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean external.row40_cross_block\"",
@@ -1630,7 +2167,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 41.tail_column\"",
@@ -1639,7 +2179,10 @@
       "actual_exit": 0,
       "expected_output_contains": "41.tail_column",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"41.tail_column\",\n  \"class_id\": \"K.storage\",\n  \"coverage\": [\n    {\n      \"row\": 41,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"负责人本轮明确映射41.tail_column；旧台账41→20作废。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实KV写入区域\",\n  \"transform\": \"负责人本轮明确映射41.tail_column；旧台账41→20作废。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 41.tail_column\"",
@@ -1648,7 +2191,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 41.tail_column\"",
@@ -1657,7 +2203,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 41.tail_column\"",
@@ -1666,7 +2215,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 20.operator_input_precision_transform.bits4\"",
@@ -1675,7 +2227,10 @@
       "actual_exit": 0,
       "expected_output_contains": "20.operator_input_precision_transform.bits4",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.operator_input_precision_transform.bits4\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 20.operator_input_precision_transform.bits4\"",
@@ -1684,7 +2239,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 20.operator_input_precision_transform.bits4\"",
@@ -1693,7 +2251,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 20.operator_input_precision_transform.bits4\"",
@@ -1702,7 +2263,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 20.operator_input_precision_transform.bits2\"",
@@ -1711,7 +2275,10 @@
       "actual_exit": 0,
       "expected_output_contains": "20.operator_input_precision_transform.bits2",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.operator_input_precision_transform.bits2\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 20.operator_input_precision_transform.bits2\"",
@@ -1720,7 +2287,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 20.operator_input_precision_transform.bits2\"",
@@ -1729,7 +2299,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 20.operator_input_precision_transform.bits2\"",
@@ -1738,7 +2311,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show 20.operator_input_precision_transform.to_fp16\"",
@@ -1747,7 +2323,10 @@
       "actual_exit": 0,
       "expected_output_contains": "20.operator_input_precision_transform.to_fp16",
       "output": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.operator_input_precision_transform.to_fp16\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject 20.operator_input_precision_transform.to_fp16\"",
@@ -1756,7 +2335,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query 20.operator_input_precision_transform.to_fp16\"",
@@ -1765,7 +2347,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"clean 20.operator_input_precision_transform.to_fp16\"",
@@ -1774,7 +2359,10 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault\"",
@@ -1783,7 +2371,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (all) values (true)\"",
@@ -1792,7 +2383,10 @@
       "actual_exit": 0,
       "expected_output_contains": "external.row2_faulty_requant",
       "output": "会话=无 部署=未连接 模式=STATIC\nW.quant\n  external.row2_faulty_requant  NO_CURRENT_L3_RECORD\nW.perturb\n  external.row2_param_perturb  NO_CURRENT_L3_RECORD\n  external.row12_lm_head_weight  NO_CURRENT_L3_RECORD\n  external.row21_param_perturb  NO_CURRENT_L3_RECORD\nA.precision\n  3.act_fn_output_fp16_round  NO_CURRENT_L3_RECORD\n  3.act_fn_output_mantissa3_round  NO_CURRENT_L3_RECORD\n  20.operator_input_precision_transform  NO_CURRENT_L3_RECORD\n  32.conv3d_input_e4m3range_fakequant  NO_CURRENT_L3_RECORD\n  20.operator_input_precision_transform.bits4  NO_CURRENT_L3_RECORD\n  20.operator_input_precision_transform.bits2  NO_CURRENT_L3_RECORD\n  20.operator_input_precision_transform.to_fp16  NO_CURRENT_L3_RECORD\nI.address\n  external.row6_rope_clip4096  NO_CURRENT_L3_RECORD\n  22.wrong_row  NO_CURRENT_L3_RECORD\nA.perturb\n  external.module_input_gain  NO_CURRENT_L3_RECORD\n  18.api_half  NO_CURRENT_L3_RECORD\n  18.variance_over4  NO_CURRENT_L3_RECORD\n  18.variance_under4  NO_CURRENT_L3_RECORD\nO.perturb\n  external.mlp_output_rows  NO_CURRENT_L3_RECORD\n  external.conv3d_output_gain  NO_CURRENT_L3_RECORD\n  39.output_proxy  NO_CURRENT_L3_RECORD\nA.quant\n  external.quant_result_saturation  NO_CURRENT_L3_RECORD\n  quant.batch_shared_scale  NO_CURRENT_L3_RECORD\n  10.qmm_pertoken_scale_gain  NO_CURRENT_L3_RECORD\n  11.faulty_requant_half  NO_CURRENT_L3_RECORD\n  31.scale_transfer_break  NO_CURRENT_L3_RECORD\n  31.dequant_requant_path  NO_CURRENT_L3_RECORD\n  external.row37_rounding_trunc  NO_CURRENT_L3_RECORD\nK.precision\n  external.row14_int8_token_post  NO_CURRENT_L3_RECORD\n  external.row14_int8_head_post  NO_CURRENT_L3_RECORD\n  external.row14_fp8_token_post  NO_CURRENT_L3_RECORD\n  external.row14_fp8_head_post  NO_CURRENT_L3_RECORD\n  external.row14_int8_token_pre_saturating  NO_CURRENT_L3_RECORD\n  external.row14_int8_head_pre_saturating  NO_CURRENT_L3_RECORD\n  external.row14_fp8_token_pre_saturating  NO_CURRENT_L3_RECORD\n  external.row14_fp8_head_pre_saturating  NO_CURRENT_L3_RECORD\nM.storage\n  15.alias_detach  NO_CURRENT_L3_RECORD\n  20.buffer_substitute  NO_CURRENT_L3_RECORD\n  26.fia_destination  NO_CURRENT_L3_RECORD\nO.precision\n  external.conv3d_compute_downcast  NO_CURRENT_L3_RECORD\n  external.conv3d_internal_recompute  NO_CURRENT_L3_RECORD\nO.param\n  17.spatial_padding  NO_CURRENT_L3_RECORD\nO.accumulate\n  external.row19_bf16_reverse_splitk  NO_CURRENT_L3_RECORD\n  28.fia.query_partition_proxy  NO_CURRENT_L3_RECORD\n  39.matmul_range  NO_CURRENT_L3_RECORD\nR.perturb\n  external.row24_exponential_noise  NO_CURRENT_L3_RECORD\nC.comm\n  external.row38_entry_int8  NO_CURRENT_L3_RECORD\n  external.row38_hccl_int8  NO_CURRENT_L3_RECORD\nK.address\n  external.row40_in_block  NO_CURRENT_L3_RECORD\n  external.row40_cross_block  NO_CURRENT_L3_RECORD\nK.storage\n  41.tail_column  NO_CURRENT_L3_RECORD\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (A.perturb)\"",
@@ -1801,7 +2395,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (A.precision)\"",
@@ -1810,7 +2407,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (A.quant)\"",
@@ -1819,7 +2419,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (C.comm)\"",
@@ -1828,7 +2431,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (I.address)\"",
@@ -1837,7 +2443,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (K.address)\"",
@@ -1846,7 +2455,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (K.precision)\"",
@@ -1855,7 +2467,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (K.storage)\"",
@@ -1864,7 +2479,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (M.storage)\"",
@@ -1873,7 +2491,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (O.accumulate)\"",
@@ -1882,7 +2503,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (O.param)\"",
@@ -1891,7 +2515,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (O.perturb)\"",
@@ -1900,7 +2527,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (O.precision)\"",
@@ -1909,7 +2539,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (R.perturb)\"",
@@ -1918,7 +2551,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (W.perturb)\"",
@@ -1927,7 +2563,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"list fault (class) values (W.quant)\"",
@@ -1936,7 +2575,10 @@
       "actual_exit": 0,
       "expected_output_contains": "会话=",
       "output": "会话=无 部署=未连接 模式=STATIC\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 0,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"query fault\"",
@@ -1945,7 +2587,22 @@
       "actual_exit": 5,
       "expected_output_contains": "NO_PRODUCT_SESSION",
       "output": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
+    },
+    {
+      "command": "dcat \"inject 99.unknown\"",
+      "session": "NO_SESSION",
+      "expected_exit": 4,
+      "actual_exit": 4,
+      "expected_output_contains": "UNKNOWN",
+      "output": "CFE_NAME_UNKNOWN: use list --all\n",
+      "passed": true,
+      "yellow_reported_exit": 4,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show unknown.mechanism\"",
@@ -2026,7 +2683,10 @@
       "actual_exit": 2,
       "expected_output_contains": "TEMPLATE_REQUIRED_VALUE_MISSING",
       "output": "TEMPLATE_REQUIRED_VALUE_MISSING\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 2,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"inject external.row2_faulty_requant\"",
@@ -2035,7 +2695,10 @@
       "actual_exit": 5,
       "expected_output_contains": "TEMPLATE_EXECUTABLE_REFUSED",
       "output": "TEMPLATE_EXECUTABLE_REFUSED\n",
-      "passed": true
+      "passed": true,
+      "yellow_reported_exit": 5,
+      "yellow_consistent": true,
+      "yellow_evidence_kind": "LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF"
     },
     {
       "command": "dcat \"show external.row2_faulty_requant\"",
@@ -3973,6 +4636,15 @@
       "passed": true
     },
     {
+      "command": "dcat \"inject 99.unknown\"",
+      "session": "CPU_SESSION_FIXTURE",
+      "expected_exit": 4,
+      "actual_exit": 4,
+      "expected_output_contains": "UNKNOWN",
+      "output": "CFE_NAME_UNKNOWN: use list --all\n",
+      "passed": true
+    },
+    {
       "command": "dcat \"show unknown.mechanism\"",
       "session": "CPU_SESSION_FIXTURE",
       "expected_exit": 4,
@@ -4064,9 +4736,17 @@
     }
   ],
   "source_sha256": {
-    "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-q38-unverified-20261203\\tools\\check_legacy_dcat_matrix.py": "63f19164a5b0d52e1ffebadae0c44816c5de149d5def41d4c0fb51d410d1bd2a",
+    "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-q38-unverified-20261203\\tools\\check_legacy_dcat_matrix.py": "048470e8a5fe792e48dd1699ad945e382cd35765f93c915ac40812b4a59d3043",
     "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-q38-unverified-20261203\\dcatpfi_tools\\dcat_compat.py": "1df539c62b2383a19c27d573b6c16870f4fb9439d85d3a16ea10319dfb9c5cba",
     "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-q38-unverified-20261203\\dcatpfi_tools\\registry.py": "5b8080f5fbae6fed5e296558032182162ed0b43df286c7ddb79c6c9fc69185a7",
     "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-q38-unverified-20261203\\dcatpfi_tools\\sessions.py": "9d210e200db322099e64c3b179b5c7b3b75dbe94c31356a43c8c5b9b588343b4"
+  },
+  "yellow_reference": {
+    "text_sha256": "1eff5e157dd8c9a398cc2649c1b8ca35e31368bc3bdd790f2f14fb47bc3801da",
+    "patched_binary_sha256": "8a4d7145a3019d1dbada804cb5dcaaf10298230c5db6b61446bab73cc0b3a5c8",
+    "reported_49_by_4_no_session": true,
+    "compared": 218,
+    "matching": 218,
+    "fixed_console_text_verified": false
   }
 }

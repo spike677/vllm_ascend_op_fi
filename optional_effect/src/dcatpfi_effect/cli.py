@@ -48,24 +48,26 @@ def render(result):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='action',required=True)
-    run=sub.add_parser('run');run.add_argument('mechanism')
-    run.add_argument('--socket',default=os.environ.get('DCAT_EFFECT_SOCKET'))
-    run.add_argument('--suite',choices=('validation4','extension8'),default='validation4')
-    run.add_argument('--output',type=Path,required=True)
+    for action in ('baseline','measure','report'):
+        run=sub.add_parser(action);run.add_argument('mechanism')
+        run.add_argument('--socket',default=os.environ.get('DCAT_EFFECT_SOCKET'))
+        run.add_argument('--suite',choices=('validation4','extension8'),default='validation4')
+        run.add_argument('--output',type=Path,required=True)
     args=parser.parse_args(argv)
     try:
         if not args.socket:raise ValueError('EFFECT_TRUSTED_SOCKET_REQUIRED')
         # Reserve the result first, so a collision cannot discard a completed run.
         with args.output.open('xb') as stream:
             try:
-                result=exchange(args.socket,dict(schema=SCHEMA,action='run',mechanism=args.mechanism,suite=args.suite))
+                result=exchange(args.socket,dict(schema=SCHEMA,action=args.action,mechanism=args.mechanism,suite=args.suite))
             except Exception as error:
                 result=dict(schema=SCHEMA,exit_code=5,error=dict(type=type(error).__name__,reason=str(error)))
             raw=json.dumps(result,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode()+b'\n'
             stream.write(raw)
         print(json.dumps(dict(path=str(args.output.resolve()),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())))
         code=result.get('exit_code',5)
-        if code==0:print(render(result['result']))
+        if code==0:
+            print(render(result['result']) if args.action=='report' else json.dumps(result['result'],ensure_ascii=False,sort_keys=True))
         return code if code in (0,4,5) else 5
     except (ValueError,OSError) as error:
         print(str(error));return 4

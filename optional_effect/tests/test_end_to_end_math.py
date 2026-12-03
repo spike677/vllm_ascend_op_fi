@@ -20,7 +20,9 @@ class EndToEndMath(unittest.TestCase):
             product_qualified=True,registration_sha256='a'*64) for _ in (0,1)]
         def enable():client.bound=True;return {'enabled':True}
         def disable():client.bound=False;return {'recovered':True}
-        client.enable,client.disable,client.detach=enable,disable,lambda:{'detached':True}
+        client.status=lambda:dict(enabled=client.bound)
+        def forbidden(*a,**kw):raise AssertionError('Measurement must not control fault')
+        client.enable=client.disable=client.detach=forbidden
         def rpc(**kw):
             rows=[]
             for rank in (0,1):
@@ -34,6 +36,8 @@ class EndToEndMath(unittest.TestCase):
                 elif action=='end':
                     result=observers[rank].end()
                     if legacy:result=dict(status='MEASUREMENT_PHASE_COMPLETE',phase=result)
+                elif action=='suspend':
+                    observers[rank].phase=None;observers[rank].pending=None;result=dict(status='SUSPENDED')
                 else:
                     result=observers[rank].close()
                     if legacy:result['cleanup_complete']=True
@@ -58,7 +62,11 @@ class EndToEndMath(unittest.TestCase):
             return dict(text=' '.join(map(str,answers[0])),prompt_token_ids=prompt,finish_reason='length')
         session=MeasurementSession(clients={'18.api_half':client},rpc=rpc,send=send,exclusive=contextlib.nullcontext,
             authorize_operator=lambda *a:True,implementation_sha256='b'*64,operator='trusted')
-        return session.run('18.api_half',principal='trusted',suite=suite)
+        session.command('baseline','18.api_half',principal='trusted',suite=suite)
+        enable()
+        session.command('measure','18.api_half',principal='trusted',suite=suite)
+        disable()
+        return session.command('report','18.api_half',principal='trusted',suite=suite)
 
     def test_original_algorithm_matches_every_position_and_summary_exactly(self):
         legacy=self.measure(legacy=True);current=self.measure()

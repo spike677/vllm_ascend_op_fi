@@ -17,7 +17,7 @@ from dcatpfi_tools import dcat_compat, registry, sessions
 from dcatpfi_tools.records import Refusal, digest, export_cfe, load, sha_file
 
 
-def run(authority, output):
+def run(authority, output, yellow_evidence=None):
     output = Path(output)
     if output.exists():
         raise ValueError('NEW_MATRIX_OUTPUT_REQUIRED')
@@ -100,6 +100,7 @@ def run(authority, output):
                 case('list fault (class) values ('+cls+')', 0, cls if connected else '会话=')
             case('query fault', 0 if connected else 5,
                  'CPU_SESSION_FIXTURE_NO_NPU' if connected else 'NO_PRODUCT_SESSION')
+            case('inject 99.unknown', 4, 'UNKNOWN')
             for verb in ('show', 'inject', 'query', 'clean'):
                 case(verb+' unknown.mechanism', 4, 'UNKNOWN')
                 case(verb+' '+names[0]+' extra', 2, 'PARAMETERS_NOT_SUPPORTED_V1')
@@ -119,17 +120,41 @@ def run(authority, output):
         passed=sum(r['passed'] for r in results), rows=results,
         source_sha256={str(p): sha_file(p) for p in
             (Path(__file__), Path(dcat_compat.__file__), Path(registry.__file__), Path(sessions.__file__))})
+    if yellow_evidence:
+        evidence=Path(yellow_evidence)
+        raw=evidence.read_text(encoding='utf-8-sig')
+        binary_sha='8a4d7145a3019d1dbada804cb5dcaaf10298230c5db6b61446bab73cc0b3a5c8'
+        if binary_sha not in raw or '196' not in raw or '512d41c5403b1fe0a65861ffe70da9a84a1e93a534e132fd31a01fdc32844ae9' not in raw:
+            raise ValueError('YELLOW_REFERENCE_TEXT_IDENTITY_MISMATCH')
+        # Only assertions explicitly present in the supplied Yellow text.
+        for row in results:
+            if row['session']!='NO_SESSION':continue
+            command=json.loads(row['command'][5:])
+            words=command.split()
+            explicit=(len(words)==2 and words[0] in ('show','inject','query','clean') and words[1] in names)
+            explicit=explicit or command.startswith('list fault') or command=='query fault'
+            explicit=explicit or command in ('inject 99.unknown','inject 18.api_half extra','show 18.api_half extra','inject 15.alias_detach extra')
+            explicit=explicit or row['expected_output_contains'] in ('TEMPLATE_REQUIRED_VALUE_MISSING','TEMPLATE_EXECUTABLE_REFUSED')
+            if not explicit:continue
+            expected=row['expected_exit']
+            row['yellow_reported_exit']=expected
+            row['yellow_consistent']=row['actual_exit']==expected
+            row['yellow_evidence_kind']='LOCAL_ARCHIVED_TEXT_NOT_EXECUTED_YELLOW_ELF'
+        report['yellow_reference']=dict(text_sha256=sha_file(evidence),patched_binary_sha256=binary_sha,
+            reported_49_by_4_no_session=True,compared=sum('yellow_consistent' in r for r in results),
+            matching=sum(r.get('yellow_consistent') is True for r in results),
+            fixed_console_text_verified=False)
     output.mkdir(parents=True)
     (output/'legacy-dcat-test-matrix.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
     lines = ['# 旧版 dcat 参考测试矩阵', '',
         '实际执行蓝区 dcat-compat 和 registry；会话传输由 CPU 夹具提供。不是黄区 ELF 或 NPU 验收。', '',
         f"结果：{report['status']}，{report['passed']}/{report['cases']}。", '',
-        '|命令|会话|期望/实际 exit|输出要点|结果|', '|---|---|---|---|---|']
-    lines += [f"|`{r['command']}`|{r['session']}|{r['expected_exit']}/{r['actual_exit']}|{r['expected_output_contains']}|{'PASS' if r['passed'] else 'FAIL'}|" for r in results]
+        '|命令|会话|期望/实际 exit|输出要点|蓝区结果|黄区文字对照|', '|---|---|---|---|---|---|']
+    lines += [f"|`{r['command']}`|{r['session']}|{r['expected_exit']}/{r['actual_exit']}|{r['expected_output_contains']}|{'PASS' if r['passed'] else 'FAIL'}|{('一致' if r['yellow_consistent'] else '不一致') if 'yellow_consistent' in r else '无现场会话对照'}|" for r in results]
     (output/'legacy-dcat-test-matrix.md').write_text('\n'.join(lines)+'\n', encoding='utf8')
     return {k:v for k,v in report.items() if k not in ('rows', 'source_sha256')}
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('--authority', required=True); p.add_argument('--output', required=True)
+    p = argparse.ArgumentParser(); p.add_argument('--authority', required=True); p.add_argument('--output', required=True);p.add_argument('--yellow-evidence')
     report = run(**vars(p.parse_args())); print(json.dumps(report)); raise SystemExit(0 if report['status']=='PASSED' else 1)

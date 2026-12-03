@@ -1,4 +1,3 @@
 #!/bin/sh
-# Install this reviewed wrapper in PATH used by the legacy dcat service.
-# The deployment owns /opt/dcatpfi-python and its Python >= 3.10 environment.
-exec /opt/dcatpfi-python/bin/python -m dcatpfi_tools.registry "$@"
+# Match Yellow's deployment-owned Python environment selection.
+exec "${DCATPFI_VENV:-/opt/dcatpfi/venv312}/bin/dcatpfi-registry" "$@"

@@ -18,9 +18,9 @@ def serve_connection(connection, session):
             request.extend(chunk)
         value=json.loads(request)
         if (set(value)!={'schema','action','mechanism','suite'} or value['schema']!=SCHEMA
-                or value['action']!='run' or type(value['mechanism']) is not str):
+                or value['action'] not in ('baseline','measure','report') or type(value['mechanism']) is not str):
             raise ValueError('EFFECT_REQUEST_SCHEMA_INVALID')
-        result=session.run(value['mechanism'],principal=principal,suite=value['suite'])
+        result=session.command(value['action'],value['mechanism'],principal=principal,suite=value['suite'])
         response=dict(schema=SCHEMA,exit_code=0,result=result)
     except MeasurementFailure as error:
         response=dict(schema=SCHEMA,exit_code=5,error=error.report)

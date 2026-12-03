@@ -890,3 +890,13 @@ D121续：隔离开发线已接入v2登记的逐机制只读技术检查、环�
 D122续：独立可选包默认validation4，extension8另列清单SHA及汇总；原统计模块只替换导入命名空间或逐字节复制。已完成16项CPU测试（含Linux真实SO_PEERCRED、逐位置原算法精确对照、单rank观测失败仍关闭故障、未绑定不disable、内存清零）。在124无设备/无网络容器安装原三个产品wheel加可选wheel，574个文件逐字节一致，16/16通过，无跳过；记录optional-effect-install-r2.json。该记录是独立包安装与CPU证明，不是A2效果实测。可选wheel SHA 6fa324619258845b448349b24e6ffbc20dda2da860ef368e384946927e61b24b。
 
 D121续2：追加49行0.26/0.30技术适用性预判，所有行明确forecast_only，不授予黄区资格。旧CFE参考矩阵在当前前端修正后重新执行450/450。补测未验证会话持久化不借用正式L3字段；修正bound method审查按类上的同名属性核对，拒绝不同实例包装。该轮相关31项CPU通过；完整CPU快照735项不冒充这次修改后的全量门禁，冻结前仍须更新。
+
+
+## D124 · 2026-12-03 · P5-B.1 蓝区模拟旧版入口与分段测量
+
+负责人附件 1a74627a 替换上一版 P5-B.1 安排，P5-B 队列和产品冻结身份不变。
+蓝区提供名为 dcat 的模拟入口，复用 dcat-compat，CFE 固定在入口同目录；PATH 包装通过 DCATPFI_VENV（默认 /opt/dcatpfi/venv312）选择环境。它不是黄区 ELF，固定控制台文字尚待可选文字回传；只比较已报告的命令语义和返回码。
+黄区文字原件 SHA256 1eff5e157dd8c9a398cc2649c1b8ca35e31368bc3bdd790f2f14fb47bc3801da；报告的补丁 ELF SHA256 8a4d7145a3019d1dbada804cb5dcaaf10298230c5db6b61446bab73cc0b3a5c8。未在蓝区执行该 ELF。
+独立测量包改为 baseline / measure / report，不调用 enable、disable、detach。故障生命周期仅由 dcat 执行；测量失败仅释放自己的 hook 和内存，demo 的独立清理保证仍执行 clean。baseline/repeat1、fault/fault_tf、off/health 数学定义不改。默认原4题4token；8题单列新测量。旧 run 自动控制接口撤销。
+黄区实际身份加入 CPU 用例：910B3 / 26.1.0 / 9.0.0.6.200 / CANN9.1.0，量化描述 d3725f719225567a6cd0fd3e340860082e36c3643dfe0f32d64e3172547bf793，索引512d41c5403b1fe0a65861ffe70da9a84a1e93a534e132fd31a01fdc32844ae9。保持 UNVERIFIED_ENVIRONMENT、qualification=false；不改真实 A2 观测值。
+P5-B 完成后，B.1 合并窗口用 TP2/eager/8192/seq1/batched8192，先正常18、row14，再测试专用910B3参考登记；三项原4题测量和三行dcat完整演示。32–64token为正式服务可运行范围的演示，超出历史4token资格范围必须保留 OUTSIDE_VALIDATED_RANGE 提示，不扩写旧资格。截图由负责人运行 demo.sh 与 script，蓝区只在拿到真实截图/记录后编索引，不合成验收截图。

@@ -19,7 +19,9 @@ class FormalUnverified(FormalRegistration):
 
     def test_unverified_can_admit_but_never_qualifies_or_mutates_registry(self):
         self.make_v2();before=copy.deepcopy(self.doc)
-        self.env.update(hardware_device_name='Ascend910B3',driver='26.1.0',firmware='9.0.0.6.200')
+        self.env.update(hardware_device_name='Ascend910B3',driver='26.1.0',firmware='9.0.0.6.200',
+            cann='9.1.0',quant_model_description_sha256='d3725f719225567a6cd0fd3e340860082e36c3643dfe0f32d64e3172547bf793')
+        self.env['safetensors_index_sha256']={'quant_model_weights.safetensors.index.json':'512d41c5403b1fe0a65861ffe70da9a84a1e93a534e132fd31a01fdc32844ae9'}
         self.install();row=f.registered_for(self.worker,'18.api_half')
         self.assertFalse(row['qualification_granted'])
         self.assertEqual(row['environment_admission']['environment_status'],'UNVERIFIED_ENVIRONMENT')

@@ -55,13 +55,22 @@ dcatpfi-registry --help
 ```sh
 export DCAT_L3=/可信交付/registration/l3.json
 export DCAT_SOCKET=/可信宿主/session.sock
-/opt/dcat/dcat "list fault"
-/opt/dcat/dcat "show 18.api_half"
-/opt/dcat/dcat "inject 18.api_half"
-/opt/dcat/dcat "query 18.api_half"
-/opt/dcat/dcat "clean 18.api_half"
+/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat "list fault"
+/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat "show 18.api_half"
+/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat "inject 18.api_half"
+/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat "query 18.api_half"
+/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat "clean 18.api_half"
 ```
 
 49 项逐项命令见最终包的 commands-49.md，CPU 参考矩阵见 legacy-dcat-test-matrix.json/md。参考矩阵实际调用蓝区 dcat-compat 和 registry，传输由 CPU 会话夹具提供，不代表黄区 ELF 或实际注入通过。有真实服务时，应以 patched 旧版 ELF 为优先；使用 dcat-compat 演示时在截图注明“蓝区兼容参考层”。
 
 未验证环境支持在隔离分支开发，尚未交付前不能宣称旧 P5-B wheel 已有该功能。最终交付索引必须明确该功能在 P5-B 还是 P5-B.1；不能用测试专用登记替换正式登记。正式资格仍仅限交付清单中的 910B4 / CANN 9.1 / vLLM 0.26 精确组合。
+
+
+## 12月3日黄区实测补充与蓝区宿主演示
+
+六条 stdout/stderr/exit 原文已收到，见 yellow-six-command-outputs.json（附原文 SHA）。无需继续索取命令证据。黄区补丁 ELF SHA 为 8a4d7145a3019d1dbada804cb5dcaaf10298230c5db6b61446bab73cc0b3a5c8；其宿主 /usr/local/bin/dcat 指向新版，禁止依赖这个入口。
+蓝区在124宿主 /opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/ 放置模拟入口与蓝区自己的 cfe.cnf；不改 /usr/local/bin/dcat，不声称含黄区原648个section。宿主 PATH 包装执行 ${DCATPFI_VENV:-/opt/dcatpfi/venv312}/bin/dcatpfi-registry，Unix socket 通过专用目录映射到容器中的可信服务。绝对路径命令和用户截图一致；不会以 docker exec 假装宿主调用。
+模拟入口复用同一个解析器，只将 CFE_NAME_UNKNOWN 显示成 stdout `dcat: command template mismatch`、PARAMETERS_NOT_SUPPORTED_V1 显示成 stdout `dcat: unsupported parameter`；其余 registry 输出直接透传。
+原文 show 来自 P5-A registry，其 JSON 没有 P5-B 新增的 warnings 字段。对照分为：相同P5-A registry、acceptance.cfe、acceptance-l3.json 的六条原文逐字比较；P5-B.1 使用新registry直接透传新增范围警告，不删除警告凑旧截图。正常命令主体与registry版本对应。
+截图说明：蓝区在同一路径放置模拟旧版 dcat 的入口；正常路径的输出由 dcatpfi-registry 产生，与同版本registry经黄区补丁后二进制输出相同；负例提示文字已按黄区原文对齐。黄区合入后使用补丁后的旧版二进制（SHA 8a4d7145…），命令和路径相同。
