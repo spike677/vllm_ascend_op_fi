@@ -2,6 +2,9 @@
 import datetime,hashlib,json,os,subprocess,sys,time
 from pathlib import Path
 
+def runtime_environment(paths):
+    return 'source /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\nexport PYTHONPATH='+':'.join(paths)+':${PYTHONPATH:-}\n'
+
 def main(root):
     root=Path(root).resolve();source=root/'source';ev=root/'evidence';ev.mkdir()
     socketroot=Path('/run/dcatpfi-b1')/root.name;socketroot.mkdir(parents=True,mode=0o700)
@@ -22,7 +25,7 @@ def main(root):
     subprocess.run([str(venv/'bin/python'),'-m','pip','install','--no-index','--no-deps','--no-compile','--force-reinstall',*[str(p) for p in wheels]],check=True)
     subprocess.run([str(venv/'bin/python'),'-c',"import dcatpfi_tools.legacy_entry,dcatpfi_effect; print('HOST_FRONTEND_IMPORT_OK')"],check=True)
     paths=['/opt/dcat-rf','/source','/source/experiments/q38_a2_full_20261201','/source/experiments/worker_core_v11_20261118','/source/experiments/blue_rows14_40_38_20261201','/source/experiments/blue_rows28_6_8_20261201']
-    command='set -eu\npython -m pip install --no-index --no-deps --no-compile --target /opt/dcat-rf /source/installed-candidate/wheels/*.whl /source/optional-wheel/*.whl\nexport PYTHONPATH='+':'.join(paths)+'\nexport DCAT_INSTALLED_SITE=/opt/dcat-rf\npython /source/tools/check_q38_candidate_install.py --site /opt/dcat-rf --candidate /source/installed-candidate --output /evidence/install.json\nexec python /source/experiments/q38_a2_full_20261201/b1_probe.py --socket-root '+str(socketroot)+'\n'
+    command='set -eu\n'+runtime_environment(paths)+'python -m pip install --no-index --no-deps --no-compile --target /opt/dcat-rf /source/installed-candidate/wheels/*.whl /source/optional-wheel/*.whl\nexport DCAT_INSTALLED_SITE=/opt/dcat-rf\npython /source/tools/check_q38_candidate_install.py --site /opt/dcat-rf --candidate /source/installed-candidate --output /evidence/install.json\nexec python /source/experiments/q38_a2_full_20261201/b1_probe.py --socket-root '+str(socketroot)+'\n'
     (root/'cmd.sh').write_text(command)
     args=['docker','run','--runtime','runc','--name','dcat-q38-'+root.name,'--label','dcat.task=q38-full','--network','none','--cpus','12','--memory','64g','--shm-size','4g']
     for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):args+=['--device','/dev/'+dev]
