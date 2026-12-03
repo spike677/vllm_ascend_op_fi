@@ -1,0 +1,523 @@
+{
+  "schema": "dcat.compat.real_service.smoke.v1",
+  "mechanism": "18.api_half",
+  "mode": "PRODUCT_ACCEPTANCE_ONLY",
+  "deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+  "owner": "worker-group-15a2fd96a3ad45b78ae7094f25158792",
+  "capabilities": [
+    {
+      "status": "PRODUCT_CANDIDATE",
+      "mechanism": "18.api_half",
+      "mode": "PRODUCT_ACCEPTANCE_ONLY",
+      "product_qualified": false,
+      "registration_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "admission_record_sha256": null,
+      "registration_issue": null,
+      "range": {
+        "max_context": 1024,
+        "max_tokens": 4,
+        "max_num_seqs": 1,
+        "single_chunk": true,
+        "image_grid": null
+      },
+      "user_prompt_registry": false,
+      "named_variant": "18.api_half",
+      "external_provider": null,
+      "rank": 0
+    },
+    {
+      "status": "PRODUCT_CANDIDATE",
+      "mechanism": "18.api_half",
+      "mode": "PRODUCT_ACCEPTANCE_ONLY",
+      "product_qualified": false,
+      "registration_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "admission_record_sha256": null,
+      "registration_issue": null,
+      "range": {
+        "max_context": 1024,
+        "max_tokens": 4,
+        "max_num_seqs": 1,
+        "single_chunk": true,
+        "image_grid": null
+      },
+      "user_prompt_registry": false,
+      "named_variant": "18.api_half",
+      "external_provider": null,
+      "rank": 1
+    }
+  ],
+  "commands": [
+    {
+      "command": "list fault",
+      "interface": "dcat",
+      "expected_exit": 0,
+      "expected_code": "18.api_half",
+      "exit_code": 0,
+      "stdout_sha256": "57b3b69fa1f2fd27c5f670279b87bbdc37437662d6896518d714ca18e6aeb0d0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "show 18.api_half",
+      "interface": "dcat",
+      "expected_exit": 0,
+      "expected_code": "18.api_half",
+      "exit_code": 0,
+      "stdout_sha256": "84d9ee43f175cd8d2085a7e05cdfd0d480a7659206d58ff8f7b573ec1dd72e87",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "inject 18.api_half",
+      "interface": "dcat",
+      "expected_exit": 0,
+      "expected_code": null,
+      "exit_code": 0,
+      "stdout_sha256": "50584d2648f072ebdb24cae96f40e3a8d3274750080ed34a0fed0648eff04bf7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "inject 18.api_half",
+      "interface": "dcat",
+      "expected_exit": 4,
+      "expected_code": "PRODUCT_SESSION_ALREADY_ACTIVE",
+      "exit_code": 4,
+      "stdout_sha256": "3fe9ef7762c5b44dec05d6c495b846cb06ea78ccb1be2c0568f29ec279f06054",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "enable 18.api_half",
+      "interface": "registry",
+      "expected_exit": 4,
+      "expected_code": "PRODUCT_SESSION_ALREADY_ACTIVE",
+      "exit_code": 4,
+      "stdout_sha256": "3fe9ef7762c5b44dec05d6c495b846cb06ea78ccb1be2c0568f29ec279f06054",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "query 18.api_half",
+      "interface": "dcat",
+      "expected_exit": 0,
+      "expected_code": null,
+      "exit_code": 0,
+      "stdout_sha256": "e169ebc75514981b5791d7d5ec16aadcc15926a3b7dc1026fee2d6c67ec2d55d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "clean 18.api_half",
+      "interface": "dcat",
+      "expected_exit": 0,
+      "expected_code": null,
+      "exit_code": 0,
+      "stdout_sha256": "4638f68884e0a67849881d116bed65648c916cb4b44c4b4a75afd4a46f7fb3c3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "clean 18.api_half",
+      "interface": "dcat",
+      "expected_exit": 4,
+      "expected_code": "PRODUCT_SESSION_NOT_ACTIVE",
+      "exit_code": 4,
+      "stdout_sha256": "191eb905c41061fc253373073a76666b3016c20a44f7443c2a95d69e1be9c7e8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "disable 18.api_half",
+      "interface": "registry",
+      "expected_exit": 4,
+      "expected_code": "PRODUCT_SESSION_NOT_ACTIVE",
+      "exit_code": 4,
+      "stdout_sha256": "191eb905c41061fc253373073a76666b3016c20a44f7443c2a95d69e1be9c7e8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "qualification_granted": false,
+  "installed_wheel_host": {
+    "rank": null,
+    "pid": 1,
+    "site": "/opt/dcat-rf",
+    "origins": {
+      "dcatpfi_tools": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/__init__.py",
+        "sha256": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98"
+      },
+      "dcatpfi_tools.deployment_metadata": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/deployment_metadata.py",
+        "sha256": "02e7af14a6a9a243ff5f7841b382c89feb1a439d81f60605bc27ae610fd20b57"
+      },
+      "dcatpfi_tools.effect_consistency": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/effect_consistency.py",
+        "sha256": "22d9eda80a15ddecbd0609a7f22370dcd2b536cffbcdcaaf0cef049a33129177"
+      },
+      "dcatpfi_tools.effect_modalities": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/effect_modalities.py",
+        "sha256": "e5474977882ae6adbc0cc9a72383b6b7e0abf0e259f5cb98c819a9c6ff573800"
+      },
+      "dcatpfi_tools.effect_recovery": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/effect_recovery.py",
+        "sha256": "72aa0b5c3b8203a9862b551d60e416277621d7a5775f860de97c5cfc175e03f1"
+      },
+      "dcatpfi_tools.frozen_identity": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/frozen_identity.py",
+        "sha256": "870235524dd86552505f3131b0e938335b34849f04d48fe741020e79e92935d5"
+      },
+      "dcatpfi_tools.hidden_rows": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/hidden_rows.py",
+        "sha256": "f4e3273fda75a33587c2275f6ac3e0169587ea32e76b26e14ac1e31a3989bd03"
+      },
+      "dcatpfi_tools.product": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/product.py",
+        "sha256": "7424ae31b498552de6a33a0854f97f98abe1c068cad49cd39deab5b9e7d26240"
+      },
+      "dcatpfi_tools.records": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/records.py",
+        "sha256": "fd285794669f04d4581685224ced82967b97d7050db04f269bc5d4b71a553404"
+      },
+      "dcatpfi_tools.registry": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/registry.py",
+        "sha256": "d771bf81e9aa9afe622438a01bfcb952352ab9d0429ed1982306f098141b78c8"
+      },
+      "dcatpfi_tools.service_baseline": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/service_baseline.py",
+        "sha256": "851719eed85c3c49d3bee7de7357e1f1f4062250b7d2b6d1abdb2dd60a381bbf"
+      },
+      "dcatpfi_tools.sessions": {
+        "path": "/opt/dcat-rf/dcatpfi_tools/sessions.py",
+        "sha256": "bb6fe6eb2132dd91e913ded8a7740f72345ee1d37fa95d4f0b9455e0fe8e59ab"
+      },
+      "demoncat.runtime.vllm_ascend.controller": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/controller.py",
+        "sha256": "287a5eeb9201c85cb459390433d3a9a04df0dcdadcafb251d23aac7b20269461"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/__init__.py",
+        "sha256": "81e6420fc0a6f0d3906265f422bf38b8219a07fbc7b1404e25c6497581316a1e"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.approved_external_names": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py",
+        "sha256": "91b41cf0d88f906b3c60c0066cddcacc8c947af6094b5e4d5f6ee664430386ec"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.batch_canary": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/batch_canary.py",
+        "sha256": "90324b39e0c94f59cdf1dedc1935009ae6c6ecb2f0c14c2f3c482db7d90540d3"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.config": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/config.py",
+        "sha256": "fb59fe21877dddc64322b23ff520960d7b10a39280350edf18a495984a6afccf"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.continuous_binding": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py",
+        "sha256": "0e5fceb33668c2ca4e64fe73128259643796c61e750f9e99382c6d49b5e93167"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.conv20_binding": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py",
+        "sha256": "04fbb91a1452aa536ec978318850e2d989dccbd84410de68438b225336258f19"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/deployment_authorization.py",
+        "sha256": "7ab01d7f1ed1af0927ae7492e87534e10b55e912d66cfc0c2cdd3dcc72765e6c"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.endpoints": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/endpoints.py",
+        "sha256": "cbd865e3d96adfdd5df2e5c0d25b77d61442a6800016b3c6f26324ae63bc3d63"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.extension": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/extension.py",
+        "sha256": "0052157cab7dfc18c354e4b712574b2afe410c2ec5eb64e5d61fa175669e3351"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.external_persistent_regions": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/external_persistent_regions.py",
+        "sha256": "5cd30c0c07d9cab32cbc487be8894f8a15e5eb11d18bf0cb6eaac7a9ced1af7d"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.external_persistent_runtime": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/external_persistent_runtime.py",
+        "sha256": "c8dbf075250eaeb03968f2866a5ec82e235d52736f24c1840a078d196fb9fb3d"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.external_provider": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/external_provider.py",
+        "sha256": "a0df38a3e1afabb7bcef87d980ed299a351dac6f942d9d3b289ea147a2dbb2da"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.host": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/host.py",
+        "sha256": "d1213e00eaea73065cec264eaa7c679c7bf89473a7b42f9ebd34563d9e67c0aa"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.host_receipt_ledger": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/host_receipt_ledger.py",
+        "sha256": "77e343bc99974eabc21ea79384d08f9a04b082e68e6aae91202d96acf28519c9"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.identity": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/identity.py",
+        "sha256": "0af0136c9ada160391c95f2adc7ff1f08b11bdd9327f7e496108141516b9112f"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.model_failure": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/model_failure.py",
+        "sha256": "b6f43f649447cafeae27f445a01f9ef33941e1758bfd462b2957cf73c59b2d24"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.persistent_failure": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/persistent_failure.py",
+        "sha256": "9ca464f57488cbce3e2f4bc7c8471b889d2e982a9710e1a672c985df32314a89"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.persistent_ingress": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/persistent_ingress.py",
+        "sha256": "66cc9b1a00b49e85f414aad5b77b1a221dc7bcda34f656bf671344741227130f"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.persistent_kv_regions": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_regions.py",
+        "sha256": "eb7479867e60587c6da7ebdf13ab6a25f014df33915911cadabf506f35bbbaef"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.persistent_product_host": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py",
+        "sha256": "aa06a5798c34926da2acbb73011d9711e5c80673468fa53d65b6ff0d776fcc31"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.product_cli": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_cli.py",
+        "sha256": "47bc590958484401272e3da2bad0be31de89f8bbf97e5dd09d9036b6251e997a"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.product_cli_entry": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_cli_entry.py",
+        "sha256": "aecd31b193d07e79efd359558690bcff98d4ba50bf02dd9343ff46c949b27ec4"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.product_errors": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_errors.py",
+        "sha256": "10f7c787d580482f75ee22f77da77f856c749f02f18b0d6d45f16189552b714f"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.product_host": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_host.py",
+        "sha256": "e3aa8d49c2fc184ae20d3cec7b50c6c29f827b72a187e06e551837cbcf0b741f"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.product_native": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_native.py",
+        "sha256": "85f89945a313b8acb9c9cf081411b95541ed680b6cd94789918e7e70ad404c0d"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.product_quarantine": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_quarantine.py",
+        "sha256": "70b7e02c451b6da97ab99dbd4bc7cf6f3ed63e00e566f875a5ea71b39c707668"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.providers": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/providers/__init__.py",
+        "sha256": "4c5f9a6a70ed83dc534a5ebe7eab1331f535692ecdca8f0ee519f8a1139f42d5"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.providers._scope": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "sha256": "8618e6788086c2d5bd961b45a7247e1b27149a625b93a88931c21d48ff215898"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/__init__.py",
+        "sha256": "eaaa11524cb70a51f2df1086e6abe7a04d3afcaf40733a09f4e7d867534a15cc"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.bootstrap": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py",
+        "sha256": "dafcae82f6892e411a1ed58ba3c5081541c363abbceea9eb286e90ff937be1a7"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.catalog": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py",
+        "sha256": "1829f2859b30275f8b19f14c06ac1e7c1718f3788fed0e79ed8bcd744d445836"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.census": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/census.py",
+        "sha256": "6de26ba2100cdd72a4bcb956242fe0f973273a9886cabef84a0ef3c9dc298fce"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_base": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "sha256": "a9dc36a603c68d609f36b3433495c59fed2ce391adab38b1371e6749167135c0"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_byte_audit": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_byte_audit.py",
+        "sha256": "21bbdec20e9998cdd6f383d663041265cd23a47b1dbcb6372885f6fdf60eb979"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_misdirect_provider": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py",
+        "sha256": "766be1fad12784ba63717c583a1683f17f0a4e2c4cb2560a7680d5edcdb17be0"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_pages": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pages.py",
+        "sha256": "4c49c94fc9c79301a64e78283db0d70bea62ebdbc4eb4e2263de9d1ee2e42c62"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+        "sha256": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_provider": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+        "sha256": "297913988fb29c2488db0e5236ac122f0deabe168b19e8b3047643ecf439cb70"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_sampler": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_sampler.py",
+        "sha256": "648c72eeb130bc5545d405faff87b4bc1af16743a65421223efce37afb789100"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.parameter_provider": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py",
+        "sha256": "20b95b8c769ec605db1a02e6b84a5c977ea219a613866ef77c31e873a56d87d7"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py",
+        "sha256": "45cc527866fd2cb32c9ccb04dd19b0192e8f0f65e7de58e1e58ffd169a280122"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.site_factories": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py",
+        "sha256": "74fd699cdee65da69b961046e31c52d117ea03948a8a63aa860c3ffe8fa1c0df"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_body_provider": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
+        "sha256": "7c7e89de66934858a252faf24f55caf18af184b2208d4b592f003789ade55b03"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_scale": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py",
+        "sha256": "372042855bb6cdba4ee84d0312ee6fb7e9a2ab907752d0bad2d86cb487d91bb1"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.runtime": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/runtime.py",
+        "sha256": "11ea5282c71501ed1f82b45aeaf42e804e78fc666c559a6b442f94cce581f7ec"
+      },
+      "demoncat.runtime.vllm_ascend.worker_extension.serving_context": {
+        "path": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/serving_context.py",
+        "sha256": "89d8484827834cab7bc674570988444dfb1172d6a2f1f69b9e3d980d3c7ede34"
+      },
+      "fault_injection": {
+        "path": "/opt/dcat-rf/fault_injection/__init__.py",
+        "sha256": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813"
+      },
+      "fault_injection.capabilities": {
+        "path": "/opt/dcat-rf/fault_injection/capabilities.py",
+        "sha256": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6"
+      },
+      "fault_injection.catalog": {
+        "path": "/opt/dcat-rf/fault_injection/catalog.py",
+        "sha256": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210"
+      },
+      "fault_injection.core": {
+        "path": "/opt/dcat-rf/fault_injection/core.py",
+        "sha256": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737"
+      },
+      "fault_injection.coverage": {
+        "path": "/opt/dcat-rf/fault_injection/coverage.py",
+        "sha256": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4"
+      },
+      "fault_injection.delivery_scope": {
+        "path": "/opt/dcat-rf/fault_injection/delivery_scope.py",
+        "sha256": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e"
+      },
+      "fault_injection.effect_summary": {
+        "path": "/opt/dcat-rf/fault_injection/effect_summary.py",
+        "sha256": "95f7474baaf7c74205268926492c9ce4d78544f375e72f2facfa8634562eace3"
+      },
+      "fault_injection.engines": {
+        "path": "/opt/dcat-rf/fault_injection/engines/__init__.py",
+        "sha256": "2cf4539bb5730b5911674521d73ec16ccacb7699255723b5dfc09cbbaa26b1a8"
+      },
+      "fault_injection.engines.attention": {
+        "path": "/opt/dcat-rf/fault_injection/engines/attention.py",
+        "sha256": "3ce1d6e2a97069b7c0342ab3179201ca873c24f0078636725077aac112a8ab9e"
+      },
+      "fault_injection.engines.kv_quant_loss": {
+        "path": "/opt/dcat-rf/fault_injection/engines/kv_quant_loss.py",
+        "sha256": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
+      },
+      "fault_injection.engines.persistent_parameters": {
+        "path": "/opt/dcat-rf/fault_injection/engines/persistent_parameters.py",
+        "sha256": "7046b5546c94925c000187efe11e2bb873db3142db4352f38147f2b123792307"
+      },
+      "fault_injection.engines.region_lease": {
+        "path": "/opt/dcat-rf/fault_injection/engines/region_lease.py",
+        "sha256": "caec798f176a61dffc03238ed53d35ded3d14afd8f2466e39106ebea55ad08af"
+      },
+      "fault_injection.environment": {
+        "path": "/opt/dcat-rf/fault_injection/environment.py",
+        "sha256": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076"
+      },
+      "fault_injection.failure_boundary": {
+        "path": "/opt/dcat-rf/fault_injection/failure_boundary.py",
+        "sha256": "ed013ef70cefbcd3a043b3d518aa40c09f0040878360d3d2f264f58b0760a462"
+      },
+      "fault_injection.lifecycle": {
+        "path": "/opt/dcat-rf/fault_injection/lifecycle.py",
+        "sha256": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d"
+      },
+      "fault_injection.product_contract": {
+        "path": "/opt/dcat-rf/fault_injection/product_contract.py",
+        "sha256": "e3690a2f73ed8a89b9df126a986394eb4f96f9e77785fca937a8307f752a6888"
+      },
+      "fault_injection.providers": {
+        "path": "/opt/dcat-rf/fault_injection/providers.py",
+        "sha256": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "fault_injection.sites": {
+        "path": "/opt/dcat-rf/fault_injection/sites/__init__.py",
+        "sha256": "288d54112027dc820c53c30a29dd57459c9dad4b13f075512d48a7efc21c7f93"
+      },
+      "fault_injection.sites.fia28_query_partition": {
+        "path": "/opt/dcat-rf/fault_injection/sites/fia28_query_partition.py",
+        "sha256": "079b6a1f21a9fbf6582773afaa1fd1e8559dec4803a4124b68eb458cdaefcc1e"
+      },
+      "fault_injection.sites.gqa28": {
+        "path": "/opt/dcat-rf/fault_injection/sites/gqa28.py",
+        "sha256": "3f887d544ee6a10e3f0207a57953711dfe6161dab650dae28cfc855dcbe6d45d"
+      },
+      "fault_injection.sites.mla28": {
+        "path": "/opt/dcat-rf/fault_injection/sites/mla28.py",
+        "sha256": "0da8bc6cf22e0c411da93644aa4ce45459b94656ef88ba4377c192c3a91f8d3c"
+      },
+      "fault_injection.sites.norm18": {
+        "path": "/opt/dcat-rf/fault_injection/sites/norm18.py",
+        "sha256": "82a0237223e4ead74100f8a2a97f0a9b4298bb357a0fface53b645fbec508d18"
+      },
+      "fault_injection.sites.norm18_variance": {
+        "path": "/opt/dcat-rf/fault_injection/sites/norm18_variance.py",
+        "sha256": "bac56bc8f285aeff9168a469cc9c5457fdfc8466864475060b91096d9588a0b3"
+      },
+      "fault_injection.sites.projection39": {
+        "path": "/opt/dcat-rf/fault_injection/sites/projection39.py",
+        "sha256": "9d3eff116dbd6a3190f16af9449fd43363da0a72d805bd321ca7b3a7d209c836"
+      }
+    },
+    "status": "INSTALLED_WHEEL_IMPORTS_PROVEN"
+  },
+  "real_request": {
+    "id": "cmpl-b89f0d20352f013d",
+    "object": "text_completion",
+    "created": 1796253081,
+    "model": "acceptance",
+    "choices": [
+      {
+        "index": 0,
+        "text": "\n\nThe sky appears",
+        "logprobs": null,
+        "finish_reason": "length",
+        "stop_reason": null,
+        "token_ids": null,
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "system_fingerprint": "vllm-0.26.0-tp2-38144144",
+    "usage": {
+      "prompt_tokens": 9,
+      "total_tokens": 13,
+      "completion_tokens": 4,
+      "prompt_tokens_details": null
+    },
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "audit": [
+    {
+      "rank": 0,
+      "pid": 254,
+      "leases": 0,
+      "owners": 0,
+      "bindings": 0,
+      "wrappers": 0
+    },
+    {
+      "rank": 1,
+      "pid": 255,
+      "leases": 0,
+      "owners": 0,
+      "bindings": 0,
+      "wrappers": 0
+    }
+  ],
+  "status": "PASSED",
+  "transport_errors": []
+}

@@ -1,0 +1,81 @@
+# UTF-8 DemonCATPFI PRODUCT_ACCEPTANCE_ONLY
+# not exported: external.row2_faulty_requant
+# not exported: external.row2_param_perturb
+# not exported: 3.act_fn_output_fp16_round
+# not exported: 3.act_fn_output_mantissa3_round
+# not exported: external.row6_rope_clip4096
+# not exported: external.module_input_gain
+# not exported: external.mlp_output_rows
+# not exported: external.quant_result_saturation
+# not exported: quant.batch_shared_scale
+# not exported: 10.qmm_pertoken_scale_gain
+# not exported: 11.faulty_requant_half
+# not exported: external.row12_lm_head_weight
+# not exported: external.row14_int8_token_post
+# not exported: external.row14_int8_head_post
+# not exported: external.row14_fp8_token_post
+# not exported: external.row14_fp8_head_post
+# not exported: external.row14_int8_token_pre_saturating
+# not exported: external.row14_int8_head_pre_saturating
+# not exported: external.row14_fp8_token_pre_saturating
+# not exported: external.row14_fp8_head_pre_saturating
+# not exported: 15.alias_detach
+# not exported: external.conv3d_compute_downcast
+# not exported: 17.spatial_padding
+# not exported: external.conv3d_output_gain
+
+[ m31382e6170695f68616c66 ]
+desc = acceptance-only 未验收
+mechanism = 18.api_half
+fault_class = A.perturb
+variant = api_half
+aliases = 
+deployment_identity = BLUE_A2_QWEN38_TP2_ACCEPTANCE_SMOKE
+deployment_mode = PRODUCT_ACCEPTANCE_ONLY
+l3_record_sha256 = 057809a29f05cac141954a04df1a2d16a12ffb5f0f3f3a3f3d0a06508f601c8c
+acceptance_only = true
+acceptance_status = NOT_ACCEPTED
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+# not exported: external.row19_bf16_reverse_splitk
+# not exported: 20.buffer_substitute
+# not exported: 20.operator_input_precision_transform
+# not exported: external.row21_param_perturb
+# not exported: 22.wrong_row
+# not exported: 39.output_proxy
+# not exported: external.row24_exponential_noise
+# not exported: 26.fia_destination
+# not exported: 28.fia.query_partition_proxy
+# not exported: 18.variance_over4
+# not exported: 18.variance_under4
+# not exported: 31.scale_transfer_break
+# not exported: 31.dequant_requant_path
+# not exported: 32.conv3d_input_e4m3range_fakequant
+# not exported: external.conv3d_internal_recompute
+# not exported: external.row37_rounding_trunc
+# not exported: external.row38_entry_int8
+# not exported: external.row38_hccl_int8
+# not exported: 39.matmul_range
+# not exported: external.row40_in_block
+# not exported: external.row40_cross_block
+# not exported: 41.tail_column
+# not exported: 20.operator_input_precision_transform.bits4
+# not exported: 20.operator_input_precision_transform.bits2
+# not exported: 20.operator_input_precision_transform.to_fp16
+
+[ m3138 ]
+desc = 18 row alias
+mechanism = 18
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#

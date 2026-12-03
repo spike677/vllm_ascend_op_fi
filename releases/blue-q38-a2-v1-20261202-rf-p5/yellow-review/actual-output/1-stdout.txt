@@ -1,0 +1,74 @@
+会话=explicit 部署=873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7 模式=PRODUCT_ACCEPTANCE_ONLY
+{
+  "mechanism": "18.api_half",
+  "class_id": "A.perturb",
+  "coverage": [
+    {
+      "row": 18,
+      "type": "phenomenon"
+    }
+  ],
+  "aliases": [],
+  "parameters": {},
+  "fidelity": "当前api_half只缩放单元素，非FP16强转原机理",
+  "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+  "expected_effect": "三层效果按实际证据记录",
+  "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+  "implementation_status": "PENDING_REVIEW",
+  "semantic_role": "真实RMSNorm返回",
+  "transform": "当前api_half只缩放单元素，非FP16强转原机理",
+  "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+  "parameter_units": {},
+  "session": {
+    "session_name": "explicit",
+    "socket_path": "/evidence/dcat-18.api_half/session.sock",
+    "deployment_identity": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+    "mode": "PRODUCT_ACCEPTANCE_ONLY",
+    "deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+    "candidates": [
+      {
+        "profile": "smoke",
+        "status": "PRODUCT_CANDIDATE",
+        "mechanism": "18.api_half",
+        "mode": "PRODUCT_ACCEPTANCE_ONLY",
+        "product_qualified": false,
+        "range": {
+          "max_context": 1024,
+          "max_tokens": 4,
+          "max_num_seqs": 1,
+          "single_chunk": true,
+          "image_grid": null
+        },
+        "named_variant": "18.api_half",
+        "registration_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+        "admission_record_sha256": null,
+        "registration_issue": null,
+        "external_provider": null
+      }
+    ]
+  },
+  "registration": {
+    "mechanism": "18.api_half",
+    "class_id": "A.perturb",
+    "deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+    "deployment_id": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+    "deployment_identity": "BLUE_A2_QWEN38_TP2_ACCEPTANCE_SMOKE",
+    "mode": "PRODUCT_ACCEPTANCE_ONLY",
+    "implementation_status": "CPU_PASSED",
+    "applicability": "ACCEPTANCE_REQUIRED",
+    "qualification_granted": false,
+    "range": {
+      "max_context": 1024,
+      "max_tokens": 4,
+      "max_num_seqs": 1,
+      "single_chunk": true,
+      "image_grid": null
+    },
+    "registration_sha256": "057809a29f05cac141954a04df1a2d16a12ffb5f0f3f3a3f3d0a06508f601c8c"
+  },
+  "applicability": "ACCEPTANCE_REQUIRED",
+  "applicability_label": "待验收",
+  "resolved_targets": [],
+  "resolved_target_count": 0,
+  "census": null
+}

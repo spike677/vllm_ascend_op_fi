@@ -1,0 +1,35 @@
+[
+  {
+    "command": "list fault (all) values (true)",
+    "registry_arguments": [
+      "list",
+      "--all"
+    ],
+    "scope": "INSTALLED_CPU_STATIC_NO_SESSION",
+    "exit": 0,
+    "stdout": "会话=无 部署=未连接 模式=STATIC\r\nW.quant\r\n  external.row2_faulty_requant  NO_CURRENT_L3_RECORD\r\nW.perturb\r\n  external.row2_param_perturb  NO_CURRENT_L3_RECORD\r\n  external.row12_lm_head_weight  NO_CURRENT_L3_RECORD\r\n  external.row21_param_perturb  NO_CURRENT_L3_RECORD\r\nA.precision\r\n  3.act_fn_output_fp16_round  NO_CURRENT_L3_RECORD\r\n  3.act_fn_output_mantissa3_round  NO_CURRENT_L3_RECORD\r\n  20.operator_input_precision_transform  NO_CURRENT_L3_RECORD\r\n  32.conv3d_input_e4m3range_fakequant  NO_CURRENT_L3_RECORD\r\n  20.operator_input_precision_transform.bits4  NO_CURRENT_L3_RECORD\r\n  20.operator_input_precision_transform.bits2  NO_CURRENT_L3_RECORD\r\n  20.operator_input_precision_transform.to_fp16  NO_CURRENT_L3_RECORD\r\nI.address\r\n  external.row6_rope_clip4096  NO_CURRENT_L3_RECORD\r\n  22.wrong_row  NO_CURRENT_L3_RECORD\r\nA.perturb\r\n  external.module_input_gain  NO_CURRENT_L3_RECORD\r\n  18.api_half  NO_CURRENT_L3_RECORD\r\n  18.variance_over4  NO_CURRENT_L3_RECORD\r\n  18.variance_under4  NO_CURRENT_L3_RECORD\r\nO.perturb\r\n  external.mlp_output_rows  NO_CURRENT_L3_RECORD\r\n  external.conv3d_output_gain  NO_CURRENT_L3_RECORD\r\n  39.output_proxy  NO_CURRENT_L3_RECORD\r\nA.quant\r\n  external.quant_result_saturation  NO_CURRENT_L3_RECORD\r\n  quant.batch_shared_scale  NO_CURRENT_L3_RECORD\r\n  10.qmm_pertoken_scale_gain  NO_CURRENT_L3_RECORD\r\n  11.faulty_requant_half  NO_CURRENT_L3_RECORD\r\n  31.scale_transfer_break  NO_CURRENT_L3_RECORD\r\n  31.dequant_requant_path  NO_CURRENT_L3_RECORD\r\n  external.row37_rounding_trunc  NO_CURRENT_L3_RECORD\r\nK.precision\r\n  external.row14_int8_token_post  NO_CURRENT_L3_RECORD\r\n  external.row14_int8_head_post  NO_CURRENT_L3_RECORD\r\n  external.row14_fp8_token_post  NO_CURRENT_L3_RECORD\r\n  external.row14_fp8_head_post  NO_CURRENT_L3_RECORD\r\n  external.row14_int8_token_pre_saturating  NO_CURRENT_L3_RECORD\r\n  external.row14_int8_head_pre_saturating  NO_CURRENT_L3_RECORD\r\n  external.row14_fp8_token_pre_saturating  NO_CURRENT_L3_RECORD\r\n  external.row14_fp8_head_pre_saturating  NO_CURRENT_L3_RECORD\r\nM.storage\r\n  15.alias_detach  NO_CURRENT_L3_RECORD\r\n  20.buffer_substitute  NO_CURRENT_L3_RECORD\r\n  26.fia_destination  NO_CURRENT_L3_RECORD\r\nO.precision\r\n  external.conv3d_compute_downcast  NO_CURRENT_L3_RECORD\r\n  external.conv3d_internal_recompute  NO_CURRENT_L3_RECORD\r\nO.param\r\n  17.spatial_padding  NO_CURRENT_L3_RECORD\r\nO.accumulate\r\n  external.row19_bf16_reverse_splitk  NO_CURRENT_L3_RECORD\r\n  28.fia.query_partition_proxy  NO_CURRENT_L3_RECORD\r\n  39.matmul_range  NO_CURRENT_L3_RECORD\r\nR.perturb\r\n  external.row24_exponential_noise  NO_CURRENT_L3_RECORD\r\nC.comm\r\n  external.row38_entry_int8  NO_CURRENT_L3_RECORD\r\n  external.row38_hccl_int8  NO_CURRENT_L3_RECORD\r\nK.address\r\n  external.row40_in_block  NO_CURRENT_L3_RECORD\r\n  external.row40_cross_block  NO_CURRENT_L3_RECORD\r\nK.storage\r\n  41.tail_column  NO_CURRENT_L3_RECORD\r\n",
+    "stderr": ""
+  },
+  {
+    "command": "list fault (class) values (A.precision)",
+    "registry_arguments": [
+      "list",
+      "--class",
+      "A.precision"
+    ],
+    "scope": "INSTALLED_CPU_STATIC_NO_SESSION",
+    "exit": 0,
+    "stdout": "会话=无 部署=未连接 模式=STATIC\r\n",
+    "stderr": ""
+  },
+  {
+    "command": "query fault",
+    "registry_arguments": [
+      "status"
+    ],
+    "scope": "INSTALLED_CPU_STATIC_NO_SESSION",
+    "exit": 5,
+    "stdout": "{\r\n  \"error\": \"NO_PRODUCT_SESSION\",\r\n  \"exit_code\": 5\r\n}\r\n",
+    "stderr": ""
+  }
+]
