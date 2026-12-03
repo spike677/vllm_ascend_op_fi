@@ -93,6 +93,7 @@ def package(records, large, output, archive, delivery_tag):
         cp(HERE / name, Path('build-tools') / name)
     cp(HERE / 'verify_p5b_delivery.py', 'verify_delivery.py')
     cp(REPO / 'tools/bind_acceptance_frontend.py', 'tools/bind_acceptance_frontend.py')
+    cp(REPO / 'tools/check_q38_candidate_install.py', 'tools/check_q38_candidate_install.py')
     cp(REPO / 'tools/generate_p5b_yellow_review.py', 'build-tools/generate_p5b_yellow_review.py')
     for path in DOCS.iterdir():
         if path.is_file() and (path.name.startswith(('v1-', 'r7-', 'P5-B-')) or path.name == 'p4-regression-plan.json'):
