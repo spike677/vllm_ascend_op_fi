@@ -1,0 +1,104 @@
+{
+  "schema": "dcat.night.window.independent-review.v1",
+  "archive_sha256": "06251c90de82901d6d05074b166b185941a5fd294387af55b807340b4934ab52",
+  "files_verified": 43,
+  "window": {
+    "schema": "dcat.night.window.v1",
+    "kind": "range",
+    "profile": "text",
+    "status": "FAILED",
+    "started_at": "2026-12-03T17:30:50.876890+00:00",
+    "home_free_before": 158399066112,
+    "tool_manifest_sha256": "b10000cd0a4fdd41127a1c2328b09f2a94ee0c3d81e9a3cce8db6f334e03994a",
+    "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+    "steps": [
+      {
+        "time": "2026-12-03T17:31:07.984210+00:00",
+        "service_status": "STARTING"
+      },
+      {
+        "time": "2026-12-03T17:36:26.483371+00:00",
+        "service_status": "SERVING"
+      },
+      {
+        "time": "2026-12-03T17:54:43.941840+00:00",
+        "service_status": "FAILED"
+      }
+    ],
+    "container_id": "60ebc916d2d6c31dff651a0f0a2cc596ceb66cd8c17e2fd83aea3b2e6193c98e",
+    "service_status": "FAILED",
+    "container_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 1,
+      "Error": "",
+      "StartedAt": "2026-12-03T17:30:52.725233282Z",
+      "FinishedAt": "2026-12-03T17:54:44.546934272Z"
+    },
+    "ended_at": "2026-12-03T17:54:50.133348+00:00",
+    "isolation_removed": true,
+    "originals_preserved": true
+  },
+  "items": [
+    {
+      "mechanism": "external.quant_result_saturation",
+      "scenario": "generation256",
+      "source": "/home/dcat-overnight-20261203/range-text-q1796319049206861325/service/range-external.quant_result_saturation-generation256/result.json",
+      "sha256": "227ce6197f18400d6c7ecdaeb3cea98851593599b11572ecbc0aa6c4cd1c3089",
+      "observed_status": "REQUEST_ERROR_OBSERVED",
+      "qualification_granted": false,
+      "effects": [],
+      "usage": [],
+      "rank_counts": [
+        {
+          "rank": 0,
+          "state": "UNKNOWN",
+          "counters": null
+        },
+        {
+          "rank": 1,
+          "state": "UNKNOWN",
+          "counters": null
+        }
+      ],
+      "completed_requests": 0,
+      "readiness_before_clean": {
+        "ready": false,
+        "http_status": 503,
+        "recovery_required": true
+      },
+      "concurrency": {
+        "maximum_in_request_scope": 1,
+        "events": [
+          {
+            "index": 0,
+            "event": "enter",
+            "queued": 1970545.575404611,
+            "at": 1970545.575434431
+          },
+          {
+            "index": 0,
+            "event": "exit",
+            "at": 1971445.593411966
+          }
+        ]
+      },
+      "review": "ISSUES_RECORDED",
+      "issues": [
+        "SERVICE_ISOLATED:RuntimeError('HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\\\"error\\\\\":{\\\\\"message\\\\\":\\\\\"Call to collective_rpc method failed: Worker failed with error \\'SUITE_PREVIOUS_RUNTIME_NOT_RELEASED\\', please check the stack trace above for the root cause\\\\\",\\\\\"type\\\\\":\\\\\"InternalServerError\\\\\",\\\\\"param\\\\\":null,\\\\\"code\\\\\":500}}\", \"body_truncated\": false}')",
+        "OFF_NOT_EXACT",
+        "HEALTH_NOT_EXACT",
+        "COUNTS_UNKNOWN",
+        "COUNTERS_UNKNOWN_RANK:0",
+        "COUNTERS_UNKNOWN_RANK:1",
+        "RECOVERY_PROOF_INCOMPLETE"
+      ]
+    }
+  ],
+  "qualification_granted": false
+}
