@@ -37,3 +37,5 @@ row14的256-token场景也完成：25-token输入，16站点×256步=各rank4096
 row14三场景已完成。双请求各4token：2×4×16=各rank128调用/区域，累计区域读取288次，failed=0；两个输出均有变化、OFF/health精确、清理审计归零。宿主maximum_in_request_scope=1，仍是串行队列，不作为模型并行证据。三份独立KV审查分别为night-row14-long/generation256/concurrent2-kv-review-20261204.json。
 
 第七窗口已关闭：174文件逐SHA复核，归档SHA b5113afd136bea2b797eaa34d6d2b15cb68010a86226f8efb2628b944dd80aa4。量化饱和双提交、row14三场景通过观察复核；alias15长输入在后续prefill触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，引擎退出，不记恢复。row14三份KV报告在本地解包后独立重新计算，与远端报告全部一致（night-row14-local-replay-20261204.json）。新窗口继续alias15其余场景，未重跑失败。累计22场景，15复核无问题、7失败；全为范围观察，无新增资格。
+
+第八窗口：alias15的256生成和双提交效果及恢复复核通过；16站点×256步，各rank4096次调用，changed=applied=consumed=restored，failed=0。row19_bf16_reverse_splitk长输入在后续prefill触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，两rank回传同一守卫，引擎退出，恢复未证明。70文件独立SHA核对，归档SHA 4da6e66048917e13d68d83c42d36ebab22d5e71d7299e0304b6297d8bf9f1d0d；详见night-range-window8-review-20261204.json。下一窗口继续row19其余场景，产品不变。
