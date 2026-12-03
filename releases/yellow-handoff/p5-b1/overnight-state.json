@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T17:32:27.611119+00:00",
+  "updated_at": "2026-12-03T17:49:12.721491+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -99,6 +99,13 @@
       "tests": 6,
       "qualification_granted": false,
       "note": "Candidate aggregator only; frozen kit and TP4 NPU unchanged."
+    },
+    "range_control_preflight": {
+      "status": "PASSED",
+      "source_zip_sha256": "005863f72fea70f2dd3f152949bfb31b2933d087644fda32da5493cc51b96ea3",
+      "cpu_tests_passed": 9,
+      "nodevice_evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r6-20261204.json",
+      "product_changed": false
     }
   },
   "active_window": "/home/dcat-overnight-20261203/range-text-q1796319049206861325",
@@ -2444,24 +2451,32 @@
         {
           "time": "2026-12-03T17:31:07.984210+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T17:36:26.483371+00:00",
+          "service_status": "SERVING"
         }
       ],
       "container_id": "60ebc916d2d6c31dff651a0f0a2cc596ceb66cd8c17e2fd83aea3b2e6193c98e",
-      "service_status": "STARTING",
+      "service_status": "SERVING",
       "root": "/home/dcat-overnight-20261203/range-text-q1796319049206861325",
-      "window_sha256": "42b1f5356f1a3682abddcfd794ef86c475d21f81e770611095e0499f3c0135f5"
+      "window_sha256": "aee84dca2f4460e517951b0d8f81fdcc0da36f48f970d371816a3380dfba2e9d",
+      "range_status": "RUNNING",
+      "observations": [],
+      "range_sha256": "bad48893d506d7a178da4f235362a1c795a940b5f2abd8b9e87b2bd2dd9a1ef1"
     }
   ],
   "owner_stop": false,
   "night_queue": {
-    "status": "RUNNING",
-    "root": "/home/dcat-overnight-20261203/night-queue-r3",
-    "pid": 3452188,
-    "source": "night-tools-r5",
-    "source_zip_sha256": "c0ae08102116bcc6d69234659ea1c129a3a893ac585ff749bcf18a0649e8d0dd",
-    "previous_queue": "night-queue-r2",
+    "status": "WAITING_EXISTING_WINDOW",
+    "root": "/home/dcat-overnight-20261203/night-queue-r4",
+    "pid": 13745,
+    "source": "night-tools-r6",
+    "source_zip_sha256": "005863f72fea70f2dd3f152949bfb31b2933d087644fda32da5493cc51b96ea3",
+    "previous_queue": "night-queue-r3",
     "current_window_source_unchanged": true,
-    "updated_at": "2026-12-03T16:09:47.578482+00:00"
+    "updated_at": "2026-12-03T17:48:57.210528+00:00",
+    "handover_evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-queue-r4-handover-20261204.json"
   },
   "range_review": {
     "completed_observations": 16,

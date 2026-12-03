@@ -1,5 +1,5 @@
 """Night range probe using unchanged released Worker and reference clients."""
-import hashlib, json, os, shutil, subprocess, sys, time, traceback, urllib.request
+import hashlib, json, os, shutil, subprocess, sys, time, traceback, urllib.request, threading
 from pathlib import Path
 from product_http_probe import HTTPExecutor
 from range_plan import representatives,profile
@@ -69,19 +69,22 @@ def run():
         if task_profile=='vision':
             from tools.effect_visual_runner import fixture_images
             images,image_ids=fixture_images();report['image_identities']=image_ids
-        state=dict(pending=0,uncertain=0)
+        state=dict(pending=0,uncertain=0);request_lock=threading.Lock()
         def send(prompt,sampling=None):
             settings=dict(temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True)
             if sampling is not None:
                 settings.update(sampling,return_token_ids=True,return_tokens_as_token_ids=True)
                 settings['ignore_eos']=True
-            state['pending']+=1
+            with request_lock:state['pending']+=1
             try:
                 if images:
                     return ex.post('/v1/chat/completions',visual_payload(prompt,images[0],settings))
                 return ex.post('/v1/completions',dict(model='acceptance',prompt=prompt,**settings))
-            except BaseException:state['uncertain']+=1;raise
-            finally:state['pending']-=1
+            except BaseException:
+                with request_lock:state['uncertain']+=1
+                raise
+            finally:
+                with request_lock:state['pending']-=1
         canary='Describe this image briefly.' if images else 'Explain briefly why the sky appears blue.'
         boot('capture_start');send(canary);captured=boot('capture_stop')
         if len(captured)!=2 or [r['tokens'] for r in captured[0]]!=[r['tokens'] for r in captured[1]]:

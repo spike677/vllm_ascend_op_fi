@@ -37,6 +37,25 @@ def archived_snapshots(path):
                     snapshots[rank].append({'_request_evidence':row['evidence']})
             if count!=len(expected):raise ValueError('EVIDENCE_MISSING_RECORD')
     return snapshots
+def batch_controls(document):
+    """Independent per-ordinal comparison of the three concurrent control groups."""
+    count=document['scenario']['concurrency']
+    def indexed(key):
+        rows=document.get(key,[])
+        mapping={r.get('index'):r for r in rows}
+        if len(rows)!=count or len(mapping)!=count or set(mapping)!=set(range(count)):
+            raise ValueError('BATCH_CONTROL_GROUP_INCOMPLETE:'+key)
+        if key!='fault' and any('response' not in r for r in mapping.values()):
+            raise ValueError('BATCH_CONTROL_RESPONSE_MISSING:'+key)
+        return mapping
+    baseline=indexed('baseline_batch');repeat=indexed('baseline_batch_repeat')
+    off=indexed('off_batch');fault=indexed('fault')
+    same=lambda left:all(norm(left[i]['response'])==norm(baseline[i]['response']) for i in range(count))
+    return dict(baseline_exact=same(repeat),off_exact=same(off),
+                effects=[norm(fault[i]['response'])!=norm(baseline[i]['response'])
+                         if 'response' in fault[i] else None for i in range(count)])
+
+
 def review(path):
     d=json.loads(path.read_bytes());issues=[];result=dict(mechanism=d['mechanism'],scenario=d['scenario']['name'],
         source=str(path),sha256=sha(path),observed_status=d['status'],qualification_granted=False)
@@ -45,8 +64,22 @@ def review(path):
     fault=[r['response'] for r in d.get('fault',[]) if 'response' in r]
     result['effects']=[norm(r)!=norm(d['baseline']) for r in fault]
     result['usage']=[r.get('usage') for r in fault]
+    batch=None
+    if d.get('profile')=='b8' and d['scenario']['concurrency']>1:
+        try:
+            batch=batch_controls(d);result['effects']=batch['effects']
+            result['concurrent_baseline_exact']=batch['baseline_exact']
+            result['effect_comparison']='MATCHED_CONCURRENT_REQUEST_ORDINAL'
+            if not batch['baseline_exact']:
+                issues.append('BATCH_BASELINE_NOT_REPRODUCIBLE')
+                result['effect_comparison']='CONCURRENT_BASELINE_UNSTABLE_NO_CAUSAL_CLAIM'
+        except ValueError as error:
+            issues.append(str(error));result['effects']=[]
+            result['effect_comparison']='CONCURRENT_CONTROL_UNPROVEN'
     for key,ref in [('off','baseline'),('health','baseline_health')]:
-        if key not in d or ref not in d or norm(d[key])!=norm(d[ref]):issues.append(key.upper()+'_NOT_EXACT')
+        if key=='off' and d.get('profile')=='b8' and d['scenario']['concurrency']>1:
+            if not batch or not batch['off_exact']:issues.append('OFF_NOT_EXACT')
+        elif key not in d or ref not in d or norm(d[key])!=norm(d[ref]):issues.append(key.upper()+'_NOT_EXACT')
     q=d.get('query',{}).get('result',{});ranks=q.get('ranks',[])
     if d.get('enable',{}).get('exit_code')==0:
         if {r.get('rank') for r in ranks}!={0,1} or len(ranks)!=2:issues.append('RANK_COUNTS_INCOMPLETE')

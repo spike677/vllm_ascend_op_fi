@@ -3,6 +3,7 @@ import json,os,threading,time,traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from range_plan import scenarios
+from range_batch_control import concurrent_control,paired_deltas,controls_equal
 
 SHORT='List the integers from 1 to 100 in order, separated by commas. Continue until the list is complete.'
 LONG=('The blue notebook contains observations of rain, clouds, rivers and forests. '*260)+ '\nSummarize the notebook in one sentence.'
@@ -48,7 +49,14 @@ def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
             try:
                 record['capabilities']=client.capabilities()
                 # Baseline and post-clean have identical prompt and sampling.
-                record['baseline']=send(prompt,sampling);record['baseline_health']=send(canary,dict(logprobs=5))
+                if item['profile']=='b8' and scenario['concurrency']>1:
+                    record['baseline_batch']=concurrent_control(send,prompt,sampling,scenario['concurrency'])
+                    record['baseline_batch_repeat']=concurrent_control(send,prompt,sampling,scenario['concurrency'])
+                    record['baseline_batch_exact']=controls_equal(record['baseline_batch_repeat'],record['baseline_batch'],choices)
+                    record['baseline']=record['baseline_batch'][0]['response']
+                    record['effect_comparison']='MATCHED_CONCURRENT_REQUEST_ORDINAL'
+                else:record['baseline']=send(prompt,sampling)
+                record['baseline_health']=send(canary,dict(logprobs=5))
                 if item['profile']=='8k' and scenario['long_prompt'] and not 4096 < record['baseline']['usage']['prompt_tokens'] < 8192:
                     raise ValueError('RANGE_8K_THRESHOLD_NOT_CROSSED')
                 enabled=session.dispatch(dict(schema='demoncat.product.cli.v1',action='enable',mechanism=name),principal=0)
@@ -86,10 +94,18 @@ def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
                     clean=record.get('clean',{})
                     if record.get('clean_error') or clean.get('exit_code',0)!=0 or record['readiness_after_clean'].get('recovery_required'):
                         raise ValueError('RANGE_RECOVERY_NOT_PROVEN')
-                    record['off']=send(prompt,sampling);record['health']=send(canary,dict(logprobs=5))
-                    record['off_exact']=choices(record['off'])==choices(record['baseline'])
+                    if 'baseline_batch' in record:
+                        record['off_batch']=concurrent_control(send,prompt,sampling,scenario['concurrency'])
+                        record['off']=record['off_batch'][0]['response']
+                        record['off_exact']=controls_equal(record['off_batch'],record['baseline_batch'],choices)
+                        record['effects']=paired_deltas(record.get('fault',[]),record['baseline_batch'],choices)
+                        if not record['baseline_batch_exact']:record['effect_comparison']='CONCURRENT_BASELINE_UNSTABLE_NO_CAUSAL_CLAIM'
+                    else:
+                        record['off']=send(prompt,sampling)
+                        record['off_exact']=choices(record['off'])==choices(record['baseline'])
+                        record['effects']=[choices(r['response'])!=choices(record['baseline']) if 'response' in r else None for r in record.get('fault',[])]
+                    record['health']=send(canary,dict(logprobs=5))
                     record['health_exact']=choices(record['health'])==choices(record['baseline_health'])
-                    record['effects']=[choices(r['response'])!=choices(record['baseline']) if 'response' in r else None for r in record.get('fault',[])]
                     record['usage']=[r['response'].get('usage') for r in record.get('fault',[]) if 'response' in r]
                     if not record['off_exact'] or not record['health_exact']:raise ValueError('RANGE_OFF_HEALTH_NOT_EXACT')
                 except Exception as error:record.update(recovery_error=repr(error),stop_service=True)
