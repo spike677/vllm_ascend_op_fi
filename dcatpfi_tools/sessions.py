@@ -74,7 +74,8 @@ def write_session(path,name,cli,records,output=None):
     s,info=handshake(cli,path)
     matches=match_records(records,info)
     import datetime
-    row=dict(schema='demoncat.session.v1',session_name=name,socket_path=str(path),deployment_id=matches[0]['deployment_id'] if matches else info['deployment_sha256'],deployment_identity=matches[0]['deployment_identity'] if matches else info['deployment_sha256'],deployment_sha256=info['deployment_sha256'],mode=info['mode'],service_uid=s.st_uid,service_gid=s.st_gid,socket_inode=s.st_ino,pid=None,started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    selected=matches[0] if matches else {}
+    row=dict(schema='demoncat.session.v1',session_name=name,socket_path=str(path),deployment_id=selected.get('deployment_id',info['deployment_sha256']),deployment_identity=selected.get('deployment_identity',info['deployment_sha256']),deployment_sha256=info['deployment_sha256'],mode=info['mode'],service_uid=s.st_uid,service_gid=s.st_gid,socket_inode=s.st_ino,pid=None,started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
     dst=Path(output) if output else directory()/(name+'.json');dst.parent.mkdir(parents=True,exist_ok=True,mode=0o750)
     if dst.parent.is_symlink() or dst.is_symlink():raise Refusal('SESSION_SYMLINK_REFUSED',5)
     os.chmod(dst.parent,0o750)

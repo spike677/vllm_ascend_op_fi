@@ -3,6 +3,8 @@ import copy
 import io
 import json
 import unittest
+import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 from dcatpfi_tools import registry,sessions
@@ -27,6 +29,15 @@ class UnverifiedFrontend(unittest.TestCase):
         self.assertTrue(row['live_projection_only']);self.assertFalse(row['qualification_granted'])
         self.assertNotIn('registration_sha256',row);self.assertNotIn('admission',row)
         self.assertEqual(row['implementation_status'],'UNVERIFIED_ENVIRONMENT')
+
+    def test_unverified_session_uses_live_deployment_without_formal_record_fields(self):
+        observed=SimpleNamespace(st_uid=1000,st_gid=1000,st_ino=123)
+        with tempfile.TemporaryDirectory() as temp,patch.object(sessions,'handshake',return_value=(observed,self.info)):
+            path=Path(temp)/'session.json'
+            row=sessions.write_session('/fixture','unverified','cli',[],output=path)
+            self.assertEqual(row['deployment_id'],self.info['deployment_sha256'])
+            self.assertEqual(json.loads(path.read_text())['deployment_identity'],self.info['deployment_sha256'])
+            self.assertNotIn('qualification_granted',row)
 
     def test_all_frontend_verbs_show_unverified_difference_and_allow_technical_pass(self):
         def invoke(*args):return dict(mechanism='18.api_half',result=dict(environment_admission=self.environment,product_qualified=False))

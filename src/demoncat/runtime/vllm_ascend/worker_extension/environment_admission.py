@@ -121,7 +121,7 @@ def observe_callable(worker, item):
     value = _target(worker, item)
     if type(value) is types.MethodType:
         owner = value.__self__
-        class_value = inspect.getattr_static(type(owner), value.__func__.__name__, None)
+        class_value = inspect.getattr_static(type(owner), item['attribute'].rsplit('.',1)[-1], None)
         if class_value is not value.__func__:
             raise ValueError('TARGET_INSTANCE_WRAPPER_UNREVIEWED')
         value = value.__func__

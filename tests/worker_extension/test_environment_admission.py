@@ -12,6 +12,12 @@ class Layer:
         raise AssertionError('The observer must never call the target')
 
 
+class RenamedLayer:
+    def implementation(self, x):
+        raise AssertionError('Do not execute a reviewed target')
+    forward = implementation
+
+
 class EnvironmentAdmission(unittest.TestCase):
     def setUp(self):
         self.layer = Layer()
@@ -68,3 +74,13 @@ class EnvironmentAdmission(unittest.TestCase):
         result=a.decision(self.worker,'18.api_half',self.env,self.env,self.env.keys(),self.spec,{}, {})
         self.assertTrue(result['qualification_granted'])
         self.assertEqual(result['environment_status'],'VERIFIED_ENVIRONMENT')
+
+    def test_class_alias_checks_same_attribute_not_function_spelling(self):
+        self.layer=RenamedLayer()
+        self.worker.model_runner.model.named_modules=lambda:iter([('norm',self.layer)])
+        observed=a.observe_callable(self.worker,self.target)
+        self.assertTrue(observed['qualname'].endswith('RenamedLayer.implementation'))
+        import types
+        self.layer.forward=types.MethodType(Layer.forward,self.layer)
+        with self.assertRaisesRegex(ValueError,'INSTANCE_WRAPPER'):
+            a.observe_callable(self.worker,self.target)
