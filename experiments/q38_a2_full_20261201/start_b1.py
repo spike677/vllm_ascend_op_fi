@@ -59,10 +59,15 @@ for name,item in manifest.items():
 log=(root/'controller.log').open('w')
 p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(source/'experiments/q38_a2_full_20261201/b1_controller.py'),str(root)],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
 print(json.dumps(dict(root=str(root),pid=p.pid)))
-'''.replace('PAYLOAD',repr(base64.b64encode(archive.read_bytes()).decode())).replace('SHA',repr(record['archive_sha256']))
+'''.replace('SHA',repr(record['archive_sha256'])).replace('PAYLOAD',repr(base64.b64encode(archive.read_bytes()).decode()))
+    # Substitute metadata before inserting arbitrary base64: its alphabet can
+    # contain the placeholder text. Compile before any remote side effect.
+    compile(script,'b1-launch-transfer','exec')
     run=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=script,text=True,capture_output=True)
-    if run.returncode:raise RuntimeError(run.stderr)
-    result=dict(json.loads(run.stdout),**record,p5b_review_sha256=hashlib.sha256(review.read_bytes()).hexdigest(),status='LAUNCHED')
+    if run.returncode:
+        (output/'launch-error.txt').write_text(run.stderr,encoding='utf8')
+        raise RuntimeError('B1_LAUNCH_FAILED:'+run.stderr[-1200:])
+    result={**record,**json.loads(run.stdout),'p5b_review_sha256':hashlib.sha256(review.read_bytes()).hexdigest(),'launcher_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'status':'LAUNCHED'}
     (output/'launch.json').write_text(json.dumps(result,indent=2)+'\n');return result
 
 if __name__=='__main__':
