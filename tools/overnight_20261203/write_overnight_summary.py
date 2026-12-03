@@ -11,7 +11,7 @@ summary=state['range_review'];tasks=state['tasks']
 readonly=state.get('readonly_review',{})
 qwen_note=(f"独立复核完成：{readonly['qwen']['directly_applicable']}项源码/目标检查通过，{readonly['qwen']['needs_adaptation']}项需适配；两个rank一致。仅只读证据，不授予资格"
            if 'qwen' in readonly else tasks.get('readonly_census',{}).get('status','PENDING'))
-v2_note=(f"独立复核完成，Qwen静态技术模板对照：{readonly['v2']['technical_reference_counts']}；两个rank一致。静态匹配不代替V2模型路由；18/22另经实际站点审查进入开发单循环"
+v2_note=(f"独立复核完成，Qwen静态技术模板对照：{readonly['v2']['technical_reference_counts']}；两个rank一致。静态匹配不代替V2模型路由；18/22/39op另经实际站点审查完成开发单循环"
          if 'v2' in readonly else tasks.get('v2_readonly',{}).get('status','PENDING'))
 v2_dev=state.get('development_reviews',{}).get('v2_single_cycles',{})
 v2_dev_note=('18/22/39op三项已独立复核；每rank applied=220/108/332，failed=0，字节恢复、OFF/health及审计清零通过。18/22仅logprob变化，39op文本/token变化；各一owner一循环，不登记'
@@ -20,7 +20,7 @@ cases=[v for item in progress['items'] for v in item['scenarios'].values()]
 counts=Counter(v['status'] for v in cases)
 assert len(cases)==60 and summary['completed_observations']==progress['independently_reviewed_cases']
 stamp=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M:%S +08:00')
-lines=['# 夜间结果快照（继续执行中）','',f'生成于 {stamp}。计数由逐项原件复核生成；当前运行状态见 overnight-state.json。未完成项不记通过。','',
+lines=['# 夜间结果快照','',f'生成于 {stamp}。计数由逐项原件复核生成；当前运行状态见 overnight-state.json。未完成项不记通过。','',
 '| 项目 | 状态与证据 |','|---|---|',
 '| P5-B.1 | 已推送；标签 blue-q38-a2-v1-p5-b1-20261203-r1；发行提交115731cc790085eed480838eef9117f517109a3d；ZIP SHA ad60f0ae93a563ac8e83294d10808dbd167a11dbb9caa63431508e65b0aec26c |',
 '| 截图版本 | demo-freeze-20261203.json SHA bcf9a5be9be505991aa6598b1a5c41bfd092b76f41545e123c3c6eda6992b7f6；套件后12文件SHA核对通过。服务未启动，明早须负责人确认并再次验SHA |',

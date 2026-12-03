@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T22:49:00.549050+00:00",
+  "updated_at": "2026-12-03T23:25:46.130497+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -62,7 +62,7 @@
       "status": "CPU_PASSED_NOT_RELEASED",
       "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-cpu-20261203.json",
       "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852",
-      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION",
+      "execution_state": "CPU_CANDIDATE_COMPLETE_NOT_RELEASED",
       "latest_cpu_tests": 8,
       "unknown_model_family_rejected": true,
       "moe_role_evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\night-v2-moe-semantic-selection-20261204.json"
@@ -2854,6 +2854,13 @@
       "time": "2026-12-03T22:48:51.160413+00:00",
       "status": "DRAFT_READY",
       "evidence": "v11-adapter-contracts-draft-20261204.md"
+    },
+    {
+      "key": "MORNING_STATE_SUMMARY_RECONCILED_20261204",
+      "event": "STATE_SUMMARY_RECONCILED",
+      "time": "2026-12-03T23:25:30.985938+00:00",
+      "status": "COMPLETE",
+      "note": "Replaced superseded V2 planner-pending note with final window27 review; no new test or qualification."
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -5363,9 +5370,11 @@
       "qualification_granted": false,
       "product_route_ready": [
         "18.api_half",
-        "22.wrong_row"
+        "22.wrong_row",
+        "39.output_proxy"
       ],
-      "note": "Three Qwen static-function matches are row24 and two row38 variants; their V2 product routes are not adapted. 39op planner subclass omission is under CPU/no-device correction."
+      "note": "Three Qwen static-function matches are row24 and two row38 variants; their V2 product routes remain unadapted. The 39op planner subclass omission was corrected in the tool, and 18/22/39op each completed one A2 TP2 development cycle in window27; no qualification granted.",
+      "development_review_path": "docs/worker_core_v1/q38_a2_full_20261201/night-v2-single-cycle-review-20261204.json"
     }
   },
   "development_reviews": {
@@ -5397,7 +5406,7 @@
   },
   "sync_health": {
     "status": "OK",
-    "last_success_at": "2026-12-03T22:49:00.549050+00:00",
+    "last_success_at": "2026-12-03T23:25:46.130497+00:00",
     "consecutive_errors": 0
   },
   "active_window_observation_stale": false,
