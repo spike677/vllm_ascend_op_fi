@@ -17,3 +17,9 @@
 后续候选方向仅作记录：row3若要支持更大范围，应评估保持全BF16位模式等价的参考计算优化，不能删除逐元素校验；公共请求映射若要支持多段prefill，需要对真实调度阶段、输入行归属和恢复边界重新验证，不能只删除守卫。今晚不据此修改已发布版本，也不把建议当作修复完成。
 
 第四窗口补充：18.api_half 的256-token与双请求场景均完成效果、计数、恢复和资源清零复核。256步各rank共41216次调用，changed=41199，failed=0；少于applied的17次是未发生数值变化。双请求仍被宿主串行化。external.mlp_output_rows 的长输入也触发 PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED（同一后续prefill守卫），引擎退出，恢复未证明；原件日志SHA e937935ce1d20e313326c0509d5ba3b5d3fb205f6f9c9178ee34deef127cfd8b。第四窗口123文件全部SHA复核，归档SHA d4f7238781897e7c1d2e3279f74aaf6c0a000fafc8bad6a228bf9a87f4bd92ae。
+
+## KV 原件的后续审查口径
+
+row14/row40 的 query.events 是按真实 writer 调用记录的 call_events；region_events 是租约区域，不等于调用次数。reader_observations 是区域读取次数，readers 保存首个真实消费证明，不能把任一字段直接当成模型步骤数。审查时按 request_id＋site 汇总调用，结合 slot_mapping、实际分段prefill和decode步数核对；再逐区域检查消费、request释放前字节恢复、租约归零和双rank请求关联。row40 的不适用首步可以 observed=1、eligible/applied=0，不计作已注入；没有原件证明的步数保持未知。此段仅规定审查方法，不是尚未运行的KV范围通过结论。
+
+第五窗口补充：MLP输出的256生成与双提交复核通过，256步×64站点=各rank16384次应用/消费/恢复。量化结果饱和项的长输入最终在第二prefill段触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED；首段等待时的两个非阻塞栈在numeric_change CPU效果统计，仅记录耗时采样，不能把它写成最终超时原因。86文件独立SHA核对，归档SHA dd15955a55700f1dda25a47e5cdfe9ba32b09c86101eb6c299883eda74556280，见night-range-window5-review-20261204.json。
