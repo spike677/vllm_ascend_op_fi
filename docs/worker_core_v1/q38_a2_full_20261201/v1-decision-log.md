@@ -844,3 +844,10 @@ R7 源码 9654369e9446231f43670fbdc73c4497152a1696；实现身份 c2bcfb66c43c3f
 D117续：新候选六路径无设备预检再次全部通过，r7-startup-preflight-11d37e51.json SHA cd697907629be826a865bdff10b6a42d024f1d70cbefcc8260b710b5c076318b，实际安装运行时401f42f6…d7ef。正式登记文件SHA827593faeead716a6129d5e14fb29825461ed1899924f0d15be62e20c3ae090a。新试点p1-1796270936990519125，源码清单4029ebdcd43f9ca3bc7c943323fa215120cd3706cb05f076a42dc96a834f9959。队列状态持久化在evidence/R7-sequence-11d37e51-r2/state.json，逐窗审查通过才推进；试点后立即文本36。
 
 D117工具补充：在试点运行期间核查五类正式收尾字段，发现B8调用formal_audit后没有保存返回值。仅工具追加effect_cleanup字段；review_r7_window对文本逐项formal_after、B8/8K effect_cleanup统一核对双rank无许可和相同登记SHA。缺失、少rank、混入许可、SHA漂移均拒绝；test_formal_probe 5项通过。当前运行试点不受影响，后续B8窗口使用补齐工具；候选产品1d79ef9f不变。
+
+
+## D118 无许可三试点完整链通过，立即启动文本36（2026-12-03）
+
+新候选11d37e51 / 实现1d79ef9f的试点p1-1796270936990519125正常结束，exit0、隔离撤销。row2、external.module_input_gain、18.api_half 三条真实原件链均通过已有最终发布门禁，review.json SHA fff014bb020b3a58fa90044a5f61d1e61d1cb3a7237d3c2dc76f584be76c2430；真实消费者、逐rank计数、完整logits/hidden/hit精确等价、OFF/health及资源清零、前后无许可审计全部闭合。前述v2/v1准入缺口均已实际越过。
+
+不等待其他profile预检：队列已立即启动文本36窗口p1-1796272058178677907，全部使用同一候选、同一正式登记文件。六路径预检已完成。本轮为每项新单循环，不用三试点替代文本计划里的对应项；之后B8、8K、视觉9、通信2、大配置dcat、P5-B继续。当前只标试点通过，不标49项全部通过。
