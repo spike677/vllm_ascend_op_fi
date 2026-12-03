@@ -1,5 +1,5 @@
 """Verify a separately unpacked B.1 delivery with its installed wheels."""
-import argparse,hashlib,json,sys,zipfile
+import argparse,hashlib,json,sys,zipfile,tarfile,tempfile
 from pathlib import Path
 
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -29,7 +29,15 @@ def verify(root):
     require(sha(authority)==manifest['normal_registry_sha256'],'B1_TESTED_NORMAL_REGISTRY_CHANGED')
     sys.path.insert(0,str(root/'build-tools'))
     from review_b1 import check
-    result=check(root/'evidence',root/'historical-reference')
+    archive=root/'evidence/originals.tar.gz'
+    require(sha(archive)==load(root/'evidence/collection.json')['archive_sha256'],'B1_ORIGINAL_ARCHIVE_CHANGED')
+    with tempfile.TemporaryDirectory(prefix='dcat-b1-review-') as directory:
+        target=Path(directory).resolve()
+        with tarfile.open(archive,'r:gz') as tar:
+            for item in tar.getmembers():
+                require(item.isfile() and (target/item.name).resolve().is_relative_to(target),'B1_ARCHIVE_PATH_ESCAPE')
+            tar.extractall(target)
+        result=check(target,root/'historical-reference')
     require(result['status']=='B1_TECHNICAL_AND_MATH_VERIFIED_AWAIT_ANSWER_REVIEW','B1_NPU_REVIEW_FAILED')
     recorded=load(root/'reports/independent-review.json')
     for key in ('scenarios','measurements'):

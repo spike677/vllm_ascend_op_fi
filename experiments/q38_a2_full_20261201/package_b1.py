@@ -40,8 +40,12 @@ def package(primary,originals,review,cpu,output,tag):
     require(preparation['implementation_sha256']==proof['implementation_sha256'],'B1_ARTIFACT_IDENTITY_CHANGED')
     for name,row in preparation['files'].items():
         require(sha(row['path'])==row['sha256'],'B1_ARTIFACT_BYTES_CHANGED');cp(row['path'],name)
-    for p in sorted(originals.rglob('*')):
-        if p.is_file():cp(p,Path('evidence')/p.relative_to(originals))
+    # Full per-site originals can exceed GitHub's single-file limit. Deliver
+    # the byte-preserving collected archive, not duplicated expanded JSON.
+    collection=load(originals/'collection.json')
+    require(sha(originals/'originals.tar.gz')==collection['archive_sha256'],'B1_ORIGINAL_ARCHIVE_CHANGED')
+    cp(originals/'originals.tar.gz','evidence/originals.tar.gz')
+    cp(originals/'collection.json','evidence/collection.json')
     cp(review,'reports/independent-review.json');cp(cpu,'reports/cpu.json')
     reports=('b1-f3268027-provenance.json','b1-f3268027-install-check.json','b1-shared-byte-comparison.json','b1-impact-review.json','b1-harness-preflight-r13.json','b1-historical-four-reference.json','optional-effect-install-r4.json','legacy-entry-actual-r5.json','B1-artifacts-preparation.json')
     for name in reports:cp(HERE/name,Path('reports')/name)
