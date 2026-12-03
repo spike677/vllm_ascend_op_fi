@@ -1028,3 +1028,9 @@ READY 已推送核对（717a3579；状态更新71a4ba95）。恢复负责人确�
 night-tools-r4 无设备检查通过：20代表项可加载，安装目录来源正确，三份 Native SHA/符号通过，未挂设备、未调用 Native 函数。ZIP SHA 61be025597e385427b7611f4f60ccd47ebcd525c6c4bef61896dbe129c6f2e5d。等待队列切换为 night-queue-r2（PID3387810），只影响未来新窗口；range-text-r1 推理服务、r3 工具及隔离保持不变。
 
 B.2 继续只做 CPU 候选。新增宿主 availability 汇总原型，验证全部 rank、完整机制清单、跨 rank 结论一致；模型 readiness 与故障能力数量分开。6项 CPU 通过，包括 TP4 全部不适用时不误报模型不可用、缺 rank 和结论矛盾拒绝。它尚未接入正式宿主或冻结套件，不代表 TP4 实机通过；可用项仍必须查询实际 ProductClient capabilities，不由此授予资格。
+
+### 夜间未来 profile 预检补正（12-04）
+
+当前文本范围窗口继续使用原 r3，未重启。未来工具 r5 修正视觉 chat API 的 logprobs=True/top_logprobs=5，并把 message 正文纳入效果和恢复比较；8K 用例单独使用实际 tokenizer 计数5610的长输入，先核对越过4096阈值再开启故障。相同镜像无设备检查通过，实际 ChatCompletionRequest 接受256-token视觉参数；三份 Native SHA/符号和安装来源仍通过。相关视觉契约2项、分段证据2项、只读审查4项 CPU通过。
+
+新的只读独立审查器逐项比较两rank的实际函数签名/源码SHA、Native符号、完整49清单，缺观测不能保留可用标签。旧 reference_resolved_targets 只作为参照，不冒充新 census。后续队列 night-queue-r3/PID3452188 使用源码ZIP c0ae08102116bcc6d69234659ea1c129a3a893ac585ff749bcf18a0649e8d0dd，原队列只在等待时停止，NPU窗口未受影响。

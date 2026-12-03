@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T16:02:56.717174+00:00",
+  "updated_at": "2026-12-03T16:09:45.337533+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -75,7 +75,7 @@
       "windows": [
         "/home/dcat-overnight-20261203/range-text-r1"
       ],
-      "completed_observations": 4
+      "completed_observations": 5
     },
     "v2_lite": {
       "status": "PENDING"
@@ -1704,6 +1704,20 @@
       "time": "2026-12-03T16:02:43.391430+00:00",
       "status": "PASSED",
       "evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r4-20261204.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-r1:external.row2_param_perturb:generation256",
+      "event": "STAGE",
+      "time": "2026-12-03T16:07:43.822155+00:00",
+      "status": "OBSERVED",
+      "evidence": "/evidence/range-external.row2_param_perturb-generation256/result.json"
+    },
+    {
+      "key": "night-nodevice-r5:complete",
+      "event": "STAGE",
+      "time": "2026-12-03T16:09:47.578482+00:00",
+      "status": "PASSED",
+      "evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r5-20261204.json"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -1819,20 +1833,40 @@
           "off_exact": true,
           "health_exact": true,
           "stop_service": false
+        },
+        {
+          "mechanism": "external.row2_param_perturb",
+          "scenario": "generation256",
+          "status": "OBSERVED",
+          "path": "/evidence/range-external.row2_param_perturb-generation256/result.json",
+          "effects": [
+            true
+          ],
+          "usage": [
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 281,
+              "completion_tokens": 256,
+              "prompt_tokens_details": null
+            }
+          ],
+          "off_exact": true,
+          "health_exact": true,
+          "stop_service": false
         }
       ],
-      "range_sha256": "c64a23c5df9b009913e02c295eb2b0387354cd3add25a80819f76bb0c4f11b0f"
+      "range_sha256": "ce60729e2f113b2b5b1e9901dcdc61f8d7ba0c41985ab23b56773f51e3981f95"
     }
   ],
   "owner_stop": false,
   "night_queue": {
     "status": "RUNNING",
-    "root": "/home/dcat-overnight-20261203/night-queue-r2",
-    "pid": 3387810,
-    "source": "night-tools-r4",
-    "source_zip_sha256": "61be025597e385427b7611f4f60ccd47ebcd525c6c4bef61896dbe129c6f2e5d",
-    "previous_queue": "night-queue-r1",
+    "root": "/home/dcat-overnight-20261203/night-queue-r3",
+    "pid": 3452188,
+    "source": "night-tools-r5",
+    "source_zip_sha256": "c0ae08102116bcc6d69234659ea1c129a3a893ac585ff749bcf18a0649e8d0dd",
+    "previous_queue": "night-queue-r2",
     "current_window_source_unchanged": true,
-    "updated_at": "2026-12-03T16:02:43.391430+00:00"
+    "updated_at": "2026-12-03T16:09:47.578482+00:00"
   }
 }

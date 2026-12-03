@@ -3,7 +3,7 @@ import argparse,hashlib,json,math,tarfile
 from pathlib import Path
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-def norm(response):return [{k:r.get(k) for k in ('text','logprobs','token_ids','finish_reason')} for r in response['choices']]
+def norm(response):return [{k:r.get(k) for k in ('text','message','logprobs','token_ids','finish_reason')} for r in response['choices']]
 def segmented_lines(chunks):
     pending=b''
     for chunk in chunks:

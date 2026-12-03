@@ -6,12 +6,13 @@ from range_plan import scenarios
 
 SHORT='List the integers from 1 to 100 in order, separated by commas. Continue until the list is complete.'
 LONG=('The blue notebook contains observations of rain, clouds, rivers and forests. '*260)+ '\nSummarize the notebook in one sentence.'
+LONG_8K=('The blue notebook contains observations of rain, clouds, rivers and forests. '*400)+ '\nSummarize the notebook in one sentence.'
 
 def save(path,value):
     temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n');temp.replace(path)
 
 def choices(response):
-    return [{k:r.get(k) for k in ('text','logprobs','token_ids','finish_reason')} for r in response['choices']]
+    return [{k:r.get(k) for k in ('text','message','logprobs','token_ids','finish_reason')} for r in response['choices']]
 
 def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
     from dcatpfi_reference_host.clients import ReferenceProductClient as ProductClient,ReferencePersistentClient as PersistentProductClient
@@ -42,12 +43,14 @@ def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
             else:
                 client=ProductClient(ex,config,profile=name,operator='product-acceptance',run_canary=lambda:send(canary),drain=lambda:None,timeout=120,evidence_root=folder/'reference-evidence')
             session=ReferenceSession({name:client},authorize_operator=lambda uid,action:uid==0)
-            prompt=LONG if scenario['long_prompt'] else SHORT
+            prompt=(LONG_8K if item['profile']=='8k' else LONG) if scenario['long_prompt'] else SHORT
             sampling=dict(max_tokens=scenario['tokens'],min_tokens=scenario['tokens'],ignore_eos=True,logprobs=5)
             try:
                 record['capabilities']=client.capabilities()
                 # Baseline and post-clean have identical prompt and sampling.
                 record['baseline']=send(prompt,sampling);record['baseline_health']=send(canary,dict(logprobs=5))
+                if item['profile']=='8k' and scenario['long_prompt'] and not 4096 < record['baseline']['usage']['prompt_tokens'] < 8192:
+                    raise ValueError('RANGE_8K_THRESHOLD_NOT_CROSSED')
                 enabled=session.dispatch(dict(schema='demoncat.product.cli.v1',action='enable',mechanism=name),principal=0)
                 record['enable']=enabled;save(folder/'result.json',record)
                 if enabled.get('exit_code')!=0:

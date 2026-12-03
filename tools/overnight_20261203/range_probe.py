@@ -5,6 +5,15 @@ from product_http_probe import HTTPExecutor
 from range_plan import representatives,profile
 
 
+def visual_payload(prompt,image,settings):
+    settings=dict(settings)
+    if 'logprobs' in settings:
+        settings['top_logprobs']=settings.pop('logprobs')
+        settings['logprobs']=True
+    return dict(model='acceptance',**settings,messages=[dict(role='user',content=[
+        dict(type='image_url',image_url={'url':image}),dict(type='text',text=prompt)])])
+
+
 def run():
     task_profile=os.environ['NIGHT_PROFILE']
     root=Path('/evidence');socket_root=Path(os.environ['KIT_SOCKET_ROOT']);socket_root.mkdir(parents=True,exist_ok=True)
@@ -69,8 +78,7 @@ def run():
             state['pending']+=1
             try:
                 if images:
-                    return ex.post('/v1/chat/completions',dict(model='acceptance',**settings,messages=[dict(role='user',content=[
-                        dict(type='image_url',image_url={'url':images[0]}),dict(type='text',text=prompt)])]))
+                    return ex.post('/v1/chat/completions',visual_payload(prompt,images[0],settings))
                 return ex.post('/v1/completions',dict(model='acceptance',prompt=prompt,**settings))
             except BaseException:state['uncertain']+=1;raise
             finally:state['pending']-=1
