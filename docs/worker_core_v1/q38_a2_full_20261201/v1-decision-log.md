@@ -1034,3 +1034,11 @@ B.2 继续只做 CPU 候选。新增宿主 availability 汇总原型，验证全
 当前文本范围窗口继续使用原 r3，未重启。未来工具 r5 修正视觉 chat API 的 logprobs=True/top_logprobs=5，并把 message 正文纳入效果和恢复比较；8K 用例单独使用实际 tokenizer 计数5610的长输入，先核对越过4096阈值再开启故障。相同镜像无设备检查通过，实际 ChatCompletionRequest 接受256-token视觉参数；三份 Native SHA/符号和安装来源仍通过。相关视觉契约2项、分段证据2项、只读审查4项 CPU通过。
 
 新的只读独立审查器逐项比较两rank的实际函数签名/源码SHA、Native符号、完整49清单，缺观测不能保留可用标签。旧 reference_resolved_targets 只作为参照，不冒充新 census。后续队列 night-queue-r3/PID3452188 使用源码ZIP c0ae08102116bcc6d69234659ea1c129a3a893ac585ff749bcf18a0649e8d0dd，原队列只在等待时停止，NPU窗口未受影响。
+
+### 夜间 row3 长输入耗时定位
+
+六个 row2 范围场景已完成，两rank实际QMM读取数分别为长输入7步、256生成256步、双请求8步，独立归档复核无问题。row3长输入enable成功后耗时较长，EngineCore报告广播等待。使用非阻塞py-spy只读取样：两个Worker主线程均在冻结mantissa3.reference_cpu的标量循环，宿主等待HTTP；未发现其他设备任务。不能把该日志定性为collective死锁。保留原件/栈SHA，维持原900秒请求与7000秒窗口预算，不为范围冒烟改冻结数学实现；最终效果和恢复以返回原件为准。
+
+row3长输入最终结果：16:18:19 UTC，vLLM multiproc executor等待Worker回包超时，EngineCore退出；请求HTTP500。此前两rank栈均在标量CPU数学参考循环。宿主报告recovery_required、readiness503，clean拒绝要求服务重启，没有宣称资源清零。窗口16:18:25关闭，非OOM、隔离撤销，全部原件保留。该场景不重试、不放宽超时、不优化冻结数学实现。新窗口range-text-q1796314706148987428继续剩余32个文本场景。
+
+首窗口完整原件归档1115419字节，SHA 4eeea1cf0f2641a8907ae17c68d0ab0afada3d32878b9088294a7d7ad0c52026。本地独立核验102文件SHA；7场景中6个row2观察复核无问题，row3失败保留。审查器对失联rank的null计数明确记UNKNOWN，不补零，也不因此中断其余原件审查；新增回归通过。

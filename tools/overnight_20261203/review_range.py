@@ -50,6 +50,8 @@ def review(path):
         if not q.get('counts',{}).get('complete'):issues.append('COUNTS_UNKNOWN')
         for r in ranks:
             c=r.get('counters',{})
+            if type(c)is not dict:
+                issues.append('COUNTERS_UNKNOWN_RANK:'+str(r.get('rank')));continue
             if set(c)!={'observed','eligible','attempted','applied','changed','consumed','restored','failed'} or any(type(v)is not int or v<0 for v in c.values()):issues.append('COUNTERS_INVALID')
             elif c['changed']>c['applied'] or c['applied']>c['attempted']:issues.append('COUNTERS_ORDER')
             if c.get('failed'):issues.append('FAILED_COUNTER_NONZERO')
