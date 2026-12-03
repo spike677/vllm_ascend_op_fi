@@ -28,18 +28,18 @@ python -m pip install --no-index --no-deps --no-compile ./candidate/wheels/*.whl
 
 ## 用户命令路径
 
-下面使用随 wheel 安装的 Python 兼容入口，不能据此声称测试了黄区 C++ dcat ELF。选择实际登记、实际 socket 中存在的机制；示例名称不是额外授权。
+下面按已实测的验收许可模式使用随 wheel 安装的 Python 兼容入口，不能据此声称测试了黄区 C++ dcat ELF。先由部署可信侧安装本轮许可，再选择实际 socket 中存在的机制；示例名称不是额外授权。
 
 ```sh
 export DCAT_SOCKET=/path/to/trusted/session.sock
-export DCAT_L3=/path/to/p5/registration/l3.json
+export DCAT_L3=/path/to/p5/registration/acceptance-l3.json
 export DCAT_METADATA=/path/to/installed/dcatpfi_tools/metadata.json
-dcat-compat 'list fault' --cfe /path/to/p5/registration/registered.cfe
-dcat-compat 'show 18.api_half' --cfe /path/to/p5/registration/registered.cfe
-dcat-compat 'inject 18.api_half' --cfe /path/to/p5/registration/registered.cfe
+dcat-compat 'list fault' --cfe /path/to/p5/registration/acceptance.cfe
+dcat-compat 'show 18.api_half' --cfe /path/to/p5/registration/acceptance.cfe
+dcat-compat 'inject 18.api_half' --cfe /path/to/p5/registration/acceptance.cfe
 # 通过该部署的真实推理入口提交范围内请求。
-dcat-compat 'query 18.api_half' --cfe /path/to/p5/registration/registered.cfe
-dcat-compat 'clean 18.api_half' --cfe /path/to/p5/registration/registered.cfe
+dcat-compat 'query 18.api_half' --cfe /path/to/p5/registration/acceptance.cfe
+dcat-compat 'clean 18.api_half' --cfe /path/to/p5/registration/acceptance.cfe
 ```
 
 关闭后由宿主检查两 rank 的 leases、owners、bindings、wrappers 都为整数0，并核对恢复证明。重复 inject/clean、未知机制和范围错误应结构化拒绝；不能因为 CLI 返回码符合预期就省掉后续审计。`registration/acceptance.cfe` 必须明确未验收并使用验收许可，不能代替正式 cfe。E0、不适用及 v1 关闭项不得导出成可执行正式条目。
