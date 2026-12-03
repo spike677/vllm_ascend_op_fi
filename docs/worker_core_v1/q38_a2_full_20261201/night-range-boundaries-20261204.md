@@ -25,3 +25,5 @@ row14/row40 的 query.events 是按真实 writer 调用记录的 call_events；r
 第五窗口补充：MLP输出的256生成与双提交复核通过，256步×64站点=各rank16384次应用/消费/恢复。量化结果饱和项的长输入最终在第二prefill段触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED；首段等待时的两个非阻塞栈在numeric_change CPU效果统计，仅记录耗时采样，不能把它写成最终超时原因。86文件独立SHA核对，归档SHA dd15955a55700f1dda25a47e5cdfe9ba32b09c86101eb6c299883eda74556280，见night-range-window5-review-20261204.json。
 
 第六窗口：量化结果饱和256生成在HTTP900秒预算处超时（请求作用域实测900.017977535秒）。采样在fingerprint调用，不把采样当作完整性能剖析。两rank计数UNKNOWN，readiness503、C/recovery_required；clean返回4要求重启，资源未证明清零。关闭旧实例后第七窗口继续。归档SHA 06251c90de82901d6d05074b166b185941a5fd294387af55b807340b4934ab52，独立审查见night-range-window6-review-20261204.json。
+
+原始query中的PRODUCT_REGISTERED/product_qualified=true照实保留：这是已登记入口的状态，不作为本轮扩大请求范围的新增资格。范围工具和独立报告均为qualification_granted=false；long prompt、256生成、双提交的结果不得反写为正式登记通过。
