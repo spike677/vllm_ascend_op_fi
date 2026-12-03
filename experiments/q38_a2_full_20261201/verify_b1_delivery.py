@@ -41,7 +41,10 @@ def verify(root):
     require(result['status']=='B1_TECHNICAL_AND_MATH_VERIFIED_AWAIT_ANSWER_REVIEW','B1_NPU_REVIEW_FAILED')
     recorded=load(root/'reports/independent-review.json')
     for key in ('scenarios','measurements','reference_host'):
-        require(result[key]==recorded[key],'B1_REVIEW_RESULT_CHANGED:'+key)
+        # Compare the serialized evidence schema: growth pairs are tuples in
+        # memory and arrays in the saved JSON. Values must remain exact.
+        require(json.loads(json.dumps(result[key],allow_nan=False))==recorded[key],
+                'B1_REVIEW_RESULT_CHANGED:'+key)
     require(result['reference_host']['status']=='REFERENCE_HOST_A2_VERIFIED','B1_REFERENCE_HOST_NOT_VERIFIED')
     require(recorded.get('answer_review',{}).get('abnormal_demonstration_confirmed') is True,'B1_ANSWER_REVIEW_REQUIRED')
     return dict(status='P5_B1_DELIVERY_VERIFIED',files=len(names),historical_measurements=3,scenarios=2,
