@@ -765,3 +765,7 @@ B8和8K各1次新进程复核完整链通过，logits/hidden/hit精确比较、�
 库行8是CP恢复索引，不是公共MoE 8；现TP2/KV heads4及0.26 PCP/非MLA守卫不满足，V4仅是后续普查方向，不能先宣称支持。库行13需MoE router/top-k/dispatch，当前dense Qwen3_5无此链，V4待独立证据。只读当前config SHA191e0af2…与本轮登记一致。
 
 模型步骤A/B承诺限已实测位置：external.row2_faulty_requant的QMM返回后B；external.row14_int8_token_post的producer返回/写前A与真实消费者后B。其他机制/位置无逐项强制失败证明，按C兜底；附49项逐项表及C普通请求/readiness/enable隔离规则。控制面拒绝不混作模型A/B。范围、代码、R6身份、49项队列及原件均不变，视觉/通信继续。
+
+## D104 · 2026-12-03T01:28:39.921530+00:00 · 视觉RF四链通过、通信接续
+
+视觉四代表完整链通过，原验收与新进程logits/hidden/hit精确一致，恢复及477安装源码核对完整；整窗589.926秒、exit0、隔离end，控制审查SHA `456b9243ddd7d8057ab5c054de3bb8fb52149e5a4c9edec11b0b44a2237182ca`。累计41次实际RF链通过，最后通信窗口/home/dcat-q38-full-20261201/p1-1796261251366818764，PID1566950；同R6实现与环境，只跑既定external.row38_entry_int8代表。原生通信项的完整三循环保留，跨进程复用仍须同类别及精确部署SHA门禁。

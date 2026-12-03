@@ -1,0 +1,67 @@
+{
+  "schema": "dcat.profile.environment.v1",
+  "qualification_granted": false,
+  "hardware_device_name": "Ascend910B4",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0.post4",
+  "model_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+  "quant_model_description_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+  "safetensors_index_sha256": {
+    "quant_model_weights.safetensors.index.json": "939c73d639e0ad8b758e7d9f17b282b0d2ce5fbc39ce751fbd2b49ef508cbe92"
+  },
+  "tp": 2,
+  "eager": true,
+  "driver": "25.5.0.b060",
+  "firmware": "7.8.0.5.201",
+  "cann": "9.1.0",
+  "vllm": "0.26.0+empty",
+  "vllm_ascend": "0.26.0rc1",
+  "profile": "vision_deterministic_64_tokens4",
+  "deployment_parameters": {
+    "max_model_len": 1024,
+    "max_num_batched_tokens": 1024,
+    "max_num_seqs": 1,
+    "dtype": "torch.bfloat16",
+    "pp": 1,
+    "dp": 1
+  },
+  "range": {
+    "image_grid": [
+      1,
+      4,
+      4
+    ],
+    "max_context": 1024,
+    "max_num_seqs": 1,
+    "max_tokens": 4,
+    "single_chunk": true
+  },
+  "range_source": {
+    "kind": "OBSERVED_TWO_RANK_CAPABILITY_BODY"
+  },
+  "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+  "runtime_reported_versions": {
+    "vllm": "0.26.0",
+    "vllm_ascend": "0.26.0rc1"
+  },
+  "implementation_sha256": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
+  "deployment_sha256": "5e02b23a66a75a4e971588265f6590fbb04c163c499173a56cabc1da3f4022df",
+  "originals": [
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\RF-vision-03-closed\\r7.json",
+      "sha256": "094cebeecd93ceadbb7e861b7608a7f7b9b9724949c22ab4052bfac7c2d7859d"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\RF-vision-03-closed\\window-report-snapshot.json",
+      "sha256": "9c3a909aeb1db5404a13ec8932f12f52ffb3e3893926249dd1b927e2a17327b2"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\RF-vision-03-closed\\r0.json",
+      "sha256": "de49c084732673a316eb2ebb66915057d54dc5c2612b486d2f8a774d6e32c440"
+    },
+    {
+      "path": "experiments\\q38_a2_full_20261201\\evidence\\release-environment-rf-vision-20261202\\environment.json",
+      "sha256": "4f695d66567ab3458695fd297dd25df04e6578ff550b7305af455ef4ac690177"
+    }
+  ]
+}
