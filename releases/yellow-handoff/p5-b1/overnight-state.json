@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T15:37:09.904020+00:00",
+  "updated_at": "2026-12-03T15:40:18.352672+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -71,17 +71,11 @@
       "npu_calls_executed": false
     },
     "range_smoke": {
-      "status": "PREFLIGHT_RUNNING",
-      "representatives": 20,
-      "profiles": {
-        "text": 13,
-        "b8": 1,
-        "8k": 1,
-        "vision": 4,
-        "communication": 1
-      },
-      "cpu_tests_passed": 3,
-      "tool_zip_sha256": "85b4a641806eebadd2defdd50be0d2d045fd660f7971dfbe66ad0aa9de955743"
+      "status": "RUNNING",
+      "windows": [
+        "/home/dcat-overnight-20261203/range-text-r1"
+      ],
+      "completed_observations": 0
     },
     "v2_lite": {
       "status": "PENDING"
@@ -96,7 +90,7 @@
       }
     }
   },
-  "active_window": null,
+  "active_window": "/home/dcat-overnight-20261203/range-text-r1",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -1654,7 +1648,45 @@
       "status": "RUNNING",
       "time": "2026-12-03T15:37:09.904020+00:00",
       "reason": "Final tool snapshot adds completed-case resume and B8 post-drain poll; recheck imports before NPU"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-r1:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T15:38:25.723374+00:00",
+      "observed_at": "2026-12-03T15:37:55.125332+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "night-preflight-r3:PASSED",
+      "event": "STAGE",
+      "status": "PASSED",
+      "time": "2026-12-03T15:40:26.265710+00:00",
+      "evidence": "/home/dcat-overnight-20261203/night-preflight-r3/result.json",
+      "note": "Installed product origins, 20 representatives, all three Native libraries and required symbols; no NPU devices"
     }
   ],
-  "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped"
+  "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
+  "night_windows": [
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T15:38:25.723374+00:00",
+      "home_free_before": 158884769792,
+      "tool_manifest_sha256": "68e7cb8a21c35eddaae34064b59675d41045649230063a1b3315aea40cbf5931",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T15:38:37.901432+00:00",
+          "service_status": "STARTING"
+        }
+      ],
+      "container_id": "6e46e3679035e8bd3fc2c76ecfc3977595edb58206a75847fb609e349f1f189a",
+      "service_status": "STARTING",
+      "root": "/home/dcat-overnight-20261203/range-text-r1",
+      "window_sha256": "7c052a225e576314cb19ac8178bd903aef860c2c8c9470b0dd7e822e35764c69"
+    }
+  ],
+  "owner_stop": false
 }
