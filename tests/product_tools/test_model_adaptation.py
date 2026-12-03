@@ -65,5 +65,19 @@ class SemanticSelection(unittest.TestCase):
                                  projections=['model.proj'],sources={})
         for name in ('18.api_half','22.wrong_row','39.output_proxy'):
             self.assertEqual(select(inv,name)['targets'],[])
+    def test_v2_moe_roles_require_observed_parent_and_do_not_enable_new_routes(self):
+        parent='model.layers.1.mlp';gate=parent+'.gate';experts=parent+'.experts';shared=parent+'.shared_experts'
+        args=dict(rmsnorm=[],mla_attention=[],projections=[],sources={},moe_parents=[parent],
+                  gates=[gate,'missing.gate'],routed_experts=[experts],shared_mlps=[shared],dense_mlps=['model.layers.0.mlp'])
+        paths=[parent,gate,experts,shared,'model.layers.0.mlp']
+        inv=deepseek_v2_inventory(paths,**args)
+        self.assertEqual(inv.roles['router_projection'],[gate])
+        self.assertEqual(inv.roles['shared_mlp_result'],[shared])
+        self.assertEqual(inv.roles['dense_mlp_result'],['model.layers.0.mlp'])
+        self.assertEqual(select(inv,'external.mlp_output_rows')['reason'],'MODEL_PRODUCT_ROUTE_NOT_ADAPTED')
+        without_parent=deepseek_v2_inventory(paths[1:],**args)
+        self.assertEqual(without_parent.roles['router_projection'],[])
+        with self.assertRaisesRegex(ValueError,'V2_SHARED_AND_DENSE_ROLES_OVERLAP'):
+            deepseek_v2_inventory(paths,**dict(args,dense_mlps=[shared]))
 
 if __name__=='__main__':unittest.main()

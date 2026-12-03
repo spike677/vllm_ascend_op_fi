@@ -65,3 +65,8 @@ v1.1 的摘要应同时携带每 rank 的观测序号、对应请求/步骤、ow
 ### R16只读补证
 
 第29窗口已补齐两rank精确函数对象身份：绑定self为目标对象，函数与类forward_oot为同一对象；审查见night-vision-function-identity-review-20261204.json。此结论只补齐元数据证明，不改变准入、不执行视觉前向或注入。V2后续MoE/MLA边界见night-v2-moe-mla-adaptation-plan-20261204.md。
+
+
+## 接口契约与后续证据
+
+详细输入/输出/失败边界见v11-adapter-contracts-draft-20261204.md。MoE只读R18证明全局_EP对象存在不等于EP启用；必须同时核对parallel配置、MoE config中的实际组和请求执行路径。模型选点已纳入真实MoE父子角色，8项CPU通过，但不因此开启新的V2机制。

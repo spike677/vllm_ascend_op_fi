@@ -3,9 +3,45 @@ from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/overnight_20261203'))
-from readonly_survey import native_probe,ReadonlySurveyExtension,inventory,tensor_metadata,runtime_metadata,static_flags,dispatch_metadata
+from readonly_survey import native_probe,ReadonlySurveyExtension,inventory,tensor_metadata,runtime_metadata,static_flags,dispatch_metadata,moe_metadata,group_metadata
 
 class ReadonlySurveyTests(unittest.TestCase):
+    def test_moe_metadata_records_cached_tensor_and_group_without_property_or_values(self):
+        import torch
+        from types import SimpleNamespace
+        class Runner(torch.nn.Module):
+            @property
+            def is_internal_router(self):raise AssertionError('do not execute router property')
+        gate=torch.nn.Module();gate.weight_fp32=torch.ones(2,3)
+        runner=Runner();runner._gate=gate
+        runner.moe_config=SimpleNamespace(tp_size=2,ep_size=1,tp_group=SimpleNamespace(ranks=[0,1],rank_in_group=0,world_size=2))
+        with patch.object(torch.Tensor,'cpu',side_effect=AssertionError('no tensor reads')):
+            result=moe_metadata(runner,{'model.layers.1.mlp.gate':gate})
+        self.assertTrue(result['flags']['is_internal_router']['value_unread'])
+        self.assertEqual(result['stored_gate']['observed_module_paths'],['model.layers.1.mlp.gate'])
+        self.assertEqual(result['stored_gate']['weight_fp32']['shape'],[2,3])
+        self.assertFalse(result['stored_gate']['weight_fp32']['tensor_bytes_read'])
+        self.assertEqual(result['config_groups']['tp_group']['members'],[0,1])
+        self.assertFalse(result['config_groups']['ep_group']['present'])
+    def test_group_members_are_observed_not_fabricated_from_world_size(self):
+        from types import SimpleNamespace
+        class Group:
+            world_size=2
+            @property
+            def ranks(self):raise AssertionError('do not invoke group descriptor')
+        self.assertIsNone(group_metadata(Group())['members'])
+        self.assertIsNone(group_metadata(SimpleNamespace(world_size=2,ranks=['0','1']))['members'])
+        self.assertEqual(group_metadata(None),{'present':False})
+    def test_gate_cache_descriptor_is_unknown_not_absent(self):
+        from types import SimpleNamespace
+        class Gate:
+            @property
+            def weight_fp32(self):raise AssertionError('do not execute cache descriptor')
+        result=moe_metadata(SimpleNamespace(_gate=Gate()),{})['stored_gate']['weight_fp32']
+        self.assertTrue(result['present'])
+        self.assertTrue(result['value_unread'])
+        result=moe_metadata(SimpleNamespace(_gate=SimpleNamespace()),{})['stored_gate']['weight_fp32']
+        self.assertEqual(result,{'present':False})
     def test_dispatch_records_bound_target_without_calling_it(self):
         class Conv:
             enable_linear=False

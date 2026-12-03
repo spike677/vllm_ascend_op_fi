@@ -85,12 +85,65 @@ def dispatch_metadata(obj):
                 methods=methods,methods_executed=False)
 
 
+def group_metadata(group):
+    if group is None:return dict(present=False)
+    result=dict(present=True,type=class_name(group),collectives_executed=False,
+                flags=static_flags(group,('rank_in_group','world_size','rank')))
+    ranks=inspect.getattr_static(group,'ranks',None)
+    result['members']=list(ranks) if type(ranks) in (list,tuple) and all(type(r) is int for r in ranks) else None
+    return result
+
+
+def moe_metadata(obj, named_modules):
+    """Record plain attributes/registries; never evaluate router properties."""
+    result=dict(type=class_name(obj),flags=static_flags(obj,('is_sequence_parallel',
+        'is_internal_router','top_k','use_grouped_topk','topk_group','num_expert_group',
+        'renormalize','scoring_func')),methods_executed=False)
+    result['property_sources']={}
+    for name in ('gate','is_internal_router'):
+        raw=inspect.getattr_static(type(obj),name,None)
+        if isinstance(raw,property) and inspect.isfunction(raw.fget):
+            fn=raw.fget;path=inspect.getsourcefile(fn)
+            entry=dict(module=fn.__module__,qualname=fn.__qualname__,
+                       wrapped_attribute_present='__wrapped__' in vars(fn),getter_executed=False)
+            if path and Path(path).is_file():entry.update(file=path,sha256=sha(path))
+            result['property_sources'][name]=entry
+    gate=registered_member(obj,'_gate')
+    if gate is not None:
+        result['stored_gate']=dict(type=class_name(gate),
+            observed_module_paths=sorted(p for p,m in named_modules.items() if m is gate))
+        missing=object();cached=inspect.getattr_static(gate,'weight_fp32',missing)
+        for registry in ('_parameters','_buffers','_modules'):
+            values=vars(gate).get(registry,{})
+            if isinstance(values,dict) and 'weight_fp32' in values:
+                cached=values['weight_fp32'];break
+        if cached is missing:metadata=dict(present=False)
+        elif isinstance(cached,property) or inspect.isdatadescriptor(cached):
+            metadata=dict(present=True,value_unread=True,type=class_name(cached))
+        else:metadata=dict(present=True,**tensor_metadata(cached))
+        result['stored_gate']['weight_fp32']=metadata
+    config=registered_member(obj,'moe_config')
+    if config is not None:
+        result['moe_config']=static_flags(config,('tp_size','ep_size','dp_size','num_experts','num_local_experts'))
+        result['config_groups']={name:group_metadata(registered_member(config,name))
+                                 for name in ('tp_group','ep_group','dp_group')}
+    return result
+
+
 def runtime_metadata(worker):
     runner=worker.model_runner
     result=dict(runner_class=class_name(runner),
         runner_flags=static_flags(runner,('use_async_scheduling','speculative_config','supports_mm_inputs',
             'uses_mrope','enable_prompt_embeds','use_mla')),
         sources={})
+    vllm_config=registered_member(runner,'vllm_config')
+    parallel=registered_member(vllm_config,'parallel_config') if vllm_config is not None else None
+    if parallel is not None:
+        result['parallel_flags']=static_flags(parallel,('tensor_parallel_size','pipeline_parallel_size',
+            'data_parallel_size','enable_expert_parallel'))
+    parallel_module=sys.modules.get('vllm.distributed.parallel_state')
+    if parallel_module is not None:
+        result['groups']={name:group_metadata(vars(parallel_module).get(name)) for name in ('_TP','_EP','_DP','_PP')}
     # Loaded source bytes only: do not import a plugin or call model methods.
     for name in ('vllm.model_executor.models.deepseek_v2','vllm_ascend.ops.rotary_embedding',
                  'vllm_ascend.attention.mla_v1','vllm_ascend.worker.model_runner_v1'):
@@ -103,9 +156,13 @@ def runtime_metadata(worker):
 
 def inventory(worker):
     modules=[];implementations={}
-    for name,module in worker.model_runner.model.named_modules():
+    named_modules=dict(worker.model_runner.model.named_modules())
+    for name,module in named_modules.items():
         cls=type(module);record=dict(path=name,type=cls.__module__+'.'+cls.__qualname__,attributes=[],objects={},registered_tensors={})
         if name=='visual.patch_embed.proj':record['dispatch']=dispatch_metadata(module)
+        if record['type'] in ('vllm.model_executor.models.deepseek_v2.DeepseekV2MoE',
+                             'vllm_ascend.ops.fused_moe.fused_moe.AscendMoERunner'):
+            record['moe_runtime']=moe_metadata(module,named_modules)
         for attribute in ('quant_method','impl','weight','weight_scale','q_norm','k_norm','qkv_proj','rotary_emb','attn'):
             value=registered_member(module,attribute)
             # Do not invoke descriptors or dereference raw tensor bytes.

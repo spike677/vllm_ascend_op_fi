@@ -87,7 +87,8 @@ def qwen38_inventory(module_paths,*,quantized,column_parallel,full_attention,
     return Inventory('qwen38',roles,sources)
 
 
-def deepseek_v2_inventory(module_paths,*,rmsnorm,mla_attention,projections,sources):
+def deepseek_v2_inventory(module_paths,*,rmsnorm,mla_attention,projections,sources,
+                         moe_parents=(),gates=(),routed_experts=(),shared_mlps=(),dense_mlps=()):
     """Observed candidates only; callers must separately verify source identity.
 
     No layer-count expansion, Qwen path fallback, or implied MoE/KV qualification.
@@ -95,5 +96,15 @@ def deepseek_v2_inventory(module_paths,*,rmsnorm,mla_attention,projections,sourc
     """
     paths=set(module_paths)
     def present(values):return sorted(set(values)&paths)
+    moe=present(moe_parents)
+    shared=present(shared_mlps);dense=present(dense_mlps)
+    if set(shared)&set(dense):raise ValueError('V2_SHARED_AND_DENSE_ROLES_OVERLAP')
+    def children(values,leaf):
+        # These are the reviewed V2 model's explicit child relationships, not
+        # guesses from a layer count. Both parent and child must be observed.
+        return [p for p in present(values) if p.endswith('.'+leaf) and p.rsplit('.',1)[0] in moe]
     return Inventory('deepseek_v2',dict(rmsnorm_result=present(rmsnorm),
-        mla_rotary_input=present(mla_attention),projection_result=present(projections)),sources)
+        mla_rotary_input=present(mla_attention),projection_result=present(projections),
+        moe_parent=moe,router_projection=children(gates,'gate'),
+        routed_expert_runner=children(routed_experts,'experts'),
+        shared_mlp_result=children(shared,'shared_experts'),dense_mlp_result=dense),sources)

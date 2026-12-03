@@ -20,3 +20,10 @@ MLA父层把 q/kv 投影、norm、rotary、o_proj 等交给 MultiHeadLatentAtten
 6. row24和row38两变体的静态函数与Qwen技术模板相同，但V2产品路由未适配。它们仍保持关闭；“源码相同”不等于组语义或模型入口已验证。
 
 所有后续改动只在开发线候选推进，先CPU、无设备，再独立有界实机窗口。当前没有新增许可、登记或路由；冻结P5-B.1、黄区套件和截图版本不变。新的模型/组组合仍需独立效果、恢复、负例和登记，不能从V2开发结果外推V4/MC2。
+
+
+## R18现场补证更新
+
+第30窗口两rank各26个MoE父层的is_sequence_parallel均为false；runner存储_gate对应实际model.layers.N.mlp.gate，其weight_fp32均未发现。is_internal_router是property，本工具未执行getter，只记录其源码SHA。TP组成员均为[0,1]，rank_in_group分别0/1；虽然全局_EP也存在，enable_expert_parallel=false且MoE的ep_group未配置。不能把全局组存在当成EP启用。top_k=6、use_grouped_topk=true、topk_group=1、num_expert_group=1、renormalize=false、scoring_func=softmax来自实例普通属性。
+
+这些补齐初始化后的分支输入与组事实；仍缺真实请求中的gate/内部router执行观测、选择/dispatch/combine逐步行归属。没有新增路由、许可、注入或资格。详细原件审查见night-v2-moe-runtime-review-20261204.json。

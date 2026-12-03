@@ -1204,3 +1204,13 @@ R15保留了类名/SHA/绑定self，未保存函数对象与类forward_oot的同
 第29窗口26份原件SHA回放通过，两rank均证明_forward_method.__self__为目标对象、__func__与已审查的类forward_oot为同一函数，未知包装负例已在CPU覆盖。当前原技术模板仍为40项可直接检查、9项需适配，未生成新准入模板或执行视觉注入。R16单改只读元数据，产品不变。V2实际模型源码与原件SHA核对，MoE/MLA角色和仍缺的实例分支/组语义已整理；不从存在模块推断真实执行。冻结截图12文件、两个发布ZIP再核对通过，演示未启动。
 
 模型选点候选补了未知家族拒绝：即使提供已知角色名，也不借用Qwen目标；7项CPU通过，Qwen49目标一致性保留。只影响未发布候选，不影响本夜R16快照。
+
+## 2026-12-04 V2 MoE实际分支补证准备
+
+已核对现场AscendMoERunner源码b24da9cc…：is_internal_router属性检查gate.weight_fp32；shared_forward_impl可在内部F.linear生产路由分数，不能仅因gate模块存在就向gate.forward接线。R17只读记录属性的源码位置而不执行getter，记录_gate实际关联、weight_fp32元数据、序列并行标志、TP/EP实际组成员和配置；不读张量值或执行collective。13项CPU通过，先无设备预检，之后只读V2窗口。冻结包、资格和产品路由不变。
+
+R17未启动NPU。预检期间发现需要区分缓存属性缺失与getter未读取；R18将后者保留为present=true/value_unread=true，新增CPU负例，14项通过。R17原件保留，不覆盖；最终R18独立无设备后再只读实机，产品不变。
+
+## 2026-12-04 V2分支事实补证与窗口审计
+
+第30窗口26份原件SHA回放通过，实际工具清单与R18 ZIP逐文件一致；窗口关闭且隔离已撤销。两rank的26个MoE父层均is_sequence_parallel=false，存储_gate的weight_fp32均未发现；getter未执行，不能写成真实请求路由已观测。全局_EP对象成员虽为[0,1]，配置EP=false且MoE ep_group未配置，不能用组对象存在推断EP开启。详细事实见night-v2-moe-runtime-review-20261204.json。30个夜间窗口的OPEN/CLOSE和隔离撤销记录完整，当前无活动NPU窗口。模型角色候选8项CPU通过并对照实际双rank census；接口契约草案已补齐。均未发布新产品、未修改冻结包。
