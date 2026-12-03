@@ -1,0 +1,38 @@
+# P5-B.1 交接与演示边界
+
+本说明随验证记录发布。未生成 B1 正式审查记录和发行索引前，不表示已经交付。
+
+## 安装与入口
+
+安装同包三个产品 wheel；测量需求另装 dcatpfi-effect wheel。不得混用开发源码。
+蓝区在宿主同一路径放置模拟旧版 dcat 的入口；正常路径的输出由 dcatpfi-registry 产生，与黄区补丁后二进制相同；负例提示文字已按黄区原文对齐。黄区合入后使用补丁后的旧版二进制（SHA256 8a4d7145a3019d1dbada804cb5dcaaf10298230c5db6b61446bab73cc0b3a5c8），命令和路径相同。
+
+固定入口 `/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat`，同目录 `cfe.cnf`。不替换 `/usr/local/bin/dcat`。宿主 PATH 中的 dcatpfi-registry 包装脚本通过 `${DCATPFI_VENV:-/opt/dcatpfi/venv312}` 选择 Python 环境，并访问容器服务的可信 Unix socket。
+
+六条黄区原文对照采用同版本 acceptance.cfe / acceptance-l3.json，不设置 DCAT_SOCKET；新版本的服务范围警告保留，不能为模仿旧输出而删除。
+
+## 正式与未验证环境
+
+保留 P5-B 精确组合资格。环境不匹配时，只有通过已审查目标源码/方法绑定/接口签名、TP/eager和 Native ABI 守卫的组合可显示 UNVERIFIED_ENVIRONMENT；qualification=false，不登记为通过。目标源码变化、未知机制、缺少审查、Native ABI 不匹配仍拒绝。
+
+A2 上的 910B3 预期登记仅为测试夹具，实际硬件仍如实读取为910B4。它不属于可安装的正式登记，不能作为黄区资格。49项0.26/0.30预判只是预判；B.1 不宣称已在黄区或V4运行。
+
+## 演示和测量
+
+服务 TP2/eager，max_model_len=8192、max_num_seqs=1、max_num_batched_tokens=8192。三行演示：18.variance_under4（检查真实异常文本）、external.row14_int8_token_post、external.module_input_gain。准入正常/未验证两模式冒烟仍各跑18.api_half、row14。
+
+同一推理服务按机制提供独立产品 socket：product-18.sock、product-18-under4.sock、product-14.sock、product-7.sock。它们共享互斥锁和活动故障检查，不能跨 socket 并发开启。开启前以 ready.json 的实际路径为准，不手工拼接旧进程路径。
+
+每行顺序：list/show → 标准API基线32token → effect baseline → dcat inject → 标准API故障32token → effect measure → query → clean → health32token → effect report → audit=0。32token演示超过历史4token验证范围，保留范围提示，不扩写历史资格。
+
+测量只提供 baseline、measure、report，绝不调用enable/disable/detach。故障生命周期由独立dcat控制；测量失败保留第一错误、卸载自己的观测器，并提示独立clean。测量窗口由可信宿主独占，不能混入普通用户流量。
+
+原4题逐题逐位置比较：温度0、seed42、4token。第14行保留原有1至89的固定数字前缀。历史原件实际含8题，验证只选择原件P1至P4形成比较视图，原件和数值不改；8题扩展另列，不与4题汇总强行相等。算法不调参凑数。模型logits、采样分数和API prompt NLL分别标注。
+
+## 用户截图
+
+发布后蓝区重新启动演示服务并隔离卡2/5，再给负责人实际socket与环境文件。负责人运行 demo.sh，通过 script 保存终端记录并截图。截图没有收到前不创建假截图，不把自动日志称为负责人截图；收到后核对命令、结果、clean和audit，生成索引。
+
+## 回退
+
+保留P5-B原wheel及登记。回退必须排空/关闭当前故障并确认资源零；恢复无法证明则隔离并重建服务，不把旧客户端或旧socket接到新Worker。禁止用未验证环境夹具改写真实身份。
