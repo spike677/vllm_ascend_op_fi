@@ -12,7 +12,7 @@ with tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD)),mode='r:gz') as 
 assert not list(pathlib.Path('/dev').glob('davinci*'))
 wheels=list((root/'installed-candidate/wheels').glob('*.whl'))+list((root/'optional-wheel').glob('*.whl'));assert len(wheels)==4
 subprocess.run([sys.executable,'-m','pip','install','--no-index','--no-deps','--no-compile','--target','/opt/dcat-rf',*[str(p) for p in wheels]],check=True)
-paths=['/opt/dcat-rf',str(root),*[str(root/'experiments'/p) for p in ('q38_a2_full_20261201','worker_core_v11_20261118','blue_rows14_40_38_20261201','blue_rows28_6_8_20261201')]]
+paths=['/opt/dcat-rf',str(root/'reference_host'),str(root),*[str(root/'experiments'/p) for p in ('q38_a2_full_20261201','worker_core_v11_20261118','blue_rows14_40_38_20261201','blue_rows28_6_8_20261201')]]
 os.environ['PYTHONPATH']=os.pathsep.join(paths)+os.pathsep+os.environ.get('PYTHONPATH','');sys.path[:0]=paths
 os.environ['TORCH_DEVICE_BACKEND_AUTOLOAD']='0' # CPU import check, never used in NPU launch
 import importlib,inspect

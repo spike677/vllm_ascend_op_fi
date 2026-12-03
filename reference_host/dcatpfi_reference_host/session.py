@@ -1,0 +1,33 @@
+"""Authenticated control views; clean never calls list/query first."""
+from demoncat.runtime.vllm_ascend.worker_extension.product_cli import TrustedProductSession
+from .clients import SnapshotLimit
+from .control import short,LIMIT
+from .evidence import encoded
+
+class ReferenceSession(TrustedProductSession):
+    def dispatch(self,request,*,principal):
+        action=request.get('action') if isinstance(request,dict) else None
+        if action not in ('status','disable'):return super().dispatch(request,principal=principal)
+        result=dict(schema='demoncat.product.cli.v1')
+        try:
+            if (request.get('schema')!=result['schema'] or set(request)-{'schema','action','mechanism'}
+                or self.authorize_operator(principal,'product_cli.'+action) is not True):
+                raise PermissionError('PRODUCT_CLI_REQUEST_OR_OPERATOR_INVALID')
+            # Query is a cached host view and does not wait for the backend lock.
+            client=self.active
+            if client is None:raise ValueError('PRODUCT_SESSION_NOT_ACTIVE')
+            if request.get('mechanism',client.config.mechanism)!=client.config.mechanism:
+                raise ValueError('ACTIVE_MECHANISM_UNPROVEN_OR_MISMATCH')
+            if action=='status':
+                value=client.query_view() if hasattr(client,'query_view') else client.status()
+                result.update(exit_code=0,mechanism=client.config.mechanism,result=value)
+            else:
+                with self.lock:
+                    recovery=client.disable();detached=client.detach();self.active=None
+                    result.update(exit_code=0,recovery=client.status(),detach=detached)
+        except (ValueError,PermissionError) as error:result.update(exit_code=4,error=short(error,2048))
+        except Exception as error:
+            result.update(exit_code=5,error=short(error,2048),recovery_required=bool(self.active and (self.active.model_failure or {}).get('recovery_required')),
+                clean_available=isinstance(error,SnapshotLimit))
+        if len(encoded(result))>=LIMIT:return dict(schema=result['schema'],exit_code=5,error='REFERENCE_CONTROL_BOUND_EXCEEDED',clean_available=True)
+        return result

@@ -23,6 +23,8 @@ def prepare(*,primary,output):
     files['optional-wheel/'+optional.name]=optional.read_bytes()
     for name in ('dcat','dcatpfi-registry','demo.sh'):
         files['tools/legacy-cfe-bin/'+name]=(REPO/'tools/legacy-cfe-bin'/name).read_bytes()
+    for path in (REPO/'reference_host').rglob('*.py'):
+        files[path.relative_to(REPO).as_posix()]=path.read_bytes()
     monitor=(REPO/'experiments/historical_three_qwen38_20261130/exclusive_window.py').read_text()
     monitor=monitor.replace("c['Config'].get('Labels',{}).get", "(c['Config'].get('Labels') or {}).get").replace("=='historical-three'", "in ('historical-three','q38-full')")
     files['b1/exclusive_window.py']=monitor.encode()

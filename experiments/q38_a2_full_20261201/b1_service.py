@@ -22,37 +22,36 @@ def frontend_entries(document,caps,scenario):
 
 
 def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,document,implementation):
-    from demoncat.runtime.vllm_ascend.worker_extension.product_host import ProductClient
-    from demoncat.runtime.vllm_ascend.worker_extension.persistent_product_host import PersistentProductClient
+    from dcatpfi_reference_host.clients import ReferenceProductClient as ProductClient,ReferencePersistentClient as PersistentProductClient
     from demoncat.runtime.vllm_ascend.worker_extension.persistent_ingress import PersistentIngress
-    from demoncat.runtime.vllm_ascend.worker_extension.product_cli import TrustedProductSession
+    from dcatpfi_reference_host.session import ReferenceSession as TrustedProductSession
     from dcatpfi_tools.records import digest,export_cfe
     from dcatpfi_effect.host import MeasurementSession
     from dcatpfi_effect.transport import serve_connection
     from shared_profile_sites import config_for,serial_descriptors
     from shared_profile_control import persistent_factories
-    names=['18.api_half','external.row14_int8_token_post','external.module_input_gain','18.variance_under4']
-    if scenario=='unverified':names=names[:2]
+    from b1_reference_plan import names as plan_names,socket_names as plan_sockets
+    names=plan_names(scenario)
     descriptors=serial_descriptors(names,persistent_factories(),'text_1024_tokens4')
     clients={}
     # Serialize frontend control, HTTP inference and measurement commands.
     lock=threading.RLock()
     for name in names:
         suite('select',mechanism=name);config=config_for(name,descriptors[name])
-        if name.startswith('external.row14_'):
+        if name in persistent_factories():
             def canary_run():
                 persistent('canary_start');send(canary);return persistent('canary_end')
             ingress=PersistentIngress(validate_request=lambda r:None if set(r)=={'tokens'} and type(r['tokens']) is int and 0<r['tokens']<8192 else 'REQUEST_OUTSIDE_SERVICE',
                 drain_backend=lambda **kw:dict(inflight=state['pending']+state['uncertain'],pending_submissions=state['pending'],aborts_completed=state['uncertain']==0))
             client=PersistentProductClient(ex,config,operator='v2-example',ingress=ingress,run_canary=canary_run,canary_request={'tokens':4},
-                control_boundary=lambda owner,snapshot:persistent('boundary',dict(owner=owner,snapshot=snapshot)),timeout=120)
+                control_boundary=lambda owner,snapshot:persistent('boundary',dict(owner=owner,snapshot=snapshot)),timeout=120,evidence_root=root/'reference-evidence')
         else:
-            client=ProductClient(ex,config,profile=name,operator='product-acceptance',run_canary=lambda:send(canary),drain=lambda:None,timeout=120)
+            client=ProductClient(ex,config,profile=name,operator='product-acceptance',run_canary=lambda:send(canary),drain=lambda:None,timeout=120,evidence_root=root/'reference-evidence')
         clients[name]=client
     # A frontend session has exactly one deployment identity. Persistent and
     # ordinary deployments retain distinct identities; never merge them.
     sessions={n:TrustedProductSession({n:c},authorize_operator=lambda uid,action:uid==0) for n,c in clients.items()}
-    socket_names={'18.api_half':'product-18.sock','18.variance_under4':'product-18-under4.sock','external.row14_int8_token_post':'product-14.sock','external.module_input_gain':'product-7.sock'}
+    socket_names=plan_sockets(names)
     def active_client():
         values=[s.active for s in sessions.values() if s.active is not None]
         if len(values)>1:raise ValueError('DEMO_MULTIPLE_ACTIVE_SESSIONS')
@@ -83,7 +82,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
             def handle(self):
                 if peer(self.request)!=0:return
                 value=json.loads(self.rfile.readline(65537))
-                with lock:
+                with (contextlib.nullcontext() if value.get('action')=='status' else lock):
                     if value.get('action')=='enable' and active_client() is not None and session.active is None:
                         result=dict(schema='demoncat.product.cli.v1',exit_code=4,error='DEPLOYMENT_OTHER_SESSION_ACTIVE')
                     else:
@@ -93,7 +92,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                     path=root/'product-calls.jsonl'
                     with path.open('ab') as log:
                         offset=log.tell();log.write(raw)
-                    view=cli_view(result,dict(path=str(path),byte_offset=offset,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())) if value.get('action') in ('status','disable') else result
+                    view=result
                 self.wfile.write((json.dumps(view,ensure_ascii=False)+'\n').encode())
         return ProductHandler
     class EffectHandler(socketserver.BaseRequestHandler):
@@ -134,7 +133,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     try:
         for name,handler in [(socket_names[n],product_handler(n)) for n in clients]+[('effect.sock',EffectHandler),('inference.sock',HTTPHandler)]:
             path=socket_root/name
-            server=socketserver.UnixStreamServer(str(path),handler);os.chmod(path,0o600)
+            server=socketserver.ThreadingUnixStreamServer(str(path),handler);server.daemon_threads=True;os.chmod(path,0o600)
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();servers.append(server);threads.append(thread)
         (root/'ready.json').write_text(json.dumps(dict(scenario=scenario,capabilities=caps,owner={n:c.identity.owner for n,c in clients.items()},socket_root=str(socket_root),product_sockets={n:str(socket_root/socket_names[n]) for n in clients},registry_sha256=hashlib.sha256((root/'formal-registry.json').read_bytes()).hexdigest()),indent=2)+'\n')
         deadline=time.monotonic()+3600
@@ -155,3 +154,5 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                     (root/('emergency-clean-'+name+'.json')).write_text(json.dumps(session.dispatch(dict(schema='demoncat.product.cli.v1',action='disable'),principal=0),indent=2)+'\n')
             for server in servers:server.shutdown();server.server_close()
             for thread in threads:thread.join(5)
+            for client in clients.values():
+                if client.control is not None:client.control.store.suspend()

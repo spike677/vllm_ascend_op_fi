@@ -24,7 +24,7 @@ def main(root, *, host_driver=None, scenarios=('normal','unverified')):
     if len(wheels)!=4:raise ValueError('B1_FOUR_WHEELS_REQUIRED')
     subprocess.run([str(venv/'bin/python'),'-m','pip','install','--no-index','--no-deps','--no-compile','--force-reinstall',*[str(p) for p in wheels]],check=True)
     subprocess.run([str(venv/'bin/python'),'-c',"import dcatpfi_tools.legacy_entry,dcatpfi_effect; print('HOST_FRONTEND_IMPORT_OK')"],check=True)
-    paths=['/opt/dcat-rf','/source','/source/experiments/q38_a2_full_20261201','/source/experiments/worker_core_v11_20261118','/source/experiments/blue_rows14_40_38_20261201','/source/experiments/blue_rows28_6_8_20261201']
+    paths=['/opt/dcat-rf','/source/reference_host','/source','/source/experiments/q38_a2_full_20261201','/source/experiments/worker_core_v11_20261118','/source/experiments/blue_rows14_40_38_20261201','/source/experiments/blue_rows28_6_8_20261201']
     command='set -eu\n'+runtime_environment(paths)+'python -m pip install --no-index --no-deps --no-compile --target /opt/dcat-rf /source/installed-candidate/wheels/*.whl /source/optional-wheel/*.whl\nexport DCAT_INSTALLED_SITE=/opt/dcat-rf\npython /source/tools/check_q38_candidate_install.py --site /opt/dcat-rf --candidate /source/installed-candidate --output /evidence/install.json\nexec python /source/experiments/q38_a2_full_20261201/b1_probe.py --socket-root '+str(socketroot)+'\n'
     if scenarios != ('normal','unverified'):
         if scenarios != ('normal',):raise ValueError('B1_DEMO_NORMAL_ONLY')

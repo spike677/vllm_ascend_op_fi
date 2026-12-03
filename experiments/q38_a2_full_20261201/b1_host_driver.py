@@ -34,7 +34,7 @@ def run(root,sockets,source,process):
         entry=Path(DCAT).parent
         entry.joinpath('cfe.cnf').write_bytes((directory/'cfe.cnf').read_bytes())
         socketdir=sockets/scenario
-        env=dict(os.environ,DCATPFI_VENV=VENV,PATH=str(entry)+os.pathsep+VENV+'/bin'+os.pathsep+os.environ['PATH'],
+        env=dict(os.environ,DCATPFI_VENV=VENV,DCAT_REFERENCE_HOST=str(source/'reference_host'),PATH=str(entry)+os.pathsep+VENV+'/bin'+os.pathsep+os.environ['PATH'],
             DCAT_L3=str(directory/'frontend-l3.json'),DCAT_SOCKET=ready['product_sockets']['18.api_half'],
             DCAT_EFFECT_SOCKET=str(socketdir/'effect.sock'),DCAT_DEMO_HTTP_SOCKET=str(socketdir/'inference.sock'),DEMONCAT_RUNTIME_DIR=str(output/'runtime'))
         env.pop('PYTHONPATH',None);env.pop('DCAT_SESSION',None)
@@ -46,7 +46,7 @@ def run(root,sockets,source,process):
             record['commands'].append(dict(command=[DCAT,text],exit_code=proc.returncode,expected=expected,
                 stdout_sha256=hashlib.sha256(proc.stdout).hexdigest(),stderr_sha256=hashlib.sha256(proc.stderr).hexdigest()))
             save()
-            if proc.returncode!=expected:raise ValueError('B1_CLI_FAILED:'+text+':'+str(proc.returncode)+':'+proc.stdout.decode(errors='replace'))
+            if proc.returncode not in (expected if isinstance(expected,tuple) else (expected,)):raise ValueError('B1_CLI_FAILED:'+text+':'+str(proc.returncode)+':'+proc.stdout.decode(errors='replace'))
             return proc.stdout.decode()
         active=None
         try:
@@ -68,6 +68,8 @@ def run(root,sockets,source,process):
                 checks.append(dict(mechanism=name,baseline=before,fault=fault,off=after,audit=audit,off_choices_exact=True))
             record['smoke']=checks
             if scenario=='normal':
+                from b1_reference_stress import run as stress
+                record['reference_stress']=stress(directory=output,socketdir=socketdir,ready=ready,env=env,command=command,http=http);save()
                 demos=[]
                 for row in (18,14,7):
                     mechanism={18:'18.variance_under4',14:'external.row14_int8_token_post',7:'external.module_input_gain'}[row]

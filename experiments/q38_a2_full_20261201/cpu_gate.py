@@ -3,7 +3,7 @@ import argparse, base64, io, json, subprocess, hashlib, tarfile, time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
 paths=[]
-for folder in ['src','fault39/src','engineering_closure','fault_injection','tools','dcatpfi_tools','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118','optional_effect/src']:
+for folder in ['src','fault39/src','engineering_closure','fault_injection','tools','dcatpfi_tools','reference_host','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118','optional_effect/src']:
     paths.extend(p for p in (REPO/folder).rglob('*.py') if '__pycache__' not in p.parts)
 
 for folder in ['experiments/blue_rows14_40_38_20261201','experiments/blue_rows28_6_8_20261201','experiments/q38_a2_full_20261201']:
@@ -59,12 +59,13 @@ modules+=['test_b1_demo_shell']
 modules+=['test_b1_review']
 modules+=['test_b1_control_view']
 modules+=['test_b1_measurement_archive']
+modules+=['test_reference_host']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json
 root=pathlib.Path('/tmp/rows-cpu');root.mkdir()
 with tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD)),mode='r:gz') as tf:tf.extractall(root)
-for name in ['', 'src','optional_effect/src','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118','experiments/blue_rows14_40_38_20261201','experiments/blue_rows28_6_8_20261201','experiments/q38_a2_full_20261201']:sys.path.insert(0,str(root/name))
+for name in ['', 'src','reference_host','optional_effect/src','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118','experiments/blue_rows14_40_38_20261201','experiments/blue_rows28_6_8_20261201','experiments/q38_a2_full_20261201']:sys.path.insert(0,str(root/name))
 import row38_product,kv_rows_product,wave_quant,external_persistent_census,parameter_provider,external_persistent_product_probe
 r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(MODULES))
 print('CPU_RESULT='+json.dumps(dict(tests=r.testsRun,failures=len(r.failures),errors=len(r.errors),skipped=len(r.skipped))))

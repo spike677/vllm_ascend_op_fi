@@ -1,3 +1,6 @@
 #!/bin/sh
 # Match Yellow's deployment-owned Python environment selection.
+if [ -n "${DCAT_REFERENCE_HOST:-}" ]; then
+  exec "${DCATPFI_VENV:-/opt/dcatpfi/venv312}/bin/python" "$DCAT_REFERENCE_HOST/registry.py" "$@"
+fi
 exec "${DCATPFI_VENV:-/opt/dcatpfi/venv312}/bin/dcatpfi-registry" "$@"

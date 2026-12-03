@@ -1,0 +1,189 @@
+"""Host-only bounded facades over the installed lifecycle. No Worker patches."""
+from contextlib import contextmanager
+from copy import deepcopy
+import json,math
+from .control import ControlState,EvidenceRequests,COUNTERS
+from .evidence import EvidenceStore,rotate
+from demoncat.runtime.vllm_ascend.worker_extension.product_host import ProductClient,released_resources
+from demoncat.runtime.vllm_ascend.worker_extension.persistent_product_host import PersistentProductClient
+from demoncat.runtime.vllm_ascend.worker_extension.host import WorkerFaultClient
+from demoncat.runtime.vllm_ascend.worker_extension.serving_context import require
+
+
+def byte_size(value):
+    return sum(len(s.encode('utf8')) for s in json.JSONEncoder(ensure_ascii=False,sort_keys=True,separators=(',',':')).iterencode(value))
+
+
+class DiskReceiptClient(WorkerFaultClient):
+    """Accept original RPC first, then retain only its disk-backed control proof."""
+    def _record(self,action,reply):
+        sink=getattr(self,'evidence_sink',None)
+        return super()._record(action,sink(action,reply) if sink else reply)
+
+
+class ReferenceMixin:
+    def __init__(self,*args,evidence_root,segment_bytes=1024*1024,keep_sessions=20,archive_bytes=5*1024**3,**kwargs):
+        self.evidence_root=evidence_root;self.segment_bytes=segment_bytes
+        self.keep_sessions=keep_sessions;self.archive_bytes=archive_bytes;self.control=None
+        super().__init__(*args,**kwargs)
+    def _receipts(self):
+        # These clients have not sent a prepare/action yet; identity and host
+        # selection are copied, not the acquired lease or Runtime state.
+        self.clients=[DiskReceiptClient(c.host,self.config,_group_identity=self.identity,receipt_mode='latest') for c in self.clients]
+        for rank,client in enumerate(self.clients):
+            client.evidence_sink=lambda action,reply,r=rank:self._receipt(r,action,reply)
+    def attach(self):
+        result=super().attach();self._receipts();self._new_store();return result
+    def _new_store(self):
+        if self.control is not None and self.control.store.metadata['active']:
+            raise ValueError('REFERENCE_PREVIOUS_ARCHIVE_NOT_CLOSED')
+        self.control=ControlState(EvidenceStore(self.evidence_root,owner=self.identity.owner,
+            mechanism=self.config.mechanism,rank_count=len(self.members),segment_bytes=self.segment_bytes))
+        self.requests=EvidenceRequests(self.control)
+    def _renew_restored_cycle(self):
+        super()._renew_restored_cycle();self._receipts();self._new_store()
+    def _receipt(self,rank,action,reply):
+        if self.control is None:return reply
+        if rank not in self.control.ranks:raise ValueError('REFERENCE_RECEIPT_RANK_UNPROVEN')
+        ref=self.control.store.append(rank,dict(action=action,response=reply))
+        state=reply.get('provider_state')
+        if not isinstance(state,dict):
+            # Detach carries nested restoration receipts. Acceptance already
+            # validated them; full originals stay on disk, not in _history.
+            return dict({k:deepcopy(v) for k,v in reply.items() if k not in ('recoveries','census_recoveries')},evidence_ref=ref)
+        failure=state.get('model_failure') or {}
+        if failure.get('failure'):self.control.failure('UNCLASSIFIED',str(failure['failure']))
+        # Keep exactly the fields used by the existing host recovery gates.
+        fields=('owner','generation','registered','enabled','leases','owned_hooks','inflight',
+                'replay_pending','recovery','coverage','model_failure')
+        projection={key:deepcopy(state[key]) for key in fields if key in state}
+        result={key:deepcopy(value) for key,value in reply.items() if key not in ('provider_state','provider')}
+        result['provider_state']=projection;result['evidence_ref']=ref
+        self._observe_snapshot(rank,action,reply,ref)
+        return result
+    def _observe_snapshot(self,rank,action,reply,ref):pass
+    def status(self):
+        if self.control is None:return dict(enabled=False,control_state='NOT_ATTACHED')
+        env=getattr(self,'_environment_admission',None) or {}
+        if self.model_failure:
+            classifications=[r.get('classification') for r in self.model_failure.get('ranks',[])]
+            level='C' if self.model_failure.get('recovery_required') else ('B' if 'B' in classifications else 'A')
+            self.control.failure(level,self.model_failure.get('error','MODEL_FAILURE'))
+        return self.control.view(enabled=self.enabled,mode='PRODUCT_REGISTERED' if self.registration else 'PRODUCT_ACCEPTANCE_ONLY',
+            environment_status=env.get('environment_status','UNKNOWN'),qualified=bool(self.registration and env.get('qualification_granted')),
+            recovery=self.recovery,model_failure=self.model_failure)
+    def detach(self):
+        result=super().detach()
+        if self.control is not None and self.control.store.metadata['active']:
+            receipt=self.status();receipt['rank_recovery']=[dict(row,resources_zero=self.recovery.get('resources_zero'),
+                canary_exact=self.recovery.get('canary_exact')) for row in self.control.recovery_rows()]
+            self.control.archive=self.control.store.close(receipt)
+            rotate(self.evidence_root,keep_sessions=self.keep_sessions,max_bytes=self.archive_bytes)
+        return dict(result,evidence_archive=self.control.archive if self.control else None)
+
+
+class ReferenceProductClient(ReferenceMixin,ProductClient):
+    def poll(self):
+        if self.enabled and self.model_failure is None:
+            try:self._collect_status()
+            except Exception as error:
+                self._quarantine(error,'reference_incremental_status');self.control.unknown(self.control.ranks,error);raise
+        return self.status()
+    @contextmanager
+    def request(self):
+        # B8 callers invoke poll once after the concurrent request group drains.
+        with super().request():yield
+        if self.config.mechanism!='quant.batch_shared_scale':self.poll()
+
+
+class SnapshotLimit(RuntimeError):pass
+
+
+class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
+    def __init__(self,*args,snapshot_limit=16*1024*1024,**kwargs):
+        if type(snapshot_limit)is not int or snapshot_limit<1024:raise ValueError('SNAPSHOT_LIMIT_INVALID')
+        self.snapshot_limit=snapshot_limit;self.snapshot_bytes={};self.snapshot_baseline={};self.max_growth={};self.request_count=0
+        super().__init__(*args,**kwargs)
+    def _new_store(self):
+        super()._new_store();self.snapshot_bytes={};self.snapshot_baseline={};self.max_growth={};self.request_count=0
+    def _observe_snapshot(self,rank,action,reply,ref):
+        if action not in ('query','disable'):return
+        size=byte_size(reply);old=self.snapshot_bytes.get(rank)
+        self.snapshot_bytes[rank]=size
+        if rank not in self.snapshot_baseline:self.snapshot_baseline[rank]=dict(bytes=size,requests=self.request_count)
+        if old is not None:self.max_growth[rank]=max(self.max_growth.get(rank,0),max(0,size-old))
+        coverage=reply.get('provider_state',{}).get('coverage')
+        if coverage is None:
+            events=reply.get('provider_state',{}).get('events')
+            if isinstance(events,list) and all(isinstance(e,dict) and all(type(e.get(k))is int for k in COUNTERS) for e in events):
+                coverage={k:sum(e[k] for e in events) for k in COUNTERS}
+        if isinstance(coverage,dict) and all(type(coverage.get(k))is int and coverage[k]>=0 for k in COUNTERS):
+            with self.control.lock:
+                row=self.control.ranks[rank];row['known']=True;row['counters']={k:coverage[k] for k in COUNTERS}
+                row['bytes_restored']=reply.get('provider_state',{}).get('recovery',{}).get('bytes_restored') is True
+    def snapshot_budget(self):
+        rows=[]
+        for rank in range(len(self.members)):
+            size=self.snapshot_bytes.get(rank);base=self.snapshot_baseline.get(rank);growth=self.max_growth.get(rank,0)
+            rows.append(dict(rank=rank,bytes=size,base=base,max_observed_growth_bytes=growth,
+                estimated_additional_requests=(max(0,math.floor((self.snapshot_limit-size)/growth)) if growth and size is not None else None),
+                recommended_additional_requests_before_clean=(max(0,math.floor((.7*self.snapshot_limit-size)/(growth*1.25))) if growth and size is not None else None)))
+        largest=max(self.snapshot_bytes.values(),default=0)
+        return dict(limit_bytes=self.snapshot_limit,warning_fraction=.7,warning=largest>=.7*self.snapshot_limit,
+            exceeded=largest>=self.snapshot_limit,ranks=rows,action='clean then inject again',
+            limitation='Worker-to-host temporary full snapshot grows with requests; cursor pagination is planned for v1.1')
+    def status(self):
+        result=super().status();result['persistent_snapshot']=self.snapshot_budget();return result
+    def query_view(self):
+        result=self.status()
+        if result['persistent_snapshot']['exceeded']:raise SnapshotLimit('PERSISTENT_SNAPSHOT_LIMIT_EXCEEDED: clean then inject again; clean does not query')
+        return result
+    def poll(self):
+        # The existing failure correlation and settlement run unchanged on the
+        # disk-projected response. This is a common idle control boundary.
+        PersistentProductClient.status(self)
+        return self.status()
+    def enable(self,scope=None):
+        super().enable(scope);self.poll();return self.status()
+    @contextmanager
+    def request(self,request):
+        self.poll()
+        active=self.enabled
+        with super().request(request):yield
+        if active:
+            self.request_count+=1;self.control.completed=self.request_count
+            self.poll()
+            with self.control.lock:self.control.recent.append(dict(request_number=self.request_count,snapshot_bytes=dict(self.snapshot_bytes)))
+    def disable(self):
+        """No query precondition. The original restore sequence and gates remain."""
+        with self._lock:
+            if self._enable_failure_pending:
+                self._rollback_enable();return self.status()
+            require(not (self.model_failure or {}).get('recovery_required'),'PRODUCT_RECOVERY_REQUIRED_SERVICE_RESTART')
+            require(self.bound,'PRODUCT_NEW_ATTACHMENT_REQUIRED')
+            self._pause()
+            stopped=self._all('disable');self.enabled=False
+            states=[r['response']['provider_state'] for r in stopped]
+            require(all(s.get('recovery',{}).get('bytes_restored') is True for s in states),'EXTERNAL_V2_BYTES_NOT_RESTORED')
+            self.cleanup_evidence=dict(disable=stopped,unregister=self._all('unregister'),detach=self._all('detach'))
+            actual=self._canary();self.canary_evidence['after']=actual
+            same=actual==self.baseline;zero=released_resources(self.cleanup_evidence)
+            self.recovery=dict(bytes_restored=True,resources_zero=zero,canary_exact=same,restored=same and zero)
+            require(self.recovery['restored'],'PRODUCT_RECOVERY_NOT_PROVEN')
+            if not self._settling_model_failure:
+                # A fault can arrive after the last poll. Classify the actual
+                # disable replies against the just-completed recovery proof,
+                # without querying or replaying restoration.
+                from demoncat.runtime.vllm_ascend.worker_extension.persistent_failure import observed_states
+                snapshots=observed_states(stopped,self.members)
+                if any(s['failure'] for s in snapshots):
+                    from fault_injection.failure_boundary import BoundaryState,settle_group
+                    boundaries=[]
+                    for s in snapshots:
+                        boundary=BoundaryState(s['owner'],s['generation'],s['rank'],writes_accounted=s['writes_accounted'])
+                        boundary.writes=deepcopy(s['writes']);boundary.first_failure=deepcopy(s['failure']);boundary.classification=s['classification'];boundaries.append(boundary)
+                    def proof(unused):return [dict(rank=s['rank'],owner=s['owner'],generation=s['generation'],drained=True,
+                        bytes_restored=True,resources_zero=zero,canary_exact=same) for s in snapshots]
+                    settled=settle_group(boundaries,proof,expected_identities=self._failure_identities)
+                    self.model_failure=dict(item_status='FAILED',ranks=settled,recovery_required=any(s['classification']=='C' for s in settled))
+            return self.status()

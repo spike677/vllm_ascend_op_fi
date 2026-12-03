@@ -16,7 +16,7 @@ def run_manual(root,sockets,source,process):
     Path(DCAT).with_name('cfe.cnf').write_bytes((directory/'cfe.cnf').read_bytes())
     health=http(socketdir/'inference.sock','GET','/health')
     if health.get('ready') is not True:raise ValueError('DEMO_SERVICE_NOT_READY')
-    base=dict(DCATPFI_VENV=VENV,PATH=str(Path(DCAT).parent)+':'+VENV+'/bin:'+os.environ['PATH'],
+    base=dict(DCATPFI_VENV=VENV,DCAT_REFERENCE_HOST=str(source/'reference_host'),PATH=str(Path(DCAT).parent)+':'+VENV+'/bin:'+os.environ['PATH'],
         DCAT_L3=str(directory/'frontend-l3.json'),DCAT_EFFECT_SOCKET=str(socketdir/'effect.sock'),
         DCAT_DEMO_HTTP_SOCKET=str(socketdir/'inference.sock'),DEMONCAT_RUNTIME_DIR=str(root/'owner-runtime'))
     for row,name in ((18,'18.variance_under4'),(14,'external.row14_int8_token_post'),(7,'external.module_input_gain')):

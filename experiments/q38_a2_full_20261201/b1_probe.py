@@ -62,7 +62,8 @@ def run(scenario,socket_root):
         if len(captured)!=2 or [r['tokens'] for r in captured[0]]!=[r['tokens'] for r in captured[1]]:raise ValueError('B1_CANARY_RANK_MISMATCH')
         ex.collective_rpc('demoncat_persistent_census',args=('start',));send(canary)
         census=ex.collective_rpc('demoncat_persistent_census',args=('stop',))
-        names=['18.api_half','external.row14_int8_token_post','external.module_input_gain','18.variance_under4'] if scenario=='normal' else ['18.api_half','external.row14_int8_token_post']
+        from b1_reference_plan import names as plan_names
+        names=plan_names(scenario)
         report['configuration']=suite('configure',mechanisms=names,censuses=census,canary_tokens=captured[0][0]['tokens'],native_library=None,native_sha256=None)
         from installed_wheel_probe import observe
         report['installed_host']=observe();report['installed_workers']=ex.collective_rpc('installed_wheel_origins')
