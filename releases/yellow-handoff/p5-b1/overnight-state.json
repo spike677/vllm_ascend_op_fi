@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T18:32:34.770089+00:00",
+  "updated_at": "2026-12-03T18:46:25.481028+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -80,9 +80,10 @@
         "/home/dcat-overnight-20261203/range-text-q1796317905196011415",
         "/home/dcat-overnight-20261203/range-text-q1796319049206861325",
         "/home/dcat-overnight-20261203/range-text-q1796320492328371395",
-        "/home/dcat-overnight-20261203/range-text-q1796322606607044842"
+        "/home/dcat-overnight-20261203/range-text-q1796322606607044842",
+        "/home/dcat-overnight-20261203/range-text-q1796323511752480404"
       ],
-      "completed_observations": 22
+      "completed_observations": 25
     },
     "v2_lite": {
       "status": "PENDING"
@@ -139,9 +140,20 @@
         "docs/worker_core_v1/q38_a2_full_20261201/night-row14-generation256-kv-review-20261204.json",
         "docs/worker_core_v1/q38_a2_full_20261201/night-row14-concurrent2-kv-review-20261204.json"
       ]
+    },
+    "readonly_inventory_precheck": {
+      "status": "CPU_AND_NODEVICE_PASSED",
+      "cpu_tests": 14,
+      "tools_zip_sha256": "a32c718e6fa390b0e5c9279323a716d681601f029ed671f94fca3de9d9e8a215",
+      "changed_files": [
+        "readonly_survey.py"
+      ],
+      "product_changes": false,
+      "current_npu_window_changed": false,
+      "nodevice_proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r7-20261204.json"
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/range-text-q1796322606607044842",
+  "active_window": "/home/dcat-overnight-20261203/range-text-q1796323511752480404",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -2012,6 +2024,53 @@
       "time": "2026-12-03T18:30:08.305881+00:00",
       "observed_at": "2026-12-03T18:29:37.774277+00:00",
       "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796322606607044842:15.alias_detach:generation256",
+      "event": "STAGE",
+      "time": "2026-12-03T18:40:41.721673+00:00",
+      "status": "OBSERVED",
+      "evidence": "/evidence/range-15.alias_detach-generation256/result.json"
+    },
+    {
+      "key": "READONLY_INVENTORY_CPU_20261204",
+      "event": "STAGE",
+      "time": "2026-12-03T18:41:54.372684+00:00",
+      "status": "CPU_PASSED_NODEVICE_RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796322606607044842:15.alias_detach:concurrent2",
+      "event": "STAGE",
+      "time": "2026-12-03T18:42:44.300798+00:00",
+      "status": "OBSERVED",
+      "evidence": "/evidence/range-15.alias_detach-concurrent2/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796322606607044842:external.row19_bf16_reverse_splitk:long_prompt",
+      "event": "STAGE",
+      "time": "2026-12-03T18:44:23.924780+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-external.row19_bf16_reverse_splitk-long_prompt/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796322606607044842:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T18:45:07.167399+00:00",
+      "observed_at": "2026-12-03T18:44:34.958060+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "READONLY_R7_NODEVICE_AND_QUEUE_HANDOVER",
+      "event": "STAGE",
+      "time": "2026-12-03T18:44:42.670699+00:00",
+      "status": "PASSED_EXISTING_WINDOW_PRESERVED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796323511752480404:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T18:45:13.550325+00:00",
+      "observed_at": "2026-12-03T18:44:46.015048+00:00",
+      "status": "RUNNING"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -2782,7 +2841,7 @@
       "schema": "dcat.night.window.v1",
       "kind": "range",
       "profile": "text",
-      "status": "RUNNING",
+      "status": "FAILED",
       "started_at": "2026-12-03T18:30:08.305881+00:00",
       "home_free_before": 158148497408,
       "tool_manifest_sha256": "7c2ba5c04ba6b7a5a2ed316e9b815e07ce2e538b852de6853a859f5eba49916e",
@@ -2791,31 +2850,136 @@
         {
           "time": "2026-12-03T18:30:20.459726+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T18:35:44.036165+00:00",
+          "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T18:45:00.327225+00:00",
+          "service_status": "FAILED"
         }
       ],
       "container_id": "76a70749c3c08c68ecc510e14746307bd8bc409fb6db4d974f3088dd1afc3b32",
-      "service_status": "STARTING",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T18:30:10.244593551Z",
+        "FinishedAt": "2026-12-03T18:45:01.588991259Z"
+      },
+      "ended_at": "2026-12-03T18:45:07.167399+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/range-text-q1796322606607044842",
-      "window_sha256": "eaa9648fd980ae325e5c51025fa2a12aad5e3176877875260633430858c13ce5"
+      "window_sha256": "d9ea2422b51480f5edf4f779f97c8d38ce147f5cc89e00b2814468a59be82357",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "15.alias_detach",
+          "scenario": "generation256",
+          "status": "OBSERVED",
+          "path": "/evidence/range-15.alias_detach-generation256/result.json",
+          "effects": [
+            true
+          ],
+          "usage": [
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 281,
+              "completion_tokens": 256,
+              "prompt_tokens_details": null
+            }
+          ],
+          "off_exact": true,
+          "health_exact": true,
+          "stop_service": false
+        },
+        {
+          "mechanism": "15.alias_detach",
+          "scenario": "concurrent2",
+          "status": "OBSERVED",
+          "path": "/evidence/range-15.alias_detach-concurrent2/result.json",
+          "effects": [
+            true,
+            true
+          ],
+          "usage": [
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 29,
+              "completion_tokens": 4,
+              "prompt_tokens_details": null
+            },
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 29,
+              "completion_tokens": 4,
+              "prompt_tokens_details": null
+            }
+          ],
+          "off_exact": true,
+          "health_exact": true,
+          "stop_service": false
+        },
+        {
+          "mechanism": "external.row19_bf16_reverse_splitk",
+          "scenario": "long_prompt",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-external.row19_bf16_reverse_splitk-long_prompt/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "65de4c34eee50af70add81a1f0b216ab5d38386d4cd5ed88af869f0ce11a6570"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T18:45:13.550325+00:00",
+      "home_free_before": 158043889664,
+      "tool_manifest_sha256": "61605a43a54bba7a0e7dcb1354d9ade1c80011240e0defb998acaabaceefe630",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T18:45:25.804939+00:00",
+          "service_status": "STARTING"
+        }
+      ],
+      "container_id": "cd8e5a7cf8368471f061cb0a72477e9410d1707e39019741624aba78e640fd94",
+      "service_status": "STARTING",
+      "root": "/home/dcat-overnight-20261203/range-text-q1796323511752480404",
+      "window_sha256": "6b5b3173111408a261ce099e0ac0302fb43ea553b0c72f8feda000b5d6864ff5"
     }
   ],
   "owner_stop": false,
   "night_queue": {
     "status": "RUNNING",
-    "root": "/home/dcat-overnight-20261203/night-queue-r4",
-    "pid": 13745,
-    "source": "night-tools-r6",
-    "source_zip_sha256": "005863f72fea70f2dd3f152949bfb31b2933d087644fda32da5493cc51b96ea3",
-    "previous_queue": "night-queue-r3",
-    "current_window_source_unchanged": true,
-    "updated_at": "2026-12-03T17:55:23.387551+00:00",
-    "handover_evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-queue-r4-handover-20261204.json",
-    "current_window_source": "night-tools-r6"
+    "root": "/home/dcat-overnight-20261203/night-queue-r5",
+    "pid": 447597,
+    "source": "night-tools-r7",
+    "previous_queue": "night-queue-r4",
+    "source_zip_sha256": "a32c718e6fa390b0e5c9279323a716d681601f029ed671f94fca3de9d9e8a215",
+    "handover_evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-queue-r5-handover-20261204.json",
+    "preserved_window": "/home/dcat-overnight-20261203/range-text-q1796322606607044842",
+    "preserved_window_source": "night-tools-r6"
   },
   "range_review": {
-    "completed_observations": 22,
-    "reviewed_without_issues": 15,
-    "failed_observations": 7,
+    "completed_observations": 25,
+    "reviewed_without_issues": 17,
+    "failed_observations": 8,
     "failed_cases": [
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -2851,6 +3015,11 @@
         "mechanism": "15.alias_detach",
         "scenario": "long_prompt",
         "source": "/home/dcat-overnight-20261203/range-text-q1796320492328371395/service/range-15.alias_detach-long_prompt/result.json"
+      },
+      {
+        "mechanism": "external.row19_bf16_reverse_splitk",
+        "scenario": "long_prompt",
+        "source": "/home/dcat-overnight-20261203/range-text-q1796322606607044842/service/range-external.row19_bf16_reverse_splitk-long_prompt/result.json"
       }
     ],
     "evidence": [
@@ -2860,10 +3029,11 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window4-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window5-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window6-review-20261204.json",
-      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window7-review-20261204.json"
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window7-review-20261204.json",
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window8-review-20261204.json"
     ],
     "qualification_granted": false,
-    "updated_at": "2026-12-03T18:31:44.815604+00:00",
+    "updated_at": "2026-12-03T18:45:49.636075+00:00",
     "concurrency_note": "Concurrent host submissions for ordinary and persistent text paths serialized by released ingress; not model-level batching."
   }
 }
