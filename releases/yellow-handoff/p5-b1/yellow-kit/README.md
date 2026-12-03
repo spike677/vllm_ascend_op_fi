@@ -17,3 +17,5 @@ T3 采用32token研究演示；历史4token资格不扩写。T4/T5采用4token�
 每个服务窗口最多7200秒，默认7000秒。启动前/home低于15GiB直接拒绝；不删除历史原件。超时停止本套件容器，不影响其他服务。rollback核对容器ID/标签和CFE当前SHA后才操作；恢复原CFE及原包装脚本。默认保留venv、原件和已停止容器，不自动删除。若希望清除新建venv，先确认kit-state.json中的venv_created=true并由部署负责人手工处理，不能删除借用的环境。
 
 蓝区实跑使用独立的 /opt/tool_0113_kitcheck/dcat/、venv和socket目录，与冻结截图版本隔离。模拟dcat仅作蓝区套件验证，不冒充黄区ELF实测。
+
+Docker overlay 文件可能导致 `/proc/maps` 的设备号/inode 与 stat 不同。启动工具从同一固定镜像提取 libascendcl.so、libruntime.so，核对源文件和副本 SHA，再只读绑定到容器的原始路径；记录在 mapped-runtime/manifest.json。不修改宿主 CANN、不更换库内容、不绕过映射校验。可信初始化加载这两份库但不开启任何 Native 注入，产品仍核对真实映射及 CANN 9.1 元数据。

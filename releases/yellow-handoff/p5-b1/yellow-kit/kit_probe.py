@@ -76,7 +76,10 @@ def run():
             native_library=str(native),native_sha256=hashlib.sha256(native.read_bytes()).hexdigest()))
         report['unavailable']=unavailable;report['formal_before']=suite('formal_audit')
         if any(r['permit_present'] for r in report['formal_before']):raise ValueError('KIT_PERMIT_PRESENT')
-        report['installed_workers']=ex.collective_rpc('installed_wheel_origins');report['status']='SERVING';save()
+        report['installed_workers']=ex.collective_rpc('installed_wheel_origins')
+        if sorted(r.get('rank',-1) for r in report['installed_workers'])!=[0,1] or any(r.get('status')!='INSTALLED_WHEEL_IMPORTS_PROVEN' for r in report['installed_workers']):
+            raise ValueError('KIT_INSTALLED_ORIGIN_PROOF_REFUSED:'+json.dumps(report['installed_workers']))
+        report['status']='SERVING';save()
         from kit_service import serve
         report['host_result']=serve(ex=ex,suite=suite,persistent=persistent,send=send,canary=canary,state=state,root=root,
             socket_root=socket_root,scenario='yellow-kit',document=document,implementation=document['implementation_sha256'],names=names,unavailable=unavailable)

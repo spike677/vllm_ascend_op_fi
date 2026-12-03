@@ -25,6 +25,13 @@ def live_host(worker):
 
 
 class KitExtension(EffectWorkerExtension, SharedProfileExtension):
+    def installed_wheel_origins(self):
+        try:
+            from kit_installed_probe import observe
+            return observe(self.rank)
+        except Exception as error:
+            return dict(rank=self.rank,status='REFUSED',error_type=type(error).__name__,reason=str(error))
+
     def kit_control(self, action, options):
         # Public control failures remain structured; no Worker exception escapes.
         try:
@@ -39,6 +46,11 @@ class KitExtension(EffectWorkerExtension, SharedProfileExtension):
                 source = os.environ['KIT_AUTHORITY_SOURCE']
                 if source not in ('BLUE_COMBINATION', 'YELLOW_DEDICATED_INSTANCE'):
                     raise ValueError('KIT_AUTHORITY_SOURCE_INVALID')
+                # Explicitly load the same-image, byte-verified read-only binds.
+                # This does not arm a Native provider. Runtime gates inspect
+                # the real ELF mappings, inode and CANN metadata afterward.
+                import ctypes
+                self._kit_runtime_handles=[ctypes.CDLL(n) for n in ('libascendcl.so','libruntime.so')]
                 auth = configure_deployment_acceptance(self, source=source,
                     authorize_operator=lambda p,a:p in ('product-acceptance', 'v2-example'))
                 bind(self, authority=auth, product_operator='product-acceptance', persistent_operator='v2-example')
@@ -49,7 +61,9 @@ class KitExtension(EffectWorkerExtension, SharedProfileExtension):
             idle(self)
             if action == 'assess' and options == {}:
                 doc = json.loads(Path('/release/registration/formal-registry.json').read_bytes())
-                return dict(rank=self.rank, status='ASSESSED', items={r['l3']['mechanism']:environment_assessment(self,r['l3']['mechanism']) for r in doc['records']})
+                from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import identity
+                actual,_=identity(self,live_host)
+                return dict(rank=self.rank, status='ASSESSED', items={r['l3']['mechanism']:environment_assessment(self,r['l3']['mechanism'],actual=actual) for r in doc['records']})
             if action == 'configure':
                 return super().suite_control('configure', options)
             raise ValueError('KIT_CONTROL_UNKNOWN')

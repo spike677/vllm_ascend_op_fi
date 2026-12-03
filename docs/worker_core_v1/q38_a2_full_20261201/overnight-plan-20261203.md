@@ -39,3 +39,9 @@ P5-B.1最终A2和独立解包均通过，发行合并提交115731cc790085eed4808
 ### 负责人补充：截图与套件目录隔离
 
 蓝区套件实跑使用/opt/tool_0113_kitcheck/dcat/、独立venv和socket目录，不写截图入口。套件实跑结束后和明早演示启动前，重新核对demo-freeze全部文件SHA并写入overnight-state。已部署停止入口：sh /home/dcat-overnight-20261203/release-cards.sh；当前窗口账本为空，无设备任务。
+
+### 负责人补充：套件优先（本条覆盖上表的并行开发安排）
+
+在套件 A2 的 host_setup、start_service、T0–T7、rollback 全部通过，且 LATEST.json 已推送为 READY 之前，暂停 B.2 与 v1.1 开发。已通过的 CPU 候选、语义选点和架构草案保留，不继续扩展。只推进套件修复、预检、A2 实跑和交接记录。
+
+overnight-state.json 保存每个窗口的打开/关闭、每个阶段的开始/完成、第一次及后续失败的原件位置与 SHA。状态工具从远端窗口及阶段记录持续同步；不能将模型加载记为测试通过。当前实际窗口以状态文件为准，不使用本计划早先的“账本为空”起点描述判断运行状态。overlay 差异的核对结论、只读挂回的边界和黄区操作要求见 releases/yellow-handoff/p5-b1/overlay-runtime-note.md。

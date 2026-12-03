@@ -117,6 +117,8 @@ def start_service(ctx):
     if ctx.state['steps'].get('host_setup',{}).get('status')!='PASSED':raise ValueError('KIT_HOST_SETUP_REQUIRED')
     name=c['SERVICE_NAME'];p,_=ctx.command(['docker','inspect',name],expected=None,label='existing-container')
     if p.returncode==0:raise ValueError('KIT_CONTAINER_ALREADY_EXISTS_USE_ROLLBACK')
+    from kit_native_runtime import prepare
+    image,runtime_mounts=prepare(ctx)
     sockets=Path(c['SOCKET_ROOT']);sockets.mkdir(parents=True,exist_ok=True);sockets.chmod(0o700)
     if any(sockets.iterdir()):raise ValueError('KIT_SOCKET_DIRECTORY_NOT_EMPTY')
     evidence=ctx.root/'service';evidence.mkdir(exist_ok=False)
@@ -141,9 +143,9 @@ def start_service(ctx):
     mounts=[(release,'/release','ro'),(HERE,'/kit','ro'),(vendor,'/source','ro'),(c['MODEL'],'/model','ro'),(evidence,'/evidence','rw'),
         (ctx.root/'container.sh','/container.sh','ro'),(sockets,sockets,'rw'),(c['DRIVER'],'/usr/local/Ascend/driver','ro'),
         (c['DCMI'],'/usr/local/dcmi','ro'),(c['NPU_SMI'],'/usr/local/bin/npu-smi','ro'),('/dev/null','/etc/ld.so.preload','ro')]
-    for src,dest,mode in mounts:argv+=['-v',str(src)+':'+str(dest)+':'+mode]
+    for src,dest,mode in mounts+runtime_mounts:argv+=['-v',str(src)+':'+str(dest)+':'+mode]
     for k,v in env.items():argv+=['-e',k+'='+v]
-    argv+=['--entrypoint','bash',c['IMAGE'],'/container.sh']
+    argv+=['--entrypoint','bash',image,'/container.sh']
     p,_=ctx.command(argv,label='start-container');ctx.state.update(container_id=p.stdout.decode().strip(),home_free_before=free,window_started=now());ctx.persist()
     watch_env=dict(os.environ,**{'KIT_'+k:v for k,v in c.items()})
     watcher=subprocess.Popen([sys.executable,str(HERE/'kit.py'),'watch','--window-root',str(ctx.root)],env=watch_env,stdout=(ctx.root/'watch.log').open('w'),stderr=subprocess.STDOUT,start_new_session=True)

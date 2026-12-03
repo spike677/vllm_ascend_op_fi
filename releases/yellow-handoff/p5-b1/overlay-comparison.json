@@ -1,0 +1,316 @@
+{
+  "p5b": {
+    "path": "/home/dcat-q38-full-20261201/p1-1796272058178677907/cross_text/exit.json",
+    "sha256": "6df8973b5cae1be2717554392c4c718b1edbb37a9f2baff293e36a8a680d7a2a",
+    "exit_code": 0,
+    "mounts": [
+      "/home/dcat-q38-full-20261201/p1-1796272058178677907/source:/source:ro",
+      "/home/models/Eco-Tech/Qwen3.8-27B-w8a8:/model:ro",
+      "/home/dcat-q38-full-20261201/p1-1796272058178677907/cross_text/evidence:/evidence:rw",
+      "/home/dcat-q38-full-20261201/p1-1796272058178677907/cross_text/cmd.sh:/cmd.sh:ro",
+      "/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro",
+      "/usr/local/dcmi:/usr/local/dcmi:ro",
+      "/dev/null:/etc/ld.so.preload:ro",
+      "/usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro",
+      "/home/17-fault-c2c3-20261117/r7-native-build-20261123-a1/build:/native:ro"
+    ]
+  },
+  "kitcheck-r2": {
+    "commands": [
+      {
+        "path": "/home/dcat-overnight-20261203/kitcheck-r2/raw/6-start-container.json",
+        "sha256": "f6ab7b799d849d742a73ef952496870fcca7f5fcc455b911e77adcc99783926d",
+        "mounts": [
+          "/home/dcat-overnight-20261203/release:/release:ro",
+          "/home/dcat-overnight-20261203/kit-r2:/kit:ro",
+          "/home/dcat-overnight-20261203/kitcheck-r2/vendor:/source:ro",
+          "/home/models/Eco-Tech/Qwen3.8-27B-w8a8:/model:ro",
+          "/home/dcat-overnight-20261203/kitcheck-r2/service:/evidence:rw",
+          "/home/dcat-overnight-20261203/kitcheck-r2/container.sh:/container.sh:ro",
+          "/run/dcat-kitcheck-kitcheck-r2:/run/dcat-kitcheck-kitcheck-r2:rw",
+          "/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro",
+          "/usr/local/dcmi:/usr/local/dcmi:ro",
+          "/usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro",
+          "/dev/null:/etc/ld.so.preload:ro"
+        ]
+      }
+    ],
+    "runtime_manifest": null
+  },
+  "kitcheck-r3": {
+    "commands": [
+      {
+        "path": "/home/dcat-overnight-20261203/kitcheck-r3/raw/9-start-container.json",
+        "sha256": "d8b85a495f4a9b1847f9692501db103e76798c61d9c1a443e028464bad7dbe5d",
+        "mounts": [
+          "/home/dcat-overnight-20261203/release:/release:ro",
+          "/home/dcat-overnight-20261203/kit-r3:/kit:ro",
+          "/home/dcat-overnight-20261203/kitcheck-r3/vendor:/source:ro",
+          "/home/models/Eco-Tech/Qwen3.8-27B-w8a8:/model:ro",
+          "/home/dcat-overnight-20261203/kitcheck-r3/service:/evidence:rw",
+          "/home/dcat-overnight-20261203/kitcheck-r3/container.sh:/container.sh:ro",
+          "/run/dcat-kitcheck-kitcheck-r3:/run/dcat-kitcheck-kitcheck-r3:rw",
+          "/usr/local/Ascend/driver:/usr/local/Ascend/driver:ro",
+          "/usr/local/dcmi:/usr/local/dcmi:ro",
+          "/usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro",
+          "/dev/null:/etc/ld.so.preload:ro",
+          "/home/dcat-overnight-20261203/kitcheck-r3/mapped-runtime/libascendcl.so:/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so:ro",
+          "/home/dcat-overnight-20261203/kitcheck-r3/mapped-runtime/libruntime.so:/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libruntime.so:ro"
+        ]
+      }
+    ],
+    "runtime_manifest": {
+      "image_id": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "files": [
+        {
+          "name": "libascendcl.so",
+          "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so",
+          "bytes": 329544,
+          "sha256": "123d67c313f743e5d6f2e856f40c24d5edac376975cf0a7a1019e079b4171480",
+          "host_copy": "/home/dcat-overnight-20261203/kitcheck-r3/mapped-runtime/libascendcl.so"
+        },
+        {
+          "name": "libruntime.so",
+          "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libruntime.so",
+          "bytes": 936424,
+          "sha256": "7bc2b610dff552df2f114c95701156b4aba43ffcba24e06e3c249e1cf57bbc21",
+          "host_copy": "/home/dcat-overnight-20261203/kitcheck-r3/mapped-runtime/libruntime.so"
+        }
+      ],
+      "source_container": "dcat-kitcheck-r3-runtime-files",
+      "devices": [],
+      "purpose": "IDENTICAL_BYTES_READ_ONLY_BINDS_FOR_MAP_STAT_IDENTITY",
+      "host_toolkit_changed": false
+    }
+  },
+  "overlay_diagnostic": {
+    "path": "/home/dcat-overnight-20261203/preflight-r2/native-diagnostic.json",
+    "sha256": "ede87d70cc7c5cb4f5c783741792a76ae0d922fe2daf3f39d97772cb805c11b6",
+    "libraries": [
+      {
+        "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so",
+        "name": "libascendcl.so",
+        "status": "MAPPED_FILE_IDENTITY_CHANGED",
+        "sha256": null,
+        "elf_build_id": null,
+        "mapping": {
+          "device": "fd:02",
+          "inode": "50901266",
+          "deleted": false,
+          "executable_segments": [
+            {
+              "address": "fffd13270000-fffd132b0000",
+              "file_offset": "00000000"
+            }
+          ]
+        },
+        "path_identity_before": {
+          "device": 55,
+          "major": 0,
+          "minor": 55,
+          "inode": 50901266,
+          "bytes": 329544,
+          "mode": 33133,
+          "mtime_ns": 1770566400000000000,
+          "ctime_ns": 1795181578089338762
+        },
+        "path_identity_after": null,
+        "path_identity_current": null,
+        "identity_failure": "EXECUTABLE_MAP_DOES_NOT_MATCH_OPEN_PATH",
+        "mapping_backing": [
+          {
+            "address": "fffd13270000-fffd132b0000",
+            "file_offset": "00000000",
+            "map_file": "/proc/self/map_files/fffd13270000-fffd132b0000",
+            "target": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so",
+            "target_error": null,
+            "file_identity": null,
+            "open_error": {
+              "type": "PermissionError",
+              "errno": 1
+            },
+            "authority_granted": false
+          }
+        ]
+      },
+      {
+        "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libruntime.so",
+        "name": "libruntime.so",
+        "status": "MAPPED_FILE_IDENTITY_CHANGED",
+        "sha256": null,
+        "elf_build_id": null,
+        "mapping": {
+          "device": "fd:02",
+          "inode": "50901384",
+          "deleted": false,
+          "executable_segments": [
+            {
+              "address": "fffd12b80000-fffd12c60000",
+              "file_offset": "00000000"
+            }
+          ]
+        },
+        "path_identity_before": {
+          "device": 55,
+          "major": 0,
+          "minor": 55,
+          "inode": 50901384,
+          "bytes": 936424,
+          "mode": 33133,
+          "mtime_ns": 1770566400000000000,
+          "ctime_ns": 1795181580533385633
+        },
+        "path_identity_after": null,
+        "path_identity_current": null,
+        "identity_failure": "EXECUTABLE_MAP_DOES_NOT_MATCH_OPEN_PATH",
+        "mapping_backing": [
+          {
+            "address": "fffd12b80000-fffd12c60000",
+            "file_offset": "00000000",
+            "map_file": "/proc/self/map_files/fffd12b80000-fffd12c60000",
+            "target": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libruntime.so",
+            "target_error": null,
+            "file_identity": null,
+            "open_error": {
+              "type": "PermissionError",
+              "errno": 1
+            },
+            "authority_granted": false
+          }
+        ]
+      }
+    ]
+  },
+  "bind_verification": {
+    "path": "/home/dcat-overnight-20261203/preflight-r3/native-mapping.json",
+    "sha256": "372513d0100533c0b2bed3b9cc0c263e743043de6da4b5795de98e34363d4fd7",
+    "libraries": [
+      {
+        "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so",
+        "name": "libascendcl.so",
+        "status": "MAPPED_FILE_VERIFIED",
+        "sha256": "123d67c313f743e5d6f2e856f40c24d5edac376975cf0a7a1019e079b4171480",
+        "elf_build_id": null,
+        "mapping": {
+          "device": "fd:02",
+          "inode": "60032486",
+          "deleted": false,
+          "executable_segments": [
+            {
+              "address": "fffceb6c0000-fffceb700000",
+              "file_offset": "00000000"
+            }
+          ]
+        },
+        "path_identity_before": {
+          "device": 64770,
+          "major": 253,
+          "minor": 2,
+          "inode": 60032486,
+          "bytes": 329544,
+          "mode": 33133,
+          "mtime_ns": 1770566400000000000,
+          "ctime_ns": 1796307636195087876
+        },
+        "path_identity_after": {
+          "device": 64770,
+          "major": 253,
+          "minor": 2,
+          "inode": 60032486,
+          "bytes": 329544,
+          "mode": 33133,
+          "mtime_ns": 1770566400000000000,
+          "ctime_ns": 1796307636195087876
+        },
+        "path_identity_current": {
+          "device": 64770,
+          "major": 253,
+          "minor": 2,
+          "inode": 60032486,
+          "bytes": 329544,
+          "mode": 33133,
+          "mtime_ns": 1770566400000000000,
+          "ctime_ns": 1796307636195087876
+        },
+        "identity_failure": null,
+        "mapping_backing": null
+      },
+      {
+        "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libruntime.so",
+        "name": "libruntime.so",
+        "status": "MAPPED_FILE_VERIFIED",
+        "sha256": "7bc2b610dff552df2f114c95701156b4aba43ffcba24e06e3c249e1cf57bbc21",
+        "elf_build_id": null,
+        "mapping": {
+          "device": "fd:02",
+          "inode": "60032489",
+          "deleted": false,
+          "executable_segments": [
+            {
+              "address": "fffceafd0000-fffceb0b0000",
+              "file_offset": "00000000"
+            }
+          ]
+        },
+        "path_identity_before": {
+          "device": 64770,
+          "major": 253,
+          "minor": 2,
+          "inode": 60032489,
+          "bytes": 936424,
+          "mode": 33133,
+          "mtime_ns": 1770566400000000000,
+          "ctime_ns": 1796307636331090438
+        },
+        "path_identity_after": {
+          "device": 64770,
+          "major": 253,
+          "minor": 2,
+          "inode": 60032489,
+          "bytes": 936424,
+          "mode": 33133,
+          "mtime_ns": 1770566400000000000,
+          "ctime_ns": 1796307636331090438
+        },
+        "path_identity_current": {
+          "device": 64770,
+          "major": 253,
+          "minor": 2,
+          "inode": 60032489,
+          "bytes": 936424,
+          "mode": 33133,
+          "mtime_ns": 1770566400000000000,
+          "ctime_ns": 1796307636331090438
+        },
+        "identity_failure": null,
+        "mapping_backing": null
+      }
+    ],
+    "links": [
+      {
+        "name": "libascendcl.so",
+        "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so",
+        "matches": [
+          {
+            "toolkit": "/usr/local/Ascend/cann-9.1.0/aarch64-linux",
+            "version": "9.1.0",
+            "metadata_sha256": "a9b17ef608ebeb70ade09cde1c12a545eb5e8f3e5312f6806ca0d368b0464848"
+          }
+        ],
+        "status": "PATH_LINKED_TO_INSTALLATION"
+      },
+      {
+        "name": "libruntime.so",
+        "path": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libruntime.so",
+        "matches": [
+          {
+            "toolkit": "/usr/local/Ascend/cann-9.1.0/aarch64-linux",
+            "version": "9.1.0",
+            "metadata_sha256": "a9b17ef608ebeb70ade09cde1c12a545eb5e8f3e5312f6806ca0d368b0464848"
+          }
+        ],
+        "status": "PATH_LINKED_TO_INSTALLATION"
+      }
+    ]
+  }
+}
