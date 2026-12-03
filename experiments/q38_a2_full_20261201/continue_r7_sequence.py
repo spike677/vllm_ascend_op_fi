@@ -11,7 +11,7 @@ REPO=HERE.parents[1]
 
 def emit(**value):print(json.dumps(value,ensure_ascii=False),flush=True)
 
-def run(pilot_root,label):
+def run(pilot_root,label,provenance,candidate,formal_directory,semantic_index):
     out=HERE/'evidence'/('R7-sequence-'+label);out.mkdir(exist_ok=False)
     state=dict(status='RUNNING',windows=[]);path=out/'state.json'
     def save():
@@ -33,10 +33,10 @@ def run(pilot_root,label):
                     raise RuntimeError('WINDOW_FAILED:'+root+':'+json.dumps(summary))
                 return summary
             time.sleep(30)
-    common=['--implementation',str(HERE/'release-452a880d-r7-provenance.json'),
+    common=['--implementation',str(provenance),
             '--native-directory',str(HERE/'evidence/native-freeze-1796197060600190400'),
-            '--installed-candidate',str(HERE/'evidence/release-452a880d-r7-fix'),
-            '--formal-directory',str(HERE/'evidence/R7-formal-registry-r1')]
+            '--installed-candidate',str(candidate),
+            '--formal-directory',str(formal_directory)]
     plan=[('pilot','cross_text','report.json'),('text36','cross_text','report.json'),
           ('batch','cross_batch','product_http.json'),('rope8k','cross_rope8k','report.json'),
           ('vision','cross_vision','report.json'),('communication','cross_communication','report.json')]
@@ -51,7 +51,7 @@ def run(pilot_root,label):
             item['summary']=wait_window(root);item['status']='REVIEWING';save();emit(**item)
             review_label=label+'-'+name
             command([str(HERE/'review_r7_window.py'),root+'/'+case+'/evidence',review_label,
-                     '--report-name',report,'--semantic-index',str(HERE/'R7-semantic-review-index-r1a.json')],out/(name+'-review.log'))
+                     '--report-name',report,'--semantic-index',str(semantic_index)],out/(name+'-review.log'))
             reviewed=json.loads((HERE/'evidence'/('R7-'+review_label)/'review.json').read_bytes())
             expected={'pilot':3,'text36':36,'batch':1,'rope8k':1,'vision':9,'communication':2}[name]
             if reviewed.get('status')!='R7_WINDOW_FINAL_CHAINS_VERIFIED' or len(reviewed['items'])!=expected:
@@ -65,4 +65,6 @@ def run(pilot_root,label):
         state.update(status='STOPPED_REVIEW_REQUIRED',error=repr(error));save();emit(status=state['status'],error=repr(error));raise
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--pilot-root',required=True);p.add_argument('--label',required=True);a=p.parse_args();run(a.pilot_root,a.label)
+    p=argparse.ArgumentParser();p.add_argument('--pilot-root',required=True);p.add_argument('--label',required=True)
+    for key in ('provenance','candidate','formal-directory','semantic-index'):p.add_argument('--'+key,type=Path,required=True)
+    a=p.parse_args();run(**vars(a))

@@ -1,0 +1,29 @@
+{
+  "root": "/home/dcat-q38-full-20261201/p1-1796269600721779838",
+  "report_bytes": 43207,
+  "report_sha256": "cd93f53b15af69ab89cc8721289b9fa7df003327c5d4f102c9cde899589c39f0",
+  "summary": {
+    "results": [
+      {
+        "job": "/home/dcat-q38-full-20261201/p1-1796269600721779838/cross_text",
+        "exit_code": 1
+      }
+    ],
+    "isolation_removed": true,
+    "ended_utc": "2026-12-03T03:57:37.015125+00:00"
+  },
+  "items": [
+    {
+      "mechanism": "external.row2_faulty_requant",
+      "status": "PENDING_SERVICE_CLOSING",
+      "error": null,
+      "wall_seconds": 215.2295599039644
+    },
+    {
+      "mechanism": "external.module_input_gain",
+      "status": "FAILED",
+      "error": "Traceback (most recent call last):\n  File \"/source/experiments/q38_a2_full_20261201/shared_profile_probe.py\", line 202, in main\n    item['effect']=run(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=source_sha,root=root,\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/tools/effect_text_runner.py\", line 50, in run\n    result=probe(ProductAdapter(client_factory,lambda prompts,sampling:send(ex,prompts,sampling),identity,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/tools/product_effect_probe.py\", line 140, in run\n    control('enable')\n  File \"/source/tools/product_effect_probe.py\", line 105, in control\n    row['result'] = getattr(session, name)()\n                    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/tools/product_effect_adapter.py\", line 21, in enable\n    def enable(self): return self.client.enable()\n                             ^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_host.py\", line 154, in enable\n    return self._enable(scope)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_host.py\", line 258, in _enable\n    self._all(action)\n  File \"/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_host.py\", line 120, in _all\n    raise ProductContractRefused('PRODUCT_ALL_RANK_' + action.upper() + '_FAILED', rows)\ndemoncat.runtime.vllm_ascend.worker_extension.product_errors.ProductContractRefused: PRODUCT_ALL_RANK_PREPARE_FAILED:[{'rank': 0, 'code': 'EXTERNAL_CURRENT_ACCEPTANCE_PERMIT_REQUIRED', 'status': 'PROVIDER_UNAVAILABLE'}, {'rank': 1, 'code': 'EXTERNAL_CURRENT_ACCEPTANCE_PERMIT_REQUIRED', 'status': 'PROVIDER_UNAVAILABLE'}]\n",
+      "wall_seconds": 58.38758252491243
+    }
+  ]
+}

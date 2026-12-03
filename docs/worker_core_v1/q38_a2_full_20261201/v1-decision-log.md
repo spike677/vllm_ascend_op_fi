@@ -831,3 +831,12 @@ R7 源码 9654369e9446231f43670fbdc73c4497152a1696；实现身份 c2bcfb66c43c3f
 按负责人最新要求，文本、B8、8K、视觉、通信和大配置六条实际启动工具/探针已在无设备、无模型 CPU 容器完成预检。检查 job.env 白名单及坏 SHA 负例、installed-only namespace、正式登记固定 SHA、结构化异常 exit4/内部异常 exit5、三张 64 像素规则图片 SHA、第38行16 token、大配置8192/seq4/6token。预检仅截停在模型进程启动边界，不冒充 NPU 验收。结果 r7-startup-preflight-final.json，文件 SHA 744e10ea9920c30959ffe5cadd9d2fd7dc516398212756403f8cb6f17b4cf3a8；正式登记候选 SHA 6ed9aad8af2c09af0683677732487e8812c4d190a802dd8e6b2d96cbe368c2d7。
 
 新试点窗口 p1-1796269600721779838，源码清单 952c828fc92738232df0aede5931d6b2bb9d0f07e9e3358e2e4a7abf732243b2，使用新安装候选，仅运行 row2、外部输入 gain、18 三项。试点通过后立即启动文本36，不等待其他 profile 工作；其余49项、大配置和P5-B继续，不在该里程碑结束回合。黄区审视包仍保持r1.2，P5-B再更新49项。
+
+
+## D117 外部 v1 正式 binding 被静态名单漏查（2026-12-03）
+
+窗口 p1-1796269600721779838 的 row2 已完成 baseline/fault/OFF/health，停在待服务收尾；第二项 external.module_input_gain 的 prepare 在两个 rank 均拒绝 EXTERNAL_CURRENT_ACCEPTANCE_PERMIT_REQUIRED。首次失败为公共准入缺口：deployment_acceptance_report 仅对 SUPPORTED 静态公共名单查 ContinuousBinding，遗漏外部 v1 和命名代理已绑定的正式身份。不是未安装登记或许可，应当保持无许可。修复删除该静态过滤，改由 current_binding 原有的严格类型、worker/model、进程线程和组身份检查决定是否存在有效 binding，再走原有正式身份核对。未登记与身份漂移仍拒绝。影响准入报告查询，计算、区域寿命和恢复不变；正常旧公共路径相同。按§5自主修复，最终49项均走新正式路径，不沿用旧候选结果。
+
+失败清理还发现工具 recover 无条件 remove_permit，导致 BLUE_ACCEPTANCE_PERMIT_NOT_BOUND。工具在 formal 模式改为前后逐 rank 核对 PRODUCT_REGISTERED、permit_present=false 及登记 SHA，不发送许可移除 RPC；验收模式仍保留移除。原始失败报告 SHA cd93f53b15af69ab89cc8721289b9fa7df003327c5d4f102c9cde899589c39f0，窗口 exit1、隔离已撤销，未启动文本36。row2 不提前登记通过。
+
+源码 11d37e5192ad8630b6e9f06363bb9ab43ea0c32e，新实现 SHA 1d79ef9f6f404f8fd9cd04321daffe52c4481f7bf30c360a1005153db1b12fad，安装运行时 SHA 401f42f65cff2532f46990208c36671958b014e8841cee86e371375f1a77d7ef。新增真实准入报告/外部工厂关联及未登记拒绝回归、正式失败清理无许可回归。完整 CPU702（700通过、2既有skip）；无设备安装479文件通过。对R6字节比较659文件不变、23文件经审查改变/新增；三个 Native 不变。只更新候选，不打P5-B完成标签。继续重新试点，通过后立即文本36；此前两个产品根因分别为v2可选属性和v1静态名单过滤，并非同一根因反复三次。
