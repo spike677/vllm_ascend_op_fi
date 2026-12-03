@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T14:25:58.678609+00:00",
+  "updated_at": "2026-12-03T14:35:09.727388+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -24,13 +24,13 @@
     },
     "kit_a2": {
       "status": "RUNNING",
-      "root": "/home/dcat-overnight-20261203/kitcheck-r3",
-      "kit_manifest_sha256": "c888484122cb6c87e2fe575c46c814542a31f1a59bf2d35642860d9cb3620c25",
+      "root": "/home/dcat-overnight-20261203/kitcheck-r4",
+      "kit_manifest_sha256": "15abc8a96cebba8a005e3c53e094427180687e8dd82869d294e6078f4a807bc7",
       "latest_steps": {
         "host_setup": "PASSED",
         "start_service": "RUNNING"
       },
-      "failure_count": 1
+      "failure_count": 2
     },
     "b2_candidate": {
       "status": "CPU_PASSED_NOT_RELEASED",
@@ -62,14 +62,14 @@
     "kit_dry_run": {
       "status": "PASSED",
       "latest": {
-        "root": "/home/dcat-overnight-20261203/preflight-r3",
+        "root": "/home/dcat-overnight-20261203/preflight-r4a",
         "log_sha256": "8ce5f2ce2a7c0a44fd25230a11ab083b76860d6f7aec50531c68a257a1b006f9",
         "all_dry_run_steps": true,
         "error": false
       }
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/kitcheck-r3",
+  "active_window": "/home/dcat-overnight-20261203/kitcheck-r4",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -233,6 +233,87 @@
         }
       ],
       "service_started": false
+    },
+    {
+      "phase": "after-kit",
+      "time": "2026-12-03T14:27:39.808483+00:00",
+      "status": "PASSED",
+      "manifest_sha256": "bcf9a5be9be505991aa6598b1a5c41bfd092b76f41545e123c3c6eda6992b7f6",
+      "files": [
+        {
+          "path": "demo/cfe.cnf",
+          "expected": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "actual": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "passed": true
+        },
+        {
+          "path": "demo/dcat",
+          "expected": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "actual": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "passed": true
+        },
+        {
+          "path": "demo/dcatpfi-registry",
+          "expected": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "actual": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "passed": true
+        },
+        {
+          "path": "demo/demo.sh",
+          "expected": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "actual": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "passed": true
+        },
+        {
+          "path": "demo/input.tar.gz",
+          "expected": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "actual": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "passed": true
+        },
+        {
+          "path": "demo/launch-demo.py",
+          "expected": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "actual": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b-review.json",
+          "expected": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "actual": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b1-review.json",
+          "expected": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "actual": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "passed": true
+        },
+        {
+          "path": "demo/prepare.json",
+          "expected": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "actual": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "passed": true
+        },
+        {
+          "path": "demo/start_b1.py",
+          "expected": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "actual": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.json",
+          "expected": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "actual": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.md",
+          "expected": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "actual": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "passed": true
+        }
+      ],
+      "service_started": false
     }
   ],
   "windows": [
@@ -308,7 +389,7 @@
       "service_sha256": "44ab671e68a3a79cdc4a47c4141d99bebe1f82b1affcb39b1e286a954351d167"
     },
     {
-      "status": "RUNNING",
+      "status": "FAILED",
       "started_at": "2026-12-03T14:21:28.596731+00:00",
       "home_free_before": 159295512576,
       "kit_manifest_sha256": "c888484122cb6c87e2fe575c46c814542a31f1a59bf2d35642860d9cb3620c25",
@@ -318,10 +399,22 @@
           "script": "host_setup.sh",
           "exit": 0,
           "log_sha256": "deec06d93fc4ec2dc533ae32cc6a6485210717c7f21bda98def3994e71aa41bb"
+        },
+        {
+          "script": "start_service.sh",
+          "exit": 1,
+          "log_sha256": "ab6d6f3b4ab6ba4b2e308fc55ddf8a79c0000ffaf6f15b180810424dbe2163a8"
         }
       ],
+      "error": "ValueError('KIT_STEP_FAILED:start_service.sh')",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/dcat-overnight-20261203/kit_window.py\", line 72, in run\n    if p.returncode:raise ValueError('KIT_STEP_FAILED:'+script)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: KIT_STEP_FAILED:start_service.sh\n",
+      "rollback_exit": 0,
+      "ended_at": "2026-12-03T14:27:18.563589+00:00",
+      "isolation_removed": true,
+      "cfe_restored": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/kitcheck-r3",
-      "window_sha256": "33ee5ce36ab7b70f58113a82905faa4691dd59f4c3b751af16e9a1d4838d2b30",
+      "window_sha256": "18c020ec99decf01aaac80803432ffcfaf1b4f83cc52f33ca3d873040de6b4a3",
       "steps_detail": {
         "host_setup": {
           "status": "PASSED",
@@ -343,8 +436,60 @@
           }
         },
         "start_service": {
+          "status": "FAILED",
+          "started_at": "2026-12-03T14:21:32.145756+00:00",
+          "ended_at": "2026-12-03T14:27:14.724193+00:00",
+          "reason": "KIT_START_FAILED:e \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 117, in post\n    with urllib.request.urlopen(req,timeout=timeout) as response:return json.load(response)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/kit/kit_probe.py\", line 79, in run\n    report['installed_workers']=ex.collective_rpc('installed_wheel_origins');report['status']='SERVING';save()\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 125, in collective_rpc\n    reply=self.post('/collective_rpc',dict(method=method,args=args,kwargs=kwargs or {},timeout=timeout),timeout=timeout+30)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 122, in post\n    raise RuntimeError('HTTP_REQUEST_FAILED:'+json.dumps(dict(path=path,status=error.code,\nRuntimeError: HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\"error\\\":{\\\"message\\\":\\\"Call to collective_rpc method failed: Worker failed with error 'INSTALLED_WHEEL_IMPORT_SHADOWED:dcatpfi_tools:<path>', please check the stack trace above for the root cause\\\",\\\"type\\\":\\\"InternalServerError\\\",\\\"param\\\":null,\\\"code\\\":500}}\", \"body_truncated\": false}\n"
+        },
+        "rollback": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:27:14.956003+00:00",
+          "ended_at": "2026-12-03T14:27:15.413735+00:00",
+          "evidence": {}
+        }
+      },
+      "service_status": "FAILED",
+      "service_error": "Traceback (most recent call last):\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 117, in post\n    with urllib.request.urlopen(req,timeout=timeout) as response:return json.load(response)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/kit/kit_probe.py\", line 79, in run\n    report['installed_workers']=ex.collective_rpc('installed_wheel_origins');report['status']='SERVING';save()\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 125, in collective_rpc\n    reply=self.post('/collective_rpc',dict(method=method,args=args,kwargs=kwargs or {},timeout=timeout),timeout=timeout+30)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 122, in post\n    raise RuntimeError('HTTP_REQUEST_FAILED:'+json.dumps(dict(path=path,status=error.code,\nRuntimeError: HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\"error\\\":{\\\"message\\\":\\\"Call to collective_rpc method failed: Worker failed with error 'INSTALLED_WHEEL_IMPORT_SHADOWED:dcatpfi_tools:<path>', please check the stack trace above for the root cause\\\",\\\"type\\\":\\\"InternalServerError\\\",\\\"param\\\":null,\\\"code\\\":500}}\", \"body_truncated\": false}\n",
+      "service_sha256": "207dac23a95547a05305d5dd22502983a7fa81ed4a1f90e713fd1a1dcccc0287"
+    },
+    {
+      "status": "RUNNING",
+      "started_at": "2026-12-03T14:31:45.907479+00:00",
+      "home_free_before": 159222800384,
+      "kit_manifest_sha256": "15abc8a96cebba8a005e3c53e094427180687e8dd82869d294e6078f4a807bc7",
+      "config_sha256": "59f42c2eadbaf0a40dff5a39833adcc3692aa187a6749eae6eec5612abd01250",
+      "steps": [
+        {
+          "script": "host_setup.sh",
+          "exit": 0,
+          "log_sha256": "9100270e83ec1131d6a27c4e154b3b9b1298fc59d6db1c21ffdc6198ce2aa920"
+        }
+      ],
+      "root": "/home/dcat-overnight-20261203/kitcheck-r4",
+      "window_sha256": "052274935d1f6a91a71e2c90d8c3121a6b78c92c9020a9e7cf60ea1b641754e6",
+      "steps_detail": {
+        "host_setup": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:31:46.089222+00:00",
+          "ended_at": "2026-12-03T14:31:49.203807+00:00",
+          "evidence": {
+            "raw/2-venv-version.json": "3e692236304a993701e0a63cafa2bbb3fa4e35dc150588bef21552431e6e86e7",
+            "raw/0-cfe-check.json": "153034e5cd9f98ea63544dac5b307bf27b8b0362c9b5974191a474c04c1796f8",
+            "raw/3-host-wheel-install.json": "55b27855a22d35933a9aa718c06375f82d46acc925c022a937e926d4f940ec32",
+            "raw/1-cfe-merge.json": "8642c2839977664df57ea622c64f647c80b69cd3708eaaf18914462600b98da8",
+            "raw/1-cfe-merge.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-host-wheel-install.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/2-venv-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-host-wheel-install.stdout": "0073e313c0cc12f8216ebe56b8351ca3c365b2dc43769cb7e04c64bac306c2b7",
+            "raw/2-venv-version.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/1-cfe-merge.stdout": "3c02b63c02a2dad1e140fc35496cfe5e4d731b9d5ef7eab77a5c97e881ec0194",
+            "raw/0-cfe-check.stdout": "46d65cc15e2134c80ca1f85a4f74dd91e0bbe7ec1dc7e81ede8ff12e02426dec",
+            "raw/0-cfe-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "start_service": {
           "status": "RUNNING",
-          "started_at": "2026-12-03T14:21:32.145756+00:00"
+          "started_at": "2026-12-03T14:31:49.408415+00:00"
         }
       },
       "service_status": "STARTING",
@@ -367,6 +512,12 @@
     },
     {
       "root": "/home/dcat-overnight-20261203/preflight-r3",
+      "log_sha256": "8ce5f2ce2a7c0a44fd25230a11ab083b76860d6f7aec50531c68a257a1b006f9",
+      "all_dry_run_steps": true,
+      "error": false
+    },
+    {
+      "root": "/home/dcat-overnight-20261203/preflight-r4a",
       "log_sha256": "8ce5f2ce2a7c0a44fd25230a11ab083b76860d6f7aec50531c68a257a1b006f9",
       "all_dry_run_steps": true,
       "error": false
@@ -433,6 +584,52 @@
       "status": "RUNNING",
       "time": "2026-12-03T14:21:32.145756+00:00",
       "observed_at": "2026-12-03T14:23:28.437115+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r3:start_service:FAILED",
+      "event": "STAGE",
+      "stage": "start_service",
+      "status": "FAILED",
+      "time": "2026-12-03T14:27:14.724193+00:00",
+      "observed_at": "2026-12-03T14:26:42.782435+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r3:rollback:PASSED",
+      "event": "STAGE",
+      "stage": "rollback",
+      "status": "PASSED",
+      "time": "2026-12-03T14:27:15.413735+00:00",
+      "observed_at": "2026-12-03T14:26:42.782435+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r3:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T14:27:18.563589+00:00",
+      "observed_at": "2026-12-03T14:26:53.842670+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T14:31:45.907479+00:00",
+      "observed_at": "2026-12-03T14:31:17.098499+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:host_setup:PASSED",
+      "event": "STAGE",
+      "stage": "host_setup",
+      "status": "PASSED",
+      "time": "2026-12-03T14:31:49.203807+00:00",
+      "observed_at": "2026-12-03T14:31:17.098499+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:start_service:RUNNING",
+      "event": "STAGE",
+      "stage": "start_service",
+      "status": "RUNNING",
+      "time": "2026-12-03T14:31:49.408415+00:00",
+      "observed_at": "2026-12-03T14:31:17.098499+00:00"
     }
   ]
 }
