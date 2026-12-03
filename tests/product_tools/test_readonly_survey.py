@@ -3,9 +3,28 @@ from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/overnight_20261203'))
-from readonly_survey import native_probe,ReadonlySurveyExtension,inventory,tensor_metadata
+from readonly_survey import native_probe,ReadonlySurveyExtension,inventory,tensor_metadata,runtime_metadata,static_flags
 
 class ReadonlySurveyTests(unittest.TestCase):
+    def test_runtime_metadata_never_invokes_runner_properties(self):
+        from types import SimpleNamespace
+        class Runner:
+            use_async_scheduling=False
+            speculative_config=None
+            supports_mm_inputs=False
+            @property
+            def uses_mrope(self):raise AssertionError('descriptor invoked')
+        result=runtime_metadata(SimpleNamespace(model_runner=Runner()))
+        self.assertEqual(result['runner_flags']['use_async_scheduling']['value'],False)
+        self.assertTrue(result['runner_flags']['speculative_config']['present'])
+        self.assertIsNone(result['runner_flags']['speculative_config']['value'])
+        self.assertTrue(result['runner_flags']['uses_mrope']['value_unread'])
+    def test_static_false_is_distinct_from_missing_and_none_is_recorded(self):
+        from types import SimpleNamespace
+        values=static_flags(SimpleNamespace(use_mla_rope=False,speculative_config=None),('use_mla_rope','speculative_config','missing'))
+        self.assertTrue(values['use_mla_rope']['present'])
+        self.assertTrue(values['speculative_config']['present'])
+        self.assertFalse(values['missing']['present'])
     def test_registered_parameters_buffers_and_child_modules_are_observed(self):
         import torch
         from types import SimpleNamespace

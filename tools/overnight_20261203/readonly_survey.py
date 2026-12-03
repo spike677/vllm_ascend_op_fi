@@ -46,6 +46,36 @@ def tensor_metadata(value):
                 metadata_status='METADATA_ONLY',tensor_bytes_read=False)
 
 
+def static_flags(obj, names):
+    result={};missing=object()
+    for name in names:
+        raw=inspect.getattr_static(obj,name,missing)
+        if raw is missing:
+            result[name]=dict(present=False)
+        elif isinstance(raw,property) or inspect.isdatadescriptor(raw):
+            result[name]=dict(present=True,type=class_name(raw),value_unread=True)
+        elif type(raw) in (bool,int,float,str) or raw is None:
+            result[name]=dict(value=raw,present=True)
+        else:result[name]=dict(present=True,type=class_name(raw),value_unread=True)
+    return result
+
+
+def runtime_metadata(worker):
+    runner=worker.model_runner
+    result=dict(runner_class=class_name(runner),
+        runner_flags=static_flags(runner,('use_async_scheduling','speculative_config','supports_mm_inputs',
+            'uses_mrope','enable_prompt_embeds','use_mla')),
+        sources={})
+    # Loaded source bytes only: do not import a plugin or call model methods.
+    for name in ('vllm.model_executor.models.deepseek_v2','vllm_ascend.ops.rotary_embedding',
+                 'vllm_ascend.attention.mla_v1','vllm_ascend.worker.model_runner_v1'):
+        module=sys.modules.get(name)
+        path=vars(module).get('__file__') if module is not None else None
+        if type(path) is str and Path(path).is_file():
+            result['sources'][name]=dict(file=path,sha256=sha(path))
+    return result
+
+
 def inventory(worker):
     modules=[];implementations={}
     for name,module in worker.model_runner.model.named_modules():
@@ -59,7 +89,10 @@ def inventory(worker):
                 if value is not None:record['registered_tensors'][attribute]=dict(registry=registry,**tensor_metadata(value))
         for attribute in ('quant_method','impl'):
             value=registered_member(module,attribute)
-            if value is not None:record['objects'][attribute]=class_name(value)
+            if value is not None:
+                record['objects'][attribute]=class_name(value)
+                if attribute=='impl':
+                    record['implementation_flags']=static_flags(value,('use_mla_rope','fa_quant_layer','speculative_config'))
         for obj in (module,registered_member(module,'quant_method'),registered_member(module,'impl')):
             if obj is None:continue
             kind=type(obj);key=kind.__module__+'.'+kind.__qualname__
@@ -69,7 +102,7 @@ def inventory(worker):
             except (OSError,TypeError):pass
         modules.append(record)
     return dict(rank=worker.rank,model_class=type(worker.model_runner.model).__module__+'.'+type(worker.model_runner.model).__qualname__,
-        modules=modules,implementations=implementations)
+        modules=modules,implementations=implementations,runtime=runtime_metadata(worker))
 
 def survey(worker,document,native_paths):
     from demoncat.runtime.vllm_ascend.worker_extension.environment_admission import assess_technical
