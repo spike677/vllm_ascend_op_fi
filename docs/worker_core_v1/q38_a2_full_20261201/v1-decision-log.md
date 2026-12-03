@@ -1072,3 +1072,9 @@ MLP256与双提交观察恢复通过；量化饱和长输入最终由第二段pr
 ### KV离线审查器（2026-12-04 02:04 北京时间）
 
 新增review_kv_range.py仅在本地读取已封存原件，不进入NPU工具r6快照。用已通过套件T4的真实64调用/64首次消费/144累计区域读取原件校准，并通过5项CPU检查（含缺失计数保留未知、身份漂移和恢复缺件负例）。初稿错误要求两个rank的provider owner相同；根据persistent_product_host实际契约改为每rank独立钉住owner/generation，跨rank核对请求ID、调用序号、站点及slot数量。CPU测试明确覆盖合法的不同rank owner，避免新增误拒。这不是产品修改，也不把T4旧结果计入新的KV范围验收。
+
+### 夜间 row14 长输入实证（12-04 02:12）
+
+第七窗口中间审查：row14_int8_token_post 的3650-token长输入通过独立KV原件审查。16全注意力站点×(4次prefill+3次decode)=各rank112次调用；各rank512区域及首消费者证明、2592次区域读取，全部字节恢复，OFF/health精确、资源归零。输入分段槽位合计3653，结果有变化。证据见night-row14-long-kv-review-20261204.json，session原件SHA bc1201aee362ff17e5159e263789edb96cb7fb4f7f7b019d302869e217c3ff97。该项是扩大范围观察，不新增资格。
+
+核对发布版kit_service.py与b1_service.py：持久Ingress的tokens检查均为整数0<tokens<8192；本轮使用相同检查，未为扩大范围观察修改产品准入。
