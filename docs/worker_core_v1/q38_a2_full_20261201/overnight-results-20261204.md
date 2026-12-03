@@ -1,5 +1,5 @@
 # 夜间结果快照（未结束）
-本页截至北京时间12月4日04:05；实际运行状态和后续阶段以 releases/yellow-handoff/p5-b1/overnight-state.json 为准。负责人尚未停止夜间工作。以下不把未完成的阶段记为通过。
+本页截至北京时间12月4日04:15；实际运行状态和后续阶段以 releases/yellow-handoff/p5-b1/overnight-state.json 为准。负责人尚未停止夜间工作。以下不把未完成的阶段记为通过。
 
 | 交付/阶段 | 实际状态与证据 |
 |---|---|
@@ -8,7 +8,7 @@
 | 黄区套件 | LATEST.json=READY 已推送；套件ZIP SHA f10dfa70930dcc75e99fb83c4a4088e7f9c721bfdc4514d337fe48f0aa725e02；host_setup→start_service→T0–T7→rollback A2通过；425原件独立复核。蓝区使用模拟dcat，黄区ELF未被冒充验收 |
 | B.2候选 | CPU通过，未发布；现有49项在TP4仍逐项不适用，不授予TP4资格。假设表见p5-b2-tp-assumptions-49.md；宿主availability投影仅候选、未接入冻结套件 |
 | 模型语义选点 | Qwen49目标CPU对照一致；只读普查工具、Native符号无设备预检通过，尚未完成新一轮Qwen/V2实机普查 |
-| 范围冒烟 | 13个已关闭窗口（含1个注入前停止）共35场景：23项复核无问题、12项失败/无效；接口变化19项、无变化4项、未知12项。row40长输入HTTP NaN、256生成HTTP900秒超时，均C隔离、恢复未证明。第14窗口继续；详见night-range-progress-20261204.md及逐窗JSON，不生成新资格 |
+| 范围冒烟 | 14个已关闭窗口（含1个注入前停止）共36场景：23项复核无问题、13项失败/无效；接口变化19项、无变化4项、未知13项。row40三场景未闭合；双提交首条NaN后第二条被C隔离拒绝。第15窗口开始41；详见night-range-progress-20261204.md及逐窗JSON，不生成新资格 |
 | Qwen只读 | 排队，未完成 |
 | V2-Lite只读与开发单循环 | 排队；模型目录仅只读核对config，不写入、不移动、不删除；待实际普查后再决定开发单循环的适用项 |
 | 架构草案 | v11-architecture-draft-20261204.md，未发布实现 |

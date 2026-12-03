@@ -1113,3 +1113,6 @@ CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。
 
 
 第十三窗口：row40_in_block 的256-token请求在900.1006秒作用域时长处HTTP超时；未拿到完整响应，不能把它与第十二窗口的NaN序列化错误混为一谈。两rank非阻塞栈分别在after_writer:74与已保留区域字节求和:83，仅作采样线索。C/readiness503，clean exit5要求重启，故障后实际计数未知（回包0值是先前缓存）。窗口非OOM，于20:04:36 UTC关闭、隔离撤销。45文件逐SHA复核，归档 f6443ef4e935e97ca2e6e30e9ecc5599a18b8b917d4e2ccbc9012afd496a138c；见night-range-window13-review-20261204.json。未延长预算、未省略检查，新实例继续双请求。
+
+
+第十四窗口：row40双提交中index1先进入，HTTP400（NaN概率JSON）后宿主置C；index0尚未进入request scope即被PRODUCT_RECOVERY_REQUIRED_INFERENCE_REFUSED拒绝。不能写成“两条请求都完成故障推理”。最大在途scope=1，clean exit5、readiness503，恢复未证明；20:13:32 UTC关闭且撤销隔离。39文件独立SHA复核，归档44cd2eab17366f261fa5fe3fc916997c9e346b73359e171f26910f12e8fcc793，见night-range-window14-review-20261204.json。下一新实例开始41，row40三个范围场景不自动重试。

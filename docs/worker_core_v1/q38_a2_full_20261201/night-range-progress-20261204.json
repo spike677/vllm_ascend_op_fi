@@ -1,6 +1,6 @@
 {
   "schema": "dcat.night.range.progress.v1",
-  "updated_at": "2026-12-03T20:04:49.406104+00:00",
+  "updated_at": "2026-12-03T20:14:00.258716+00:00",
   "items": [
     {
       "mechanism": "external.row2_faulty_requant",
@@ -692,7 +692,17 @@
           ]
         },
         "concurrent2": {
-          "status": "PENDING_INDEPENDENT_REVIEW"
+          "status": "ISSUES_RECORDED",
+          "interface_effect": "UNKNOWN",
+          "review_document": "night-range-window14-review-20261204.json",
+          "source": "/home/dcat-overnight-20261203/range-text-q1796328276559359138/service/range-external.row40_in_block-concurrent2/result.json",
+          "source_sha256": "a013944c86b7d18b00a67e7523b4878b45d097b7238e766aea36a7c00515d26d",
+          "issues": [
+            "SERVICE_ISOLATED:RuntimeError('HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\\\"error\\\\\":{\\\\\"message\\\\\":\\\\\"Call to collective_rpc method failed: Worker failed with error \\'SUITE_PREVIOUS_RUNTIME_NOT_RELEASED\\', please check the stack trace above for the root cause\\\\\",\\\\\"type\\\\\":\\\\\"InternalServerError\\\\\",\\\\\"param\\\\\":null,\\\\\"code\\\\\":500}}\", \"body_truncated\": false}')",
+            "OFF_NOT_EXACT",
+            "HEALTH_NOT_EXACT",
+            "RECOVERY_PROOF_INCOMPLETE"
+          ]
         }
       }
     },
@@ -719,6 +729,6 @@
     }
   ],
   "total_planned_scenarios": 60,
-  "independently_reviewed_cases": 35,
+  "independently_reviewed_cases": 36,
   "qualification_granted": false
 }

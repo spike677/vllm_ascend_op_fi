@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T20:07:08.886250+00:00",
+  "updated_at": "2026-12-03T20:16:12.903888+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -86,9 +86,10 @@
         "/home/dcat-overnight-20261203/range-text-q1796325311620920744",
         "/home/dcat-overnight-20261203/range-text-q1796325833841901031",
         "/home/dcat-overnight-20261203/range-text-q1796326773177366848",
-        "/home/dcat-overnight-20261203/range-text-q1796328276559359138"
+        "/home/dcat-overnight-20261203/range-text-q1796328276559359138",
+        "/home/dcat-overnight-20261203/range-text-q1796328812115866540"
       ],
-      "completed_observations": 35
+      "completed_observations": 36
     },
     "v2_lite": {
       "status": "PENDING"
@@ -158,7 +159,7 @@
       "nodevice_proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r7-20261204.json"
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/range-text-q1796328276559359138",
+  "active_window": "/home/dcat-overnight-20261203/range-text-q1796328812115866540",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -2216,6 +2217,27 @@
       "time": "2026-12-03T20:04:38.678370+00:00",
       "observed_at": "2026-12-03T20:04:11.293223+00:00",
       "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328276559359138:external.row40_in_block:concurrent2",
+      "event": "STAGE",
+      "time": "2026-12-03T20:12:52.995519+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-external.row40_in_block-concurrent2/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328276559359138:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T20:13:32.058392+00:00",
+      "observed_at": "2026-12-03T20:13:04.105700+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328812115866540:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T20:13:33.728283+00:00",
+      "observed_at": "2026-12-03T20:13:04.105700+00:00",
+      "status": "RUNNING"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -3494,7 +3516,7 @@
       "schema": "dcat.night.window.v1",
       "kind": "range",
       "profile": "text",
-      "status": "RUNNING",
+      "status": "FAILED",
       "started_at": "2026-12-03T20:04:38.678370+00:00",
       "home_free_before": 157733298176,
       "tool_manifest_sha256": "44540bca4ddec0f773b65ff6f8f572b0971b3edf8aa3b670adec2cdf803dbed7",
@@ -3503,12 +3525,71 @@
         {
           "time": "2026-12-03T20:04:50.832670+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T20:10:14.388062+00:00",
+          "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T20:13:26.518516+00:00",
+          "service_status": "FAILED"
         }
       ],
       "container_id": "b3c2561ad26d06c604a4b7716fa8f2bcc75e34d93199f1085e953aa57be6cd64",
-      "service_status": "STARTING",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T20:04:40.635330172Z",
+        "FinishedAt": "2026-12-03T20:13:28.289787366Z"
+      },
+      "ended_at": "2026-12-03T20:13:32.058392+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/range-text-q1796328276559359138",
-      "window_sha256": "2f161b75de032f9446dc49fc9266afedf9e1faea42bde6b7af0d684a727e17c1"
+      "window_sha256": "b238caeff1e958d40350ec60adb8bc94b6fdda48955e49fefe8b03effa63f7be",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "external.row40_in_block",
+          "scenario": "concurrent2",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-external.row40_in_block-concurrent2/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "4f0f58c3b4297eb6cd6390088a827d5ad935c2a6ec50054621d7906c2e0b9e06"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T20:13:33.728283+00:00",
+      "home_free_before": 157678682112,
+      "tool_manifest_sha256": "44540bca4ddec0f773b65ff6f8f572b0971b3edf8aa3b670adec2cdf803dbed7",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T20:13:50.739500+00:00",
+          "service_status": "STARTING"
+        }
+      ],
+      "container_id": "f32d89c1c8ae774ec502335b4da3757ec3fdbede6281049bdbbb71851e974cf7",
+      "service_status": "STARTING",
+      "root": "/home/dcat-overnight-20261203/range-text-q1796328812115866540",
+      "window_sha256": "83da42bf59c299460b8c4f9c42068ea73cb926efe5ccca605fca668fce65374a"
     }
   ],
   "owner_stop": false,
@@ -3523,12 +3604,12 @@
     "interface_effects": {
       "interface_change_observed": 19,
       "interface_change_not_observed": 4,
-      "interface_effect_unknown_or_partial": 12,
+      "interface_effect_unknown_or_partial": 13,
       "note": "Comparison uses returned text/token/top-5 logprobs; no claim about unreturned vocabulary logits."
     },
-    "completed_observations": 35,
+    "completed_observations": 36,
     "reviewed_without_issues": 23,
-    "failed_observations": 12,
+    "failed_observations": 13,
     "failed_cases": [
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -3549,6 +3630,11 @@
         "mechanism": "external.row40_in_block",
         "scenario": "generation256",
         "source": "/home/dcat-overnight-20261203/range-text-q1796326773177366848/service/range-external.row40_in_block-generation256/result.json"
+      },
+      {
+        "mechanism": "external.row40_in_block",
+        "scenario": "concurrent2",
+        "source": "/home/dcat-overnight-20261203/range-text-q1796328276559359138/service/range-external.row40_in_block-concurrent2/result.json"
       },
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -3597,6 +3683,7 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window11-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window12-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window13-review-20261204.json",
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window14-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window2-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window3-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window4-review-20261204.json",
@@ -3607,7 +3694,7 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window9-review-20261204.json"
     ],
     "qualification_granted": false,
-    "updated_at": "2026-12-03T20:04:49.389454+00:00",
+    "updated_at": "2026-12-03T20:14:00.240514+00:00",
     "concurrency_note": "Concurrent host submissions for ordinary and persistent text paths serialized by released ingress; not model-level batching."
   },
   "clock_basis": {
@@ -3648,6 +3735,14 @@
       "recovery": "UNPROVEN_C_RESTART_REQUIRED",
       "counts": "Last successful pre-fault cached zeros; actual failed-request counts unknown",
       "source": "night-range-window13-review-20261204.json"
+    },
+    "row40_concurrent2": {
+      "first_error": "HTTP400_NONFINITE_JSON_NAN",
+      "entered_request_index": 1,
+      "queued_request_index": 0,
+      "queued_request_refusal": "PRODUCT_RECOVERY_REQUIRED_INFERENCE_REFUSED",
+      "recovery": "UNPROVEN_C_RESTART_REQUIRED",
+      "source": "night-range-window14-review-20261204.json"
     }
   }
 }
