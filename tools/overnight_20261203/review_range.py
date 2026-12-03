@@ -1,5 +1,6 @@
 """Read originals; separate measured range behavior from product qualification."""
 import argparse,hashlib,json,math,tarfile
+from collections import Counter
 from pathlib import Path
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -32,6 +33,8 @@ def archived_snapshots(path):
                 if len(raw)!=ref['bytes'] or hashlib.sha256(raw).hexdigest()!=ref['sha256']:raise ValueError('EVIDENCE_RECORD_SHA')
                 row=json.loads(raw);s=row.get('response',{}).get('provider_state')
                 if s and row.get('action')=='query':snapshots[rank].append(s)
+                if isinstance(row.get('evidence'),dict) and row.get('request_id'):
+                    snapshots[rank].append({'_request_evidence':row['evidence']})
             if count!=len(expected):raise ValueError('EVIDENCE_MISSING_RECORD')
     return snapshots
 def review(path):
@@ -80,7 +83,30 @@ def review(path):
                     result['expected_single_site_steps']=expected
                     if len(readers)!=2 or any(r['reader_observations']!=expected or r['rows']!=expected for r in readers.values()):issues.append('PERSISTENT_READER_STEP_MISMATCH')
                     result['counter_basis']='one persistent region write; actual QMM reads counted separately'
-                else:result['step_count_review']='RAW_SITE_STEP_ASSOCIATION_REQUIRED'
+                else:
+                    requests={str(rank):[v['_request_evidence'] for v in values if '_request_evidence' in v]
+                              for rank,values in snapshots.items()}
+                    if any(requests.values()):
+                        result['actual_request_steps']={}
+                        ids={}
+                        for rank,values in requests.items():
+                            ids[rank]=[v.get('request_id') for v in values]
+                            observed=[]
+                            for v in values:
+                                facts=v.get('range_facts',{});steps=v.get('observed_model_steps')
+                                expected=math.ceil(facts['prompt_length']/1024)+facts['max_tokens']-1 if all(type(facts.get(k))is int for k in ('prompt_length','max_tokens')) else None
+                                hits=Counter(e.get('site') for e in v.get('sites',[]))
+                                observed.append(dict(request_id=v.get('request_id'),model_steps=steps,expected_serial_model_steps=expected,
+                                    site_hits=dict(hits),events=sum(hits.values()),coverage=v.get('coverage'),bytes_restored=v.get('bytes_restored')))
+                                if steps is not None and expected is not None and steps!=expected:issues.append('MODEL_STEP_COUNT_DIFFERS:'+rank)
+                                if v.get('bytes_restored') is not True:issues.append('REQUEST_BYTES_UNPROVEN:'+rank)
+                            result['actual_request_steps'][rank]=observed
+                        if ids.get('0')!=ids.get('1') or not ids.get('0'):issues.append('REQUEST_RANK_ASSOCIATION_MISMATCH')
+                        result['step_count_review']='ACTUAL_REQUEST_AND_SITE_COUNTS_RECORDED'
+                    else:result['step_count_review']='RAW_SITE_STEP_ASSOCIATION_REQUIRED'
+        result['concurrency']=d.get('queue')
+        if d.get('queue',{}).get('maximum_in_request_scope')==1 and d['scenario']['concurrency']>1:
+            result['concurrency_note']='Concurrent host submissions were serialized by the released ingress; not simultaneous model execution.'
     result.update(review='OBSERVATION_REVIEWED' if not issues else 'ISSUES_RECORDED',issues=issues)
     return result
 
