@@ -1,0 +1,349 @@
+{
+  "schema": "dcat.night.window.independent-review.v1",
+  "archive_sha256": "23b47f2c1940e605d7c9ef604a6df6d2ff4cecc410cfc911d1821656c6d499d6",
+  "files_verified": 79,
+  "window": {
+    "schema": "dcat.night.window.v1",
+    "kind": "range",
+    "profile": "communication",
+    "status": "PASSED",
+    "started_at": "2026-12-03T21:23:32.280210+00:00",
+    "home_free_before": 157146415104,
+    "tool_manifest_sha256": "b908d7abb0ad8492e41b3b1977bdb361992b95ca2f57b4840ff921c6c0005290",
+    "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+    "steps": [
+      {
+        "time": "2026-12-03T21:23:44.624051+00:00",
+        "service_status": "STARTING"
+      },
+      {
+        "time": "2026-12-03T21:29:18.290533+00:00",
+        "service_status": "SERVING"
+      },
+      {
+        "time": "2026-12-03T21:39:30.229324+00:00",
+        "service_status": "PASSED"
+      }
+    ],
+    "container_id": "589773cc07eee88c9ee1e94b01eb215572adf8016b410da36717d6a8a0c15668",
+    "service_status": "PASSED",
+    "container_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-12-03T21:23:34.438241046Z",
+      "FinishedAt": "2026-12-03T21:39:31.39753185Z"
+    },
+    "ended_at": "2026-12-03T21:39:35.404954+00:00",
+    "isolation_removed": true,
+    "originals_preserved": true
+  },
+  "items": [
+    {
+      "mechanism": "external.row38_entry_int8",
+      "scenario": "concurrent2",
+      "source": "/home/dcat-overnight-20261203/range-communication-q1796333010560025193/service/range-external.row38_entry_int8-concurrent2/result.json",
+      "sha256": "3a216703a48a285df3511ec0c01120f8b91ba48764c93af9f34b7bb4491615b1",
+      "observed_status": "OBSERVED",
+      "qualification_granted": false,
+      "effects": [
+        true,
+        true
+      ],
+      "usage": [
+        {
+          "prompt_tokens": 25,
+          "total_tokens": 29,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null
+        },
+        {
+          "prompt_tokens": 25,
+          "total_tokens": 29,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null
+        }
+      ],
+      "rank_counts": [
+        {
+          "rank": 0,
+          "state": "KNOWN",
+          "counters": {
+            "observed": 1032,
+            "eligible": 1032,
+            "attempted": 1032,
+            "applied": 1032,
+            "changed": 1032,
+            "consumed": 1032,
+            "restored": 1032,
+            "failed": 0
+          }
+        },
+        {
+          "rank": 1,
+          "state": "KNOWN",
+          "counters": {
+            "observed": 1032,
+            "eligible": 1032,
+            "attempted": 1032,
+            "applied": 1032,
+            "changed": 1024,
+            "consumed": 1032,
+            "restored": 1032,
+            "failed": 0
+          }
+        }
+      ],
+      "completed_requests": 2,
+      "readiness_before_clean": {
+        "ready": true,
+        "http_status": 200,
+        "recovery_required": false
+      },
+      "actual_request_steps": {
+        "0": [
+          {
+            "request_id": "cmpl-9686c87c2a1a3bf6-0-879dd89e",
+            "model_steps": 4,
+            "expected_serial_model_steps": 4,
+            "site_hits": {
+              "tensor_model_parallel_all_reduce": 516
+            },
+            "events": 516,
+            "coverage": {
+              "applied": 516,
+              "attempted": 516,
+              "changed": 516,
+              "consumed": 516,
+              "eligible": 516,
+              "failed": 0,
+              "observed": 516,
+              "restored": 516
+            },
+            "bytes_restored": true
+          },
+          {
+            "request_id": "cmpl-a1968f3f88a46adc-0-9eabd2ab",
+            "model_steps": 4,
+            "expected_serial_model_steps": 4,
+            "site_hits": {
+              "tensor_model_parallel_all_reduce": 516
+            },
+            "events": 516,
+            "coverage": {
+              "applied": 516,
+              "attempted": 516,
+              "changed": 516,
+              "consumed": 516,
+              "eligible": 516,
+              "failed": 0,
+              "observed": 516,
+              "restored": 516
+            },
+            "bytes_restored": true
+          }
+        ],
+        "1": [
+          {
+            "request_id": "cmpl-9686c87c2a1a3bf6-0-879dd89e",
+            "model_steps": 4,
+            "expected_serial_model_steps": 4,
+            "site_hits": {
+              "tensor_model_parallel_all_reduce": 516
+            },
+            "events": 516,
+            "coverage": {
+              "applied": 516,
+              "attempted": 516,
+              "changed": 512,
+              "consumed": 516,
+              "eligible": 516,
+              "failed": 0,
+              "observed": 516,
+              "restored": 516
+            },
+            "bytes_restored": true
+          },
+          {
+            "request_id": "cmpl-a1968f3f88a46adc-0-9eabd2ab",
+            "model_steps": 4,
+            "expected_serial_model_steps": 4,
+            "site_hits": {
+              "tensor_model_parallel_all_reduce": 516
+            },
+            "events": 516,
+            "coverage": {
+              "applied": 516,
+              "attempted": 516,
+              "changed": 512,
+              "consumed": 516,
+              "eligible": 516,
+              "failed": 0,
+              "observed": 516,
+              "restored": 516
+            },
+            "bytes_restored": true
+          }
+        ]
+      },
+      "step_count_review": "ACTUAL_REQUEST_AND_SITE_COUNTS_RECORDED",
+      "concurrency": {
+        "maximum_in_request_scope": 1,
+        "events": [
+          {
+            "index": 1,
+            "event": "enter",
+            "queued": 1984904.907026053,
+            "at": 1984904.907054624
+          },
+          {
+            "index": 1,
+            "event": "exit",
+            "at": 1984908.065448541
+          },
+          {
+            "index": 0,
+            "event": "enter",
+            "queued": 1984904.907296938,
+            "at": 1984908.065684515
+          },
+          {
+            "index": 0,
+            "event": "exit",
+            "at": 1984911.255052156
+          }
+        ]
+      },
+      "concurrency_note": "Concurrent host submissions were serialized by the released ingress; not simultaneous model execution.",
+      "review": "OBSERVATION_REVIEWED",
+      "issues": []
+    },
+    {
+      "mechanism": "external.row38_entry_int8",
+      "scenario": "generation256",
+      "source": "/home/dcat-overnight-20261203/range-communication-q1796333010560025193/service/range-external.row38_entry_int8-generation256/result.json",
+      "sha256": "38f542ba74b69ce6e075d5fb8b2e4e60c63317c870fec648008cda59df102e35",
+      "observed_status": "OBSERVED",
+      "qualification_granted": false,
+      "effects": [
+        true
+      ],
+      "usage": [
+        {
+          "prompt_tokens": 25,
+          "total_tokens": 281,
+          "completion_tokens": 256,
+          "prompt_tokens_details": null
+        }
+      ],
+      "rank_counts": [
+        {
+          "rank": 0,
+          "state": "KNOWN",
+          "counters": {
+            "observed": 33024,
+            "eligible": 33024,
+            "attempted": 33024,
+            "applied": 33024,
+            "changed": 33024,
+            "consumed": 33024,
+            "restored": 33024,
+            "failed": 0
+          }
+        },
+        {
+          "rank": 1,
+          "state": "KNOWN",
+          "counters": {
+            "observed": 33024,
+            "eligible": 33024,
+            "attempted": 33024,
+            "applied": 33024,
+            "changed": 32768,
+            "consumed": 33024,
+            "restored": 33024,
+            "failed": 0
+          }
+        }
+      ],
+      "completed_requests": 1,
+      "readiness_before_clean": {
+        "ready": true,
+        "http_status": 200,
+        "recovery_required": false
+      },
+      "actual_request_steps": {
+        "0": [
+          {
+            "request_id": "cmpl-b63bd724b6aa0413-0-a0b4596a",
+            "model_steps": 256,
+            "expected_serial_model_steps": 256,
+            "site_hits": {
+              "tensor_model_parallel_all_reduce": 33024
+            },
+            "events": 33024,
+            "coverage": {
+              "applied": 33024,
+              "attempted": 33024,
+              "changed": 33024,
+              "consumed": 33024,
+              "eligible": 33024,
+              "failed": 0,
+              "observed": 33024,
+              "restored": 33024
+            },
+            "bytes_restored": true
+          }
+        ],
+        "1": [
+          {
+            "request_id": "cmpl-b63bd724b6aa0413-0-a0b4596a",
+            "model_steps": 256,
+            "expected_serial_model_steps": 256,
+            "site_hits": {
+              "tensor_model_parallel_all_reduce": 33024
+            },
+            "events": 33024,
+            "coverage": {
+              "applied": 33024,
+              "attempted": 33024,
+              "changed": 32768,
+              "consumed": 33024,
+              "eligible": 33024,
+              "failed": 0,
+              "observed": 33024,
+              "restored": 33024
+            },
+            "bytes_restored": true
+          }
+        ]
+      },
+      "step_count_review": "ACTUAL_REQUEST_AND_SITE_COUNTS_RECORDED",
+      "concurrency": {
+        "maximum_in_request_scope": 1,
+        "events": [
+          {
+            "index": 0,
+            "event": "enter",
+            "queued": 1984502.386140148,
+            "at": 1984502.386171078
+          },
+          {
+            "index": 0,
+            "event": "exit",
+            "at": 1984687.971271428
+          }
+        ]
+      },
+      "review": "OBSERVATION_REVIEWED",
+      "issues": []
+    }
+  ],
+  "qualification_granted": false
+}
