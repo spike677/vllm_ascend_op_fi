@@ -12,10 +12,11 @@ def native_probe(path,expected,symbols):
     p=Path(path)
     if not p.is_file() or p.is_symlink() or sha(p)!=expected:
         return dict(status='NEEDS_ADAPTATION',reason='NATIVE_FILE_SHA_MISMATCH_OR_MISSING',path=str(p))
-    program="import ctypes,json,sys;lib=ctypes.CDLL(sys.argv[1]);names=json.loads(sys.argv[2]);print(json.dumps({n:hasattr(lib,n) for n in names}))"
+    program="import ctypes,json,sys;lib=ctypes.CDLL(sys.argv[1]);names=json.loads(sys.argv[2]);print('DCAT_NATIVE_SYMBOLS='+json.dumps({n:hasattr(lib,n) for n in names}),flush=True)"
     try:
         result=subprocess.run([sys.executable,'-c',program,str(p.resolve()),json.dumps(symbols)],capture_output=True,timeout=45)
-        found=json.loads(result.stdout) if result.returncode==0 else {}
+        lines=[line.removeprefix(b'DCAT_NATIVE_SYMBOLS=') for line in result.stdout.splitlines() if line.startswith(b'DCAT_NATIVE_SYMBOLS=')]
+        found=json.loads(lines[0]) if result.returncode==0 and len(lines)==1 else {}
         passed=result.returncode==0 and all(found.get(n) is True for n in symbols)
         return dict(status='DIRECTLY_APPLICABLE' if passed else 'NEEDS_ADAPTATION',path=str(p),sha256=expected,
             exit_code=result.returncode,symbols=found,stderr=result.stderr.decode(errors='replace')[-2000:],calls_executed=False)

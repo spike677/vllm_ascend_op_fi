@@ -1,0 +1,49 @@
+"""Continuously mirror actual night stages without overwriting published kit proof."""
+import argparse,json,subprocess,time
+from datetime import datetime,timezone
+from pathlib import Path
+REMOTE="""import json,hashlib
+from pathlib import Path
+r=Path('/home/dcat-overnight-20261203');rows=[]
+for w in json.loads((r/'windows.json').read_bytes())['windows']:
+ p=Path(w['root'])/'window.json'
+ if not p.exists():continue
+ d=json.loads(p.read_bytes())
+ if d.get('kind') not in ('range','qwen-readonly','v2-readonly'):continue
+ d.update(root=str(p.parent),window_sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+ q=p.parent/'service/range-summary.json'
+ if q.exists():
+  s=json.loads(q.read_bytes());d['range_status']=s['status'];d['observations']=s['items'];d['range_sha256']=hashlib.sha256(q.read_bytes()).hexdigest()
+ rows.append(d)
+print(json.dumps({'windows':rows,'owner_stop':(r/'STOP').exists()}))
+"""
+def sync(path,mirror):
+    p=subprocess.run(['ssh','npu-dual','python3','-'],input=REMOTE,text=True,capture_output=True,timeout=45)
+    if p.returncode:raise RuntimeError(p.stderr)
+    actual=json.loads(p.stdout);state=json.loads(path.read_bytes());now=datetime.now(timezone.utc).isoformat()
+    state.update(night_windows=actual['windows'],updated_at=now,owner_stop=actual['owner_stop'])
+    running=[w for w in actual['windows'] if not w.get('ended_at')];state['active_window']=running[-1]['root'] if running else None
+    events=state.setdefault('stage_events',[]);keys={e['key'] for e in events}
+    for w in actual['windows']:
+        for action,stamp in [('OPEN',w.get('started_at')),('CLOSE',w.get('ended_at'))]:
+            key=w['root']+':'+action
+            if stamp and key not in keys:events.append(dict(key=key,event=action,time=stamp,observed_at=now,status=w['status'] if action=='CLOSE' else 'RUNNING'));keys.add(key)
+        for r in w.get('observations',[]):
+            key=w['root']+':'+r['mechanism']+':'+r['scenario']
+            if key not in keys:events.append(dict(key=key,event='STAGE',time=now,status=r['status'],evidence=r['path']));keys.add(key)
+    for kind,task in [('range','range_smoke'),('qwen-readonly','readonly_census'),('v2-readonly','v2_readonly')]:
+        rows=[w for w in actual['windows'] if w['kind']==kind]
+        if rows:state['tasks'][task]=dict(status='RUNNING' if any(not w.get('ended_at') for w in rows) else 'WINDOWS_RECORDED_PENDING_REVIEW',windows=[w['root'] for w in rows],completed_observations=sum(len(w.get('observations',[])) for w in rows))
+    raw=json.dumps(state,ensure_ascii=False,indent=2)+'\n'
+    for dest in (path,mirror):
+        if dest:
+            temp=dest.with_suffix('.night.tmp');temp.write_text(raw,encoding='utf8');temp.replace(dest)
+    print(json.dumps(dict(active=state['active_window'],windows=len(actual['windows']),observations=state['tasks'].get('range_smoke',{}).get('completed_observations',0))),flush=True)
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--state',type=Path,required=True);p.add_argument('--mirror',type=Path);p.add_argument('--seconds',type=int,default=0);a=p.parse_args()
+    if not 0<=a.seconds<=7200:raise ValueError('BOUNDED_WATCH_REQUIRED')
+    end=time.monotonic()+a.seconds
+    while True:
+        sync(a.state,a.mirror)
+        if time.monotonic()>=end:break
+        time.sleep(min(10,end-time.monotonic()))

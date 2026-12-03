@@ -15,7 +15,7 @@ class ReadonlySurveyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             import hashlib
             p=Path(t)/'lib.so';p.write_bytes(b'reviewed')
-            result=type('P',(),{'returncode':0,'stdout':b'{"symbol": false}','stderr':b''})()
+            result=type('P',(),{'returncode':0,'stdout':b'loader output\nDCAT_NATIVE_SYMBOLS={"symbol": false}\nshutdown output','stderr':b''})()
             with patch('readonly_survey.subprocess.run',return_value=result) as command:
                 r=native_probe(p,hashlib.sha256(p.read_bytes()).hexdigest(),['symbol'])
                 self.assertEqual(r['status'],'NEEDS_ADAPTATION');self.assertFalse(r['calls_executed'])
