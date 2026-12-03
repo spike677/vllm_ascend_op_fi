@@ -227,7 +227,7 @@ def main():
                     from tools.effect_failure_guard import recover
                     item['safe_continuation']=recover(suite=suite,boot=boot,service=service_capture,
                         send_canary=lambda:send(canary),canary_reference=canary_reference,root=root,
-                        index=len(report['mechanisms'])-1)
+                        index=len(report['mechanisms'])-1,formal=formal)
                     item['status']='FAILED_SAFE_TO_CONTINUE';save()
                 except Exception:
                     item['unsafe_continuation']=traceback.format_exc();save();raise

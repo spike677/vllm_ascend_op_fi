@@ -7,6 +7,20 @@ from tools.compile_formal_registry import runtime_identity
 from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import RUNTIME_PACKAGES
 
 class FormalProbe(unittest.TestCase):
+    def test_formal_failure_cleanup_never_removes_absent_permit(self):
+        from tools.effect_failure_guard import recover
+        rows=[dict(rank=r,leases=0,owners=0,bindings=0,wrappers=0) for r in (0,1)]
+        audits=[dict(rank=r,mode='PRODUCT_REGISTERED',permit_present=False,registry_sha256='a'*64) for r in (0,1)]
+        def suite(action):return audits if action=='formal_audit' else rows
+        def boot(*args,**kwargs):raise AssertionError('No permit RPC expected')
+        with tempfile.TemporaryDirectory() as d,patch('tools.effect_failure_guard.canary_capture',return_value={'workers':[]}), \
+             patch('tools.effect_failure_guard.same_observation',return_value={'status':'PASSED'}):
+            args=dict(suite=suite,boot=boot,service=NS(checkpoint=lambda name:{}),send_canary=lambda:None,
+                canary_reference={'workers':[]},root=Path(d),index=0,formal=True)
+            self.assertTrue(recover(**args)['sha256'])
+            audits[1]['permit_present']=True;args['index']=1
+            with self.assertRaisesRegex(ValueError,'FORMAL_NO_PERMIT'):recover(**args)
+
     def test_negative_catches_only_expected_product_refusal(self):
         from demoncat.runtime.vllm_ascend.worker_extension.serving_context import ContextRefused
         target='demoncat.runtime.vllm_ascend.worker_extension.formal_registration.registered_for'

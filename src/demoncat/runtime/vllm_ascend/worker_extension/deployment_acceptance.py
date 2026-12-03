@@ -169,8 +169,10 @@ def deployment_acceptance_report(mechanism,worker=None,model=None,*,implemented=
             break
     # Continuous torch evidence must never grant the unbound Native/research
     # implementation sharing the historical mechanism name.
-    from .continuous_binding import current_binding,SUPPORTED
-    continuous=current_binding(worker,model,mechanism) if worker is not None and mechanism in SUPPORTED else None
+    from .continuous_binding import current_binding
+    # External sites use the same typed, identity-checked binding. A static
+    # builtin catalog cannot decide whether that binding is formally registered.
+    continuous=current_binding(worker,model,mechanism) if worker is not None else None
     if continuous is not None:
         if continuous.product is not None:
             actual=dict(actual,execution_mode='product')

@@ -71,15 +71,26 @@ def canary_capture(boot,send):
     return dict(workers=workers,reply=reply)
 
 
-def recover(*,suite,boot,service,send_canary,canary_reference,root,index):
+def recover(*,suite,boot,service,send_canary,canary_reference,root,index,formal=False):
     record=dict(schema='dcat.profile.failure_recovery.v1',before=suite('audit'))
     try:
         clean_ranks(record['before'])
-        record['remove_permit']=boot('remove_permit')
+        if formal:
+            record['formal_before']=suite('formal_audit')
+            rows=record['formal_before']
+            if (sorted(r.get('rank',-1) for r in rows)!=[0,1] or
+                    any(r.get('mode')!='PRODUCT_REGISTERED' or r.get('permit_present') is not False for r in rows)):
+                raise ValueError('FAILURE_GUARD_FORMAL_NO_PERMIT_REQUIRED')
+            record['remove_permit']=dict(skipped=True,reason='FORMAL_NO_PERMIT_OBSERVED_ALL_RANKS')
+        else:record['remove_permit']=boot('remove_permit')
         record['canary']=canary_capture(boot,send_canary)
         record['canary_review']=same_observation(canary_reference['workers'],record['canary']['workers'])
         record['baseline_checkpoint']=service.checkpoint('failed-item-'+str(index))
         record['after']=suite('audit');clean_ranks(record['after'])
+        if formal:
+            record['formal_after']=suite('formal_audit')
+            if record['formal_after']!=record['formal_before']:
+                raise ValueError('FAILURE_GUARD_FORMAL_IDENTITY_CHANGED')
         record['safe_to_continue']=True
     except Exception as error:
         record.update(safe_to_continue=False,error=str(error))

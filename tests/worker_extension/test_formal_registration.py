@@ -61,6 +61,29 @@ class FormalRegistration(unittest.TestCase):
         report['mechanism']=l3['mechanism'];registration['record_sha256']='0'*64
         with self.assertRaisesRegex(RuntimeError,'SCOPE_CHANGED'):acceptance_use(provider,'prepare',enforce=True)
 
+    def test_external_v1_report_uses_live_binding_not_builtin_catalog(self):
+        from demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance import deployment_acceptance_report
+        from demoncat.runtime.vllm_ascend.worker_extension.external_provider import create_external_provider
+        name='external.module_input_gain';l3=self.doc['records'][0]['l3'];l3['mechanism']=name
+        l3.pop('registration_sha256');l3['registration_sha256']=digest(l3)
+        self.env['model_class']='fixture.Model';self.install()
+        registered=f.registered_for(self.worker,name)
+        binding=NS(product=dict(mode='PRODUCT_REGISTERED',profile=name,registration_sha256=registered['record_sha256']),native_library=None)
+        self.worker._demoncat_product_profiles={name:dict(mode='PRODUCT_REGISTERED')}
+        with patch('demoncat.runtime.vllm_ascend.worker_extension.continuous_binding.current_binding',return_value=binding), \
+             patch('demoncat.runtime.vllm_ascend.worker_extension.product_registration.authority_for',return_value=self.authority), \
+             patch('demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance.observe_deployment',return_value=dict(self.env)), \
+             patch('demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance._cpu_fixture',return_value=False), \
+             patch('demoncat.runtime.vllm_ascend.worker_extension.external_provider.external_site',return_value=object()), \
+             patch('demoncat.runtime.vllm_ascend.worker_extension.providers.product.ProductProvider',return_value=NS(mechanism=name)):
+            report=deployment_acceptance_report(name,self.worker,self.worker.model_runner.model)
+            self.assertTrue(report['can_prepare']);self.assertEqual(report['mode'],'PRODUCT_REGISTERED')
+            self.assertIsNone(report['acceptance_permit'])
+            provider=create_external_provider(self.worker,self.worker.model_runner.model,{},name,'1')
+            self.assertTrue(provider._deployment_admission[2]['product_registration']['formal_l3'])
+            with self.assertRaisesRegex(RuntimeError,'NOT_REGISTERED'):
+                deployment_acceptance_report('external.unknown',self.worker,self.worker.model_runner.model)
+
     def test_native_changed_mixed_permit_and_runtime_drift_refused(self):
         self.install();Path(self.native['postwrite']).write_bytes(b'changed')
         with self.assertRaisesRegex(RuntimeError,'NATIVE_IDENTITY'):f.registered_for(self.worker,'18.api_half')
