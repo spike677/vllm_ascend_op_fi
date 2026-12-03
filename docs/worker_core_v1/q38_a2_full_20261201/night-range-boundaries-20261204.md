@@ -31,3 +31,5 @@ row14/row40 的 query.events 是按真实 writer 调用记录的 call_events；r
 第七窗口中间审查：row14_int8_token_post 的3650-token长输入通过独立KV原件审查。16全注意力站点×(4次prefill+3次decode)=各rank112次调用；各rank512区域及首消费者证明、2592次区域读取，全部字节恢复，OFF/health精确、资源归零。输入分段槽位合计3653，结果有变化。证据见night-row14-long-kv-review-20261204.json，session原件SHA bc1201aee362ff17e5159e263789edb96cb7fb4f7f7b019d302869e217c3ff97。该项是扩大范围观察，不新增资格。
 
 row14长输入补齐HTTP到Worker关联：实际安装的completion/serving.py先加单prompt索引-0，input_processor.py再加8字符随机后缀；两文件SHA和源码片段见night-request-id-source-proof-20261204.json。HTTP cmpl-9b2eca45a2965dbb与两个rank的cmpl-9b2eca45a2965dbb-0-bf5310ce精确关联，见night-row14-long-http-join-20261204.json。仅适用于此单prompt、n=1和已固定源码，不按宽松字符串归一化推断任意请求。
+
+row14的256-token场景也完成：25-token输入，16站点×256步=各rank4096调用/区域/首消费者证明；累计区域读取526320次。changed=applied=4096、failed=0；原件恢复SHA全部一致，query/clean均exit0，OFF/health精确。单rank快照8079642/8078948字节，低于16MiB阈值但recommended_additional_requests_before_clean=0，按建议本次后clean。整个场景含基线、金丝雀和关闭对照878.688秒，不将它误当成单条故障请求耗时。独立报告night-row14-generation256-kv-review-20261204.json；不新增资格。

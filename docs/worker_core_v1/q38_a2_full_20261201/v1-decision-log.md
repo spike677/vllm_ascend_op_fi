@@ -1078,3 +1078,5 @@ MLP256与双提交观察恢复通过；量化饱和长输入最终由第二段pr
 第七窗口中间审查：row14_int8_token_post 的3650-token长输入通过独立KV原件审查。16全注意力站点×(4次prefill+3次decode)=各rank112次调用；各rank512区域及首消费者证明、2592次区域读取，全部字节恢复，OFF/health精确、资源归零。输入分段槽位合计3653，结果有变化。证据见night-row14-long-kv-review-20261204.json，session原件SHA bc1201aee362ff17e5159e263789edb96cb7fb4f7f7b019d302869e217c3ff97。该项是扩大范围观察，不新增资格。
 
 核对发布版kit_service.py与b1_service.py：持久Ingress的tokens检查均为整数0<tokens<8192；本轮使用相同检查，未为扩大范围观察修改产品准入。
+
+row14的256-token场景也完成：25-token输入，16站点×256步=各rank4096调用/区域/首消费者证明；累计区域读取526320次。changed=applied=4096、failed=0；原件恢复SHA全部一致，query/clean均exit0，OFF/health精确。单rank快照8079642/8078948字节，低于16MiB阈值但recommended_additional_requests_before_clean=0，按建议本次后clean。整个场景含基线、金丝雀和关闭对照878.688秒，不将它误当成单条故障请求耗时。独立报告night-row14-generation256-kv-review-20261204.json；不新增资格。
