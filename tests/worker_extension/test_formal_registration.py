@@ -45,6 +45,22 @@ class FormalRegistration(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'IDENTITY_MISMATCH'):f.registered_for(self.worker,'18.api_half')
             self.env[k]=old
 
+    def test_persistent_admission_uses_factory_context_not_optional_provider_attribute(self):
+        from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import acceptance_use
+        l3=self.doc['records'][0]['l3'];l3['mechanism']='external.row2_faulty_requant'
+        l3.pop('registration_sha256');l3['registration_sha256']=digest(l3)
+        self.install();registration=f.registered_for(self.worker,l3['mechanism'])
+        report=dict(mode='PRODUCT_REGISTERED',mechanism=l3['mechanism'],registration_source='BLUE_COMBINATION',
+            accepted=True,actual=registration['actual'],acceptance_permit=None,
+            reviewed_combination=registration['record_sha256'],product_registration=registration)
+        provider=NS(persistent_protocol_version=2,_deployment_admission=(self.worker,self.worker.model_runner.model,report))
+        self.assertFalse(hasattr(provider,'mechanism'))
+        self.assertTrue(acceptance_use(provider,'prepare',enforce=True)['scope_valid'])
+        report['mechanism']='external.unknown'
+        with self.assertRaisesRegex(RuntimeError,'SCOPE_CHANGED'):acceptance_use(provider,'prepare',enforce=True)
+        report['mechanism']=l3['mechanism'];registration['record_sha256']='0'*64
+        with self.assertRaisesRegex(RuntimeError,'SCOPE_CHANGED'):acceptance_use(provider,'prepare',enforce=True)
+
     def test_native_changed_mixed_permit_and_runtime_drift_refused(self):
         self.install();Path(self.native['postwrite']).write_bytes(b'changed')
         with self.assertRaisesRegex(RuntimeError,'NATIVE_IDENTITY'):f.registered_for(self.worker,'18.api_half')

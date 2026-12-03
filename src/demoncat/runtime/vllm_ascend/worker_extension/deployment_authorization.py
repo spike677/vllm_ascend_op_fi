@@ -75,7 +75,9 @@ def acceptance_use(provider,action,*,enforce=False):
         try:
             if getattr(provider,'persistent_protocol_version',None)==2:
                 from .formal_registration import registered_for as formal_registered
-                formal_registered(worker,provider.mechanism,expected_sha=registration.get('record_sha256'))
+                # v2 providers implement dispatch/query, not a mechanism attribute.
+                # Revalidate the exact factory-selected mechanism in admission context.
+                formal_registered(worker,data.get('mechanism'),expected_sha=registration.get('record_sha256'))
             else:
                 b=current_binding(worker,model,provider.mechanism)
                 if b is None:raise ValueError('PRODUCT_BINDING_NOT_ATTACHED')

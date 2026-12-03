@@ -79,7 +79,7 @@ def create_persistent_provider(worker,model,identity,mechanism):
     from .formal_registration import state as formal_state,registered_for
     if formal_state(worker) is not None:
         registration=registered_for(worker,mechanism)
-        report=dict(mode='PRODUCT_REGISTERED',registration_source=registration['source'],
+        report=dict(mode='PRODUCT_REGISTERED',mechanism=mechanism,registration_source=registration['source'],
             accepted=True,actual=registration['actual'],acceptance_permit=None,can_prepare=True,
             reviewed_combination=registration['record_sha256'],product_registration=registration)
     else:

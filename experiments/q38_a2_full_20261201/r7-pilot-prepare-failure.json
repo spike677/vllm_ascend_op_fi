@@ -1,0 +1,31 @@
+{
+  "remote": "/home/dcat-q38-full-20261201/p1-1796268155669090731/cross_text/evidence/report.json",
+  "bytes": 2840724,
+  "sha256": "186f1c1debc5a0129835ce5351c5e5a9b3be8e6b24f9d53eb63f5d5a718b214f",
+  "status": "FAILED",
+  "mechanism": "external.row2_faulty_requant",
+  "ranks": [
+    {
+      "rank": 0,
+      "status": "PROVIDER_ACTION_FAILED",
+      "phase": "PREPARING",
+      "scope_valid": false,
+      "recovery_required": true
+    },
+    {
+      "rank": 1,
+      "status": "PROVIDER_ACTION_FAILED",
+      "phase": "PREPARING",
+      "scope_valid": false,
+      "recovery_required": true
+    }
+  ],
+  "classification": "R7_FORMAL_PERSISTENT_ADMISSION_DEFECT",
+  "root_cause": "New admission revalidation accessed optional provider.mechanism; v2 protocol only requires dispatch/query. Revalidate the factory-selected mechanism in trusted admission context.",
+  "modified_product_files": [
+    "deployment_authorization.py",
+    "external_persistent_runtime.py"
+  ],
+  "injection_stage": "PREPARE_REFUSED_BEFORE_DISPATCH",
+  "old_results_valid": false
+}
