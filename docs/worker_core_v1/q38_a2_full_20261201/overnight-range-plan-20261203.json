@@ -1,0 +1,256 @@
+{
+  "schema": "dcat.night.range.plan.v1",
+  "items": [
+    {
+      "mechanism": "external.row2_faulty_requant",
+      "class_id": "W.quant",
+      "reference_deployment_sha256": "7cf7df2fdb1ede1ecca594b4ed0f38554712953c8ba047a500b66469cfcb0e6f",
+      "profile": "text",
+      "covered_reference_names": [
+        "external.row2_faulty_requant"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "class_id": "W.perturb",
+      "reference_deployment_sha256": "7cf7df2fdb1ede1ecca594b4ed0f38554712953c8ba047a500b66469cfcb0e6f",
+      "profile": "text",
+      "covered_reference_names": [
+        "external.row2_param_perturb",
+        "external.row12_lm_head_weight",
+        "external.row21_param_perturb"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "class_id": "A.precision",
+      "reference_deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "profile": "text",
+      "covered_reference_names": [
+        "3.act_fn_output_mantissa3_round"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.row6_rope_clip4096",
+      "class_id": "I.address",
+      "reference_deployment_sha256": "fc4dd8e21abfb7b5f449d2382ffa6622df5014b68fa2b922af0ac1f0b230deda",
+      "profile": "8k",
+      "covered_reference_names": [
+        "external.row6_rope_clip4096"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "18.api_half",
+      "class_id": "A.perturb",
+      "reference_deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "profile": "text",
+      "covered_reference_names": [
+        "external.module_input_gain",
+        "18.api_half",
+        "18.variance_over4",
+        "18.variance_under4"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.mlp_output_rows",
+      "class_id": "O.perturb",
+      "reference_deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "profile": "text",
+      "covered_reference_names": [
+        "external.mlp_output_rows",
+        "39.output_proxy"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.quant_result_saturation",
+      "class_id": "A.quant",
+      "reference_deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "profile": "text",
+      "covered_reference_names": [
+        "external.quant_result_saturation",
+        "10.qmm_pertoken_scale_gain",
+        "11.faulty_requant_half",
+        "31.scale_transfer_break",
+        "31.dequant_requant_path",
+        "external.row37_rounding_trunc"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "class_id": "A.quant",
+      "reference_deployment_sha256": "fb37464fe8c3b5006f54f0dbd8dab96d26686afd41608140c8c33fc990293777",
+      "profile": "b8",
+      "covered_reference_names": [
+        "quant.batch_shared_scale"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.row14_int8_token_post",
+      "class_id": "K.precision",
+      "reference_deployment_sha256": "7cf7df2fdb1ede1ecca594b4ed0f38554712953c8ba047a500b66469cfcb0e6f",
+      "profile": "text",
+      "covered_reference_names": [
+        "external.row14_int8_token_post",
+        "external.row14_int8_head_post",
+        "external.row14_fp8_token_post",
+        "external.row14_fp8_head_post",
+        "external.row14_int8_token_pre_saturating",
+        "external.row14_int8_head_pre_saturating",
+        "external.row14_fp8_token_pre_saturating",
+        "external.row14_fp8_head_pre_saturating"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "15.alias_detach",
+      "class_id": "M.storage",
+      "reference_deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "profile": "text",
+      "covered_reference_names": [
+        "15.alias_detach",
+        "20.buffer_substitute",
+        "26.fia_destination"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.conv3d_compute_downcast",
+      "class_id": "O.precision",
+      "reference_deployment_sha256": "5e02b23a66a75a4e971588265f6590fbb04c163c499173a56cabc1da3f4022df",
+      "profile": "vision",
+      "covered_reference_names": [
+        "external.conv3d_compute_downcast",
+        "external.conv3d_internal_recompute"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "17.spatial_padding",
+      "class_id": "O.param",
+      "reference_deployment_sha256": "5e02b23a66a75a4e971588265f6590fbb04c163c499173a56cabc1da3f4022df",
+      "profile": "vision",
+      "covered_reference_names": [
+        "17.spatial_padding"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.conv3d_output_gain",
+      "class_id": "O.perturb",
+      "reference_deployment_sha256": "5e02b23a66a75a4e971588265f6590fbb04c163c499173a56cabc1da3f4022df",
+      "profile": "vision",
+      "covered_reference_names": [
+        "external.conv3d_output_gain"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "class_id": "O.accumulate",
+      "reference_deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "profile": "text",
+      "covered_reference_names": [
+        "external.row19_bf16_reverse_splitk",
+        "28.fia.query_partition_proxy",
+        "39.matmul_range"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform",
+      "class_id": "A.precision",
+      "reference_deployment_sha256": "5e02b23a66a75a4e971588265f6590fbb04c163c499173a56cabc1da3f4022df",
+      "profile": "vision",
+      "covered_reference_names": [
+        "20.operator_input_precision_transform",
+        "32.conv3d_input_e4m3range_fakequant",
+        "20.operator_input_precision_transform.bits4",
+        "20.operator_input_precision_transform.bits2",
+        "20.operator_input_precision_transform.to_fp16"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "22.wrong_row",
+      "class_id": "I.address",
+      "reference_deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "profile": "text",
+      "covered_reference_names": [
+        "22.wrong_row"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.row24_exponential_noise",
+      "class_id": "R.perturb",
+      "reference_deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "profile": "text",
+      "covered_reference_names": [
+        "external.row24_exponential_noise"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.row38_entry_int8",
+      "class_id": "C.comm",
+      "reference_deployment_sha256": "81bc55cf76c049a300dca77811bcb3f82da206bd8112f68c2ab742986b02e6bf",
+      "profile": "communication",
+      "covered_reference_names": [
+        "external.row38_entry_int8",
+        "external.row38_hccl_int8"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "external.row40_in_block",
+      "class_id": "K.address",
+      "reference_deployment_sha256": "7cf7df2fdb1ede1ecca594b4ed0f38554712953c8ba047a500b66469cfcb0e6f",
+      "profile": "text",
+      "covered_reference_names": [
+        "external.row40_in_block",
+        "external.row40_cross_block"
+      ],
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "41.tail_column",
+      "class_id": "K.storage",
+      "reference_deployment_sha256": "873d2e92c5ab93545367fc1340d0ee004173357983c1509f5d60d09f4b61b2b7",
+      "profile": "text",
+      "covered_reference_names": [
+        "41.tail_column"
+      ],
+      "qualification_granted": false
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "long_prompt",
+      "tokens": 4,
+      "concurrency": 1,
+      "long_prompt": true
+    },
+    {
+      "name": "generation256",
+      "tokens": 256,
+      "concurrency": 1,
+      "long_prompt": false
+    },
+    {
+      "name": "concurrent2",
+      "tokens": 4,
+      "concurrency": 2,
+      "long_prompt": false
+    }
+  ],
+  "registration_changed": false,
+  "qualification_granted": false
+}
