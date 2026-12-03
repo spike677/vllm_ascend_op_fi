@@ -40,7 +40,7 @@ def remote_bytes(path):
     return result.stdout
 
 def run(remote,label,report_name='report.json',semantic_index=None):
-    if report_name not in ('report.json','product_http.json'):raise ValueError('R7_KNOWN_REPORT_NAME_REQUIRED')
+    if report_name not in ('report.json','product_http.json','product_http_batch.json'):raise ValueError('R7_KNOWN_REPORT_NAME_REQUIRED')
     root=HERE/'evidence'/('R7-'+label);root.mkdir(exist_ok=False)
     report_bytes=remote_bytes(remote+'/'+report_name);report=json.loads(report_bytes)
     (root/'report.json').write_bytes(report_bytes)

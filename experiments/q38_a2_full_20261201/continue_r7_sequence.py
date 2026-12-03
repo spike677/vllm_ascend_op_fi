@@ -8,12 +8,29 @@ from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
 REPO=HERE.parents[1]
+PLAN=[('pilot','cross_text','report.json'),('text36','cross_text','report.json'),
+      ('batch','cross_batch','product_http_batch.json'),('rope8k','cross_rope8k','report.json'),
+      ('vision','cross_vision','report.json'),('communication','cross_communication','report.json')]
+
+def resume_state(path):
+    state=json.loads(Path(path).read_bytes())
+    if state.get('status')!='STOPPED_REVIEW_REQUIRED':raise ValueError('RESUME_REQUIRES_STOPPED_CONTROLLER')
+    if len({r['name'] for r in state['windows']})!=len(state['windows']):raise ValueError('RESUME_DUPLICATE_WINDOW')
+    for row in state['windows']:
+        if row['status']=='VERIFIED':
+            review=json.loads(Path(row['review']).read_bytes())
+            if review.get('status')!='R7_WINDOW_FINAL_CHAINS_VERIFIED' or len(review['items'])!=row['count']:
+                raise ValueError('RESUME_PRIOR_REVIEW_INVALID:'+row['name'])
+    state.setdefault('resume_history',[]).append(dict(previous_error=state.pop('error',None),resumed_unix=time.time()))
+    state['status']='RUNNING'
+    return state
 
 def emit(**value):print(json.dumps(value,ensure_ascii=False),flush=True)
 
-def run(pilot_root,label,provenance,candidate,formal_directory,semantic_index):
-    out=HERE/'evidence'/('R7-sequence-'+label);out.mkdir(exist_ok=False)
-    state=dict(status='RUNNING',windows=[]);path=out/'state.json'
+def run(pilot_root,label,provenance,candidate,formal_directory,semantic_index,resume=False):
+    out=HERE/'evidence'/('R7-sequence-'+label);path=out/'state.json'
+    if resume:state=resume_state(path)
+    else:out.mkdir(exist_ok=False);state=dict(status='RUNNING',windows=[])
     def save():
         temp=path.with_suffix('.tmp');temp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf8');temp.replace(path)
     def command(args,log):
@@ -37,28 +54,36 @@ def run(pilot_root,label,provenance,candidate,formal_directory,semantic_index):
             '--native-directory',str(HERE/'evidence/native-freeze-1796197060600190400'),
             '--installed-candidate',str(candidate),
             '--formal-directory',str(formal_directory)]
-    plan=[('pilot','cross_text','report.json'),('text36','cross_text','report.json'),
-          ('batch','cross_batch','product_http.json'),('rope8k','cross_rope8k','report.json'),
-          ('vision','cross_vision','report.json'),('communication','cross_communication','report.json')]
     try:
         save()
-        for name,case,report in plan:
-            if name=='pilot':root=pilot_root
+        for name,case,report in PLAN:
+            item=next((r for r in state['windows'] if r['name']==name),None)
+            if item and item['status']=='VERIFIED':continue
+            if item:
+                root=item['root'];item['review_attempt']=item.get('review_attempt',0)+1
             else:
-                raw=command([str(HERE/'start_p1.py'),'--cases',case,*common],out/(name+'-launch.log'))
-                root=json.loads(raw.strip().splitlines()[-1])['root']
-            item=dict(name=name,case=case,root=root,status='RUNNING');state['windows'].append(item);save();emit(**item)
+                if name=='pilot':root=pilot_root
+                else:
+                    raw=command([str(HERE/'start_p1.py'),'--cases',case,*common],out/(name+'-launch.log'))
+                    root=json.loads(raw.strip().splitlines()[-1])['root']
+                item=dict(name=name,case=case,root=root,status='RUNNING');state['windows'].append(item)
+            save();emit(**item)
             item['summary']=wait_window(root);item['status']='REVIEWING';save();emit(**item)
-            review_label=label+'-'+name
+            suffix=('-resume'+str(item['review_attempt'])) if item.get('review_attempt') else ''
+            review_label=label+'-'+name+suffix
             command([str(HERE/'review_r7_window.py'),root+'/'+case+'/evidence',review_label,
-                     '--report-name',report,'--semantic-index',str(semantic_index)],out/(name+'-review.log'))
+                     '--report-name',report,'--semantic-index',str(semantic_index)],out/(name+'-review'+suffix+'.log'))
             reviewed=json.loads((HERE/'evidence'/('R7-'+review_label)/'review.json').read_bytes())
             expected={'pilot':3,'text36':36,'batch':1,'rope8k':1,'vision':9,'communication':2}[name]
             if reviewed.get('status')!='R7_WINDOW_FINAL_CHAINS_VERIFIED' or len(reviewed['items'])!=expected:
                 raise RuntimeError('REVIEW_COUNT_MISMATCH:'+name)
             item.update(status='VERIFIED',review=str(HERE/'evidence'/('R7-'+review_label)/'review.json'),count=expected);save();emit(**item)
-        raw=command([str(HERE/'start_p1.py'),'--cases','cross_text','--formal-large-smoke',*common],out/'large-launch.log')
-        root=json.loads(raw.strip().splitlines()[-1])['root'];item=dict(name='large',root=root,status='RUNNING');state['windows'].append(item);save();emit(**item)
+        item=next((r for r in state['windows'] if r['name']=='large'),None)
+        if item:root=item['root']
+        else:
+            raw=command([str(HERE/'start_p1.py'),'--cases','cross_text','--formal-large-smoke',*common],out/'large-launch.log')
+            root=json.loads(raw.strip().splitlines()[-1])['root'];item=dict(name='large',root=root,status='RUNNING');state['windows'].append(item)
+        save();emit(**item)
         item.update(summary=wait_window(root),status='WINDOW_COMPLETE_REVIEW_PENDING');save()
         state['status']='ALL_WINDOWS_COMPLETE_P5_B_REVIEW_PENDING';save();emit(status=state['status'],state=str(path))
     except BaseException as error:
@@ -66,5 +91,6 @@ def run(pilot_root,label,provenance,candidate,formal_directory,semantic_index):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--pilot-root',required=True);p.add_argument('--label',required=True)
+    p.add_argument('--resume',action='store_true')
     for key in ('provenance','candidate','formal-directory','semantic-index'):p.add_argument('--'+key,type=Path,required=True)
     a=p.parse_args();run(**vars(a))

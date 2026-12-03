@@ -872,3 +872,7 @@ D119续：P5-B打包准备从Git提交11d37e51读取682个blob，逐个核对当
 旧R6验收前端与新R7正式会话的部署摘要不能混用。保留P5-A.1验收文件原字节，明确历史来源；新增独立只读工具bind_acceptance_frontend，使用现有可信session的handshake/list生成当前验收前端，qualification_granted=false。它拒绝正式mode、admission token、混合或未知capability，不安装许可和provider；新组合仍须独立验收许可。仅离线交付工具/文档新增，正式Runtime、机制和本轮运行快照不改。
 
 新工具3项CPU测试覆盖未完成manifest拒绝、路径逃逸、原件篡改不可覆盖、正式authority不可借用；与frontend/大配置审查测试共9项通过。完整产品CPU仍以11d37e51的702项门禁为准，工具测试不冒充NPU结果。
+
+## D123 R7 B8 离线复核入口修正（2026-12-03）
+
+文本36项已完成本轮无许可单循环，36条完整链全部通过。B8窗口p1-1796283877878333419于07:54:52 UTC正常结束、exit 0、隔离撤销；原件是product_http_batch.json，队列误用product_http.json导致离线复核停止。只修工具中的明确文件名与可恢复队列；不改产品、原件或冻结身份，不重跑试点和文本36项。新增2项队列测试，与既有formal_probe共7项CPU通过。恢复时保留旧失败日志、明确本工作树PYTHONPATH；既有B8原件重新复核通过后才继续8K，后续仍为视觉、通信、大配置、P5-B。
