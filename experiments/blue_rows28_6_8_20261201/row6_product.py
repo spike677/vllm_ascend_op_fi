@@ -45,9 +45,12 @@ class ClipExtension(AcceptanceExtension):
             from demoncat.runtime.vllm_ascend.worker_extension.product_binding import configure_product_profiles
             from fault_injection.sites.rope6_clip import Rope6ClipSite
             authority=authority_for(self) or configure_deployment_acceptance(self,source='BLUE_COMBINATION',authorize_operator=lambda p,a:p=='product-acceptance')
+            if os.environ.get('DCAT_FORMAL_REGISTRY_SHA'):
+                from formal_probe import install
+                install(self,authority)
             spec=ExternalSite(MECHANISM,Rope6ClipSite,factory_sha256(Rope6ClipSite),observe_deployment(self,self.model_runner.model),max_generation_tokens=4)
             result=register_external_site(self,spec,authority=authority,operator='product-acceptance')
-            configure_product_profiles(self,profiles={MECHANISM:dict(mechanism=MECHANISM,mode='PRODUCT_ACCEPTANCE_ONLY',canary_prompts=[options['canary_tokens']])},authority=authority,operator='product-acceptance')
+            configure_product_profiles(self,profiles={MECHANISM:dict(mechanism=MECHANISM,mode='PRODUCT_REGISTERED' if os.environ.get('DCAT_FORMAL_REGISTRY_SHA') else 'PRODUCT_ACCEPTANCE_ONLY',canary_prompts=[options['canary_tokens']])},authority=authority,operator='product-acceptance')
             return dict(result,pid=os.getpid(),rank=self.rank)
         if action=='trace_start':
             from fault_injection.sites.mla28 import fingerprint
@@ -140,8 +143,12 @@ def main():
             report['entry_census']=census(ex,root,'text_8192_tokens4',{MECHANISM:client},
                 lambda:ex.collective_rpc('entry_census_audit'))
             report['status']='ENTRY_CENSUS_COMPLETE';save();return
-        denied=client();denied.attach();report['missing_permit']=product_control_reply(denied.enable)
-        assert report['missing_permit']['exit_code']==4,report['missing_permit']
+        if os.environ.get('DCAT_FORMAL_REGISTRY_SHA'):
+            report['formal_negatives']=boot('formal_negatives')
+            report['formal_before']=boot('formal_audit')
+        else:
+            denied=client();denied.attach();report['missing_permit']=product_control_reply(denied.enable)
+            assert report['missing_permit']['exit_code']==4,report['missing_permit']
         report['after_negative']=boot('audit');save()
         for index in range(0 if frozen else 2):
             scope={'owner_index':index};report['scopes'].append(scope);save()
@@ -174,7 +181,7 @@ def main():
             assert all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in scope['audit']),scope['audit']
             save()
         if os.environ.get('DCAT_EFFECT_RAW')=='1':
-            boot('permit',mechanisms=[MECHANISM],attempt='effect-rope6',source_manifest_sha256=source_sha)
+            if not os.environ.get('DCAT_FORMAL_REGISTRY_SHA'):boot('permit',mechanisms=[MECHANISM],attempt='effect-rope6',source_manifest_sha256=source_sha)
             from tools.effect_text_runner import run as effect_run
             from tools.effect_long_questions import rope8k
             if frozen:
@@ -208,7 +215,7 @@ def main():
             report['effect_consistency']=effect_run(ex,client,boot,mechanism=client().config.mechanism,
                 actual=actual,source_sha=source_sha,root=root,questions=rope8k(tokenizer),
                 api_prompt_policy=policy() if frozen else None)
-            report['effect_cleanup']=boot('remove_permit');save()
+            report['effect_cleanup']=boot('formal_audit' if os.environ.get('DCAT_FORMAL_REGISTRY_SHA') else 'remove_permit');save()
             if service_capture is not None:
                 report['service_closing']=service_capture.close();report['effect_consistency']=report['service_closing']['results'][0];save()
                 if not service_capture.cross and report['effect_consistency']['status']!='PASSED':

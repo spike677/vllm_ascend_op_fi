@@ -18,7 +18,7 @@ def validate_audit(rows, *, unpermitted=False):
         raise RuntimeError('DCAT_SMOKE_ALL_RANK_AUDIT_NOT_ZERO')
 
 
-def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/metadata.json',other_client=None,read_only=False):
+def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/metadata.json',other_client=None,read_only=False,formal_l3_path=None):
     from dcatpfi_tools.records import digest, export_cfe
     from demoncat.runtime.vllm_ascend.worker_extension.product_cli import TrustedProductSession
     root=Path(root);root.mkdir(exist_ok=False);root.chmod(0o750)
@@ -32,7 +32,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
     caps=client.capabilities()
     if not caps or len({c.get('registration_sha256') for c in caps})!=1:
         raise ValueError('DCAT_SMOKE_COMMON_IDENTITY_REQUIRED')
-    if any(c.get('mode')!='PRODUCT_ACCEPTANCE_ONLY' or c.get('product_qualified') is not False for c in caps):
+    if formal_l3_path is None and any(c.get('mode')!='PRODUCT_ACCEPTANCE_ONLY' or c.get('product_qualified') is not False for c in caps):
         raise ValueError('DCAT_SMOKE_ACCEPTANCE_ONLY')
     sha=caps[0]['registration_sha256']
     if not isinstance(sha,str) or len(sha)!=64:raise ValueError('DCAT_SMOKE_IDENTITY_MISSING')
@@ -44,6 +44,14 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         applicability='ACCEPTANCE_REQUIRED',qualification_granted=False,range=caps[0].get('range'))
     entry['registration_sha256']=digest(entry)
     entries=[entry];clients={'smoke':client};other_name=name
+    if formal_l3_path is not None:
+        if any(c.get('mode')!='PRODUCT_REGISTERED' or c.get('product_qualified') is not True for c in caps):raise ValueError('FORMAL_DCAT_ALL_RANK_QUALIFICATION_REQUIRED')
+        rows=json.loads(Path(formal_l3_path).read_bytes())['records']
+        entry=dict(next(r for r in rows if r['mechanism']==name))
+        if any(c.get('admission_record_sha256')!=entry.get('admission_record_sha256') for c in caps):raise ValueError('FORMAL_DCAT_ADMISSION_TOKEN_MISMATCH')
+        entry.pop('registration_sha256')
+        entry.update(deployment_sha256=sha,deployment_id=sha,validated_range=entry.get('range'),range=caps[0]['range'])
+        entry['registration_sha256']=digest(entry);entries=[entry]
     if other_client is not None:
         other_name=other_client.config.mechanism
         other_caps=other_client.capabilities()
@@ -53,7 +61,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         other=dict(entry,mechanism=other_name,class_id=other_meta['class_id']);other.pop('registration_sha256')
         other['registration_sha256']=digest(other);entries.append(other);clients['other']=other_client
     l3=root/'acceptance-l3.json';l3.write_text(json.dumps(dict(records=entries)))
-    cfe=root/'acceptance.cnf';cfe.write_text(export_cfe(metadata,entries,'PRODUCT_ACCEPTANCE_ONLY')[0])
+    cfe=root/'acceptance.cnf';cfe.write_text(export_cfe(metadata,entries,'PRODUCT_REGISTERED' if formal_l3_path else 'PRODUCT_ACCEPTANCE_ONLY')[0])
     binpath=Path(installed)/'bin' if installed else root/'bin'
     if installed:
         if any(not (binpath/n).is_file() for n in ('dcatpfi-product','dcatpfi-registry')):
@@ -83,7 +91,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
             except Exception as error:errors.append(repr(error))
     thread=threading.Thread(target=serve,daemon=True);thread.start()
     result=dict(schema='dcat.compat.real_service.smoke.v1',mechanism=name,
-        mode='PRODUCT_ACCEPTANCE_ONLY',deployment_sha256=sha,owner=client.identity.owner,
+        mode='PRODUCT_REGISTERED' if formal_l3_path else 'PRODUCT_ACCEPTANCE_ONLY',deployment_sha256=sha,owner=client.identity.owner,
         capabilities=caps,commands=[],qualification_granted=False)
     result['installed_wheel_host']=installed_origin
     def save():(root/'smoke.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
@@ -105,6 +113,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
             result['audit']=audit()
             validate_audit(result['audit'],unpermitted=True)
             result['status']='READ_ONLY_ENTRY_PASSED';result['read_only']=True;save();return result
+        if formal_l3_path:command('inject external.unregistered_formal_probe',expected=4)
         command('inject '+name)
         for registry in (False,True):
             command(('enable ' if registry else 'inject ')+name,registry=registry,expected=4,code='PRODUCT_SESSION_ALREADY_ACTIVE')

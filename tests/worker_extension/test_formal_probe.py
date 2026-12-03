@@ -7,6 +7,19 @@ from tools.compile_formal_registry import runtime_identity
 from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import RUNTIME_PACKAGES
 
 class FormalProbe(unittest.TestCase):
+    def test_negative_catches_only_expected_product_refusal(self):
+        from demoncat.runtime.vllm_ascend.worker_extension.serving_context import ContextRefused
+        target='demoncat.runtime.vllm_ascend.worker_extension.formal_registration.registered_for'
+        with patch.object(formal_probe,'audit',return_value=dict(rank=0,permit_present=False)):
+            with patch(target,side_effect=ContextRefused('PRODUCT_COMBINATION_NOT_REGISTERED')) as query:
+                result=formal_probe.negatives(NS(rank=0))
+                self.assertEqual(len(result['negatives']),3);self.assertEqual(query.call_count,3)
+                self.assertTrue(all(r['rejected'] for r in result['negatives']))
+            with patch(target,side_effect=ContextRefused('FORMAL_IMPLEMENTATION_MISMATCH')):
+                with self.assertRaisesRegex(ContextRefused,'IMPLEMENTATION_MISMATCH'):formal_probe.negatives(NS(rank=0))
+            with patch(target,return_value={}):
+                with self.assertRaisesRegex(ValueError,'NOT_REJECTED'):formal_probe.negatives(NS(rank=0))
+
     def test_live_boards_and_device_are_required(self):
         board=b'Software Version: 25.5\nFirmware Version: 7.8\nProduct Name: BOARD\n'
         response=NS(stdout=board,stderr=b'',check_returncode=lambda:None)

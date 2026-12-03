@@ -57,6 +57,19 @@ class AcceptanceExtension(DemoncatWorkerExtension):
             del self.model_runner.execute_model
             assert 1<=len(self._http_canary)<=8
             return self._http_canary
+        formal_active=bool(os.environ.get('DCAT_FORMAL_REGISTRY_SHA'))
+        if formal_active:
+            if action in ('formal_audit','formal_negatives'):
+                from formal_probe import audit,negatives
+                return audit(self) if action=='formal_audit' else negatives(self)
+            if action=='permit':raise ValueError('FORMAL_TEST_MUST_NOT_INSTALL_PERMIT')
+            if action=='configure':
+                from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import authority_for,configure_deployment_acceptance
+                authority=authority_for(self)
+                if authority is None:
+                    authority=configure_deployment_acceptance(self,source='BLUE_COMBINATION',authorize_operator=lambda p,a:p=='product-acceptance')
+                from formal_probe import install
+                install(self,authority)
         result=trusted_bootstrap(self,action,options)
         if action=='configure':
             from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import authority_for
@@ -225,7 +238,7 @@ def main():
             number,variant=mechanisms[key].split('.',1)
             config=dict(schema='demoncat.product.deployment.v1',profile=mechanisms[key],
                 fault=dict(fault_id=number if number in ("quant","external") else int(number),variant=variant,implementation_version='1'),model='/model',tp=2,
-                mode='PRODUCT_ACCEPTANCE_ONLY',source='BLUE_COMBINATION',source_manifest='/source/source_manifest.json',
+                mode='PRODUCT_REGISTERED' if os.environ.get('DCAT_FORMAL_REGISTRY_SHA') else 'PRODUCT_ACCEPTANCE_ONLY',source='BLUE_COMBINATION',source_manifest='/source/source_manifest.json',
                 source_manifest_sha256=source_sha,native_library=a.native_library,native_sha256=a.native_sha256,
                 canary=dict(prompt=canary_text,image=a.image if visual else None,max_tokens=4),evidence_directory='/evidence')
             path=root/('deployment-'+key+'.json');path.write_text(json.dumps(config));paths[key]=str(path)
@@ -292,7 +305,7 @@ def main():
                 with urllib.request.urlopen(ex.base+'/health',timeout=10) as response:negative['health_http']=response.status
                 negative['resources']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('audit',{}))
                 assert negative['health_http']==200 and all(r['leases']==r['owners']==r['bindings']==r['wrappers']==0 for r in negative['resources'])
-                if Path('/source/implementation_manifest.json').is_file():
+                if Path('/source/implementation_manifest.json').is_file() and not os.environ.get('DCAT_FORMAL_REGISTRY_SHA'):
                     from batch_service import missing_permit
                     negative['serial_missing_permit']=missing_permit(
                         lambda:ProductClient.from_deployment(ex,paths[key],operator='product-acceptance',
@@ -370,7 +383,7 @@ def main():
                 if a.negative_regression and index==0:
                     scope['repeat_disable']=product_control_reply(client.disable)
                     assert scope['repeat_disable']['exit_code'] in (0,4) and client.recovery['restored'] and not client.enabled
-                scope['cleanup']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('remove_permit',{}));save()
+                scope['cleanup']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('formal_audit' if os.environ.get('DCAT_FORMAL_REGISTRY_SHA') else 'remove_permit',{}));save()
                 assert all(r['leases']==r['owners']==0 for r in scope['cleanup'])
                 scope['negative_controls']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('negative',dict(mechanism=mechanism)));save()
                 if a.full_recovery_trace:
@@ -384,7 +397,10 @@ def main():
                 from tools.product_effect_probe import run as effect_run,summarize,canonical,verify
                 from tools.product_effect_adapter import ProductAdapter
                 assert not a.external_sampling,'Use the trusted sampling adapter for that site'
-                ex.collective_rpc('demoncat_acceptance_bootstrap',args=('permit',dict(mechanisms=[mechanism],attempt='effect',source_manifest_sha256=source_sha)))
+                if not os.environ.get('DCAT_FORMAL_REGISTRY_SHA'):ex.collective_rpc('demoncat_acceptance_bootstrap',args=('permit',dict(mechanisms=[mechanism],attempt='effect',source_manifest_sha256=source_sha)))
+                else:
+                    report['formal_negatives']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('formal_negatives',{}))
+                    report['formal_before']=ex.collective_rpc('demoncat_acceptance_bootstrap',args=('formal_audit',{}))
                 if frozen_batch:
                     from batch_service import actual_deployment
                     from frozen_snapshot import verify_source
@@ -497,7 +513,7 @@ def main():
                     raw=canonical(effect)+b'\n';target_effect.write_bytes(raw)
                     page=summarize(effect,raw);verify(page)
                     (root/('effect_'+key+'_page.json')).write_bytes(canonical(page)+b'\n')
-                ex.collective_rpc('demoncat_acceptance_bootstrap',args=('remove_permit',{}))
+                ex.collective_rpc('demoncat_acceptance_bootstrap',args=('formal_audit' if os.environ.get('DCAT_FORMAL_REGISTRY_SHA') else 'remove_permit',{}))
                 if service_capture is not None:
                     report['status']='HTTP_FROZEN_BATCH_CROSS_PENDING_PAIR' if service_capture.cross else 'HTTP_FROZEN_BATCH_THREE_CYCLES_COMPLETE'
                     save()

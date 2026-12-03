@@ -69,3 +69,15 @@ class ProfileEnvironment(unittest.TestCase):
                 if defect=='software':s['worker_identity'][1]['vllm_version']='different'
                 if defect=='deployment':r['configuration'][1]['deployment']['max_num_seqs']=8
                 with self.assertRaisesRegex(ValueError,code):facts(r,s,h,**kw)
+
+    def test_formal_policy_preserved_and_test_workload_compared(self):
+        r,s,h,kw=self.inputs();r['profile']=s['profile']='text_1024_tokens4';s['sampling']={'max_tokens':4}
+        actual=dict(max_context=1024,max_tokens=1022,max_num_seqs=1,single_chunk=False,image_grid=None)
+        cap=dict(mechanism='m.v',registration_sha256='f'*64,range=actual,mode='PRODUCT_REGISTERED',product_qualified=True)
+        s['product_capabilities']=[copy.deepcopy(cap),copy.deepcopy(cap)]
+        out=facts(r,s,h,**kw)
+        self.assertEqual(out['range']['max_tokens'],4)
+        self.assertEqual(out['range_source']['service_admission_range_observed'],actual)
+        self.assertEqual(s['product_capabilities'][0]['range'],actual)
+        s['sampling']['max_tokens']=6
+        with self.assertRaisesRegex(ValueError,'WORKLOAD_OR_SERVICE_CHANGED'):facts(r,s,h,**kw)

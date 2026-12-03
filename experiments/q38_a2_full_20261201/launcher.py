@@ -133,12 +133,17 @@ def read_env(path):
         parts=shlex.split(value);assert len(parts)==1
         result[key]=parts[0]
     required={'CASE','IMAGE','SOURCE','MODEL','CARDS','TIMEOUT_SECONDS'}
-    assert required<=set(result)<=required|{'RUN_ONLY_JSON','FORCED_RECOVERY_BEFORE','INSTALLED_CANDIDATE','DCAT_SMOKE'}
+    assert required<=set(result)<=required|{'RUN_ONLY_JSON','FORCED_RECOVERY_BEFORE','INSTALLED_CANDIDATE','DCAT_SMOKE','DCAT_FORMAL_REGISTRY_SHA','DCAT_FORMAL_LARGE'}
     for k in ('INSTALLED_CANDIDATE','DCAT_SMOKE'):
         if k in result and result[k]!='1':raise ValueError('EXPLICIT_INSTALLED_SMOKE_FLAG_REQUIRED')
     if 'DCAT_SMOKE' in result and 'INSTALLED_CANDIDATE' not in result:raise ValueError('DCAT_INSTALLED_WHEELS_REQUIRED')
+    if 'DCAT_FORMAL_LARGE' in result and (result['DCAT_FORMAL_LARGE']!='1' or 'DCAT_FORMAL_REGISTRY_SHA' not in result or result['CASE']!='cross_text'):raise ValueError('FORMAL_LARGE_EXACT_CASE_REQUIRED')
     run_command(result['CASE'],json.loads(result['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in result else None,
                 result.get('FORCED_RECOVERY_BEFORE'))
+    if 'DCAT_FORMAL_REGISTRY_SHA' in result:
+        if result.get('INSTALLED_CANDIDATE')!='1':raise ValueError('FORMAL_INSTALLED_CANDIDATE_REQUIRED')
+        value=result['DCAT_FORMAL_REGISTRY_SHA']
+        if len(value)!=64 or any(c not in '0123456789abcdef' for c in value):raise ValueError('FORMAL_REGISTRY_SHA_REQUIRED')
     assert result['CASE'] in CASES and result['CARDS']=='2,5'
     assert result['IMAGE'].startswith('sha256:') and len(result['IMAGE'])==71
     assert 60<=int(result['TIMEOUT_SECONDS'])<=case_timeout(result['CASE'])
@@ -156,6 +161,7 @@ def execute(job):
         script+='python -m pip install --no-index --no-deps --no-compile --target /opt/dcat-rf /source/installed-candidate/wheels/*.whl\n'
         script+='export PYTHONPATH=/opt/dcat-rf:$PYTHONPATH\nexport DCAT_INSTALLED_SITE=/opt/dcat-rf\n'
         script+='python /source/tools/check_q38_candidate_install.py --site /opt/dcat-rf --candidate /source/installed-candidate --output /evidence/installed-wheel-check.json\n'
+    if cfg.get('DCAT_FORMAL_REGISTRY_SHA'):script+='python /source/experiments/q38_a2_full_20261201/formal_probe.py > /evidence/formal-runtime-before-model.json\n'
     if frozen:script+='python /source/experiments/q38_a2_full_20261201/frozen_snapshot.py > /evidence/window-identities.json\n'
     script+='python /source/experiments/q38_a2_full_20261201/image_preflight.py\n'
     script+='torchrun --nnodes=1 --node-rank=0 --master-addr=127.0.0.1 --master-port=29451 --nproc-per-node=2 /source/experiments/q38_a2_full_20261201/hccl_check.py\n'
@@ -176,6 +182,7 @@ def execute(job):
     command=run_command(cfg['CASE'],json.loads(cfg['RUN_ONLY_JSON']) if 'RUN_ONLY_JSON' in cfg else None,
                         cfg.get('FORCED_RECOVERY_BEFORE'))
     if cfg.get('DCAT_SMOKE')=='1' and cfg['CASE'] in ('full_text','cross_text'):command+=['--dcat-smoke']
+    if cfg.get('DCAT_FORMAL_LARGE')=='1':command+=['--formal-large-smoke']
     if pinned_native:command=['/source/native/libdcat_postwrite.so' if x=='/native/libdcat_postwrite.so' else x for x in command]
     script+='exec '+shlex.join(command)+'\n'
     with (job/'cmd.sh').open('x') as f:f.write(script)
@@ -186,6 +193,7 @@ def execute(job):
     if cfg.get('DCAT_FORMAL_REGISTRY_SHA'):args+=['-v','/usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro']
     if cfg['CASE'] in ('public_native','effect_native','effect_native_remaining','full_text','cross_text'):args+=['-v',NATIVE_DIRECTORY+':/native:ro']
     env={'DCAT_JOB_CASE':cfg['CASE'],'PYTHONPATH':'/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201','PYTHONDONTWRITEBYTECODE':'1','VLLM_WORKER_MULTIPROC_METHOD':'spawn','VLLM_ALLOW_INSECURE_SERIALIZATION':'1','VLLM_HOST_IP':'127.0.0.1','GLOO_SOCKET_IFNAME':'lo','HCCL_CONNECT_TIMEOUT':'120','HCCL_EXEC_TIMEOUT':'120','OMP_NUM_THREADS':'4','TASK_QUEUE_ENABLE':'0','VLLM_SERVER_DEV_MODE':'1','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','BLUE_HCCL_AUDIT_DIR':'/evidence','DCAT_ROW38_EVIDENCE':'/evidence'}
+    if cfg.get('INSTALLED_CANDIDATE')=='1':env['PYTHONPATH']=':'.join(p for p in env['PYTHONPATH'].split(':') if p not in ('/source/src','/source/fault39/src'))
     if cfg.get('DCAT_FORMAL_REGISTRY_SHA'):env['DCAT_FORMAL_REGISTRY_SHA']=cfg['DCAT_FORMAL_REGISTRY_SHA']
     env['PYTHONPATH']+=':/source/experiments/blue_rows28_6_8_20261201'
     if cfg.get('DCAT_SMOKE')=='1':env['DCAT_INSTALLED_SMOKE']='1'

@@ -57,6 +57,24 @@ def facts(report, scalar, host, *, source_manifest, range_review=None):
             raise ValueError('PROFILE_CAPABILITY_JOIN_MISMATCH')
         request_range=capabilities[0]['range']
         origin=dict(kind='OBSERVED_TWO_RANK_CAPABILITY_BODY')
+        if all(c.get('mode')=='PRODUCT_REGISTERED' for c in capabilities):
+            # Equivalence compares the SAME test workload, not admission policy.
+            # Keep the observed service policy separately and label this inference.
+            profiles={'text_1024_tokens4':(1024,1,4,None),'text_1024_batch8_tokens4':(1024,8,4,None),
+                'text_8192_tokens4':(8192,1,4,None),'text_1024_tokens16':(1024,1,16,None),
+                'vision_deterministic_64_tokens4':(1024,1,4,[1,4,4])}
+            if scalar['profile'] not in profiles:raise ValueError('FORMAL_COMPARISON_PROFILE_NOT_REVIEWED')
+            context,seqs,tokens,grid=profiles[scalar['profile']]
+            if (observed['max_model_len']!=context or observed['max_num_seqs']!=seqs
+                or scalar.get('sampling',{}).get('max_tokens')!=tokens
+                or any(c.get('product_qualified') is not True for c in capabilities)):
+                raise ValueError('FORMAL_COMPARISON_WORKLOAD_OR_SERVICE_CHANGED')
+            service_policy=request_range
+            request_range=dict(max_context=context,max_tokens=tokens,max_num_seqs=seqs,single_chunk=True,image_grid=grid)
+            origin=dict(kind='PINNED_PROFILE_WORKLOAD_INFERENCE_NOT_SERVICE_POLICY',
+                service_admission_range_observed=service_policy,sampling_observed=scalar['sampling'],
+                note='Comparison scope from the fixed test profile; not a statement that service admission is limited. Exact questions, steps, hits, logits and hidden checked by the final equivalence gate.')
+
     else:
         r=range_review or {}
         if (r.get('status')!='SOURCE_REVIEWED_NOT_RUNTIME_OBSERVED'

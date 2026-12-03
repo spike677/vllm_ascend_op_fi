@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--mechanisms',nargs='+',default=['18.api_half','22.wrong_row','external.row21_param_perturb'])
     parser.add_argument('--run-only',nargs='+')
     parser.add_argument('--dcat-smoke',action='store_true')
+    parser.add_argument('--formal-large-smoke',action='store_true')
     parser.add_argument('--entry-census',action='store_true')
     parser.add_argument('--sampler-diagnostic',action='store_true')
     parser.add_argument('--forced-recovery-before',choices=['external.row2_faulty_requant','external.row14_int8_token_post','both_persistent'])
@@ -36,6 +37,7 @@ def main():
     from shared_profile_control import persistent_factories
     from shared_profile_sites import serial_descriptors,config_for,selected_run
     run_names=selected_run(names,args.run_only)
+    if args.formal_large_smoke and not formal:parser.error('FORMAL_LARGE_REQUIRES_REGISTRATION')
     descriptors=serial_descriptors(names,persistent_factories(),args.profile)
     visual=args.profile=='vision_deterministic_64_tokens4'
     native=any(d[0]=='native' for d in descriptors.values())
@@ -59,6 +61,9 @@ def main():
             '--gpu-memory-utilization','0.8','--seed','42','--trust-remote-code',
             '--worker-extension-cls','shared_profile_control.SharedProfileExtension',
             '--limit-mm-per-prompt','{"image":0,"video":0}']
+        if args.formal_large_smoke:
+            command[command.index('--max-model-len')+1]='8192'
+            command[command.index('--max-num-seqs')+1]='4'
         images=None
         if visual:
             command[-1]='{"image":1,"video":0}'
@@ -103,6 +108,10 @@ def main():
         (root/'persistent_census.json').write_text(json.dumps(censuses,indent=2)+'\n')
         report['configuration']=suite('configure',mechanisms=names,censuses=censuses,
             canary_tokens=captured[0][0]['tokens'],native_library=args.native_library,native_sha256=args.native_sha256);save()
+        if args.formal_large_smoke:
+            from formal_large import run as large_run
+            report['formal_large']=large_run(ex=ex,suite=suite,persistent=persistent,send=send,canary=canary,state=state,root=root)
+            report['status']='FORMAL_LARGE_COMPLETE';save();return
         if args.entry_census:
             if args.sampler_diagnostic:
                 ex.collective_rpc('sampler_read_diagnostic',args=('start',))
@@ -198,7 +207,7 @@ def main():
                     dcat_client=create();dcat_client.attach()
                     from tools.effect_long_questions import query_prefill
                     prompt=query_prefill()['questions'][0]['prompt'] if mechanism=='28.fia.query_partition_proxy' else canary
-                    item['dcat']=dcat_run(root/('dcat-'+mechanism),dcat_client,lambda:send(prompt),lambda:suite('audit'))
+                    item['dcat']=dcat_run(root/('dcat-'+mechanism),dcat_client,lambda:send(prompt),lambda:suite('audit'),formal_l3_path='/source/formal/candidate-frontend-l3.json' if formal else None)
                     if os.environ.get('DCAT_INSTALLED_SMOKE')=='1':
                         item['installed_wheel_workers']=ex.collective_rpc('installed_wheel_origins')
                         if sorted(r['rank'] for r in item['installed_wheel_workers'])!=[0,1]:raise ValueError('INSTALLED_WHEEL_ALL_RANKS_REQUIRED')

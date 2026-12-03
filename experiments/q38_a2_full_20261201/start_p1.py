@@ -6,6 +6,7 @@ parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices
 parser.add_argument('--implementation',type=Path);parser.add_argument('--native-directory',type=Path)
 parser.add_argument('--installed-candidate',type=Path);parser.add_argument('--dcat-smoke',action='store_true')
 parser.add_argument('--formal-directory',type=Path)
+parser.add_argument('--formal-large-smoke',action='store_true')
 parser.add_argument('--forced-recovery-before',choices=['external.row2_faulty_requant','external.row14_int8_token_post','both_persistent']);args=parser.parse_args()
 final=any(c.startswith(('full_','cross_')) for c in args.cases)
 entry=all(c.startswith('entry_') for c in args.cases)
@@ -63,6 +64,7 @@ for case in @@CASES@@:
     if @@INSTALLED@@:env['INSTALLED_CANDIDATE']='1'
     if @@DCAT@@:env['DCAT_SMOKE']='1'
     if @@FORMAL@@:env['DCAT_FORMAL_REGISTRY_SHA']=@@FORMAL@@
+    if @@LARGE@@:env['DCAT_FORMAL_LARGE']='1'
     (job/'job.env').write_text(''.join(k+'='+shlex.quote(v)+'\\n' for k,v in env.items()))
 controller='''import json,pathlib,subprocess,time,datetime
 root=pathlib.Path(ROOT);source=root/'source';results=[]
@@ -88,7 +90,8 @@ p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(root/'controller.py')
 print(json.dumps(dict(root=str(root),pid=p.pid,source_manifest_sha256='@@SHA@@')))
 """.replace('@@PAYLOAD@@',repr(base64.b64encode(buf.getvalue()).decode())).replace('@@SHA@@',msha).replace('@@CASES@@',repr(args.cases)).replace('@@BUDGETS@@',repr({c:case_timeout(c) for c in args.cases})).replace('@@WINDOW@@',str(window_timeout(args.cases))).replace('@@RUN_ONLY@@',repr(args.run_only))
 remote=remote.replace('@@FORCED_RECOVERY@@',repr(args.forced_recovery_before))
-remote=remote.replace('@@FORMAL@@',repr(formal_sha))
+if args.formal_large_smoke and (not args.formal_directory or args.cases!=['cross_text']):parser.error('FORMAL_LARGE_EXACT_TEXT_CASE_REQUIRED')
+remote=remote.replace('@@FORMAL@@',repr(formal_sha)).replace('@@LARGE@@',repr(args.formal_large_smoke))
 remote=remote.replace('@@INSTALLED@@',repr(bool(args.installed_candidate))).replace('@@DCAT@@',repr(args.dcat_smoke))
 compile(remote,'remote.py','exec')
 r=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=remote,capture_output=True,text=True);r.check_returncode()

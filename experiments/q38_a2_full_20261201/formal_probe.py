@@ -43,9 +43,22 @@ def audit(worker):
 
 def negatives(worker):
     from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import registered_for
+    from demoncat.runtime.vllm_ascend.worker_extension.serving_context import ContextRefused
     result=[]
     for name in ('external.unregistered_formal_probe','33.paged_decode','34.matmul_fusion_proxy'):
         try:registered_for(worker,name)
-        except ValueError as e:result.append(dict(mechanism=name,rejected=True,code=str(e)))
+        except ContextRefused as e:
+            if str(e)!='PRODUCT_COMBINATION_NOT_REGISTERED':raise
+            result.append(dict(mechanism=name,rejected=True,code=str(e)))
         else:raise ValueError('FORMAL_UNREGISTERED_NEGATIVE_NOT_REJECTED:'+name)
     return dict(**audit(worker),negatives=result)
+
+
+def verify_installed_namespace():
+    from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import implementation_identity
+    document=json.loads(Path('/source/formal/formal-registry.json').read_bytes())
+    current=implementation_identity()
+    if current!=document['runtime_sha256']:raise ValueError('FORMAL_PRELOAD_RUNTIME_MISMATCH')
+    return dict(status='FORMAL_NAMESPACE_AND_RUNTIME_VERIFIED_BEFORE_MODEL_LOAD',runtime_sha256=current)
+
+if __name__=='__main__':print(json.dumps(verify_installed_namespace()))
