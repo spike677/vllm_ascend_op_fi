@@ -35,6 +35,7 @@ def inside(root, name):
 def restore(root, archive, expected, *, write):
     archive = Path(archive)
     require(archive.stat().st_size == expected['bytes'] and sha(archive) == expected['sha256'], 'ORIGINAL_ARCHIVE_SHA_MISMATCH')
+    registration = inside(Path(root), 'registration')
     seen = set()
     with zipfile.ZipFile(archive) as source:
         for item in source.infolist():
@@ -42,7 +43,7 @@ def restore(root, archive, expected, *, write):
             require(re.fullmatch(r'originals/[0-9a-f]{64}', name) is not None
                     and name not in seen and not item.is_dir(), 'ORIGINAL_ARCHIVE_NAME_INVALID')
             seen.add(name)
-            target = inside(root / 'registration', name)
+            target = inside(registration, name)
             if not write:
                 continue
             digest = name.split('/')[1]
@@ -77,7 +78,8 @@ def verify(root, archive=None, *, restore_originals=False, review_chains=False):
     if archive:
         print('ORIGINAL_OBJECTS_VERIFIED', restore(root, archive, manifest['original_archive'], write=restore_originals), flush=True)
     if review_chains:
-        from dcatpfi_tools.records import digest, verify_l3, verify_evidence
+        from dcatpfi_tools.records import digest, export_cfe, verify_l3, verify_evidence
+        import dcatpfi_tools
         from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import validate
         reg = root / 'registration'
         authority = validate(load(reg / 'formal-registry.json'))
@@ -86,6 +88,11 @@ def verify(root, archive=None, *, restore_originals=False, review_chains=False):
         records = load(reg / 'l3.json')['records']
         verify_l3(records)
         require(len(records) == 49 and {r['mechanism'] for r in records} == set(manifest['mechanisms']), 'P5_B_49_NAMES_REQUIRED')
+        metadata = load(Path(dcatpfi_tools.__file__).parent / 'metadata.json')['mechanisms']
+        cfe, exported = export_cfe(metadata, records, 'PRODUCT_REGISTERED')
+        require((reg / 'registered.cfe').read_bytes() == cfe.encode('utf8')
+                and set(exported) == set(manifest['mechanisms']), 'REGISTERED_CFE_RECORD_MISMATCH')
+        require(authority['implementation_sha256'] == manifest['implementation_sha256'], 'AUTHORITY_IMPLEMENTATION_MISMATCH')
         for row in records:
             require(row['implementation_sha256'] == manifest['implementation_sha256']
                     and row.get('formal_execution', {}).get('status') == 'OBSERVED_ALL_RANK_NO_PERMIT'
