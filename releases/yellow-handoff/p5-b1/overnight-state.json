@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T19:48:38.151560+00:00",
+  "updated_at": "2026-12-03T20:27:30.998421+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -85,9 +85,12 @@
         "/home/dcat-overnight-20261203/range-text-q1796324416623317207",
         "/home/dcat-overnight-20261203/range-text-q1796325311620920744",
         "/home/dcat-overnight-20261203/range-text-q1796325833841901031",
-        "/home/dcat-overnight-20261203/range-text-q1796326773177366848"
+        "/home/dcat-overnight-20261203/range-text-q1796326773177366848",
+        "/home/dcat-overnight-20261203/range-text-q1796328276559359138",
+        "/home/dcat-overnight-20261203/range-text-q1796328812115866540",
+        "/home/dcat-overnight-20261203/range-text-q1796329266648479674"
       ],
-      "completed_observations": 34
+      "completed_observations": 37
     },
     "v2_lite": {
       "status": "PENDING"
@@ -157,7 +160,7 @@
       "nodevice_proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r7-20261204.json"
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/range-text-q1796326773177366848",
+  "active_window": "/home/dcat-overnight-20261203/range-text-q1796329266648479674",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -2194,6 +2197,69 @@
       "time": "2026-12-03T19:39:34.792887+00:00",
       "observed_at": "2026-12-03T19:39:00.094864+00:00",
       "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796326773177366848:external.row40_in_block:generation256",
+      "event": "STAGE",
+      "time": "2026-12-03T20:04:00.205760+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-external.row40_in_block-generation256/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796326773177366848:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T20:04:36.523598+00:00",
+      "observed_at": "2026-12-03T20:04:11.293223+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328276559359138:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T20:04:38.678370+00:00",
+      "observed_at": "2026-12-03T20:04:11.293223+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328276559359138:external.row40_in_block:concurrent2",
+      "event": "STAGE",
+      "time": "2026-12-03T20:12:52.995519+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-external.row40_in_block-concurrent2/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328276559359138:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T20:13:32.058392+00:00",
+      "observed_at": "2026-12-03T20:13:04.105700+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328812115866540:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T20:13:33.728283+00:00",
+      "observed_at": "2026-12-03T20:13:04.105700+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328812115866540:41.tail_column:long_prompt",
+      "event": "STAGE",
+      "time": "2026-12-03T20:20:28.481643+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-41.tail_column-long_prompt/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328812115866540:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T20:21:06.596614+00:00",
+      "observed_at": "2026-12-03T20:20:39.579000+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796329266648479674:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T20:21:08.337426+00:00",
+      "observed_at": "2026-12-03T20:20:39.579000+00:00",
+      "status": "RUNNING"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -3413,7 +3479,7 @@
       "schema": "dcat.night.window.v1",
       "kind": "range",
       "profile": "text",
-      "status": "RUNNING",
+      "status": "FAILED",
       "started_at": "2026-12-03T19:39:34.792887+00:00",
       "home_free_before": 157788368896,
       "tool_manifest_sha256": "44540bca4ddec0f773b65ff6f8f572b0971b3edf8aa3b670adec2cdf803dbed7",
@@ -3426,12 +3492,189 @@
         {
           "time": "2026-12-03T19:45:15.571915+00:00",
           "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T20:04:33.736054+00:00",
+          "service_status": "FAILED"
         }
       ],
       "container_id": "1bf5d8cd892b42eb62e9f30cb0539ee138e556fc7a46b1456683beca8681911d",
-      "service_status": "SERVING",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T19:39:36.717617156Z",
+        "FinishedAt": "2026-12-03T20:04:32.901540734Z"
+      },
+      "ended_at": "2026-12-03T20:04:36.523598+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/range-text-q1796326773177366848",
-      "window_sha256": "43bb468157bb538087c1aef29d1cb5b9880fb25befd40efb969bb73f47e81326",
+      "window_sha256": "18fcf5b8464766165f8d3b41263a44154a99755b44fb2956edeabf6b084c8c7d",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "external.row40_in_block",
+          "scenario": "generation256",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-external.row40_in_block-generation256/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "48a548f31041615c7af3a209d474ca5887b410ebb2db2942dc1d71396be209b2"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "FAILED",
+      "started_at": "2026-12-03T20:04:38.678370+00:00",
+      "home_free_before": 157733298176,
+      "tool_manifest_sha256": "44540bca4ddec0f773b65ff6f8f572b0971b3edf8aa3b670adec2cdf803dbed7",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T20:04:50.832670+00:00",
+          "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T20:10:14.388062+00:00",
+          "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T20:13:26.518516+00:00",
+          "service_status": "FAILED"
+        }
+      ],
+      "container_id": "b3c2561ad26d06c604a4b7716fa8f2bcc75e34d93199f1085e953aa57be6cd64",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T20:04:40.635330172Z",
+        "FinishedAt": "2026-12-03T20:13:28.289787366Z"
+      },
+      "ended_at": "2026-12-03T20:13:32.058392+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/range-text-q1796328276559359138",
+      "window_sha256": "b238caeff1e958d40350ec60adb8bc94b6fdda48955e49fefe8b03effa63f7be",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "external.row40_in_block",
+          "scenario": "concurrent2",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-external.row40_in_block-concurrent2/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "4f0f58c3b4297eb6cd6390088a827d5ad935c2a6ec50054621d7906c2e0b9e06"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "FAILED",
+      "started_at": "2026-12-03T20:13:33.728283+00:00",
+      "home_free_before": 157678682112,
+      "tool_manifest_sha256": "44540bca4ddec0f773b65ff6f8f572b0971b3edf8aa3b670adec2cdf803dbed7",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T20:13:50.739500+00:00",
+          "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T20:19:09.267336+00:00",
+          "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T20:21:00.507593+00:00",
+          "service_status": "FAILED"
+        }
+      ],
+      "container_id": "f32d89c1c8ae774ec502335b4da3757ec3fdbede6281049bdbbb71851e974cf7",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T20:13:35.491715413Z",
+        "FinishedAt": "2026-12-03T20:21:02.924152879Z"
+      },
+      "ended_at": "2026-12-03T20:21:06.596614+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/range-text-q1796328812115866540",
+      "window_sha256": "11f2626b92284b4c0fde57a92ff06a485adba7353103f4c77aa890bca4fc3c57",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "41.tail_column",
+          "scenario": "long_prompt",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-41.tail_column-long_prompt/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "ed03211325957cfafbbe96db78da94eb61dc16a23c6002ab91fdba1352d469f2"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T20:21:08.337426+00:00",
+      "home_free_before": 157624127488,
+      "tool_manifest_sha256": "44540bca4ddec0f773b65ff6f8f572b0971b3edf8aa3b670adec2cdf803dbed7",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T20:21:25.534617+00:00",
+          "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T20:26:49.070101+00:00",
+          "service_status": "SERVING"
+        }
+      ],
+      "container_id": "b72678fcb57d7c07bbd53a11c58f4d85cba2f56ffae441a1268eb5735091612a",
+      "service_status": "SERVING",
+      "root": "/home/dcat-overnight-20261203/range-text-q1796329266648479674",
+      "window_sha256": "a00fbdc5e6da48ec50fd1ec521b91832b41461d943c8fa93864b506d64a3bb8f",
       "range_status": "RUNNING",
       "observations": [],
       "range_sha256": "bad48893d506d7a178da4f235362a1c795a940b5f2abd8b9e87b2bd2dd9a1ef1"
@@ -3449,12 +3692,12 @@
     "interface_effects": {
       "interface_change_observed": 19,
       "interface_change_not_observed": 4,
-      "interface_effect_unknown_or_partial": 11,
+      "interface_effect_unknown_or_partial": 14,
       "note": "Comparison uses returned text/token/top-5 logprobs; no claim about unreturned vocabulary logits."
     },
-    "completed_observations": 34,
+    "completed_observations": 37,
     "reviewed_without_issues": 23,
-    "failed_observations": 11,
+    "failed_observations": 14,
     "failed_cases": [
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -3470,6 +3713,21 @@
         "mechanism": "external.row40_in_block",
         "scenario": "long_prompt",
         "source": "/home/dcat-overnight-20261203/range-text-q1796325833841901031/service/range-external.row40_in_block-long_prompt/result.json"
+      },
+      {
+        "mechanism": "external.row40_in_block",
+        "scenario": "generation256",
+        "source": "/home/dcat-overnight-20261203/range-text-q1796326773177366848/service/range-external.row40_in_block-generation256/result.json"
+      },
+      {
+        "mechanism": "external.row40_in_block",
+        "scenario": "concurrent2",
+        "source": "/home/dcat-overnight-20261203/range-text-q1796328276559359138/service/range-external.row40_in_block-concurrent2/result.json"
+      },
+      {
+        "mechanism": "41.tail_column",
+        "scenario": "long_prompt",
+        "source": "/home/dcat-overnight-20261203/range-text-q1796328812115866540/service/range-41.tail_column-long_prompt/result.json"
       },
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -3517,6 +3775,9 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window10-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window11-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window12-review-20261204.json",
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window13-review-20261204.json",
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window14-review-20261204.json",
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window15-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window2-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window3-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window4-review-20261204.json",
@@ -3527,7 +3788,7 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window9-review-20261204.json"
     ],
     "qualification_granted": false,
-    "updated_at": "2026-12-03T19:40:48.648769+00:00",
+    "updated_at": "2026-12-03T20:21:10.664764+00:00",
     "concurrency_note": "Concurrent host submissions for ordinary and persistent text paths serialized by released ingress; not model-level batching."
   },
   "clock_basis": {
@@ -3561,6 +3822,21 @@
       "recovery": "UNPROVEN_C_RESTART_REQUIRED",
       "counts": "Last successful pre-fault cached zeros; not proof of no writes",
       "source": "night-range-window12-review-20261204.json"
+    },
+    "row40_generation256": {
+      "first_error": "HTTP900_SECOND_TIMEOUT",
+      "request_scope_seconds": 900.1006,
+      "recovery": "UNPROVEN_C_RESTART_REQUIRED",
+      "counts": "Last successful pre-fault cached zeros; actual failed-request counts unknown",
+      "source": "night-range-window13-review-20261204.json"
+    },
+    "row40_concurrent2": {
+      "first_error": "HTTP400_NONFINITE_JSON_NAN",
+      "entered_request_index": 1,
+      "queued_request_index": 0,
+      "queued_request_refusal": "PRODUCT_RECOVERY_REQUIRED_INFERENCE_REFUSED",
+      "recovery": "UNPROVEN_C_RESTART_REQUIRED",
+      "source": "night-range-window14-review-20261204.json"
     }
   }
 }
