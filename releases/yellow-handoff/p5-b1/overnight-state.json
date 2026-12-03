@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T16:22:04.608612+00:00",
+  "updated_at": "2026-12-03T16:43:04.400981+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -74,9 +74,10 @@
       "status": "RUNNING",
       "windows": [
         "/home/dcat-overnight-20261203/range-text-r1",
-        "/home/dcat-overnight-20261203/range-text-q1796314706148987428"
+        "/home/dcat-overnight-20261203/range-text-q1796314706148987428",
+        "/home/dcat-overnight-20261203/range-text-q1796316119479577627"
       ],
-      "completed_observations": 7
+      "completed_observations": 8
     },
     "v2_lite": {
       "status": "PENDING"
@@ -97,7 +98,7 @@
       "note": "Candidate aggregator only; frozen kit and TP4 NPU unchanged."
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/range-text-q1796314706148987428",
+  "active_window": "/home/dcat-overnight-20261203/range-text-q1796316119479577627",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -1754,6 +1755,27 @@
       "time": "2026-12-03T16:18:28.258357+00:00",
       "observed_at": "2026-12-03T16:18:01.861981+00:00",
       "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796314706148987428:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T16:41:59.454354+00:00",
+      "observed_at": "2026-12-03T16:41:24.974661+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796314706148987428:3.act_fn_output_mantissa3_round:generation256",
+      "event": "STAGE",
+      "time": "2026-12-03T16:41:24.974661+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-3.act_fn_output_mantissa3_round-generation256/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796316119479577627:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T16:42:01.268855+00:00",
+      "observed_at": "2026-12-03T16:41:36.030391+00:00",
+      "status": "RUNNING"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -1955,7 +1977,7 @@
       "schema": "dcat.night.window.v1",
       "kind": "range",
       "profile": "text",
-      "status": "RUNNING",
+      "status": "FAILED",
       "started_at": "2026-12-03T16:18:28.258357+00:00",
       "home_free_before": 158772314112,
       "tool_manifest_sha256": "b10000cd0a4fdd41127a1c2328b09f2a94ee0c3d81e9a3cce8db6f334e03994a",
@@ -1964,12 +1986,71 @@
         {
           "time": "2026-12-03T16:18:40.481363+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T16:24:04.033112+00:00",
+          "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T16:41:56.216606+00:00",
+          "service_status": "FAILED"
         }
       ],
       "container_id": "1deb2f853dc958f2522c41f240a9743010fc5012abb153026b0fe9da34085cb8",
-      "service_status": "STARTING",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T16:18:30.270971054Z",
+        "FinishedAt": "2026-12-03T16:41:54.620329273Z"
+      },
+      "ended_at": "2026-12-03T16:41:59.454354+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/range-text-q1796314706148987428",
-      "window_sha256": "85ab1c378c3b0109e4b66449b59cf23d2b744cc13dcb273aa7a7c331136d5e2a"
+      "window_sha256": "a9b124f60db91f2dc094ac0c4cd732332980d650894a99faaa7d591a44434296",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "3.act_fn_output_mantissa3_round",
+          "scenario": "generation256",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-3.act_fn_output_mantissa3_round-generation256/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "3f81799361b87068766cd86da1136df24e2cd50a50a452227bf2be6526c36187"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T16:42:01.268855+00:00",
+      "home_free_before": 158717976576,
+      "tool_manifest_sha256": "b10000cd0a4fdd41127a1c2328b09f2a94ee0c3d81e9a3cce8db6f334e03994a",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T16:42:13.394115+00:00",
+          "service_status": "STARTING"
+        }
+      ],
+      "container_id": "d12f30d30cff2a169aac090eba5d8e10f895c0e6edcc93407f433ed9f2b85a71",
+      "service_status": "STARTING",
+      "root": "/home/dcat-overnight-20261203/range-text-q1796316119479577627",
+      "window_sha256": "48b3ef1837aa9f696f55b3d2ef78b24627b7479d5adc8e09e0dd6be202770e03"
     }
   ],
   "owner_stop": false,
@@ -1984,14 +2065,15 @@
     "updated_at": "2026-12-03T16:09:47.578482+00:00"
   },
   "range_review": {
-    "completed_observations": 7,
+    "completed_observations": 8,
     "reviewed_without_issues": 6,
-    "failed_observations": 1,
+    "failed_observations": 2,
     "failed_mechanism": "3.act_fn_output_mantissa3_round",
-    "failed_scenario": "long_prompt",
-    "reason": "Worker response timeout while both ranks executed scalar CPU reference; engine exited; recovery unproven",
-    "evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-range-window1-review-20261204.json",
-    "original_archive_sha256": "4eeea1cf0f2641a8907ae17c68d0ab0afada3d32878b9088294a7d7ad0c52026",
-    "qualification_granted": false
+    "failed_scenario": "long_prompt and generation256",
+    "reason": "row3 long prompt: Worker response timeout; row3 generation256: HTTP 900-second timeout; both isolated",
+    "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\night-range-window2-review-20261204.json",
+    "original_archive_sha256": "7b14d597ce870f6f79e346900ee68dfaf2551c8fffa5ebf48aed6dc890054568",
+    "qualification_granted": false,
+    "updated_at": "2026-12-03T16:43:03.639115+00:00"
   }
 }

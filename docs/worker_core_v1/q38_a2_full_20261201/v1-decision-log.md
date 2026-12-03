@@ -1042,3 +1042,5 @@ B.2 继续只做 CPU 候选。新增宿主 availability 汇总原型，验证全
 row3长输入最终结果：16:18:19 UTC，vLLM multiproc executor等待Worker回包超时，EngineCore退出；请求HTTP500。此前两rank栈均在标量CPU数学参考循环。宿主报告recovery_required、readiness503，clean拒绝要求服务重启，没有宣称资源清零。窗口16:18:25关闭，非OOM、隔离撤销，全部原件保留。该场景不重试、不放宽超时、不优化冻结数学实现。新窗口range-text-q1796314706148987428继续剩余32个文本场景。
 
 首窗口完整原件归档1115419字节，SHA 4eeea1cf0f2641a8907ae17c68d0ab0afada3d32878b9088294a7d7ad0c52026。本地独立核验102文件SHA；7场景中6个row2观察复核无问题，row3失败保留。审查器对失联rank的null计数明确记UNKNOWN，不补零，也不因此中断其余原件审查；新增回归通过。
+
+row3短输入256-token场景持续生成约0.1–0.2 token/s，最终到达宿主HTTP900秒预算，报TimeoutError。与长输入的Worker单步回包超时分开记录。readiness503、recovery_required；审计拒绝SUITE_PREVIOUS_RUNTIME_NOT_RELEASED，未证明恢复。窗口16:41:59 UTC关闭、非OOM、隔离撤销。原件SHA 7b14d597ce870f6f79e346900ee68dfaf2551c8fffa5ebf48aed6dc890054568，本地核验39文件，失败保留、不重试。队列继续新窗口range-text-q1796316119479577627，剩余31场景。
