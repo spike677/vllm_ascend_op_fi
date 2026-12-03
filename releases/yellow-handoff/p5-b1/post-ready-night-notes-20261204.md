@@ -28,3 +28,6 @@ A2、0.26、CANN9.1.0、TP2、EP关闭：18.api_half、22.wrong_row、39.output_
 
 
 补证更新：蓝区第二次只读窗口已确认两rank的实例_forward_method绑定本对象的AscendConv3dLayer.forward_oot；虽然enable_linear=true，该OOT源码直接调用_forward_conv。源码推断与现场绑定元数据已核对，但未执行视觉前向，也未改变技术模板或放行。后续候选须验证__self__/__func__与已审查类方法身份，并补实际视觉验收；详见开发线night-vision-template-candidate-plan-20261204.md。
+
+
+R16补齐函数对象身份：两个rank均证明实例分派的__self__为目标对象、__func__就是类上的forward_oot；26份原件SHA重放通过。该补证未执行视觉前向，原技术模板和产品拒绝不变。冻结截图12文件及主包/套件ZIP再次核对均与清单一致，演示仍未启动。
