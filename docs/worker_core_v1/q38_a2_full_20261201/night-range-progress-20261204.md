@@ -21,7 +21,7 @@
 | 20.operator_input_precision_transform | vision | 技术身份阻塞，未测 | 技术身份阻塞，未测 | 技术身份阻塞，未测 |
 | 22.wrong_row | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | external.row24_exponential_noise | text | 刺激无效 | 复核完成，接口无变化 | 复核完成，接口无变化 |
-| external.row38_entry_int8 | communication | 待测/待复核 | 待测/待复核 | 待测/待复核 |
+| external.row38_entry_int8 | communication | 失败已记录 | 待测/待复核 | 待测/待复核 |
 | external.row40_in_block | text | 失败已记录 | 失败已记录 | 失败已记录 |
 | 41.tail_column | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 

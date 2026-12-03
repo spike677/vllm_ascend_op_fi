@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T21:15:24.878896+00:00",
+  "updated_at": "2026-12-03T21:23:24.629584+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -94,9 +94,10 @@
         "/home/dcat-overnight-20261203/range-b8-q1796330977854205092",
         "/home/dcat-overnight-20261203/range-b8-q1796331333207030553",
         "/home/dcat-overnight-20261203/range-vision-q1796332032293411568",
-        "/home/dcat-overnight-20261203/range-communication-q1796332448517971994"
+        "/home/dcat-overnight-20261203/range-communication-q1796332448517971994",
+        "/home/dcat-overnight-20261203/range-communication-q1796333010560025193"
       ],
-      "completed_observations": 48
+      "completed_observations": 49
     },
     "v2_lite": {
       "status": "PENDING"
@@ -183,7 +184,7 @@
       "product_modified": false
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/range-communication-q1796332448517971994",
+  "active_window": "/home/dcat-overnight-20261203/range-communication-q1796333010560025193",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -2451,6 +2452,27 @@
       "time": "2026-12-03T21:14:29.428329+00:00",
       "status": "BLOCKED_NO_INJECTION",
       "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\night-vision-technical-block-20261204.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-communication-q1796332448517971994:external.row38_entry_int8:long_prompt",
+      "event": "STAGE",
+      "time": "2026-12-03T21:21:21.915531+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-external.row38_entry_int8-long_prompt/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-communication-q1796332448517971994:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T21:21:58.667214+00:00",
+      "observed_at": "2026-12-03T21:21:33.062213+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-communication-q1796333010560025193:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T21:23:32.280210+00:00",
+      "observed_at": "2026-12-03T21:23:02.331777+00:00",
+      "status": "RUNNING"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -4298,7 +4320,7 @@
       "schema": "dcat.night.window.v1",
       "kind": "range",
       "profile": "communication",
-      "status": "RUNNING",
+      "status": "FAILED",
       "started_at": "2026-12-03T21:14:10.174479+00:00",
       "home_free_before": 157215223808,
       "tool_manifest_sha256": "b908d7abb0ad8492e41b3b1977bdb361992b95ca2f57b4840ff921c6c0005290",
@@ -4307,12 +4329,71 @@
         {
           "time": "2026-12-03T21:14:22.530864+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T21:20:01.239041+00:00",
+          "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T21:21:52.476534+00:00",
+          "service_status": "FAILED"
         }
       ],
       "container_id": "2d76f4c202d126fc9be82aa764881c043b832d1eb8bb503dfdc30374cbcd8952",
-      "service_status": "STARTING",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T21:14:12.324062358Z",
+        "FinishedAt": "2026-12-03T21:21:54.1703481Z"
+      },
+      "ended_at": "2026-12-03T21:21:58.667214+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/range-communication-q1796332448517971994",
-      "window_sha256": "74360be184304771e0299ad0ad2b885e7a66f5da6a579c3577512f4e1b98b9ba"
+      "window_sha256": "f114e763525352433eef17579a2e82f0db0c14bc56d1053d7884667316572dc5",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "external.row38_entry_int8",
+          "scenario": "long_prompt",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-external.row38_entry_int8-long_prompt/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "0be769b4f5d8d830c62f46209b0f0572baa4aed726e85adfc81487617d15e9fa"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "communication",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T21:23:32.280210+00:00",
+      "home_free_before": 157146415104,
+      "tool_manifest_sha256": "b908d7abb0ad8492e41b3b1977bdb361992b95ca2f57b4840ff921c6c0005290",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T21:23:44.624051+00:00",
+          "service_status": "STARTING"
+        }
+      ],
+      "container_id": "589773cc07eee88c9ee1e94b01eb215572adf8016b410da36717d6a8a0c15668",
+      "service_status": "STARTING",
+      "root": "/home/dcat-overnight-20261203/range-communication-q1796333010560025193",
+      "window_sha256": "af0ad86d94ec6ff7420f328067c0f98027df4083dd0b2bfea4868545f22c9a49"
     }
   ],
   "owner_stop": false,
@@ -4336,12 +4417,12 @@
     "interface_effects": {
       "interface_change_observed": 22,
       "interface_change_not_observed": 5,
-      "interface_effect_unknown_or_partial": 18,
+      "interface_effect_unknown_or_partial": 19,
       "note": "Comparison uses returned text/token/top-5 logprobs; no claim about unreturned vocabulary logits."
     },
-    "completed_observations": 45,
+    "completed_observations": 46,
     "reviewed_without_issues": 30,
-    "failed_observations": 15,
+    "failed_observations": 16,
     "failed_cases": [
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -4382,6 +4463,11 @@
         "mechanism": "3.act_fn_output_mantissa3_round",
         "scenario": "generation256",
         "source": "\\\\?\\D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v1.1-dev-20261204\\.codex-tmp\\overnight-20261203\\range-text-r2-replay\\range-text-q1796314706148987428\\service\\range-3.act_fn_output_mantissa3_round-generation256\\result.json"
+      },
+      {
+        "mechanism": "external.row38_entry_int8",
+        "scenario": "long_prompt",
+        "source": "/home/dcat-overnight-20261203/range-communication-q1796332448517971994/service/range-external.row38_entry_int8-long_prompt/result.json"
       },
       {
         "mechanism": "18.api_half",
@@ -4434,6 +4520,7 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window2-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window20-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window21-review-20261204.json",
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window22-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window3-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window4-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window5-review-20261204.json",
@@ -4443,7 +4530,7 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window9-review-20261204.json"
     ],
     "qualification_granted": false,
-    "updated_at": "2026-12-03T21:14:52.668005+00:00",
+    "updated_at": "2026-12-03T21:23:02.130523+00:00",
     "concurrency_note": "Concurrent host submissions for ordinary and persistent text paths serialized by released ingress; not model-level batching."
   },
   "clock_basis": {
