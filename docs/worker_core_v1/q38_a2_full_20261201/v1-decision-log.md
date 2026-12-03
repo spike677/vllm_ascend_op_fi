@@ -1050,3 +1050,7 @@ row3短输入256-token场景持续生成约0.1–0.2 token/s，最终到达宿�
 row3两个并发提交的4-token请求均有变化，两个rank各512次观察/应用/消费/恢复，failed0；按2请求×4模型步×64真实SwiGLU站点核对。关闭与金丝雀通过。但已发布宿主入口将两个提交串行执行，maximum_in_request_scope=1，此结果不是模型同时处理两请求的证明。row2并发观察也保留相同说明。
 
 18.api_half长输入在第二个prefill分段触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED；冻结product_request.py的后续步条件仍要求单token decode。实际两rank日志与源码位置对应，属于不同于row3耗时的分段prefill执行边界。EngineCore退出，readiness503，恢复未证明，窗口隔离撤销后新窗口继续；不修改冻结逻辑、不提升资格。第三窗口48原件本地SHA复核通过，归档SHA f09a1ac2e5343373605bc29392c769d2af9bc86f8595da0ab5f62141f4f8802a。
+
+### 夜间范围第四窗口（2026-12-04 01:13 北京时间）
+
+18 的256生成与双提交恢复通过；MLP输出长输入复现分段prefill映射拒绝。累计13场景中9项观察复核无问题、4项失败保留原件；不放宽门禁、不修改发布版本。第五窗口重新建实例继续，旧窗口隔离已撤销。详情和SHA见 night-range-window4-review-20261204.json 与 night-range-boundaries-20261204.md；统计由逐项审查生成，不增加资格。

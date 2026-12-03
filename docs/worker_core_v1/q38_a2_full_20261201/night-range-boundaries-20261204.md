@@ -1,0 +1,19 @@
+# P5-B.1 范围观察发现（持续更新，不改变资格）
+
+实测组合：A2 卡2/5、固定0.26镜像、CANN9.1、Qwen3.8 W8A8 TP2、eager，服务max_model_len=8192、分段prefill预算1024。运行的是已发布B.1 wheel与参考宿主，不是B.2候选。所有观察不生成新登记。
+
+| 代表项/场景 | 已观察结果 | 定性与边界 |
+|---|---|---|
+| row2 重量化、参数扰动：3650-token输入、256生成、双提交 | 6场景效果变化，恢复及原件复核通过 | 持久写入各1次，实际QMM读分别7/256/8步，两rank一致；不按读取次数冒充写入次数 |
+| row3 k=3：3650-token输入 | 首prefill未完成，Worker回包超时，引擎退出 | 两rank取样都在标量CPU参考；不是已证实的HCCL死锁；非OOM |
+| row3 k=3：短输入256生成 | 持续生成约0.1–0.2 token/s，HTTP900秒超时 | 与首步Worker超时分别记录；恢复未证明，readiness503 |
+| row3 k=3：双短请求各4token | 两条有变化、恢复通过；各rank512次消费/恢复 | 2请求×4步×64实际站点；宿主入口串行化，不是模型级并行 |
+| 18.api_half：3650-token输入 | 第二个prefill分段触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED | product_request.py后续步仍要求num_scheduled_tokens={rid:1}等decode条件；与允许分段prefill的扩大范围不一致；引擎退出 |
+
+错误场景都保持首个错误、readiness503/recovery_required，不能宣称资源已恢复。结束窗口撤销隔离，保留原件；之后使用全新实例继续其他场景。未重复失败场景，未增加超时，未改冻结守卫或数学实现。
+
+四份独立窗口审查见 night-range-window1/2/3/4-review-20261204.json。并发字段必须同时看maximum_in_request_scope：row2/row3均为1，因此这里只证明同时提交后排队执行的行为。B8的真实并行观察尚待执行。
+
+后续候选方向仅作记录：row3若要支持更大范围，应评估保持全BF16位模式等价的参考计算优化，不能删除逐元素校验；公共请求映射若要支持多段prefill，需要对真实调度阶段、输入行归属和恢复边界重新验证，不能只删除守卫。今晚不据此修改已发布版本，也不把建议当作修复完成。
+
+第四窗口补充：18.api_half 的256-token与双请求场景均完成效果、计数、恢复和资源清零复核。256步各rank共41216次调用，changed=41199，failed=0；少于applied的17次是未发生数值变化。双请求仍被宿主串行化。external.mlp_output_rows 的长输入也触发 PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED（同一后续prefill守卫），引擎退出，恢复未证明；原件日志SHA e937935ce1d20e313326c0509d5ba3b5d3fb205f6f9c9178ee34deef127cfd8b。第四窗口123文件全部SHA复核，归档SHA d4f7238781897e7c1d2e3279f74aaf6c0a000fafc8bad6a228bf9a87f4bd92ae。
