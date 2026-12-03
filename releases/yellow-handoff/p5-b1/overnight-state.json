@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T22:35:57.573739+00:00",
+  "updated_at": "2026-12-03T22:49:22.897171+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -50,20 +50,22 @@
       "status": "CPU_PASSED_NOT_RELEASED",
       "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-cpu-20261203.json",
       "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852",
-      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
+      "execution_state": "AWAIT_OWNER_RELEASE_DECISION_NOT_PUBLISHED"
     },
     "architecture": {
       "status": "DRAFT_READY",
       "path": "docs/worker_core_v1/q38_a2_full_20261201/v11-architecture-draft-20261204.md",
-      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
+      "execution_state": "DRAFT_COMPLETE_NOT_IMPLEMENTED",
+      "contract_draft": "docs\\worker_core_v1\\q38_a2_full_20261201\\v11-adapter-contracts-draft-20261204.md"
     },
     "model_adapter": {
       "status": "CPU_PASSED_NOT_RELEASED",
       "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-cpu-20261203.json",
       "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852",
       "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION",
-      "latest_cpu_tests": 7,
-      "unknown_model_family_rejected": true
+      "latest_cpu_tests": 8,
+      "unknown_model_family_rejected": true,
+      "moe_role_evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\night-v2-moe-semantic-selection-20261204.json"
     },
     "readonly_census": {
       "status": "COLLECTION_CLOSED",
@@ -202,7 +204,8 @@
     "v2_readonly": {
       "status": "COLLECTION_CLOSED",
       "windows": [
-        "/home/dcat-overnight-20261203/v2-readonly-1796334423871897385"
+        "/home/dcat-overnight-20261203/v2-readonly-1796334423871897385",
+        "/home/dcat-overnight-20261203/v2-readonly-moe-1796337790562721599"
       ],
       "completed_observations": 0,
       "review_status": "REVIEWED_MODEL_ADAPTATION_REQUIRED"
@@ -268,6 +271,20 @@
       "demo_files": 12,
       "archives": 2,
       "service_started": false
+    },
+    "v2_moe_branch_capture": {
+      "status": "READONLY_FACTS_REVIEWED_NOT_QUALIFIED",
+      "cpu_tests": 14,
+      "source_snapshot": "night-tools-r18",
+      "product_changed": false,
+      "qualification_granted": false,
+      "superseded_before_npu": "night-tools-r17",
+      "reason": "Unread cache descriptor remains unknown, never reported absent",
+      "window": "/home/dcat-overnight-20261203/v2-readonly-moe-1796337790562721599",
+      "nodevice_evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\night-nodevice-r18-20261204.json",
+      "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\night-v2-moe-runtime-review-20261204.json",
+      "window_closed": true,
+      "source_snapshot_matches_actual": true
     }
   },
   "active_window": null,
@@ -2779,6 +2796,64 @@
       "status": "PASSED",
       "tests": 7,
       "product_changed": false
+    },
+    {
+      "key": "V2_MOE_R17_CPU",
+      "event": "STAGE",
+      "time": "2026-12-03T22:39:13.074199+00:00",
+      "status": "PASSED",
+      "evidence": "night-tools-r17-precheck-20261204.json"
+    },
+    {
+      "key": "V2_MOE_R18_CPU",
+      "event": "STAGE",
+      "time": "2026-12-03T22:40:43.266479+00:00",
+      "status": "PASSED",
+      "evidence": "night-tools-r18-precheck-20261204.json",
+      "tests": 14
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/v2-readonly-moe-1796337790562721599:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T22:43:12.299486+00:00",
+      "observed_at": "2026-12-03T22:42:40.276486+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "V2_MOE_R18_NODEVICE",
+      "event": "STAGE",
+      "time": "2026-12-03T22:43:28.120868+00:00",
+      "status": "PASSED",
+      "evidence": "night-nodevice-r18-20261204.json"
+    },
+    {
+      "key": "V2_MOE_ROLE_SELECTION_CPU",
+      "event": "STAGE",
+      "time": "2026-12-03T22:43:28.120868+00:00",
+      "status": "PASSED",
+      "tests": 8,
+      "evidence": "night-v2-moe-semantic-selection-20261204.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/v2-readonly-moe-1796337790562721599:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T22:46:19.577215+00:00",
+      "observed_at": "2026-12-03T22:45:50.458561+00:00",
+      "status": "PASSED"
+    },
+    {
+      "key": "V2_MOE_R18_REVIEW",
+      "event": "STAGE",
+      "time": "2026-12-03T22:48:15.681737+00:00",
+      "status": "READONLY_FACTS_REVIEWED_NOT_QUALIFIED",
+      "evidence": "night-v2-moe-runtime-review-20261204.json"
+    },
+    {
+      "key": "ADAPTER_CONTRACT_DRAFT_COMPLETE",
+      "event": "STAGE",
+      "time": "2026-12-03T22:48:51.160413+00:00",
+      "status": "DRAFT_READY",
+      "evidence": "v11-adapter-contracts-draft-20261204.md"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -5019,6 +5094,46 @@
       "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/qwen-readonly-identity-1796336938990726065",
       "window_sha256": "ad972d2e841567d06b83c6d9e40429da1c96806c5fadc1e65fb8bc2ae20f4b17"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "v2-readonly",
+      "profile": "text",
+      "status": "PASSED",
+      "started_at": "2026-12-03T22:43:12.299486+00:00",
+      "home_free_before": 156621234176,
+      "tool_manifest_sha256": "e6ea22cd6059c298dcbc0b2cee46a03beabc738c96e295924fcf4895c2cdf348",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T22:43:29.719758+00:00",
+          "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T22:46:16.540808+00:00",
+          "service_status": "PASSED"
+        }
+      ],
+      "container_id": "974e376d9343feef53822ef4130a8f5f94317dad4270d59e436e23a684a80b8b",
+      "service_status": "PASSED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-12-03T22:43:14.429855508Z",
+        "FinishedAt": "2026-12-03T22:46:15.876613898Z"
+      },
+      "ended_at": "2026-12-03T22:46:19.577215+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/v2-readonly-moe-1796337790562721599",
+      "window_sha256": "f3448201428dbb63a7222083373e4ff5310a4fee86f0bd116a595a93875029d0"
     }
   ],
   "owner_stop": false,
@@ -5282,8 +5397,21 @@
   },
   "sync_health": {
     "status": "OK",
-    "last_success_at": "2026-12-03T22:35:57.573739+00:00",
+    "last_success_at": "2026-12-03T22:49:22.897171+00:00",
     "consecutive_errors": 0
   },
-  "active_window_observation_stale": false
+  "active_window_observation_stale": false,
+  "window_audit": {
+    "checked_at": "2026-12-03T22:48:15.681737+00:00",
+    "windows": 30,
+    "all_closed": true,
+    "all_isolation_removed": true,
+    "open_close_events_complete": true,
+    "originals_preserved": true,
+    "scope": "30 post-READY range/read-only/development windows plus 4 kit windows",
+    "kit_windows": 4,
+    "kit_windows_closed": true,
+    "kit_isolation_removed": true,
+    "kit_cfe_restored": true
+  }
 }
