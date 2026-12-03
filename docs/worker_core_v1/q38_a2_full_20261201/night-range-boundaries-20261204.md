@@ -39,3 +39,7 @@ row14三场景已完成。双请求各4token：2×4×16=各rank128调用/区域�
 第七窗口已关闭：174文件逐SHA复核，归档SHA b5113afd136bea2b797eaa34d6d2b15cb68010a86226f8efb2628b944dd80aa4。量化饱和双提交、row14三场景通过观察复核；alias15长输入在后续prefill触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，引擎退出，不记恢复。row14三份KV报告在本地解包后独立重新计算，与远端报告全部一致（night-row14-local-replay-20261204.json）。新窗口继续alias15其余场景，未重跑失败。累计22场景，15复核无问题、7失败；全为范围观察，无新增资格。
 
 第八窗口：alias15的256生成和双提交效果及恢复复核通过；16站点×256步，各rank4096次调用，changed=applied=consumed=restored，failed=0。row19_bf16_reverse_splitk长输入在后续prefill触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，两rank回传同一守卫，引擎退出，恢复未证明。70文件独立SHA核对，归档SHA 4da6e66048917e13d68d83c42d36ebab22d5e71d7299e0304b6297d8bf9f1d0d；详见night-range-window8-review-20261204.json。下一窗口继续row19其余场景，产品不变。
+
+第九窗口中间观察：row19_bf16_reverse_splitk的256生成完成，实际仅lm_head一个站点，每rank256调用；rank0 changed=99、rank1 changed=87，消费/恢复各256，failed=0。本次256个位置的返回token/文本/top-5 logprob均与基线相同；只证明内部机制命中，不声称接口效果通过，也不推断未采集的全词表logits是否相同。双提交继续观察。
+
+第九窗口已独立审查：58文件SHA核对，归档 e92865229de41e1c6812d896959854ed1fbf72c626a20277ea6f930b77fd75e0。row19的256生成与双提交均恢复通过、接口无可见变化；双提交每rank8次调用，changed分别0/4，未变化不是失败。22长输入触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，两rank同错，引擎退出；恢复不作通过。独立审查night-range-window9-review-20261204.json。状态统计另列接口效果，防止把“原件复核无问题”误写成“效果必定可见”。

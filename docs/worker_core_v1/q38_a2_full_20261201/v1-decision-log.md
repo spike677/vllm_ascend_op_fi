@@ -1089,3 +1089,7 @@ row14三场景已完成。双请求各4token：2×4×16=各rank128调用/区域�
 CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。只改readonly_survey.py：从_modules/_parameters/_buffers获取成员，记录实际对象类型，以及精确Tensor/Parameter的shape/dtype/device元数据；不读张量字节，不调用插件property，不调用任意路径。10项普查/审查CPU加4项49目标语义选点检查通过；无设备独立安装、Native符号和请求参数预检通过。night-tools-r7 ZIP SHA a32c718e6fa390b0e5c9279323a716d681601f029ed671f94fca3de9d9e8a215，18个其他工具文件与r6相同，产品未改。仅替换队列父进程：13745→447597，现役窗口range-text-q1796322606607044842、控制器330786和容器身份不变；新队列等待此窗口完成后继续，当前NPU快照仍为r6。记录见night-queue-r5-handover-20261204.json。
 
 第八窗口：alias15的256生成和双提交效果及恢复复核通过；16站点×256步，各rank4096次调用，changed=applied=consumed=restored，failed=0。row19_bf16_reverse_splitk长输入在后续prefill触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，两rank回传同一守卫，引擎退出，恢复未证明。70文件独立SHA核对，归档SHA 4da6e66048917e13d68d83c42d36ebab22d5e71d7299e0304b6297d8bf9f1d0d；详见night-range-window8-review-20261204.json。下一窗口继续row19其余场景，产品不变。
+
+时钟口径：状态原件窗口时间来自npu-dual，observed_at/updated_at来自本地桌面。实测远端比本地快35.87秒（往返0.99秒），已在state.clock_basis注明；不改原时间、不修改服务器时钟。所有窗口截止使用远端monotonic，不受这个跨机偏差影响。见night-clock-observation-20261204.json。
+
+第九窗口已独立审查：58文件SHA核对，归档 e92865229de41e1c6812d896959854ed1fbf72c626a20277ea6f930b77fd75e0。row19的256生成与双提交均恢复通过、接口无可见变化；双提交每rank8次调用，changed分别0/4，未变化不是失败。22长输入触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，两rank同错，引擎退出；恢复不作通过。独立审查night-range-window9-review-20261204.json。状态统计另列接口效果，防止把“原件复核无问题”误写成“效果必定可见”。

@@ -1,0 +1,403 @@
+{
+  "schema": "dcat.night.window.independent-review.v1",
+  "archive_sha256": "e92865229de41e1c6812d896959854ed1fbf72c626a20277ea6f930b77fd75e0",
+  "files_verified": 58,
+  "window": {
+    "schema": "dcat.night.window.v1",
+    "kind": "range",
+    "profile": "text",
+    "status": "FAILED",
+    "started_at": "2026-12-03T18:45:13.550325+00:00",
+    "home_free_before": 158043889664,
+    "tool_manifest_sha256": "61605a43a54bba7a0e7dcb1354d9ade1c80011240e0defb998acaabaceefe630",
+    "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+    "steps": [
+      {
+        "time": "2026-12-03T18:45:25.804939+00:00",
+        "service_status": "STARTING"
+      },
+      {
+        "time": "2026-12-03T18:50:54.437117+00:00",
+        "service_status": "SERVING"
+      },
+      {
+        "time": "2026-12-03T19:00:15.767509+00:00",
+        "service_status": "FAILED"
+      }
+    ],
+    "container_id": "cd8e5a7cf8368471f061cb0a72477e9410d1707e39019741624aba78e640fd94",
+    "service_status": "FAILED",
+    "container_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 1,
+      "Error": "",
+      "StartedAt": "2026-12-03T18:45:15.58818052Z",
+      "FinishedAt": "2026-12-03T19:00:14.316551639Z"
+    },
+    "ended_at": "2026-12-03T19:00:16.552040+00:00",
+    "isolation_removed": true,
+    "originals_preserved": true
+  },
+  "items": [
+    {
+      "mechanism": "22.wrong_row",
+      "scenario": "long_prompt",
+      "source": "/home/dcat-overnight-20261203/range-text-q1796323511752480404/service/range-22.wrong_row-long_prompt/result.json",
+      "sha256": "93c868eaa2e0323f0c5fcccdb5afd3c254dee4702fa4689f3306ec73c199e85b",
+      "observed_status": "REQUEST_ERROR_OBSERVED",
+      "qualification_granted": false,
+      "effects": [],
+      "usage": [],
+      "rank_counts": [
+        {
+          "rank": 0,
+          "state": "UNKNOWN",
+          "counters": null
+        },
+        {
+          "rank": 1,
+          "state": "UNKNOWN",
+          "counters": null
+        }
+      ],
+      "completed_requests": 0,
+      "readiness_before_clean": {
+        "ready": false,
+        "http_status": 503,
+        "recovery_required": true
+      },
+      "concurrency": {
+        "maximum_in_request_scope": 1,
+        "events": [
+          {
+            "index": 0,
+            "event": "enter",
+            "queued": 1975391.832072436,
+            "at": 1975391.832111176
+          },
+          {
+            "index": 0,
+            "event": "exit",
+            "at": 1975392.563679095
+          }
+        ]
+      },
+      "review": "ISSUES_RECORDED",
+      "issues": [
+        "SERVICE_ISOLATED:RuntimeError('HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\\\"error\\\\\":{\\\\\"message\\\\\":\\\\\"EngineCore encountered an issue. See stack trace (above) for the root cause.\\\\\",\\\\\"type\\\\\":\\\\\"InternalServerError\\\\\",\\\\\"param\\\\\":null,\\\\\"code\\\\\":500}}\", \"body_truncated\": false}')",
+        "OFF_NOT_EXACT",
+        "HEALTH_NOT_EXACT",
+        "COUNTS_UNKNOWN",
+        "COUNTERS_UNKNOWN_RANK:0",
+        "COUNTERS_UNKNOWN_RANK:1",
+        "RECOVERY_PROOF_INCOMPLETE"
+      ]
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "scenario": "concurrent2",
+      "source": "/home/dcat-overnight-20261203/range-text-q1796323511752480404/service/range-external.row19_bf16_reverse_splitk-concurrent2/result.json",
+      "sha256": "eda50fd02e7da12ef4318658b0dec2483a2272ba5cb58090ca047e6fb65d278c",
+      "observed_status": "OBSERVED",
+      "qualification_granted": false,
+      "effects": [
+        false,
+        false
+      ],
+      "usage": [
+        {
+          "prompt_tokens": 25,
+          "total_tokens": 29,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null
+        },
+        {
+          "prompt_tokens": 25,
+          "total_tokens": 29,
+          "completion_tokens": 4,
+          "prompt_tokens_details": null
+        }
+      ],
+      "rank_counts": [
+        {
+          "rank": 0,
+          "state": "KNOWN",
+          "counters": {
+            "observed": 8,
+            "eligible": 8,
+            "attempted": 8,
+            "applied": 8,
+            "changed": 0,
+            "consumed": 8,
+            "restored": 8,
+            "failed": 0
+          }
+        },
+        {
+          "rank": 1,
+          "state": "KNOWN",
+          "counters": {
+            "observed": 8,
+            "eligible": 8,
+            "attempted": 8,
+            "applied": 8,
+            "changed": 4,
+            "consumed": 8,
+            "restored": 8,
+            "failed": 0
+          }
+        }
+      ],
+      "completed_requests": 2,
+      "readiness_before_clean": {
+        "ready": true,
+        "http_status": 200,
+        "recovery_required": false
+      },
+      "actual_request_steps": {
+        "0": [
+          {
+            "request_id": "cmpl-b7db6c97da33a949-0-a6884ae7",
+            "model_steps": 4,
+            "expected_serial_model_steps": 4,
+            "site_hits": {
+              "language_model.lm_head": 4
+            },
+            "events": 4,
+            "coverage": {
+              "applied": 4,
+              "attempted": 4,
+              "changed": 0,
+              "consumed": 4,
+              "eligible": 4,
+              "failed": 0,
+              "observed": 4,
+              "restored": 4
+            },
+            "bytes_restored": true
+          },
+          {
+            "request_id": "cmpl-bc2c5142dddab069-0-a8458d1b",
+            "model_steps": 4,
+            "expected_serial_model_steps": 4,
+            "site_hits": {
+              "language_model.lm_head": 4
+            },
+            "events": 4,
+            "coverage": {
+              "applied": 4,
+              "attempted": 4,
+              "changed": 0,
+              "consumed": 4,
+              "eligible": 4,
+              "failed": 0,
+              "observed": 4,
+              "restored": 4
+            },
+            "bytes_restored": true
+          }
+        ],
+        "1": [
+          {
+            "request_id": "cmpl-b7db6c97da33a949-0-a6884ae7",
+            "model_steps": 4,
+            "expected_serial_model_steps": 4,
+            "site_hits": {
+              "language_model.lm_head": 4
+            },
+            "events": 4,
+            "coverage": {
+              "applied": 4,
+              "attempted": 4,
+              "changed": 2,
+              "consumed": 4,
+              "eligible": 4,
+              "failed": 0,
+              "observed": 4,
+              "restored": 4
+            },
+            "bytes_restored": true
+          },
+          {
+            "request_id": "cmpl-bc2c5142dddab069-0-a8458d1b",
+            "model_steps": 4,
+            "expected_serial_model_steps": 4,
+            "site_hits": {
+              "language_model.lm_head": 4
+            },
+            "events": 4,
+            "coverage": {
+              "applied": 4,
+              "attempted": 4,
+              "changed": 2,
+              "consumed": 4,
+              "eligible": 4,
+              "failed": 0,
+              "observed": 4,
+              "restored": 4
+            },
+            "bytes_restored": true
+          }
+        ]
+      },
+      "step_count_review": "ACTUAL_REQUEST_AND_SITE_COUNTS_RECORDED",
+      "concurrency": {
+        "maximum_in_request_scope": 1,
+        "events": [
+          {
+            "index": 1,
+            "event": "enter",
+            "queued": 1975272.787032775,
+            "at": 1975272.787077006
+          },
+          {
+            "index": 1,
+            "event": "exit",
+            "at": 1975274.377576555
+          },
+          {
+            "index": 0,
+            "event": "enter",
+            "queued": 1975272.787362792,
+            "at": 1975274.377947193
+          },
+          {
+            "index": 0,
+            "event": "exit",
+            "at": 1975275.978008956
+          }
+        ]
+      },
+      "concurrency_note": "Concurrent host submissions were serialized by the released ingress; not simultaneous model execution.",
+      "review": "OBSERVATION_REVIEWED",
+      "issues": []
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "scenario": "generation256",
+      "source": "/home/dcat-overnight-20261203/range-text-q1796323511752480404/service/range-external.row19_bf16_reverse_splitk-generation256/result.json",
+      "sha256": "8be73adabf72e2b273c8ffccd73e8625ff48ea11eb5ad9a7fe18f119b378efed",
+      "observed_status": "OBSERVED",
+      "qualification_granted": false,
+      "effects": [
+        false
+      ],
+      "usage": [
+        {
+          "prompt_tokens": 25,
+          "total_tokens": 281,
+          "completion_tokens": 256,
+          "prompt_tokens_details": null
+        }
+      ],
+      "rank_counts": [
+        {
+          "rank": 0,
+          "state": "KNOWN",
+          "counters": {
+            "observed": 256,
+            "eligible": 256,
+            "attempted": 256,
+            "applied": 256,
+            "changed": 99,
+            "consumed": 256,
+            "restored": 256,
+            "failed": 0
+          }
+        },
+        {
+          "rank": 1,
+          "state": "KNOWN",
+          "counters": {
+            "observed": 256,
+            "eligible": 256,
+            "attempted": 256,
+            "applied": 256,
+            "changed": 87,
+            "consumed": 256,
+            "restored": 256,
+            "failed": 0
+          }
+        }
+      ],
+      "completed_requests": 1,
+      "readiness_before_clean": {
+        "ready": true,
+        "http_status": 200,
+        "recovery_required": false
+      },
+      "actual_request_steps": {
+        "0": [
+          {
+            "request_id": "cmpl-830e206aa2a51b54-0-bf332f0d",
+            "model_steps": 256,
+            "expected_serial_model_steps": 256,
+            "site_hits": {
+              "language_model.lm_head": 256
+            },
+            "events": 256,
+            "coverage": {
+              "applied": 256,
+              "attempted": 256,
+              "changed": 99,
+              "consumed": 256,
+              "eligible": 256,
+              "failed": 0,
+              "observed": 256,
+              "restored": 256
+            },
+            "bytes_restored": true
+          }
+        ],
+        "1": [
+          {
+            "request_id": "cmpl-830e206aa2a51b54-0-bf332f0d",
+            "model_steps": 256,
+            "expected_serial_model_steps": 256,
+            "site_hits": {
+              "language_model.lm_head": 256
+            },
+            "events": 256,
+            "coverage": {
+              "applied": 256,
+              "attempted": 256,
+              "changed": 87,
+              "consumed": 256,
+              "eligible": 256,
+              "failed": 0,
+              "observed": 256,
+              "restored": 256
+            },
+            "bytes_restored": true
+          }
+        ]
+      },
+      "step_count_review": "ACTUAL_REQUEST_AND_SITE_COUNTS_RECORDED",
+      "concurrency": {
+        "maximum_in_request_scope": 1,
+        "events": [
+          {
+            "index": 0,
+            "event": "enter",
+            "queued": 1974993.453690279,
+            "at": 1974993.453723589
+          },
+          {
+            "index": 0,
+            "event": "exit",
+            "at": 1975091.841627217
+          }
+        ]
+      },
+      "review": "OBSERVATION_REVIEWED",
+      "issues": []
+    }
+  ],
+  "qualification_granted": false
+}
