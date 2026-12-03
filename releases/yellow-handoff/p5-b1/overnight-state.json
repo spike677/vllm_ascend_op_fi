@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T21:23:24.629584+00:00",
+  "updated_at": "2026-12-03T21:31:57.687036+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -157,14 +157,9 @@
     },
     "readonly_inventory_precheck": {
       "status": "CPU_AND_NODEVICE_PASSED",
-      "cpu_tests": 14,
-      "tools_zip_sha256": "a32c718e6fa390b0e5c9279323a716d681601f029ed671f94fca3de9d9e8a215",
-      "changed_files": [
-        "readonly_survey.py"
-      ],
-      "product_changes": false,
-      "current_npu_window_changed": false,
-      "nodevice_proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r7-20261204.json"
+      "cpu_tests": 8,
+      "tool_zip_sha256": "4a9a38b081b20700272b1884f9126a09648304879430e57801a172303acbd7c2",
+      "proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r11-20261204.json"
     },
     "batch_tool_correction": {
       "status": "A2_CONFIGURE_AND_SERIAL_CANARY_ENABLE_PASSED_RANGE_TESTS_CONTINUE",
@@ -182,6 +177,13 @@
       "proof": "docs\\worker_core_v1\\q38_a2_full_20261201\\night-vision-technical-block-20261204.json",
       "unmeasured_scenarios": 12,
       "product_modified": false
+    },
+    "v2_development_preflight": {
+      "status": "CPU_AND_NODEVICE_PASSED_AWAIT_LIVE_CENSUS",
+      "cpu_tests": 9,
+      "proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r12-20261204.json",
+      "tool_zip_sha256": "15a881dfb73bed12f8098c4c8ca44e6e6cc426848b0fc8893557d00019d626da",
+      "qualification_granted": false
     }
   },
   "active_window": "/home/dcat-overnight-20261203/range-communication-q1796333010560025193",
@@ -4388,12 +4390,19 @@
         {
           "time": "2026-12-03T21:23:44.624051+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T21:29:18.290533+00:00",
+          "service_status": "SERVING"
         }
       ],
       "container_id": "589773cc07eee88c9ee1e94b01eb215572adf8016b410da36717d6a8a0c15668",
-      "service_status": "STARTING",
+      "service_status": "SERVING",
       "root": "/home/dcat-overnight-20261203/range-communication-q1796333010560025193",
-      "window_sha256": "af0ad86d94ec6ff7420f328067c0f98027df4083dd0b2bfea4868545f22c9a49"
+      "window_sha256": "2d3d5c97918122384c1ab967b7131b5501fe10beac9d64841e91230f20fc69fe",
+      "range_status": "RUNNING",
+      "observations": [],
+      "range_sha256": "bad48893d506d7a178da4f235362a1c795a940b5f2abd8b9e87b2bd2dd9a1ef1"
     }
   ],
   "owner_stop": false,
@@ -4401,8 +4410,7 @@
     "status": "STOPPED_REQUIRES_REVIEW",
     "root": "/home/dcat-overnight-20261203/night-queue-r7",
     "continuation": "MANUAL_BOUNDED_WINDOWS_AFTER_REVIEW",
-    "active": "/home/dcat-overnight-20261203/range-communication-q1796332448517971994",
-    "note": "Vision has zero configured names; no injection. Continue communication then readonly; do not retry visual through altered registry."
+    "note": "Automatic queue r7 stopped after visual refusal; active bounded manual window is recorded in top-level active_window. Vision is blocked, no repeated failed scenarios."
   },
   "range_review": {
     "structured_refusals": 3,
@@ -4580,5 +4588,10 @@
       "recovery": "UNPROVEN_C_RESTART_REQUIRED",
       "source": "night-range-window14-review-20261204.json"
     }
+  },
+  "release_cards_update": {
+    "path": "/home/dcat-overnight-20261203/release-cards.sh",
+    "python_sha256": "eb01c0c6737de59f690d52ae32a937924fa660fe06713a8f4c6d39c740d33457",
+    "change": "Add night-development label under existing ledger identity checks; keep evidence"
   }
 }

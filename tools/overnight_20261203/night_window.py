@@ -47,7 +47,7 @@ def run(window,kind,profile,source):
         if line.startswith('KIT_') and '=' in line:k,v=line.split('=',1);c[k[4:]]=v
     c.update(ROOT=str(window),RELEASE=str(release),IMAGE=IMAGE,MIN_HOME_GIB='15',SERVICE_NAME=name,
         MODEL='/home/models/Eco-Tech/Qwen3.8-27B-w8a8',CARDS='2,5',WINDOW_SECONDS='7000')
-    if kind=='v2-readonly':c['MODEL']='/home/haoran/models/DeepSeek-V2-Lite-W8A8'
+    if kind in ('v2-readonly','v2-development'):c['MODEL']='/home/haoran/models/DeepSeek-V2-Lite-W8A8'
     ctx=Context(c);verify_release(c);image,mapped=prepare(ctx)
     vendor=window/'vendor';shutil.copytree(kit/'vendor',vendor)
     shutil.copytree(release/'native',vendor/'native');shutil.copytree(release/'candidate',vendor/'installed-candidate')
@@ -80,20 +80,31 @@ def run(window,kind,profile,source):
             HCCL_CONNECT_TIMEOUT='120',HCCL_EXEC_TIMEOUT='120',OMP_NUM_THREADS='4',TASK_QUEUE_ENABLE='0',VLLM_SERVER_DEV_MODE='1',
             HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',TOKENIZERS_PARALLELISM='false',
             BLUE_HCCL_AUDIT_DIR='/evidence',DCAT_ROW38_EVIDENCE='/evidence')
+        if kind=='v2-development':env['DCAT_NIGHT_V2_DEVELOPMENT']='1'
         script='set -eu\nsource '+c['CANN_ENV']+'\nunset ASCEND_RT_VISIBLE_DEVICES\n'
         if profile=='communication' and kind=='range':
             env.update(BLUE_NATIVE_LIBRARY='/source/native/libblue_hccl_quant.so',BLUE_NATIVE_SHA256=sha(release/'native/libblue_hccl_quant.so'))
         script+='python -m pip install --no-index --no-deps --no-compile --target /opt/dcat-kit-site /release/candidate/wheels/*.whl /release/optional/*.whl\n'
         script+='export DCAT_INSTALLED_SITE=/opt/dcat-kit-site\npython /source/tools/check_q38_candidate_install.py --site /opt/dcat-kit-site --candidate /source/installed-candidate --output /evidence/install.json\n'
         if profile=='communication' and kind=='range':script+='export LD_PRELOAD=/source/native/libhccl_observe.so:/source/native/libblue_hccl_quant.so\n'
-        script+='exec python /night/'+('range_probe.py' if kind=='range' else 'readonly_probe.py')+'\n'
+        entry={'range':'range_probe.py','qwen-readonly':'readonly_probe.py','v2-readonly':'readonly_probe.py','v2-development':'v2_development_probe.py'}[kind]
+        script+='exec python /night/'+entry+'\n'
         (window/'container.sh').write_text(script)
-        argv=['docker','run','-d','--runtime','runc','--name',name,'--label','dcat.task=night-'+('range' if kind=='range' else 'readonly'),
+        label='range' if kind=='range' else 'development' if kind=='v2-development' else 'readonly'
+        argv=['docker','run','-d','--runtime','runc','--name',name,'--label','dcat.task=night-'+label,
             '--label','dcat.kit.root='+str(window),'--network','none','--cpus','12','--memory','64g','--shm-size','4g']
         for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):argv+=['--device','/dev/'+dev]
         mounts=[(release,'/release','ro'),(kit,'/kit','ro'),(source,'/night','ro'),(vendor,'/source','ro'),(c['MODEL'],'/model','ro'),(evidence,'/evidence','rw'),
             (sockets,'/night-sockets','rw'),(window/'container.sh','/container.sh','ro'),(c['DRIVER'],'/usr/local/Ascend/driver','ro'),
             (c['DCMI'],'/usr/local/dcmi','ro'),(c['NPU_SMI'],'/usr/local/bin/npu-smi','ro'),('/dev/null','/etc/ld.so.preload','ro')]
+        if kind=='v2-development':
+            approval=ROOT/'v2-development-approval'
+            if not (approval/'plan.json').is_file() or not (approval/'readonly-survey.json').is_file():
+                raise ValueError('V2_READONLY_APPROVAL_NOT_READY')
+            # Refuse to start a kind which the owner's stop tool cannot release.
+            if "'night-development'" not in (ROOT/'release_cards.py').read_text():
+                raise ValueError('V2_STOP_TOOL_NOT_UPDATED')
+            mounts.append((approval,'/night-approval','ro'))
         for src,dst,mode in mounts+mapped:argv+=['-v',str(src)+':'+str(dst)+':'+mode]
         for k,v in env.items():argv+=['-e',k+'='+v]
         argv+=['--entrypoint','bash',image,'/container.sh'];save(window/'launch.json',dict(argv=argv,model_readonly=True))
@@ -111,6 +122,8 @@ def run(window,kind,profile,source):
             if time.monotonic()>deadline:raise TimeoutError('NIGHT_WINDOW_DEADLINE')
             time.sleep(5)
         summary['container_state']=inspected['State'];summary['status']='PASSED' if inspected['State']['ExitCode']==0 and current.get('status')=='PASSED' else 'FAILED'
+        if kind=='v2-development' and inspected['State']['ExitCode']==0 and current.get('status')=='DEVELOPMENT_COMPLETE_PENDING_REVIEW':
+            summary['status']='COLLECTED_PENDING_REVIEW'
     except BaseException as error:summary.update(status='FAILED',error=repr(error),traceback=traceback.format_exc())
     finally:
         (window/'release').write_text(now())
@@ -128,7 +141,7 @@ def run(window,kind,profile,source):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('action',choices=['run','monitor']);p.add_argument('--root',type=Path,required=True)
-    p.add_argument('--kind',choices=['range','qwen-readonly','v2-readonly']);p.add_argument('--profile',choices=['text','vision','b8','8k','communication']);p.add_argument('--source',type=Path)
+    p.add_argument('--kind',choices=['range','qwen-readonly','v2-readonly','v2-development']);p.add_argument('--profile',choices=['text','vision','b8','8k','communication']);p.add_argument('--source',type=Path)
     a=p.parse_args()
     if a.action=='monitor':isolate(a.root,'dcat-'+a.root.name)
     else:run(a.root,a.kind,a.profile,a.source)

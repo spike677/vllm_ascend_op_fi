@@ -9,7 +9,7 @@ for w in json.loads((r/'windows.json').read_bytes())['windows']:
  p=Path(w['root'])/'window.json'
  if not p.exists():continue
  d=json.loads(p.read_bytes())
- if d.get('kind') not in ('range','qwen-readonly','v2-readonly'):continue
+ if d.get('kind') not in ('range','qwen-readonly','v2-readonly','v2-development'):continue
  d.update(root=str(p.parent),window_sha256=hashlib.sha256(p.read_bytes()).hexdigest())
  q=p.parent/'service/range-summary.json'
  if q.exists():
@@ -31,7 +31,7 @@ def sync(path,mirror):
         for r in w.get('observations',[]):
             key=w['root']+':'+r['mechanism']+':'+r['scenario']
             if key not in keys:events.append(dict(key=key,event='STAGE',time=now,status=r['status'],evidence=r['path']));keys.add(key)
-    for kind,task in [('range','range_smoke'),('qwen-readonly','readonly_census'),('v2-readonly','v2_readonly')]:
+    for kind,task in [('range','range_smoke'),('qwen-readonly','readonly_census'),('v2-readonly','v2_readonly'),('v2-development','v2_development')]:
         rows=[w for w in actual['windows'] if w['kind']==kind]
         if rows:state['tasks'][task]=dict(status='RUNNING' if any(not w.get('ended_at') for w in rows) else 'WINDOWS_RECORDED_PENDING_REVIEW',windows=[w['root'] for w in rows],completed_observations=sum(len(w.get('observations',[])) for w in rows))
     raw=json.dumps(state,ensure_ascii=False,indent=2)+'\n'

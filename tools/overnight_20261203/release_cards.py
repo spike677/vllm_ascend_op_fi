@@ -22,7 +22,7 @@ def release(root=ROOT):
             p=subprocess.run(['docker','inspect',name],capture_output=True)
             if p.returncode==0:
                 item=json.loads(p.stdout)[0];labels=item['Config'].get('Labels') or {}
-                if labels.get('dcat.kit.root')!=str(window) or labels.get('dcat.task') not in ('yellow-kit','night-readonly','night-range'):
+                if labels.get('dcat.kit.root')!=str(window) or labels.get('dcat.task') not in ('yellow-kit','night-readonly','night-range','night-development'):
                     result['actions'].append('FOREIGN_CONTAINER_PRESERVED')
                 elif item['State']['Running']:
                     subprocess.run(['docker','stop','--time','30',name],check=True,timeout=45)
