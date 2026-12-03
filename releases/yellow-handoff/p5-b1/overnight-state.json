@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T18:46:25.481028+00:00",
+  "updated_at": "2026-12-03T19:01:21.893161+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -81,9 +81,10 @@
         "/home/dcat-overnight-20261203/range-text-q1796319049206861325",
         "/home/dcat-overnight-20261203/range-text-q1796320492328371395",
         "/home/dcat-overnight-20261203/range-text-q1796322606607044842",
-        "/home/dcat-overnight-20261203/range-text-q1796323511752480404"
+        "/home/dcat-overnight-20261203/range-text-q1796323511752480404",
+        "/home/dcat-overnight-20261203/range-text-q1796324416623317207"
       ],
-      "completed_observations": 25
+      "completed_observations": 28
     },
     "v2_lite": {
       "status": "PENDING"
@@ -153,7 +154,7 @@
       "nodevice_proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r7-20261204.json"
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/range-text-q1796323511752480404",
+  "active_window": "/home/dcat-overnight-20261203/range-text-q1796324416623317207",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -2071,6 +2072,41 @@
       "time": "2026-12-03T18:45:13.550325+00:00",
       "observed_at": "2026-12-03T18:44:46.015048+00:00",
       "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796323511752480404:external.row19_bf16_reverse_splitk:generation256",
+      "event": "STAGE",
+      "time": "2026-12-03T18:56:00.822069+00:00",
+      "status": "OBSERVED",
+      "evidence": "/evidence/range-external.row19_bf16_reverse_splitk-generation256/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796323511752480404:external.row19_bf16_reverse_splitk:concurrent2",
+      "event": "STAGE",
+      "time": "2026-12-03T18:58:02.490566+00:00",
+      "status": "OBSERVED",
+      "evidence": "/evidence/range-external.row19_bf16_reverse_splitk-concurrent2/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796323511752480404:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T19:00:16.552040+00:00",
+      "observed_at": "2026-12-03T18:59:42.083001+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796323511752480404:22.wrong_row:long_prompt",
+      "event": "STAGE",
+      "time": "2026-12-03T18:59:42.083001+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-22.wrong_row-long_prompt/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796324416623317207:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T19:00:18.492230+00:00",
+      "observed_at": "2026-12-03T18:59:53.163730+00:00",
+      "status": "RUNNING"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -2947,7 +2983,7 @@
       "schema": "dcat.night.window.v1",
       "kind": "range",
       "profile": "text",
-      "status": "RUNNING",
+      "status": "FAILED",
       "started_at": "2026-12-03T18:45:13.550325+00:00",
       "home_free_before": 158043889664,
       "tool_manifest_sha256": "61605a43a54bba7a0e7dcb1354d9ade1c80011240e0defb998acaabaceefe630",
@@ -2956,12 +2992,118 @@
         {
           "time": "2026-12-03T18:45:25.804939+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T18:50:54.437117+00:00",
+          "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T19:00:15.767509+00:00",
+          "service_status": "FAILED"
         }
       ],
       "container_id": "cd8e5a7cf8368471f061cb0a72477e9410d1707e39019741624aba78e640fd94",
-      "service_status": "STARTING",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T18:45:15.58818052Z",
+        "FinishedAt": "2026-12-03T19:00:14.316551639Z"
+      },
+      "ended_at": "2026-12-03T19:00:16.552040+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/range-text-q1796323511752480404",
-      "window_sha256": "6b5b3173111408a261ce099e0ac0302fb43ea553b0c72f8feda000b5d6864ff5"
+      "window_sha256": "82c51e22d2429762d7c2b63bd28b5d50e831fc5f01daa19591d6ae92cf4eea00",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "external.row19_bf16_reverse_splitk",
+          "scenario": "generation256",
+          "status": "OBSERVED",
+          "path": "/evidence/range-external.row19_bf16_reverse_splitk-generation256/result.json",
+          "effects": [
+            false
+          ],
+          "usage": [
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 281,
+              "completion_tokens": 256,
+              "prompt_tokens_details": null
+            }
+          ],
+          "off_exact": true,
+          "health_exact": true,
+          "stop_service": false
+        },
+        {
+          "mechanism": "external.row19_bf16_reverse_splitk",
+          "scenario": "concurrent2",
+          "status": "OBSERVED",
+          "path": "/evidence/range-external.row19_bf16_reverse_splitk-concurrent2/result.json",
+          "effects": [
+            false,
+            false
+          ],
+          "usage": [
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 29,
+              "completion_tokens": 4,
+              "prompt_tokens_details": null
+            },
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 29,
+              "completion_tokens": 4,
+              "prompt_tokens_details": null
+            }
+          ],
+          "off_exact": true,
+          "health_exact": true,
+          "stop_service": false
+        },
+        {
+          "mechanism": "22.wrong_row",
+          "scenario": "long_prompt",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-22.wrong_row-long_prompt/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "83ffd9863501a0a511c35aa669f7f4a9ff613ecea2f6cc5cc41507936325b455"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T19:00:18.492230+00:00",
+      "home_free_before": 157973471232,
+      "tool_manifest_sha256": "61605a43a54bba7a0e7dcb1354d9ade1c80011240e0defb998acaabaceefe630",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T19:00:30.586893+00:00",
+          "service_status": "STARTING"
+        }
+      ],
+      "container_id": "6ac04aa578a87083f77eab844f5ddb7f74ffcac71f10b1c2ad75c7477cde764b",
+      "service_status": "STARTING",
+      "root": "/home/dcat-overnight-20261203/range-text-q1796324416623317207",
+      "window_sha256": "47a4ab55fd75e01d5e0a9efd9a567bff29cb94e8b6edba03280792b02d7ea4d9"
     }
   ],
   "owner_stop": false,
@@ -2977,9 +3119,15 @@
     "preserved_window_source": "night-tools-r6"
   },
   "range_review": {
-    "completed_observations": 25,
-    "reviewed_without_issues": 17,
-    "failed_observations": 8,
+    "interface_effects": {
+      "interface_change_observed": 17,
+      "interface_change_not_observed": 2,
+      "interface_effect_unknown_or_partial": 9,
+      "note": "Comparison uses returned text/token/top-5 logprobs; no claim about unreturned vocabulary logits."
+    },
+    "completed_observations": 28,
+    "reviewed_without_issues": 19,
+    "failed_observations": 9,
     "failed_cases": [
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -3020,6 +3168,11 @@
         "mechanism": "external.row19_bf16_reverse_splitk",
         "scenario": "long_prompt",
         "source": "/home/dcat-overnight-20261203/range-text-q1796322606607044842/service/range-external.row19_bf16_reverse_splitk-long_prompt/result.json"
+      },
+      {
+        "mechanism": "22.wrong_row",
+        "scenario": "long_prompt",
+        "source": "/home/dcat-overnight-20261203/range-text-q1796323511752480404/service/range-22.wrong_row-long_prompt/result.json"
       }
     ],
     "evidence": [
@@ -3030,10 +3183,19 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window5-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window6-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window7-review-20261204.json",
-      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window8-review-20261204.json"
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window8-review-20261204.json",
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window9-review-20261204.json"
     ],
     "qualification_granted": false,
-    "updated_at": "2026-12-03T18:45:49.636075+00:00",
+    "updated_at": "2026-12-03T19:00:46.677267+00:00",
     "concurrency_note": "Concurrent host submissions for ordinary and persistent text paths serialized by released ingress; not model-level batching."
+  },
+  "clock_basis": {
+    "window_and_case_timestamps": "npu-dual UTC clock, original values",
+    "observed_at_and_updated_at": "local desktop UTC clock",
+    "measured_remote_minus_local_seconds": 35.87138485908508,
+    "proof": "docs/worker_core_v1/q38_a2_full_20261201/night-clock-observation-20261204.json",
+    "deadline_basis": "remote time.monotonic; no clock settings changed",
+    "note": "observed_at may numerically precede remote source time due to measured clock offset; do not reorder evidence using mixed clocks."
   }
 }
