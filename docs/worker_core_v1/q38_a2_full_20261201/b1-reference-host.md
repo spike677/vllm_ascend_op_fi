@@ -2,6 +2,8 @@
 
 该宿主程序位于 `reference-host/`，导入同包安装的产品 wheel。Worker、故障计算、请求归属和 Runtime 租约协议不变。黄区应使用此参考宿主；自行接线也必须满足以下控制回包、独立关闭、证据存储约束。
 
+本次“Worker不改”的比较基线是B.1候选`f3268027`。与P5-B之间此前已批准的环境准入/前端差异另见交接单及逐字节对比，不与这次宿主修改混为一项。
+
 ## 接线
 
 把 `reference-host` 加到可信宿主 Python 路径，分别使用 `dcatpfi_reference_host.clients.ReferenceProductClient`、`ReferencePersistentClient`。参数沿用安装包客户端，另传部署专属 `evidence_root`。使用 `ReferenceSession`，保留真实传输层提供的鉴权 principal，不接受请求 JSON 自报身份。推理后在空闲控制边界拉取证据；B8 必须等并发组排空后调用 `poll()`，不能串行化真实用户请求。

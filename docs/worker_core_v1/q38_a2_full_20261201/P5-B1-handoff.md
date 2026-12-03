@@ -6,6 +6,8 @@
 
 使用 `reference-host/` 和 `host-entry/` 的桥接，并设置 `DCAT_REFERENCE_HOST` 指向该目录。原三个产品 wheel 与可选测量 wheel 身份不变；仅安装 wheel 而未接入参考宿主，不能获得本次回包和 clean 改善。
 
+这里的“wheel身份不变”是相对已经冻结的B.1候选源码`f326802771fc6733a5c2fbad178f42e799a63dfa`，不是声称B.1全部文件与P5-B相同。B.1的未验证环境与前端工作此前已改动13个准入/宿主/前端文件，671个产品文件不变；逐文件SHA与影响见`reports/b1-shared-byte-comparison.json`和`b1-impact-review.json`。本次参考宿主不再修改这些产品文件，故障机制和Native库不变。
+
 ## 安装与入口
 
 安装同包三个产品 wheel；测量需求另装 dcatpfi-effect wheel。不得混用开发源码。
@@ -31,6 +33,10 @@ A2 上的 910B3 预期登记仅为测试夹具，实际硬件仍如实读取为9
 
 ## 演示和测量
 
+当前金丝雀行为：每次 inject 前发送金丝雀建立基线，最多6次，连续结果稳定后才开启；clean 的恢复流程再发一次新金丝雀逐位比对。持久类在金丝雀期间暂停正常请求入口，本参考宿主把同时到达的用户请求排队，因此首 token 延迟可能增加；金丝雀本身不改写用户请求或混入用户回答，实际开启期间的故障效果另计。金丝雀请求会出现在服务端日志和指标中。
+
+和 msprobe 等采集工具一起使用时，采集由用户脚本单独开关，与 dcat 相互独立。顺序为：先 inject，完成后再开启采集；采集结束先停采集，再 clean；采集期间不执行 inject 或 clean。msprobe 和本次参考宿主故障注入同时使用尚未验证，不能把历史采集结果当成本包组合资格。
+
 服务 TP2/eager，max_model_len=8192、max_num_seqs=1、max_num_batched_tokens=8192。三行演示：18.variance_under4（检查真实异常文本）、external.row14_int8_token_post、external.module_input_gain。准入正常/未验证两模式冒烟仍各跑18.api_half、row14。
 
 同一推理服务按机制提供独立产品 socket：product-18.sock、product-18-under4.sock、product-14.sock、product-7.sock。它们共享互斥锁和活动故障检查，不能跨 socket 并发开启。开启前以 ready.json 的实际路径为准，不手工拼接旧进程路径。
@@ -47,7 +53,7 @@ A2 上的 910B3 预期登记仅为测试夹具，实际硬件仍如实读取为9
 
 ## 用户截图
 
-发布后蓝区重新启动演示服务并隔离卡2/5，再给负责人实际socket与环境文件。负责人运行 demo.sh，通过 script 保存终端记录并截图。截图没有收到前不创建假截图，不把自动日志称为负责人截图；收到后核对命令、结果、clean和audit，生成索引。
+按负责人最新安排，发布和 yellow-kit 蓝区实跑完成后，今晚只准备截图清单和一条启动命令，不启动截图服务。明早负责人确认后再启动演示服务并隔离卡2/5，提供实际socket与环境文件。负责人运行 demo.sh，通过 script 保存终端记录并截图。截图没有收到前不创建假截图，不把自动日志称为负责人截图；收到后核对命令、结果、clean和audit，生成索引。
 
 实际服务会生成 `owner-demo-ready.json` 和 `row18.env`、`row14.env`、`row7.env`。在124宿主机选择一个环境文件执行 `source <实际路径>/row18.env`，再用 `script -q -c 'sh <实际源码路径>/tools/legacy-cfe-bin/demo.sh 18' <新终端记录路径>`。其他两行相应更换行号与环境文件。不要在同一时刻开启两行；每次记录都包含 clean 和 audit=0。完成后创建 ready 文件中列出的 `owner-finish`，服务执行最终审计并撤销隔离。该交互窗口最长55分钟；到期执行清理并停止本任务服务，不留下持续占卡监控。
 
