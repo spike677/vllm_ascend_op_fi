@@ -3,7 +3,7 @@
 This is source review preparation, never a replacement for fresh NPU results.
 The final release-chain gate must still compare all actual fingerprints.
 """
-import hashlib,json
+import argparse,hashlib,json
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
@@ -15,14 +15,14 @@ def write(p,value):
     with Path(p).open('x',encoding='utf8',newline='\n') as f:
         json.dump(value,f,ensure_ascii=False,indent=2);f.write('\n')
 
-def prepare():
-    transition_path=HERE/'R6-R7-authorization-transition.json'
+def prepare(transition_path=None,suffix=''):
+    transition_path=Path(transition_path).resolve() if transition_path else HERE/'R6-R7-authorization-transition.json'
     transition=load(transition_path)
     if transition['status']!='REVIEWED_AUTHORIZATION_AND_POLICY_ONLY' or not transition['native_unchanged']:
         raise ValueError('R7_APPROVED_SOURCE_REVIEW_REQUIRED')
     old={i['mechanism']:i for i in load(HERE/'P5-A1-49-final-bundle-index.json')['items']}
     semantic_index=load(HERE/'RF-semantic-review-index-r6.json')['items']
-    output=HERE/'evidence/R7-semantic-reviews';output.mkdir(exist_ok=False)
+    output=HERE/('evidence/R7-semantic-reviews'+suffix);output.mkdir(exist_ok=False)
     items=[]
     for index,entry in enumerate(load(HERE/'P5-A1-49-inputs.json')['items']):
         acceptance=load(REPO/entry['acceptance_bundle']/'acceptance-record.json')
@@ -52,8 +52,10 @@ def prepare():
         items.append(dict(mechanism=name,acceptance_bundle=entry['acceptance_bundle'],before_environment=entry['environment'],
             semantic_review=str(sp.relative_to(REPO)),source_comparison=str(cp.relative_to(REPO))))
     if len(items)!=49 or len({i['mechanism'] for i in items})!=49:raise ValueError('R7_ALL_49_REQUIRED')
-    result=dict(status='SOURCE_REVIEW_ONLY_NPU_PENDING',qualification_granted=False,items=items)
-    write(HERE/'R7-semantic-review-index.json',result)
+    result=dict(status='SOURCE_REVIEW_ONLY_NPU_PENDING',implementation_sha256=transition['after_implementation_sha256'],qualification_granted=False,items=items)
+    write(HERE/('R7-semantic-review-index'+suffix+'.json'),result)
     return dict(status=result['status'],count=len(items))
 
-if __name__=='__main__':print(json.dumps(prepare()))
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--transition');p.add_argument('--suffix',default='');a=p.parse_args()
+    print(json.dumps(prepare(a.transition,a.suffix)))

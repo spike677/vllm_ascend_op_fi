@@ -17,9 +17,11 @@ def intercept(command,*a,**kw):
   raise BeforeModel()
  return original(command,*a,**kw)
 subprocess.Popen=intercept
-command=json.loads(sys.argv[1]);sys.argv=command[1:]
+command=json.loads(sys.argv[1]);entry=next(i for i,x in enumerate(command) if x.endswith('.py'));sys.argv=command[entry:]
 try:runpy.run_path(sys.argv[0],run_name='__main__')
 except BeforeModel:pass
+except SystemExit:
+ if not captured:raise
 else:raise RuntimeError('PROBE_DID_NOT_REACH_MODEL_LAUNCH')
 if not captured:raise RuntimeError('MODEL_COMMAND_NOT_CAPTURED')
 Path('/evidence/preflight-command.json').write_text(json.dumps(captured,ensure_ascii=False))
@@ -89,7 +91,11 @@ for index,(case,context,seqs,tokens,large) in enumerate(cases):
 with patch.object(formal_probe,'audit',return_value=dict(rank=0,permit_present=False)),patch('demoncat.runtime.vllm_ascend.worker_extension.formal_registration.registered_for',side_effect=lambda *a:require(False,'PRODUCT_COMBINATION_NOT_REGISTERED')):
  negative=formal_probe.negatives(SimpleNamespace(rank=0))
 if len(negative['negatives'])!=3:raise RuntimeError('STRUCTURED_NEGATIVE_NOT_HANDLED')
-Path('/out/preflight.json').write_text(json.dumps(dict(status='SIX_STARTUP_PREFLIGHTS_PASSED',device_mapped=False,model_started=False,runtime=runtime,results=results,negative_exception_type=ContextRefused.__name__),ensure_ascii=False,indent=2))
+from demoncat.runtime.vllm_ascend.worker_extension.product_errors import ProductContractRefused,product_error_reply
+errors=[ProductContractRefused('PROVIDER_UNAVAILABLE'),ContextRefused('PRODUCT_BATCH_CANARY_REQUIRES_SERIAL_REQUESTS'),ValueError('PRODUCT_PROFILE_UNKNOWN'),PermissionError('FORMAL_TRUSTED_INITIALIZER_REQUIRED'),RuntimeError('UNEXPECTED_INTERNAL_ERROR')]
+negative_types=[product_error_reply(e) for e in errors]
+if [r['exit_code'] for r in negative_types]!=[4,4,4,4,5]:raise RuntimeError('NEGATIVE_EXCEPTION_EXIT_MAPPING_CHANGED')
+Path('/out/preflight.json').write_text(json.dumps(dict(status='SIX_STARTUP_PREFLIGHTS_PASSED',device_mapped=False,model_started=False,runtime=runtime,results=results,negative_exception_type=ContextRefused.__name__,negative_types=negative_types),ensure_ascii=False,indent=2))
 '''
 
 def run(candidate,formal_directory,output):

@@ -19,12 +19,13 @@ def remote_bytes(path):
     if result.returncode:raise RuntimeError(result.stderr.decode(errors='replace'))
     return result.stdout
 
-def run(remote,label,report_name='report.json'):
+def run(remote,label,report_name='report.json',semantic_index=None):
     if report_name not in ('report.json','product_http.json'):raise ValueError('R7_KNOWN_REPORT_NAME_REQUIRED')
     root=HERE/'evidence'/('R7-'+label);root.mkdir(exist_ok=False)
     report_bytes=remote_bytes(remote+'/'+report_name);report=json.loads(report_bytes)
     (root/'report.json').write_bytes(report_bytes)
-    expected=load(HERE/'release-9654369e-r7-provenance.json')['implementation_sha256']
+    source_review=load(semantic_index or HERE/'R7-semantic-review-index.json')
+    expected=source_review['implementation_sha256']
     if report.get('implementation_sha256')!=expected:raise ValueError('R7_RUNTIME_IDENTITY_REQUIRED')
     for field in ('formal_before','formal_negatives'):
         rows=report.get(field,[])
@@ -45,7 +46,7 @@ print(json.dumps(result))
 '''.replace('REMOTE',repr(remote))
     proc=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=code.encode(),capture_output=True)
     if proc.returncode:raise RuntimeError(proc.stderr.decode(errors='replace'))
-    effects=json.loads(proc.stdout);specs={i['mechanism']:i for i in load(HERE/'R7-semantic-review-index.json')['items']}
+    effects=json.loads(proc.stdout);specs={i['mechanism']:i for i in source_review['items']}
     if len({e['mechanism'] for e in effects})!=len(effects):raise ValueError('R7_DUPLICATE_EFFECT')
     items=[]
     for index,effect in enumerate(effects):
@@ -72,5 +73,5 @@ print(json.dumps(result))
     return dict(status='R7_WINDOW_FINAL_CHAINS_VERIFIED',count=len(items),output=str(root/'review.json'))
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('remote');p.add_argument('label');p.add_argument('--report-name',default='report.json');a=p.parse_args()
-    print(json.dumps(run(a.remote,a.label,a.report_name)))
+    p=argparse.ArgumentParser();p.add_argument('remote');p.add_argument('label');p.add_argument('--report-name',default='report.json');p.add_argument('--semantic-index');a=p.parse_args()
+    print(json.dumps(run(a.remote,a.label,a.report_name,a.semantic_index)))

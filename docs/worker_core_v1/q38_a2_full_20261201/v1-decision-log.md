@@ -820,3 +820,14 @@ R7 源码 9654369e9446231f43670fbdc73c4497152a1696；实现身份 c2bcfb66c43c3f
 试点原件保留：p1-1796267223345787472 在启动前因工具 job.env 未允许固定登记 SHA 字段失败；p1-1796267328586600013 在登记前因 namespace 同时包含安装目录和 source/src 被严格身份守卫拒绝。已从 installed-only 启动路径移除 source/src，并在模型加载前验证全部实际导入包的 SHA。p1-1796267815437031370 的两个 rank 已成功安装正式登记，但探针的未登记负例只捕获 ValueError，漏了产品实际返回的 ContextRefused，导致控制 RPC 500；该次尚未注入，不计为通过。现只捕获准确的 ContextRefused/PRODUCT_COMBINATION_NOT_REGISTERED，其他异常继续失败，补了 CPU 负例。三个根因不同，不将它们合并成“同根因三次”；均已撤销窗口隔离。
 
 第四个窗口 p1-1796268155669090731 继续三个无许可试点，所有工具修正与产品冻结身份分开记录。49 项仍须在该正式路径上各跑一循环；源代码语义审查文件只标 SOURCE_REVIEW_ONLY_NPU_PENDING。黄区审视包仍保持 r1.2，到 P5-B 统一更新 49 项。
+
+
+## D116 R7 试点产品根因修复与六路径无设备预检（2026-12-03）
+
+第四轮试点 p1-1796268155669090731 已结束并撤销隔离。两个 rank 正式登记安装、三项未登记负例均通过，但持久 provider prepare 失败：R7 授权复核读取 provider.mechanism，而既有 v2 协议不要求实现此属性。该错误发生在注入 dispatch 之前；记录为产品缺陷，不算通过。最小修复仅在 external_persistent_runtime 的可信工厂报告保存已选择机制名，deployment_authorization 按该值及固定登记 SHA 复核，不改变计算、租约或恢复。原件 SHA 186f1c1debc5a0129835ce5351c5e5a9b3be8e6b24f9d53eb63f5d5a718b214f 保留。
+
+修复源码 452a880d9c474b06c42d46bb9891e86976448e43；新实现 SHA 00c1969cc4fabaa4ccc0a7d061e16b77b170ff28b23d80be542dde6175cbc65f，安装运行时 SHA d9e7fe4e178fbf4818237116f45d22c6b9e5b22e92034edb626035b82643df56。完整 CPU 700 项、698 通过、2 个既有研究入口 skip；无设备安装 479 文件通过；三个 Native 与 sidecar 不变。旧候选 c2bcfb66 不发布为最终版本。
+
+按负责人最新要求，文本、B8、8K、视觉、通信和大配置六条实际启动工具/探针已在无设备、无模型 CPU 容器完成预检。检查 job.env 白名单及坏 SHA 负例、installed-only namespace、正式登记固定 SHA、结构化异常 exit4/内部异常 exit5、三张 64 像素规则图片 SHA、第38行16 token、大配置8192/seq4/6token。预检仅截停在模型进程启动边界，不冒充 NPU 验收。结果 r7-startup-preflight-final.json，文件 SHA 744e10ea9920c30959ffe5cadd9d2fd7dc516398212756403f8cb6f17b4cf3a8；正式登记候选 SHA 6ed9aad8af2c09af0683677732487e8812c4d190a802dd8e6b2d96cbe368c2d7。
+
+新试点窗口 p1-1796269600721779838，源码清单 952c828fc92738232df0aede5931d6b2bb9d0f07e9e3358e2e4a7abf732243b2，使用新安装候选，仅运行 row2、外部输入 gain、18 三项。试点通过后立即启动文本36，不等待其他 profile 工作；其余49项、大配置和P5-B继续，不在该里程碑结束回合。黄区审视包仍保持r1.2，P5-B再更新49项。
