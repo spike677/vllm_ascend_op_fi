@@ -60,13 +60,17 @@ def validate_blue_native_library(path, sha, source, tp):
     return (path, sha)
 
 
-def validate_blue_native_worker(worker, source):
+def validate_blue_native_worker(worker, source, *, mechanism=None):
     from fault_injection.environment import _live_soc, _toolkit
     soc, _ = _live_soc()
     tp=worker.model_runner.vllm_config.parallel_config.tensor_parallel_size
     blue=source=='BLUE_COMBINATION'
     yellow=source=='YELLOW_DEDICATED_INSTANCE'
-    require(soc is not None and ((blue and soc['family']=='A2' and soc['observed_name']=='Ascend910B4' and tp==2)
+    from .formal_registration import environment_assessment
+    environment=environment_assessment(worker,mechanism) if mechanism else None
+    unverified_a2=bool(environment and environment['technical']['applicable']
+        and soc is not None and soc['family']=='A2' and soc['observed_name'] in ('Ascend910B3','Ascend910B4') and tp==2)
+    require(soc is not None and (unverified_a2 or (blue and soc['family']=='A2' and soc['observed_name']=='Ascend910B4' and tp==2)
             or (yellow and soc['family']=='A3' and soc['observed_name']=='Ascend910_9382' and tp in (1,2))),
             'PRODUCT_NATIVE_REQUIRES_A2_TP2_OR_REVIEWED_A3_ACCEPTANCE')
     toolkit = _toolkit()
@@ -74,7 +78,7 @@ def validate_blue_native_worker(worker, source):
             and toolkit['installations'][0]['fields'].get('version') == '9.1.0',
             'PRODUCT_NATIVE_REQUIRES_CANN91_TOOLKIT')
     identity=dict(source=source,tp=tp,soc=soc,toolkit_version='9.1.0',qualification_granted=False)
-    if yellow:
+    if yellow or unverified_a2:
         from fault_injection.environment import inspect_environment
         actual=inspect_environment(additional_libraries=('libascendcl.so','libruntime.so'))
         require(actual['maps_status']=='OBSERVED','PRODUCT_NATIVE_RUNTIME_MAPPING_UNOBSERVED')

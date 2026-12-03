@@ -1,0 +1,47 @@
+{
+  "source_sha256": "acf54fcb4f19d3daaf73f23eb5fe2bad796f3d122623610d18a156efa38003ae",
+  "evidence_kind": "YELLOW_REPORTED_TEXT",
+  "conditions": {
+    "cfe": "acceptance.cfe",
+    "l3": "acceptance-l3.json",
+    "socket": null
+  },
+  "rows": [
+    {
+      "command": "list fault",
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "command": "show 18.api_half",
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"18.api_half\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 18,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实RMSNorm返回\",\n  \"transform\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    {
+      "command": "inject 18.api_half",
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "exit_code": 5
+    },
+    {
+      "command": "inject 99.unknown",
+      "stdout": "dcat: command template mismatch\n",
+      "stderr": "",
+      "exit_code": 4
+    },
+    {
+      "command": "inject 18.api_half 1",
+      "stdout": "dcat: unsupported parameter\n",
+      "stderr": "",
+      "exit_code": 2
+    },
+    {
+      "command": "list fault (class) values (A.precision)",
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n",
+      "stderr": "",
+      "exit_code": 0
+    }
+  ]
+}

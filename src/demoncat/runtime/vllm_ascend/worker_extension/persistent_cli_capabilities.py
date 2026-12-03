@@ -42,7 +42,7 @@ def capability(worker, spec):
         deployment=common, source=authority.source, specs=specs,
         implementation_sha256=implementation_identity(), mode=mode))
     from .product_policy import service_range,notices
-    return dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=spec.mechanism,
+    result = dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=spec.mechanism,
         mode=mode, product_qualified=registration is not None,
         registration_sha256=sha, admission_record_sha256=registration['record_sha256'] if registration else None, registration_issue=issue,
         warnings=notices(spec.mechanism),
@@ -50,3 +50,5 @@ def capability(worker, spec):
         named_variant=spec.mechanism, user_prompt_registry=False,
         external_provider=dict(source_sha256=spec.source_sha256,
             region_kind=spec.region_kind, qualification_granted=False))
+    from .environment_admission import annotate_capability
+    return annotate_capability(result,worker,spec.mechanism,registration)

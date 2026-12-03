@@ -2,7 +2,7 @@ import json,os,re,stat,tempfile,subprocess
 from pathlib import Path
 from .records import Refusal,load,hexsha
 from .product import LIMIT
-FIELDS=('mechanism','mode','registration_sha256','admission_record_sha256','product_qualified','range','named_variant','registration_issue','external_provider')
+FIELDS=('mechanism','mode','registration_sha256','admission_record_sha256','product_qualified','range','named_variant','registration_issue','external_provider','environment_status','environment_admission')
 def directory():return Path(os.environ.get('DEMONCAT_RUNTIME_DIR','/run/demoncat'))/'sessions'
 def socket_stat(path):
     p=Path(path)
@@ -42,6 +42,23 @@ def handshake(cli,path):
 def match_records(records, info):
     matched=[]
     for candidate in info.get('candidates',[]):
+        environment=candidate.get('environment_admission')
+        if candidate.get('environment_status')=='UNVERIFIED_ENVIRONMENT':
+            if (type(environment) is not dict or environment.get('environment_status')!='UNVERIFIED_ENVIRONMENT'
+                    or environment.get('qualification_granted') is not False or candidate.get('product_qualified') is not False
+                    or not hexsha(environment.get('registry_sha256'))
+                    or not hexsha(environment.get('reference_l3_sha256'))):
+                raise Refusal('UNVERIFIED_ENVIRONMENT_PROOF_INVALID',5)
+            available=environment.get('technical',{}).get('applicable') is True
+            if available and not hexsha(candidate.get('admission_record_sha256')):
+                raise Refusal('UNVERIFIED_ADMISSION_IDENTITY_MISSING',5)
+            # A live projection, never saved or digested as a formal L3 record.
+            matched.append(dict(mechanism=candidate['mechanism'],mode=info['mode'],
+                implementation_status='UNVERIFIED_ENVIRONMENT',qualification_granted=False,
+                applicability='AVAILABLE' if available else 'NOT_APPLICABLE',
+                deployment_sha256=info['deployment_sha256'],
+                environment_admission=environment,live_projection_only=True))
+            continue
         admission=candidate.get('admission_record_sha256')
         for record in records:
             if record.get('mechanism')!=candidate.get('mechanism') or record.get('mode')!=info.get('mode'):continue
@@ -57,7 +74,8 @@ def write_session(path,name,cli,records,output=None):
     s,info=handshake(cli,path)
     matches=match_records(records,info)
     import datetime
-    row=dict(schema='demoncat.session.v1',session_name=name,socket_path=str(path),deployment_id=matches[0]['deployment_id'] if matches else info['deployment_sha256'],deployment_identity=matches[0]['deployment_identity'] if matches else info['deployment_sha256'],deployment_sha256=info['deployment_sha256'],mode=info['mode'],service_uid=s.st_uid,service_gid=s.st_gid,socket_inode=s.st_ino,pid=None,started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    selected=matches[0] if matches else {}
+    row=dict(schema='demoncat.session.v1',session_name=name,socket_path=str(path),deployment_id=selected.get('deployment_id',info['deployment_sha256']),deployment_identity=selected.get('deployment_identity',info['deployment_sha256']),deployment_sha256=info['deployment_sha256'],mode=info['mode'],service_uid=s.st_uid,service_gid=s.st_gid,socket_inode=s.st_ino,pid=None,started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
     dst=Path(output) if output else directory()/(name+'.json');dst.parent.mkdir(parents=True,exist_ok=True,mode=0o750)
     if dst.parent.is_symlink() or dst.is_symlink():raise Refusal('SESSION_SYMLINK_REFUSED',5)
     os.chmod(dst.parent,0o750)

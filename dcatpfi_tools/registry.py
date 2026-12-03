@@ -7,6 +7,13 @@ from .deployment_metadata import effect_absent,deployment_view
 
 def output(value):print(json.dumps(value,ensure_ascii=False,indent=2))
 def session_line(s):return '会话='+str(s.get('session_name','无'))+' 部署='+str(s.get('deployment_identity','未连接'))+' 模式='+str(s.get('mode','STATIC'))
+def environment_lines(info,mechanism=None):
+    for row in info.get('candidates',[]):
+        if mechanism is not None and row.get('mechanism')!=mechanism:continue
+        env=row.get('environment_admission')
+        if not env:continue
+        output(dict(mechanism=row['mechanism'],environment=env,
+                    message=env['environment_message'],qualification_granted=env['qualification_granted']))
 def parser():
     p=argparse.ArgumentParser(prog='dcatpfi-registry');p.add_argument('--metadata',default=os.environ.get('DCAT_METADATA',str(Path(__file__).with_name('metadata.json'))));p.add_argument('--l3-registry',default=os.environ.get('DCAT_L3'))
     commands=p.add_subparsers(dest='action',required=True)
@@ -72,7 +79,7 @@ def main(argv=None):
                 groups.setdefault(m['class_id'],[]).append(dict(m,record=record,**deployment_view(record)))
             if a.json:output(dict(session=s,groups=groups))
             else:
-                print(session_line(info))
+                print(session_line(info));environment_lines(info)
                 for group,rows in groups.items():
                     print(group)
                     for r in rows:print('  '+r['mechanism']+'  '+r['applicability'])
@@ -83,13 +90,14 @@ def main(argv=None):
             from demoncat.runtime.vllm_ascend.worker_extension.product_policy import notices
             data=dict(meta,session=s,registration=record,warnings=notices(meta['mechanism']),**deployment_view(record))
             if a.json:output(data)
-            else:print(session_line(info));output(data)
+            else:print(session_line(info));environment_lines(info,meta['mechanism']);output(data)
             return 0
         if a.action=='enable':
             if a.check:raise Refusal('CHECK_REQUIRES_PHASE_B')
             record=by.get(meta['mechanism'])
             if record and effect_absent(record):raise Refusal('EFFECT_NOT_ESTABLISHED_E0')
             allowed={'FORMAL_PASS'} if info['mode']=='PRODUCT_REGISTERED' else {'FORMAL_PASS','CPU_PASSED','DEV_VERIFIED'}
+            if (record or {}).get('live_projection_only') is True:allowed={'UNVERIFIED_ENVIRONMENT'}
             if not record or record['implementation_status'] not in allowed or record.get('applicability') not in ('AVAILABLE','ACCEPTANCE_REQUIRED') or meta['mechanism'] not in available:raise Refusal('PRODUCT_NOT_REGISTERED_OR_NOT_APPLICABLE')
         if a.action=='disable' and meta:
             # Never close an unrelated active mechanism by passing a display-only name.
@@ -97,7 +105,7 @@ def main(argv=None):
             name=active.get('mechanism')
             if name!=meta['mechanism']:raise Refusal('ACTIVE_MECHANISM_UNPROVEN_OR_MISMATCH')
         response=sessions.invoke(a.product_cli,info['socket_path'],a.action,meta['mechanism'] if a.action=='enable' else None)
-        if not a.json:print(session_line(info))
+        if not a.json:print(session_line(info));environment_lines(info,meta['mechanism'] if meta else None)
         from demoncat.runtime.vllm_ascend.worker_extension.product_policy import notices
         output(dict(response,session=s,mechanism=meta['mechanism'] if meta else None,
             warnings=notices(meta['mechanism']) if meta and a.action=='enable' else []));return 0

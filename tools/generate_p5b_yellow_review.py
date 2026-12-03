@@ -27,7 +27,7 @@ def generate(registration, output):
     if set(sections) != {r['mechanism'] for r in records}:
         raise ValueError('P5_B_CFE_EXACT_NAME_SET_REQUIRED')
     lines = ['# P5-B：49 项正式路径命令审视', '',
-        '本包供黄区用自己的 dcat ELF 确认命令格式、CFE、提示和返回码。'
+        '本包按旧版 CFE 接入。黄区使用自己的 patched 旧版 dcat ELF 确认命令格式、CFE、提示和返回码。'
         '蓝区已验证的是包内精确 A2 / vLLM 0.26 / Qwen3.8 W8A8 / TP2 组合；'
         '不能把 A3 或 V4 当成已登记，不能改硬件/模型字段借用登记。', '',
         '## 取件和接入', '',
@@ -35,7 +35,7 @@ def generate(registration, output):
         '2. 可信部署初始化器按主包 r7-formal-integration.md 安装固定 SHA 的 formal-registry.json。'
         '宿主保留鉴权；CLI 不创建信任、不能安装验收许可或登记。',
         '3. 设置 `DCAT_L3=/可信目录/l3.json`、`DCAT_SOCKET=/可信会话/session.sock`，'
-        '将 registered.cfe 放在补丁旧版入口同目录，使用宿主绝对路径 '
+        '用 merge_cfe.py --check 核对后将 registered.cfe 追加到入口同目录 cfe.cnf，保留旧配置备份；使用宿主绝对路径 '
         '`/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat "<cmd>"`。'
         '不覆盖 /usr/local/bin/dcat；宿主 registry 通过可信 Unix socket 连接容器服务。',
         '4. 正式组合使用 PRODUCT_REGISTERED，不安装临时验收许可；身份不匹配应被拒绝。'
@@ -64,7 +64,7 @@ def generate(registration, output):
             f"profile：`{env['profile']}`；class：`{record['class_id']}`。",
             '已验证范围：`' + json.dumps(record['validated_range'], ensure_ascii=False) + '`。'
             '正式服务策略由当前 capabilities 返回；范围放行不等于所有范围均已实测。', '',
-            '```text', 'show ' + name, 'inject ' + name, 'query ' + name, 'clean ' + name, '```', '']
+            '```sh', *['dcat "'+verb+' '+name+'"' for verb in ('show','inject','query','clean')], '```', '']
     lines += ['## 特殊要求', '',
         '- 15.alias_detach 已恢复为本轮 49 项之一；只免除 fault logits/hidden 可重复要求，命中指纹、消费者、每循环效果及 OFF/health 精确恢复仍保留。',
         '- Batch 只在至少两个真实请求同处一个 decode 批次时触发；B1 跳过，恢复金丝雀必须串行。',
@@ -76,6 +76,10 @@ def generate(registration, output):
     output.mkdir(parents=True)
     for name in ('l3.json', 'registered.cfe'):
         shutil.copyfile(registration / name, output / name)
+    repo=Path(__file__).resolve().parents[1]
+    for source in ('tools/merge_cfe.py','tools/legacy_dcat_demo.py','tools/legacy-cfe-bin/dcatpfi-registry',
+                   'docs/worker_core_v1/q38_a2_full_20261201/legacy-cfe-integration.md'):
+        shutil.copyfile(repo/source,output/Path(source).name)
     (output / 'commands-49.md').write_text('\n'.join(lines), encoding='utf8', newline='\n')
     proof = dict(status='P5_B_49_NAME_SYNTAX_REVIEW_ONLY', records=49,
         authority_registry_sha256=authority_sha, a3_qualification_granted=False,

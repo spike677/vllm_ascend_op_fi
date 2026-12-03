@@ -138,7 +138,15 @@ def control(worker, action, payload, *, operator):
         return dict(proof, mechanism=name)
     if action == 'audit':
         if payload: raise ValueError('SUITE_AUDIT_NO_OPTIONS')
-        return idle(worker)
+        result=idle(worker)
+        from ..formal_registration import audit_environment
+        environment=audit_environment(worker)
+        if environment is not None:result['environment_admission']=environment
+        return result
+    if action == 'environment_audit':
+        if payload:raise ValueError('QWEN38_ENVIRONMENT_AUDIT_NO_OPTIONS')
+        from ..formal_registration import audit_environment
+        return audit_environment(worker)
     if action == 'boundary':
         import torch
         from ..serving_context import require

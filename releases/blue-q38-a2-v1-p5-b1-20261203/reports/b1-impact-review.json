@@ -1,0 +1,164 @@
+{
+  "before_implementation_sha256": "1d79ef9f6f404f8fd9cd04321daffe52c4481f7bf30c360a1005153db1b12fad",
+  "after_implementation_sha256": "be907447b2da08117b42d27e089276ee820a68f586b56f31298599654046b41a",
+  "unchanged": 671,
+  "changed": [
+    {
+      "path": "dcatpfi_tools/dcat_compat.py",
+      "before": {
+        "bytes": 3386,
+        "sha256": "7fa2496a380999caf4d75697393aeb7b9f7b5533e0bb43f8e36b6ece39f74bd0"
+      },
+      "after": {
+        "bytes": 3580,
+        "sha256": "1df539c62b2383a19c27d573b6c16870f4fb9439d85d3a16ea10319dfb9c5cba"
+      },
+      "impact": "仅额外参数exit2；解析/数值机制无改动"
+    },
+    {
+      "path": "dcatpfi_tools/legacy_entry.py",
+      "before": null,
+      "after": {
+        "bytes": 795,
+        "sha256": "fbda8a90edee96ce1a7d6252326571a5208722b78d821a45c3f017822b14bf03"
+      },
+      "impact": "新增蓝区模拟入口；复用解析器，仅对齐两条固定stdout"
+    },
+    {
+      "path": "dcatpfi_tools/registry.py",
+      "before": {
+        "bytes": 7909,
+        "sha256": "1909ed78a8f3b6cfe3335dfe9476ed605859ab0420a4df299d6813581ff9a0df"
+      },
+      "after": {
+        "bytes": 8545,
+        "sha256": "5b8080f5fbae6fed5e296558032182162ed0b43df286c7ddb79c6c9fc69185a7"
+      },
+      "impact": "显示环境差异和未验证资格；按实时技术检查允许或拒绝命名机制"
+    },
+    {
+      "path": "dcatpfi_tools/sessions.py",
+      "before": {
+        "bytes": 6129,
+        "sha256": "bb6fe6eb2132dd91e913ded8a7740f72345ee1d37fa95d4f0b9455e0fe8e59ab"
+      },
+      "after": {
+        "bytes": 7511,
+        "sha256": "9d210e200db322099e64c3b179b5c7b3b75dbe94c31356a43c8c5b9b588343b4"
+      },
+      "impact": "未验证会话实时投影，不改正式L3；精确身份不一致不借用资格"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/environment_admission.py",
+      "before": null,
+      "after": {
+        "bytes": 10170,
+        "sha256": "559654697ee6ac1d3ab0f58ebbca60fe23b7a49a82c482915bedbdcbd5dffe16"
+      },
+      "impact": "新增只读目标/源码/签名/ABI检查和环境差异报告，不调用模型、不加载Native"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/formal_registration.py",
+      "before": {
+        "bytes": 9044,
+        "sha256": "74f5c278e26ad0d1145dd90443ef2b6321b45aff0e3528c7406d6f51a48c5f87"
+      },
+      "after": {
+        "bytes": 11926,
+        "sha256": "a3691e33e9d073305c0e81f4427a08e123a494247e4d9f157bc606e44db133d7"
+      },
+      "impact": "v2可信登记按机制技术判定；保留原件/签名和v1；未验证资格false"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+      "before": {
+        "bytes": 3367,
+        "sha256": "3a709508f24b99dcfab36b726723717a18d262509d2b70f2fec762a09fa7b24f"
+      },
+      "after": {
+        "bytes": 3502,
+        "sha256": "69793c90e04a78e4e4bd00245b2fe4e557a29bf959a72afb87abe3364be42d06"
+      },
+      "impact": "仅附加环境报告、产品资格标志，不改变参数及范围"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py",
+      "before": {
+        "bytes": 13826,
+        "sha256": "309e5b00711b3da54fd821903af94e160880647f7dd155af4d65a86ddd7ec6db"
+      },
+      "after": {
+        "bytes": 14276,
+        "sha256": "9019cc6e964cc0546c98d8181ed70c57b757c6c69b2c1f46c049599dd189b35d"
+      },
+      "impact": "准入允许技术通过的未验证组合；逐rank一致；状态仅增加环境字段"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/product_binding.py",
+      "before": {
+        "bytes": 10359,
+        "sha256": "028167ed163271bf73cce3ab88c4ccbdf899bbbad7ce528b63e1d2c44525366e"
+      },
+      "after": {
+        "bytes": 11191,
+        "sha256": "414fdbb84a608d8d242b32abb442e0895f5e07854e79731e4de34cbcd593b891"
+      },
+      "impact": "技术拒绝项保持可见但不加载Native；attach携带环境报告"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/product_cli.py",
+      "before": {
+        "bytes": 4929,
+        "sha256": "47bc590958484401272e3da2bad0be31de89f8bbf97e5dd09d9036b6251e997a"
+      },
+      "after": {
+        "bytes": 5005,
+        "sha256": "4c33cf1a8ba66ee252ce5204ccdfccb1d6a166ccb9838fcc89061e006ee069f2"
+      },
+      "impact": "逐rank比较环境字段；技术不适用仍结构化拒绝"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/product_host.py",
+      "before": {
+        "bytes": 19221,
+        "sha256": "e3aa8d49c2fc184ae20d3cec7b50c6c29f827b72a187e06e551837cbcf0b741f"
+      },
+      "after": {
+        "bytes": 19484,
+        "sha256": "81858a58e66a61c0967ca9d24f26d2c58a603f288000076f913ebcbc7a89459f"
+      },
+      "impact": "仅记录attach环境与status输出；原request/enable/disable执行顺序不改"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/product_native.py",
+      "before": {
+        "bytes": 5518,
+        "sha256": "85f89945a313b8acb9c9cf081411b95541ed680b6cd94789918e7e70ad404c0d"
+      },
+      "after": {
+        "bytes": 5910,
+        "sha256": "356fbafa94ba900e1fe0114c23cc45d89ec48a14df8e76eb6e10ce5eb9941b4a"
+      },
+      "impact": "已审查A2 B3/B4且技术通过方可进入原CANN9.1及映射身份检查；不修改Native库"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py",
+      "before": {
+        "bytes": 10739,
+        "sha256": "61d137228066d8793106f593cba223aa246e5eb7ef09ae19fcc55a2a1f0722ee"
+      },
+      "after": {
+        "bytes": 11160,
+        "sha256": "9d749ad4b0b4f155f72f5b4b430236f8b04c19fcd250c46ae9093e3f714dc09b"
+      },
+      "impact": "audit追加只读环境信息，新增只读environment_audit"
+    }
+  ],
+  "native_identical": true,
+  "status": "REVIEWED_ADMISSION_FRONTEND_METADATA_ONLY_A2_PENDING",
+  "mechanism_source_bytes_unchanged": true,
+  "execution_lifecycle_algorithms_unchanged": true,
+  "qualification_granted": false,
+  "reference_review": "P5-B 49项完成后沿用机制证据；本次只验证新增准入、字段贯通与演示工具；未验证路径不能声称正式资格。",
+  "additional_optional_wheel": "dcatpfi-effect独立构建；其变更不进入三个产品wheel"
+}

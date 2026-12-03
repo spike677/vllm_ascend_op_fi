@@ -244,6 +244,8 @@ class ProductClient(ProductQuarantine):
                 if any(r.get('mode')!='PRODUCT_REGISTERED' for r in attached) or len(ids)!=1 or None in ids:
                     raise RuntimeError('PRODUCT_REGISTRATION_RANK_GROUP_MISMATCH')
                 self.registration=ids.pop()
+            from .environment_admission import all_rank_environment
+            self._environment_admission=all_rank_environment(attached)
             for unused in range(6):
                 observations = self._canary()
                 from .batch_canary import stable
@@ -265,11 +267,14 @@ class ProductClient(ProductQuarantine):
             except Exception as error:
                 self._quarantine(error, 'status_without_complete_rank_proof')
                 raise
-        return dict(enabled=self.enabled, requests=deepcopy(self.requests),
+        result = dict(enabled=self.enabled, requests=deepcopy(self.requests),
                     recovery=deepcopy(self.recovery), canary=deepcopy(self.canary_evidence),
                     cleanup=deepcopy(self.cleanup_evidence), product_qualified=self.registration is not None,
                     registration_sha256=self.registration, model_failure=deepcopy(self.model_failure),
                     recovery_required=self.model_failure is not None, readiness=self.readiness())
+        from .environment_admission import status_fields
+        result.update(status_fields(self))
+        return result
 
     def _collect_status(self):
         while True:

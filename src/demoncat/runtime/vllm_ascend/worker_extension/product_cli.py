@@ -10,7 +10,7 @@ def choices_from_clients(clients):
     for profile,client in sorted(clients.items()):
         rows=client.capabilities()
         if not rows or len({r.get('mechanism') for r in rows})!=1:raise ValueError('PRODUCT_CLI_RANK_CAPABILITY_MISMATCH')
-        fields=('mechanism','mode','product_qualified','range','named_variant','registration_sha256','admission_record_sha256','registration_issue','external_provider')
+        fields=('mechanism','mode','product_qualified','range','named_variant','registration_sha256','admission_record_sha256','registration_issue','external_provider','environment_status','environment_admission')
         selected={k:rows[0].get(k) for k in fields}
         if any({k:r.get(k) for k in fields}!=selected for r in rows):raise ValueError('PRODUCT_CLI_RANK_CAPABILITY_MISMATCH')
         name=selected['mechanism']
@@ -27,7 +27,7 @@ def select_product_client(clients,mechanism):
     matched=[r for r in choices if type(mechanism) is str and r['mechanism']==mechanism]
     if len(matched)!=1:raise ValueError('Choose an explicit mechanism variant')
     row=matched[0]
-    if row['status']=='PRODUCT_REGISTRATION_REFUSED':raise ValueError(row['registration_issue'])
+    if row['status'] in ('PRODUCT_REGISTRATION_REFUSED','MECHANISM_NOT_APPLICABLE'):raise ValueError(row['registration_issue'])
     return clients[row['profile']]
 
 

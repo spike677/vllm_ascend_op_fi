@@ -77,10 +77,14 @@ class PersistentProductClient(ProductClient):
             self.registration=None
             if any(r.get('mode')=='PRODUCT_REGISTERED' for r in capabilities):
                 ids={r.get('admission_record_sha256') for r in capabilities}
-                require(all(r.get('mode')=='PRODUCT_REGISTERED' and r.get('product_qualified') is True
+                require(all(r.get('mode')=='PRODUCT_REGISTERED' and (r.get('product_qualified') is True
+                    or r.get('environment_status')=='UNVERIFIED_ENVIRONMENT'
+                    and r.get('environment_admission',{}).get('technical',{}).get('applicable') is True)
                     for r in capabilities) and len(ids)==1 and None not in ids,
                     'PRODUCT_REGISTRATION_RANK_GROUP_MISMATCH')
                 self.registration=ids.pop()
+            from .environment_admission import all_rank_environment
+            self._environment_admission=all_rank_environment(capabilities)
             self.bound=True
             try:
                 self._pause();previous=None
@@ -146,10 +150,13 @@ class PersistentProductClient(ProductClient):
                 require(identities==self._failure_identities,'FAILURE_CONTROL_PROVIDER_IDENTITY_CHANGED')
                 if any(s['failure'] for s in states):
                     with self._lock:settle(self,states)
-        return dict(enabled=self.enabled,ranks=rows,recovery=deepcopy(self.recovery),
+        result = dict(enabled=self.enabled,ranks=rows,recovery=deepcopy(self.recovery),
                     canary=deepcopy(self.canary_evidence),cleanup=deepcopy(self.cleanup_evidence),
                     ingress=self.ingress.snapshot(),model_failure=deepcopy(self.model_failure),
                     readiness=self.readiness(),product_qualified=self.registration is not None,registration_sha256=self.registration)
+        from .environment_admission import status_fields
+        result.update(status_fields(self))
+        return result
 
     def readiness(self):
         unsafe=(self.model_failure or {}).get('recovery_required') is True

@@ -3,13 +3,14 @@ import argparse, base64, io, json, subprocess, hashlib, tarfile, time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;REPO=HERE.parents[1]
 paths=[]
-for folder in ['src','fault39/src','engineering_closure','fault_injection','tools','dcatpfi_tools','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118']:
+for folder in ['src','fault39/src','engineering_closure','fault_injection','tools','dcatpfi_tools','reference_host','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118','optional_effect/src']:
     paths.extend(p for p in (REPO/folder).rglob('*.py') if '__pycache__' not in p.parts)
 
 for folder in ['experiments/blue_rows14_40_38_20261201','experiments/blue_rows28_6_8_20261201','experiments/q38_a2_full_20261201']:
     paths.extend((REPO/folder).glob('*.py'));paths.extend((REPO/folder).glob('*.cpp'))
 files={p.relative_to(REPO).as_posix():p.read_bytes() for p in paths}
 files['dcatpfi_tools/metadata.json']=(REPO/'dcatpfi_tools/metadata.json').read_bytes()
+files['tools/legacy-cfe-bin/demo.sh']=(REPO/'tools/legacy-cfe-bin/demo.sh').read_bytes()
 files['experiments/q38_a2_full_20261201/execution-scope-migrated-20261202.json']=(HERE/'execution-scope-migrated-20261202.json').read_bytes()
 buf=io.BytesIO()
 with tarfile.open(fileobj=buf,mode='w:gz') as tf:
@@ -50,12 +51,21 @@ modules+=['test_product_quarantine']
 modules+=['test_profile_environment']
 modules+=['test_final_run_plan']
 modules+=['test_final_registration','test_alias_nondeterministic_review','test_formal_serial_queue','test_formal_registration','test_formal_probe','test_formal_job']
+modules+=['test_merge_cfe','test_environment_admission','test_formal_unverified','test_unverified_frontend','test_legacy_entry','test_environment_review_capture']
+modules+=['test_b1_transfer']
+modules+=['test_b1_frontend']
+modules+=['test_b1_http']
+modules+=['test_b1_demo_shell']
+modules+=['test_b1_review']
+modules+=['test_b1_control_view']
+modules+=['test_b1_measurement_archive']
+modules+=['test_reference_host']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json
 root=pathlib.Path('/tmp/rows-cpu');root.mkdir()
 with tarfile.open(fileobj=io.BytesIO(base64.b64decode(PAYLOAD)),mode='r:gz') as tf:tf.extractall(root)
-for name in ['', 'src','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118','experiments/blue_rows14_40_38_20261201','experiments/blue_rows28_6_8_20261201','experiments/q38_a2_full_20261201']:sys.path.insert(0,str(root/name))
+for name in ['', 'src','reference_host','optional_effect/src','tests/worker_extension','tests/product_tools','experiments/worker_core_v11_20261118','experiments/blue_rows14_40_38_20261201','experiments/blue_rows28_6_8_20261201','experiments/q38_a2_full_20261201']:sys.path.insert(0,str(root/name))
 import row38_product,kv_rows_product,wave_quant,external_persistent_census,parameter_provider,external_persistent_product_probe
 r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(MODULES))
 print('CPU_RESULT='+json.dumps(dict(tests=r.testsRun,failures=len(r.failures),errors=len(r.errors),skipped=len(r.skipped))))

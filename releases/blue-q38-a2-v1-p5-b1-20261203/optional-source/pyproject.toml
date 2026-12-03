@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dcatpfi-effect"
+version = "0.1.0rc1"
+description = "Optional trusted-deployment scalar effect measurements"
+requires-python = ">=3.10"
+readme = "README.md"
+
+[project.scripts]
+dcatpfi-effect = "dcatpfi_effect.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dcatpfi_effect = ["vendor-manifest.json"]
