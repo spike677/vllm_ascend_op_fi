@@ -29,3 +29,5 @@ row14/row40 的 query.events 是按真实 writer 调用记录的 call_events；r
 原始query中的PRODUCT_REGISTERED/product_qualified=true照实保留：这是已登记入口的状态，不作为本轮扩大请求范围的新增资格。范围工具和独立报告均为qualification_granted=false；long prompt、256生成、双提交的结果不得反写为正式登记通过。
 
 第七窗口中间审查：row14_int8_token_post 的3650-token长输入通过独立KV原件审查。16全注意力站点×(4次prefill+3次decode)=各rank112次调用；各rank512区域及首消费者证明、2592次区域读取，全部字节恢复，OFF/health精确、资源归零。输入分段槽位合计3653，结果有变化。证据见night-row14-long-kv-review-20261204.json，session原件SHA bc1201aee362ff17e5159e263789edb96cb7fb4f7f7b019d302869e217c3ff97。该项是扩大范围观察，不新增资格。
+
+row14长输入补齐HTTP到Worker关联：实际安装的completion/serving.py先加单prompt索引-0，input_processor.py再加8字符随机后缀；两文件SHA和源码片段见night-request-id-source-proof-20261204.json。HTTP cmpl-9b2eca45a2965dbb与两个rank的cmpl-9b2eca45a2965dbb-0-bf5310ce精确关联，见night-row14-long-http-join-20261204.json。仅适用于此单prompt、n=1和已固定源码，不按宽松字符串归一化推断任意请求。
