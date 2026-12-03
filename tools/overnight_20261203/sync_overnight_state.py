@@ -19,7 +19,7 @@ for p in sorted(root.glob('preflight-r*/docker.log')):
 print(json.dumps(out))
 """
 
-def main(path):
+def main(path, mirror=None):
     p=subprocess.run(['ssh','npu-dual','python3','-'],input=REMOTE,text=True,capture_output=True,timeout=45)
     if p.returncode:raise RuntimeError(p.stderr)
     actual=json.loads(p.stdout);state=json.loads(path.read_bytes());now=datetime.now(timezone.utc).isoformat()
@@ -38,18 +38,28 @@ def main(path):
     state['tasks']['kit_a2']=dict(status=last.get('status','PENDING'),root=last.get('root'),kit_manifest_sha256=last.get('kit_manifest_sha256'),
         latest_steps={k:v['status'] for k,v in last.get('steps_detail',{}).items()},failure_count=sum(w['status']=='FAILED' for w in actual['windows']))
     state['tasks']['kit_dry_run']=dict(status='PASSED' if actual['preflights'] and actual['preflights'][-1]['all_dry_run_steps'] and not actual['preflights'][-1]['error'] else 'PENDING',latest=actual['preflights'][-1] if actual['preflights'] else None)
-    state['tasks']['yellow_kit']['status']='RUNNING_NOT_READY'
-    for key in ('b2_candidate','architecture','model_adapter','readonly_census'):
-        state['tasks'][key]['execution_state']='PAUSED_UNTIL_KIT_READY_OWNER_DECISION'
+    latest=json.loads((path.parent.parent/'LATEST.json').read_bytes())
+    ready=latest.get('status')=='READY' and state['tasks']['yellow_kit'].get('remote_verified') is True
+    state['tasks']['yellow_kit']['status']='READY' if ready else 'RUNNING_NOT_READY'
+    if not ready:
+        for key in ('b2_candidate','architecture','model_adapter','readonly_census'):
+            state['tasks'][key]['execution_state']='PAUSED_UNTIL_KIT_READY_OWNER_DECISION'
     temp=path.with_suffix('.sync.tmp');temp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf8');temp.replace(path)
+    if mirror is not None:
+        target=mirror.with_suffix('.sync.tmp');target.write_bytes(path.read_bytes());target.replace(mirror)
     print(json.dumps(dict(active_window=state['active_window'],kit_a2=state['tasks']['kit_a2'],events=len(events)),ensure_ascii=False),flush=True)
     return state['active_window']
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--state',type=Path,required=True);p.add_argument('--watch-seconds',type=int,default=0);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--state',type=Path,required=True);p.add_argument('--mirror',type=Path);p.add_argument('--mirror-only',action='store_true');p.add_argument('--watch-seconds',type=int,default=0);a=p.parse_args()
     if not 0<=a.watch_seconds<=7200:raise ValueError('BOUNDED_STATE_WATCH_REQUIRED')
     end=time.monotonic()+a.watch_seconds
     while True:
-        active=main(a.state)
+        if a.mirror_only:
+            if a.mirror is None:raise ValueError('MIRROR_PATH_REQUIRED')
+            raw=a.state.read_bytes();state=json.loads(raw)
+            target=a.mirror.with_suffix('.mirror.tmp');target.write_bytes(raw);target.replace(a.mirror)
+            active=state.get('active_window')
+        else:active=main(a.state,a.mirror)
         if not active or time.monotonic()>=end:break
         time.sleep(10)

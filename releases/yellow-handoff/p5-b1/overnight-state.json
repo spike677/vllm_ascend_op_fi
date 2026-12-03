@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T14:15:32.472885+00:00",
+  "updated_at": "2026-12-03T15:26:30.822162+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -15,45 +15,75 @@
       "service_started": false
     },
     "yellow_kit": {
-      "status": "RUNNING"
+      "status": "READY",
+      "kit_sha256": "f10dfa70930dcc75e99fb83c4a4088e7f9c721bfdc4514d337fe48f0aa725e02",
+      "review": "releases/yellow-handoff/p5-b1/kit-independent-replay.json",
+      "handoff_commit": "717a3579dbad0ec3bb52e070750522e517c96fb2",
+      "remote_verified": true
     },
     "kit_cpu": {
       "status": "PASSED",
-      "tests": 6,
-      "nodevice": "preflight-r2; T0-T10 dry-run; exit 0"
+      "tests": 7,
+      "evidence": "releases/yellow-handoff/p5-b1/kit-cpu-r5.json",
+      "kit_manifest_sha256": "ecfc2df5bf7c3f8ffde4d4fb87a8a1c0ee918ddc4afc0cad581eae15737f38cf"
     },
     "kit_a2": {
-      "status": "RUNNING",
-      "kit_manifest_sha256": "72084c7d1f96867ec57e4a608b5043f1fa565bfe8cf4b06eec407e79cb74f949",
-      "dcat_directory": "/opt/tool_0113_kitcheck/dcat",
-      "venv": "/opt/dcatpfi-kitcheck/venv312",
-      "socket_root": "/run/dcat-kitcheck-kitcheck-r2"
+      "status": "PASSED",
+      "root": "/home/dcat-overnight-20261203/kitcheck-r5",
+      "kit_manifest_sha256": "ecfc2df5bf7c3f8ffde4d4fb87a8a1c0ee918ddc4afc0cad581eae15737f38cf",
+      "latest_steps": {
+        "host_setup": "PASSED",
+        "start_service": "PASSED",
+        "T0": "PASSED",
+        "T1": "PASSED",
+        "T2": "PASSED",
+        "T3": "PASSED",
+        "T4": "PASSED",
+        "T5": "PASSED",
+        "T6": "PASSED",
+        "T7": "PASSED",
+        "rollback": "PASSED"
+      },
+      "failure_count": 3
     },
     "b2_candidate": {
       "status": "CPU_PASSED_NOT_RELEASED",
       "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-cpu-20261203.json",
-      "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852"
+      "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852",
+      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "architecture": {
       "status": "DRAFT_READY",
-      "path": "docs/worker_core_v1/q38_a2_full_20261201/v11-architecture-draft-20261204.md"
+      "path": "docs/worker_core_v1/q38_a2_full_20261201/v11-architecture-draft-20261204.md",
+      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "model_adapter": {
       "status": "CPU_PASSED_NOT_RELEASED",
       "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-cpu-20261203.json",
-      "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852"
+      "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852",
+      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "readonly_census": {
-      "status": "PENDING"
+      "status": "PENDING",
+      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "range_smoke": {
-      "status": "PENDING"
+      "status": "PREPARING"
     },
     "v2_lite": {
       "status": "PENDING"
+    },
+    "kit_dry_run": {
+      "status": "PASSED",
+      "latest": {
+        "root": "/home/dcat-overnight-20261203/preflight-r5",
+        "log_sha256": "8ce5f2ce2a7c0a44fd25230a11ab083b76860d6f7aec50531c68a257a1b006f9",
+        "all_dry_run_steps": true,
+        "error": false
+      }
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/kitcheck-r2",
+  "active_window": null,
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -136,6 +166,1460 @@
         }
       ],
       "service_started": false
+    },
+    {
+      "phase": "after-kit",
+      "time": "2026-12-03T14:16:46.762699+00:00",
+      "status": "PASSED",
+      "manifest_sha256": "bcf9a5be9be505991aa6598b1a5c41bfd092b76f41545e123c3c6eda6992b7f6",
+      "files": [
+        {
+          "path": "demo/cfe.cnf",
+          "expected": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "actual": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "passed": true
+        },
+        {
+          "path": "demo/dcat",
+          "expected": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "actual": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "passed": true
+        },
+        {
+          "path": "demo/dcatpfi-registry",
+          "expected": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "actual": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "passed": true
+        },
+        {
+          "path": "demo/demo.sh",
+          "expected": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "actual": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "passed": true
+        },
+        {
+          "path": "demo/input.tar.gz",
+          "expected": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "actual": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "passed": true
+        },
+        {
+          "path": "demo/launch-demo.py",
+          "expected": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "actual": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b-review.json",
+          "expected": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "actual": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b1-review.json",
+          "expected": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "actual": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "passed": true
+        },
+        {
+          "path": "demo/prepare.json",
+          "expected": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "actual": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "passed": true
+        },
+        {
+          "path": "demo/start_b1.py",
+          "expected": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "actual": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.json",
+          "expected": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "actual": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.md",
+          "expected": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "actual": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "passed": true
+        }
+      ],
+      "service_started": false
+    },
+    {
+      "phase": "after-kit",
+      "time": "2026-12-03T14:27:39.808483+00:00",
+      "status": "PASSED",
+      "manifest_sha256": "bcf9a5be9be505991aa6598b1a5c41bfd092b76f41545e123c3c6eda6992b7f6",
+      "files": [
+        {
+          "path": "demo/cfe.cnf",
+          "expected": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "actual": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "passed": true
+        },
+        {
+          "path": "demo/dcat",
+          "expected": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "actual": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "passed": true
+        },
+        {
+          "path": "demo/dcatpfi-registry",
+          "expected": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "actual": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "passed": true
+        },
+        {
+          "path": "demo/demo.sh",
+          "expected": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "actual": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "passed": true
+        },
+        {
+          "path": "demo/input.tar.gz",
+          "expected": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "actual": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "passed": true
+        },
+        {
+          "path": "demo/launch-demo.py",
+          "expected": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "actual": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b-review.json",
+          "expected": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "actual": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b1-review.json",
+          "expected": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "actual": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "passed": true
+        },
+        {
+          "path": "demo/prepare.json",
+          "expected": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "actual": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "passed": true
+        },
+        {
+          "path": "demo/start_b1.py",
+          "expected": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "actual": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.json",
+          "expected": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "actual": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.md",
+          "expected": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "actual": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "passed": true
+        }
+      ],
+      "service_started": false
+    },
+    {
+      "phase": "after-kit",
+      "time": "2026-12-03T14:43:45.517259+00:00",
+      "status": "PASSED",
+      "manifest_sha256": "bcf9a5be9be505991aa6598b1a5c41bfd092b76f41545e123c3c6eda6992b7f6",
+      "files": [
+        {
+          "path": "demo/cfe.cnf",
+          "expected": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "actual": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "passed": true
+        },
+        {
+          "path": "demo/dcat",
+          "expected": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "actual": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "passed": true
+        },
+        {
+          "path": "demo/dcatpfi-registry",
+          "expected": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "actual": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "passed": true
+        },
+        {
+          "path": "demo/demo.sh",
+          "expected": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "actual": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "passed": true
+        },
+        {
+          "path": "demo/input.tar.gz",
+          "expected": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "actual": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "passed": true
+        },
+        {
+          "path": "demo/launch-demo.py",
+          "expected": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "actual": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b-review.json",
+          "expected": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "actual": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b1-review.json",
+          "expected": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "actual": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "passed": true
+        },
+        {
+          "path": "demo/prepare.json",
+          "expected": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "actual": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "passed": true
+        },
+        {
+          "path": "demo/start_b1.py",
+          "expected": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "actual": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.json",
+          "expected": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "actual": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.md",
+          "expected": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "actual": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "passed": true
+        }
+      ],
+      "service_started": false
+    },
+    {
+      "phase": "after-kit",
+      "time": "2026-12-03T15:21:10.666312+00:00",
+      "status": "PASSED",
+      "manifest_sha256": "bcf9a5be9be505991aa6598b1a5c41bfd092b76f41545e123c3c6eda6992b7f6",
+      "files": [
+        {
+          "path": "demo/cfe.cnf",
+          "expected": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "actual": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "passed": true
+        },
+        {
+          "path": "demo/dcat",
+          "expected": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "actual": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "passed": true
+        },
+        {
+          "path": "demo/dcatpfi-registry",
+          "expected": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "actual": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "passed": true
+        },
+        {
+          "path": "demo/demo.sh",
+          "expected": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "actual": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "passed": true
+        },
+        {
+          "path": "demo/input.tar.gz",
+          "expected": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "actual": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "passed": true
+        },
+        {
+          "path": "demo/launch-demo.py",
+          "expected": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "actual": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b-review.json",
+          "expected": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "actual": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b1-review.json",
+          "expected": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "actual": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "passed": true
+        },
+        {
+          "path": "demo/prepare.json",
+          "expected": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "actual": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "passed": true
+        },
+        {
+          "path": "demo/start_b1.py",
+          "expected": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "actual": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.json",
+          "expected": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "actual": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.md",
+          "expected": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "actual": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "passed": true
+        }
+      ],
+      "service_started": false,
+      "remote_close_reference": {
+        "root": "/home/dcat-overnight-20261203/kitcheck-r5",
+        "ended_at": "2026-12-03T15:21:26.307389+00:00",
+        "window_sha256": "be9a05409da004c999ba5abd512f88fa35c7e9beec744b9862a5a4a96c1f6676"
+      },
+      "clock_note": "Local and remote clock timestamps differ; this hash check executed after remote closure was confirmed."
     }
-  ]
+  ],
+  "windows": [
+    {
+      "status": "FAILED",
+      "started_at": "2026-12-03T14:10:18.572284+00:00",
+      "home_free_before": 159388725248,
+      "kit_manifest_sha256": "72084c7d1f96867ec57e4a608b5043f1fa565bfe8cf4b06eec407e79cb74f949",
+      "config_sha256": "4b8ec79bcb69dab10de6cbb4b631cbc92295a331826ddd396f8fb3710e5036eb",
+      "steps": [
+        {
+          "script": "host_setup.sh",
+          "exit": 0,
+          "log_sha256": "286f5f94c6af18e9b4935f19bd7684ca706f8a5ca64c03b19095c31eef697392"
+        },
+        {
+          "script": "start_service.sh",
+          "exit": 1,
+          "log_sha256": "f1e06cea77a9dea0861133a7d4629521b21652060abcff45f3e37af11f9a1f2d"
+        }
+      ],
+      "error": "ValueError('KIT_STEP_FAILED:start_service.sh')",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/dcat-overnight-20261203/kit_window.py\", line 72, in run\n    if p.returncode:raise ValueError('KIT_STEP_FAILED:'+script)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: KIT_STEP_FAILED:start_service.sh\n",
+      "rollback_exit": 0,
+      "ended_at": "2026-12-03T14:16:53.313610+00:00",
+      "isolation_removed": true,
+      "cfe_restored": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/kitcheck-r2",
+      "window_sha256": "e5bcccc2fe1b6ed0655ba975f64c293e050cb0d105728b0d6d96464006042dc2",
+      "steps_detail": {
+        "host_setup": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:10:18.756096+00:00",
+          "ended_at": "2026-12-03T14:10:26.908344+00:00",
+          "evidence": {
+            "raw/3-venv-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/0-cfe-check.json": "a33e349d6754aeacf7b97d8e1bf2233cd39c5a2e9aa635eb57fd5f3496266702",
+            "raw/1-cfe-merge.json": "2ba2c45a6e451808896b4fe1fdcd4ba48ddacc1819358b6f6d8909755307e2a4",
+            "raw/1-cfe-merge.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/2-create-venv.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/4-host-wheel-install.stdout": "5a1aa68cd22814657adf6bb50c48461590dbf10912080f25b08179f3ee863cb2",
+            "raw/4-host-wheel-install.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-venv-version.json": "7981ca64bd7c764c2bf5b5f6a8961e95bee39fe24797f3d0b3cb3ab7053d9367",
+            "raw/1-cfe-merge.stdout": "4c182d27b7fe0b40db0d014adb206779bb52d35e2539ce21cabdc16c9353c5c7",
+            "raw/2-create-venv.json": "df257c19520d55072f45d302234138d1a430263b9664bb529e1beb65882710c3",
+            "raw/2-create-venv.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-venv-version.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/4-host-wheel-install.json": "22f007cf054a0ea0bef7db1a7398402d642009b3665bd402b4a695681ec54d6e",
+            "raw/0-cfe-check.stdout": "46d65cc15e2134c80ca1f85a4f74dd91e0bbe7ec1dc7e81ede8ff12e02426dec",
+            "raw/0-cfe-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "start_service": {
+          "status": "FAILED",
+          "started_at": "2026-12-03T14:10:27.133889+00:00",
+          "ended_at": "2026-12-03T14:16:50.618712+00:00",
+          "reason": "KIT_START_FAILED:Traceback (most recent call last):\n  File \"/kit/kit_probe.py\", line 75, in run\n    report['configuration']=kit('configure',dict(mechanisms=names,censuses=census,canary_tokens=captured[0][0]['tokens'],\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/kit/kit_probe.py\", line 36, in kit\n    if any(r.get('status')=='REFUSED' for r in rows):raise ValueError('KIT_STRUCTURED_REFUSAL:'+json.dumps(rows))\n                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: KIT_STRUCTURED_REFUSAL:[{\"rank\": 0, \"status\": \"REFUSED\", \"error_type\": \"ContextRefused\", \"reason\": \"PRODUCT_NATIVE_LOADED_CANN91_UNPROVEN:libascendcl.so\"}, {\"rank\": 1, \"status\": \"REFUSED\", \"error_type\": \"ContextRefused\", \"reason\": \"PRODUCT_NATIVE_LOADED_CANN91_UNPROVEN:libascendcl.so\"}]\n"
+        },
+        "rollback": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:16:50.875011+00:00",
+          "ended_at": "2026-12-03T14:16:53.187720+00:00",
+          "evidence": {
+            "raw/7-stop-container.json": "bb14aaedcb6cb8953fe08714dd00679ed6a07f2af8098008bc94ed2a01415f1b",
+            "raw/7-stop-container.stdout": "c1593bc0514413e4c3fc95231e32c0403140792434bf6cdea057bf357ac8c108",
+            "raw/7-stop-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      "service_status": "FAILED",
+      "service_error": "Traceback (most recent call last):\n  File \"/kit/kit_probe.py\", line 75, in run\n    report['configuration']=kit('configure',dict(mechanisms=names,censuses=census,canary_tokens=captured[0][0]['tokens'],\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/kit/kit_probe.py\", line 36, in kit\n    if any(r.get('status')=='REFUSED' for r in rows):raise ValueError('KIT_STRUCTURED_REFUSAL:'+json.dumps(rows))\n                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: KIT_STRUCTURED_REFUSAL:[{\"rank\": 0, \"status\": \"REFUSED\", \"error_type\": \"ContextRefused\", \"reason\": \"PRODUCT_NATIVE_LOADED_CANN91_UNPROVEN:libascendcl.so\"}, {\"rank\": 1, \"status\": \"REFUSED\", \"error_type\": \"ContextRefused\", \"reason\": \"PRODUCT_NATIVE_LOADED_CANN91_UNPROVEN:libascendcl.so\"}]\n",
+      "service_sha256": "44ab671e68a3a79cdc4a47c4141d99bebe1f82b1affcb39b1e286a954351d167"
+    },
+    {
+      "status": "FAILED",
+      "started_at": "2026-12-03T14:21:28.596731+00:00",
+      "home_free_before": 159295512576,
+      "kit_manifest_sha256": "c888484122cb6c87e2fe575c46c814542a31f1a59bf2d35642860d9cb3620c25",
+      "config_sha256": "c810c13a5e43f9f48726df6bde2bd139e46dd16f98a5c1211c0ee9d43b8d1fa1",
+      "steps": [
+        {
+          "script": "host_setup.sh",
+          "exit": 0,
+          "log_sha256": "deec06d93fc4ec2dc533ae32cc6a6485210717c7f21bda98def3994e71aa41bb"
+        },
+        {
+          "script": "start_service.sh",
+          "exit": 1,
+          "log_sha256": "ab6d6f3b4ab6ba4b2e308fc55ddf8a79c0000ffaf6f15b180810424dbe2163a8"
+        }
+      ],
+      "error": "ValueError('KIT_STEP_FAILED:start_service.sh')",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/dcat-overnight-20261203/kit_window.py\", line 72, in run\n    if p.returncode:raise ValueError('KIT_STEP_FAILED:'+script)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: KIT_STEP_FAILED:start_service.sh\n",
+      "rollback_exit": 0,
+      "ended_at": "2026-12-03T14:27:18.563589+00:00",
+      "isolation_removed": true,
+      "cfe_restored": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/kitcheck-r3",
+      "window_sha256": "18c020ec99decf01aaac80803432ffcfaf1b4f83cc52f33ca3d873040de6b4a3",
+      "steps_detail": {
+        "host_setup": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:21:28.781954+00:00",
+          "ended_at": "2026-12-03T14:21:31.940078+00:00",
+          "evidence": {
+            "raw/2-venv-version.json": "ab7bcac72950fcd673ffe7576a6595ebc8299fcd9383b34979e2ffff7483f9f3",
+            "raw/0-cfe-check.json": "01d53711bccb2efd6e2babf079b937786fa18191f1e4776dedf5d06318298984",
+            "raw/3-host-wheel-install.json": "487f3bb507f3cbcce1e70520e0ff54d58b96347c3392ab0213db7d74ee34f09f",
+            "raw/1-cfe-merge.json": "9956b85b68cc70fd5711527c830182883133f871fbea56686a2f0ff82bd1edc3",
+            "raw/1-cfe-merge.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-host-wheel-install.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/2-venv-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-host-wheel-install.stdout": "0073e313c0cc12f8216ebe56b8351ca3c365b2dc43769cb7e04c64bac306c2b7",
+            "raw/2-venv-version.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/1-cfe-merge.stdout": "ca176d522b99bb9ef478a2cf89b9669aeaf7fcc83698ac239121697e0bdec035",
+            "raw/0-cfe-check.stdout": "46d65cc15e2134c80ca1f85a4f74dd91e0bbe7ec1dc7e81ede8ff12e02426dec",
+            "raw/0-cfe-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "start_service": {
+          "status": "FAILED",
+          "started_at": "2026-12-03T14:21:32.145756+00:00",
+          "ended_at": "2026-12-03T14:27:14.724193+00:00",
+          "reason": "KIT_START_FAILED:e \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 117, in post\n    with urllib.request.urlopen(req,timeout=timeout) as response:return json.load(response)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/kit/kit_probe.py\", line 79, in run\n    report['installed_workers']=ex.collective_rpc('installed_wheel_origins');report['status']='SERVING';save()\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 125, in collective_rpc\n    reply=self.post('/collective_rpc',dict(method=method,args=args,kwargs=kwargs or {},timeout=timeout),timeout=timeout+30)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 122, in post\n    raise RuntimeError('HTTP_REQUEST_FAILED:'+json.dumps(dict(path=path,status=error.code,\nRuntimeError: HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\"error\\\":{\\\"message\\\":\\\"Call to collective_rpc method failed: Worker failed with error 'INSTALLED_WHEEL_IMPORT_SHADOWED:dcatpfi_tools:<path>', please check the stack trace above for the root cause\\\",\\\"type\\\":\\\"InternalServerError\\\",\\\"param\\\":null,\\\"code\\\":500}}\", \"body_truncated\": false}\n"
+        },
+        "rollback": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:27:14.956003+00:00",
+          "ended_at": "2026-12-03T14:27:15.413735+00:00",
+          "evidence": {}
+        }
+      },
+      "service_status": "FAILED",
+      "service_error": "Traceback (most recent call last):\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 117, in post\n    with urllib.request.urlopen(req,timeout=timeout) as response:return json.load(response)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 215, in urlopen\n    return opener.open(url, data, timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 521, in open\n    response = meth(req, response)\n               ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 630, in http_response\n    response = self.parent.error(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 559, in error\n    return self._call_chain(*args)\n           ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 492, in _call_chain\n    result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/urllib/request.py\", line 639, in http_error_default\n    raise HTTPError(req.full_url, code, msg, hdrs, fp)\nurllib.error.HTTPError: HTTP Error 500: Internal Server Error\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/kit/kit_probe.py\", line 79, in run\n    report['installed_workers']=ex.collective_rpc('installed_wheel_origins');report['status']='SERVING';save()\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 125, in collective_rpc\n    reply=self.post('/collective_rpc',dict(method=method,args=args,kwargs=kwargs or {},timeout=timeout),timeout=timeout+30)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/source/experiments/worker_core_v11_20261118/product_http_probe.py\", line 122, in post\n    raise RuntimeError('HTTP_REQUEST_FAILED:'+json.dumps(dict(path=path,status=error.code,\nRuntimeError: HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\"error\\\":{\\\"message\\\":\\\"Call to collective_rpc method failed: Worker failed with error 'INSTALLED_WHEEL_IMPORT_SHADOWED:dcatpfi_tools:<path>', please check the stack trace above for the root cause\\\",\\\"type\\\":\\\"InternalServerError\\\",\\\"param\\\":null,\\\"code\\\":500}}\", \"body_truncated\": false}\n",
+      "service_sha256": "207dac23a95547a05305d5dd22502983a7fa81ed4a1f90e713fd1a1dcccc0287"
+    },
+    {
+      "status": "FAILED",
+      "started_at": "2026-12-03T14:31:45.907479+00:00",
+      "home_free_before": 159222800384,
+      "kit_manifest_sha256": "15abc8a96cebba8a005e3c53e094427180687e8dd82869d294e6078f4a807bc7",
+      "config_sha256": "59f42c2eadbaf0a40dff5a39833adcc3692aa187a6749eae6eec5612abd01250",
+      "steps": [
+        {
+          "script": "host_setup.sh",
+          "exit": 0,
+          "log_sha256": "9100270e83ec1131d6a27c4e154b3b9b1298fc59d6db1c21ffdc6198ce2aa920"
+        },
+        {
+          "script": "start_service.sh",
+          "exit": 1,
+          "log_sha256": "5b32456214734d9b90b3821cb9f06109b30881a34f429d721d2e325a247268f5"
+        }
+      ],
+      "error": "ValueError('KIT_STEP_FAILED:start_service.sh')",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/dcat-overnight-20261203/kit_window.py\", line 72, in run\n    if p.returncode:raise ValueError('KIT_STEP_FAILED:'+script)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: KIT_STEP_FAILED:start_service.sh\n",
+      "rollback_exit": 0,
+      "ended_at": "2026-12-03T14:43:40.559114+00:00",
+      "isolation_removed": true,
+      "cfe_restored": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/kitcheck-r4",
+      "window_sha256": "7b70667700c1556b04257292e85bd1eb7883aae5fe1c2de597365110542f95e4",
+      "steps_detail": {
+        "host_setup": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:31:46.089222+00:00",
+          "ended_at": "2026-12-03T14:31:49.203807+00:00",
+          "evidence": {
+            "raw/2-venv-version.json": "3e692236304a993701e0a63cafa2bbb3fa4e35dc150588bef21552431e6e86e7",
+            "raw/0-cfe-check.json": "153034e5cd9f98ea63544dac5b307bf27b8b0362c9b5974191a474c04c1796f8",
+            "raw/3-host-wheel-install.json": "55b27855a22d35933a9aa718c06375f82d46acc925c022a937e926d4f940ec32",
+            "raw/1-cfe-merge.json": "8642c2839977664df57ea622c64f647c80b69cd3708eaaf18914462600b98da8",
+            "raw/1-cfe-merge.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-host-wheel-install.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/2-venv-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-host-wheel-install.stdout": "0073e313c0cc12f8216ebe56b8351ca3c365b2dc43769cb7e04c64bac306c2b7",
+            "raw/2-venv-version.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/1-cfe-merge.stdout": "3c02b63c02a2dad1e140fc35496cfe5e4d731b9d5ef7eab77a5c97e881ec0194",
+            "raw/0-cfe-check.stdout": "46d65cc15e2134c80ca1f85a4f74dd91e0bbe7ec1dc7e81ede8ff12e02426dec",
+            "raw/0-cfe-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "start_service": {
+          "status": "FAILED",
+          "started_at": "2026-12-03T14:31:49.408415+00:00",
+          "ended_at": "2026-12-03T14:42:54.544414+00:00",
+          "reason": "KIT_READY_TIMEOUT"
+        },
+        "rollback": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:42:54.760601+00:00",
+          "ended_at": "2026-12-03T14:43:40.448247+00:00",
+          "evidence": {
+            "raw/10-stop-container.json": "68e423d22e765a234a99f67de4baee1a1b57db3dd4f466ff48ec258ec2687ffb",
+            "raw/10-stop-container.stdout": "4e5bd92002c7a2a125858c72ee1406d22a4593327dc610aeba9cc56a9830f975",
+            "raw/10-stop-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      "service_status": "SERVING",
+      "service_error": null,
+      "service_sha256": "705fbc9d52c01c08bde2e6816838ef00aa153f71a59f1be49137a1d834b36e94"
+    },
+    {
+      "status": "PASSED",
+      "started_at": "2026-12-03T14:45:08.195006+00:00",
+      "home_free_before": 159142100992,
+      "kit_manifest_sha256": "ecfc2df5bf7c3f8ffde4d4fb87a8a1c0ee918ddc4afc0cad581eae15737f38cf",
+      "config_sha256": "3d865043b6a38396d1923e0142ddf429bcfd0d872f1ab525e61bed01784bca1e",
+      "steps": [
+        {
+          "script": "host_setup.sh",
+          "exit": 0,
+          "log_sha256": "dc0b111abffeb53df998216d559e2916a73126aff056560fe71727892c6a5bee"
+        },
+        {
+          "script": "start_service.sh",
+          "exit": 0,
+          "log_sha256": "1bf3af85090cc31f23d2c672635879e977ce2aad47ce97c39aefa2b68a43828e"
+        },
+        {
+          "script": "run_T0.sh",
+          "exit": 0,
+          "log_sha256": "b883b61046be2b1d6287ad1f9a4f6f4f87e1741eedbba5560783658654e588d4"
+        },
+        {
+          "script": "run_T1.sh",
+          "exit": 0,
+          "log_sha256": "c8a1895109c27a3f7073e0b251d009b1f693dd436ad03226011a8d8e8d244f66"
+        },
+        {
+          "script": "run_T2.sh",
+          "exit": 0,
+          "log_sha256": "bc783337977ba057f27661e26676558df0c73d039a86738b4968ba5ad2031f7e"
+        },
+        {
+          "script": "run_T3.sh",
+          "exit": 0,
+          "log_sha256": "c9e87ab7f8a10fb0b165802dfa362da50c75d6986554ad4f97316912ac7899b7"
+        },
+        {
+          "script": "run_T4.sh",
+          "exit": 0,
+          "log_sha256": "02ff52ba37a77233522b2c08647f25375124609ae466597cb5efdf13654a71d6"
+        },
+        {
+          "script": "run_T5.sh",
+          "exit": 0,
+          "log_sha256": "cbe130ffc581577ca91c40c91995453ee4131db1cef71e922a9d8e5dc6ad0a95"
+        },
+        {
+          "script": "run_T6.sh",
+          "exit": 0,
+          "log_sha256": "221193e758d17010a9c0e503314d371d8a57f2fc5f06d45fff920e4e60c072b1"
+        },
+        {
+          "script": "run_T7.sh",
+          "exit": 0,
+          "log_sha256": "3c250ccddac7fa54e74adc42fca93f6a68f7a4727faabcff80f07c937d8d18dc"
+        }
+      ],
+      "rollback_exit": 0,
+      "ended_at": "2026-12-03T15:21:26.307389+00:00",
+      "isolation_removed": true,
+      "cfe_restored": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/kitcheck-r5",
+      "window_sha256": "be9a05409da004c999ba5abd512f88fa35c7e9beec744b9862a5a4a96c1f6676",
+      "steps_detail": {
+        "host_setup": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:45:08.377330+00:00",
+          "ended_at": "2026-12-03T14:45:11.491427+00:00",
+          "evidence": {
+            "raw/2-venv-version.json": "3ddfba55f424c51bffa6be5faa96e182b3e0c68def14409c9794841da1bb72a0",
+            "raw/0-cfe-check.json": "6d3f6a3a4b08d65c44d39a0425036971bcf256c1e8abb333c21dd401a5d4a972",
+            "raw/3-host-wheel-install.json": "1a01f899e7ffd64434201a2a43a9345f732cf92fb5eec0e58a60499704d32fad",
+            "raw/1-cfe-merge.json": "63d09ae8036fac71c1b98c5b563c621f20b399a8affdbcaf3a609fcb06693cc4",
+            "raw/1-cfe-merge.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-host-wheel-install.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/2-venv-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/3-host-wheel-install.stdout": "0073e313c0cc12f8216ebe56b8351ca3c365b2dc43769cb7e04c64bac306c2b7",
+            "raw/2-venv-version.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/1-cfe-merge.stdout": "672c392926a5048bece37028f4973830c62d0b0d50ceceac9449de7781185f0b",
+            "raw/0-cfe-check.stdout": "46d65cc15e2134c80ca1f85a4f74dd91e0bbe7ec1dc7e81ede8ff12e02426dec",
+            "raw/0-cfe-check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "start_service": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:45:11.694395+00:00",
+          "ended_at": "2026-12-03T14:58:15.435296+00:00",
+          "evidence": {
+            "raw/4-existing-container.stdout": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "raw/9-start-container.json": "693153b793472bffdee1da0c015577c8c30e49f7c670ea328f97bc13f4edce9a",
+            "raw/5-runtime-image-id.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/8-runtime-copy-libruntime.so.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/8-runtime-copy-libruntime.so.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/6-runtime-image-files.json": "8dd65639f851c80602055a9d3372c99d6eca4bd9ccbc07d9112b348d6bf97212",
+            "raw/4-existing-container.json": "126628552b605b5abf5e0bbfc27be44d3c9a3311c7e95c88f1be6f7a02dd82b4",
+            "raw/7-runtime-copy-libascendcl.so.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/9-start-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/6-runtime-image-files.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/5-runtime-image-id.stdout": "c2db3c2b4935b3a1ff75a4f408d2789b0a357af12653cf5ae76b1dc2b2f3e3ab",
+            "raw/6-runtime-image-files.stdout": "abebef9ab8f12ae4b91f70ac2fa3029b360b06f264e0451b71453774aa114660",
+            "raw/8-runtime-copy-libruntime.so.json": "a779dbf6f216502c0249b02991d2cdd002826734937fa1cdbef01ca4044df4dc",
+            "raw/4-existing-container.stderr": "86c95ac6d3cbb796a893ffc7a82cf09b57b0f6596c998eb52e2cedc2f79a0ac6",
+            "raw/5-runtime-image-id.json": "a6cbd83e38e387cad6af0a5b451a39f9e37b4c9b70ced45b33a390730d1f4611",
+            "raw/9-start-container.stdout": "86fe3be79337d301a54e993d991469e824a2d20d3e5d5821feb5ecd6c376095f",
+            "raw/7-runtime-copy-libascendcl.so.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/7-runtime-copy-libascendcl.so.json": "31b3b55aa7da4b3145139ea2625f04d52574eb878f60b037705e647852bb5691"
+          }
+        },
+        "T0": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:58:15.681208+00:00",
+          "ended_at": "2026-12-03T14:58:17.050563+00:00",
+          "evidence": {
+            "raw/12-software-model-identity.json": "01e23d3b096fb7ca3b0305ecb9b821b845b885523c112b0b249721f9be33aac8",
+            "raw/10-npu-smi.stdout": "ff99b5c79108f91a7ba41f55aa5994455e0d1b9120fe8bfc3c27a42f86a7f483",
+            "raw/10-npu-smi.json": "1d2b656dd62432159046843440eb7e570c54ad8280957a0b39dc3029d81fcbb9",
+            "raw/11-image-id.json": "e634b2e94d964bdb6c1f6c9159456fddc86f92d83b5fea00be7181830e16ad73",
+            "raw/11-image-id.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/13-cann-version-original.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/12-software-model-identity.stdout": "f3d8cd513c07abf1aa94821c2cb7d96ec33a90b2acad5f03e4ba9c4308531ac1",
+            "raw/10-npu-smi.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/12-software-model-identity.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/11-image-id.stdout": "c2db3c2b4935b3a1ff75a4f408d2789b0a357af12653cf5ae76b1dc2b2f3e3ab",
+            "raw/13-cann-version-original.json": "9d167a4e2aaa97f7b293d8061b07651fe500ea1b24eb060e503321dbf8a944ff",
+            "raw/13-cann-version-original.stderr": "707a38e9140cfb05820d293ed348f7432a90dd9ca7f49281b584c4cac3aa50f1"
+          }
+        },
+        "T1": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:58:17.282714+00:00",
+          "ended_at": "2026-12-03T14:58:17.608040+00:00",
+          "evidence": {
+            "raw/16-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/15-dcat.stdout": "a23da5aeb029064bc2712d5849fe8f3982a2331bdf712122ecad584e5ada82b6",
+            "raw/14-dcat.stdout": "79e46b52f7aa293ad3b3faea4efcb99237431097f48a3cea958c9067d6b545a6",
+            "raw/14-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/14-dcat.json": "9f47af628a8fbb8c9bc801c8e3da48a768bc9b7379115243c58f2096ede033b3",
+            "raw/15-dcat.json": "9e95775b18f7dd77865b5fa4fe15d53a0b0f1c55434e1dbcb0de066a57c1789b",
+            "raw/16-dcat.stdout": "96a131a30836f1c57a234a22115760911c50ecff33a15e5ad04fcceeab910c8a",
+            "raw/16-dcat.json": "08ca51f0736fb724413f91bef2067f9b3a580e7f7d560e272c1ac4f0b42da633",
+            "raw/15-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "T2": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T14:58:17.847845+00:00",
+          "ended_at": "2026-12-03T15:05:37.762280+00:00",
+          "evidence": {
+            "raw/38-dcat.stdout": "593608e2ffde234e43dd9a4e1c4eb02e1cbeafc188e6bf715ed05078afbdd27a",
+            "raw/18-dcat.stdout": "7da3c06d935772aaaaf35a85839a58233882bd1db5e21d7b7f9119d1dde4fc07",
+            "raw/50-dcat.json": "06c76ee4a7d50cbdb506c46ad9575c8348bc7f2123b62eac21a8cad9a796a3b2",
+            "raw/28-dcat.stdout": "fd6bc4720661acb6702c7ad843f18eced8c6a07b8809498f95f9df2a5f6f91e8",
+            "raw/23-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/53-dcat.stdout": "59fdae47cf5a89761669cb76247150cf1bf91c2118ae079793aa6ef37d30803a",
+            "raw/51-dcat.json": "ecab49cc9c8a31d2a82b631aee01970d5d78fc47099d261e1ed8b0bc691dc57d",
+            "raw/36-dcat.stdout": "aaf6a9113a2435142ac442984e2517278acc4218386c7ab907c0442ea1d457da",
+            "raw/26-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/33-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/58-dcat.json": "68f2dbe127d86553f877441b5e023330f8f1f426ec42d21a000990954ad0a665",
+            "raw/64-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/45-dcat.stdout": "de9e2b8fda4779a7c52768edbe6ece6c5fad365e3382d5fb0a3540cd326e5d72",
+            "raw/30-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/44-dcat.json": "4c91d216667da51d319a4c8d7ae3bebef3b7dab51639ef4b57068e3f47fd7a82",
+            "raw/53-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/25-dcat.json": "86895bb56b64031fec26c3d2b760583b6affb59b9754dfc14f4a7211ee854a13",
+            "raw/62-dcat.json": "2c05beb5e80a54f840065f56ac0dfd383afd6443d284d765fe7e4ff2c6fbf38a",
+            "raw/30-dcat.stdout": "e0ce8c0731c3ce6f706f8fa36153c4869ef7a817d2b4b3c79e2fa904d7d76920",
+            "raw/19-dcat.json": "672fd6ffd8ce3452d69692ade78bd851035524c276776f11c262fc71ed4443bd",
+            "raw/46-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/61-dcat.json": "a4d61a0c0c1ec3eebe641d8ed51321fc1edb685e9badd0221ab351e4f005ed7f",
+            "raw/66-dcat.stdout": "31ccc7a94bb850ca9dddcafb03b8787b2e4dc5e3ab3a9db81d8176dadcb2bb27",
+            "raw/55-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/60-dcat.json": "21c53fec5542ae67ee96859cfeb4e2e0a58390c252acd9f47819d16552212f3d",
+            "raw/39-dcat.stdout": "ac9e6496c581b68bc3ebce928f6cb3f48760b360dac907fa9038012a1fe28a12",
+            "raw/40-dcat.json": "b2ff6d2d6ccf2b9a7dafbbb5dcc93d027c114dfcf322e52f1023cd3e4bc021d4",
+            "raw/28-dcat.json": "42e4bab3b796ca9765f71b1f534ac9a61cdf61c23f6b1f396691b2dbf4d00425",
+            "raw/27-dcat.stdout": "4324b56c0fc3d6f7bba895b34bfdb855f593f0f57513c3ceac80edb958dd9892",
+            "raw/27-dcat.json": "6543e088888a5b74013c3d1f5831ec9325265eb04a61ed4ad8c2ea3ed490a9df",
+            "raw/43-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/37-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/47-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/50-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/17-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/62-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/41-dcat.json": "75ab9b3bd0b80d70c23a2116d83fb6a4cc274ec927ecefe098d8e6f9d299a6d7",
+            "raw/26-dcat.stdout": "d069146db213857bfe9f59d75c0373f9324f447b35e69ab50d3208a74b69ae52",
+            "raw/35-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/32-dcat.stdout": "17c7f383af3ec59f9bbcad297486305de47b04d440c685cbce5ecff79a4f4ebe",
+            "raw/42-dcat.json": "e09bb2394518a69cc6cfa4938fa3c052d2237a42cf74ddc3bd03b779760cd385",
+            "raw/42-dcat.stdout": "aff79ab4b807bfc26624fbc8c2b96ecca6ffd6138c173723be65c5165daaa733",
+            "raw/55-dcat.json": "173bd36bc6a66932904ec5e47b2bbaa5b4ad0a7fb0f73a17aca96181e4eafc6a",
+            "raw/49-dcat.stdout": "329a4d5fc5c9bcacc0c807718b932f284b143a3949c6191e6ca6aaa50f726976",
+            "raw/19-dcat.stdout": "f6553934156d20f299e6832b10dfb22cb4af9bf3dbb3f4d1e4a16ffa25025d6d",
+            "raw/44-dcat.stdout": "39800ea3f1d955c29663f3cee4559d918d180a77a32e3772b3ec5454538ffd21",
+            "raw/36-dcat.json": "e096a5d8bcd76f60c582fe1454d63a590d1ce35fff934fce2db3ae09c7959d02",
+            "raw/66-dcat.json": "d9a34dde6f6d216ee52b8105db40243b5a9ce7f23faef746d1ed4bbf71e3aafb",
+            "raw/45-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/57-dcat.stdout": "c12304fca2e09d6e2030badb78fd72eb8f92db7419acfb71a158e21e238a2c83",
+            "raw/24-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/65-dcat.json": "212348a4dc63cd060e6e394fdb574bc197bab4087230af659717a2fd81133b4e",
+            "raw/35-dcat.stdout": "426a6bb085f763c749d27e29d22e7e764102dbd29dbd6563c7ac5cede3ecc92e",
+            "raw/65-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/49-dcat.json": "92d2bd35a40ce850305883314e0edf3216b953ebbaa8a1355d961bb8f0dcd0fa",
+            "raw/21-dcat.json": "2c5c9a6645de25315c29fbab5b58dda5df78f7bb68b8ecb93c234b23804de922",
+            "raw/51-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/44-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/46-dcat.json": "7d30c390064778087a7aafbb4a703f01f4624dd81f724a0ce95b405023de1ac6",
+            "raw/61-dcat.stdout": "37f26d9a6646b5b23ec160c8f2a4afacbe90d5dc29761f53ca28a78af94cee58",
+            "raw/29-dcat.stdout": "3b2332838c9a53fc11ee32e51d012362f7bc5d9886c9f9fffb95b9a078f68bfe",
+            "raw/22-dcat.stdout": "a4bc42ff963b0c8939ce1c0438c688ea8810a52715d2b04a4e801414e2475ae4",
+            "raw/20-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/34-dcat.stdout": "290e11662937e6c98ea87c1a103b29c22dcc015b89cbcd97cce4852650cd5e29",
+            "raw/52-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/62-dcat.stdout": "4caf1dc4356a75922b445ab020ae35820858711113787de062937a31bca97c99",
+            "raw/47-dcat.json": "0d759a1e2edc884d25719aff8ec956d2be5d7e9a12ec20392b88612416d609e4",
+            "raw/31-dcat.stdout": "11128400e1535fa79fbda62fc2884053b2de21ed169e1f3df645d4f958992500",
+            "raw/40-dcat.stdout": "44adb063ec77fd7b8f9f70238a901dec1ad9d588a742703eefbb5f1d3a715c6e",
+            "raw/43-dcat.stdout": "f1b3a3d94e9cd7c7c40d42060c1cc62ea5d020b821f9e0bf06deadbda69846cc",
+            "raw/25-dcat.stdout": "a6cd0da1d255c1be22fe4d7287dc4093b0fe72eae3fb52bb2a75f93f904b57f4",
+            "raw/29-dcat.json": "b4d4e794dcbb45c5e308201214254f84ff5bd16f27d434d4c04cc663575004a6",
+            "raw/37-dcat.stdout": "83368741b6f55239e29f1672fa8cc5b0fb9ca365dbe7af7a02f7267e01ed42c0",
+            "raw/52-dcat.stdout": "592b3153d8c7e94c452e854522b149fc607ff0bd91ecfb96758bb06371ba1834",
+            "raw/39-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/25-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/58-dcat.stdout": "5a6bc3568aebb260e30972791baf3259b2850be1c55639515bab6ec113017940",
+            "raw/24-dcat.json": "3516558f30d1dd50c7b5645ee3fdc8e474df717588a95fadf470ef3649a05fcc",
+            "raw/20-dcat.json": "b5151e048cbe12e81a3c37be11dcbf2c602aaeaed2850de8e39d1be7498def71",
+            "raw/45-dcat.json": "bd184b6a11142e983290997f2a40ff08f9c7920d35f43dc5c8f1abec41a5f1cd",
+            "raw/29-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/22-dcat.json": "cafaad567d03d154787c626c55ed4d561104702cd8921d3db293d4f414fa0062",
+            "raw/51-dcat.stdout": "1100f97c85224c90798705f80d224c2c56451a59707644d7531e151247d7249c",
+            "raw/64-dcat.json": "fb73c3efb37b24b5b77043ed1b14e943f95b046b20edc31bd33f1e4085cb726b",
+            "raw/31-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/46-dcat.stdout": "cceeefcee3dbe1a0f4995df14f99a2cfe991ea8b709140f93a2e46cb9d287b8f",
+            "raw/17-dcat.json": "7b202165f297407717c4e9e13bc522bf74d103a4ac1784395fd60de87c68163b",
+            "raw/63-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/19-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/32-dcat.json": "6017bf32ad678b1df8dc8ec9de428340afe551b357760d74cf4183a209c6150c",
+            "raw/38-dcat.json": "d02ee62ab35b97529342f9b18771f98fea8e2663ee69932c5dbcf8cb381de241",
+            "raw/20-dcat.stdout": "e3b78daa1d8963030da67ea4bfd8e603ee8e59324d63491144ca682130e5e45f",
+            "raw/42-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/27-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/53-dcat.json": "45de923a62f6c9a207e0a4775b06073a14a2cdac4b095a8b0c2da604b909c387",
+            "raw/56-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/66-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/47-dcat.stdout": "3f2468ac514e1c7761fc88c33226559c8864ecafcc5b6b28da219afa78a6790c",
+            "raw/60-dcat.stdout": "ebb7ab0b296d2f62eae3e6b0b2dbf2da607d98e440b19e9a8e76917f9473b47c",
+            "raw/48-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/48-dcat.stdout": "5eb38681a29e93f0667a2f2a7731740cd3faff309176b7ea606c14c904ab5f1b",
+            "raw/56-dcat.stdout": "f45e766f8eda047a874d4b03a94093166e071071b5ddec06d8e4c2d413e8ce33",
+            "raw/58-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/18-dcat.json": "92f9987398d097d8f4fd57163dc6e100ca4f8f757d0b253ab655738632f49129",
+            "raw/33-dcat.json": "21cc8e745591d1fc40f9f2232795a6a395e423ed9bbe1e1f8318b9079993d37c",
+            "raw/43-dcat.json": "bae83e8662fd267e23a16bc64912880fbabc0aac91b86277cd432130e4376aa2",
+            "raw/59-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/61-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/17-dcat.stdout": "0fa00eabd6ceeef27cdfe52f0fc717d24ae5dd55dc0805710ddec007df3b76a8",
+            "raw/34-dcat.json": "36e364a15bfcf811d2f956ff128eccd653ce677f69576ae9b96a461e480d782d",
+            "raw/54-dcat.stdout": "23184fc4952acef7b5ac4d550a85b34cf5bbeb2a8825866fe1b07f4ed9f8b3f2",
+            "raw/59-dcat.stdout": "e2f3f9f48faf1186bd6519677161b1d0cfdf9f79f694e20269876be2cc0ad6df",
+            "raw/30-dcat.json": "d465f28822c05f705a0efed33cdf2722fda12452835c5358efb052f3de02289a",
+            "raw/31-dcat.json": "727b63c8260c59cd161dcac18e724d43a569bd30d1e907a957bc30452887cf6f",
+            "raw/59-dcat.json": "b6d6f7fe7fffc3b01a425597a56f192822b5e61c997e899500771a55ac353337",
+            "raw/63-dcat.stdout": "c026ff0c298b2708b94afd6855ca25d81a282f146f7b6b1b8179b365183d5036",
+            "raw/60-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/21-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/41-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/65-dcat.stdout": "68ed4fd1b62f0911bf896a44c0adc400521b758ae9ea749e1bce9c58ea9d9127",
+            "raw/57-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/22-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/48-dcat.json": "05797264dc937855991908d350349911d02f9ba07980b61b45476ebc1c0511f4",
+            "raw/40-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/49-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/34-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/21-dcat.stdout": "aef4b7ada0db17dda22416b5076242ed326b1283206e52886984d89d95c5ee55",
+            "raw/35-dcat.json": "970ca3cbf563e07d762d817776ec16763f0edc94acb0623b15076dabe0099589",
+            "raw/24-dcat.stdout": "c98a452f42e9877dd41e067a32775162373807f83f44442be65f9b5c2abdbecd",
+            "raw/54-dcat.json": "aee3d87b5fded2e88c13be08530e6ae95e621bc9f8c9c25c6f853e03b0d29201",
+            "raw/32-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/37-dcat.json": "2cc64c37f34fa1ede6da09bb4f42e68ddc95c2b94665da599e82402ee42f091c",
+            "raw/33-dcat.stdout": "12207070b9d964a1e3dea747b986cb5457508053e84d6c3c6866792f5ebc525a",
+            "raw/39-dcat.json": "66916339cec7f7a83996439e800617b99bf5392191b1e14296f662c5e72bd93b",
+            "raw/56-dcat.json": "c0a76bf730a3f0bf413c01ef833868b2602507b8c0886bf4acf8f052fc0faf99",
+            "raw/18-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/54-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/57-dcat.json": "4b6e435309c845054c3666997c2d447ab4d9f946180529eaa0169bffa8bb8710",
+            "raw/26-dcat.json": "42fc34a572e605077af971d071f7b145f91f3fea61c1139d8f1809663ed417b5",
+            "raw/64-dcat.stdout": "a38bbe3d7636a923bde0441108b8a84be560423dbf89544cdf9c8c311942a516",
+            "raw/23-dcat.stdout": "5e5ea5373d46302280b4ffae8ee0da2ba4bfe8c712ab38cb32b60142aa51b53e",
+            "raw/36-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/50-dcat.stdout": "160d825532ebe17298abd6da8fe52bc26d590c62ee9a2db3290eb5743bd0271d",
+            "raw/23-dcat.json": "d2447b86465297b51fe097be2b5a78489f9d5ed684d4cbbbec886dde251a87f2",
+            "raw/55-dcat.stdout": "d0e5dc2a2458d799d9e62eb29ac2c4b3aadec3c2ae70696178a320f105ae643b",
+            "raw/28-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/38-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/41-dcat.stdout": "33593a22e2f6a1e4c6bb31c7f880c0a7cd7927e98eb85021813b993778d1fa0d",
+            "raw/52-dcat.json": "08f35bfb527ba19d5fb92958253a0f35201c2bd35683538905d88985fa4c6ce8",
+            "raw/63-dcat.json": "d3934146a9b0d933be546eea930022c746eefa1ae684f6b8d804a4b8d104714b"
+          }
+        },
+        "T3": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T15:05:38.000194+00:00",
+          "ended_at": "2026-12-03T15:08:25.527790+00:00",
+          "evidence": {
+            "raw/70-dcat.stdout": "83746f103df5912f8b6df6f39636f288fa039c8550eb5ef59596d5fb94926699",
+            "raw/http-1796310505253123094.json": "c4b94f99fdb9761cc67901e35d5c83fa2d7140c25a56a28380f4e3e25d354405",
+            "raw/70-dcat.json": "330d5f246a461a5067931a6378ca39478ee275b3be79cca353d987d5f5441f7b",
+            "raw/http-1796310504545007747.json": "dc0c35ab198865b679a943020e343f97373075f609f5ff3a902439e143c4e16b",
+            "raw/69-dcat.json": "969cfd1336c8147ef3bea736ee457217cca88467f8c57db405df7ecabd7b00f4",
+            "raw/68-dcat.stdout": "f99c18f298ad45898bc9f3ba82220c807f002beb6116b7a46a094183afff9065",
+            "raw/67-dcat.json": "6b51bcaec4f0561aa3c6f0877ddd59af7111e603e996d3f3619b8858bfe02276",
+            "raw/67-dcat.stdout": "592b3153d8c7e94c452e854522b149fc607ff0bd91ecfb96758bb06371ba1834",
+            "raw/68-dcat.json": "2fd4661bc4d3d2b616e540c09aa4ba672e5f923365dd6bb3589a88a8e7389b47",
+            "raw/68-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/67-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/http-1796310479116232349.json": "bc6358a8b7bdc3e0460cc080c4b2ee636b5813e8dc06ff9ed6d5be81a0209373",
+            "raw/69-dcat.stdout": "d3f7eb080d1267499366d2bdd774369f4aa3f2afb24acfe64f3e5b9c7a567d21",
+            "raw/http-1796310343493878035.json": "fd13f165fa157e3888fe67ae3d50af42afa4e03ffcafe5a4e7e11f787a493d3a",
+            "raw/70-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/69-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "T4": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T15:08:25.754192+00:00",
+          "ended_at": "2026-12-03T15:12:12.430892+00:00",
+          "evidence": {
+            "raw/72-dcat.stdout": "810a16868d16b884d0b39ed7857b0673518f87bb5f58b76abd048ebbaa25bfca",
+            "raw/http-1796310533857726091.json": "3f269c646e4fe18fa320b3c676cbdc091923b5b4bb5daf37c9ef1f53294ddd2a",
+            "raw/73-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/73-dcat.stdout": "174d8e3c6f48ceb2d794821f7d9da229206dab93464e0815a121baf082c467eb",
+            "raw/73-dcat.json": "cede4288be408c7c04d47393aa3adfb9fbf00b6edeed7ff9d8b28e4831623bfd",
+            "raw/74-dcat.stdout": "0044a8c43d73c8f314b11467a7bd88b3b62754bccb5260c6ce1b032b96555f4a",
+            "raw/http-1796310731465660675.json": "9695ef875175e2b7598c7b14be10ceaa181108bf05cabf02feb1a23b492fefa3",
+            "raw/http-1796310714697429644.json": "faf0cd6cbbb92b47a0ccacc04f009d9e996754cfc88fe17a129d7ce4ed1004ce",
+            "raw/72-dcat.json": "e364779c08cde6d03fb747e7c93819051bffbfce3606c452633b028dc776cf59",
+            "raw/71-dcat.json": "91d8ffecefadbf11d0b0467382d5ee2c601166e79f952d425f2e5325f57109a3",
+            "raw/71-dcat.stdout": "3b2332838c9a53fc11ee32e51d012362f7bc5d9886c9f9fffb95b9a078f68bfe",
+            "raw/72-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/74-dcat.json": "afc0765b575fe97cc2ab4c1054a27b8a49fd5792b7839742cb8b87a7160779f1",
+            "raw/74-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/http-1796310732152436083.json": "c4b94f99fdb9761cc67901e35d5c83fa2d7140c25a56a28380f4e3e25d354405",
+            "raw/71-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "T5": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T15:12:12.647045+00:00",
+          "ended_at": "2026-12-03T15:14:35.155081+00:00",
+          "evidence": {
+            "raw/78-dcat.stdout": "7f86917c813e4721ae1dca806768d3b324e731bfcd3fb96636c6df6f04ba9c10",
+            "raw/77-dcat.stdout": "7d5259944468bd73afa0e8595c112e571e79934b47475ba5c6fc3fc0438356a3",
+            "raw/http-1796310736648610173.json": "b464f9c9dd605b2c64bae94b76c0a956cff0bf5a06ab43b935289e06e205987e",
+            "raw/78-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/77-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/77-dcat.json": "2283a463dcc193811a189e6299f7fa463078baa5603739379b7b5a7e65f4ce34",
+            "raw/75-dcat.stdout": "a4bc42ff963b0c8939ce1c0438c688ea8810a52715d2b04a4e801414e2475ae4",
+            "raw/http-1796310874875948965.json": "c4b94f99fdb9761cc67901e35d5c83fa2d7140c25a56a28380f4e3e25d354405",
+            "raw/http-1796310874173116747.json": "18bf3494b2ad052cbce3b787195064a7fc9c0efa67ecc28d6ffe6b056a0c0724",
+            "raw/75-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/http-1796310852611429135.json": "2eb171b6d08e2f86b601b24a3ab3a6e735effc830486e7ee7f986ce9efcd89bc",
+            "raw/78-dcat.json": "8d3557e06a11d694d3880591512292ebc072a12e9301fa144df1fa2bf5d8712c",
+            "raw/76-dcat.json": "5cd9cf4a5627ae0f56760ab0a5e5dd5423be085904b92feed906304297420de6",
+            "raw/76-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/76-dcat.stdout": "43d771af8d469a2ad32247612f10ddf96ec57146c0616121489b27b5ff43dc77",
+            "raw/75-dcat.json": "50efbf7d1785d3d16547ba6362e78c6c179534f8e6fd21b316d3874f9ededdf6"
+          }
+        },
+        "T6": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T15:14:35.371006+00:00",
+          "ended_at": "2026-12-03T15:16:42.833003+00:00",
+          "evidence": {
+            "raw/82-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/81-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/85-dcat.json": "f96784ef560cf59d6ec9f50438b7535118d9accf9302cc9afff2c72a0cea94b0",
+            "raw/85-dcat.stdout": "aef4b7ada0db17dda22416b5076242ed326b1283206e52886984d89d95c5ee55",
+            "raw/83-dcat.stdout": "a23da5aeb029064bc2712d5849fe8f3982a2331bdf712122ecad584e5ada82b6",
+            "raw/80-dcat.stdout": "3fe9ef7762c5b44dec05d6c495b846cb06ea78ccb1be2c0568f29ec279f06054",
+            "raw/85-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/83-dcat.json": "a74a22c0403265153dd5307bdad04d11693c3a0a47ead92b3d50baf0c9f5ffe4",
+            "raw/79-dcat.json": "d1fd55018d9ba61c835c95bdb35842e851b3d250b64dfe7c4d93c84f97e42f62",
+            "raw/80-dcat.json": "a5259ea6c4370e50148c7c59f48d2f79be0f84cb3a655ad6429afec3ba15bb10",
+            "raw/84-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/81-dcat.json": "a1828b7dc44cc49b5ed26644174e30a71e0673ba5a03a325b5b8139f6b615ca5",
+            "raw/84-dcat.json": "52e54b742de4205c5beefc868c7fb56ce006aff10cf9a8234d3cf40edb7556b2",
+            "raw/82-dcat.json": "859c5bc8dd73884bb2c50af6938f296133d7709f0b823d959ed37dfa7af49540",
+            "raw/79-dcat.stdout": "6af4d60825149c1b3924d6da3950d10f3dedfb4b8c74ecfcb330a00f640fede3",
+            "raw/82-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/http-1796311002773875073.json": "c4b94f99fdb9761cc67901e35d5c83fa2d7140c25a56a28380f4e3e25d354405",
+            "raw/83-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/79-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/80-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/81-dcat.stdout": "ed4d07b52b552382759e1b89b27e16340b1179e53daabad8115c7f92bcd53a8a",
+            "raw/84-dcat.stdout": "96a131a30836f1c57a234a22115760911c50ecff33a15e5ad04fcceeab910c8a"
+          }
+        },
+        "T7": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T15:16:43.069317+00:00",
+          "ended_at": "2026-12-03T15:21:03.498692+00:00",
+          "evidence": {
+            "raw/87-dcat.json": "3b07c56d2b88faf1bf921589342dc3348f785c0f73754f3ee49bcd9903130533",
+            "raw/http-1796311149259269185.json": "bc6b25827ec061f55f04410819dac323dd8032442216d29df05830127c63e3b7",
+            "raw/88-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/http-1796311157164554097.json": "f54e23f92936fff230bb5dbdbec6a4dbcb2d4c82939c8afe0a584e6006e43a80",
+            "raw/88-dcat.json": "349265aa605fee21123794de446288ecffbbb63e473c79dd8df0ee73fd3816f4",
+            "raw/87-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/http-1796311165110243227.json": "d3f61e2d9cd16b6a9c53b12e64bfb2cbba3156ed87f16b17ae031458c3d8fec9",
+            "raw/http-1796311129485468914.json": "6298e815a03ef5cbeec1df43c2abab647f9d90eeafa2f7f629b8c677dc7e1dae",
+            "raw/http-1796311145230783463.json": "3cf2a98d566dd04770a26a7044b1fa6c7bd3f915c239579443f69ef87a53aac7",
+            "raw/86-dcat.json": "da60aad1e8ef63093d2897aa29feb88d4f62c76b3002546fdd91c72dcff352af",
+            "raw/http-1796311185120068558.json": "b16a15c6a1bb8be0c1f544b3cbbc6ed9b97ead0e577edba281879616b0ecd0a0",
+            "raw/http-1796311263219068551.json": "c4b94f99fdb9761cc67901e35d5c83fa2d7140c25a56a28380f4e3e25d354405",
+            "raw/http-1796311117744832049.json": "eb17619f180a17984f9bdbdadf99d803c923d3f827a4576f15bfd98c0c28e1bf",
+            "raw/http-1796311189095271781.json": "47614fefe7d72d7fd6149ce7d7664ee2506a7ba02b237c4d291a8df565f0be1d",
+            "raw/http-1796311141319210667.json": "4593c9d317e54f6fd39fafd315d41fe911acedd5f66666cfa5a9b8ea99da8d03",
+            "raw/http-1796311181189602302.json": "2f866207bba6678caafe4f7c9a8b9c95ca58b3ca52c02bf7743a8c03ec75a6ac",
+            "raw/http-1796311153165527676.json": "f3b8c0c4a6f1f20f3b28ab6e606a05acd2b63e2a75683a7b60b3a9d39a09c6d0",
+            "raw/88-dcat.stdout": "37b9b7fa01ce9ef47f644ada2baa7af92edd3813f65b7f4c1e8db6d7beb35579",
+            "raw/http-1796311133457411318.json": "0cfc47d91cb79f362f0372c55abeb3d58d8c74fe22268faf2213402b3573efb6",
+            "raw/http-1796311204823214367.json": "16f4829b4d229590174b7c4ffeae19bdb458a46b37cc5c53673b2068aa9ba328",
+            "raw/http-1796311212970693831.json": "22e4f4b78b2d1477727ca33d98fe7a2319259d5f26e6ad7a0a4029607f31a071",
+            "raw/http-1796311177138746567.json": "50df00b7198e7f2e69c01ad59e7d7f1e7531fa637364c3d76ac244cd01e55ac0",
+            "raw/http-1796311262523940031.json": "e1fb3fe1a2bd2fc12bfa18fc1a80632134ed9681a6fa57b884836826b4248f4e",
+            "raw/http-1796311137371809015.json": "ecd8caee6ce074c8dc0995c0be23c24aee7f4b3dc38af427989d8564a1fae8fa",
+            "raw/http-1796311113731151393.json": "7350b9dc6217267d5341bda728b195273679c484c6daab1446138c70bc554d6e",
+            "raw/86-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/http-1796311228828183290.json": "3752fb15aee724eab9d27ec2f59f05f0032415c7a3dbaa84a899c72ad9923575",
+            "raw/http-1796311121657968603.json": "474f39b4a75634a4b9a7b5285339d2150f170e2e788c0fd0a11f48d562befd0c",
+            "raw/http-1796311161114685528.json": "d7c5cffca2b9c39435f0fe49d41cd34f58b3f2f655f53c3ae0c011d6a784fb10",
+            "raw/87-dcat.stdout": "b16cd9645d8346ecad749b88678173a39795ce69c7f7ce1b48c54d4b34322451",
+            "raw/86-dcat.stdout": "3741d161f3b92e80a8d01d250cee1336356dd54d68d6d0fafaed5d34b30ab5d9",
+            "raw/http-1796311125623666584.json": "1e20b009c86bb0a7b2c83cedf3ff6325c802d5f36899408eba1b08ae1af13e51",
+            "raw/http-1796311193015732177.json": "dca78de80d53a4639adf4dc061abb59bb6481e2214c6c393c24e8f0388113d8a",
+            "raw/http-1796311216972245438.json": "e3933f210b10992c2e4a047fe170b5487e0d41cfa0f1ef35d2bdbcd410a4db51",
+            "raw/http-1796311173196632101.json": "ed2311a6264f88ef59603b41a8ae89f107605239d5355bafec5cbc66da447ca2",
+            "raw/http-1796311224910129797.json": "8301c75a67ac6e783ae3765f2aab7c646897a18393cb67d965ea4d074a88cb58",
+            "raw/http-1796311208740792841.json": "c73c71ea4bdfa594abfe9e5f76b4bc8cf31d99f6ab5b343de79a9ee9b6b7f8e6",
+            "raw/http-1796311169158635377.json": "b9563146af7be39d4ec81d4286564a9d4f23c8ac3c52aeb04e8077fceaba1252",
+            "raw/http-1796311221014921555.json": "4cba628ae5de9fee7f5f12341514e6d7517f64cc0240b7945a949720c4f5765d",
+            "raw/http-1796311196995374960.json": "ccdaf70abbc430ae6a8c628ef2bad0ef8a6880b29ea3aa1845420246ac1e73f7",
+            "raw/http-1796311004193977068.json": "b3ccffd81cbb5329a83a944d9e7d233723e74104f642f46abd17500bded4c105",
+            "raw/http-1796311200915176144.json": "f0689702ca0282ef7f28d00991c46dcec3127e6f34942b41544b6f42d5e2f0e3"
+          }
+        },
+        "rollback": {
+          "status": "PASSED",
+          "started_at": "2026-12-03T15:21:03.725004+00:00",
+          "ended_at": "2026-12-03T15:21:25.614452+00:00",
+          "evidence": {
+            "raw/91-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/105-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/103-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/124-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/101-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/113-dcat.json": "c3abaccf621bc8c2afaf35448d50853d9653bbd412a041575a7c4c87eedee9f4",
+            "raw/98-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/108-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/89-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/99-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/98-dcat.json": "edd9aea7ff41148bec7e20c69462b71f734417c10fe7d90e154d03b88b3b025c",
+            "raw/89-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/109-dcat.json": "5b501056836aa9db2780412ca6bc96542755db8680df8f1ae58cab64a01cc291",
+            "raw/104-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/104-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/96-dcat.json": "87ce5ef4eb622317e13cc2d73bf2d1271fb8685e9c53fca2bc840ebb843e937b",
+            "raw/94-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/http-1796311271293008780.json": "c4b94f99fdb9761cc67901e35d5c83fa2d7140c25a56a28380f4e3e25d354405",
+            "raw/94-dcat.json": "2b32858cec863e65b109d415ba935dab00c6ad7e7a460c600f1148ba37d87ab3",
+            "raw/123-dcat.json": "00353c4871059192505f849f7ab587ee75a62d0905db4ccd9fbf0824d149679b",
+            "raw/116-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/125-stop-container.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/107-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/122-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/119-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/102-dcat.json": "f84843688ab79d32afa79f0a015191c6693397b300ea8180c277c2ac9525b771",
+            "raw/100-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/120-dcat.json": "9304aa1e2820c96695a3f5ea0726d6f0553fadc814c7f4efb3e145b69fd7b1b1",
+            "raw/112-dcat.json": "86d529306bdfd70104e5164e5bdfd72473a02a9933ef2433fc353bfe6aadda94",
+            "raw/115-dcat.json": "3db8670ea3dc65847ac59c7e427566d56afbb16025035edf42bc76835b243ccc",
+            "raw/89-dcat.json": "8ebb55cec0da8213c8428fcf93c4e0c2cce439ba95f7b431732a7684b4f56b5f",
+            "raw/120-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/108-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/100-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/115-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/92-dcat.json": "8d9054f42e31c9319b63e01c94343fd9cb51593c256e35080a1d9c4f1ae7bd53",
+            "raw/91-dcat.json": "f6a5ce8eb700bc2fde2adbfa4a5a7ae004d768b23b0bb0ac7b71ea6b49aa2d8c",
+            "raw/112-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/109-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/101-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/97-dcat.json": "c99d6fe931e25a2a1ea42e14582a4a208474c965edb7ce448e226ef11bd951c5",
+            "raw/99-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/90-dcat.json": "e1ce1566b65d5872243acb1054ff588e27219f1f604b86fb5b8a1ecef46f5741",
+            "raw/102-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/121-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/116-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/97-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/106-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/95-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/97-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/117-dcat.json": "fed2b5ba9286fbde0639342e6ea1f532bc5ca117a4cfece480267f01d34eccd9",
+            "raw/120-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/103-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/123-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/122-dcat.json": "a6e7d97da0ce86ebc71da598ace7a344ca946591e0c573abde64bdd4734832ee",
+            "raw/124-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/90-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/96-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/122-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/90-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/99-dcat.json": "e069cdb83d1ab0cf6157c11ecfc3685c4b8225a0b6efd3ba705a4df985af39ed",
+            "raw/105-dcat.json": "4791470cecb6e2afdf06877dfca14f66731f61096ba1bfea47dcafe21b9eaaa9",
+            "raw/95-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/105-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/110-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/92-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/106-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/93-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/111-dcat.json": "8da8104a556d68d7f0e19b88a4854578caa262082c206528435aa1c5ac932fa6",
+            "raw/96-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/108-dcat.json": "6bcadef7bc91e7a466306b998ad6aef65addcef6b833551f04789fe84e0b1072",
+            "raw/111-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/110-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/103-dcat.json": "d27c7792d88d75911d0d15ffade8668fd3d1b1b71e37ffbd15550aefa2cb7d87",
+            "raw/118-dcat.json": "7e4acad1ce6a4495add45524dc25666b23b61d2582f8b0514df75902846109ba",
+            "raw/92-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/117-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/117-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/121-dcat.json": "8b0a8bd71366b4e3035dc09c6cad73165a1181239bdd8e504d41c8dc10fb5bbc",
+            "raw/125-stop-container.json": "1ceda1ecc35c0bc9b1f7bd3fe29e1e0ac15a8aa9aedae95064a65cc2122b36dc",
+            "raw/118-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/107-dcat.json": "5d93f86b5eaaa420035b561aa1ebb0c8e1110d255e96f2e17b333c37e8edaae5",
+            "raw/124-dcat.json": "b72a426c3dac9f05e43873b0b2f332461ea8d10a229db4932f31d108c7dfa872",
+            "raw/118-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/119-dcat.json": "2765e511202b6798f60e3b5796bfc5465fe6c17a21a68d91b07aed92d2a82db1",
+            "raw/109-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/104-dcat.json": "6d06654a86ca7dc8e6e965c6a23623133d389020587e2e56402045338cf14ec6",
+            "raw/102-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/100-dcat.json": "c8520d91d2d651b206764430165ce17aaf35e1f1211d209587ceb52ab0f44667",
+            "raw/114-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/125-stop-container.stdout": "9c192d3d925abb5caec8be2b6bf1bf8ecd6a70d5c63f66dc0c2dd73314b5a78e",
+            "raw/98-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/111-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/114-dcat.json": "0cc0b80d4c87b9f709ab5e18a25e9027871897529b23a8cba8e67ca7f14fee72",
+            "raw/119-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/94-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/106-dcat.json": "e64e8f3adec1f318f01dc7c0cdfd9d9d349bf7b8f63c1de1c2898d00ef789789",
+            "raw/91-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/93-dcat.json": "82369198899595489e63d4048d498c5a6a73389b755d912c77f0a6a3aa336af1",
+            "raw/107-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/112-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/116-dcat.json": "1ef2381e7ae0a7447c001bdecbfd1c2170748d3c923b9b4e53d546a17e4a9ef0",
+            "raw/113-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/121-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/113-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/101-dcat.json": "91a383ed6e36ef9f8173b484eb091d2e06fd54f46a8723ca9afdf6e81cddbf87",
+            "raw/110-dcat.json": "18e0979cc8b4497b73b0f551910f01b47a5f838e62e68f2d637f31df448eabab",
+            "raw/95-dcat.json": "b57681f830e37d306e4ffedc66f2d7fbb149f796260ac9f2b44f9042edf0b7b4",
+            "raw/115-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/114-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca",
+            "raw/93-dcat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "raw/123-dcat.stdout": "2fff56060f6ca8ba57f39532cfb0aef6b99996f04992b68f43c72c0f6c3465ca"
+          }
+        }
+      },
+      "service_status": "PASSED",
+      "service_error": null,
+      "service_sha256": "94e66dce5485d29bb6aceec9c3e7df86f52c3527e6dc32d0b9ee0a4b7efd21ae"
+    }
+  ],
+  "preflights": [
+    {
+      "root": "/home/dcat-overnight-20261203/preflight-r1",
+      "log_sha256": "ad27bff35110af33634498884011fa1d52a276813aee94878c1bd78d05f89950",
+      "all_dry_run_steps": true,
+      "error": false
+    },
+    {
+      "root": "/home/dcat-overnight-20261203/preflight-r2",
+      "log_sha256": "ad27bff35110af33634498884011fa1d52a276813aee94878c1bd78d05f89950",
+      "all_dry_run_steps": true,
+      "error": false
+    },
+    {
+      "root": "/home/dcat-overnight-20261203/preflight-r3",
+      "log_sha256": "8ce5f2ce2a7c0a44fd25230a11ab083b76860d6f7aec50531c68a257a1b006f9",
+      "all_dry_run_steps": true,
+      "error": false
+    },
+    {
+      "root": "/home/dcat-overnight-20261203/preflight-r4a",
+      "log_sha256": "8ce5f2ce2a7c0a44fd25230a11ab083b76860d6f7aec50531c68a257a1b006f9",
+      "all_dry_run_steps": true,
+      "error": false
+    },
+    {
+      "root": "/home/dcat-overnight-20261203/preflight-r5",
+      "log_sha256": "8ce5f2ce2a7c0a44fd25230a11ab083b76860d6f7aec50531c68a257a1b006f9",
+      "all_dry_run_steps": true,
+      "error": false
+    }
+  ],
+  "stage_events": [
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r2:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T14:10:18.572284+00:00",
+      "observed_at": "2026-12-03T14:23:28.437115+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r2:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T14:16:53.313610+00:00",
+      "observed_at": "2026-12-03T14:23:28.437115+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r2:host_setup:PASSED",
+      "event": "STAGE",
+      "stage": "host_setup",
+      "status": "PASSED",
+      "time": "2026-12-03T14:10:26.908344+00:00",
+      "observed_at": "2026-12-03T14:23:28.437115+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r2:start_service:FAILED",
+      "event": "STAGE",
+      "stage": "start_service",
+      "status": "FAILED",
+      "time": "2026-12-03T14:16:50.618712+00:00",
+      "observed_at": "2026-12-03T14:23:28.437115+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r2:rollback:PASSED",
+      "event": "STAGE",
+      "stage": "rollback",
+      "status": "PASSED",
+      "time": "2026-12-03T14:16:53.187720+00:00",
+      "observed_at": "2026-12-03T14:23:28.437115+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r3:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T14:21:28.596731+00:00",
+      "observed_at": "2026-12-03T14:23:28.437115+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r3:host_setup:PASSED",
+      "event": "STAGE",
+      "stage": "host_setup",
+      "status": "PASSED",
+      "time": "2026-12-03T14:21:31.940078+00:00",
+      "observed_at": "2026-12-03T14:23:28.437115+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r3:start_service:RUNNING",
+      "event": "STAGE",
+      "stage": "start_service",
+      "status": "RUNNING",
+      "time": "2026-12-03T14:21:32.145756+00:00",
+      "observed_at": "2026-12-03T14:23:28.437115+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r3:start_service:FAILED",
+      "event": "STAGE",
+      "stage": "start_service",
+      "status": "FAILED",
+      "time": "2026-12-03T14:27:14.724193+00:00",
+      "observed_at": "2026-12-03T14:26:42.782435+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r3:rollback:PASSED",
+      "event": "STAGE",
+      "stage": "rollback",
+      "status": "PASSED",
+      "time": "2026-12-03T14:27:15.413735+00:00",
+      "observed_at": "2026-12-03T14:26:42.782435+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r3:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T14:27:18.563589+00:00",
+      "observed_at": "2026-12-03T14:26:53.842670+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T14:31:45.907479+00:00",
+      "observed_at": "2026-12-03T14:31:17.098499+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:host_setup:PASSED",
+      "event": "STAGE",
+      "stage": "host_setup",
+      "status": "PASSED",
+      "time": "2026-12-03T14:31:49.203807+00:00",
+      "observed_at": "2026-12-03T14:31:17.098499+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:start_service:RUNNING",
+      "event": "STAGE",
+      "stage": "start_service",
+      "status": "RUNNING",
+      "time": "2026-12-03T14:31:49.408415+00:00",
+      "observed_at": "2026-12-03T14:31:17.098499+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:start_service:FAILED",
+      "event": "STAGE",
+      "stage": "start_service",
+      "status": "FAILED",
+      "time": "2026-12-03T14:42:54.544414+00:00",
+      "observed_at": "2026-12-03T14:42:22.338521+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:rollback:RUNNING",
+      "event": "STAGE",
+      "stage": "rollback",
+      "status": "RUNNING",
+      "time": "2026-12-03T14:42:54.760601+00:00",
+      "observed_at": "2026-12-03T14:42:22.338521+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T14:43:40.559114+00:00",
+      "observed_at": "2026-12-03T14:43:06.604223+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r4:rollback:PASSED",
+      "event": "STAGE",
+      "stage": "rollback",
+      "status": "PASSED",
+      "time": "2026-12-03T14:43:40.448247+00:00",
+      "observed_at": "2026-12-03T14:43:06.604223+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T14:45:08.195006+00:00",
+      "observed_at": "2026-12-03T14:44:42.140996+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:host_setup:PASSED",
+      "event": "STAGE",
+      "stage": "host_setup",
+      "status": "PASSED",
+      "time": "2026-12-03T14:45:11.491427+00:00",
+      "observed_at": "2026-12-03T14:44:42.140996+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:start_service:RUNNING",
+      "event": "STAGE",
+      "stage": "start_service",
+      "status": "RUNNING",
+      "time": "2026-12-03T14:45:11.694395+00:00",
+      "observed_at": "2026-12-03T14:44:42.140996+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:start_service:PASSED",
+      "event": "STAGE",
+      "stage": "start_service",
+      "status": "PASSED",
+      "time": "2026-12-03T14:58:15.435296+00:00",
+      "observed_at": "2026-12-03T14:57:48.235401+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T0:PASSED",
+      "event": "STAGE",
+      "stage": "T0",
+      "status": "PASSED",
+      "time": "2026-12-03T14:58:17.050563+00:00",
+      "observed_at": "2026-12-03T14:57:48.235401+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T1:PASSED",
+      "event": "STAGE",
+      "stage": "T1",
+      "status": "PASSED",
+      "time": "2026-12-03T14:58:17.608040+00:00",
+      "observed_at": "2026-12-03T14:57:48.235401+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T2:RUNNING",
+      "event": "STAGE",
+      "stage": "T2",
+      "status": "RUNNING",
+      "time": "2026-12-03T14:58:17.847845+00:00",
+      "observed_at": "2026-12-03T14:57:48.235401+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T2:PASSED",
+      "event": "STAGE",
+      "stage": "T2",
+      "status": "PASSED",
+      "time": "2026-12-03T15:05:37.762280+00:00",
+      "observed_at": "2026-12-03T15:05:12.600173+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T3:RUNNING",
+      "event": "STAGE",
+      "stage": "T3",
+      "status": "RUNNING",
+      "time": "2026-12-03T15:05:38.000194+00:00",
+      "observed_at": "2026-12-03T15:05:12.600173+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T3:PASSED",
+      "event": "STAGE",
+      "stage": "T3",
+      "status": "PASSED",
+      "time": "2026-12-03T15:08:25.527790+00:00",
+      "observed_at": "2026-12-03T15:08:00.040462+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T4:RUNNING",
+      "event": "STAGE",
+      "stage": "T4",
+      "status": "RUNNING",
+      "time": "2026-12-03T15:08:25.754192+00:00",
+      "observed_at": "2026-12-03T15:08:00.040462+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T4:PASSED",
+      "event": "STAGE",
+      "stage": "T4",
+      "status": "PASSED",
+      "time": "2026-12-03T15:12:12.430892+00:00",
+      "observed_at": "2026-12-03T15:11:42.969716+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T5:RUNNING",
+      "event": "STAGE",
+      "stage": "T5",
+      "status": "RUNNING",
+      "time": "2026-12-03T15:12:12.647045+00:00",
+      "observed_at": "2026-12-03T15:11:42.969716+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T5:PASSED",
+      "event": "STAGE",
+      "stage": "T5",
+      "status": "PASSED",
+      "time": "2026-12-03T15:14:35.155081+00:00",
+      "observed_at": "2026-12-03T15:14:07.960367+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T6:RUNNING",
+      "event": "STAGE",
+      "stage": "T6",
+      "status": "RUNNING",
+      "time": "2026-12-03T15:14:35.371006+00:00",
+      "observed_at": "2026-12-03T15:14:07.960367+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T6:PASSED",
+      "event": "STAGE",
+      "stage": "T6",
+      "status": "PASSED",
+      "time": "2026-12-03T15:16:42.833003+00:00",
+      "observed_at": "2026-12-03T15:16:10.919010+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T7:RUNNING",
+      "event": "STAGE",
+      "stage": "T7",
+      "status": "RUNNING",
+      "time": "2026-12-03T15:16:43.069317+00:00",
+      "observed_at": "2026-12-03T15:16:10.919010+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:T7:PASSED",
+      "event": "STAGE",
+      "stage": "T7",
+      "status": "PASSED",
+      "time": "2026-12-03T15:21:03.498692+00:00",
+      "observed_at": "2026-12-03T15:20:38.738204+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:rollback:RUNNING",
+      "event": "STAGE",
+      "stage": "rollback",
+      "status": "RUNNING",
+      "time": "2026-12-03T15:21:03.725004+00:00",
+      "observed_at": "2026-12-03T15:20:38.738204+00:00"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T15:21:26.307389+00:00",
+      "observed_at": "2026-12-03T15:21:01.252508+00:00",
+      "status": "PASSED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/kitcheck-r5:rollback:PASSED",
+      "event": "STAGE",
+      "stage": "rollback",
+      "status": "PASSED",
+      "time": "2026-12-03T15:21:25.614452+00:00",
+      "observed_at": "2026-12-03T15:21:01.252508+00:00"
+    },
+    {
+      "key": "handoff:READY:717a3579",
+      "event": "STAGE",
+      "stage": "yellow_kit_delivery",
+      "status": "READY",
+      "time": "2026-12-03T15:26:30.822162+00:00"
+    }
+  ],
+  "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped"
 }
