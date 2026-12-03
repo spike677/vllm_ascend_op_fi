@@ -1,0 +1,76 @@
+{
+  "result": {
+    "status": "PASSED",
+    "imports": {
+      "night_window": "/night/night_window.py",
+      "range_cases": "/night/range_cases.py",
+      "range_batch_control": "/night/range_batch_control.py",
+      "range_plan": "/night/range_plan.py",
+      "range_probe": "/night/range_probe.py",
+      "readonly_survey": "/night/readonly_survey.py",
+      "readonly_probe": "/night/readonly_probe.py",
+      "kit_extension": "/kit/kit_extension.py",
+      "dcatpfi_reference_host.clients": "/release/reference-host/dcatpfi_reference_host/clients.py",
+      "fault_injection": "/opt/dcat-kit-site/fault_injection/__init__.py",
+      "demoncat.runtime.vllm_ascend.worker_extension.product_host": "/opt/dcat-kit-site/demoncat/runtime/vllm_ascend/worker_extension/product_host.py",
+      "dcatpfi_tools": "/opt/dcat-kit-site/dcatpfi_tools/__init__.py"
+    },
+    "representatives": 20,
+    "native": {
+      "postwrite": {
+        "status": "DIRECTLY_APPLICABLE",
+        "path": "/release/native/libdcat_postwrite.so",
+        "sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+        "exit_code": 0,
+        "symbols": {
+          "dcat_pw_open_stream_v2": true,
+          "dcat_pw_copy_region_v2": true
+        },
+        "stderr": "",
+        "calls_executed": false
+      },
+      "hccl_quant": {
+        "status": "DIRECTLY_APPLICABLE",
+        "path": "/release/native/libblue_hccl_quant.so",
+        "sha256": "e8180591ab91cf848b000636bda6b29e18bd2ebb9341b1dacc21a29573c90e11",
+        "exit_code": 0,
+        "symbols": {
+          "blue_hccl_arm": true,
+          "blue_hccl_disarm": true,
+          "blue_hccl_state": true,
+          "blue_hccl_copy_quantized": true
+        },
+        "stderr": "",
+        "calls_executed": false
+      },
+      "hccl_observe": {
+        "status": "DIRECTLY_APPLICABLE",
+        "path": "/release/native/libhccl_observe.so",
+        "sha256": "dad469b5588a9f44f0709e2c21a7414c51232e973c52bccbc3acb333e9b61676",
+        "exit_code": 0,
+        "symbols": {
+          "HcclAllReduce": true
+        },
+        "stderr": "",
+        "calls_executed": false
+      }
+    },
+    "devices": []
+  },
+  "container_state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-03T19:21:57.292655813Z",
+    "FinishedAt": "2026-12-03T19:23:22.526499814Z"
+  },
+  "devices": [],
+  "zip_sha256": "3be6955d5bdfe31b51fae629365087c787fab3c2095c9f45d0b1c388b661b5eb",
+  "qualification_granted": false
+}

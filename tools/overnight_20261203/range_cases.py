@@ -15,6 +15,18 @@ def save(path,value):
 def choices(response):
     return [{k:r.get(k) for k in ('text','message','logprobs','token_ids','finish_reason')} for r in response['choices']]
 
+def sampling_settings(mechanism,scenario):
+    settings=dict(max_tokens=scenario['tokens'],min_tokens=scenario['tokens'],ignore_eos=True,logprobs=5)
+    # Match the published row24 stimulus contract; greedy requests cannot
+    # exercise exponential sampling. Other mechanisms keep their old settings.
+    if mechanism=='external.row24_exponential_noise':settings['temperature']=.8
+    return settings
+
+
+def canary_settings(mechanism):
+    return dict(temperature=.8) if mechanism=='external.row24_exponential_noise' else {}
+
+
 def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
     from dcatpfi_reference_host.clients import ReferenceProductClient as ProductClient,ReferencePersistentClient as PersistentProductClient
     from dcatpfi_reference_host.session import ReferenceSession
@@ -42,10 +54,11 @@ def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
                 client=PersistentProductClient(ex,config,operator='v2-example',ingress=gate,run_canary=canary_run,canary_request={'tokens':4},
                     control_boundary=lambda owner,snapshot:persistent('boundary',dict(owner=owner,snapshot=snapshot)),timeout=120,evidence_root=folder/'reference-evidence')
             else:
-                client=ProductClient(ex,config,profile=name,operator='product-acceptance',run_canary=lambda:send(canary),drain=lambda:None,timeout=120,evidence_root=folder/'reference-evidence')
+                client=ProductClient(ex,config,profile=name,operator='product-acceptance',run_canary=lambda:send(canary,canary_settings(name)),drain=lambda:None,timeout=120,evidence_root=folder/'reference-evidence')
             session=ReferenceSession({name:client},authorize_operator=lambda uid,action:uid==0)
             prompt=(LONG_8K if item['profile']=='8k' else LONG) if scenario['long_prompt'] else SHORT
-            sampling=dict(max_tokens=scenario['tokens'],min_tokens=scenario['tokens'],ignore_eos=True,logprobs=5)
+            sampling=sampling_settings(name,scenario)
+            record['request_sampling']={'temperature':0,'seed':42,**sampling}
             try:
                 record['capabilities']=client.capabilities()
                 # Baseline and post-clean have identical prompt and sampling.

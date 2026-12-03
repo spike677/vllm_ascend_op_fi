@@ -1093,3 +1093,13 @@ CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。
 时钟口径：状态原件窗口时间来自npu-dual，observed_at/updated_at来自本地桌面。实测远端比本地快35.87秒（往返0.99秒），已在state.clock_basis注明；不改原时间、不修改服务器时钟。所有窗口截止使用远端monotonic，不受这个跨机偏差影响。见night-clock-observation-20261204.json。
 
 第九窗口已独立审查：58文件SHA核对，归档 e92865229de41e1c6812d896959854ed1fbf72c626a20277ea6f930b77fd75e0。row19的256生成与双提交均恢复通过、接口无可见变化；双提交每rank8次调用，changed分别0/4，未变化不是失败。22长输入触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，两rank同错，引擎退出；恢复不作通过。独立审查night-range-window9-review-20261204.json。状态统计另列接口效果，防止把“原件复核无问题”误写成“效果必定可见”。
+
+### 夜间采样刺激修正（12-04 03:23）
+
+第十窗口的22在256生成和双提交下效果、恢复复核通过。row24长输入首错为PRODUCT_FINISHED_ID_RESCHEDULED，不能与其他项的PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED混为一谈。核对发现范围工具统一temperature=0，而发布版shared_profile_probe.py的row24使用0.8，产品要求EXTERNAL_SAMPLER_POSITIVE_TEMPERATURE_REQUIRED。因此该长输入记录为“无效采样刺激＋观测路径失败”，不能当作有效的采样效果试验；原件不改、不覆盖。62文件逐SHA复核，归档7ead0ec66bb83a12ee900d57e78b0f10e65d8d2d8a48d6dafb9958ff12c1158b，见night-range-window10-review-20261204.json。
+
+后续第十一窗口仍在STARTING且没有任何range结果时，停止本任务容器及该窗口隔离，保留operator-stop-reason.json。window.json记录19:18:09 UTC关闭、isolation_removed=true；没有注入、不计场景。OWNER_RELEASE_REQUESTED是窗口release标记的通用错误名，本次是Codex避免已知无效刺激主动停窗，负责人没有停止夜间任务（根STOP不存在）。
+
+仅改范围工具range_cases.py：精确名称external.row24_exponential_noise的基线/故障/OFF和注入前金丝雀使用0.8；其他机制参数保持原样，产品不改。9项CPU检查通过。night-tools-r8与r7仅此文件不同，其余18工具文件逐字节相同；ZIP SHA 3be6955d5bdfe31b51fae629365087c787fab3c2095c9f45d0b1c388b661b5eb。无设备验证通过后从新窗口继续剩余场景，不重写或自动重试已记录的长输入失败。当前采样长输入在正确刺激下仍未验证。
+
+工具r8无设备检查于19:23:22 UTC exit0完成，产品安装来源和三Native库验证通过，devices=[]；见night-nodevice-r8-20261204.json。19:23:53 UTC启动queue-r6（PID750726）继续剩余观察；根STOP不存在，旧窗口全部已关闭。

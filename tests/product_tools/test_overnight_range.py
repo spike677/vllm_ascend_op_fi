@@ -3,6 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/overnight_20261203'))
 from range_plan import representatives,scenarios
+from range_cases import sampling_settings,canary_settings
 
 class RangePlan(unittest.TestCase):
     def setUp(self):
@@ -23,4 +24,20 @@ class RangePlan(unittest.TestCase):
         self.assertEqual([r['tokens'] for r in rows],[4,256,4])
         self.assertEqual([r['concurrency'] for r in rows],[1,1,2])
         self.assertEqual([r['long_prompt'] for r in rows],[True,False,False])
+    def test_sampler_uses_published_positive_temperature_in_every_scenario(self):
+        for scenario in scenarios():
+            settings=sampling_settings('external.row24_exponential_noise',scenario)
+            self.assertEqual(settings['temperature'],.8)
+            self.assertEqual(settings['max_tokens'],scenario['tokens'])
+            self.assertEqual(settings['min_tokens'],scenario['tokens'])
+            self.assertEqual(settings['logprobs'],5)
+        self.assertEqual(canary_settings('external.row24_exponential_noise'),{'temperature':.8})
+    def test_other_mechanisms_and_unknown_names_keep_old_request_settings(self):
+        names=[r['mechanism'] for r in representatives(self.doc) if r['mechanism']!='external.row24_exponential_noise']
+        names.append('external.row24_exponential_noise_unknown')
+        for name in names:
+            for scenario in scenarios():
+                self.assertEqual(sampling_settings(name,scenario),dict(max_tokens=scenario['tokens'],min_tokens=scenario['tokens'],ignore_eos=True,logprobs=5))
+            self.assertEqual(canary_settings(name),{})
+
 if __name__=='__main__':unittest.main()
