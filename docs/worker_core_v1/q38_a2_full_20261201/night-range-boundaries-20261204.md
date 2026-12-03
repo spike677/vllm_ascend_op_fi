@@ -33,3 +33,7 @@ row14/row40 的 query.events 是按真实 writer 调用记录的 call_events；r
 row14长输入补齐HTTP到Worker关联：实际安装的completion/serving.py先加单prompt索引-0，input_processor.py再加8字符随机后缀；两文件SHA和源码片段见night-request-id-source-proof-20261204.json。HTTP cmpl-9b2eca45a2965dbb与两个rank的cmpl-9b2eca45a2965dbb-0-bf5310ce精确关联，见night-row14-long-http-join-20261204.json。仅适用于此单prompt、n=1和已固定源码，不按宽松字符串归一化推断任意请求。
 
 row14的256-token场景也完成：25-token输入，16站点×256步=各rank4096调用/区域/首消费者证明；累计区域读取526320次。changed=applied=4096、failed=0；原件恢复SHA全部一致，query/clean均exit0，OFF/health精确。单rank快照8079642/8078948字节，低于16MiB阈值但recommended_additional_requests_before_clean=0，按建议本次后clean。整个场景含基线、金丝雀和关闭对照878.688秒，不将它误当成单条故障请求耗时。独立报告night-row14-generation256-kv-review-20261204.json；不新增资格。
+
+row14三场景已完成。双请求各4token：2×4×16=各rank128调用/区域，累计区域读取288次，failed=0；两个输出均有变化、OFF/health精确、清理审计归零。宿主maximum_in_request_scope=1，仍是串行队列，不作为模型并行证据。三份独立KV审查分别为night-row14-long/generation256/concurrent2-kv-review-20261204.json。
+
+第七窗口已关闭：174文件逐SHA复核，归档SHA b5113afd136bea2b797eaa34d6d2b15cb68010a86226f8efb2628b944dd80aa4。量化饱和双提交、row14三场景通过观察复核；alias15长输入在后续prefill触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，引擎退出，不记恢复。row14三份KV报告在本地解包后独立重新计算，与远端报告全部一致（night-row14-local-replay-20261204.json）。新窗口继续alias15其余场景，未重跑失败。累计22场景，15复核无问题、7失败；全为范围观察，无新增资格。
