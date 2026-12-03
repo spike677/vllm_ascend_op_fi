@@ -5,6 +5,7 @@ from launcher import CASES,case_timeout,window_timeout,run_command
 parser=argparse.ArgumentParser();parser.add_argument('--cases',nargs='+',choices=sorted(CASES),default=['smoke18','smoke38']);parser.add_argument('--run-only',nargs='+')
 parser.add_argument('--implementation',type=Path);parser.add_argument('--native-directory',type=Path)
 parser.add_argument('--installed-candidate',type=Path);parser.add_argument('--dcat-smoke',action='store_true')
+parser.add_argument('--formal-directory',type=Path)
 parser.add_argument('--forced-recovery-before',choices=['external.row2_faulty_requant','external.row14_int8_token_post','both_persistent']);args=parser.parse_args()
 final=any(c.startswith(('full_','cross_')) for c in args.cases)
 entry=all(c.startswith('entry_') for c in args.cases)
@@ -32,6 +33,12 @@ elif entry:
 if args.installed_candidate:
     from installed_wheel_probe import candidate_files
     files.update(candidate_files(REPO,args.installed_candidate,json.loads(args.implementation.read_bytes())))
+formal_sha=None
+if args.formal_directory:
+    if not args.installed_candidate:parser.error('Formal mode requires installed frozen wheels')
+    for name in ('formal-registry.json','candidate-frontend-l3.json'):
+        files['formal/'+name]=(args.formal_directory/name).read_bytes()
+    formal_sha=hashlib.sha256(files['formal/formal-registry.json']).hexdigest()
 monitor=(REPO/'experiments/historical_three_qwen38_20261130/exclusive_window.py').read_text()
 monitor=monitor.replace("c['Config'].get('Labels',{}).get", "(c['Config'].get('Labels') or {}).get").replace("=='historical-three'", "in ('historical-three','q38-full')")
 files['experiments/q38_a2_full_20261201/exclusive_window.py']=monitor.encode()
@@ -55,6 +62,7 @@ for case in @@CASES@@:
     if @@FORCED_RECOVERY@@ is not None:env['FORCED_RECOVERY_BEFORE']=@@FORCED_RECOVERY@@
     if @@INSTALLED@@:env['INSTALLED_CANDIDATE']='1'
     if @@DCAT@@:env['DCAT_SMOKE']='1'
+    if @@FORMAL@@:env['DCAT_FORMAL_REGISTRY_SHA']=@@FORMAL@@
     (job/'job.env').write_text(''.join(k+'='+shlex.quote(v)+'\\n' for k,v in env.items()))
 controller='''import json,pathlib,subprocess,time,datetime
 root=pathlib.Path(ROOT);source=root/'source';results=[]
@@ -80,6 +88,7 @@ p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(root/'controller.py')
 print(json.dumps(dict(root=str(root),pid=p.pid,source_manifest_sha256='@@SHA@@')))
 """.replace('@@PAYLOAD@@',repr(base64.b64encode(buf.getvalue()).decode())).replace('@@SHA@@',msha).replace('@@CASES@@',repr(args.cases)).replace('@@BUDGETS@@',repr({c:case_timeout(c) for c in args.cases})).replace('@@WINDOW@@',str(window_timeout(args.cases))).replace('@@RUN_ONLY@@',repr(args.run_only))
 remote=remote.replace('@@FORCED_RECOVERY@@',repr(args.forced_recovery_before))
+remote=remote.replace('@@FORMAL@@',repr(formal_sha))
 remote=remote.replace('@@INSTALLED@@',repr(bool(args.installed_candidate))).replace('@@DCAT@@',repr(args.dcat_smoke))
 compile(remote,'remote.py','exec')
 r=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=remote,capture_output=True,text=True);r.check_returncode()

@@ -20,6 +20,8 @@ class ProductRequest(ContinuousRequest):
         self.inject = inject
         self.external_request_id = None
         self.visual = binding.mechanism == "17.spatial_padding" or binding.mechanism in CONV20_VARIANTS
+        self.formal = (getattr(binding,"product",None) or {}).get("mode") == "PRODUCT_REGISTERED"
+        self.policy_warnings = []
         self.max_generation_tokens = 4
         if is_external_name(binding.mechanism):
             from .external_provider import external_site
@@ -110,8 +112,14 @@ class ProductRequest(ContinuousRequest):
                             or not 0 <= feature.mm_position.offset < feature.mm_position.offset + feature.mm_position.length <= len(prompt)):
                         self.skip.append('IMAGE_ENCODER_MAPPING_OR_CACHE_UNPROVEN')
                     self.feature = feature
-                self.skip.extend(request_range(facts, visual=self.visual, max_context=context_limit(self.binding.mechanism, external_site(self.binding.worker,self.binding.mechanism,validate=True) if is_external_name(self.binding.mechanism) else None),
-                                               max_generation_tokens=self.max_generation_tokens)['reasons'])
+                policy=request_range(facts, visual=self.visual,
+                    max_context=self.runner.vllm_config.model_config.max_model_len if self.formal else context_limit(
+                        self.binding.mechanism,external_site(self.binding.worker,self.binding.mechanism,validate=True)
+                        if is_external_name(self.binding.mechanism) else None),
+                    max_generation_tokens=self.max_generation_tokens,formal=self.formal)
+                self.skip.extend(policy['reasons']);self.policy_warnings.extend(policy.get('warnings',[]))
+                if self.formal and self.binding.mechanism=='28.fia.query_partition_proxy' and not facts['fresh_cache']:
+                    self.skip.append('DECODE_OR_CACHED_PREFIX_OUTSIDE_PREFILL_VARIANT')
                 if self.binding.mechanism=='33.paged_decode' and (facts['prompt_length']!=2304 or facts['max_tokens']!=4):
                     self.skip.append('SPLITFUSE33_MEASURED_PROMPT2304_GENERATION4_REQUIRED')
                 if intermediate_tensors is not None:
@@ -248,7 +256,10 @@ class ProductRequest(ContinuousRequest):
         events = self.site.events if self.site is not None else []
         if is_external_name(self.binding.mechanism):
             for event in events:
-                require(event.get('request_ids') == self.ids, 'EXTERNAL_EVENT_REQUEST_MAPPING_UNPROVEN')
+                if event.get('request_ids') != self.ids and getattr(self,'formal',False):
+                    self.attribution_unknown=True
+                    self.policy_warnings.append('并发时命中归属未知')
+                else:require(event.get('request_ids') == self.ids, 'EXTERNAL_EVENT_REQUEST_MAPPING_UNPROVEN')
                 require(all(type(event.get(k)) is bool for k in ('eligible','applied','consumed','restored','failed'))
                         and type(event.get('changed')) is int and event['changed'] >= 0
                         and (event['applied'] or event['changed']==0), 'EXTERNAL_EVENT_COUNTER_INVALID')
@@ -300,6 +311,8 @@ class ProductRequest(ContinuousRequest):
                     native_producers=[{k:e.get(k) for k in ('native_operator','native_return_identity',
                         'input_shape','weight_shape','shape','request_ids')} for e in events])
         self.close()
+        report['warnings'] = list(getattr(self,'policy_warnings',[]))
+        report['hit_attribution'] = 'UNKNOWN' if getattr(self,'attribution_unknown',False) else 'OBSERVED'
         report['resources'] = dict(leases=0, hooks=0, inflight=0)
         return report
 

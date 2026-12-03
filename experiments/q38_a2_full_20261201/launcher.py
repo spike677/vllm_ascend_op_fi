@@ -183,8 +183,10 @@ def execute(job):
     args=['docker','run','--runtime','runc','--name',name,'--label','dcat.task=q38-full','--network','none','--cpus','12','--memory','64g','--shm-size','4g']
     for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):args+=['--device','/dev/'+dev]
     for src,dst,mode in [(cfg['SOURCE'],'/source','ro'),(cfg['MODEL'],'/model','ro'),(str(ev),'/evidence','rw'),(str(job/'cmd.sh'),'/cmd.sh','ro'),('/usr/local/Ascend/driver','/usr/local/Ascend/driver','ro'),('/usr/local/dcmi','/usr/local/dcmi','ro'),('/dev/null','/etc/ld.so.preload','ro')]:args+=['-v',src+':'+dst+':'+mode]
+    if cfg.get('DCAT_FORMAL_REGISTRY_SHA'):args+=['-v','/usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro']
     if cfg['CASE'] in ('public_native','effect_native','effect_native_remaining','full_text','cross_text'):args+=['-v',NATIVE_DIRECTORY+':/native:ro']
     env={'DCAT_JOB_CASE':cfg['CASE'],'PYTHONPATH':'/source/src:/source:/source/experiments/worker_core_v11_20261118:/source/experiments/blue_rows14_40_38_20261201:/source/experiments/q38_a2_full_20261201','PYTHONDONTWRITEBYTECODE':'1','VLLM_WORKER_MULTIPROC_METHOD':'spawn','VLLM_ALLOW_INSECURE_SERIALIZATION':'1','VLLM_HOST_IP':'127.0.0.1','GLOO_SOCKET_IFNAME':'lo','HCCL_CONNECT_TIMEOUT':'120','HCCL_EXEC_TIMEOUT':'120','OMP_NUM_THREADS':'4','TASK_QUEUE_ENABLE':'0','VLLM_SERVER_DEV_MODE':'1','HF_HUB_OFFLINE':'1','TRANSFORMERS_OFFLINE':'1','TOKENIZERS_PARALLELISM':'false','BLUE_HCCL_AUDIT_DIR':'/evidence','DCAT_ROW38_EVIDENCE':'/evidence'}
+    if cfg.get('DCAT_FORMAL_REGISTRY_SHA'):env['DCAT_FORMAL_REGISTRY_SHA']=cfg['DCAT_FORMAL_REGISTRY_SHA']
     env['PYTHONPATH']+=':/source/experiments/blue_rows28_6_8_20261201'
     if cfg.get('DCAT_SMOKE')=='1':env['DCAT_INSTALLED_SMOKE']='1'
     if cfg['CASE']=='effect_persistent21':env.update(DCAT_JOB_CASE='wave_persistent21',DCAT_EFFECT_RAW='1')

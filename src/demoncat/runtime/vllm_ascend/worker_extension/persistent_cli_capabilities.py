@@ -30,14 +30,23 @@ def capability(worker, spec):
                 'EXTERNAL_V2_DEPLOYMENT_IDENTITY_MISMATCH')
         require(factory_sha256(entry.factory) == entry.source_sha256, 'EXTERNAL_V2_SOURCE_SHA_MISMATCH')
         specs[name] = dict(source_sha256=entry.source_sha256, region_kind=entry.region_kind)
+    from .formal_registration import state as formal_state, registered_for
+    formal=formal_state(worker) is not None
+    registration=None;issue=None
+    if formal:
+        try:registration=registered_for(worker,spec.mechanism)
+        except (ValueError,RuntimeError) as error:issue=str(error)
+    mode='PRODUCT_REGISTERED' if formal else 'PRODUCT_ACCEPTANCE_ONLY'
     common = {k:v for k,v in actual.items() if k not in ('rank','hardware_logical_device')}
     sha = digest(dict(schema='demoncat.product.persistent.session.identity.v1',
         deployment=common, source=authority.source, specs=specs,
-        implementation_sha256=implementation_identity(), mode='PRODUCT_ACCEPTANCE_ONLY'))
-    return dict(status='PRODUCT_CANDIDATE', mechanism=spec.mechanism,
-        mode='PRODUCT_ACCEPTANCE_ONLY', product_qualified=False,
-        registration_sha256=sha, admission_record_sha256=None, registration_issue=None,
-        range=dict(max_context=1024,max_tokens=4,max_num_seqs=1,single_chunk=True,image_grid=None),
+        implementation_sha256=implementation_identity(), mode=mode))
+    from .product_policy import service_range,notices
+    return dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=spec.mechanism,
+        mode=mode, product_qualified=registration is not None,
+        registration_sha256=sha, admission_record_sha256=registration['record_sha256'] if registration else None, registration_issue=issue,
+        warnings=notices(spec.mechanism),
+        range=service_range(worker) if formal else dict(max_context=1024,max_tokens=4,max_num_seqs=1,single_chunk=True,image_grid=None),
         named_variant=spec.mechanism, user_prompt_registry=False,
         external_provider=dict(source_sha256=spec.source_sha256,
             region_kind=spec.region_kind, qualification_granted=False))

@@ -3,7 +3,7 @@
 The trusted deployment must keep the backend private and wrap submissions in
 request(). This does not catch model hooks or invent an A/B recovery proof.
 """
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 
 
@@ -44,9 +44,13 @@ class ProductQuarantine:
         Quarantine immediately, retain the first exception, and never poll a
         possibly dead rank or attempt tensor restoration from this boundary.
         """
-        with self._lock:self._require_available()
-        try:
-            yield
-        except BaseException as error:
-            self._quarantine(error, 'submitted_request_without_recovery_proof')
-            raise
+        # Keep the trusted submission and complete response in one host turn.
+        # Never hold the gate for B8: its real concurrent decode is the trigger.
+        gate = self._lock if self.config.mechanism != 'quant.batch_shared_scale' else nullcontext()
+        with gate:
+            with self._lock:self._require_available()
+            try:
+                yield
+            except BaseException as error:
+                self._quarantine(error, 'submitted_request_without_recovery_proof')
+                raise

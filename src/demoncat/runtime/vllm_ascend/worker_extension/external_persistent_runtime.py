@@ -76,9 +76,16 @@ def create_persistent_provider(worker,model,identity,mechanism):
     require(model is original_model and worker.model_runner.model is model,'EXTERNAL_V2_MODEL_CHANGED')
     require(factory_sha256(spec.factory)==spec.source_sha256,'EXTERNAL_V2_SOURCE_SHA_MISMATCH')
     require(observe_deployment(worker,model)==spec.expected_deployment,'EXTERNAL_V2_DEPLOYMENT_IDENTITY_MISMATCH')
-    report=deployment_acceptance_report(mechanism,worker,model)
-    require(report['can_prepare'] and report['acceptance_permit'] is not None,
-            'EXTERNAL_V2_CURRENT_ACCEPTANCE_PERMIT_REQUIRED')
+    from .formal_registration import state as formal_state,registered_for
+    if formal_state(worker) is not None:
+        registration=registered_for(worker,mechanism)
+        report=dict(mode='PRODUCT_REGISTERED',registration_source=registration['source'],
+            accepted=True,actual=registration['actual'],acceptance_permit=None,can_prepare=True,
+            reviewed_combination=registration['record_sha256'],product_registration=registration)
+    else:
+        report=deployment_acceptance_report(mechanism,worker,model)
+        require(report['can_prepare'] and report['acceptance_permit'] is not None,
+                'EXTERNAL_V2_CURRENT_ACCEPTANCE_PERMIT_REQUIRED')
     provider=spec.factory(worker,model,identity,mechanism=mechanism,region_kind=spec.region_kind)
     require(getattr(provider,'persistent_protocol_version',None)==2
             and getattr(provider,'region_kind',None)==spec.region_kind

@@ -27,6 +27,8 @@ def main():
     parser.add_argument('--forced-recovery-before',choices=['external.row2_faulty_requant','external.row14_int8_token_post','both_persistent'])
     parser.add_argument('--native-library');parser.add_argument('--native-sha256')
     args=parser.parse_args();names=args.mechanisms
+    from formal_probe import enabled as formal_enabled
+    formal=formal_enabled()
     from forced_recovery_check import selected_cases
     forced_cases=selected_cases(args.forced_recovery_before)
     if any(name not in names for name in forced_cases):
@@ -75,7 +77,12 @@ def main():
         def suite(action,**options):return ex.collective_rpc('suite_control',args=(action,options))
         def boot(action,**options):return ex.collective_rpc('demoncat_acceptance_bootstrap',args=(action,options))
         def persistent(action,options=None):return ex.collective_rpc('demoncat_persistent_example',args=(action,options or {}))
-        report['initialization']=suite('initialize');save()
+        report['initialization']=suite('initialize')
+        if formal:
+            report['formal_negatives']=suite('formal_negatives')
+            report['formal_before']=suite('formal_audit')
+            if any(r['permit_present'] or r['mode']!='PRODUCT_REGISTERED' for r in report['formal_before']):raise ValueError('FORMAL_NO_PERMIT_REQUIRED')
+        save()
         state=dict(pending=0,uncertain=0)
         def send(prompt,sampling=None):
             settings=dict(temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True)
@@ -152,17 +159,22 @@ def main():
                     def create():return ProductClient(ex,config,profile=mechanism,
                         operator='product-acceptance',run_canary=lambda:send(canary,dict(temperature=.8))
                             if mechanism=='external.row24_exponential_noise' else send(canary),drain=lambda:None,timeout=120)
-                negative=create();item['negative_attach']=negative.attach()
-                item['missing_permit']=product_control_reply(negative.enable)
-                if item['missing_permit']['exit_code']!=4:raise ValueError('SHARED_PROFILE_MISSING_PERMIT_NOT_REJECTED')
-                item['negative_audit']=suite('audit')
-                current=negative.members
+                if formal:
+                    from demoncat.runtime.vllm_ascend.worker_extension.host import HostAdapter
+                    current=sorted([r['worker'] for r in HostAdapter(ex,timeout=120).discover_workers()],key=lambda r:r['rank'])
+                    item['formal_no_permit']=suite('formal_audit')
+                else:
+                    negative=create();item['negative_attach']=negative.attach()
+                    item['missing_permit']=product_control_reply(negative.enable)
+                    if item['missing_permit']['exit_code']!=4:raise ValueError('SHARED_PROFILE_MISSING_PERMIT_NOT_REJECTED')
+                    item['negative_audit']=suite('audit')
+                    current=negative.members
                 if any(current!=r['workers'] for r in report.get('forced_recoveries',[])):
                     raise ValueError('FORCED_RECOVERY_NEXT_ITEM_WORKERS_CHANGED')
                 if worker_group is None:worker_group=current
                 if current!=worker_group:raise ValueError('SHARED_PROFILE_ACTUAL_WORKERS_CHANGED')
                 item['worker_group']=current;save()
-                boot('permit',mechanisms=[mechanism],attempt='shared-profile-'+mechanism,source_manifest_sha256=source_sha)
+                if not formal:boot('permit',mechanisms=[mechanism],attempt='shared-profile-'+mechanism,source_manifest_sha256=source_sha)
                 if is_persistent:
                     from tools.effect_persistent_runner import collect
                     item['effect']=collect(create=create,rpc=persistent,send=send,actual=actual,
@@ -190,7 +202,11 @@ def main():
                     if os.environ.get('DCAT_INSTALLED_SMOKE')=='1':
                         item['installed_wheel_workers']=ex.collective_rpc('installed_wheel_origins')
                         if sorted(r['rank'] for r in item['installed_wheel_workers'])!=[0,1]:raise ValueError('INSTALLED_WHEEL_ALL_RANKS_REQUIRED')
-                item['remove_permit']=boot('remove_permit');item['final_audit']=suite('audit')
+                if formal:
+                    item['formal_after']=suite('formal_audit')
+                    if any(r['permit_present'] for r in item['formal_after']):raise ValueError('FORMAL_UNEXPECTED_PERMIT')
+                else:item['remove_permit']=boot('remove_permit')
+                item['final_audit']=suite('audit')
                 expected=('PENDING_SERVICE_CLOSING' if service_capture.cross else 'ITEM_CLOSED') if service_capture is not None else 'PASSED'
                 if item['effect']['status']!=expected:raise ValueError('SHARED_PROFILE_EFFECT_REVIEW_FAILED')
                 item['status']=expected if service_capture is not None else 'DEVELOPMENT_THREE_CYCLE_PASSED';save()

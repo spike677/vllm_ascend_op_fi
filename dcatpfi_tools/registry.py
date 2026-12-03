@@ -80,7 +80,8 @@ def main(argv=None):
         meta=resolve(a.mechanism,metadata,available if s else None) if a.mechanism else None
         if a.action=='show':
             record=by.get(meta['mechanism'])
-            data=dict(meta,session=s,registration=record,**deployment_view(record))
+            from demoncat.runtime.vllm_ascend.worker_extension.product_policy import notices
+            data=dict(meta,session=s,registration=record,warnings=notices(meta['mechanism']),**deployment_view(record))
             if a.json:output(data)
             else:print(session_line(info));output(data)
             return 0
@@ -97,7 +98,9 @@ def main(argv=None):
             if name!=meta['mechanism']:raise Refusal('ACTIVE_MECHANISM_UNPROVEN_OR_MISMATCH')
         response=sessions.invoke(a.product_cli,info['socket_path'],a.action,meta['mechanism'] if a.action=='enable' else None)
         if not a.json:print(session_line(info))
-        output(dict(response,session=s,mechanism=meta['mechanism'] if meta else None));return 0
+        from demoncat.runtime.vllm_ascend.worker_extension.product_policy import notices
+        output(dict(response,session=s,mechanism=meta['mechanism'] if meta else None,
+            warnings=notices(meta['mechanism']) if meta and a.action=='enable' else []));return 0
     except Refusal as e:output(dict(error=str(e),exit_code=e.code));return e.code
     except (OSError,ValueError,KeyError,TypeError) as e:output(dict(error=str(e),exit_code=5));return 5
 if __name__=='__main__':raise SystemExit(main())

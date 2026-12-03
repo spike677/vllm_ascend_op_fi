@@ -34,8 +34,16 @@ class SharedProfileExtension(KVRowsExtension, QuantExtension):
             authority = configure_deployment_acceptance(self, source='BLUE_COMBINATION',
                 authorize_operator=lambda p,a:p in ('product-acceptance','v2-example'))
             self._dcat_suite_test_authority=authority
+            from formal_probe import enabled, install
+            if enabled():self._formal_install_proof=install(self,authority)
             bind(self, authority=authority, product_operator='product-acceptance', persistent_operator='v2-example')
             return idle(self)
+        if action == 'formal_audit':
+            from formal_probe import audit
+            return audit(self)
+        if action == 'formal_negatives':
+            from formal_probe import negatives
+            return negatives(self)
         if action == 'configure':
             result = configure(self, options, operator='product-acceptance')
             proof = None

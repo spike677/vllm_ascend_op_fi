@@ -58,3 +58,31 @@ class HeadWeight(unittest.TestCase):
                 with self.assertRaises((ValueError,RuntimeError)):
                     Provider(worker,model,{'rank':0},mechanism='external.row12_lm_head_weight',region_kind='persistent_weight')
                 self.assertTrue(torch.equal(before,model.lm_head.weight));self.assertNotIn('execute_model',vars(worker.model_runner))
+
+    def test_formal_unknown_attribution(self):
+        stream=NS(synchronize=lambda:None)
+        with patch.object(implementation,'audit_sources'),patch.object(torch,'npu',NS(current_stream=lambda:stream),create=True),torch.inference_mode():
+            for formal in (False,True):
+                model,worker,census=self.make();original=model.lm_head.weight.clone()
+                provider=Provider(worker,model,{'rank':0},mechanism='external.row12_lm_head_weight',region_kind='persistent_weight')
+                for action in ('prepare','register','check','enable'):provider.dispatch(action,{},owner='owner',generation=1)
+                with patch('demoncat.runtime.vllm_ascend.worker_extension.formal_registration.state',return_value=object() if formal else None):
+                    if formal:
+                        worker.model_runner.execute_model(NS(num_scheduled_tokens={'a':1,'b':1}))
+                        worker.model_runner.sample_tokens()
+                        self.assertEqual(provider.requests[0]['attribution_warning'],'并发时命中归属未知')
+                        self.assertEqual(provider.requests[0]['request_id'],'unattributed-forward-0')
+                        self.assertTrue(provider.requests[0]['consumed'])
+                        worker.model_runner.execute_model(NS(num_scheduled_tokens={'c':1}))
+                        worker.model_runner.sample_tokens()
+                        self.assertIsNone(provider.requests[1]['attribution_warning'])
+                        self.assertEqual(provider.requests[1]['request_id'],'c')
+                    else:
+                        with self.assertRaisesRegex((ValueError,RuntimeError),'LM_HEAD_SERIAL_REQUEST_REQUIRED'):
+                            worker.model_runner.execute_model(NS(num_scheduled_tokens={'a':1,'b':1}))
+                        self.assertEqual(provider.requests,[])
+                        worker.model_runner.execute_model(NS(num_scheduled_tokens={'a':1}))
+                        worker.model_runner.sample_tokens()
+                for action in ('disable','unregister'):result=provider.dispatch(action,{},owner='owner',generation=1)
+                self.assertTrue(result['recovery']['resources_zero'])
+                self.assertTrue(torch.equal(model.lm_head.weight,original))

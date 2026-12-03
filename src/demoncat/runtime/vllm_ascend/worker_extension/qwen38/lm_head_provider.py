@@ -76,7 +76,8 @@ class LMHeadProvider(WeightScaleProvider):
                     control=func(values['input'],saved,bias)
                 result=func(*args,**kwargs)
                 if match:
-                    event=dict(request_id=provider.current_request,consumer=func._schema.name,guard=provider.region is None)
+                    event=dict(request_id=provider.current_request,consumer=func._schema.name,guard=provider.region is None,
+                        attribution_warning=getattr(provider,'attribution_warning',None))
                     if provider.region is not None:
                         require(exact(provider.region,provider.regions.leases._get(provider.regions.entries['weight_rows']['token'])['expected']),'LM_HEAD_REGION_CHANGED')
                         provider.regions.consumed('weight_rows',provider.operator+':weight',request_generation=provider.current_request)
@@ -87,9 +88,15 @@ class LMHeadProvider(WeightScaleProvider):
                 return result
         def execute(scheduler,*args,**kwargs):
             ids=list(scheduler.num_scheduled_tokens)
-            require(len(ids)<=1,'LM_HEAD_SERIAL_REQUEST_REQUIRED')
+            from ..formal_registration import state as formal_state
+            provider.attribution_warning=None
+            if len(ids)>1 and formal_state(provider.worker) is not None:
+                # Weight lease spans all readers. Do not claim attribution to ids[0].
+                provider.attribution_warning='并发时命中归属未知'
+            else:require(len(ids)<=1,'LM_HEAD_SERIAL_REQUEST_REQUIRED')
             if not ids:return original(scheduler,*args,**kwargs)
-            provider.current_request=ids[0];provider.inside+=1
+            provider.current_request=ids[0] if len(ids)==1 else 'unattributed-forward-'+str(len(provider.requests))
+            provider.inside+=1
             try:
                 with Reader():return original(scheduler,*args,**kwargs)
             except BaseException as e:provider.failure=str(e);raise

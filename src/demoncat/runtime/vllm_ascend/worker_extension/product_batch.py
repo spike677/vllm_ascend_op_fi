@@ -49,7 +49,8 @@ class AutomaticBatches:
 
     def install(self):
         self.binding.check()
-        require(self.runner.vllm_config.scheduler_config.max_num_seqs==8,'PRODUCT_BATCH_MAX_NUM_SEQS_EIGHT_REQUIRED')
+        if (getattr(self.binding,'product',None) or {}).get('mode')!='PRODUCT_REGISTERED':
+            require(self.runner.vllm_config.scheduler_config.max_num_seqs==8,'PRODUCT_BATCH_MAX_NUM_SEQS_EIGHT_REQUIRED')
         def patch(name,handler):
             require(name not in vars(self.runner),'PRODUCT_BATCH_BOUNDARY_OWNED:'+name)
             original=getattr(self.runner,name)
@@ -151,7 +152,9 @@ class AutomaticBatches:
                     speculative=bool(scheduler.scheduled_spec_decode_tokens),lora=getattr(req,'lora_request',None) is not None,prompt_embeds=getattr(req,'prompt_embeds',None) is not None,
                     image_count=sum(f.modality=='image' for f in features) if isinstance(features,list) else None,
                     video_count=sum(f.modality=='video' for f in features) if isinstance(features,list) else None)
-                reasons=request_range(facts)['reasons']
+                formal=(getattr(self.binding,'product',None) or {}).get('mode')=='PRODUCT_REGISTERED'
+                policy=request_range(facts,max_context=self.runner.vllm_config.model_config.max_model_len if formal else 1024,formal=formal)
+                reasons=policy['reasons']
                 if rid not in self.new_ids:reasons.append('REQUEST_STARTED_BEFORE_ENABLE')
                 if self.canary:require(tuple(prompt) in self.binding.prompts,'PRODUCT_BATCH_CANARY_INPUT_MISMATCH')
                 self.states[rid]=dict(prompt=tuple(prompt),facts=facts,reasons=reasons,samples=0,events=[],frames=[],output=[],external_request_id=getattr(req,'external_req_id',None))

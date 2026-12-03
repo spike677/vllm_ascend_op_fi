@@ -15,8 +15,30 @@ class RequestScope:
             raise ValueError('PRODUCT_ONLY_ALL_REQUESTS_SUPPORTED')
 
 
-def request_range(facts, *, max_context=1024, visual=False, max_generation_tokens=4):
+def request_range(facts, *, max_context=1024, visual=False, max_generation_tokens=4, formal=False):
     """Facts must come from the live scheduler, not the end-user payload."""
+    if formal:
+        # Request service bounds are facts, not a new qualification claim.
+        # Unsafe/unsupported execution forms are skipped without refusing HTTP.
+        problems=[];warnings=[]
+        if type(max_context) is not int or max_context<1:
+            return dict(eligible=False,reasons=['SERVICE_RANGE_UNPROVEN'],warnings=[])
+        for key in ('speculative','lora','prompt_embeds'):
+            if facts.get(key) is not False:problems.append('UNSUPPORTED_'+key.upper())
+        length,generated=facts.get('prompt_length'),facts.get('max_tokens')
+        if type(length) is not int or length<2:problems.append('PROMPT_LENGTH_UNPROVEN')
+        if type(generated) is not int or generated<1:problems.append('GENERATION_LENGTH_UNPROVEN')
+        if type(length) is int and type(generated) is int and length+generated>max_context:
+            problems.append('REQUEST_EXCEEDS_ACTUAL_SERVICE_CONTEXT')
+        if facts.get('request_count')!=1:warnings.append('CONCURRENT_ATTRIBUTION_UNVALIDATED')
+        if facts.get('single_chunk') is not True:warnings.append('CHUNKED_PREFILL_UNVALIDATED')
+        if facts.get('fresh_cache') is not True:warnings.append('CACHED_PREFIX_UNVALIDATED')
+        if visual and (facts.get('image_count',0)<1 or facts.get('video_count')!=0):
+            problems.append('REAL_IMAGE_REQUIRED')
+        if visual and facts.get('image_size')!=[64,64]:warnings.append('IMAGE_GRID_OUTSIDE_VALIDATED_RANGE')
+        if (type(length) is int and type(generated) is int and (length+generated>1024 or generated>4)):
+            warnings.append('OUTSIDE_VALIDATED_RANGE')
+        return dict(eligible=not problems,reasons=problems,warnings=warnings)
     problems = []
     if type(max_generation_tokens) is not int or max_generation_tokens not in (4, 16):
         return dict(eligible=False, reasons=['GENERATION_RANGE_UNREVIEWED'])

@@ -63,7 +63,9 @@ def configure(worker, options, *, operator):
     if type(tokens) is not list or len(tokens)<2 or any(type(x) is not int or x<0 for x in tokens):
         raise ValueError('SUITE_ACTUAL_PROCESSED_CANARY_REQUIRED')
     actual=observe_deployment(worker,worker.model_runner.model)
-    if actual['tp']!=2 or actual['eager'] is not True or actual['max_num_seqs']!=1:
+    from ..formal_registration import state as formal_state
+    formal=formal_state(worker) is not None
+    if actual['tp']!=2 or actual['eager'] is not True or (not formal and actual['max_num_seqs']!=1):
         raise ValueError('SUITE_SERIAL_TP2_DEPLOYMENT_REQUIRED')
     persistent=persistent_factories()
     selected_persistent=set(names)&persistent.keys()
@@ -92,7 +94,7 @@ def configure(worker, options, *, operator):
         if name.startswith('31.'):
             from .quant31_config import configure
             configure(worker,dict(mechanism=name))
-        profiles[name]=dict(mechanism=name,mode='PRODUCT_ACCEPTANCE_ONLY',canary_prompts=[tokens])
+        profiles[name]=dict(mechanism=name,mode='PRODUCT_REGISTERED' if formal else 'PRODUCT_ACCEPTANCE_ONLY',canary_prompts=[tokens])
         if kind=='native':
             profiles[name].update(native_library=(options['native_library'],options['native_sha256']),native_source=state.authority.source)
     if profiles:configure_product_profiles(worker,profiles=profiles,authority=authority,operator=state.product_operator)

@@ -112,7 +112,8 @@ def create_external_provider(worker, model, identity, mechanism, version):
     require(spec is not None and version == '1', 'EXTERNAL_SITE_NOT_REGISTERED')
     report = deployment_acceptance_report(mechanism, worker, model)
     # No static public record can implicitly authorize external code.
-    require(report['can_prepare'] and report['acceptance_permit'] is not None,
+    require(report['can_prepare'] and (report['acceptance_permit'] is not None or
+            report.get('mode')=='PRODUCT_REGISTERED' and report.get('product_registration',{}).get('formal_l3') is True),
             'EXTERNAL_CURRENT_ACCEPTANCE_PERMIT_REQUIRED')
     provider = ProductProvider(worker, model, identity, mechanism)
     provider._deployment_admission = (worker, model, report)

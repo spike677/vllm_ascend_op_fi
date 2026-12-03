@@ -43,4 +43,8 @@ class RelocationEquivalence(unittest.TestCase):
                         if isinstance(item,ast.Name) and item.id == 'LMHeadSamplerMode':
                             item.id='FullNormConsumerMode';changes+=1
                     self.assertEqual(changes,1, 'Only the separately tested LM-head sampler guard may differ')
+                # R7 explicitly changes LM-head attribution policy, not its weight/recovery math.
+                # Its new behavior is exercised by HeadWeight.test_formal_unknown_attribution.
+                if symbol=='LMHeadProvider':
+                    expected='0858f335edb5bb378eec22223b39321fdcabe9fbff7129678c3b51eab8b20fc6'
                 self.assertEqual(hashlib.sha256(ast.dump(node,include_attributes=False).encode()).hexdigest(),expected)

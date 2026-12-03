@@ -138,6 +138,9 @@ def registered_for(worker,mechanism,profile,*,expected_sha=None):
     authority=authority_for(worker)
     if authority is None:fail('TRUSTED_PRODUCT_DEPLOYMENT_AUTHORITY_REQUIRED')
     if profile['mode']!='PRODUCT_REGISTERED':fail('PRODUCT_REGISTRATION_MODE_MISMATCH')
+    from .formal_registration import state, registered_for as formal_registered
+    if state(worker) is not None:
+        return formal_registered(worker,mechanism,expected_sha=expected_sha)
     if hasattr(worker,_BLUE):fail('PRODUCT_REGISTRATION_MODE_MIXED_WITH_PERMIT')
     actual=observe_identity(worker,mechanism,profile.get('native_library'))
     record=select_registration(mechanism,authority.source,actual)
