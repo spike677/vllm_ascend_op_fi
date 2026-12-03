@@ -43,3 +43,5 @@ row14三场景已完成。双请求各4token：2×4×16=各rank128调用/区域�
 第九窗口中间观察：row19_bf16_reverse_splitk的256生成完成，实际仅lm_head一个站点，每rank256调用；rank0 changed=99、rank1 changed=87，消费/恢复各256，failed=0。本次256个位置的返回token/文本/top-5 logprob均与基线相同；只证明内部机制命中，不声称接口效果通过，也不推断未采集的全词表logits是否相同。双提交继续观察。
 
 第九窗口已独立审查：58文件SHA核对，归档 e92865229de41e1c6812d896959854ed1fbf72c626a20277ea6f930b77fd75e0。row19的256生成与双提交均恢复通过、接口无可见变化；双提交每rank8次调用，changed分别0/4，未变化不是失败。22长输入触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，两rank同错，引擎退出；恢复不作通过。独立审查night-range-window9-review-20261204.json。状态统计另列接口效果，防止把“原件复核无问题”误写成“效果必定可见”。
+
+第十窗口：22的256生成、双提交均有接口变化且恢复通过。采样row24长输入记录为无效刺激：旧工具temperature=0，而发布用例和采样契约要求正温度（0.8）。它的首次运行错误是PRODUCT_FINISHED_ID_RESCHEDULED，不与其他长prefill映射失败合并。只修观测工具参数，原件保留；正确温度下的长输入尚未验证。第十一窗口在注入前停止，28文件归档SHA 7413e6d5959293bbfdb54def034523fd7f4e8f585c5b8f63564ea5f726a464b3，0场景，不记效果/恢复通过。修正工具通过CPU9项和无设备安装/Native预检后，从新窗口继续剩余场景。
