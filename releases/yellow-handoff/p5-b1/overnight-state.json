@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T17:55:51.786783+00:00",
+  "updated_at": "2026-12-03T18:32:34.770089+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -79,9 +79,10 @@
         "/home/dcat-overnight-20261203/range-text-q1796316786066660533",
         "/home/dcat-overnight-20261203/range-text-q1796317905196011415",
         "/home/dcat-overnight-20261203/range-text-q1796319049206861325",
-        "/home/dcat-overnight-20261203/range-text-q1796320492328371395"
+        "/home/dcat-overnight-20261203/range-text-q1796320492328371395",
+        "/home/dcat-overnight-20261203/range-text-q1796322606607044842"
       ],
-      "completed_observations": 17
+      "completed_observations": 22
     },
     "v2_lite": {
       "status": "PENDING"
@@ -107,9 +108,40 @@
       "cpu_tests_passed": 9,
       "nodevice_evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r6-20261204.json",
       "product_changed": false
+    },
+    "kv_offline_review": {
+      "status": "PASSED",
+      "cpu_tests": 5,
+      "calibration": "docs/worker_core_v1/q38_a2_full_20261201/night-kv-reviewer-calibration-20261204.json",
+      "calibration_sha256": "c75ad4ebf5ce8edd8461dd043bf63cde00de746c530204d4a99e4e048c4cc396",
+      "scope": "Offline tool calibrated against existing kit T4; no new KV range result or qualification",
+      "npu_runtime_changed": false
+    },
+    "row14_long_range_review": {
+      "status": "KV_CALL_REGION_READER_PROOFS_REVIEWED",
+      "proof": "docs/worker_core_v1/q38_a2_full_20261201/night-row14-long-kv-review-20261204.json",
+      "qualification_granted": false,
+      "calls_per_rank": 112,
+      "regions_per_rank": 512
+    },
+    "row14_generation256_review": {
+      "status": "KV_CALL_REGION_READER_PROOFS_REVIEWED",
+      "proof": "docs/worker_core_v1/q38_a2_full_20261201/night-row14-generation256-kv-review-20261204.json",
+      "calls_per_rank": 4096,
+      "qualification_granted": false
+    },
+    "row14_range_review": {
+      "status": "THREE_RANGE_SCENARIOS_REVIEWED",
+      "qualification_granted": false,
+      "model_parallelism_proven": false,
+      "proofs": [
+        "docs/worker_core_v1/q38_a2_full_20261201/night-row14-long-kv-review-20261204.json",
+        "docs/worker_core_v1/q38_a2_full_20261201/night-row14-generation256-kv-review-20261204.json",
+        "docs/worker_core_v1/q38_a2_full_20261201/night-row14-concurrent2-kv-review-20261204.json"
+      ]
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/range-text-q1796320492328371395",
+  "active_window": "/home/dcat-overnight-20261203/range-text-q1796322606607044842",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -1906,6 +1938,80 @@
       "time": "2026-12-03T17:54:53.964056+00:00",
       "observed_at": "2026-12-03T17:54:23.097589+00:00",
       "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796320492328371395:external.quant_result_saturation:concurrent2",
+      "event": "STAGE",
+      "time": "2026-12-03T18:05:50.135506+00:00",
+      "status": "OBSERVED",
+      "evidence": "/evidence/range-external.quant_result_saturation-concurrent2/result.json"
+    },
+    {
+      "key": "kv-offline-review-calibration",
+      "event": "STAGE",
+      "time": "2026-12-03T18:06:50.414702+00:00",
+      "status": "PASSED",
+      "evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-kv-reviewer-calibration-20261204.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796320492328371395:external.row14_int8_token_post:long_prompt",
+      "event": "STAGE",
+      "time": "2026-12-03T18:09:31.485463+00:00",
+      "status": "OBSERVED",
+      "evidence": "/evidence/range-external.row14_int8_token_post-long_prompt/result.json"
+    },
+    {
+      "key": "ROW14_LONG_REVIEW_20261204",
+      "event": "REVIEW",
+      "time": "2026-12-03T18:10:45.994411+00:00",
+      "status": "PASSED_RANGE_OBSERVATION_ONLY"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796320492328371395:external.row14_int8_token_post:generation256",
+      "event": "STAGE",
+      "time": "2026-12-03T18:24:05.969346+00:00",
+      "status": "OBSERVED",
+      "evidence": "/evidence/range-external.row14_int8_token_post-generation256/result.json"
+    },
+    {
+      "key": "ROW14_GENERATION256_REVIEW_20261204",
+      "event": "REVIEW",
+      "time": "2026-12-03T18:25:48.968387+00:00",
+      "status": "PASSED_RANGE_OBSERVATION_ONLY"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796320492328371395:external.row14_int8_token_post:concurrent2",
+      "event": "STAGE",
+      "time": "2026-12-03T18:27:47.118500+00:00",
+      "status": "OBSERVED",
+      "evidence": "/evidence/range-external.row14_int8_token_post-concurrent2/result.json"
+    },
+    {
+      "key": "ROW14_RANGE_ALL_REVIEW_20261204",
+      "event": "REVIEW",
+      "time": "2026-12-03T18:29:05.070297+00:00",
+      "status": "PASSED_RANGE_OBSERVATIONS_ONLY"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796320492328371395:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T18:30:06.558020+00:00",
+      "observed_at": "2026-12-03T18:29:37.774277+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796320492328371395:15.alias_detach:long_prompt",
+      "event": "STAGE",
+      "time": "2026-12-03T18:29:37.774277+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-15.alias_detach-long_prompt/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796322606607044842:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T18:30:08.305881+00:00",
+      "observed_at": "2026-12-03T18:29:37.774277+00:00",
+      "status": "RUNNING"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -2523,7 +2629,7 @@
       "schema": "dcat.night.window.v1",
       "kind": "range",
       "profile": "text",
-      "status": "RUNNING",
+      "status": "FAILED",
       "started_at": "2026-12-03T17:54:53.964056+00:00",
       "home_free_before": 158332174336,
       "tool_manifest_sha256": "7c2ba5c04ba6b7a5a2ed316e9b815e07ce2e538b852de6853a859f5eba49916e",
@@ -2532,12 +2638,165 @@
         {
           "time": "2026-12-03T17:55:06.233006+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T18:00:29.790867+00:00",
+          "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T18:30:04.824448+00:00",
+          "service_status": "FAILED"
         }
       ],
       "container_id": "29e588258c97438b290ff0dd238ff77fd785947e051a0dda9d75494c635a3df3",
-      "service_status": "STARTING",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T17:54:56.011798277Z",
+        "FinishedAt": "2026-12-03T18:30:04.274750081Z"
+      },
+      "ended_at": "2026-12-03T18:30:06.558020+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/range-text-q1796320492328371395",
-      "window_sha256": "a2b3f81b18701076c8106400c8b2b672d986c51a639c11267ae007b4df93e315"
+      "window_sha256": "56b85e96dc8eb9803066bd70ef70507237c31bf050805ddc19ef0cdef386370a",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "external.quant_result_saturation",
+          "scenario": "concurrent2",
+          "status": "OBSERVED",
+          "path": "/evidence/range-external.quant_result_saturation-concurrent2/result.json",
+          "effects": [
+            true,
+            true
+          ],
+          "usage": [
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 29,
+              "completion_tokens": 4,
+              "prompt_tokens_details": null
+            },
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 29,
+              "completion_tokens": 4,
+              "prompt_tokens_details": null
+            }
+          ],
+          "off_exact": true,
+          "health_exact": true,
+          "stop_service": false
+        },
+        {
+          "mechanism": "external.row14_int8_token_post",
+          "scenario": "long_prompt",
+          "status": "OBSERVED",
+          "path": "/evidence/range-external.row14_int8_token_post-long_prompt/result.json",
+          "effects": [
+            true
+          ],
+          "usage": [
+            {
+              "prompt_tokens": 3650,
+              "total_tokens": 3654,
+              "completion_tokens": 4,
+              "prompt_tokens_details": null
+            }
+          ],
+          "off_exact": true,
+          "health_exact": true,
+          "stop_service": false
+        },
+        {
+          "mechanism": "external.row14_int8_token_post",
+          "scenario": "generation256",
+          "status": "OBSERVED",
+          "path": "/evidence/range-external.row14_int8_token_post-generation256/result.json",
+          "effects": [
+            true
+          ],
+          "usage": [
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 281,
+              "completion_tokens": 256,
+              "prompt_tokens_details": null
+            }
+          ],
+          "off_exact": true,
+          "health_exact": true,
+          "stop_service": false
+        },
+        {
+          "mechanism": "external.row14_int8_token_post",
+          "scenario": "concurrent2",
+          "status": "OBSERVED",
+          "path": "/evidence/range-external.row14_int8_token_post-concurrent2/result.json",
+          "effects": [
+            true,
+            true
+          ],
+          "usage": [
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 29,
+              "completion_tokens": 4,
+              "prompt_tokens_details": null
+            },
+            {
+              "prompt_tokens": 25,
+              "total_tokens": 29,
+              "completion_tokens": 4,
+              "prompt_tokens_details": null
+            }
+          ],
+          "off_exact": true,
+          "health_exact": true,
+          "stop_service": false
+        },
+        {
+          "mechanism": "15.alias_detach",
+          "scenario": "long_prompt",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-15.alias_detach-long_prompt/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "8557ed99be75d9113cd6640da35f2b7c7e3a9d41780397a95b5c8270905260fb"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T18:30:08.305881+00:00",
+      "home_free_before": 158148497408,
+      "tool_manifest_sha256": "7c2ba5c04ba6b7a5a2ed316e9b815e07ce2e538b852de6853a859f5eba49916e",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T18:30:20.459726+00:00",
+          "service_status": "STARTING"
+        }
+      ],
+      "container_id": "76a70749c3c08c68ecc510e14746307bd8bc409fb6db4d974f3088dd1afc3b32",
+      "service_status": "STARTING",
+      "root": "/home/dcat-overnight-20261203/range-text-q1796322606607044842",
+      "window_sha256": "eaa9648fd980ae325e5c51025fa2a12aad5e3176877875260633430858c13ce5"
     }
   ],
   "owner_stop": false,
@@ -2554,9 +2813,9 @@
     "current_window_source": "night-tools-r6"
   },
   "range_review": {
-    "completed_observations": 17,
-    "reviewed_without_issues": 11,
-    "failed_observations": 6,
+    "completed_observations": 22,
+    "reviewed_without_issues": 15,
+    "failed_observations": 7,
     "failed_cases": [
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -2587,6 +2846,11 @@
         "mechanism": "external.quant_result_saturation",
         "scenario": "generation256",
         "source": "/home/dcat-overnight-20261203/range-text-q1796319049206861325/service/range-external.quant_result_saturation-generation256/result.json"
+      },
+      {
+        "mechanism": "15.alias_detach",
+        "scenario": "long_prompt",
+        "source": "/home/dcat-overnight-20261203/range-text-q1796320492328371395/service/range-15.alias_detach-long_prompt/result.json"
       }
     ],
     "evidence": [
@@ -2595,10 +2859,11 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window3-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window4-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window5-review-20261204.json",
-      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window6-review-20261204.json"
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window6-review-20261204.json",
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window7-review-20261204.json"
     ],
     "qualification_granted": false,
-    "updated_at": "2026-12-03T17:55:23.381491+00:00",
+    "updated_at": "2026-12-03T18:31:44.815604+00:00",
     "concurrency_note": "Concurrent host submissions for ordinary and persistent text paths serialized by released ingress; not model-level batching."
   }
 }
