@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T22:09:04.414212+00:00",
+  "updated_at": "2026-12-03T22:23:39.385086+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -64,14 +64,16 @@
       "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "readonly_census": {
-      "status": "WINDOWS_RECORDED_PENDING_REVIEW",
+      "status": "COLLECTION_CLOSED",
       "windows": [
-        "/home/dcat-overnight-20261203/qwen-readonly-1796333991046773604"
+        "/home/dcat-overnight-20261203/qwen-readonly-1796333991046773604",
+        "/home/dcat-overnight-20261203/qwen-readonly-dispatch-1796336059109799013"
       ],
-      "completed_observations": 0
+      "completed_observations": 0,
+      "review_status": "REVIEWED_WITH_ADAPTATION_REQUIRED"
     },
     "range_smoke": {
-      "status": "WINDOWS_RECORDED_PENDING_REVIEW",
+      "status": "COLLECTION_CLOSED",
       "windows": [
         "/home/dcat-overnight-20261203/range-text-r1",
         "/home/dcat-overnight-20261203/range-text-q1796314706148987428",
@@ -97,10 +99,19 @@
         "/home/dcat-overnight-20261203/range-communication-q1796332448517971994",
         "/home/dcat-overnight-20261203/range-communication-q1796333010560025193"
       ],
-      "completed_observations": 51
+      "completed_observations": 51,
+      "review_status": "REVIEWED_WITH_FAILURES_AND_BLOCKED_VISUAL_SCOPE",
+      "independently_reviewed_scenarios": 48,
+      "invalid_harness_attempts_excluded": 3
     },
     "v2_lite": {
-      "status": "PENDING"
+      "status": "DEVELOPMENT_REVIEWED_WITH_LIMITS",
+      "mechanisms": [
+        "18.api_half",
+        "22.wrong_row",
+        "39.output_proxy"
+      ],
+      "registered": 0
     },
     "kit_dry_run": {
       "status": "PASSED",
@@ -179,26 +190,28 @@
       "product_modified": false
     },
     "v2_development_preflight": {
-      "status": "CPU_AND_NODEVICE_PASSED_AWAIT_LIVE_CENSUS",
-      "cpu_tests": 9,
-      "proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r12-20261204.json",
-      "tool_zip_sha256": "15a881dfb73bed12f8098c4c8ca44e6e6cc426848b0fc8893557d00019d626da",
+      "status": "CPU_AND_NODEVICE_PASSED_A2_THREE_SINGLE_CYCLES_REVIEWED",
+      "cpu_tests": 11,
+      "proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r14-20261204.json",
+      "tool_zip_sha256": "a8b93804b6dba41d786d353cc4b872247ab58a0961796f9293c8554c22543919",
       "qualification_granted": false
     },
     "v2_readonly": {
-      "status": "WINDOWS_RECORDED_PENDING_REVIEW",
+      "status": "COLLECTION_CLOSED",
       "windows": [
         "/home/dcat-overnight-20261203/v2-readonly-1796334423871897385"
       ],
-      "completed_observations": 0
+      "completed_observations": 0,
+      "review_status": "REVIEWED_MODEL_ADAPTATION_REQUIRED"
     },
     "v2_development": {
-      "status": "WINDOWS_RECORDED_PENDING_REVIEW",
+      "status": "COLLECTION_CLOSED",
       "windows": [
         "/home/dcat-overnight-20261203/v2-development-1796334786424096639",
         "/home/dcat-overnight-20261203/v2-development-1796335260592696219"
       ],
-      "completed_observations": 0
+      "completed_observations": 0,
+      "review_status": "DEVELOPMENT_SINGLE_CYCLES_REVIEWED"
     },
     "v2_semantic_selection": {
       "status": "CPU_PASSED_NOT_RELEASED",
@@ -214,6 +227,19 @@
       "evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-v2-49-disposition-20261204.json",
       "sha256": "36d7f837518e0e281017bc6f38a4e7fa580e415d1870fcf9f4bf5015787c1e85",
       "registered": 0
+    },
+    "vision_dispatch_readonly": {
+      "status": "LIVE_DISPATCH_REVIEWED_NOT_QUALIFIED",
+      "tests_passed": 14,
+      "source_review": "docs/worker_core_v1/q38_a2_full_20261201/night-vision-dispatch-source-review-20261204.json",
+      "product_modified": false,
+      "window": "/home/dcat-overnight-20261203/qwen-readonly-dispatch-1796336059109799013",
+      "nodevice": "PASSED",
+      "tool_zip_sha256": "fb7ede076d47115a503d9608c0f79ca2f1ddb74e7cc211332d9f0503cdc84cb7",
+      "review": "docs/worker_core_v1/q38_a2_full_20261201/night-vision-dispatch-live-review-20261204.json",
+      "review_sha256": "55f2f34f941b4269cef95733bd900b0b7842de18704052ead5f567bfbdf20904",
+      "archive_sha256": "2a374ee1fbeee6284f2077fbcef49a7bf5441e3677e5d3ca605b669c678ccba3",
+      "isolation_removed": true
     }
   },
   "active_window": null,
@@ -2619,6 +2645,48 @@
       "event": "STAGE_REVIEW",
       "time": "2026-12-03T22:07:01.014177+00:00",
       "status": "DEVELOPMENT_SINGLE_CYCLES_REVIEWED"
+    },
+    {
+      "key": "vision-dispatch-r15-cpu",
+      "event": "STAGE",
+      "time": "2026-12-03T22:11:57.118231+00:00",
+      "status": "CPU_PASSED_NODEVICE_RUNNING"
+    },
+    {
+      "key": "vision-dispatch-r15-start",
+      "event": "STAGE",
+      "time": "2026-12-03T22:13:57.356961+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/qwen-readonly-dispatch-1796336059109799013:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T22:14:20.762343+00:00",
+      "observed_at": "2026-12-03T22:15:38.204896+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "state-watcher-fourth-timeout-repaired",
+      "event": "STATE_SYNC_REPAIR",
+      "time": "2026-12-03T22:16:16.522579+00:00",
+      "prior_failure": "SSH_TIMEOUT_45_SECONDS",
+      "impact": "State watcher stopped; remote bounded window continued. Window28 OPEN recovered from remote ledger.",
+      "cpu_tests_passed": 1,
+      "current_status": "RESUMED_WITH_RETRY",
+      "controller": "state-watch-fifth.log"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/qwen-readonly-dispatch-1796336059109799013:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T22:19:02.073919+00:00",
+      "observed_at": "2026-12-03T22:18:37.148356+00:00",
+      "status": "PASSED"
+    },
+    {
+      "key": "vision-dispatch-r15-reviewed",
+      "event": "STAGE_REVIEW",
+      "time": "2026-12-03T22:19:52.509291+00:00",
+      "status": "LIVE_DISPATCH_METADATA_REVIEWED"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -4779,6 +4847,46 @@
       "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/v2-development-1796335260592696219",
       "window_sha256": "ea7412058f96840ac4cca3417065ab9d5beafe5e35624a2e5119c32ec591cc82"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "qwen-readonly",
+      "profile": "vision",
+      "status": "PASSED",
+      "started_at": "2026-12-03T22:14:20.762343+00:00",
+      "home_free_before": 156740501504,
+      "tool_manifest_sha256": "4213136f4676256f22ed902b711da257a7fd79de144d6547a7de9469d233266d",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T22:14:33.038288+00:00",
+          "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T22:19:01.190024+00:00",
+          "service_status": "PASSED"
+        }
+      ],
+      "container_id": "f4d48d86cab41efeea488ebd32112bb6477170de1fbfc58a175495ffa39d0053",
+      "service_status": "PASSED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-12-03T22:14:22.826103621Z",
+        "FinishedAt": "2026-12-03T22:19:00.52887811Z"
+      },
+      "ended_at": "2026-12-03T22:19:02.073919+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/qwen-readonly-dispatch-1796336059109799013",
+      "window_sha256": "04d1d4a8291ac69ef9923328f2544ed0f5d996d075df7e92ab1ac3e62fdfa206"
     }
   ],
   "owner_stop": false,
@@ -5039,5 +5147,11 @@
       "qualification_granted": false,
       "completed_owner_cycles_per_mechanism": 1
     }
-  }
+  },
+  "sync_health": {
+    "status": "OK",
+    "last_success_at": "2026-12-03T22:23:39.385086+00:00",
+    "consecutive_errors": 0
+  },
+  "active_window_observation_stale": false
 }

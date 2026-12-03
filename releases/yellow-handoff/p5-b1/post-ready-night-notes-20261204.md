@@ -25,3 +25,6 @@
 A2、0.26、CANN9.1.0、TP2、EP关闭：18.api_half、22.wrong_row、39.output_proxy各完成一owner一循环开发验证，实际消费者、区域恢复、OFF/health和资源清零已复核。18/22仅top-5 logprob变化，文本/token不变；39op文本/token变为“!!!!”。
 
 这不是正式登记，不代表Qwen、V4或MC2资格。49项只读/路由/开发结果详见开发线night-v2-49-disposition-20261204.md。B.2和v1.1仍为未发布候选，LATEST仍指P5-B.1。
+
+
+补证更新：蓝区第二次只读窗口已确认两rank的实例_forward_method绑定本对象的AscendConv3dLayer.forward_oot；虽然enable_linear=true，该OOT源码直接调用_forward_conv。源码推断与现场绑定元数据已核对，但未执行视觉前向，也未改变技术模板或放行。后续候选须验证__self__/__func__与已审查类方法身份，并补实际视觉验收；详见开发线night-vision-template-candidate-plan-20261204.md。
