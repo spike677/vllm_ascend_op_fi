@@ -5,6 +5,13 @@
 ## 安装与入口
 
 安装同包三个产品 wheel；测量需求另装 dcatpfi-effect wheel。不得混用开发源码。
+从解压目录先执行 `sha256sum -c SHA256SUMS`。使用独立环境并强制重装同包 wheel，不能仅按版本号判断已安装：
+
+```sh
+python -m pip install --no-index --no-deps --force-reinstall candidate/wheels/*.whl optional/*.whl
+```
+
+运行库身份以清单、安装字节和源码提交为准；可选测量包的加入不替代三个产品 wheel 的校验。
 蓝区在宿主同一路径放置模拟旧版 dcat 的入口；正常路径的输出由 dcatpfi-registry 产生，与黄区补丁后二进制相同；负例提示文字已按黄区原文对齐。黄区合入后使用补丁后的旧版二进制（SHA256 8a4d7145a3019d1dbada804cb5dcaaf10298230c5db6b61446bab73cc0b3a5c8），命令和路径相同。
 
 固定入口 `/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat`，同目录 `cfe.cnf`。不替换 `/usr/local/bin/dcat`。宿主 PATH 中的 dcatpfi-registry 包装脚本通过 `${DCATPFI_VENV:-/opt/dcatpfi/venv312}` 选择 Python 环境，并访问容器服务的可信 Unix socket。

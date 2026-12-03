@@ -45,6 +45,9 @@ import unittest
 transport=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('test_b1_http'))
 assert transport.testsRun==1 and transport.wasSuccessful() and not transport.skipped
 checks.append('real-unix-http-get-post-no-device')
+shell_transport=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('test_b1_demo_shell'))
+assert shell_transport.testsRun==1 and shell_transport.wasSuccessful() and not shell_transport.skipped
+checks.append('real-curl-body-http-and-transport-failure')
 for name in ('dcat','dcatpfi-registry','demo.sh'):
  path=root/'tools/legacy-cfe-bin'/name;assert b'\\r' not in path.read_bytes();subprocess.run(['/bin/sh','-n',str(path)],check=True);checks.append('shell:'+name)
 for module in ('dcatpfi_tools.legacy_entry','dcatpfi_effect.host','demoncat.runtime.vllm_ascend.worker_extension.product_host'):

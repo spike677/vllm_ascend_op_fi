@@ -29,8 +29,19 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 130' HUP INT TERM
+http_request() {
+  destination=$1
+  shift
+  # Older deployment curl has no --fail-with-body. Preserve the response body
+  # while independently rejecting HTTP errors and transport failures.
+  http_code=$(curl --silent --show-error --unix-socket "$DCAT_DEMO_HTTP_SOCKET" --output "$destination" --write-out '%{http_code}' "$@") || return $?
+  case "$http_code" in
+    2??) return 0 ;;
+    *) echo "HTTP request failed: $http_code (body: $destination)" >&2; return 22 ;;
+  esac
+}
 request() {
-  curl --fail-with-body --silent --show-error --unix-socket "$DCAT_DEMO_HTTP_SOCKET"     -H 'Content-Type: application/json' --data '{"model":"acceptance","prompt":"Sort 3, 1, 2 in ascending order. Reply with only the numbers.","temperature":0,"seed":42,"max_tokens":32,"logprobs":5}'     --output "$OUT/$1.json" http://localhost/v1/completions
+  http_request "$OUT/$1.json" -H 'Content-Type: application/json' --data '{"model":"acceptance","prompt":"Sort 3, 1, 2 in ascending order. Reply with only the numbers.","temperature":0,"seed":42,"max_tokens":32,"logprobs":5}' http://localhost/v1/completions
   cat "$OUT/$1.json"
 }
 "$DCAT" "list fault"
@@ -46,7 +57,7 @@ request fault
 active=0
 request health
 "$BIN/dcatpfi-effect" report "$NAME" --output "$OUT/measurement-report.json"
-curl --fail-with-body --silent --show-error --unix-socket "$DCAT_DEMO_HTTP_SOCKET" --output "$OUT/audit.json" http://localhost/audit
+http_request "$OUT/audit.json" http://localhost/audit
 cat "$OUT/audit.json"
 "$BIN/python" - "$OUT/audit.json" <<'PY'
 import json,sys

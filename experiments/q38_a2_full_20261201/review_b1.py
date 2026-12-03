@@ -12,6 +12,36 @@ def checked(root,ref):
     require(path.resolve().is_relative_to(Path(root).resolve()) and sha(path)==ref['sha256'],'B1_REFERENCE_SHA_OR_PATH')
     return load(path)
 
+def check_control_calls(base):
+    rows=[json.loads(line) for line in (Path(base)/'product-calls.jsonl').read_text().splitlines()]
+    closed=[]
+    for call in rows:
+        if call['request'].get('action')!='disable':continue
+        reply=call['response']
+        require(reply.get('exit_code')==0,'B1_CONTROL_DISABLE_FAILED')
+        status=reply['recovery']
+        require(all(status.get('recovery',{}).get(k) is True for k in ('bytes_restored','resources_zero','canary_exact','restored')),'B1_THREE_PART_RECOVERY')
+        workers=status['cleanup']['disable']
+        require(sorted(r['worker']['rank'] for r in workers)==[0,1],'B1_RECOVERY_RANKS')
+        counts=[]
+        for row in workers:
+            required=('observed','eligible','attempted','applied','changed','consumed','restored','failed')
+            provider=row['response']['provider_state']
+            if 'coverage' in provider:coverage=provider['coverage']
+            else:
+                items=[r['coverage'] for q in status['requests'] for r in q['ranks'] if r['rank']==row['worker']['rank']]
+                require(bool(items) and all(all(type(c.get(k)) is int and c[k]>=0 for k in required) for c in items),'B1_REQUEST_COVERAGE_FIELDS')
+                coverage={k:sum(c[k] for c in items) for k in required}
+            require(all(type(coverage.get(k)) is int and coverage[k]>=0 for k in required),'B1_COVERAGE_FIELDS')
+            require(coverage['observed']>=coverage['eligible']>0 and coverage['failed']==0 and
+                coverage['eligible']==coverage['attempted']==coverage['applied']==coverage['consumed']==coverage['restored']
+                and coverage['changed']<=coverage['applied'],'B1_COVERAGE_OR_CONSUMER_RECOVERY')
+            require(not row['response'].get('recovery_required'),'B1_RANK_RECOVERY_REQUIRED')
+            counts.append(dict(rank=row['worker']['rank'],coverage=coverage))
+        closed.append(dict(mechanism=call['session'],ranks=counts))
+    require(len(closed)>=2,'B1_CONTROL_CLOSURES_MISSING')
+    return closed
+
 def check(root,registration):
     from dcat_smoke import validate_audit
     from dcatpfi_effect.comparison import exact_validation,historical_four_view
@@ -37,7 +67,7 @@ def check(root,registration):
             require(sorted(r['rank'] for r in report[stage])==[0,1] and all(r['permit_present'] is False for r in report[stage]),'B1_ALL_RANK_NO_PERMIT')
         for i,command in enumerate(host['commands']):
             require(command['exit_code']==command['expected'] and sha(base/f'host/{i}-stdout.txt')==command['stdout_sha256'] and sha(base/f'host/{i}-stderr.txt')==command['stderr_sha256'],'B1_CLI_ORIGINALS_CHANGED')
-        result['scenarios'].append(dict(scenario=scenario,qualification=qualified,smokes=2,report_sha256=sha(base/'report.json'),host_sha256=sha(base/'host/result.json')))
+        result['scenarios'].append(dict(scenario=scenario,qualification=qualified,smokes=2,report_sha256=sha(base/'report.json'),host_sha256=sha(base/'host/result.json'),closures=check_control_calls(base)))
         if scenario!='normal':continue
         require([r['row'] for r in host['demos']]==[18,14,7] and all(r['exit_code']==0 for r in host['demos']),'B1_THREE_DEMOS_REQUIRED')
         for row in (18,14,7):

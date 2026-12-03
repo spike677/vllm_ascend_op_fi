@@ -10,6 +10,7 @@ for folder in ['experiments/blue_rows14_40_38_20261201','experiments/blue_rows28
     paths.extend((REPO/folder).glob('*.py'));paths.extend((REPO/folder).glob('*.cpp'))
 files={p.relative_to(REPO).as_posix():p.read_bytes() for p in paths}
 files['dcatpfi_tools/metadata.json']=(REPO/'dcatpfi_tools/metadata.json').read_bytes()
+files['tools/legacy-cfe-bin/demo.sh']=(REPO/'tools/legacy-cfe-bin/demo.sh').read_bytes()
 files['experiments/q38_a2_full_20261201/execution-scope-migrated-20261202.json']=(HERE/'execution-scope-migrated-20261202.json').read_bytes()
 buf=io.BytesIO()
 with tarfile.open(fileobj=buf,mode='w:gz') as tf:
@@ -54,6 +55,8 @@ modules+=['test_merge_cfe','test_environment_admission','test_formal_unverified'
 modules+=['test_b1_transfer']
 modules+=['test_b1_frontend']
 modules+=['test_b1_http']
+modules+=['test_b1_demo_shell']
+modules+=['test_b1_review']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json
