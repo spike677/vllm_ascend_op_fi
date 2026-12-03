@@ -992,3 +992,15 @@ P5-B 已独立解压核验并推送标签 blue-q38-a2-v1-p5-b-20261203-r1（发�
 P5-B.1标签已推送，交接LATEST保持NOT_READY。负责人已确认夜间持续执行：按窗口检查/home至少15GiB，单窗最多7200秒，截图服务等明早确认。套件蓝区实跑入口固定独立/opt/tool_0113_kitcheck/dcat、/opt/dcatpfi-kitcheck/venv312和独立socket，绝不写截图目录。截图12文件before-kit检查通过；after-kit、before-morning-demo各再核对并写状态。释放入口sh /home/dcat-overnight-20261203/release-cards.sh，保留全部原件。
 
 套件r2无设备安装和T0–T10空跑通过，6项CPU通过；实机窗口kitcheck-r2已启动，不能提前标READY。P5-B.2仅开发候选，49项TP2技术约束不放宽，TP4逐项报告未验证而非bootstrap整体退出。准入/既有Qwen/模型选点等24项CPU通过；49实际目标与v1 census逐项一致，不声称新增模型实机通过。
+
+### 夜间套件优先与两次启动失败归档
+
+按负责人最新要求，B.2、v1.1、语义选点及普查开发暂停，已有 CPU 候选保留；套件 A2 完整通过并将 LATEST 推送为 READY 后才继续。状态文件由远端阶段/窗口记录持续同步，保留失败，不用后续成功覆盖首次失败。
+
+kitcheck-r2 在 Native configure 被 PRODUCT_NATIVE_LOADED_CANN91_UNPROVEN 拒绝，尚未注入。实际启动原件证明 P5-B 和套件 r2 都使用镜像 overlay 中的 CANN，差别是 B.1 环境准入新增蓝区真实已加载映射检查；不能把旧 P5-B 结果说成通过了这项检查。套件从固定 image ID 复制两份 CANN 原字节并只读挂回原路径，无设备证明映射身份通过；产品和 Native 注入库不改。完整说明和 SHA 证据在 yellow-handoff/p5-b1/overlay-runtime-note.md、overlay-comparison.json。
+
+kitcheck-r3 的 CANN 映射和 Native 配置通过，随后旧安装探针写死 /opt/dcat-rf，把实际 /opt/dcat-kit-site 误报为导入遮蔽。新增套件专用探针，正常安装目录通过，错误目录结构化 REFUSED，未放宽产品来源校验。r2/r3 均回滚成功、CFE 恢复、隔离撤销；after-kit 截图冻结 12 文件 SHA 不变。
+
+套件 r4 已无设备空跑通过，安装目录正例/错误路径负例通过，6 项套件 CPU 通过；320 文件在 Git 提交与 ZIP 中逐字节对齐。提交 2f5217b4，源码清单 SHA 15abc8a96cebba8a005e3c53e094427180687e8dd82869d294e6078f4a807bc7，窗口 kitcheck-r4 正在 A2 实跑，不能据此提前标 READY。
+
+r4 后续结果：Native configure 和双 rank 安装来源证明均通过，481 文件与冻结产品一致；全项能力查询仍正常返回，但启动工具写死的660秒预算到期，报 KIT_READY_TIMEOUT，未开始 T0–T7。已回滚，CFE 恢复、隔离撤销，after-kit 截图12文件不变。r5 仅将启动等待上限改为2400秒并受总窗口预算约束，保留全部能力查询；未更改产品文件或延长7000秒设备窗口。新增预算边界测试后套件7项CPU通过。r5仍需独立完整实跑，不拼接r4结果。

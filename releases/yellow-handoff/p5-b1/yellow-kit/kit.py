@@ -112,6 +112,11 @@ def runtime_paths():
         '/source/experiments/q38_a2_full_20261201','/source/experiments/worker_core_v11_20261118',
         '/source/experiments/blue_rows14_40_38_20261201','/source/experiments/blue_rows28_6_8_20261201','/source/tools']
 
+def startup_budget(c):
+    # Includes loading plus per-item live capability checks, not just /health.
+    # The outer window controller still bounds the entire run and cleanup.
+    return min(2400, max(1, int(c['WINDOW_SECONDS'])-120))
+
 def start_service(ctx):
     c=ctx.c;free=require_disk(c);verify_release(c)
     if ctx.state['steps'].get('host_setup',{}).get('status')!='PASSED':raise ValueError('KIT_HOST_SETUP_REQUIRED')
@@ -150,7 +155,8 @@ def start_service(ctx):
     watch_env=dict(os.environ,**{'KIT_'+k:v for k,v in c.items()})
     watcher=subprocess.Popen([sys.executable,str(HERE/'kit.py'),'watch','--window-root',str(ctx.root)],env=watch_env,stdout=(ctx.root/'watch.log').open('w'),stderr=subprocess.STDOUT,start_new_session=True)
     ctx.state['watch_pid']=watcher.pid;ctx.persist()
-    deadline=time.monotonic()+660
+    ctx.report('startup budget seconds='+str(startup_budget(c))+'; live capability checks are required before ready')
+    deadline=time.monotonic()+startup_budget(c)
     while not (evidence/'ready.json').exists():
         status=evidence/'service.json'
         if status.exists() and json.loads(status.read_bytes()).get('status')=='FAILED':raise ValueError('KIT_START_FAILED:'+json.loads(status.read_bytes())['error'][-2500:])

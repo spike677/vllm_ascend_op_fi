@@ -27,6 +27,10 @@ class KitChecks(unittest.TestCase):
             c=self.config(tmp);a=kit.Context(c);a.state['steps']['T0']={'status':'PASSED'};a.persist()
             self.assertEqual(kit.Context(c).state['steps']['T0']['status'],'PASSED')
             with self.assertRaisesRegex(ValueError,'CONFIG_CHANGED'):kit.Context(dict(c,CARDS='0,1'))
+    def test_startup_budget_includes_capability_checks_but_is_bounded(self):
+        self.assertEqual(kit.startup_budget({'WINDOW_SECONDS':'7000'}),2400)
+        self.assertEqual(kit.startup_budget({'WINDOW_SECONDS':'600'}),480)
+        self.assertEqual(kit.startup_budget({'WINDOW_SECONDS':'60'}),1)
     def test_watcher_does_not_overwrite_progress(self):
         with tempfile.TemporaryDirectory() as tmp:
             a=kit.Context(self.config(tmp));before=a.state_path.read_bytes()
