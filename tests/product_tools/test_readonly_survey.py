@@ -17,9 +17,23 @@ class ReadonlySurveyTests(unittest.TestCase):
         self.assertTrue(selected['bound_to_this_object'])
         self.assertEqual(selected['qualname'],Conv.forward_oot.__qualname__)
         self.assertEqual(selected['sha256'],result['methods']['forward_oot']['sha256'])
+        self.assertTrue(selected['class_function_matches']['forward_oot'])
+        self.assertFalse(selected['class_function_matches']['forward_native'])
         self.assertFalse(result['methods_executed'])
         obj._forward_method=Conv().forward_oot
         self.assertFalse(dispatch_metadata(obj)['methods']['_forward_method']['bound_to_this_object'])
+    def test_same_qualname_is_not_function_identity(self):
+        import types
+        class Conv:
+            def forward_oot(self,x):raise AssertionError('must not compute')
+        original=Conv.forward_oot
+        forged=types.FunctionType(original.__code__,original.__globals__,original.__name__)
+        forged.__qualname__=original.__qualname__
+        obj=Conv();obj._forward_method=types.MethodType(forged,obj)
+        result=dispatch_metadata(obj)['methods']['_forward_method']
+        self.assertTrue(result['bound_to_this_object'])
+        self.assertEqual(result['qualname'],original.__qualname__)
+        self.assertFalse(result['class_function_matches']['forward_oot'])
     def test_dispatch_does_not_execute_descriptor_or_treat_wrapper_as_bound_method(self):
         class Proxy:
             @property

@@ -12,3 +12,8 @@
 5. 本夜不修改冻结P5-B.1的模板、登记、运行时或ZIP，不把修正塞进仅TP启动行为的B.2候选。当前视觉拒绝保持。
 
 这是从夜间普查发现的技术身份缺口，不是已经证明Conv3d机制实现不适用。也不撤销文本T0–T7与回滚证据。
+
+
+### R16只读补证
+
+第29窗口已补齐两rank精确函数对象身份：绑定self为目标对象，函数与类forward_oot为同一对象；审查见night-vision-function-identity-review-20261204.json。此结论只补齐元数据证明，不改变准入、不执行视觉前向或注入。V2后续MoE/MLA边界见night-v2-moe-mla-adaptation-plan-20261204.md。

@@ -33,6 +33,12 @@ class SemanticSelection(unittest.TestCase):
     def test_other_model_has_no_automatic_qwen_target_fallback(self):
         r=select(Inventory('deepseek_v2',{},{}),'22.wrong_row')
         self.assertEqual(r['targets'],[]);self.assertFalse(r['qualification_granted'])
+    def test_unknown_model_cannot_borrow_roles_from_known_inventory(self):
+        for family in ('unknown','qwen38_v2','deepseek_v4'):
+            result=select(Inventory(family,{'rmsnorm_result':['copied.qwen.norm']},{}),'18.api_half')
+            self.assertEqual(result['targets'],[])
+            self.assertEqual(result['reason'],'MODEL_FAMILY_NOT_ADAPTED')
+            self.assertFalse(result['qualification_granted'])
     def test_unobserved_sampling_and_communication_have_no_candidate(self):
         args=dict(self.arguments,sampler_noise_observed=False,tp_collective_observed=False)
         inv=qwen38_inventory(self.paths,**args)

@@ -74,6 +74,9 @@ def dispatch_metadata(obj):
             entry['callable_unread']=True;methods[name]=entry;continue
         entry.update(module=fn.__module__,qualname=fn.__qualname__,signature=str(inspect.signature(fn)),
                      wrapped_attribute_present='__wrapped__' in vars(fn))
+        entry['class_function_matches']={
+            candidate:inspect.getattr_static(type(obj),candidate,None) is fn
+            for candidate in ('forward','forward_oot','forward_native','_forward_conv')}
         path=inspect.getsourcefile(fn)
         if path and Path(path).is_file():entry.update(file=path,sha256=sha(path))
         methods[name]=entry

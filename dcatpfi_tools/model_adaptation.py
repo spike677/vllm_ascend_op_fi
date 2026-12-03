@@ -39,6 +39,9 @@ def role_for(name):
     raise ValueError('SEMANTIC_ROLE_UNDECLARED:'+name)
 
 def select(inventory,name):
+    if inventory.model_family not in ('qwen38','deepseek_v2'):
+        return dict(mechanism=name,role=role_for(name),status='NEEDS_ADAPTATION',targets=[],
+                    reason='MODEL_FAMILY_NOT_ADAPTED',qualification_granted=False)
     if inventory.model_family=='deepseek_v2':
         # MLA and Qwen full-attention roles are not interchangeable. Existing
         # V2 product routing supports these three members of the 49-item suite.

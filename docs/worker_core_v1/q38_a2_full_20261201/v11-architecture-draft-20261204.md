@@ -60,3 +60,8 @@ v1.1 的摘要应同时携带每 rank 的观测序号、对应请求/步骤、ow
 ## V2只读后的选点候选（未发布）
 
 模型适配层新增deepseek_v2_inventory，只接受实际模块路径和已审查的角色列表。22使用独立mla_rotary_input角色，不冒充Qwen full_attention；V2入口只返回18.api_half、22.wrong_row、39.output_proxy的候选。其余49项即使函数源码相同，也标MODEL_PRODUCT_ROUTE_NOT_ADAPTED。六项CPU测试通过，Qwen49项对照不变；V2两个rank与实际普查的82/27/162候选逐项一致。162是准备工具识别的投影候选，不是最终全部运行站点或消费者数量；最终依据原有Projection39Site的LinearBase选择器和实机证据。见night-v2-semantic-selection-20261204.json。此代码未打包、不影响正在运行的R14或P5-B.1。
+
+
+### R16只读补证
+
+第29窗口已补齐两rank精确函数对象身份：绑定self为目标对象，函数与类forward_oot为同一对象；审查见night-vision-function-identity-review-20261204.json。此结论只补齐元数据证明，不改变准入、不执行视觉前向或注入。V2后续MoE/MLA边界见night-v2-moe-mla-adaptation-plan-20261204.md。
