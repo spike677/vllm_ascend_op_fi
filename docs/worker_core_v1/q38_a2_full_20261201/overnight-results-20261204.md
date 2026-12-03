@@ -1,23 +1,38 @@
-# 夜间结果快照（未结束）
-本页截至北京时间12月4日05:17；实际运行状态和后续阶段以 releases/yellow-handoff/p5-b1/overnight-state.json 为准。负责人尚未停止夜间工作。以下不把未完成的阶段记为通过。
+# 夜间结果快照（继续执行中）
 
-| 交付/阶段 | 实际状态与证据 |
+生成于 2026-12-04 05:34:39 +08:00。计数由逐项原件复核生成；当前运行状态见 overnight-state.json。未完成项不记通过。
+
+| 项目 | 状态与证据 |
 |---|---|
-| P5-B.1 | 已推送；tag blue-q38-a2-v1-p5-b1-20261203-r1；发行115731cc790085eed480838eef9117f517109a3d；ZIP SHA ad60f0ae93a563ac8e83294d10808dbd167a11dbb9caa63431508e65b0aec26c |
-| 冻结截图 | demo-freeze-20261203.json SHA bcf9a5be9be505991aa6598b1a5c41bfd092b76f41545e123c3c6eda6992b7f6；12文件after-kit SHA不变，服务未启动；仍需负责人确认并做before-morning-demo复核 |
-| 黄区套件 | LATEST.json=READY 已推送；套件ZIP SHA f10dfa70930dcc75e99fb83c4a4088e7f9c721bfdc4514d337fe48f0aa725e02；host_setup→start_service→T0–T7→rollback A2通过；425原件独立复核。蓝区使用模拟dcat，黄区ELF未被冒充验收 |
-| B.2候选 | CPU通过，未发布；现有49项在TP4仍逐项不适用，不授予TP4资格。假设表见p5-b2-tp-assumptions-49.md；宿主availability投影仅候选、未接入冻结套件 |
-| 模型语义选点 | Qwen49目标CPU对照一致；只读普查工具、Native符号无设备预检通过，尚未完成新一轮Qwen/V2实机普查 |
-| 范围冒烟 | 20个已关闭窗口（含1个注入前停止、1个B8工具配置无效）共45个范围场景：27项执行复核无问题、3项配置边界拒绝且健康恢复、15项失败/无效；接口变化22项、无变化5项、未知/未注入18项。文本39场景已走完；另3次B8金丝雀配置错误不计入覆盖。8K三场景为结构化范围拒绝，未注入且OFF/health一致；B8长分段prefill触发PRODUCT_BATCH_COMPUTED_TOKEN_MAPPING_CHANGED，256生成单请求按规则不注入，双请求出现效果并恢复。第21窗口正在视觉profile继续12场景，之后通信3场景；详见night-range-progress-20261204.md及逐窗JSON，不生成新资格 |
-| Qwen只读 | 排队，未完成 |
-| V2-Lite只读与开发单循环 | 排队；模型目录仅只读核对config，不写入、不移动、不删除；待实际普查后再决定开发单循环的适用项 |
-| 架构草案 | v11-architecture-draft-20261204.md，未发布实现 |
+| P5-B.1 | 已推送；标签 blue-q38-a2-v1-p5-b1-20261203-r1；发行提交115731cc790085eed480838eef9117f517109a3d；ZIP SHA ad60f0ae93a563ac8e83294d10808dbd167a11dbb9caa63431508e65b0aec26c |
+| 截图版本 | demo-freeze-20261203.json SHA bcf9a5be9be505991aa6598b1a5c41bfd092b76f41545e123c3c6eda6992b7f6；套件后12文件SHA核对通过。服务未启动，明早须负责人确认并再次验SHA |
+| 黄区套件 | LATEST.json=READY已推送；ZIP SHA f10dfa70930dcc75e99fb83c4a4088e7f9c721bfdc4514d337fe48f0aa725e02；独立目录实跑host_setup→start_service→T0–T7→rollback通过，425原件独立复核；蓝区使用模拟dcat，不代表黄区ELF已验收 |
+| overlay | P5-B与首次套件均用镜像overlay；差别为B.1新增运行库maps/stat身份准入。同镜像原字节只读挂回规范原路径后通过；产品/Native字节、算法与恢复协议未改。详见交接目录overlay-runtime-note.md |
+| B.2候选 | CPU通过，未发布；TP4逐项不适用，不授予TP4资格。见p5-b2-tp-assumptions-49.md |
+| 语义选点 | Qwen49目标CPU对照一致；不等于真实视觉技术模板已通过。模型适配候选未发布 |
+| 范围观察 | 46/60场景已有独立复核：27项执行复核无问题，3项配置范围拒绝（未注入），16项失败/刺激无效。另12项技术身份阻塞未测，2项待测/待独立复核。不改变资格 |
+| Qwen只读 | CPU_PASSED_A2_PENDING |
+| V2只读 | PENDING |
+| V2开发单循环 | PENDING_LIVE_CENSUS；模型目录只读，结果仅开发证据，不借用Qwen资格 |
+| 架构草案 | v11-architecture-draft-20261204.md；包含软件栈/模型适配、Native、TP分片、持久query分页和新鲜度；未发布实现 |
 
-范围发现：row3 k=3长prefill受标量CPU参考计算拖慢，Worker超时；256生成超过HTTP900秒。18、MLP、量化饱和、alias15、row19和22长输入在后续prefill触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED。以上均保留首错并隔离服务，不放宽门禁。row2的两个变体三场景均已复核；18的256生成、双提交和row3双提交恢复通过。双提交被宿主串行化，不证明模型级并行。row14三个范围场景均已完成真实KV消费者与区域恢复审查，并用本地归档重新复算一致。当前结果不改变v1正式资格。
+| 范围profile | 已复核 | 技术阻塞未测 | 待测/待复核 |
+|---|---:|---:|---:|
+| text | 39/39 | 0 | 0 |
+| b8 | 3/3 | 0 | 0 |
+| 8k | 3/3 | 0 | 0 |
+| vision | 0/12 | 12 | 0 |
+| communication | 1/3 | 0 | 2 |
 
-05:12新增阻塞：第21视觉窗口九个名称均因技术模板的torch.nn.Conv3d.forward与实际vLLM CustomOp.forward不一致，在configure前被拒；四个代表项的12场景未测。模板来自文本实例的明确非现场视觉预期，不能当作视觉实测。原件已封存，未改冻结登记；详见night-vision-technical-block-20261204.md。第22通信窗口05:14启动，之后继续只读普查。上表视觉“正在继续”是此前状态，以本段和状态文件为准。
+接口变化22项、无变化5项、未知/部分/未注入19项。它只比较返回文本、token及top-5 logprob，不代表完整词表logits；changed小于applied不判失败。
 
-套件CANN差别已经写入 overlay-runtime-note.md：P5-B和首次套件都是镜像overlay，差别是B.1新增映射身份准入；同一image原字节只读挂回原路径使maps/stat可核验。产品和Native注入库字节、算法、选点、恢复协议没改；不承诺inode/地址/性能不变。最终套件效果和恢复已实跑。
+关键发现：长分段prefill在多个普通站点触发请求映射守卫；row3标量CPU参考及量化/持久证据扫描出现耗时限制；row40非有限输出引起HTTP JSON异常，恢复未证。原件均保留，C状态不继续新流量。row14三场景恢复已独立复核，256-token快照约8MB且建议剩余请求数已为0，已及时clean。详见night-range-boundaries-20261204.md。
+
+视觉阻塞：技术模板取自文本实例缺视觉塔时的torch.nn.Conv3d类预期，实际是vLLM CustomOp；两rank九个名称在configure前拒绝。四个代表项12场景未测，不能用旧P5-B视觉结果替代B.1新技术模板检查。冻结包未改；详见night-vision-technical-block-20261204.md。
+
+B8双请求确实同时进入，共享两次纯decode批次；每rank实际批调用applied608、changed577，按请求参与汇总为1216/1154，不重复算成物理调用。普通/持久文本双提交由宿主串行，不能声称模型级并发。详见night-b8-count-review-20261204.json。
+
+当前窗口：/home/dcat-overnight-20261203/range-communication-q1796333010560025193。自动队列r7在视觉身份拒绝后停止，后续按审查决定使用同一账本内的有界窗口继续。每窗启动检查/home至少15GiB，单窗不超过7000秒。
 
 负责人停止入口：
 
@@ -25,4 +40,4 @@
 sh /home/dcat-overnight-20261203/release-cards.sh
 ```
 
-此脚本按本夜账本及PID/容器label核对，仅停止本任务窗口、队列、控制器和隔离监控，释放卡2/5，保留原件；不删除模型和证据，不修改Docker派发配置。冻结截图服务今晚未启动。每窗启动前检查/home≥15GiB，单窗有界；后续每个阶段及窗口开关继续写状态文件。
+仅停止本夜账本中PID/容器label可核对的窗口、控制器及隔离监控，释放卡2/5，保留原件；已覆盖开发窗口。不会启动或修改冻结截图服务，不删除模型/镜像/证据。状态文件每个阶段和窗口开关持续更新。
