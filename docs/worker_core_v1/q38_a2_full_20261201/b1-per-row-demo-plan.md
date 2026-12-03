@@ -21,7 +21,7 @@
 | 15 | 15.alias_detach | NLL / PPL | 别名断开有不确定性，保留真实命中与恢复；不要求fault数值重复；FUTURE_DEMO_PLAN_NOT_EXECUTED |
 | 16 | external.conv3d_compute_downcast | NLL / PPL | 需真实图片产品请求和视觉专用profile；当前三行文本演示不替代视觉实测；FUTURE_DEMO_PLAN_NOT_EXECUTED |
 | 17 | 17.spatial_padding | NLL / PPL | 需真实图片产品请求和视觉专用profile；当前三行文本演示不替代视觉实测；FUTURE_DEMO_PLAN_NOT_EXECUTED |
-| 18 | 18.api_half | NLL / PPL | 用原4题完整logits逐位置比较，避免把短回答差异等同答错；B1_THREE_CASE_REHEARSAL_PENDING |
+| 18 | 18.variance_under4 | 推理异常与 NLL / PPL | 历史原4题出现乱码；本轮仍须实际确认异常，不能只看文本不同；B1_THREE_CASE_REHEARSAL_PENDING |
 | 19 | external.row19_bf16_reverse_splitk | NLL / PPL | 用原4题完整logits逐位置比较，避免把短回答差异等同答错；FUTURE_DEMO_PLAN_NOT_EXECUTED |
 | 20 | 20.buffer_substitute | NLL / PPL | 用原4题完整logits逐位置比较，避免把短回答差异等同答错；FUTURE_DEMO_PLAN_NOT_EXECUTED |
 | 21 | external.row21_param_perturb | NLL / PPL | 用原4题完整logits逐位置比较，避免把短回答差异等同答错；FUTURE_DEMO_PLAN_NOT_EXECUTED |

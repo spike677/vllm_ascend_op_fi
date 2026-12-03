@@ -69,7 +69,7 @@ def run(root,sockets,source,process):
             if scenario=='normal':
                 demos=[]
                 for row in (18,14,7):
-                    mechanism={18:'18.api_half',14:'external.row14_int8_token_post',7:'external.module_input_gain'}[row]
+                    mechanism={18:'18.variance_under4',14:'external.row14_int8_token_post',7:'external.module_input_gain'}[row]
                     demo=output/f'demo-row{row}';localenv=dict(env,DCAT_DEMO_OUTPUT=str(demo),DCAT_SOCKET=ready['product_sockets'][mechanism])
                     proc=subprocess.run(['/bin/sh',str(source/'tools/legacy-cfe-bin/demo.sh'),str(row)],env=localenv,capture_output=True,timeout=1500)
                     (output/f'demo-row{row}.stdout').write_bytes(proc.stdout);(output/f'demo-row{row}.stderr').write_bytes(proc.stderr)

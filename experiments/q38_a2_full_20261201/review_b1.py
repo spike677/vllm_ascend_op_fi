@@ -14,7 +14,7 @@ def checked(root,ref):
 
 def check(root,registration):
     from dcat_smoke import validate_audit
-    from dcatpfi_effect.comparison import exact_validation
+    from dcatpfi_effect.comparison import exact_validation,historical_four_view
     root=Path(root);registration=Path(registration)
     summary=load(root/'summary.json')
     require(summary.get('status')=='WINDOW_COMPLETE_REQUIRES_INDEPENDENT_REVIEW' and summary.get('exit_code')==0 and summary.get('isolation_removed') is True,'B1_WINDOW_NOT_CLOSED')
@@ -46,7 +46,9 @@ def check(root,registration):
             require(current['exit_code']==0 and current['result']['status']=='MEASURED','B1_MEASUREMENT_FAILED')
             value=current['result'];name=value['record']['mechanism']
             old=checked(registration,effects[name]['historical_acceptance_scalar'])
-            comparison=exact_validation(value['record'],old)
+            comparison=exact_validation(value['record'],historical_four_view(old))
+            comparison['historical_original']=effects[name]['historical_acceptance_scalar']
+            comparison['aggregate_scope']='P1_P4_ONLY; NOT_ORIGINAL_EIGHT_QUESTION_AGGREGATE'
             require(comparison['status']=='EXACT_MATCH','B1_HISTORICAL_MATH_DIFFERENT:'+name+':'+json.dumps(comparison))
             before=load(directory/'baseline.json');fault=load(directory/'fault.json');health=load(directory/'health.json')
             require(before['choices']==health['choices'],'B1_DEMO_HEALTH_NOT_EXACT')

@@ -1,6 +1,39 @@
 """Exact historical comparisons, with prompt/reference/position prerequisites."""
 from .questions import manifest
 from ._vendor.effect_offline_summary import summarize
+from copy import deepcopy
+
+
+def historical_four_view(record):
+    """Select original P1-P4 from an eight-question original, never rewrite it.
+
+    This is a comparison view, not a new measurement or the eight-question
+    aggregate. Every selected numeric object stays byte-value identical.
+    """
+    expected=manifest('validation4',record['mechanism'])
+    original=record['questions'];questions=original['questions']
+    if len(questions)==4:
+        return record
+    eight=manifest('extension8',record['mechanism'])
+    if any(original.get(k)!=eight[k] for k in ('questions','sha256','generation_tokens','temperature','seed')):
+        raise ValueError('EFFECT_HISTORICAL_EIGHT_WORKLOAD_UNREVIEWED')
+    ids={q['id'] for q in expected['questions']}
+    answers=[a for a in record.get('answers',[]) if a['question_id'] in ids]
+    if len(answers)!=4 or {a['question_id'] for a in answers}!=ids:
+        raise ValueError('EFFECT_HISTORICAL_FOUR_ANSWER_JOIN_REQUIRED')
+    logical={a['logical_request'] for a in answers}
+    if len(logical)!=4:raise ValueError('EFFECT_HISTORICAL_FOUR_DISTINCT_REQUESTS_REQUIRED')
+    result=deepcopy(record);result['questions']=expected
+    result['answers']=[a for a in result['answers'] if a['logical_request'] in logical]
+    result['generation']=[g for g in result.get('generation',[]) if g['logical_request'] in logical]
+    for worker in result['workers']:
+        worker['references']={k:v for k,v in worker['references'].items() if k in logical}
+        if set(worker['references'])!=logical:raise ValueError('EFFECT_HISTORICAL_REFERENCE_JOIN_INCOMPLETE')
+        for phase in worker['phases']:
+            phase['logits']=[r for r in phase.get('logits',[]) if r['logical_request'] in logical]
+    result['comparison_view']=dict(original_question_manifest_sha256=original['sha256'],selected_ids=sorted(ids),
+        aggregate_scope='P1_P4_ONLY; NOT_ORIGINAL_EIGHT_QUESTION_AGGREGATE',numeric_statistics_modified=False)
+    return result
 
 
 def _positions(record):
@@ -21,7 +54,7 @@ def _positions(record):
 
 
 def exact_validation(current, historical):
-    expected = manifest('validation4')
+    expected = manifest('validation4',current['mechanism'])
     for record in (current, historical):
         q = record['questions']
         if (q.get('measurement_suite', 'validation4') != 'validation4'

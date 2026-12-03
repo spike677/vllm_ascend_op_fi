@@ -8,7 +8,7 @@ BIN=${DCATPFI_VENV:-/opt/dcatpfi/venv312}/bin
 : "${DCAT_DEMO_OUTPUT:?new output directory required}"
 [ "$#" -eq 1 ] || { echo 'usage: demo.sh <row>'; exit 2; }
 case "$1" in
-  18) NAME=18.api_half ;;
+  18) NAME=18.variance_under4 ;;
   14) NAME=external.row14_int8_token_post ;;
   7) NAME=external.module_input_gain ;;
   *) echo 'This staged demonstration contains rows 18, 14, 7; see per-row plan for other profiles.'; exit 4 ;;

@@ -1,7 +1,7 @@
 import copy
 import unittest
 from dcatpfi_effect.questions import manifest
-from dcatpfi_effect.comparison import exact_validation
+from dcatpfi_effect.comparison import exact_validation,historical_four_view
 from tools.effect_raw_questions import manifest as legacy
 
 
@@ -29,6 +29,27 @@ class QuestionsComparison(unittest.TestCase):
             for k,v in legacy(batch=batch).items():self.assertEqual(row[k],v)
         self.assertNotEqual(manifest()['sha256'],manifest('extension8')['sha256'])
         with self.assertRaises(ValueError):manifest('guess')
+
+    def test_kv_workload_retains_original_prefix_without_changing_base_suite(self):
+        q=manifest(mechanism='external.row14_int8_token_post')
+        prefix='Read these numbers: '+', '.join(str(x) for x in range(1,90))+'. '
+        self.assertEqual([r['prompt'] for r in q['questions']],[prefix+r['prompt'] for r in manifest()['questions']])
+        self.assertNotEqual(q['sha256'],manifest()['sha256'])
+
+    def test_four_view_preserves_original_numeric_values_and_original_record(self):
+        record=self.record();record['questions']=manifest('extension8')
+        record['answers']=[dict(question_id=q['id'],logical_request=q['id']) for q in record['questions']['questions']]
+        record['generation']=[dict(logical_request=q['id']) for q in record['questions']['questions']]
+        for w in record['workers']:
+            w['references'].update({q['id']:{'token_ids':[99]} for q in record['questions']['questions'][4:]})
+        untouched=copy.deepcopy(record);view=historical_four_view(record)
+        self.assertEqual(record,untouched)
+        self.assertEqual(len(view['answers']),4)
+        self.assertEqual(len(view['workers'][0]['references']),4)
+        self.assertEqual(view['workers'][0]['phases'],record['workers'][0]['phases'])
+        self.assertFalse(view['comparison_view']['numeric_statistics_modified'])
+        record['questions']['questions'][0]['prompt']='drift'
+        with self.assertRaisesRegex(ValueError,'WORKLOAD_UNREVIEWED'):historical_four_view(record)
 
     def test_owner_is_not_a_metric_but_any_numeric_change_fails_exact_match(self):
         old=self.record();new=copy.deepcopy(old);new['owner']='two'

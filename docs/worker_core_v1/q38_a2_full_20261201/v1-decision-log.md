@@ -908,3 +908,5 @@ P5-B 完成后，B.1 合并窗口用 TP2/eager/8192/seq1/batched8192，先正常
 产品候选 f3268027 的全量CPU742项（740通过、2既有跳过），无设备481文件安装一致；B.1窗口脚本进一步在无设备Linux做导入、三个配置、宿主shell与安装来源预检（b1-harness-preflight-r3.json）。无设备测试关闭Torch设备后端自动加载仅用于CPU导入，不带入NPU窗口。
 普通与持久机制的deployment SHA不同。沿用现有单会话单deployment契约，三项共用同一推理服务但分别绑定product-18.sock、product-14.sock、product-7.sock，宿主按演示行设置DCAT_SOCKET。可信服务使用共同锁和全局active检查保持跨socket互斥。没有修改产品会话协议、准入或恢复。
 start_b1.py 只在读取 P5_B_DELIVERY_VERIFIED 且49条证据链通过后允许启动。实际执行仍在P5-B推送后。当前B.1工具预检不当作NPU通过；独立review_b1.py要求两模式无许可、全rank恢复、宿主命令原件及三项原4题的逐位置精确数学对照。回答异常要另看真实文本，不把“文本不同”自动判为答错。
+
+D125续：最终工具预检 b1-harness-preflight-r4.json 通过，四个真实配置、481个安装文件一致。可选wheel更新为r4（SHA 30cd4e01c014459148a3a15c3daa084e18a85008224357dea38dcc8eaebf55ca），Linux无设备19/19通过，原三个产品wheel不变。原件实际包含8题，第14行还带固定1至89数字前缀；新工具保留此前缀，仅抽取原件P1至P4做比较视图，原件和数值不改，不拿4题汇总比较8题汇总。演示第18行选已有variance_under4，以历史乱码为选例依据，本轮仍须核实；正常/未验证准入冒烟仍为api_half。新增第四个socket product-18-under4.sock，保持同服务跨socket互斥。

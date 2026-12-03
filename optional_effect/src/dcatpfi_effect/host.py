@@ -38,7 +38,7 @@ class MeasurementSession:
             raise PermissionError('EFFECT_TRUSTED_DEPLOYMENT_OPERATOR_REQUIRED')
         if action not in ('baseline','measure','report'):
             raise ValueError('EFFECT_ACTION_INVALID')
-        questions=manifest(suite)
+        questions=manifest(suite,mechanism)
         if mechanism not in self.clients:raise ValueError('EFFECT_MECHANISM_NOT_CONFIGURED')
         if not self.lock.acquire(blocking=False):raise ValueError('EFFECT_MEASUREMENT_ALREADY_ACTIVE')
         try:

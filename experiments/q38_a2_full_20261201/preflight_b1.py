@@ -27,10 +27,10 @@ for cls in (ProductClient,PersistentProductClient):
 assert 'authorize_operator' in inspect.signature(TrustedProductSession).parameters
 from shared_profile_sites import config_for,serial_descriptors
 from shared_profile_control import persistent_factories
-names=['18.api_half','external.row14_int8_token_post','external.module_input_gain']
+names=['18.api_half','external.row14_int8_token_post','external.module_input_gain','18.variance_under4']
 specs=serial_descriptors(names,persistent_factories(),'text_1024_tokens4')
 for name in names:assert config_for(name,specs[name]).mechanism==name
-checks.append('three-real-product-configs')
+checks.append('four-real-product-configs')
 for name in ('dcat','dcatpfi-registry','demo.sh'):
  path=root/'tools/legacy-cfe-bin'/name;assert b'\\r' not in path.read_bytes();subprocess.run(['/bin/sh','-n',str(path)],check=True);checks.append('shell:'+name)
 for module in ('dcatpfi_tools.legacy_entry','dcatpfi_effect.host','demoncat.runtime.vllm_ascend.worker_extension.product_host'):

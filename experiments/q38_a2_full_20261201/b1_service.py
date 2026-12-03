@@ -14,7 +14,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     from dcatpfi_effect.transport import serve_connection
     from shared_profile_sites import config_for,serial_descriptors
     from shared_profile_control import persistent_factories
-    names=['18.api_half','external.row14_int8_token_post','external.module_input_gain']
+    names=['18.api_half','external.row14_int8_token_post','external.module_input_gain','18.variance_under4']
     if scenario=='unverified':names=names[:2]
     descriptors=serial_descriptors(names,persistent_factories(),'text_1024_tokens4')
     clients={}
@@ -35,7 +35,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     # A frontend session has exactly one deployment identity. Persistent and
     # ordinary deployments retain distinct identities; never merge them.
     sessions={n:TrustedProductSession({n:c},authorize_operator=lambda uid,action:uid==0) for n,c in clients.items()}
-    socket_names={'18.api_half':'product-18.sock','external.row14_int8_token_post':'product-14.sock','external.module_input_gain':'product-7.sock'}
+    socket_names={'18.api_half':'product-18.sock','18.variance_under4':'product-18-under4.sock','external.row14_int8_token_post':'product-14.sock','external.module_input_gain':'product-7.sock'}
     def active_client():
         values=[s.active for s in sessions.values() if s.active is not None]
         if len(values)>1:raise ValueError('DEMO_MULTIPLE_ACTIVE_SESSIONS')

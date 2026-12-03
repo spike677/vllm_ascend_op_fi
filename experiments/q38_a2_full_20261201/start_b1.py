@@ -18,8 +18,8 @@ def prepare(*,primary,output):
         'b1/inventory.json':HERE/'framework-source-inventory-b1-reference.json',
         'b1/impact-review.json':HERE/'b1-impact-review.json'}
     for name,path in inputs.items():files[name]=path.read_bytes()
-    optional=HERE/'evidence/optional-effect-candidate-r3/wheels/dcatpfi_effect-0.1.0rc1-py3-none-any.whl'
-    if hashlib.sha256(optional.read_bytes()).hexdigest()!='1b6a0531f5fb3b924a42d96af593c9ee858507fba0db5e453729f7d6c5e7e81b':raise ValueError('B1_OPTIONAL_WHEEL_CHANGED')
+    optional=HERE/'evidence/optional-effect-candidate-r4/wheels/dcatpfi_effect-0.1.0rc1-py3-none-any.whl'
+    if hashlib.sha256(optional.read_bytes()).hexdigest()!='30cd4e01c014459148a3a15c3daa084e18a85008224357dea38dcc8eaebf55ca':raise ValueError('B1_OPTIONAL_WHEEL_CHANGED')
     files['optional-wheel/'+optional.name]=optional.read_bytes()
     for name in ('dcat','dcatpfi-registry','demo.sh'):
         files['tools/legacy-cfe-bin/'+name]=(REPO/'tools/legacy-cfe-bin'/name).read_bytes()
