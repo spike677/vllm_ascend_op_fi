@@ -1,0 +1,103 @@
+"""Registry commands for the written DemonCAT contract; no runtime authority grants."""
+import argparse,json,os,sys
+from pathlib import Path
+from .records import Refusal,load,validate_metadata,verify_l3,resolve,generate,export_cfe,digest,canonical
+from . import sessions
+from .deployment_metadata import effect_absent,deployment_view
+
+def output(value):print(json.dumps(value,ensure_ascii=False,indent=2))
+def session_line(s):return '会话='+str(s.get('session_name','无'))+' 部署='+str(s.get('deployment_identity','未连接'))+' 模式='+str(s.get('mode','STATIC'))
+def parser():
+    p=argparse.ArgumentParser(prog='dcatpfi-registry');p.add_argument('--metadata',default=os.environ.get('DCAT_METADATA',str(Path(__file__).with_name('metadata.json'))));p.add_argument('--l3-registry',default=os.environ.get('DCAT_L3'))
+    commands=p.add_subparsers(dest='action',required=True)
+    for action in ('list','show','enable','status','disable','session-write'):
+        q=commands.add_parser(action)
+        if action in ('show','enable','disable'):q.add_argument('mechanism')
+        if action=='status':q.add_argument('mechanism',nargs='?')
+        q.add_argument('--socket');q.add_argument('--session');q.add_argument('--product-cli',default='dcatpfi-product');q.add_argument('--json',action='store_true')
+        if action=='list':q.add_argument('--class',dest='class_id');q.add_argument('--row',type=int);q.add_argument('--all',action='store_true')
+        if action=='enable':q.add_argument('--param',action='append',default=[]);q.add_argument('--check',action='store_true')
+        if action=='session-write':q.add_argument('--output')
+    q=commands.add_parser('export-cfe');g=q.add_mutually_exclusive_group(required=True);g.add_argument('--output');g.add_argument('--output-dir');q.add_argument('--l3-registry',dest='export_l3')
+    q=commands.add_parser('generate-l3');q.add_argument('--output',required=True);q.add_argument('--inputs',required=True);q.add_argument('--admission-records',required=True)
+    commands.add_parser('validate')
+    return p
+
+def main(argv=None):
+    a=parser().parse_args(argv)
+    try:
+        if a.action=='enable' and a.param:
+            output(dict(error='PARAMETERS_NOT_SUPPORTED_V1',hint='请使用命名变体',exit_code=2));return 2
+        metadata=load(a.metadata)['mechanisms'];validate_metadata(metadata)
+        l3path=getattr(a,'export_l3',None) or a.l3_registry
+        l3=load(l3path) if l3path else dict(records=[]);records=l3['records'];verify_l3(records)
+        if a.action=='generate-l3':
+            result=generate(metadata,load(a.inputs),load(a.admission_records),Path(a.inputs).resolve().parent)
+            with Path(a.output).open('x',encoding='utf8') as f:json.dump(result,f,ensure_ascii=False,indent=2);f.write('\n')
+            output(dict(records=len(result['records']),registry_sha256=digest(result)));return 0
+        if a.action=='export-cfe':
+            modes=('PRODUCT_REGISTERED','PRODUCT_ACCEPTANCE_ONLY') if a.output_dir else ('PRODUCT_REGISTERED',)
+            results=[]
+            for mode in modes:
+                text,names=export_cfe(metadata,records,mode)
+                target=Path(a.output_dir)/('cfe-product.cnf' if mode=='PRODUCT_REGISTERED' else 'cfe-acceptance.cnf') if a.output_dir else Path(a.output)
+                target.parent.mkdir(parents=True,exist_ok=True)
+                with target.open('x',encoding='utf8') as f:f.write(text)
+                results.append(dict(mode=mode,mechanisms=names,path=str(target),not_exported=[m['mechanism'] for m in metadata if m['mechanism'] not in names]))
+            output(dict(schema='demoncat.cfe.export.v1',files=results));return 0
+        if a.action=='validate':
+            formal={r['mechanism'] for r in records if r['implementation_status']=='FORMAL_PASS'}
+            output(dict(mechanisms=len(metadata),records=len(records),nonformal=[m['mechanism'] for m in metadata if m['mechanism'] not in formal]));return 0
+        if a.action=='session-write':
+            if not a.socket:raise Refusal('SOCKET_REQUIRED',2)
+            s=sessions.write_session(a.socket,a.session or 'default',a.product_cli,records,a.output);print(session_line(s));output(s);return 0
+        s=sessions.select(a.socket,a.session,a.product_cli,required=a.action not in ('list','show'))
+        info=s or {};available={r['mechanism'] for r in info.get('candidates',[])}
+        current=sessions.match_records(records,info)
+        if a.action in ('list','show'):
+            # Closed/E0 records may be absent from runtime candidates. Display
+            # them only for an exact current deployment, never for enable.
+            current += [r for r in records if r['mechanism'] not in available
+                        and r.get('mode')==info.get('mode')
+                        and r.get('deployment_sha256') is not None
+                        and r.get('deployment_sha256')==info.get('deployment_sha256')]
+        by={r['mechanism']:r for r in current}
+        if a.action=='list':
+            groups={}
+            for m in metadata:
+                record=by.get(m['mechanism']);app=(record or {}).get('applicability','PENDING_REVIEW')
+                if not a.all and record is None:continue
+                if a.class_id and m['class_id']!=a.class_id:continue
+                if a.row and a.row not in [r['row'] for r in m['coverage']]:continue
+                groups.setdefault(m['class_id'],[]).append(dict(m,record=record,**deployment_view(record)))
+            if a.json:output(dict(session=s,groups=groups))
+            else:
+                print(session_line(info))
+                for group,rows in groups.items():
+                    print(group)
+                    for r in rows:print('  '+r['mechanism']+'  '+r['applicability'])
+            return 0
+        meta=resolve(a.mechanism,metadata,available if s else None) if a.mechanism else None
+        if a.action=='show':
+            record=by.get(meta['mechanism'])
+            data=dict(meta,session=s,registration=record,**deployment_view(record))
+            if a.json:output(data)
+            else:print(session_line(info));output(data)
+            return 0
+        if a.action=='enable':
+            if a.check:raise Refusal('CHECK_REQUIRES_PHASE_B')
+            record=by.get(meta['mechanism'])
+            if record and effect_absent(record):raise Refusal('EFFECT_NOT_ESTABLISHED_E0')
+            allowed={'FORMAL_PASS'} if info['mode']=='PRODUCT_REGISTERED' else {'FORMAL_PASS','CPU_PASSED','DEV_VERIFIED'}
+            if not record or record['implementation_status'] not in allowed or record.get('applicability') not in ('AVAILABLE','ACCEPTANCE_REQUIRED') or meta['mechanism'] not in available:raise Refusal('PRODUCT_NOT_REGISTERED_OR_NOT_APPLICABLE')
+        if a.action=='disable' and meta:
+            # Never close an unrelated active mechanism by passing a display-only name.
+            active=sessions.invoke(a.product_cli,info['socket_path'],'status')
+            name=active.get('mechanism')
+            if name!=meta['mechanism']:raise Refusal('ACTIVE_MECHANISM_UNPROVEN_OR_MISMATCH')
+        response=sessions.invoke(a.product_cli,info['socket_path'],a.action,meta['mechanism'] if a.action=='enable' else None)
+        if not a.json:print(session_line(info))
+        output(dict(response,session=s,mechanism=meta['mechanism'] if meta else None));return 0
+    except Refusal as e:output(dict(error=str(e),exit_code=e.code));return e.code
+    except (OSError,ValueError,KeyError,TypeError) as e:output(dict(error=str(e),exit_code=5));return 5
+if __name__=='__main__':raise SystemExit(main())

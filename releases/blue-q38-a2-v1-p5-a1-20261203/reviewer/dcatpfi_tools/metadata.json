@@ -1,0 +1,1103 @@
+{
+  "schema": "demoncat.registry.l2.v1",
+  "mechanisms": [
+    {
+      "mechanism": "external.row2_faulty_requant",
+      "class_id": "W.quant",
+      "coverage": [
+        {
+          "row": 2,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影int8权重主体",
+      "transform": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "class_id": "W.perturb",
+      "coverage": [
+        {
+          "row": 2,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影int8权重主体",
+      "transform": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "3.act_fn_output_fp16_round",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 3,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [
+        "external.row3_gate_fp16_round"
+      ],
+      "parameters": {
+        "output_dtype_roundtrip": "float16"
+      },
+      "fidelity": "机理模拟：在 SwiGLU 的输出上做 fp16 取整，不是融合算子内部的 gate",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；当前 Qwen3.8 组合为 E0：改写被后续 INT8 量化吸收，不提供 FORMAL_PASS 或执行资格",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED",
+      "semantic_role": "融合SwiGLU输出",
+      "transform": "机理模拟：在 SwiGLU 的输出上做 fp16 取整，不是融合算子内部的 gate",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "output_dtype_roundtrip": "format"
+      }
+    },
+    {
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 3,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [
+        "external.row3_mantissa3_round"
+      ],
+      "parameters": {
+        "mantissa_bits": 3,
+        "rounding": "nearest_even"
+      },
+      "fidelity": "机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障",
+      "trigger": "开启期间新进入且满足已登记部署范围的真实调用；全 rank 持续触发；尚无最终身份资格",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "融合SwiGLU输出",
+      "transform": "机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "mantissa_bits": "fraction_bits",
+        "rounding": "rule"
+      }
+    },
+    {
+      "mechanism": "external.row6_rope_clip4096",
+      "class_id": "I.address",
+      "coverage": [
+        {
+          "row": 6,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须使用已审查的 8K 档，实际 position ≥4096；短请求无效果须记录原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "RoPE实际position输入",
+      "transform": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.module_input_gain",
+      "class_id": "A.perturb",
+      "coverage": [
+        {
+          "row": 7,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "投影模块输入",
+      "transform": "现象：贡献丢失；dense模型无MoE超容量",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.mlp_output_rows",
+      "class_id": "O.perturb",
+      "coverage": [
+        {
+          "row": 7,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "MLP输出行",
+      "transform": "现象：贡献丢失；dense模型无MoE超容量",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.quant_result_saturation",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 9,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+      "transform": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 10,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "须观测共享/增大scale造成的量化分辨率降低",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；验收使用 B8；同一实际 decode 批次至少两个请求，单请求批不注入并记录原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "同decode批次DynamicQuant共享scale",
+      "transform": "须观测共享/增大scale造成的量化分辨率降低",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "10.qmm_pertoken_scale_gain",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 10,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [
+        "external.quant_argument_rowscale"
+      ],
+      "parameters": {
+        "pertoken_scale_gain": 2.0
+      },
+      "fidelity": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED",
+      "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+      "transform": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "pertoken_scale_gain": "scale"
+      }
+    },
+    {
+      "mechanism": "11.faulty_requant_half",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 11,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [
+        "external.row11_faulty_requant"
+      ],
+      "parameters": {
+        "input_gain": 0.5,
+        "qmin": -127,
+        "qmax": 127,
+        "minimum_scale": 1e-12
+      },
+      "fidelity": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED",
+      "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+      "transform": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "input_gain": "scale",
+        "qmin": "quantization_integer_bound",
+        "qmax": "quantization_integer_bound",
+        "minimum_scale": "scale"
+      }
+    },
+    {
+      "mechanism": "external.row12_lm_head_weight",
+      "class_id": "W.perturb",
+      "coverage": [
+        {
+          "row": 12,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；仅命中指定词表权重行的实际所属 rank；其它 rank 守卫，不制造调用",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "lm_head词表权重行",
+      "transform": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row14_int8_token_post",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row14_int8_head_post",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row14_fp8_token_post",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row14_fp8_head_post",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row14_int8_token_pre_saturating",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row14_int8_head_pre_saturating",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row14_fp8_token_pre_saturating",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row14_fp8_head_pre_saturating",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "KV持久性按请求/页代际恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "15.alias_detach",
+      "class_id": "M.storage",
+      "coverage": [
+        {
+          "row": 15,
+          "type": "phenomenon"
+        },
+        {
+          "row": 27,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "ND别名断开现象；无私有格式触发条件",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "Attention预分配output视图",
+      "transform": "ND别名断开现象；无私有格式触发条件",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.conv3d_compute_downcast",
+      "class_id": "O.precision",
+      "coverage": [
+        {
+          "row": 16,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "17.spatial_padding",
+      "class_id": "O.param",
+      "coverage": [
+        {
+          "row": 17,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.conv3d_output_gain",
+      "class_id": "O.perturb",
+      "coverage": [
+        {
+          "row": 17,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "18.api_half",
+      "class_id": "A.perturb",
+      "coverage": [
+        {
+          "row": 18,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "当前api_half只缩放单元素，非FP16强转原机理",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "真实RMSNorm返回",
+      "transform": "当前api_half只缩放单元素，非FP16强转原机理",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "class_id": "O.accumulate",
+      "coverage": [
+        {
+          "row": 19,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "有限微扰不证明累加顺序改变；实测变体单列",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "非量化词表投影",
+      "transform": "有限微扰不证明累加顺序改变；实测变体单列",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "20.buffer_substitute",
+      "class_id": "M.storage",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "DynamicQuant真实输入缓冲",
+      "transform": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row21_param_perturb",
+      "class_id": "W.perturb",
+      "coverage": [
+        {
+          "row": 21,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影持久weight_scale",
+      "transform": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "22.wrong_row",
+      "class_id": "I.address",
+      "coverage": [
+        {
+          "row": 22,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "错位置行代理；核对真实rotary消费者",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "融合mRoPE的Q/K行",
+      "transform": "错位置行代理；核对真实rotary消费者",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "39.output_proxy",
+      "class_id": "O.perturb",
+      "coverage": [
+        {
+          "row": 23,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "投影BF16 ND输出",
+      "transform": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row24_exponential_noise",
+      "class_id": "R.perturb",
+      "coverage": [
+        {
+          "row": 24,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "修改真实采样噪声，采样除法读取后恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须进入实际非贪心采样路径；temperature=0 不触发",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "采样器指数噪声除法",
+      "transform": "修改真实采样噪声，采样除法读取后恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "26.fia_destination",
+      "class_id": "M.storage",
+      "coverage": [
+        {
+          "row": 26,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "仅fia_destination；residual_stomp保持排除。",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "FIA真实residual目的缓冲",
+      "transform": "仅fia_destination；residual_stomp保持排除。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "28.fia.query_partition_proxy",
+      "class_id": "O.accumulate",
+      "coverage": [
+        {
+          "row": 28,
+          "type": "phenomenon"
+        },
+        {
+          "row": 35,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须命中 full-attention 的 fresh prefill；decode 和复用前缀不作为该变体命中证据",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention query分区",
+      "transform": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "18.variance_over4",
+      "class_id": "A.perturb",
+      "coverage": [
+        {
+          "row": 30,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "真实RMSNorm返回",
+      "transform": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "18.variance_under4",
+      "class_id": "A.perturb",
+      "coverage": [
+        {
+          "row": 30,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "真实RMSNorm返回",
+      "transform": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "31.scale_transfer_break",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 31,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "与黄区重量化能力合并，按命名变体登记",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影scale或反量化重算边界",
+      "transform": "与黄区重量化能力合并，按命名变体登记",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "31.dequant_requant_path",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 31,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "与黄区重量化能力合并，按命名变体登记",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "量化投影scale或反量化重算边界",
+      "transform": "与黄区重量化能力合并，按命名变体登记",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 32,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [
+        "external.conv3d_input_cast"
+      ],
+      "parameters": {
+        "symmetric_bound": 448,
+        "scale": "per_tensor_absmax/448"
+      },
+      "fidelity": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {
+        "symmetric_bound": "quantization_integer_bound",
+        "scale": "scale"
+      }
+    },
+    {
+      "mechanism": "external.conv3d_internal_recompute",
+      "class_id": "O.precision",
+      "coverage": [
+        {
+          "row": 32,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row37_rounding_trunc",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 37,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+      "transform": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row38_entry_int8",
+      "class_id": "C.comm",
+      "coverage": [
+        {
+          "row": 38,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "独立HCCL通道；引用黄区结论",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "TP通信入口",
+      "transform": "独立HCCL通道；引用黄区结论",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row38_hccl_int8",
+      "class_id": "C.comm",
+      "coverage": [
+        {
+          "row": 38,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "独立HCCL通道；引用黄区结论",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "原生HCCL归约边界",
+      "transform": "独立HCCL通道；引用黄区结论",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "39.matmul_range",
+      "class_id": "O.accumulate",
+      "coverage": [
+        {
+          "row": 39,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "投影累加输出",
+      "transform": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row40_in_block",
+      "class_id": "K.address",
+      "coverage": [
+        {
+          "row": 40,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "污染在请求后续token生效，释放/重建边界恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "external.row40_cross_block",
+      "class_id": "K.address",
+      "coverage": [
+        {
+          "row": 40,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "full-attention的真实K/V cache",
+      "transform": "污染在请求后续token生效，释放/重建边界恢复",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "41.tail_column",
+      "class_id": "K.storage",
+      "coverage": [
+        {
+          "row": 41,
+          "type": "phenomenon"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "PENDING_REVIEW",
+      "semantic_role": "真实KV写入区域",
+      "transform": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "aliases": [],
+      "parameters": {},
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+      "expected_effect": "三层效果按实际证据记录",
+      "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+      "implementation_status": "CPU_PASSED_NPU_PENDING",
+      "semantic_role": "视觉真实Conv3d输入/输出",
+      "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+      "parameter_units": {}
+    }
+  ]
+}
