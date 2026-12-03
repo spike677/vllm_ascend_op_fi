@@ -58,14 +58,19 @@ def run(window,kind,profile,source):
     save(window/'window.json',summary)
     ledger=json.loads((ROOT/'windows.json').read_bytes());row=dict(root=str(window),container=name,controller_pid=os.getpid(),controller_pid_marker='night_window.py',started_at=now())
     ledger['windows'].append(row);save(ROOT/'windows.json',ledger)
-    mon=None;deadline=time.monotonic()+6800
+    mon=None;deadline=time.monotonic()+6800;current={}
     try:
         mon=subprocess.Popen([sys.executable,__file__,'monitor','--root',str(window)],start_new_session=True)
         row.update(monitor_pid=mon.pid,monitor_pid_marker='night_window.py');save(ROOT/'windows.json',ledger)
         while not (window/'isolation-ready').exists():
             if mon.poll() is not None or time.monotonic()>deadline:raise ValueError('NIGHT_ISOLATION_NOT_READY')
             time.sleep(1)
-        env=dict(KIT_TRUSTED_DEDICATED='1',KIT_PHYSICAL_CARDS='[2,5]',KIT_AUTHORITY_SOURCE='BLUE_COMBINATION',
+        completed=[]
+        for previous in ledger['windows']:
+            result=Path(previous['root'])/'service/range-summary.json'
+            if result.exists():
+                completed.extend([r['mechanism'],r['scenario']] for r in json.loads(result.read_bytes())['items'] if 'scenario' in r)
+        env=dict(NIGHT_COMPLETED_CASES=json.dumps(completed),KIT_TRUSTED_DEDICATED='1',KIT_PHYSICAL_CARDS='[2,5]',KIT_AUTHORITY_SOURCE='BLUE_COMBINATION',
             KIT_REGISTRY_SHA=sha(release/'registration/formal-registry.json'),KIT_SOCKET_ROOT='/night-sockets',KIT_WINDOW_SECONDS='7000',KIT_PORT='18937',
             KIT_MAX_MODEL_LEN='8192',KIT_MAX_BATCHED_TOKENS='1024',KIT_MAX_NUM_SEQS='8' if profile=='b8' else '2',KIT_MEMORY_UTILIZATION='0.8',
             NIGHT_PROFILE=profile,NIGHT_KIND=kind,DCAT_NIGHT_READONLY='1' if kind.endswith('readonly') else '0',

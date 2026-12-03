@@ -1,5 +1,5 @@
 """Range-only requests through released reference clients. No gate changes."""
-import json,threading,time,traceback
+import json,os,threading,time,traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from range_plan import scenarios
@@ -22,11 +22,13 @@ def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
     from dcat_smoke import validate_audit
     factories=persistent_factories();results=[];summary=dict(status='RUNNING',qualification_granted=False,items=results)
     save(root/'range-summary.json',summary)
+    completed={tuple(r) for r in json.loads(os.environ.get('NIGHT_COMPLETED_CASES','[]'))}
     for item in plan:
         name=item['mechanism']
         if name not in names:
             results.append(dict(**item,status='NOT_APPLICABLE_THIS_SERVICE'));save(root/'range-summary.json',summary);continue
         for scenario in scenarios():
+            if (name,scenario['name']) in completed:continue
             folder=root/('range-'+name+'-'+scenario['name']);folder.mkdir()
             record=dict(**item,scenario=scenario,status='STARTING',started_at=time.time());save(folder/'result.json',record)
             suite('select',mechanism=name);config=config_for(name,resolve(name,factories));persistent_case=name in factories
@@ -65,6 +67,7 @@ def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
                         except Exception as error:return dict(index=i,error=repr(error),traceback=traceback.format_exc())
                     with ThreadPoolExecutor(max_workers=scenario['concurrency']) as pool:record['fault']=list(pool.map(request,range(scenario['concurrency'])))
                     record['queue']=dict(maximum_in_request_scope=maximum,events=trace)
+                    if name=='quant.batch_shared_scale':client.poll()
                     record['query']=session.dispatch(dict(schema='demoncat.product.cli.v1',action='status'),principal=0)
                     record['readiness_before_clean']=client.readiness()
                     record['status']='REQUEST_ERROR_OBSERVED' if any('error' in r for r in record['fault']) else 'OBSERVED'

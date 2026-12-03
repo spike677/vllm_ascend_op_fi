@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T15:26:30.822162+00:00",
+  "updated_at": "2026-12-03T15:37:09.904020+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -64,11 +64,24 @@
       "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "readonly_census": {
-      "status": "PENDING",
-      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
+      "status": "CPU_PASSED_A2_PENDING",
+      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION",
+      "cpu_tests_passed": 3,
+      "native_nodevice_symbols": "ALL_THREE_ROLES_PASSED",
+      "npu_calls_executed": false
     },
     "range_smoke": {
-      "status": "PREPARING"
+      "status": "PREFLIGHT_RUNNING",
+      "representatives": 20,
+      "profiles": {
+        "text": 13,
+        "b8": 1,
+        "8k": 1,
+        "vision": 4,
+        "communication": 1
+      },
+      "cpu_tests_passed": 3,
+      "tool_zip_sha256": "85b4a641806eebadd2defdd50be0d2d045fd660f7971dfbe66ad0aa9de955743"
     },
     "v2_lite": {
       "status": "PENDING"
@@ -1619,6 +1632,28 @@
       "stage": "yellow_kit_delivery",
       "status": "READY",
       "time": "2026-12-03T15:26:30.822162+00:00"
+    },
+    {
+      "key": "night-preflight-r1:FAILED",
+      "event": "STAGE",
+      "status": "FAILED",
+      "time": "2026-12-03T15:37:09.904020+00:00",
+      "reason": "Native loader stdout mixed with JSON; no NPU allocated",
+      "evidence": "/home/dcat-overnight-20261203/night-preflight-r1/docker.log"
+    },
+    {
+      "key": "night-preflight-r2:PASSED",
+      "event": "STAGE",
+      "status": "PASSED",
+      "time": "2026-12-03T15:37:09.904020+00:00",
+      "evidence": "/home/dcat-overnight-20261203/night-preflight-r2/result.json"
+    },
+    {
+      "key": "night-preflight-r3:RUNNING",
+      "event": "STAGE",
+      "status": "RUNNING",
+      "time": "2026-12-03T15:37:09.904020+00:00",
+      "reason": "Final tool snapshot adds completed-case resume and B8 post-drain poll; recheck imports before NPU"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped"
