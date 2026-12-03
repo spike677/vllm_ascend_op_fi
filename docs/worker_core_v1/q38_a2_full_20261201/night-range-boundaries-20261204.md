@@ -74,3 +74,7 @@ row14三场景已完成。双请求各4token：2×4×16=各rank128调用/区域�
 仅夜间工具增加可信B8配置入口，使用已发布configure_product_profiles和两个实际捕获、跨rank相同的金丝雀，逐条发送；不改Kit、Worker、机制、许可或冻结ZIP。修正版13项CPU、同镜像无设备安装/导入、可信配置模拟、Native三库符号检查通过。工具r10 ZIP SHA=af1e3a5310df01b3d11b5fe434daabb25ca3f6dd0a34fa065a5cfb30223e1691；相对r8仅5个工具文件变化、3个工具文件新增，其他14个相同。r9中间预检不代替r10结果。
 
 原窗口全部保留；队列仅对这个精确窗口且证明从未注入的三条记录标为工具无效，其他失败不自动重跑。04:49切换队列控制器至night-queue-r7，保留正在运行的8K子窗口，结束后再补跑B8。源产品字节和资格不变。8K的ROW6_REVIEWED_A2_8K_DEPLOYMENT_REQUIRED则是明确范围限制（要求8192 batched/1 seq，本轮1024 batched/2 seq），不与B8工具错误混淆。
+
+## 12-04 04:56：B8 工具接线实测打通，长分段范围仍拒绝
+
+第19窗口使用工具r10，在两rank配置2份真实金丝雀并完成serial warmup，enable exit0，未安装验收许可。长prompt实际运行后触发 PRODUCT_BATCH_COMPUTED_TOKEN_MAPPING_CHANGED，EngineCore退出，控制HTTP500，恢复证据缺失；不将它混同此前无效工具尝试，也不把它记为通过。39原件本地SHA重放通过，归档e7d27aef6c6e98b536b5608fc5369a053eaf185d7ff42c5da2445cf97776698c。当前新实例补测B8的256生成与双提交；不修改已发布产品。

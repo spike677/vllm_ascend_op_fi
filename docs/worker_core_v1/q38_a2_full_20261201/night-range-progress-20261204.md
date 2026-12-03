@@ -11,7 +11,7 @@
 | 18.api_half | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | external.mlp_output_rows | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | external.quant_result_saturation | text | 失败已记录 | 失败已记录 | 复核完成，接口有变化 |
-| quant.batch_shared_scale | b8 | 待测/待复核 | 待测/待复核 | 待测/待复核 |
+| quant.batch_shared_scale | b8 | 失败已记录 | 待测/待复核 | 待测/待复核 |
 | external.row14_int8_token_post | text | 复核完成，接口有变化 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | 15.alias_detach | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | external.conv3d_compute_downcast | vision | 待测/待复核 | 待测/待复核 | 待测/待复核 |

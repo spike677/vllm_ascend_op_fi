@@ -1,6 +1,6 @@
 {
   "schema": "dcat.night.range.progress.v1",
-  "updated_at": "2026-12-03T20:52:18.020382+00:00",
+  "updated_at": "2026-12-03T20:55:50.066630+00:00",
   "items": [
     {
       "mechanism": "external.row2_faulty_requant",
@@ -333,7 +333,20 @@
       "qualification_granted": false,
       "scenarios": {
         "long_prompt": {
-          "status": "PENDING_INDEPENDENT_REVIEW"
+          "status": "ISSUES_RECORDED",
+          "interface_effect": "UNKNOWN",
+          "review_document": "night-range-window19-review-20261204.json",
+          "source": "/home/dcat-overnight-20261203/range-b8-q1796330977854205092/service/range-quant.batch_shared_scale-long_prompt/result.json",
+          "source_sha256": "2170e925f0524783deb8d0afac83eb7c4d5dc28ba9f27e955fc6aa45660aaca1",
+          "issues": [
+            "SERVICE_ISOLATED:RuntimeError('HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\\\"error\\\\\":{\\\\\"message\\\\\":\\\\\"EngineCore encountered an issue. See stack trace (above) for the root cause.\\\\\",\\\\\"type\\\\\":\\\\\"InternalServerError\\\\\",\\\\\"param\\\\\":null,\\\\\"code\\\\\":500}}\", \"body_truncated\": false}')",
+            "OFF_NOT_EXACT",
+            "HEALTH_NOT_EXACT",
+            "COUNTS_UNKNOWN",
+            "COUNTERS_UNKNOWN_RANK:0",
+            "COUNTERS_UNKNOWN_RANK:1",
+            "RECOVERY_PROOF_INCOMPLETE"
+          ]
         },
         "generation256": {
           "status": "PENDING_INDEPENDENT_REVIEW"
@@ -776,6 +789,6 @@
     }
   ],
   "total_planned_scenarios": 60,
-  "independently_reviewed_cases": 42,
+  "independently_reviewed_cases": 43,
   "qualification_granted": false
 }
