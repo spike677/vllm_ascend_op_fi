@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T15:24:27.796317+00:00",
+  "updated_at": "2026-12-03T15:26:30.822162+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -15,9 +15,11 @@
       "service_started": false
     },
     "yellow_kit": {
-      "status": "READY_PENDING_PUSH",
+      "status": "READY",
       "kit_sha256": "f10dfa70930dcc75e99fb83c4a4088e7f9c721bfdc4514d337fe48f0aa725e02",
-      "review": "releases/yellow-handoff/p5-b1/kit-independent-replay.json"
+      "review": "releases/yellow-handoff/p5-b1/kit-independent-replay.json",
+      "handoff_commit": "717a3579dbad0ec3bb52e070750522e517c96fb2",
+      "remote_verified": true
     },
     "kit_cpu": {
       "status": "PASSED",
@@ -48,25 +50,25 @@
       "status": "CPU_PASSED_NOT_RELEASED",
       "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-cpu-20261203.json",
       "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852",
-      "execution_state": "PAUSED_UNTIL_READY_PUSH_VERIFIED"
+      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "architecture": {
       "status": "DRAFT_READY",
       "path": "docs/worker_core_v1/q38_a2_full_20261201/v11-architecture-draft-20261204.md",
-      "execution_state": "PAUSED_UNTIL_READY_PUSH_VERIFIED"
+      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "model_adapter": {
       "status": "CPU_PASSED_NOT_RELEASED",
       "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-cpu-20261203.json",
       "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852",
-      "execution_state": "PAUSED_UNTIL_READY_PUSH_VERIFIED"
+      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "readonly_census": {
       "status": "PENDING",
-      "execution_state": "PAUSED_UNTIL_READY_PUSH_VERIFIED"
+      "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "range_smoke": {
-      "status": "PENDING"
+      "status": "PREPARING"
     },
     "v2_lite": {
       "status": "PENDING"
@@ -1610,6 +1612,14 @@
       "status": "PASSED",
       "time": "2026-12-03T15:21:25.614452+00:00",
       "observed_at": "2026-12-03T15:21:01.252508+00:00"
+    },
+    {
+      "key": "handoff:READY:717a3579",
+      "event": "STAGE",
+      "stage": "yellow_kit_delivery",
+      "status": "READY",
+      "time": "2026-12-03T15:26:30.822162+00:00"
     }
-  ]
+  ],
+  "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped"
 }
