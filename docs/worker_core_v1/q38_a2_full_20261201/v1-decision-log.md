@@ -1022,3 +1022,9 @@ READY 已推送核对（717a3579；状态更新71a4ba95）。恢复负责人确�
 ### 夜间范围窗口与后续工具分离
 
 文本range-text-r1继续使用已预检r3工具（源码ZIP SHA 85b4a641806eebadd2defdd50be0d2d045fd660f7971dfbe66ad0aa9de955743）。未来非持久profile的工具r4仅增加“有持久项才finish”并填明通信Native路径/SHA，避免把工具收尾或环境缺字段当产品失败。r4另做无设备预检，仅供后续新窗口；不修改正在运行的r3，也不改产品/冻结套件/截图。队列每窗口≤7000秒；本任务停止入口会通过账本同时停止队列及当前控制器，保留原件。
+
+### 12-04 00:02 后续窗口工具与 B.2 宿主候选
+
+night-tools-r4 无设备检查通过：20代表项可加载，安装目录来源正确，三份 Native SHA/符号通过，未挂设备、未调用 Native 函数。ZIP SHA 61be025597e385427b7611f4f60ccd47ebcd525c6c4bef61896dbe129c6f2e5d。等待队列切换为 night-queue-r2（PID3387810），只影响未来新窗口；range-text-r1 推理服务、r3 工具及隔离保持不变。
+
+B.2 继续只做 CPU 候选。新增宿主 availability 汇总原型，验证全部 rank、完整机制清单、跨 rank 结论一致；模型 readiness 与故障能力数量分开。6项 CPU 通过，包括 TP4 全部不适用时不误报模型不可用、缺 rank 和结论矛盾拒绝。它尚未接入正式宿主或冻结套件，不代表 TP4 实机通过；可用项仍必须查询实际 ProductClient capabilities，不由此授予资格。
