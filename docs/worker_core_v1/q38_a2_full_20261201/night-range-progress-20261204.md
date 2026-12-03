@@ -22,7 +22,7 @@
 | 22.wrong_row | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | external.row24_exponential_noise | text | 刺激无效 | 复核完成，接口无变化 | 复核完成，接口无变化 |
 | external.row38_entry_int8 | communication | 待测/待复核 | 待测/待复核 | 待测/待复核 |
-| external.row40_in_block | text | 失败已记录 | 待测/待复核 | 待测/待复核 |
+| external.row40_in_block | text | 失败已记录 | 失败已记录 | 待测/待复核 |
 | 41.tail_column | text | 待测/待复核 | 待测/待复核 | 待测/待复核 |
 
 普通/持久文本的双提交被宿主串行化，不当作模型级并行；B8按匹配并发对照单列。完整SHA与证据索引见同名JSON。

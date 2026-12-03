@@ -1110,3 +1110,6 @@ CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。
 同窗row40长输入的故障请求返回HTTP400，原因为概率JSON不能表示nan；宿主将请求异常置为C，readiness503，clean exit5 PRODUCT_RECOVERY_REQUIRED_SERVICE_RESTART，audit另报SUITE_PREVIOUS_RUNTIME_NOT_RELEASED。不是PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，也不是OOM。API仍有控制回包，最后由范围工具终止服务并关闭窗口，不能写成Worker因NaN直接崩溃。当前缺新鲜的故障后rank快照，不能将最后一次enable阶段的零计数解释为“没有写入”，也不能仅据HTTP NaN宣称完整机制消费者/恢复证据通过。
 
 发布版reference-host/clients.py的request()在super上下文异常时跳过后续poll；session status返回control.view缓存，因此本次query里counts.complete=true与0值仅是最后成功快照。此为扩大范围观察发现，今夜不改已发布产品或参考宿主；保留首错和C隔离，下一全新实例继续其他场景。后续候选应把快照新鲜度与HTTP异常结算分开设计，只有取得全部rank恢复证明才能改变C结论。
+
+
+第十三窗口：row40_in_block 的256-token请求在900.1006秒作用域时长处HTTP超时；未拿到完整响应，不能把它与第十二窗口的NaN序列化错误混为一谈。两rank非阻塞栈分别在after_writer:74与已保留区域字节求和:83，仅作采样线索。C/readiness503，clean exit5要求重启，故障后实际计数未知（回包0值是先前缓存）。窗口非OOM，于20:04:36 UTC关闭、隔离撤销。45文件逐SHA复核，归档 f6443ef4e935e97ca2e6e30e9ecc5599a18b8b917d4e2ccbc9012afd496a138c；见night-range-window13-review-20261204.json。未延长预算、未省略检查，新实例继续双请求。
