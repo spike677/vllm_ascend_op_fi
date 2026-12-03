@@ -4,7 +4,7 @@
 
 ## 安装与信任
 
-1. 安装候选的三个 wheel。产品包仅从安装目录导入；不要同时把另一份 `src/` 加进 `PYTHONPATH`。`demoncat.runtime` 是 namespace package，多根目录会被 `FORMAL_INSTALLED_PACKAGE_AMBIGUOUS` 拒绝。
+1. 在新的隔离环境安装候选的三个 wheel；已有环境使用 `--force-reinstall`，避免同版本号的旧候选被 pip 跳过。产品包仅从安装目录导入；不要同时把另一份 `src/` 加进 `PYTHONPATH`。`demoncat.runtime` 是 namespace package，多根目录会被 `FORMAL_INSTALLED_PACKAGE_AMBIGUOUS` 拒绝。
 2. 由部署方可信 Worker 初始化器取得 `DeploymentAuthority`，固定发行清单中的登记文件 SHA 和三个 Native 库的绝对路径。不能从用户请求或普通控制 RPC 创建 authority、修改登记文件或替换实际身份。
 3. 在任何 attach、许可或租约之前，逐 rank 调用 `formal_registration.install`。传入已有 authority、获授权的 operator、登记文件路径及 SHA、实时 `observe_host(worker)` 回调、`postwrite` / `hccl_quant` / `hccl_observe` 三个 Native 路径。回调必须读取本次实际设备的驱动/固件和逻辑设备号，不能返回历史回执的默认值。
 4. 按现有 bootstrap 配置真实模型 site，profile 的 mode 为 `PRODUCT_REGISTERED`。先检查所有 rank 的 capabilities：模式、`product_qualified`、会话摘要、逐机制 `admission_record_sha256` 和实际范围必须一致。任何 rank 未登记或身份不一致都不能开启。

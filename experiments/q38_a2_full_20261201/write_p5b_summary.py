@@ -48,7 +48,7 @@ def write(records, large, tag):
         '校验交付索引的ZIP SHA及包内manifest/SHA256SUMS，安装同包三个wheel（0.4.0rc8 / 0.3.0rc8），'
         '不得混入另一份开发源码。完整682文件身份源码、Native三库/构建回执、环境、CPU/安装记录、L3、41行台账、49项目标census、'
         '效果表、逐rank计数和用户文档随包。大型原件ZIP仅放D盘，交付索引记录路径和SHA，不新建归档仓库。', '',
-        '```sh', 'python -m pip install --no-index --no-deps --no-compile ./candidate/wheels/*.whl',
+        '```sh', 'python -m pip install --no-index --no-deps --no-compile --force-reinstall ./candidate/wheels/*.whl',
         'python verify_delivery.py --core-dir . --archive /data/P5-B-R7-originals.zip --restore-originals --review-chains', '```', '',
         '部署可信初始化器逐rank安装固定SHA的formal-registry，见docs/r7-formal-integration.md。'
         '正式使用registration/l3.json及registered.cfe，不装临时验收许可。'

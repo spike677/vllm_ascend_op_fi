@@ -83,7 +83,8 @@ def package(records, large, output, archive, delivery_tag):
     reports = ('release-11d37e51-r7-provenance.json', 'install-11d37e51-check.json',
         'cpu-1796270536921369700.json', 'r7-startup-preflight-11d37e51.json',
         'R6-R7-authorization-transition-r2.json', 'R7-semantic-review-index-r2a.json',
-        'R7-pilot-11d37e51-review.json', 'P5-B-R7-artifacts-preparation.json')
+        'R7-pilot-11d37e51-review.json', 'P5-B-R7-artifacts-preparation.json',
+        'P5-B-delivery-tools-cpu.json')
     for name in reports:
         cp(HERE / name, Path('reports') / name)
     cp(HERE / 'evidence/release-environment-r7-20261203/environment.json', 'environments/candidate.json')

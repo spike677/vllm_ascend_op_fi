@@ -9,10 +9,12 @@
 在匹配的目标镜像中使用同一 Python 环境安装三个 wheel：
 
 ```sh
-python -m pip install --no-index --no-deps --no-compile ./candidate/wheels/*.whl
+python -m pip install --no-index --no-deps --no-compile --force-reinstall ./candidate/wheels/*.whl
 ```
 
 不以 pip 成功替代身份检查。按随包安装检查器核对实际导入位置与文件 SHA；在 Host 和每个 Worker 上核对，排除源码目录的 PYTHONPATH 遮蔽。Native 三份库与 sidecar 分别核对，禁止跨 CANN 或按文件名替换。原件索引中的大型回执保留在索引指定位置；复审需要取回原字节，不从一页摘要重建原件。
+
+R7候选之间可能使用相同wheel版本号，因此安装到已有环境必须显式强制重装；更推荐新的隔离环境。不能因版本号相同就跳过安装。安装检查失败时不得启动正式服务。
 
 唯一资格环境为 A2 Ascend910B4、Qwen3.8-27B W8A8、TP2、eager、vLLM 0.26、CANN 9.1.0，且驱动/固件、模型 config、量化描述、全部权重索引及实际软件版本与登记精确一致。正式登记核对硬件、驱动/固件、软件、模型制品及 TP/eager；服务参数只记录，准入范围随真实服务配置。1024/4-token 是已验证工作负载，不代表 B8、8K、视觉、16-token 或更大范围已由该记录实测。
 
