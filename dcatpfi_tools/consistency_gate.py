@@ -43,6 +43,8 @@ def verify(record, base, *, acceptance_only=False):
         if classes.get(cycle.get('mechanism'))!=record['class_id']:raise Refusal('CONSISTENCY_CROSS_PROCESS_WRONG_CLASS')
         for key in ('implementation_sha256','deployment_sha256'):
             if cycle.get(key)!=record.get(key):raise Refusal('CONSISTENCY_CROSS_PROCESS_IDENTITY_MISMATCH')
+    if record['mechanism']=='15.alias_detach' and any(c.get('mechanism')!='15.alias_detach' for c in cross):
+        raise Refusal('ALIAS15_OWN_CROSS_PROCESS_PROOF_REQUIRED')
     cross_check=review_processes(*cross,service_closings=bundle.get('cross_process_closings'),base=base)
     if cross_check['status']!='PASSED':raise Refusal('CONSISTENCY_CROSS_PROCESS_NOT_PASSED:'+','.join(cross_check['issues']))
     return dict(status='PASSED',same_process=checked,cross_process=cross_check,qualification_granted=False)

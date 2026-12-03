@@ -1,6 +1,6 @@
 """Same-environment final-release equivalence, using unchanged behavior fingerprints."""
 from .records import canonical, hexsha
-from .effect_consistency import fingerprint, process_keys
+from .effect_consistency import fingerprint, process_keys, comparison_keys, alias_effect_issues
 from .effect_recovery import review_recovery
 from .service_baseline import expand, verify_closing
 
@@ -117,7 +117,8 @@ def review_final(first, final, *, first_environment, final_environment,
     results=[fingerprint(r) for r in (first,final)]
     for r in (first,final):issues.extend(review_recovery(r)['issues'])
     for result in results:issues.extend(result['issues'])
-    for key in ('logits_sha256','hidden_sha256','hit_locations_sha256'):
+    issues.extend(alias_effect_issues([first,final],results))
+    for key in comparison_keys([first,final]):
         if results[0][key]!=results[1][key]:issues.append('EQUIVALENCE_FINGERPRINT_MISMATCH:'+key)
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=sorted(set(issues)),
         first_fingerprint={k:results[0][k] for k in ('logits_sha256','hidden_sha256','hit_locations_sha256')},

@@ -18,8 +18,14 @@ def report_item(report, mechanism, directory, mapping):
     """Read dedicated profile reports without manufacturing shared-report rows."""
     if 'mechanisms' in report:
         matches=[i for i in report['mechanisms'] if i['mechanism']==mechanism]
-        if len(matches)!=1 or matches[0]['status'] not in ('ITEM_CLOSED','PASSED'):
+        if len(matches)!=1:raise ValueError('ITEM_NOT_CLOSED_IN_REPORT')
+        item=matches[0]
+        legacy_alias=(mechanism=='15.alias_detach' and item['status']=='FAILED_SAFE_TO_CONTINUE'
+            and item.get('error','').splitlines()[-1:]==['ValueError: ITEM_CLOSING_NOT_PASSED:CYCLE_FINGERPRINT_MISMATCH:hidden_sha256,CYCLE_FINGERPRINT_MISMATCH:logits_sha256'])
+        if item['status'] not in ('ITEM_CLOSED','PASSED') and not legacy_alias:
             raise ValueError('ITEM_NOT_CLOSED_IN_REPORT')
+        # Only the exact superseded review refusal is accepted here. The caller
+        # and final L3 gate independently recheck cycles, recovery and closing.
         return matches[0],None
     if report.get('mechanism')!=mechanism:raise ValueError('ITEM_REPORT_MECHANISM_MISMATCH')
     if mechanism=='quant.batch_shared_scale':

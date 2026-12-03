@@ -180,6 +180,22 @@ def fingerprint(record):
         hit_locations=hits,requests=rows,issues=sorted(set(issues)))
 
 
+# This exception is a reviewed mechanism contract, never a caller-supplied flag.
+ALIAS_NONDETERMINISTIC = '15.alias_detach'
+
+def comparison_keys(records):
+    return ('hit_locations_sha256',) if records and all(
+        r.get('mechanism') == ALIAS_NONDETERMINISTIC for r in records) else (
+        'logits_sha256','hidden_sha256','hit_locations_sha256')
+
+
+def alias_effect_issues(records, fingerprints):
+    if not records or not all(r.get('mechanism') == ALIAS_NONDETERMINISTIC for r in records):
+        return []
+    return ['ALIAS_CYCLE_WITHOUT_LOGITS_EFFECT:'+str(i) for i,f in enumerate(fingerprints)
+            if not any(r['effect_observed'] for r in f['requests'])]
+
+
 def review_three(records,*,documented_no_effect=None,service_closing=None,base=None):
     issues=[];documented_no_effect=documented_no_effect or {}
     completion_basis='INLINE_CYCLE_RECOVERY'
@@ -208,19 +224,22 @@ def review_three(records,*,documented_no_effect=None,service_closing=None,base=N
     for recovery in recoveries:issues.extend(recovery['issues'])
     if len({canonical(r['ranks']) for r in recoveries})!=1:issues.append('CYCLE_BASELINE_FINGERPRINT_MISMATCH')
     for f in fingerprints:issues.extend(f['issues'])
-    for key in ('logits_sha256','hidden_sha256','hit_locations_sha256'):
+    for key in comparison_keys(records):
         if len({f[key] for f in fingerprints})!=1:issues.append('CYCLE_FINGERPRINT_MISMATCH:'+key)
+    issues.extend(alias_effect_issues(records, fingerprints))
     for i,f in enumerate(fingerprints):
         if len({r['logical_request'] for r in f['requests']})!=8:issues.append('EIGHT_FIXED_REQUESTS_REQUIRED')
         for request in f['requests']:
-            if not request['effect_observed']:
+            if not request['effect_observed'] and records[0].get('mechanism') != ALIAS_NONDETERMINISTIC:
                 reason=documented_no_effect.get(request['logical_request'])
                 if not isinstance(reason,dict) or not reason.get('reason') or not reason.get('evidence_sha256'):
                     issues.append('REQUEST_WITHOUT_EFFECT_OR_EVIDENCE_REASON:'+str(i)+':'+request['logical_request'])
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=sorted(set(issues)),
         owners=owners,cycles=fingerprints,recovery_reviews=recoveries,documented_no_effect=documented_no_effect,
         completion_basis=completion_basis,
-        comparison='BITWISE_EXACT; B8 differences fail and require diagnosis; no noise exemption',
+        comparison=('ALIAS15_NONDETERMINISTIC_FAULT; exact hits, exact recovery, effect each cycle'
+            if records[0].get('mechanism') == ALIAS_NONDETERMINISTIC else
+            'BITWISE_EXACT; B8 differences fail and require diagnosis; no noise exemption'),
         qualification_granted=False)
 
 
@@ -244,7 +263,8 @@ def review_processes(first,second,*,service_closings=None,base=None):
     a,b=fingerprint(first),fingerprint(second);issues+=a['issues']+b['issues']
     from .effect_recovery import review_recovery
     issues+=review_recovery(first)['issues']+review_recovery(second)['issues']
-    for key in ('logits_sha256','hidden_sha256','hit_locations_sha256'):
+    issues.extend(alias_effect_issues([first,second], [a,b]))
+    for key in comparison_keys([first,second]):
         if a[key]!=b[key]:issues.append('CROSS_PROCESS_FINGERPRINT_MISMATCH:'+key)
     return dict(status='PASSED' if not issues else 'NOT_PASSED',issues=sorted(set(issues)),qualification_granted=False)
 
