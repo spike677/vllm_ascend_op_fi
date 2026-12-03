@@ -39,9 +39,14 @@ def prepare(*,primary,output):
     (output/'prepare.json').write_text(json.dumps(result,indent=2)+'\n')
     return result
 
-def launch(output,p5b_review):
+def launch(output,p5b_review,*,demo_review=None):
     output=Path(output);review=Path(p5b_review);gate=json.loads(review.read_bytes())
     if gate.get('status')!='P5_B_DELIVERY_VERIFIED' or gate.get('chains_reviewed')!=49:raise ValueError('B1_REQUIRES_COMPLETED_P5_B')
+    controller='b1_controller.py'
+    if demo_review is not None:
+        demo=json.loads(Path(demo_review).read_bytes())
+        if demo.get('status')!='P5_B1_DELIVERY_VERIFIED':raise ValueError('B1_DEMO_REQUIRES_VERIFIED_RELEASE')
+        controller='b1_demo_controller.py'
     record=json.loads((output/'prepare.json').read_bytes());archive=output/'input.tar.gz'
     if hashlib.sha256(archive.read_bytes()).hexdigest()!=record['archive_sha256']:raise ValueError('B1_PREPARED_ARCHIVE_CHANGED')
     if (output/'launch.json').exists():raise ValueError('B1_ALREADY_LAUNCHED')
@@ -57,9 +62,9 @@ manifest=json.loads((source/'source-manifest.json').read_bytes())
 for name,item in manifest.items():
  data=(source/name).read_bytes();assert len(data)==item['bytes'] and hashlib.sha256(data).hexdigest()==item['sha256']
 log=(root/'controller.log').open('w')
-p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(source/'experiments/q38_a2_full_20261201/b1_controller.py'),str(root)],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+p=subprocess.Popen(['/root/miniconda3/bin/python','-S',str(source/'experiments/q38_a2_full_20261201'/CONTROLLER),str(root)],stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
 print(json.dumps(dict(root=str(root),pid=p.pid)))
-'''.replace('SHA',repr(record['archive_sha256'])).replace('PAYLOAD',repr(base64.b64encode(archive.read_bytes()).decode()))
+'''.replace('CONTROLLER',repr(controller)).replace('SHA',repr(record['archive_sha256'])).replace('PAYLOAD',repr(base64.b64encode(archive.read_bytes()).decode()))
     # Substitute metadata before inserting arbitrary base64: its alphabet can
     # contain the placeholder text. Compile before any remote side effect.
     compile(script,'b1-launch-transfer','exec')
@@ -71,8 +76,8 @@ print(json.dumps(dict(root=str(root),pid=p.pid)))
     (output/'launch.json').write_text(json.dumps(result,indent=2)+'\n');return result
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--primary');p.add_argument('--output',required=True);p.add_argument('--p5b-review');a=p.parse_args()
-    if a.p5b_review:result=launch(a.output,a.p5b_review)
+    p=argparse.ArgumentParser();p.add_argument('--primary');p.add_argument('--output',required=True);p.add_argument('--p5b-review');p.add_argument('--demo-review');a=p.parse_args()
+    if a.p5b_review:result=launch(a.output,a.p5b_review,demo_review=a.demo_review)
     elif a.primary:result=prepare(primary=a.primary,output=a.output)
     else:p.error('--primary prepares; --p5b-review launches the prepared archive')
     print(json.dumps(result))

@@ -25,7 +25,7 @@ def run(root,sockets,source,process):
         while not (directory/'ready.json').exists():
             if process.poll() is not None:raise ValueError('B1_CONTAINER_EXITED_BEFORE_READY')
             report=directory/'report.json'
-            if report.exists() and json.loads(report.read_bytes()).get('status')=='FAILED':raise ValueError(report.read_text())
+            if report.exists() and json.loads(report.read_bytes()).get('status')=='FAILED':raise ValueError('B1_PROBE_FAILED:'+json.loads(report.read_bytes()).get('error','')[-3000:])
             if time.monotonic()>deadline:raise TimeoutError('B1_HOST_READY_TIMEOUT')
             time.sleep(1)
         ready=json.loads((directory/'ready.json').read_bytes())

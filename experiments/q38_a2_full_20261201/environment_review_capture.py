@@ -37,9 +37,16 @@ def recipes(record):
         if name in ('15.alias_detach','28.fia.query_partition_proxy') and path.endswith('.attn'):
             path=path.removesuffix('.attn')
         attribute='impl.forward' if name.startswith(('external.row14_','external.row40_')) else 'forward'
+        # named_modules() deduplicates fused.q_norm/k_norm aliases. Keep the
+        # exact object path, traversed from the registered attention parent;
+        # never rewrite it to a different norm or omit the target.
+        nested=''
+        if name.startswith('18.') and path.endswith(('.self_attn.fused.q_norm','.self_attn.fused.k_norm')):
+            path,tail=path.rsplit('.fused.',1);nested='fused.'+tail+'.'
+            attribute=nested+attribute
         result.append(dict(root='model',module_path=path,attribute=attribute))
         if name.startswith('18.'):
-            result.append(dict(root='model',module_path=path,attribute='forward_oot'))
+            result.append(dict(root='model',module_path=path,attribute=nested+'forward_oot'))
     unique={json.dumps(row,sort_keys=True):row for row in result}
     return list(unique.values())
 
@@ -56,7 +63,7 @@ def capture(worker, reference, inventory, *, review_sha256):
         raise PermissionError('REVIEW_CAPTURE_BLUE_TRUSTED_INSTANCE_REQUIRED')
     idle(worker)
     known={package+'/'+name:sha for package,files in inventory['files'].items() for name,sha in files.items()}
-    reviews={};diagnostics=[]
+    reviews={};diagnostics=[];errors=[]
     for record in reference['records']:
         name=record['l3']['mechanism'];targets=[]
         for item in recipes(record):
@@ -65,7 +72,8 @@ def capture(worker, reference, inventory, *, review_sha256):
             except ValueError as error:
                 if (str(error)!='TARGET_MODULE_MISSING' or name not in VISUAL_NAMES
                         or item!=dict(root='model',module_path='visual.patch_embed.proj',attribute='forward')):
-                    raise
+                    errors.append(dict(mechanism=name,target=item,code=str(error)))
+                    continue
                 # The text-only profile may not construct its vision encoder.
                 # Pin the exact reviewed Conv3d class method as an expectation,
                 # never describe it as a live visual observation. Actual visual
@@ -75,7 +83,8 @@ def capture(worker, reference, inventory, *, review_sha256):
                 origin='FROZEN_CONV3D_SOURCE_CLASS; NOT_LIVE_VISUAL_EVIDENCE'
             key=source_key(observed)
             if known.get(key)!=observed['source_sha256']:
-                raise ValueError('REVIEW_CAPTURE_SOURCE_NOT_PREVIOUSLY_PINNED:'+name+':'+key)
+                errors.append(dict(mechanism=name,target=item,code='REVIEW_CAPTURE_SOURCE_NOT_PREVIOUSLY_PINNED:'+key,observed=observed))
+                continue
             targets.append(dict(item,expected=observed))
             diagnostics.append(dict(mechanism=name,target=item,expectation_source=origin))
         roles={'41.tail_column':['postwrite'],'26.fia_destination':['postwrite'],
@@ -84,12 +93,15 @@ def capture(worker, reference, inventory, *, review_sha256):
         reviews[name]=dict(reviewed=True,review_sha256=review_sha256,targets=targets,
             constraints={'tp':2,'eager':True},native_roles=roles,
             native_abi={role:{k:env[k] for k in ('cann','torch','torch_npu')} for role in roles})
-    validate_review(reviews,{r['l3']['mechanism'] for r in reference['records']})
+    if not errors:validate_review(reviews,{r['l3']['mechanism'] for r in reference['records']})
     return dict(rank=worker.rank,technical_review=reviews,diagnostics=diagnostics,
+                errors=errors,model_class=type(worker.model_runner.model).__module__+'.'+type(worker.model_runner.model).__qualname__,
+                observed_module_paths=[n for n,_ in worker.model_runner.model.named_modules()] if errors else [],
                 evidence_kind='READ_ONLY_MATCH_TO_REVIEWED_REFERENCE_SOURCE',qualification_granted=False)
 
 
 def compile_document(reference, captures, *, runtime_sha256, implementation_sha256, transition):
+    if any(row.get('errors') for row in captures):raise ValueError('TECHNICAL_CAPTURE_ERRORS_CANNOT_REGISTER')
     if (type(captures) is not list or sorted(r.get('rank') for r in captures)!=[0,1]
             or captures[0]['technical_review']!=captures[1]['technical_review']):
         raise ValueError('TECHNICAL_CAPTURE_TWO_RANK_IDENTICAL_REQUIRED')

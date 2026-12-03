@@ -17,7 +17,7 @@ os.environ['PYTHONPATH']=os.pathsep.join(paths)+os.pathsep+os.environ.get('PYTHO
 os.environ['TORCH_DEVICE_BACKEND_AUTOLOAD']='0' # CPU import check, never used in NPU launch
 import importlib,inspect
 checks=[]
-for name in ('b1_extension','b1_probe','b1_service','b1_host_driver','b1_controller'):
+for name in ('b1_extension','b1_probe','b1_service','b1_host_driver','b1_controller','b1_demo_controller'):
  importlib.import_module(name);checks.append('import:'+name)
 from b1_controller import runtime_environment
 subprocess.run(['/bin/bash','-c','set -eu\\n'+runtime_environment(paths)+"python -c 'import acl; print(acl.__file__)'"],check=True)

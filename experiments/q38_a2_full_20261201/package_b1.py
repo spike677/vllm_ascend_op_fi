@@ -43,7 +43,7 @@ def package(primary,originals,review,cpu,output,tag):
     for p in sorted(originals.rglob('*')):
         if p.is_file():cp(p,Path('evidence')/p.relative_to(originals))
     cp(review,'reports/independent-review.json');cp(cpu,'reports/cpu.json')
-    reports=('b1-f3268027-provenance.json','b1-f3268027-install-check.json','b1-shared-byte-comparison.json','b1-impact-review.json','b1-harness-preflight-r4.json','b1-harness-preflight-r5.json','b1-historical-four-reference.json','optional-effect-install-r4.json','legacy-entry-actual-r5.json','B1-artifacts-preparation.json')
+    reports=('b1-f3268027-provenance.json','b1-f3268027-install-check.json','b1-shared-byte-comparison.json','b1-impact-review.json','b1-harness-preflight-r7.json','b1-historical-four-reference.json','optional-effect-install-r4.json','legacy-entry-actual-r5.json','B1-artifacts-preparation.json')
     for name in reports:cp(HERE/name,Path('reports')/name)
     for name in ('dcat','dcatpfi-registry','demo.sh'):cp(REPO/'tools/legacy-cfe-bin'/name,Path('host-entry')/name)
     for name in ('merge_cfe.py','bind_acceptance_frontend.py','check_legacy_dcat_matrix.py','check_legacy_entry.py'):
@@ -51,8 +51,16 @@ def package(primary,originals,review,cpu,output,tag):
     for p in sorted((REPO/'optional_effect').rglob('*')):
         if p.is_file() and '__pycache__' not in p.parts and not any(x.endswith('.egg-info') for x in p.parts) and 'build' not in p.parts:
             cp(p,Path('optional-source')/p.relative_to(REPO/'optional_effect'))
-    for name in ('b1_controller.py','b1_host_driver.py','b1_probe.py','b1_extension.py','b1_service.py','start_b1.py','collect_b1.py','review_b1.py','preflight_b1.py','environment_review_capture.py','package_b1.py'):
+    for name in ('b1_controller.py','b1_demo_controller.py','b1_host_driver.py','b1_probe.py','b1_extension.py','b1_service.py','start_b1.py','collect_b1.py','review_b1.py','preflight_b1.py','environment_review_capture.py','package_b1.py','dcat_smoke.py','verify_b1_delivery.py'):
         cp(HERE/name,Path('build-tools')/name)
+    cp(HERE/'verify_b1_delivery.py','verify_delivery.py')
+    historical=primary/'experiments/q38_a2_full_20261201/evidence/P5-B-R7-records/registration'
+    cp(historical/'49-effects.json','historical-reference/49-effects.json')
+    effects={r['mechanism']:r for r in load(historical/'49-effects.json')['items']}
+    for name in ('18.variance_under4','external.row14_int8_token_post','external.module_input_gain'):
+        ref=effects[name]['historical_acceptance_scalar'];old=historical/ref['path']
+        require(sha(old)==ref['sha256'],'B1_HISTORICAL_REFERENCE_CHANGED')
+        cp(old,Path('historical-reference')/ref['path'])
     docs=REPO/'docs/worker_core_v1/q38_a2_full_20261201'
     for p in sorted(docs.iterdir()):
         if p.is_file() and (p.name.startswith(('b1-','P5-B1-','legacy-','environment-applicability-')) or p.name in ('v1-decision-log.md','yellow-six-command-outputs.json')):

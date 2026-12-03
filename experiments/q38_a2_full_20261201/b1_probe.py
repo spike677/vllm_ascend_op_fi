@@ -32,6 +32,7 @@ def run(scenario,socket_root):
         def persistent(action,options=None):return ex.collective_rpc('demoncat_persistent_example',args=(action,options or {}))
         report['initialization']=suite('initialize')
         captures=ex.collective_rpc('b1_review_control',args=('capture',{}));report['captures']=captures;save()
+        if any(row.get('errors') for row in captures):raise ValueError('B1_TECHNICAL_CAPTURE_INCOMPLETE:'+json.dumps([dict(rank=r['rank'],count=len(r.get('errors',[])),first=r.get('errors',[])[:1]) for r in captures]))
         if len({r['runtime_sha256'] for r in captures})!=1:raise ValueError('B1_RUNTIME_RANK_MISMATCH')
         reference=json.loads(Path('/source/b1/reference.json').read_bytes());provenance=json.loads(Path('/source/release-provenance.json').read_bytes())
         impact_sha=hashlib.sha256(Path('/source/b1/impact-review.json').read_bytes()).hexdigest()
@@ -79,5 +80,6 @@ def run(scenario,socket_root):
     return report
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--socket-root',required=True);args=parser.parse_args()
-    for scenario in ('normal','unverified'):run(scenario,args.socket_root)
+    parser=argparse.ArgumentParser();parser.add_argument('--socket-root',required=True)
+    parser.add_argument('--scenarios',nargs='+',choices=('normal','unverified'),default=['normal','unverified']);args=parser.parse_args()
+    for scenario in args.scenarios:run(scenario,args.socket_root)

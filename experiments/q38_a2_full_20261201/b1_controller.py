@@ -5,7 +5,7 @@ from pathlib import Path
 def runtime_environment(paths):
     return 'source /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\nexport PYTHONPATH='+':'.join(paths)+':${PYTHONPATH:-}\n'
 
-def main(root):
+def main(root, *, host_driver=None, scenarios=('normal','unverified')):
     root=Path(root).resolve();source=root/'source';ev=root/'evidence';ev.mkdir()
     socketroot=Path('/run/dcatpfi-b1')/root.name;socketroot.mkdir(parents=True,mode=0o700)
     fixed=Path('/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat')
@@ -26,6 +26,9 @@ def main(root):
     subprocess.run([str(venv/'bin/python'),'-c',"import dcatpfi_tools.legacy_entry,dcatpfi_effect; print('HOST_FRONTEND_IMPORT_OK')"],check=True)
     paths=['/opt/dcat-rf','/source','/source/experiments/q38_a2_full_20261201','/source/experiments/worker_core_v11_20261118','/source/experiments/blue_rows14_40_38_20261201','/source/experiments/blue_rows28_6_8_20261201']
     command='set -eu\n'+runtime_environment(paths)+'python -m pip install --no-index --no-deps --no-compile --target /opt/dcat-rf /source/installed-candidate/wheels/*.whl /source/optional-wheel/*.whl\nexport DCAT_INSTALLED_SITE=/opt/dcat-rf\npython /source/tools/check_q38_candidate_install.py --site /opt/dcat-rf --candidate /source/installed-candidate --output /evidence/install.json\nexec python /source/experiments/q38_a2_full_20261201/b1_probe.py --socket-root '+str(socketroot)+'\n'
+    if scenarios != ('normal','unverified'):
+        if scenarios != ('normal',):raise ValueError('B1_DEMO_NORMAL_ONLY')
+        command=command.rstrip()+' --scenarios normal\n'
     (root/'cmd.sh').write_text(command)
     args=['docker','run','--runtime','runc','--name','dcat-q38-'+root.name,'--label','dcat.task=q38-full','--network','none','--cpus','12','--memory','64g','--shm-size','4g']
     for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):args+=['--device','/dev/'+dev]
@@ -41,7 +44,7 @@ def main(root):
         if monitor.poll() is not None:raise RuntimeError('B1_ISOLATION_EXITED')
         process=subprocess.Popen(args,stdout=(root/'process.log').open('w'),stderr=subprocess.STDOUT)
         from b1_host_driver import run
-        result['host']=run(ev,socketroot,source,process)
+        result['host']=(host_driver or run)(ev,socketroot,source,process)
         result['exit_code']=process.wait(timeout=120)
         if result['exit_code']:raise RuntimeError('B1_CONTAINER_FAILED')
         result['status']='WINDOW_COMPLETE_REQUIRES_INDEPENDENT_REVIEW'
