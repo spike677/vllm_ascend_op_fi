@@ -1,0 +1,2007 @@
+{
+  "status": "PASSED",
+  "evidence_kind": "ACTUAL_BLUE_NAMED_SHELL_ENTRY_AND_REGISTRY_NO_SESSION",
+  "yellow_elf_executed": false,
+  "source_sha256": {
+    "tools/legacy-cfe-bin/dcat": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+    "tools/legacy-cfe-bin/dcatpfi-registry": "24f798438df6c74406c41bfb6f57cb1532fbcd3129cdbdf10d19d8b505558d1a",
+    "dcatpfi_tools/dcat_compat.py": "1df539c62b2383a19c27d573b6c16870f4fb9439d85d3a16ea10319dfb9c5cba",
+    "dcatpfi_tools/legacy_entry.py": "fbda8a90edee96ce1a7d6252326571a5208722b78d821a45c3f017822b14bf03",
+    "dcatpfi_tools/registry.py": "5b8080f5fbae6fed5e296558032182162ed0b43df286c7ddb79c6c9fc69185a7"
+  },
+  "cases": 213,
+  "passed": 213,
+  "rows": [
+    {
+      "command": "show external.row2_faulty_requant",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row2_faulty_requant\",\n  \"class_id\": \"W.quant\",\n  \"coverage\": [\n    {\n      \"row\": 2,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影int8权重主体\",\n  \"transform\": \"真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row2_faulty_requant",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row2_faulty_requant",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row2_faulty_requant",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row2_param_perturb",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row2_param_perturb\",\n  \"class_id\": \"W.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 2,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影int8权重主体\",\n  \"transform\": \"真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row2_param_perturb",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row2_param_perturb",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row2_param_perturb",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 3.act_fn_output_mantissa3_round",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"3.act_fn_output_mantissa3_round\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 3,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [\n    \"external.row3_mantissa3_round\"\n  ],\n  \"parameters\": {\n    \"mantissa_bits\": 3,\n    \"rounding\": \"nearest_even\"\n  },\n  \"fidelity\": \"机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障\",\n  \"trigger\": \"开启期间新进入且满足已登记部署范围的真实调用；全 rank 持续触发；尚无最终身份资格\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"融合SwiGLU输出\",\n  \"transform\": \"机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {\n    \"mantissa_bits\": \"fraction_bits\",\n    \"rounding\": \"rule\"\n  },\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 3.act_fn_output_mantissa3_round",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 3.act_fn_output_mantissa3_round",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 3.act_fn_output_mantissa3_round",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row6_rope_clip4096",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row6_rope_clip4096\",\n  \"class_id\": \"I.address\",\n  \"coverage\": [\n    {\n      \"row\": 6,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须使用已审查的 8K 档，实际 position ≥4096；短请求无效果须记录原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"RoPE实际position输入\",\n  \"transform\": \"真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 8192、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row6_rope_clip4096",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row6_rope_clip4096",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row6_rope_clip4096",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.module_input_gain",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.module_input_gain\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 7,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"现象：贡献丢失；dense模型无MoE超容量\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"投影模块输入\",\n  \"transform\": \"现象：贡献丢失；dense模型无MoE超容量\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.module_input_gain",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.module_input_gain",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.module_input_gain",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.mlp_output_rows",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.mlp_output_rows\",\n  \"class_id\": \"O.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 7,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"现象：贡献丢失；dense模型无MoE超容量\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"MLP输出行\",\n  \"transform\": \"现象：贡献丢失；dense模型无MoE超容量\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.mlp_output_rows",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.mlp_output_rows",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.mlp_output_rows",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.quant_result_saturation",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.quant_result_saturation\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 9,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"须证明真实scale除法及clip；仅改变反量化乘数不等价\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"W8A8投影DynamicQuant/QMM输入\",\n  \"transform\": \"须证明真实scale除法及clip；仅改变反量化乘数不等价\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.quant_result_saturation",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.quant_result_saturation",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.quant_result_saturation",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show quant.batch_shared_scale",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"quant.batch_shared_scale\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 10,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"须观测共享/增大scale造成的量化分辨率降低\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；验收使用 B8；同一实际 decode 批次至少两个请求，单请求批不注入并记录原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"同decode批次DynamicQuant共享scale\",\n  \"transform\": \"须观测共享/增大scale造成的量化分辨率降低\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"已验证范围：上下文 1024、生成 4 个 token、8 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject quant.batch_shared_scale",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query quant.batch_shared_scale",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean quant.batch_shared_scale",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 10.qmm_pertoken_scale_gain",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"10.qmm_pertoken_scale_gain\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 10,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [\n    \"external.quant_argument_rowscale\"\n  ],\n  \"parameters\": {\n    \"pertoken_scale_gain\": 2.0\n  },\n  \"fidelity\": \"现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED\",\n  \"semantic_role\": \"W8A8投影DynamicQuant/QMM输入\",\n  \"transform\": \"现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {\n    \"pertoken_scale_gain\": \"scale\"\n  },\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 10.qmm_pertoken_scale_gain",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 10.qmm_pertoken_scale_gain",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 10.qmm_pertoken_scale_gain",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 11.faulty_requant_half",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"11.faulty_requant_half\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 11,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [\n    \"external.row11_faulty_requant\"\n  ],\n  \"parameters\": {\n    \"input_gain\": 0.5,\n    \"qmin\": -127,\n    \"qmax\": 127,\n    \"minimum_scale\": 1e-12\n  },\n  \"fidelity\": \"机理模拟，步骤顺序由负责人指定，黄区原件未保存\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED\",\n  \"semantic_role\": \"W8A8投影DynamicQuant/QMM输入\",\n  \"transform\": \"机理模拟，步骤顺序由负责人指定，黄区原件未保存\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {\n    \"input_gain\": \"scale\",\n    \"qmin\": \"quantization_integer_bound\",\n    \"qmax\": \"quantization_integer_bound\",\n    \"minimum_scale\": \"scale\"\n  },\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 11.faulty_requant_half",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 11.faulty_requant_half",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 11.faulty_requant_half",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row12_lm_head_weight",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row12_lm_head_weight\",\n  \"class_id\": \"W.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 12,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；仅命中指定词表权重行的实际所属 rank；其它 rank 守卫，不制造调用\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"lm_head词表权重行\",\n  \"transform\": \"已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row12_lm_head_weight",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row12_lm_head_weight",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row12_lm_head_weight",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row14_int8_token_post",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_int8_token_post\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row14_int8_token_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row14_int8_token_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row14_int8_token_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row14_int8_head_post",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_int8_head_post\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row14_int8_head_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row14_int8_head_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row14_int8_head_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row14_fp8_token_post",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_fp8_token_post\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row14_fp8_token_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row14_fp8_token_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row14_fp8_token_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row14_fp8_head_post",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_fp8_head_post\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row14_fp8_head_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row14_fp8_head_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row14_fp8_head_post",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row14_int8_token_pre_saturating",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_int8_token_pre_saturating\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row14_int8_token_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row14_int8_token_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row14_int8_token_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row14_int8_head_pre_saturating",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_int8_head_pre_saturating\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row14_int8_head_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row14_int8_head_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row14_int8_head_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row14_fp8_token_pre_saturating",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_fp8_token_pre_saturating\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row14_fp8_token_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row14_fp8_token_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row14_fp8_token_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row14_fp8_head_pre_saturating",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row14_fp8_head_pre_saturating\",\n  \"class_id\": \"K.precision\",\n  \"coverage\": [\n    {\n      \"row\": 14,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"KV持久性按请求/页代际恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"KV持久性按请求/页代际恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row14_fp8_head_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row14_fp8_head_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row14_fp8_head_pre_saturating",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 15.alias_detach",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"15.alias_detach\",\n  \"class_id\": \"M.storage\",\n  \"coverage\": [\n    {\n      \"row\": 15,\n      \"type\": \"phenomenon\"\n    },\n    {\n      \"row\": 27,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"ND别名断开现象；无私有格式触发条件\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"Attention预分配output视图\",\n  \"transform\": \"ND别名断开现象；无私有格式触发条件\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\",\n    \"故障数值依赖未初始化内存，不逐位可复现；命中位置与OFF/health恢复仍须精确。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 15.alias_detach",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 15.alias_detach",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 15.alias_detach",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.conv3d_compute_downcast",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.conv3d_compute_downcast\",\n  \"class_id\": \"O.precision\",\n  \"coverage\": [\n    {\n      \"row\": 16,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.conv3d_compute_downcast",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.conv3d_compute_downcast",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.conv3d_compute_downcast",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 17.spatial_padding",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"17.spatial_padding\",\n  \"class_id\": \"O.param\",\n  \"coverage\": [\n    {\n      \"row\": 17,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 17.spatial_padding",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 17.spatial_padding",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 17.spatial_padding",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.conv3d_output_gain",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.conv3d_output_gain\",\n  \"class_id\": \"O.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 17,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.conv3d_output_gain",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.conv3d_output_gain",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.conv3d_output_gain",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 18.api_half",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"18.api_half\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 18,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实RMSNorm返回\",\n  \"transform\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 18.api_half",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 18.api_half",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 18.api_half",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row19_bf16_reverse_splitk",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row19_bf16_reverse_splitk\",\n  \"class_id\": \"O.accumulate\",\n  \"coverage\": [\n    {\n      \"row\": 19,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"有限微扰不证明累加顺序改变；实测变体单列\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"非量化词表投影\",\n  \"transform\": \"有限微扰不证明累加顺序改变；实测变体单列\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row19_bf16_reverse_splitk",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row19_bf16_reverse_splitk",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row19_bf16_reverse_splitk",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 20.buffer_substitute",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.buffer_substitute\",\n  \"class_id\": \"M.storage\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"输入内容替换；不声称原kernel地址槽错误。降精度为另一能力\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"DynamicQuant真实输入缓冲\",\n  \"transform\": \"输入内容替换；不声称原kernel地址槽错误。降精度为另一能力\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 20.buffer_substitute",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 20.buffer_substitute",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 20.buffer_substitute",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 20.operator_input_precision_transform",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.operator_input_precision_transform\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 20.operator_input_precision_transform",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 20.operator_input_precision_transform",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 20.operator_input_precision_transform",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row21_param_perturb",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row21_param_perturb\",\n  \"class_id\": \"W.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 21,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"若改weight/scale等持久参数必须v2，不能v1局部恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影持久weight_scale\",\n  \"transform\": \"若改weight/scale等持久参数必须v2，不能v1局部恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row21_param_perturb",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row21_param_perturb",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row21_param_perturb",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 22.wrong_row",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"22.wrong_row\",\n  \"class_id\": \"I.address\",\n  \"coverage\": [\n    {\n      \"row\": 22,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"错位置行代理；核对真实rotary消费者\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"融合mRoPE的Q/K行\",\n  \"transform\": \"错位置行代理；核对真实rotary消费者\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 22.wrong_row",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 22.wrong_row",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 22.wrong_row",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 39.output_proxy",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"39.output_proxy\",\n  \"class_id\": \"O.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 23,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"投影BF16 ND输出\",\n  \"transform\": \"有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 39.output_proxy",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 39.output_proxy",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 39.output_proxy",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row24_exponential_noise",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row24_exponential_noise\",\n  \"class_id\": \"R.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 24,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"修改真实采样噪声，采样除法读取后恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须进入实际非贪心采样路径；temperature=0 不触发\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"采样器指数噪声除法\",\n  \"transform\": \"修改真实采样噪声，采样除法读取后恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row24_exponential_noise",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row24_exponential_noise",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row24_exponential_noise",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 26.fia_destination",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"26.fia_destination\",\n  \"class_id\": \"M.storage\",\n  \"coverage\": [\n    {\n      \"row\": 26,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"仅fia_destination；residual_stomp保持排除。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"FIA真实residual目的缓冲\",\n  \"transform\": \"仅fia_destination；residual_stomp保持排除。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 26.fia_destination",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 26.fia_destination",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 26.fia_destination",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 28.fia.query_partition_proxy",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"28.fia.query_partition_proxy\",\n  \"class_id\": \"O.accumulate\",\n  \"coverage\": [\n    {\n      \"row\": 28,\n      \"type\": \"phenomenon\"\n    },\n    {\n      \"row\": 35,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须命中 full-attention 的 fresh prefill；decode 和复用前缀不作为该变体命中证据\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention query分区\",\n  \"transform\": \"合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 28.fia.query_partition_proxy",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 28.fia.query_partition_proxy",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 28.fia.query_partition_proxy",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 18.variance_over4",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"18.variance_over4\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 30,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实RMSNorm返回\",\n  \"transform\": \"固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 18.variance_over4",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 18.variance_over4",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 18.variance_over4",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 18.variance_under4",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"18.variance_under4\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 30,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实RMSNorm返回\",\n  \"transform\": \"固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 18.variance_under4",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 18.variance_under4",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 18.variance_under4",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 31.scale_transfer_break",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"31.scale_transfer_break\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 31,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"与黄区重量化能力合并，按命名变体登记\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影scale或反量化重算边界\",\n  \"transform\": \"与黄区重量化能力合并，按命名变体登记\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 31.scale_transfer_break",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 31.scale_transfer_break",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 31.scale_transfer_break",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 31.dequant_requant_path",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"31.dequant_requant_path\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 31,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"与黄区重量化能力合并，按命名变体登记\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"量化投影scale或反量化重算边界\",\n  \"transform\": \"与黄区重量化能力合并，按命名变体登记\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 31.dequant_requant_path",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 31.dequant_requant_path",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 31.dequant_requant_path",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 32.conv3d_input_e4m3range_fakequant",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"32.conv3d_input_e4m3range_fakequant\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 32,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [\n    \"external.conv3d_input_cast\"\n  ],\n  \"parameters\": {\n    \"symmetric_bound\": 448,\n    \"scale\": \"per_tensor_absmax/448\"\n  },\n  \"fidelity\": \"FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {\n    \"symmetric_bound\": \"quantization_integer_bound\",\n    \"scale\": \"scale\"\n  },\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 32.conv3d_input_e4m3range_fakequant",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 32.conv3d_input_e4m3range_fakequant",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 32.conv3d_input_e4m3range_fakequant",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.conv3d_internal_recompute",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.conv3d_internal_recompute\",\n  \"class_id\": \"O.precision\",\n  \"coverage\": [\n    {\n      \"row\": 32,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"输入cast与内部低精度重算须分别记变体；3D/图片待验收\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"输入cast与内部低精度重算须分别记变体；3D/图片待验收\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.conv3d_internal_recompute",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.conv3d_internal_recompute",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.conv3d_internal_recompute",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row37_rounding_trunc",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row37_rounding_trunc\",\n  \"class_id\": \"A.quant\",\n  \"coverage\": [\n    {\n      \"row\": 37,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"固定输入与scale，仅改变局部舍入，不全局替换torch.round\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"W8A8投影DynamicQuant/QMM输入\",\n  \"transform\": \"固定输入与scale，仅改变局部舍入，不全局替换torch.round\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row37_rounding_trunc",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row37_rounding_trunc",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row37_rounding_trunc",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row38_entry_int8",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row38_entry_int8\",\n  \"class_id\": \"C.comm\",\n  \"coverage\": [\n    {\n      \"row\": 38,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"独立HCCL通道；引用黄区结论\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"TP通信入口\",\n  \"transform\": \"独立HCCL通道；引用黄区结论\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 16 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row38_entry_int8",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row38_entry_int8",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row38_entry_int8",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row38_hccl_int8",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row38_hccl_int8\",\n  \"class_id\": \"C.comm\",\n  \"coverage\": [\n    {\n      \"row\": 38,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"独立HCCL通道；引用黄区结论\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"原生HCCL归约边界\",\n  \"transform\": \"独立HCCL通道；引用黄区结论\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 16 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row38_hccl_int8",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row38_hccl_int8",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row38_hccl_int8",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 39.matmul_range",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"39.matmul_range\",\n  \"class_id\": \"O.accumulate\",\n  \"coverage\": [\n    {\n      \"row\": 39,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"需真实非有限结果才覆盖溢出；有限误差只能说明精度损失\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"投影累加输出\",\n  \"transform\": \"需真实非有限结果才覆盖溢出；有限误差只能说明精度损失\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 39.matmul_range",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 39.matmul_range",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 39.matmul_range",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row40_in_block",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row40_in_block\",\n  \"class_id\": \"K.address\",\n  \"coverage\": [\n    {\n      \"row\": 40,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"污染在请求后续token生效，释放/重建边界恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"污染在请求后续token生效，释放/重建边界恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row40_in_block",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row40_in_block",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row40_in_block",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show external.row40_cross_block",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"external.row40_cross_block\",\n  \"class_id\": \"K.address\",\n  \"coverage\": [\n    {\n      \"row\": 40,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"污染在请求后续token生效，释放/重建边界恢复\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"full-attention的真实K/V cache\",\n  \"transform\": \"污染在请求后续token生效，释放/重建边界恢复\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject external.row40_cross_block",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query external.row40_cross_block",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean external.row40_cross_block",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 41.tail_column",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"41.tail_column\",\n  \"class_id\": \"K.storage\",\n  \"coverage\": [\n    {\n      \"row\": 41,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"负责人本轮明确映射41.tail_column；旧台账41→20作废。\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须具备真实 KV 布局、请求槽位归属和安全恢复边界；不适用时拒绝并给出具体原因\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实KV写入区域\",\n  \"transform\": \"负责人本轮明确映射41.tail_column；旧台账41→20作废。\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 41.tail_column",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 41.tail_column",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 41.tail_column",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 20.operator_input_precision_transform.bits4",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.operator_input_precision_transform.bits4\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 20.operator_input_precision_transform.bits4",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 20.operator_input_precision_transform.bits4",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 20.operator_input_precision_transform.bits4",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 20.operator_input_precision_transform.bits2",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.operator_input_precision_transform.bits2\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 20.operator_input_precision_transform.bits2",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 20.operator_input_precision_transform.bits2",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 20.operator_input_precision_transform.bits2",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 20.operator_input_precision_transform.to_fp16",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"20.operator_input_precision_transform.to_fp16\",\n  \"class_id\": \"A.precision\",\n  \"coverage\": [\n    {\n      \"row\": 20,\n      \"type\": \"reuse\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"CPU_PASSED_NPU_PENDING\",\n  \"semantic_role\": \"视觉真实Conv3d输入/输出\",\n  \"transform\": \"真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"warnings\": [\n    \"该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。\",\n    \"已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。\"\n  ],\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 20.operator_input_precision_transform.to_fp16",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query 20.operator_input_precision_transform.to_fp16",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "clean 20.operator_input_precision_transform.to_fp16",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "list fault",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "list fault (all) values (true)",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\nW.quant\n  external.row2_faulty_requant  NO_CURRENT_L3_RECORD\nW.perturb\n  external.row2_param_perturb  NO_CURRENT_L3_RECORD\n  external.row12_lm_head_weight  NO_CURRENT_L3_RECORD\n  external.row21_param_perturb  NO_CURRENT_L3_RECORD\nA.precision\n  3.act_fn_output_fp16_round  NO_CURRENT_L3_RECORD\n  3.act_fn_output_mantissa3_round  NO_CURRENT_L3_RECORD\n  20.operator_input_precision_transform  NO_CURRENT_L3_RECORD\n  32.conv3d_input_e4m3range_fakequant  NO_CURRENT_L3_RECORD\n  20.operator_input_precision_transform.bits4  NO_CURRENT_L3_RECORD\n  20.operator_input_precision_transform.bits2  NO_CURRENT_L3_RECORD\n  20.operator_input_precision_transform.to_fp16  NO_CURRENT_L3_RECORD\nI.address\n  external.row6_rope_clip4096  NO_CURRENT_L3_RECORD\n  22.wrong_row  NO_CURRENT_L3_RECORD\nA.perturb\n  external.module_input_gain  NO_CURRENT_L3_RECORD\n  18.api_half  NO_CURRENT_L3_RECORD\n  18.variance_over4  NO_CURRENT_L3_RECORD\n  18.variance_under4  NO_CURRENT_L3_RECORD\nO.perturb\n  external.mlp_output_rows  NO_CURRENT_L3_RECORD\n  external.conv3d_output_gain  NO_CURRENT_L3_RECORD\n  39.output_proxy  NO_CURRENT_L3_RECORD\nA.quant\n  external.quant_result_saturation  NO_CURRENT_L3_RECORD\n  quant.batch_shared_scale  NO_CURRENT_L3_RECORD\n  10.qmm_pertoken_scale_gain  NO_CURRENT_L3_RECORD\n  11.faulty_requant_half  NO_CURRENT_L3_RECORD\n  31.scale_transfer_break  NO_CURRENT_L3_RECORD\n  31.dequant_requant_path  NO_CURRENT_L3_RECORD\n  external.row37_rounding_trunc  NO_CURRENT_L3_RECORD\nK.precision\n  external.row14_int8_token_post  NO_CURRENT_L3_RECORD\n  external.row14_int8_head_post  NO_CURRENT_L3_RECORD\n  external.row14_fp8_token_post  NO_CURRENT_L3_RECORD\n  external.row14_fp8_head_post  NO_CURRENT_L3_RECORD\n  external.row14_int8_token_pre_saturating  NO_CURRENT_L3_RECORD\n  external.row14_int8_head_pre_saturating  NO_CURRENT_L3_RECORD\n  external.row14_fp8_token_pre_saturating  NO_CURRENT_L3_RECORD\n  external.row14_fp8_head_pre_saturating  NO_CURRENT_L3_RECORD\nM.storage\n  15.alias_detach  NO_CURRENT_L3_RECORD\n  20.buffer_substitute  NO_CURRENT_L3_RECORD\n  26.fia_destination  NO_CURRENT_L3_RECORD\nO.precision\n  external.conv3d_compute_downcast  NO_CURRENT_L3_RECORD\n  external.conv3d_internal_recompute  NO_CURRENT_L3_RECORD\nO.param\n  17.spatial_padding  NO_CURRENT_L3_RECORD\nO.accumulate\n  external.row19_bf16_reverse_splitk  NO_CURRENT_L3_RECORD\n  28.fia.query_partition_proxy  NO_CURRENT_L3_RECORD\n  39.matmul_range  NO_CURRENT_L3_RECORD\nR.perturb\n  external.row24_exponential_noise  NO_CURRENT_L3_RECORD\nC.comm\n  external.row38_entry_int8  NO_CURRENT_L3_RECORD\n  external.row38_hccl_int8  NO_CURRENT_L3_RECORD\nK.address\n  external.row40_in_block  NO_CURRENT_L3_RECORD\n  external.row40_cross_block  NO_CURRENT_L3_RECORD\nK.storage\n  41.tail_column  NO_CURRENT_L3_RECORD\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "list fault (class) values (A.precision)",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "query fault",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 99.unknown",
+      "expected_exit": 4,
+      "actual_exit": 4,
+      "stdout": "dcat: command template mismatch\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 18.api_half 1",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "stdout": "dcat: unsupported parameter\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "show 18.api_half 1",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "stdout": "dcat: unsupported parameter\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 18.api_half",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "stdout": "TEMPLATE_REQUIRED_VALUE_MISSING\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 18.api_half",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "inject 18.api_half",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "TEMPLATE_EXECUTABLE_REFUSED\n",
+      "stderr": "",
+      "passed": true
+    },
+    {
+      "command": "list fault",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "",
+      "stderr": "CFE_REQUIRED\n",
+      "passed": true
+    },
+    {
+      "command": "list fault",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n",
+      "stderr": "",
+      "passed": true,
+      "check": "EXACT_YELLOW_P5_A_STDOUT_STDERR_EXIT",
+      "expected": {
+        "command": "list fault",
+        "stdout": "会话=无 部署=未连接 模式=STATIC\n",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "command": "show 18.api_half",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"18.api_half\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 18,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实RMSNorm返回\",\n  \"transform\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+      "stderr": "",
+      "passed": true,
+      "check": "EXACT_YELLOW_P5_A_STDOUT_STDERR_EXIT",
+      "expected": {
+        "command": "show 18.api_half",
+        "stdout": "会话=无 部署=未连接 模式=STATIC\n{\n  \"mechanism\": \"18.api_half\",\n  \"class_id\": \"A.perturb\",\n  \"coverage\": [\n    {\n      \"row\": 18,\n      \"type\": \"phenomenon\"\n    }\n  ],\n  \"aliases\": [],\n  \"parameters\": {},\n  \"fidelity\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"trigger\": \"开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入\",\n  \"expected_effect\": \"三层效果按实际证据记录\",\n  \"recovery\": \"区域字节、资源审计、OFF/health完整hidden/logits恢复\",\n  \"implementation_status\": \"PENDING_REVIEW\",\n  \"semantic_role\": \"真实RMSNorm返回\",\n  \"transform\": \"当前api_half只缩放单元素，非FP16强转原机理\",\n  \"selection_rule\": \"在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用\",\n  \"parameter_units\": {},\n  \"session\": null,\n  \"registration\": null,\n  \"applicability\": \"NO_CURRENT_L3_RECORD\",\n  \"applicability_label\": \"当前部署无记录\",\n  \"resolved_targets\": [],\n  \"resolved_target_count\": 0\n}\n",
+        "stderr": "",
+        "exit_code": 0
+      }
+    },
+    {
+      "command": "inject 18.api_half",
+      "expected_exit": 5,
+      "actual_exit": 5,
+      "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "",
+      "passed": true,
+      "check": "EXACT_YELLOW_P5_A_STDOUT_STDERR_EXIT",
+      "expected": {
+        "command": "inject 18.api_half",
+        "stdout": "{\n  \"error\": \"NO_PRODUCT_SESSION\",\n  \"exit_code\": 5\n}\n",
+        "stderr": "",
+        "exit_code": 5
+      }
+    },
+    {
+      "command": "inject 99.unknown",
+      "expected_exit": 4,
+      "actual_exit": 4,
+      "stdout": "dcat: command template mismatch\n",
+      "stderr": "",
+      "passed": true,
+      "check": "EXACT_YELLOW_P5_A_STDOUT_STDERR_EXIT",
+      "expected": {
+        "command": "inject 99.unknown",
+        "stdout": "dcat: command template mismatch\n",
+        "stderr": "",
+        "exit_code": 4
+      }
+    },
+    {
+      "command": "inject 18.api_half 1",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "stdout": "dcat: unsupported parameter\n",
+      "stderr": "",
+      "passed": true,
+      "check": "EXACT_YELLOW_P5_A_STDOUT_STDERR_EXIT",
+      "expected": {
+        "command": "inject 18.api_half 1",
+        "stdout": "dcat: unsupported parameter\n",
+        "stderr": "",
+        "exit_code": 2
+      }
+    },
+    {
+      "command": "list fault (class) values (A.precision)",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "stdout": "会话=无 部署=未连接 模式=STATIC\n",
+      "stderr": "",
+      "passed": true,
+      "check": "EXACT_YELLOW_P5_A_STDOUT_STDERR_EXIT",
+      "expected": {
+        "command": "list fault (class) values (A.precision)",
+        "stdout": "会话=无 部署=未连接 模式=STATIC\n",
+        "stderr": "",
+        "exit_code": 0
+      }
+    }
+  ],
+  "exit_code": 0,
+  "device_mapped": false,
+  "files": {
+    "dcatpfi_tools/consistency_gate.py": "9d5964163628ad3d608dd60e9504d65e2005779b96bd25600852267c664dcf4e",
+    "dcatpfi_tools/dcat_compat.py": "1df539c62b2383a19c27d573b6c16870f4fb9439d85d3a16ea10319dfb9c5cba",
+    "dcatpfi_tools/deployment_metadata.py": "02e7af14a6a9a243ff5f7841b382c89feb1a439d81f60605bc27ae610fd20b57",
+    "dcatpfi_tools/effect_consistency.py": "89da837ea1b4b6a07ff8bfe7eff285ed9509feb7765be919b14f5bc17cfaaa46",
+    "dcatpfi_tools/effect_modalities.py": "e5474977882ae6adbc0cc9a72383b6b7e0abf0e259f5cb98c819a9c6ff573800",
+    "dcatpfi_tools/effect_recovery.py": "72aa0b5c3b8203a9862b551d60e416277621d7a5775f860de97c5cfc175e03f1",
+    "dcatpfi_tools/equivalence.py": "ce019190a6c517859af5081a2f01e31d850005f771ff8c8cd2893050dfd3e37f",
+    "dcatpfi_tools/frozen_identity.py": "870235524dd86552505f3131b0e938335b34849f04d48fe741020e79e92935d5",
+    "dcatpfi_tools/hidden_rows.py": "f4e3273fda75a33587c2275f6ac3e0169587ea32e76b26e14ac1e31a3989bd03",
+    "dcatpfi_tools/legacy_entry.py": "fbda8a90edee96ce1a7d6252326571a5208722b78d821a45c3f017822b14bf03",
+    "dcatpfi_tools/mechanism_identity.py": "2d5be0434becfe44b0c72a10d1233fecf0aa87291b78cc270e7a62179106b017",
+    "dcatpfi_tools/metadata.json": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e",
+    "dcatpfi_tools/product.py": "7424ae31b498552de6a33a0854f97f98abe1c068cad49cd39deab5b9e7d26240",
+    "dcatpfi_tools/records.py": "fd285794669f04d4581685224ced82967b97d7050db04f269bc5d4b71a553404",
+    "dcatpfi_tools/registry.py": "5b8080f5fbae6fed5e296558032182162ed0b43df286c7ddb79c6c9fc69185a7",
+    "dcatpfi_tools/release_chain.py": "a78fae2c2ab484890460a52d5a90e5f35072c895b13acac0d190871685260baf",
+    "dcatpfi_tools/service_baseline.py": "851719eed85c3c49d3bee7de7357e1f1f4062250b7d2b6d1abdb2dd60a381bbf",
+    "dcatpfi_tools/sessions.py": "9d210e200db322099e64c3b179b5c7b3b75dbe94c31356a43c8c5b9b588343b4",
+    "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+    "src/demoncat/runtime/vllm_ascend/controller.py": "287a5eeb9201c85cb459390433d3a9a04df0dcdadcafb251d23aac7b20269461",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/approved_external_names.py": "91b41cf0d88f906b3c60c0066cddcacc8c947af6094b5e4d5f6ee664430386ec",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/attention28_prefill.py": "ac57a743975e5e730a2d5a8d66269f2e361698cfa060c31924d9f08fc97a25b2",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/attention28_prepared_input.py": "3598afdcded50944707dad3160dc45e7d8adc337983a0cf8f3d2b7bdca071d96",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/attention28_replay_binding.py": "bc3757311ce3e4ad9ebdc3503315390ad9494773a0ae850c3589567b75b3e0c3",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/attention28_stock_census.py": "51b7dd5ff0ac67c17892e66cb790996c203de4830f8a970e83aa895fddbdfcde",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/attention28_typed_plan.py": "c53aa3e1e58b6c13b5bbf691a27f03151de8a0da121c40928ca123b2d3adb7c0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/attention28_value_plan.py": "a3cb5b6802121e9b05bf8bb9431c0b844f089b9b11af5cfba9daad1704c1d322",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/attention_execution.py": "43cf2b29440b6d276509a644a6d84ee86b7a732183d486c2e0807a2ba9729f5a",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/attention_native.py": "71dc085d4688a5a752f1cf2ff18baa843de164e2247c816fa9d2141a901ef6d3",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/attention_stock_launch.py": "43a9519f1a6aa4565a058519838bd16ad3d559d708239efe2ab558c4094a8c97",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/batch_canary.py": "90324b39e0c94f59cdf1dedc1935009ae6c6ecb2f0c14c2f3c482db7d90540d3",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/batch_context.py": "3b68e52874060fb601d39035e88b9c272edf51e91796c3d677ac25f283a7df43",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/call_binding.py": "000e3d11f666c9cf4a897487c486eb9b5ccebe03807d12fdc572442c07340adb",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/call_census.py": "66147b85630410ed27fe1c63eed0573ce37e1e2b7fd65c17683baf0f18791336",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/collector_dispatch.py": "1b08a98d6f53b5ecb9bb18038a06100244b004e4eb77e092d46a76510d36e67e",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/config.py": "fb59fe21877dddc64322b23ff520960d7b10a39280350edf18a495984a6afccf",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_binding.py": "0e5fceb33668c2ca4e64fe73128259643796c61e750f9e99382c6d49b5e93167",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_model.py": "0255619fb28becd9e7020c53d5b2b5dfb24c7b64ccc4a7fed2f57e747fede951",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/continuous_vision17.py": "b3a221e6f24c93a165edb7e8439be8252f877215247b346fd1b537ae20abed18",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/conv20_binding.py": "04fbb91a1452aa536ec978318850e2d989dccbd84410de68438b225336258f19",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_acceptance.py": "24531d0160f9ce7859173f05ae1d5db2b38ac24a9aea5b9758d50b1f4c2aa23b",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_authorization.py": "0ec8199ac2c63aa1b46cf1644e4051732054776b36e571c94acd0f6d63b99443",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_identity.py": "cee34f2f09075e7a02ce587d6a0088fc13765df8b8bd760c623e843b93c5df74",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/deployment_summary.py": "2d0977d3727d640a039a621dd47f38ba975c019e58870c8b98148816251d31cf",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/discovery.py": "74709fcedd5c7798d60a3a7860428d697c3ce16ee107a686932568abb2edfef0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/endpoints.py": "cbd865e3d96adfdd5df2e5c0d25b77d61442a6800016b3c6f26324ae63bc3d63",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/environment_admission.py": "559654697ee6ac1d3ab0f58ebbca60fe23b7a49a82c482915bedbdcbd5dffe16",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/extension.py": "0052157cab7dfc18c354e4b712574b2afe410c2ec5eb64e5d61fa175669e3351",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_context_range.py": "2634f2b4209c481514650e2ee77108bff9f74f1a50e2b5765940e9b51c7f2e48",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_control.py": "df74e69454f31ae79c376ac600b4822eb291a7c7b84c563291e433d03d94b8ee",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_persistent_regions.py": "5cd30c0c07d9cab32cbc487be8894f8a15e5eb11d18bf0cb6eaac7a9ced1af7d",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_persistent_runtime.py": "b4ffc7a30927e085c129aafdb3890be5cf8cf1d4513502ff1b00398ca1b50c94",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_provider.py": "12c1be884982e4f34291903b2fb58c56e7441766902fc65b1fb795a4b785d6f0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_request_range.py": "ae6a7cbe191618b39bd7f320559b13d6d6ca8451721d57f5cc674dc1d03aae4a",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/external_sampling.py": "ff0156323037e1284061ef9ef4a850c42202a662d58349079a9f28263fd0e312",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/first_decode_health.py": "a38bbef251b9c0322a0f5fb9b60c815b984899d36a7179b4cfabe348895a90e2",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/formal_registration.py": "a3691e33e9d073305c0e81f4427a08e123a494247e4d9f157bc606e44db133d7",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/fused_mrope22_scope.py": "801f32560c40000617033043b5ef6649a1fd7c71d24f6e5d015156f10f828670",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/gemm_lineage.py": "14695a6a062ae3ebe45f8d1cbead8ccd4d4f7752305b73149a3b19b4b451c87e",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/host.py": "d1213e00eaea73065cec264eaa7c679c7bf89473a7b42f9ebd34563d9e67c0aa",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/host_receipt_ledger.py": "77e343bc99974eabc21ea79384d08f9a04b082e68e6aae91202d96acf28519c9",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/identity.py": "0af0136c9ada160391c95f2adc7ff1f08b11bdd9327f7e496108141516b9112f",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/kv41_tp2.py": "ac70128ddcae593da4f1eb8dcebe88baab276fd77ef108d57b896ea902a7118d",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/model_failure.py": "b6f43f649447cafeae27f445a01f9ef33941e1758bfd462b2957cf73c59b2d24",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/multi_rank.py": "cbecdebab16bb31ab8a3eb2f0b04bb540a175d14b912ea4cd4fd1a068c6667e1",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/multi_rank_prerequisites.py": "f3920ffb9c4e6b41124a998f0b93a01e509ea4af118debacd8705afaebdbfac4",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/new_stack_request.py": "49d0255dbee98c1f54b42ce64451c27c184a21cb70daaa0c01e676a19060acf5",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/new_stack_rms18.py": "21fd97139ec730b02e62f0316369a5212eabd9c4d7fea7faf8b9dfe68f3c072d",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/new_stack_rope22.py": "1576377f07100d95c69ac0c0548235a58fbbfe09e79b3ec7a7d2bbf38b1f0179",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/ordinary_admission.py": "1d4cd4e76c244ae8f593c984cbcf5cbaf8afc5585e9569bcad373c1c05e73006",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/ordinary_evidence.py": "d0bfa85849fb52cceca762b81c5783baa3df727ce8036a11ee09c8c54239f9c9",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/output39_task.py": "940f7b1f5501acd3bd4ed23a20c94797334e80a0b5102ada65449748b0486f37",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/output39_tp2.py": "2af146564ab00d8663999a4f8c1a11d4113b8957445bf10ff596e34eca5d5114",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_all_normal.py": "511bc05f8a89b16ebd6ccbd16ea25355176520fd11ce469d344f50b6ef8f3a21",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_arch22_bridge.py": "fac6909dd82e47f6ed290f77047c0f2e8a47d6b321b1213492b16689b292bf1b",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_arch22_s2_effects.py": "4e77498b828f694e8b393fc9464b0ead32e6cb19e820c4a7fc440393b92b27f4",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_arch22_s2_normal.py": "ab2e920e58158ed296148a907d84353d64d67344b1795d7dd84c844931ef6319",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_audit.py": "2112ff9b9f78ca75ec23ecdd24cfcfd352e0195d1212c808adb55f5a381412dd",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_boundary_probe.py": "a37892bcfdcd6f7123ca0b02456c6027816908533c9a320ea78b3d1c30dbb107",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_group_control.py": "d5ae6a8159db8ed75c726b62c2a2661d19928ea147d3bace42ebb1b9a76a3890",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_group_evidence.py": "67c5627a9b08b46b7b9e63932b564f2af5724bf94a593a1666221544dab8bdd1",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_group_execution.py": "9aaaf73e61db767f96f6239c6488e6bf560cf2390462555330c56e43876cc627",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_group_native.py": "f5a4ba9fbbc87d85887b51ecc83e67b8416b7c615071db3d8454fa0a87f4a5ca",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_group_normal.py": "f2c0e40e35023613a0114ebc3db7e14ff052ab8e23652d506cefe007da343fba",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_loading.py": "5b188c760d50b1ef8ccea95f19a60cfc1f0730fd618beb9d546f364f61c4375c",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_logical_binding.py": "9e72d4b49062eb82bb49f65b6f83a81a567353bd2eed4fff9b0fda000cd12f57",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_normal_targets.py": "8f3ab5561a2c5b6eb77b0a7376d9d6bff90250b47f6acde637c4ffd655263db3",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_s2_evidence.py": "4db126cfb46bb139a57d71e92b3b143be5799fa2e1d87d0eadc1a6efc9ab003c",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_s2_execution.py": "7c07bcb9b58e9f0f83e785225463bc97baf2fb2af06d9c770c4ab8641660201b",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_tnd.py": "5fdf1332b556b9153c42d1aa4759694211c09b54b57cc4f3ab16b67ee91e5cc3",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/paged33_tnd_probe.py": "51de92b1ba5963badf709ee97b8a3676b9f4ca725110802ffa34eacf7ab5615a",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py": "69793c90e04a78e4e4bd00245b2fe4e557a29bf959a72afb87abe3364be42d06",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_failure.py": "9ca464f57488cbce3e2f4bc7c8471b889d2e982a9710e1a672c985df32314a89",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_ingress.py": "66cc9b1a00b49e85f414aad5b77b1a221dc7bcda34f656bf671344741227130f",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_regions.py": "eb7479867e60587c6da7ebdf13ab6a25f014df33915911cadabf506f35bbbaef",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py": "bfa44926a43d6508e26c36ef5aa93ee7ac7cae510e44461e33f0d8c4671abb8e",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py": "9019cc6e964cc0546c98d8181ed70c57b757c6c69b2c1f46c049599dd189b35d",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/postwrite41.py": "b32129545d7b88f2a6a9d986365c09c552f78606a816bbc10ec0541bed5033be",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/postwrite41_coverage.py": "ad59d02686991781d2e34d4ad6604c8f16058e044aa5a169f0a6beaeab01c72b",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/postwrite_collector.py": "758d0c60628e681756fb168829fbe5c98b4b31e82163b4085f3fbeb611b188cc",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/prerequisites.py": "828adb92156e8dd2f52be85c72b6787aba9e95c2d9af39544b89da7536496a91",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_batch.py": "23f077acf0eb79ef60e96f0f4352e903a4014febf868b4a218d4e5549f2c4b4b",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_binding.py": "414fdbb84a608d8d242b32abb442e0895f5e07854e79731e4de34cbcd593b891",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_bootstrap.py": "85ed26d89cb32cb79f01ed40c502ff92d59f35edcd6c4190692bc3082dc36692",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_cli.py": "4c33cf1a8ba66ee252ce5204ccdfccb1d6a166ccb9838fcc89061e006ee069f2",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_cli_entry.py": "aecd31b193d07e79efd359558690bcff98d4ba50bf02dd9343ff46c949b27ec4",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_config.py": "b7a5496bdee1c2d1ce0cde75e46c30c33a65af101ac2e28413fe06e3ea994fba",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_diagnostics.py": "6fa28be5b1dcfbc18c3365f5093329428ab8b1f8f854567d28f5436cf2a58b61",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_errors.py": "10f7c787d580482f75ee22f77da77f856c749f02f18b0d6d45f16189552b714f",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_host.py": "81858a58e66a61c0967ca9d24f26d2c58a603f288000076f913ebcbc7a89459f",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_native.py": "356fbafa94ba900e1fe0114c23cc45d89ec48a14df8e76eb6e10ce5eb9941b4a",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_observer.py": "6781b53915a05c3881cff32629b4ceb1030b74221cee74cf7ddbe9c5993b599e",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_policy.py": "5d5e54616e932412a017942003f12944745bac9f3b1a87ef8ac1df2645261813",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_quarantine.py": "52da35cc65ab50825219ecdb6c51a059c9a7890e9af968eaf5e59c6dc1d520fb",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_registration.py": "c0575acee25b7dfc4acef6895361b0fa0ddec8e08ba7c0db1706d6c981c84e4c",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_request.py": "8dddba6e4dd0c838f4e15fa94df35c9b47609b212729a9dbbcbfc43b6c5a3c20",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/product_session_identity.py": "0b13d96a3ba4ef694e0f6c4e2070fe5ca4f1c69c04c347aaa4feb5fe5fc2581b",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_container_scopes.py": "828ad44e07c6c7d512d04ff5a7c1720e9a20e720600cb9594ec873f2fa123734",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_group.py": "03cf51c6987264599a4fec4cb4bc03054aac01f7e13a1f3b8fe60d6f6dfbb6f7",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_inventory.py": "f95ad0b6d64cb38eb7b03768c5fccc783decb4129763dad6575b8ca23c3c3f02",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_mla_metadata_rows.py": "a0ae3b12576c44eaee7ad92ed05fa465928215a0d2f1f7aa6b15f99c37c62a37",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_moe_rows.py": "498094f7c0d17cf6a877f37733e8eae1afffd88388ee651cc63480baae9262bd",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_route_frames.py": "97cb26e3f18e00b1ec8fde88c86bc41412d83c2b7b64e21ecab99bf32f55ce33",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_rows_binding.py": "0be02ab9407f575bb48dc68dca729c183d145d4d2a18c10d6472af1789a85a5c",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_row_provenance.py": "889c38343616066ecd2f572ec10e3adaecfd8e04481830cbc9aa5c3b1f813e21",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_source_rows.py": "8b4681fed739538f40bc2cde2de3130067e87d3b21106350064002c58bbc672f",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_token_routes.py": "d302ccfc6c66a336476bd93eddadfd679c27afa93549b1186ef72d4453712bd9",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/quant_tp2.py": "e483decbf9a4c8c982567b9e862cf01cb2104245501484029df05e3388b5cc0a",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/readonly_inspect.py": "3ebeb2bbb5fec09affaac9c9bc8a8066e104bdbda6b8ae8d6b1b3f12cc5dccb4",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/registry.py": "a79f4fa33732393ce9398f8ba668a88c0c1301ea756241080f05e5a0bae478de",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/restore8_task.py": "17ea6f1275c7a970e7eb11ae75385ed7fc5c342d5445bec03e98b4e4ed812503",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/reviewed_deployments.py": "2677191e646dc4337f376711276a9719d51f29e0a40e3400b87a38f3250befe9",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rms18_request.py": "9902906bbcfc30a79bda93bd969e600e310dabb2248593646ddd87d09735da47",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rms18_tp2.py": "ac36eae2f76c967630365e1d6cdfc12daa580baedad831201627b8c18bb93cd1",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rope22_task.py": "00f4a9fc782abefb8f132755971c9eb9c422b298d506c72cd96186a65c476740",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/rope22_tp2.py": "b56291ed4db1c7118ab83c1debd81363b3c0ed23a8104a2760b812d86a4cc825",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/runtime.py": "11ea5282c71501ed1f82b45aeaf42e804e78fc666c559a6b442f94cce581f7ec",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving.py": "618ac9489e2741eabd5e3fc71d0a0ebbc7c5c029893243d97199c0ee69f00dac",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving20.py": "7f4e511d4bddfba6535aa175640327afe43435bf1a035d62c4a4e8b13990d8f9",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving20_coverage.py": "655ce7aef3b17330f504df6c617286d7a888be42d145a9fc741bcd74d3fb9425",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving20_qmm.py": "6fdd6bd510b75a849175d3d5e2539d3b91d4f631b18e2e61a739ccb6836a6eb1",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving22.py": "26d6284d1613d76d93a194fd80b901ca12b068d57cd63dfafd2eb5b6ae44d51c",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving26.py": "d2a863a64f86ac535c379d128486838cd14ea98323e74328870503875f2b5631",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving26_core.py": "0dcc75d12058e8002b88d7d3d67f6a29f13d3842a67b63c3ffc62f9fd9c523d6",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving26_group.py": "2057ee0ff1d3f2bdd98f3469eeb34401052eaddfe071e068f76343a4b8cf7b92",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving26_inventory.py": "81a11ffe3e15f4ea761becf02d8d8bb41bf494ac6fc3335cb9a7eb422e969a28",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving26_isolated.py": "5bb4abaff6bff9f28a394c18febd7b7e80edb0a4c9fbb0ed3c4f3c5ccb64c875",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_coverage.py": "cb46912daac3259ef841bf0d269c4855c5d3caf51ca6209c9e28711776f6a825",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_output.py": "9d7d8e3e5d7ede68952a62880559bec06636e8ff92c15fce87465af90d20d057",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_output_discovery.py": "697db60b5c7cce41f628e828773041524b3c74accb4b8130c858d80232a69c3c",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving39_output_group.py": "a26bf509ccb70683b7aa5d14fc390e0ee2b882836be20e4074b3b47b79bad8b1",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving41.py": "8ecee2578d267d89b0e6c1a93bcf5c4a8a7e49670c762b7317e9202d7e048fc0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_attention.py": "43010c56c082de9e888fc863cf4d421a63d9746657b3fbd375ac61533c17672e",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_context.py": "89d8484827834cab7bc674570988444dfb1172d6a2f1f69b9e3d980d3c7ede34",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_moe.py": "126650b77e1b6b09ae0119a92e6f6490c6712437328d6cd30e195dbcc3a8d441",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_quant.py": "bae4c8cf64eecd1628781f9a4b824cd4fe0a5063e6f4ea7facd570b347d7ec71",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_quant_group_c1.py": "a36603b1278e801514b949b042ccbe852beacf43fd9eea0abd197977235bd4c3",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_quant_inventory.py": "676e83e0f90a2e3058605752a0553728cbbb9347a9f30dafcff27b4a45396842",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_quant_projection.py": "e2ca1b369b6a84b941bba3727f2a1b2e9a926e9ced24d9aceab1290a7d23b834",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_shared_scale_group_inventory.py": "dce101641b9d05eca1001b48123273552d4ae72b367bb500a9efb437589bb4a4",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_shared_scale_inventory.py": "a8a02415ca2ad45cce41b33754753bf80c6970fa113750f83d0ce30c8f0f692d",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_tensor.py": "2582b251f3e2260468c0c7255f0bf6f8c638b157e902bf3da71760c053c48b7a",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_tensor_binding.py": "0a601ec1fca3bf5d1b3d6b812309c444692f417a511bf135310c38c0098d9125",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/serving_tensor_request.py": "be8955fe0030954514482ef0c39a93a66b380197a752b53111f31518ac636ec0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/shared_scale_group_inventory.py": "69565391b7bf74bb1b4f3f2a7489fb9702c5d8ddaa05507c58a26f90e42fd38d",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/shared_scale_inventory.py": "ba5f3ee0f7541a3d9571e8a180994991e74a0f8d077b23f87a716c82c9a68eb6",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/v026_generation_observer.py": "0ab192e219116ff4f0a4587a9124ba3881ec5548ede0bc53d75e5151a1843d38",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/v026_inspection.py": "38319dd43086b10584434f308a2ac686c4f321eff1b1cbb7398aabd160ed0ba2",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/v026_text_observer.py": "2717a2dc53a49cecff9db0ece28b66580dbb925c4c22aa8745aa51d7d5791207",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/__init__.py": "81e6420fc0a6f0d3906265f422bf38b8219a07fbc7b1404e25c6497581316a1e",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/attention_serving.py": "5ee86788af1acfa584995959d01b238c947ab781c706b9f83bd5f285a6824204",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/continuous.py": "f09ce257b124fc0dc9b91284e8705ea1f069be24a778ce03dd8be5eb659ff825",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault20.py": "d34bd242aa73be0651a557c50f5a0991d6c270ca83f78008585fe3b99d69e152",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault22.py": "41f4e0ee8b85f30307767cb876d926aae01496a4e28afeee4ba6c7dc443ea985",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault26.py": "22a7b5c1687896ceab6ff5dc2979030ea81fa63ebcb3c4da25fdf5affca0cd98",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault26_core.py": "36e633fab42fe5b1fb165ea8a5f9b9eff9222a9a26e91d6060dbc05534d3967e",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault39.py": "93c23cdb7a60a1e4b5378ae0365146bddf5908f6ebe394423fc29397c51c3c95",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault39_output.py": "5a40ed97edc046c0a561c6d1f627f5e1d58146db400c1873b93a62059ff45c4d",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault39_output_group.py": "aed035792edfa7f8ac58d56407a480321fe518404116bdc64d8e9d3fec424ba3",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/fault41.py": "a8a2cdc3d7f9447ce046d8c6ed1d6e1de8c7ef0be8adce9e23303ccef0e98e30",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/kv41_task.py": "40da559ae102fa4ebc4107c0a330eeb01e2886cc74f6a60778585fcf4aea790a",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/output39_task.py": "d2bc04bac045caf4c3b60dd7bfb2bfb42cab46bcf23ca6960d17a1313598de7d",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/paged33_group.py": "4ffe1d38a3dd1fb0706a0749f1a054205869caf1696cf9b9d0b08a7bd2c052b6",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/paged33_s2.py": "d52fecf57d5b122e3d50f617fb0bc984fbe25a8b7fe1360620c7c4edede06dd0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/product.py": "557f6051d7ce49151e3328774532e60bd7b924167a8afb4dd31a5d23c980aa19",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/quant.py": "602fea54a00d87577662a3cc7af9e33dc7313982b72dab4a513048aaa307c6f0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/rms18_task.py": "0d5be37fd3d72c64831a5600cfe6c40dfd5a884bd7b2126d09cfd05ac7d85e85",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/tensor_modules.py": "471a64680a80ae95937926fcba6662336a87ae56bf7c7d2f8542734e9f05c7b8",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/tensor_natural.py": "11adc338cb705961fda5d21a2dd447967456f7b8128a29e659b065d687df72b0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/tensor_serving.py": "e21ad6abe06f9d8f7aa53d5c05469c90a4e3945a7a2e2d3d73508f900347ad27",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/vision17.py": "680b0de546ed7d3a533c9e4c5ede91df3b25df893f36fa09f8f4d34981ce8c33",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/vision17_group.py": "17f6defbab9af27a73a6ae929b82d87f59a9f0b1f8d4b4eb287b3dd1fb119123",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/vision17_task.py": "d09e7f17c508aca2ff958d17607fede3df2d07c16cb7cd2696ab8ef5a03a735f",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py": "8618e6788086c2d5bd961b45a7247e1b27149a625b93a88931c21d48ff215898",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/providers/__init__.py": "4c5f9a6a70ed83dc534a5ebe7eab1331f535692ecdca8f0ee519f8a1139f42d5",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py": "9d749ad4b0b4f155f72f5b4b430236f8b04c19fcd250c46ae9093e3f714dc09b",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/canary.py": "968603744b7a113e0b321ccec0a545807cfad9a6f366efecea377f9d5c49b34a",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/catalog.py": "1829f2859b30275f8b19f14c06ac1e7c1718f3788fed0e79ed8bcd744d445836",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/census.py": "6de26ba2100cdd72a4bcb956242fe0f973273a9886cabef84a0ef3c9dc298fce",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/extension.py": "3620d2ff7684a1cd5a1ee2f10ef78063512c0961ee159a47695815cec0826da6",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py": "a9dc36a603c68d609f36b3433495c59fed2ce391adab38b1371e6749167135c0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_byte_audit.py": "21bbdec20e9998cdd6f383d663041265cd23a47b1dbcb6372885f6fdf60eb979",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_engine.py": "c5749ae91e15bb0f919e015d92ea189bb6e01b0ef3cea6d3ea74776740a4fb9e",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py": "766be1fad12784ba63717c583a1683f17f0a4e2c4cb2560a7680d5edcdb17be0",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pages.py": "4c49c94fc9c79301a64e78283db0d70bea62ebdbc4eb4e2263de9d1ee2e42c62",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_pre_rope.py": "abbcddfbb18e9dfb270b6c4c6451ce626248f6c9389ec6bd564aec1a52453fdc",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py": "02318e73c2bcfb397b80af2a89f26ebc077f64097fbf03780159443b42219c60",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_sampler.py": "648c72eeb130bc5545d405faff87b4bc1af16743a65421223efce37afb789100",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py": "20b95b8c769ec605db1a02e6b84a5c977ea219a613866ef77c31e873a56d87d7",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py": "45cc527866fd2cb32c9ccb04dd19b0192e8f0f65e7de58e1e58ffd169a280122",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py": "39d092fc451d28b25b66d3af28d2fd9e1dee150511b9b373c7316ddd29e536ac",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py": "74fd699cdee65da69b961046e31c52d117ea03948a8a63aa860c3ffe8fa1c0df",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py": "7c7e89de66934858a252faf24f55caf18af184b2208d4b592f003789ade55b03",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py": "372042855bb6cdba4ee84d0312ee6fb7e9a2ab907752d0bad2d86cb487d91bb1",
+    "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/__init__.py": "eaaa11524cb70a51f2df1086e6abe7a04d3afcaf40733a09f4e7d867534a15cc",
+    "tools/check_legacy_entry.py": "c214b6b4129e10c9268d6b6891c11310bb09f94ae30374a47166f90b4b65facf",
+    "tools/legacy-cfe-bin/dcat": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+    "tools/legacy-cfe-bin/dcatpfi-registry": "24f798438df6c74406c41bfb6f57cb1532fbcd3129cdbdf10d19d8b505558d1a",
+    "legacy/reviewer/dcatpfi_tools/consistency_gate.py": "9d5964163628ad3d608dd60e9504d65e2005779b96bd25600852267c664dcf4e",
+    "legacy/reviewer/dcatpfi_tools/dcat_compat.py": "7fa2496a380999caf4d75697393aeb7b9f7b5533e0bb43f8e36b6ece39f74bd0",
+    "legacy/reviewer/dcatpfi_tools/deployment_metadata.py": "02e7af14a6a9a243ff5f7841b382c89feb1a439d81f60605bc27ae610fd20b57",
+    "legacy/reviewer/dcatpfi_tools/effect_consistency.py": "89da837ea1b4b6a07ff8bfe7eff285ed9509feb7765be919b14f5bc17cfaaa46",
+    "legacy/reviewer/dcatpfi_tools/effect_modalities.py": "e5474977882ae6adbc0cc9a72383b6b7e0abf0e259f5cb98c819a9c6ff573800",
+    "legacy/reviewer/dcatpfi_tools/effect_recovery.py": "72aa0b5c3b8203a9862b551d60e416277621d7a5775f860de97c5cfc175e03f1",
+    "legacy/reviewer/dcatpfi_tools/equivalence.py": "ce019190a6c517859af5081a2f01e31d850005f771ff8c8cd2893050dfd3e37f",
+    "legacy/reviewer/dcatpfi_tools/frozen_identity.py": "870235524dd86552505f3131b0e938335b34849f04d48fe741020e79e92935d5",
+    "legacy/reviewer/dcatpfi_tools/hidden_rows.py": "f4e3273fda75a33587c2275f6ac3e0169587ea32e76b26e14ac1e31a3989bd03",
+    "legacy/reviewer/dcatpfi_tools/mechanism_identity.py": "2d5be0434becfe44b0c72a10d1233fecf0aa87291b78cc270e7a62179106b017",
+    "legacy/reviewer/dcatpfi_tools/metadata.json": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e",
+    "legacy/reviewer/dcatpfi_tools/product.py": "7424ae31b498552de6a33a0854f97f98abe1c068cad49cd39deab5b9e7d26240",
+    "legacy/reviewer/dcatpfi_tools/records.py": "fd285794669f04d4581685224ced82967b97d7050db04f269bc5d4b71a553404",
+    "legacy/reviewer/dcatpfi_tools/registry.py": "d771bf81e9aa9afe622438a01bfcb952352ab9d0429ed1982306f098141b78c8",
+    "legacy/reviewer/dcatpfi_tools/release_chain.py": "a78fae2c2ab484890460a52d5a90e5f35072c895b13acac0d190871685260baf",
+    "legacy/reviewer/dcatpfi_tools/service_baseline.py": "851719eed85c3c49d3bee7de7357e1f1f4062250b7d2b6d1abdb2dd60a381bbf",
+    "legacy/reviewer/dcatpfi_tools/sessions.py": "bb6fe6eb2132dd91e913ded8a7740f72345ee1d37fa95d4f0b9455e0fe8e59ab",
+    "legacy/reviewer/dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+    "legacy/registration/acceptance.cfe": "c8e54637597a89b9cba05d8fa3fe4d65e15be7af6e4dd516ff240f2ed02a3389",
+    "legacy/registration/acceptance-l3.json": "af930abd5e41bb6381f54c2902aac55b9a7ea7e77d018d99b0fa4ff73bc67a00",
+    "yellow-six.json": "a7fc66efe0b7656142bd34505779b73f49116529e864df34be293691692a1055",
+    "authority.json": "827593faeead716a6129d5e14fb29825461ed1899924f0d15be62e20c3ae090a"
+  }
+}
