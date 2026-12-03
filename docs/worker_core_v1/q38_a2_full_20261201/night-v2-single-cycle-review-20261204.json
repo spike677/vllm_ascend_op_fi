@@ -1,0 +1,215 @@
+{
+  "status": "DEVELOPMENT_SINGLE_CYCLES_REVIEWED",
+  "items": [
+    {
+      "mechanism": "18.api_half",
+      "status": "DEVELOPMENT_SINGLE_CYCLE_REVIEWED",
+      "owner": "worker-group-541e85aada444f7185ab03ec66ad98ed",
+      "ranks": [
+        {
+          "rank": 0,
+          "counters": {
+            "applied": 220,
+            "attempted": 220,
+            "changed": 220,
+            "consumed": 220,
+            "eligible": 220,
+            "failed": 0,
+            "observed": 220,
+            "restored": 220
+          },
+          "changed_elements": 220,
+          "request_id": "cmpl-9b0c8b60dd85b562-0-9cb075bd",
+          "steps": 4,
+          "consumer_operators": [
+            "aten::index",
+            "npu::npu_dynamic_quant",
+            "vllm::mla_forward",
+            "vllm::moe_forward_shared"
+          ],
+          "eligible_site_count": 55,
+          "consumer_detail_note": "Named real consumer and restored region SHA present."
+        },
+        {
+          "rank": 1,
+          "counters": {
+            "applied": 220,
+            "attempted": 220,
+            "changed": 220,
+            "consumed": 220,
+            "eligible": 220,
+            "failed": 0,
+            "observed": 220,
+            "restored": 220
+          },
+          "changed_elements": 220,
+          "request_id": "cmpl-9b0c8b60dd85b562-0-9cb075bd",
+          "steps": 4,
+          "consumer_operators": [
+            "aten::index",
+            "npu::npu_dynamic_quant",
+            "vllm::mla_forward",
+            "vllm::moe_forward_shared"
+          ],
+          "eligible_site_count": 55,
+          "consumer_detail_note": "Named real consumer and restored region SHA present."
+        }
+      ],
+      "interface_changed": true,
+      "interface_changed_fields": {
+        "text": false,
+        "token_ids": false,
+        "logprobs": true,
+        "finish_reason": false
+      },
+      "off_exact": true,
+      "health_exact": true,
+      "resources_zero": true,
+      "bytes_restored": true,
+      "archive_sha256": "5e7e535da2fed5c5abe7c042a04b319b919a895ec1508281aa7f1323ccc14c4a",
+      "baseline_text": "\n\nWhat is",
+      "fault_text": "\n\nWhat is",
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "22.wrong_row",
+      "status": "DEVELOPMENT_SINGLE_CYCLE_REVIEWED",
+      "owner": "worker-group-7582214e4ad141efbbb1123d36e16d5b",
+      "ranks": [
+        {
+          "rank": 0,
+          "counters": {
+            "applied": 108,
+            "attempted": 108,
+            "changed": 108,
+            "consumed": 108,
+            "eligible": 108,
+            "failed": 0,
+            "observed": 108,
+            "restored": 108
+          },
+          "changed_elements": 21924,
+          "request_id": "cmpl-bb3dfee727bb2f3b-0-a917b081",
+          "steps": 4,
+          "consumer_operators": [],
+          "eligible_site_count": 27,
+          "consumer_detail_note": "Serialized sites omit consumer_calls/operator; consumed=true is emitted only after the frozen MLA site verifies Q then KV real calls. This is a serialized-detail limitation, not raw named-call evidence."
+        },
+        {
+          "rank": 1,
+          "counters": {
+            "applied": 108,
+            "attempted": 108,
+            "changed": 108,
+            "consumed": 108,
+            "eligible": 108,
+            "failed": 0,
+            "observed": 108,
+            "restored": 108
+          },
+          "changed_elements": 21924,
+          "request_id": "cmpl-bb3dfee727bb2f3b-0-a917b081",
+          "steps": 4,
+          "consumer_operators": [],
+          "eligible_site_count": 27,
+          "consumer_detail_note": "Serialized sites omit consumer_calls/operator; consumed=true is emitted only after the frozen MLA site verifies Q then KV real calls. This is a serialized-detail limitation, not raw named-call evidence."
+        }
+      ],
+      "interface_changed": true,
+      "interface_changed_fields": {
+        "text": false,
+        "token_ids": false,
+        "logprobs": true,
+        "finish_reason": false
+      },
+      "off_exact": true,
+      "health_exact": true,
+      "resources_zero": true,
+      "bytes_restored": true,
+      "archive_sha256": "a8021a44b784adf9dc60088cc2e7cc5079576975b755700e33eca2cee08165af",
+      "baseline_text": "\n\nWhat is",
+      "fault_text": "\n\nWhat is",
+      "qualification_granted": false
+    },
+    {
+      "mechanism": "39.output_proxy",
+      "status": "DEVELOPMENT_SINGLE_CYCLE_REVIEWED",
+      "owner": "worker-group-f8ae276dd9aa4085909d499d88bfb3eb",
+      "ranks": [
+        {
+          "rank": 0,
+          "counters": {
+            "applied": 332,
+            "attempted": 332,
+            "changed": 332,
+            "consumed": 332,
+            "eligible": 332,
+            "failed": 0,
+            "observed": 463,
+            "restored": 332
+          },
+          "changed_elements": 332,
+          "request_id": "cmpl-b943ed09ebf1a97e-0-bfd761f4",
+          "steps": 4,
+          "consumer_operators": [
+            "aten::bmm",
+            "aten::copy_",
+            "npu::npu_fused_infer_attention_score",
+            "npu::npu_swiglu",
+            "vllm::maybe_all_gather_and_maybe_unpad",
+            "vllm::maybe_chunk_residual"
+          ],
+          "eligible_site_count": 83,
+          "consumer_detail_note": "Named real consumer and restored region SHA present."
+        },
+        {
+          "rank": 1,
+          "counters": {
+            "applied": 332,
+            "attempted": 332,
+            "changed": 332,
+            "consumed": 332,
+            "eligible": 332,
+            "failed": 0,
+            "observed": 463,
+            "restored": 332
+          },
+          "changed_elements": 332,
+          "request_id": "cmpl-b943ed09ebf1a97e-0-bfd761f4",
+          "steps": 4,
+          "consumer_operators": [
+            "aten::bmm",
+            "aten::copy_",
+            "npu::npu_fused_infer_attention_score",
+            "npu::npu_swiglu",
+            "vllm::maybe_all_gather_and_maybe_unpad",
+            "vllm::maybe_chunk_residual"
+          ],
+          "eligible_site_count": 83,
+          "consumer_detail_note": "Named real consumer and restored region SHA present."
+        }
+      ],
+      "interface_changed": true,
+      "interface_changed_fields": {
+        "text": true,
+        "token_ids": true,
+        "logprobs": false,
+        "finish_reason": false
+      },
+      "off_exact": true,
+      "health_exact": true,
+      "resources_zero": true,
+      "bytes_restored": true,
+      "archive_sha256": "09317c7aab629358f00f6869770bae82d45b6dcd7386fe718bc7ba98f4b16e51",
+      "baseline_text": "\n\nWhat is",
+      "fault_text": "!!!!",
+      "qualification_granted": false
+    }
+  ],
+  "service_sha256": "7dfe9da77d626dfa65f3f906c55ebbed44d20e27b1e48933e7a7bb2187043995",
+  "window_sha256": "ea7412058f96840ac4cca3417065ab9d5beafe5e35624a2e5119c32ec591cc82",
+  "qualification_granted": false,
+  "registration_created": false,
+  "source_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+  "limits": "One owner and one cycle per mechanism, four generated tokens, TP2 EP off. No formal registration, TP4/V4/MC2 coverage, or full-logit baseline claim."
+}

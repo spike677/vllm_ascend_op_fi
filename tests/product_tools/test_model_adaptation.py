@@ -1,6 +1,6 @@
 import json,unittest
 from pathlib import Path
-from dcatpfi_tools.model_adaptation import qwen38_inventory,select,Inventory
+from dcatpfi_tools.model_adaptation import qwen38_inventory,deepseek_v2_inventory,select,Inventory
 
 class SemanticSelection(unittest.TestCase):
     def setUp(self):
@@ -38,5 +38,26 @@ class SemanticSelection(unittest.TestCase):
         inv=qwen38_inventory(self.paths,**args)
         for name in ('external.row24_exponential_noise','external.row38_hccl_int8'):
             self.assertEqual(select(inv,name)['status'],'NEEDS_ADAPTATION')
+
+    def test_v2_mla_roles_never_authorize_qwen_attention_or_other_norm_variants(self):
+        paths={'model.layers.0.input_layernorm','model.layers.0.self_attn.mla_attn.attn',
+               'model.layers.0.self_attn.q_proj'}
+        inv=deepseek_v2_inventory(paths,rmsnorm=['model.layers.0.input_layernorm'],
+            mla_attention=['model.layers.0.self_attn.mla_attn.attn'],
+            projections=['model.layers.0.self_attn.q_proj','missing.proj'],sources={'actual':'sha'})
+        self.assertEqual(select(inv,'22.wrong_row')['role'],'mla_rotary_input')
+        self.assertEqual(select(inv,'39.output_proxy')['targets'],['model.layers.0.self_attn.q_proj'])
+        for name in ('18.variance_under4','15.alias_detach','28.fia.query_partition_proxy',
+                     'external.row24_exponential_noise','external.row38_hccl_int8'):
+            result=select(inv,name)
+            self.assertEqual(result['reason'],'MODEL_PRODUCT_ROUTE_NOT_ADAPTED')
+            self.assertFalse(result['qualification_granted'])
+        self.assertNotIn('full_attention_cache',inv.roles)
+
+    def test_v2_missing_observed_module_does_not_create_a_target(self):
+        inv=deepseek_v2_inventory([],rmsnorm=['model.norm'],mla_attention=['model.attention'],
+                                 projections=['model.proj'],sources={})
+        for name in ('18.api_half','22.wrong_row','39.output_proxy'):
+            self.assertEqual(select(inv,name)['targets'],[])
 
 if __name__=='__main__':unittest.main()

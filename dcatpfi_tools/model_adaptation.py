@@ -39,7 +39,16 @@ def role_for(name):
     raise ValueError('SEMANTIC_ROLE_UNDECLARED:'+name)
 
 def select(inventory,name):
-    role=role_for(name)
+    if inventory.model_family=='deepseek_v2':
+        # MLA and Qwen full-attention roles are not interchangeable. Existing
+        # V2 product routing supports these three members of the 49-item suite.
+        role={'18.api_half':'rmsnorm_result','22.wrong_row':'mla_rotary_input',
+              '39.output_proxy':'projection_result'}.get(name)
+        if role is None:
+            return dict(mechanism=name,role=role_for(name),status='NEEDS_ADAPTATION',targets=[],
+                        reason='MODEL_PRODUCT_ROUTE_NOT_ADAPTED',qualification_granted=False)
+    else:
+        role=role_for(name)
     values=inventory.roles.get(role,())
     if not values:return dict(mechanism=name,role=role,status='NEEDS_ADAPTATION',targets=[],reason='SEMANTIC_ROLE_NOT_OBSERVED',qualification_granted=False)
     targets=sorted(set(values))
@@ -73,3 +82,15 @@ def qwen38_inventory(module_paths,*,quantized,column_parallel,full_attention,
     # into a synthetic execution site solely because a config says it exists.
     roles['rmsnorm_result']=[p for p in roles['rmsnorm_result'] if '.fused.' not in p or p.split('.fused.')[0] in paths]
     return Inventory('qwen38',roles,sources)
+
+
+def deepseek_v2_inventory(module_paths,*,rmsnorm,mla_attention,projections,sources):
+    """Observed candidates only; callers must separately verify source identity.
+
+    No layer-count expansion, Qwen path fallback, or implied MoE/KV qualification.
+    Projection candidates need not equal the later runtime executed-site census.
+    """
+    paths=set(module_paths)
+    def present(values):return sorted(set(values)&paths)
+    return Inventory('deepseek_v2',dict(rmsnorm_result=present(rmsnorm),
+        mla_rotary_input=present(mla_attention),projection_result=present(projections)),sources)
