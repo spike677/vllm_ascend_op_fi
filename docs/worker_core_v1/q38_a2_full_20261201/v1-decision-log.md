@@ -1120,3 +1120,7 @@ CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。
 ## 12-04 04:23：41 长输入观察失败，保持发布版
 
 第15窗口 41.tail_column 的 long_prompt 已完成封存和本地独立复算，39个文件SHA全部匹配，归档SHA256 b83c61a855b0bf9bc98c788c027877913bcfa55aaf790fe2ebcc77353a1287c4。首次模型错误为 PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，vLLM EngineCore随后退出；HTTP控制返回500，无法取得OFF/health恢复证明。两个rank计数仍UNKNOWN，不能用enable时的零计数解释故障请求。Docker OOMKilled=false。窗口隔离已撤销，原件保留；新实例继续未测的256-token及双请求观察，不重试这一失败项，不修改产品或资格。状态文件已记录关闭与新窗口开启。
+
+## 12-04 04:36：文本范围观察完成，切换 B8
+
+第16窗口63个原件SHA通过本地独立复算，归档SHA256 a70f16d0e4e469e6ef6aa24db327ac8e9643e7d6ed37c91a219b4743d59b6060。41的256-token请求每rank16个站点各256步，observed=4096、eligible/applied/changed/consumed/restored=4080、failed=0；首步16次属于PREFILL_DIRECT_KV_NOT_PAGED_DECODE，不是漏注。双提交每rank128次观察、96次注入，两个真实请求各4步，宿主最大同时进入1，不能宣称模型并发。两场景返回接口均发生变化，字节/金丝雀/资源清零、OFF和health对照均通过。文本13代表项×3共39场景已完成；25场景复核无问题、14失败/无效。继续B8→8K→视觉→通信；不改变任何资格或发布字节。
