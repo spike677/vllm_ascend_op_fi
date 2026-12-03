@@ -14,3 +14,11 @@
 - EP关闭，TP2；不扩大到V4或MC2。只读完成后，仅技术适用证据齐全的项进入开发单循环；使用验收许可也不生成正式登记。
 
 开发单循环保持基线 → enable → 真实HTTP故障请求 → disable → OFF/health → 审计清零，原件按rank/owner关联。未通过保留首次错误，不能放宽校验。模型目录只读挂载，输出全部写本任务窗口目录。此文是准备说明，不是实测通过记录；当前夜间顺序仍是范围冒烟、Qwen只读、V2只读，然后才执行开发单循环。
+
+## 静态目标相同不等于产品接线已适配
+
+冻结技术审查对 row24 只检查 runner.sampler.forward，对 row38_entry 只检查 tensor_model_parallel_all_reduce；这两处函数可能在 V2-Lite 上与 Qwen 完全相同。因此只读输出中的 DIRECTLY_APPLICABLE 只表示该项已列出的静态函数、签名、源码与 ABI 检查通过，不能用它跳过模型接线门禁。
+
+开发单循环前另外核对实际模型类与 continuous_binding.py 的模型路由：现有 DeepSeek V2 连续路径仅允许 18.api_half、22.wrong_row、39.output_proxy、28.fia.denominator_replay、8.restore_offset，其他项会被 MLA_CONTINUOUS_SITE_NOT_ADAPTED 拒绝。本轮49项交集只有前三项。row24、row38即使静态函数审查通过，仍记“产品模型路由需要适配”，不装许可强行尝试，也不把它们当作已获资格。
+
+反向也成立：18/22/39op 在 Qwen 固定模块路径上的检查失败，不意味着已有 DeepSeek 实现失效。须根据本次实际 census 明确对应的真实模块、类型和源码，再形成单独的开发适配记录；不得把 Qwen 的目标路径替换后继续沿用原登记 SHA。最终普查汇总要分别列静态技术检查、模型语义选点、产品路由三个维度。
