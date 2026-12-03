@@ -63,6 +63,15 @@ def package(primary,originals,review,cpu,output,tag):
         name=path.relative_to(REPO).as_posix();digest=sha(path)
         require(tested.get(name,{}).get('sha256')==digest and cpu_files.get(name)==digest,'REFERENCE_HOST_NOT_TESTED:'+name)
         cp(path,Path('reference-host')/path.relative_to(REPO/'reference_host'));reference_files[name]=digest
+    for name in ('b1_controller.py','b1_demo_controller.py','b1_host_driver.py','b1_probe.py','b1_extension.py',
+                 'b1_service.py','b1_measurement_archive.py','b1_reference_plan.py','b1_reference_stress.py'):
+        path=HERE/name;key=path.relative_to(REPO).as_posix();digest=sha(path)
+        require(tested.get(key,{}).get('sha256')==digest,'REFERENCE_HARNESS_CHANGED_AFTER_NPU:'+key)
+        reference_files[key]=digest
+    for name in ('dcat','dcatpfi-registry','demo.sh'):
+        key='tools/legacy-cfe-bin/'+name;digest=sha(REPO/key)
+        require(tested.get(key,{}).get('sha256')==digest,'REFERENCE_FRONTEND_CHANGED_AFTER_NPU:'+key)
+        reference_files[key]=digest
     save(output/'reports/reference-host-tested-files.json',dict(files=reference_files,
         source_manifest_sha256=sha(originals/'source/source-manifest.json'),worker_changed=False))
     cp(HERE/'verify_b1_delivery.py','verify_delivery.py')

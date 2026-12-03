@@ -15,7 +15,7 @@ def sha(path):
 def archive_check(root,reference):
     path=Path(root)/'evidence'/Path(reference['path']).relative_to('/evidence')
     need(sha(path)==reference['sha256'],'REFERENCE_ARCHIVE_SHA')
-    counters={};records=0
+    counters={};records=0;zero_rank_guards=set()
     with tempfile.TemporaryDirectory() as tmp:
         target=Path(tmp)
         with tarfile.open(path,'r:gz') as tar:
@@ -40,6 +40,9 @@ def archive_check(root,reference):
                 raw=b''.join(pieces);need(raw.endswith(b'\n'),'REFERENCE_RECORD_NEWLINE');raw=raw[:-1]
                 need(len(raw)==row['bytes'] and hashlib.sha256(raw).hexdigest()==row['sha256'],'REFERENCE_RECORD_SHA')
                 value=json.loads(raw);records+=1
+                provider=value.get('response',{}).get('provider_state',{})
+                if (provider.get('guard_reason')=='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK'
+                    and provider.get('local_rows')==[] and provider.get('target_token_ids')==[10,11,12]):zero_rank_guards.add(rank)
                 if 'evidence' in value:
                     cov=value['evidence']['coverage'];total=counters.setdefault(rank,{k:0 for k in cov})
                     for k in total:total[k]+=cov[k]
@@ -47,6 +50,9 @@ def archive_check(root,reference):
         for row in receipt['ranks']:
             need(row['state']=='KNOWN','REFERENCE_FINAL_RANK_UNKNOWN')
             if counters:need(row['counters']==counters[row['rank']],'REFERENCE_DISK_COUNTER_SUM')
+            if not row['counters']['eligible'] and receipt['completed_requests']:
+                need(meta['mechanism']=='external.row12_lm_head_weight' and row['rank'] in zero_rank_guards,'REFERENCE_ZERO_RANK_GUARD')
+        if receipt['completed_requests']:need(sum(r['counters']['applied'] for r in receipt['ranks'])>0,'REFERENCE_NO_ACTUAL_WRITES')
         return dict(records=records,sha256=reference['sha256'],rank_counters=receipt['ranks'],active=False)
 
 def review(root):
@@ -75,9 +81,11 @@ def review(root):
         for rank,values in rank_growth.items():
             differences=[(b[1]-a[1])/(b[0]-a[0]) for a,b in zip(values,values[1:])]
             need(len(differences)>=3,'REFERENCE_GROWTH_SAMPLES')
-            step=max(differences);limit=item['clean']['recovery']['persistent_snapshot']['limit_bytes']
+            step=max(differences);closed=item['clean']['recovery']['persistent_snapshot'];limit=closed['limit_bytes']
+            close_bytes=next(r['bytes'] for r in closed['ranks'] if r['rank']==rank)
             growth.append(dict(rank=rank,samples=len(values),first=values[0],last=values[-1],max_bytes_per_request=step,
                 average_bytes_per_request=(values[-1][1]-values[0][1])/(values[-1][0]-values[0][0]),snapshot_budget=limit,
+                disable_reply_bytes=close_bytes,disable_query_size_ratio=close_bytes/values[-1][1],
                 estimated_total_requests_at_limit=math.floor(values[-1][0]+max(0,limit-values[-1][1])/step) if step>0 else None,
                 recommended_clean_by_request=math.floor(values[-1][0]+max(0,.7*limit-values[-1][1])/(1.25*step)) if step>0 else None,
                 applies_only_to='this prompt, 4 generated tokens, measured configuration; not a guarantee for longer requests'))
