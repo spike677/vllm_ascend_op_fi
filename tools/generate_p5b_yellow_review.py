@@ -27,7 +27,7 @@ def generate(registration, output):
     if set(sections) != {r['mechanism'] for r in records}:
         raise ValueError('P5_B_CFE_EXACT_NAME_SET_REQUIRED')
     lines = ['# P5-B：49 项正式路径命令审视', '',
-        '本包供黄区用自己的 dcat ELF 确认命令格式、CFE、提示和返回码。'
+        '本包按旧版 CFE 接入。黄区使用自己的 patched 旧版 dcat ELF 确认命令格式、CFE、提示和返回码。'
         '蓝区已验证的是包内精确 A2 / vLLM 0.26 / Qwen3.8 W8A8 / TP2 组合；'
         '不能把 A3 或 V4 当成已登记，不能改硬件/模型字段借用登记。', '',
         '## 取件和接入', '',
@@ -35,11 +35,15 @@ def generate(registration, output):
         '2. 可信部署初始化器按主包 r7-formal-integration.md 安装固定 SHA 的 formal-registry.json。'
         '宿主保留鉴权；CLI 不创建信任、不能安装验收许可或登记。',
         '3. 设置 `DCAT_L3=/可信目录/l3.json`、`DCAT_SOCKET=/可信会话/session.sock`，'
-        '将 registered.cfe 交给已有 ELF 的配置入口。这里不虚构 ELF 启动选项。',
+        '使用 merge_cfe.py 将 registered.cfe 追加到旧版 dcat 二进制同目录的 cfe.cnf；先 --check，再生成新文件，不覆盖旧配置。',
         '4. 正式组合使用 PRODUCT_REGISTERED，不安装临时验收许可；身份不匹配应被拒绝。'
         '黄区的实际语法确认和负责人演示仍单独等待，不把这份格式审视当成 A3 验收。', '',
-        '同一真实服务执行：`list fault` → `show <机制>` → 基线推理 → `inject <机制>` → '
-        '故障推理 → `query <机制>` → `clean <机制>` → OFF/health 和 audit。', '',
+        '旧版基线 V100R001C20（.87）SHA256：669d6dd83e00440c9d7b09bf663215d9c7666cbddd9c7fa48aa48369d946be73；'
+        '不使用 .86 新版开源 dcat 作格式判据。首次接入建议使用 0.26 容器，0.30 后续适配。', '',
+        'Python >=3.10 的独立环境和 PATH 包装脚本、cfed.cpp 待补项目见 legacy-cfe-integration.md。'
+        '黄区负责字段替换、可选变量删除、额外参数拒绝、101→4 及 system 退出码映射。', '',
+        '同一真实服务执行：`dcat "list fault"` → `dcat "show <机制>"` → 基线推理 → `dcat "inject <机制>"` → '
+        '故障推理 → `dcat "query <机制>"` → `dcat "clean <机制>"` → OFF/health 和 audit。', '',
         '普通请求经过可信宿主 request() 排队；B8 保留真实并发。不得绕过宿主访问私有后端。', '',
         '该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。'
         '绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。', '',
@@ -61,7 +65,7 @@ def generate(registration, output):
             f"profile：`{env['profile']}`；class：`{record['class_id']}`。",
             '已验证范围：`' + json.dumps(record['validated_range'], ensure_ascii=False) + '`。'
             '正式服务策略由当前 capabilities 返回；范围放行不等于所有范围均已实测。', '',
-            '```text', 'show ' + name, 'inject ' + name, 'query ' + name, 'clean ' + name, '```', '']
+            '```sh', *['dcat "'+verb+' '+name+'"' for verb in ('show','inject','query','clean')], '```', '']
     lines += ['## 特殊要求', '',
         '- 15.alias_detach 已恢复为本轮 49 项之一；只免除 fault logits/hidden 可重复要求，命中指纹、消费者、每循环效果及 OFF/health 精确恢复仍保留。',
         '- Batch 只在至少两个真实请求同处一个 decode 批次时触发；B1 跳过，恢复金丝雀必须串行。',
@@ -73,6 +77,10 @@ def generate(registration, output):
     output.mkdir(parents=True)
     for name in ('l3.json', 'registered.cfe'):
         shutil.copyfile(registration / name, output / name)
+    repo=Path(__file__).resolve().parents[1]
+    for source in ('tools/merge_cfe.py','tools/legacy_dcat_demo.py','tools/legacy-cfe-bin/dcatpfi-registry',
+                   'docs/worker_core_v1/q38_a2_full_20261201/legacy-cfe-integration.md'):
+        shutil.copyfile(repo/source,output/Path(source).name)
     (output / 'commands-49.md').write_text('\n'.join(lines), encoding='utf8', newline='\n')
     proof = dict(status='P5_B_49_NAME_SYNTAX_REVIEW_ONLY', records=49,
         authority_registry_sha256=authority_sha, a3_qualification_granted=False,

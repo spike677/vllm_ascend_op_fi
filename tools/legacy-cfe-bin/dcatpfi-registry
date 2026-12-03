@@ -1,0 +1,4 @@
+#!/bin/sh
+# Install this reviewed wrapper in PATH used by the legacy dcat service.
+# The deployment owns /opt/dcatpfi-python and its Python >= 3.10 environment.
+exec /opt/dcatpfi-python/bin/python -m dcatpfi_tools.registry "$@"

@@ -20,6 +20,8 @@ def _run(argv=None):
     text=a.command.strip();m=re.match(r'^(list|show|inject|query|clean)\s+([^\s(]+)(.*)$',text,re.I)
     if not m:raise Refusal('DCAT_SYNTAX_INVALID',2)
     action,name,tail=m[1].lower(),m[2],m[3]
+    if action in ('show','inject','clean') and tail.strip():raise Refusal('PARAMETERS_NOT_SUPPORTED_V1',2)
+    if action=='query' and tail.strip():raise Refusal('PARAMETERS_NOT_SUPPORTED_V1',2)
     if action=='list' and name in ('fault','capabilities'):
         args=['list']
         if tail.strip():
