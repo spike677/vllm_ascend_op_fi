@@ -1182,3 +1182,7 @@ Qwen窗口 qwen-readonly-1796333991046773604 已关闭并撤销隔离，26份原
 ## 2026-12-04 06:09 V2三项开发单循环完成独立复核
 
 窗口v2-development-1796335260592696219的52份原件已按SHA回放，三份会话归档的segments/records逐条校验。18/22/39op每rank applied为220/108/332，failed均0，字节恢复、金丝雀、审计清零通过。18/22仅logprob变化，39op文本变为!!!!；只记单owner单循环开发证据，不登记或借给V4/MC2。22消费者细项未完整序列化，进程resource_tracker收尾告警另行保留。全49项分为开发复核3、视觉模型不适用9、需适配37；详见night-v2-49-disposition-20261204.json。
+
+## 2026-12-04 视觉适配继续只读定点（R15；事件时间见状态文件）
+
+按夜间4.4项继续分析普查缺口：实际AscendConv3dLayer源码匹配，CustomOp.forward分派到实例_forward_method；不能只换通用forward SHA后放行，因为native分支还有enable_linear选择。R15只在只读普查记录此目标的MRO、绑定方法来源及enable_linear/_enforce_enable，不调用方法、不读取张量值、不安装许可。14项CPU通过，无设备检查中；冻结运行时和技术模板均不改。

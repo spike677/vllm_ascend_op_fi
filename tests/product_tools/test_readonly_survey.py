@@ -3,9 +3,31 @@ from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/overnight_20261203'))
-from readonly_survey import native_probe,ReadonlySurveyExtension,inventory,tensor_metadata,runtime_metadata,static_flags
+from readonly_survey import native_probe,ReadonlySurveyExtension,inventory,tensor_metadata,runtime_metadata,static_flags,dispatch_metadata
 
 class ReadonlySurveyTests(unittest.TestCase):
+    def test_dispatch_records_bound_target_without_calling_it(self):
+        class Conv:
+            enable_linear=False
+            def forward_oot(self,x):raise AssertionError('must not compute')
+            def forward_native(self,x):raise AssertionError('must not compute')
+        obj=Conv();obj._forward_method=obj.forward_oot
+        result=dispatch_metadata(obj)
+        selected=result['methods']['_forward_method']
+        self.assertTrue(selected['bound_to_this_object'])
+        self.assertEqual(selected['qualname'],Conv.forward_oot.__qualname__)
+        self.assertEqual(selected['sha256'],result['methods']['forward_oot']['sha256'])
+        self.assertFalse(result['methods_executed'])
+        obj._forward_method=Conv().forward_oot
+        self.assertFalse(dispatch_metadata(obj)['methods']['_forward_method']['bound_to_this_object'])
+    def test_dispatch_does_not_execute_descriptor_or_treat_wrapper_as_bound_method(self):
+        class Proxy:
+            @property
+            def forward(self):raise AssertionError('descriptor invoked')
+        obj=Proxy();obj._forward_method=lambda x:x
+        result=dispatch_metadata(obj)
+        self.assertTrue(result['methods']['forward']['callable_unread'])
+        self.assertIsNone(result['methods']['_forward_method']['bound_to_this_object'])
     def test_runtime_metadata_never_invokes_runner_properties(self):
         from types import SimpleNamespace
         class Runner:

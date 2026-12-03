@@ -60,6 +60,28 @@ def static_flags(obj, names):
     return result
 
 
+def dispatch_metadata(obj):
+    """Record the stored dispatch callable without executing it or descriptors."""
+    methods={}
+    for name in ('forward','_forward_method','forward_oot','forward_native','_forward_conv'):
+        raw=inspect.getattr_static(obj,name,None)
+        entry=dict(present=raw is not None,stored_on_instance=name in vars(obj),type=class_name(raw))
+        if inspect.ismethod(raw):
+            fn=raw.__func__;entry['bound_to_this_object']=raw.__self__ is obj
+        elif inspect.isfunction(raw):
+            fn=raw;entry['bound_to_this_object']=None
+        else:
+            entry['callable_unread']=True;methods[name]=entry;continue
+        entry.update(module=fn.__module__,qualname=fn.__qualname__,signature=str(inspect.signature(fn)),
+                     wrapped_attribute_present='__wrapped__' in vars(fn))
+        path=inspect.getsourcefile(fn)
+        if path and Path(path).is_file():entry.update(file=path,sha256=sha(path))
+        methods[name]=entry
+    return dict(class_name=class_name(obj),mro=[c.__module__+'.'+c.__qualname__ for c in type(obj).__mro__],
+                flags=static_flags(obj,('enable_linear','_enforce_enable')),
+                methods=methods,methods_executed=False)
+
+
 def runtime_metadata(worker):
     runner=worker.model_runner
     result=dict(runner_class=class_name(runner),
@@ -80,6 +102,7 @@ def inventory(worker):
     modules=[];implementations={}
     for name,module in worker.model_runner.model.named_modules():
         cls=type(module);record=dict(path=name,type=cls.__module__+'.'+cls.__qualname__,attributes=[],objects={},registered_tensors={})
+        if name=='visual.patch_embed.proj':record['dispatch']=dispatch_metadata(module)
         for attribute in ('quant_method','impl','weight','weight_scale','q_norm','k_norm','qkv_proj','rotary_emb','attn'):
             value=registered_member(module,attribute)
             # Do not invoke descriptors or dereference raw tensor bytes.
