@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T20:16:12.903888+00:00",
+  "updated_at": "2026-12-03T20:21:57.279651+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -87,9 +87,10 @@
         "/home/dcat-overnight-20261203/range-text-q1796325833841901031",
         "/home/dcat-overnight-20261203/range-text-q1796326773177366848",
         "/home/dcat-overnight-20261203/range-text-q1796328276559359138",
-        "/home/dcat-overnight-20261203/range-text-q1796328812115866540"
+        "/home/dcat-overnight-20261203/range-text-q1796328812115866540",
+        "/home/dcat-overnight-20261203/range-text-q1796329266648479674"
       ],
-      "completed_observations": 36
+      "completed_observations": 37
     },
     "v2_lite": {
       "status": "PENDING"
@@ -159,7 +160,7 @@
       "nodevice_proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r7-20261204.json"
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/range-text-q1796328812115866540",
+  "active_window": "/home/dcat-overnight-20261203/range-text-q1796329266648479674",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -2238,6 +2239,27 @@
       "time": "2026-12-03T20:13:33.728283+00:00",
       "observed_at": "2026-12-03T20:13:04.105700+00:00",
       "status": "RUNNING"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328812115866540:41.tail_column:long_prompt",
+      "event": "STAGE",
+      "time": "2026-12-03T20:20:28.481643+00:00",
+      "status": "REQUEST_ERROR_OBSERVED",
+      "evidence": "/evidence/range-41.tail_column-long_prompt/result.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796328812115866540:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T20:21:06.596614+00:00",
+      "observed_at": "2026-12-03T20:20:39.579000+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/range-text-q1796329266648479674:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T20:21:08.337426+00:00",
+      "observed_at": "2026-12-03T20:20:39.579000+00:00",
+      "status": "RUNNING"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -3575,7 +3597,7 @@
       "schema": "dcat.night.window.v1",
       "kind": "range",
       "profile": "text",
-      "status": "RUNNING",
+      "status": "FAILED",
       "started_at": "2026-12-03T20:13:33.728283+00:00",
       "home_free_before": 157678682112,
       "tool_manifest_sha256": "44540bca4ddec0f773b65ff6f8f572b0971b3edf8aa3b670adec2cdf803dbed7",
@@ -3584,12 +3606,71 @@
         {
           "time": "2026-12-03T20:13:50.739500+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T20:19:09.267336+00:00",
+          "service_status": "SERVING"
+        },
+        {
+          "time": "2026-12-03T20:21:00.507593+00:00",
+          "service_status": "FAILED"
         }
       ],
       "container_id": "f32d89c1c8ae774ec502335b4da3757ec3fdbede6281049bdbbb71851e974cf7",
-      "service_status": "STARTING",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T20:13:35.491715413Z",
+        "FinishedAt": "2026-12-03T20:21:02.924152879Z"
+      },
+      "ended_at": "2026-12-03T20:21:06.596614+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/range-text-q1796328812115866540",
-      "window_sha256": "83da42bf59c299460b8c4f9c42068ea73cb926efe5ccca605fca668fce65374a"
+      "window_sha256": "11f2626b92284b4c0fde57a92ff06a485adba7353103f4c77aa890bca4fc3c57",
+      "range_status": "STOPPED_RECOVERY_UNPROVEN",
+      "observations": [
+        {
+          "mechanism": "41.tail_column",
+          "scenario": "long_prompt",
+          "status": "REQUEST_ERROR_OBSERVED",
+          "path": "/evidence/range-41.tail_column-long_prompt/result.json",
+          "effects": null,
+          "usage": null,
+          "off_exact": null,
+          "health_exact": null,
+          "stop_service": true
+        }
+      ],
+      "range_sha256": "ed03211325957cfafbbe96db78da94eb61dc16a23c6002ab91fdba1352d469f2"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "range",
+      "profile": "text",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T20:21:08.337426+00:00",
+      "home_free_before": 157624127488,
+      "tool_manifest_sha256": "44540bca4ddec0f773b65ff6f8f572b0971b3edf8aa3b670adec2cdf803dbed7",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T20:21:25.534617+00:00",
+          "service_status": "STARTING"
+        }
+      ],
+      "container_id": "b72678fcb57d7c07bbd53a11c58f4d85cba2f56ffae441a1268eb5735091612a",
+      "service_status": "STARTING",
+      "root": "/home/dcat-overnight-20261203/range-text-q1796329266648479674",
+      "window_sha256": "7dd0dcd2150c6f7d2175c891cd38db35529d497613a42a1535379f235dd9e3e7"
     }
   ],
   "owner_stop": false,
@@ -3604,12 +3685,12 @@
     "interface_effects": {
       "interface_change_observed": 19,
       "interface_change_not_observed": 4,
-      "interface_effect_unknown_or_partial": 13,
+      "interface_effect_unknown_or_partial": 14,
       "note": "Comparison uses returned text/token/top-5 logprobs; no claim about unreturned vocabulary logits."
     },
-    "completed_observations": 36,
+    "completed_observations": 37,
     "reviewed_without_issues": 23,
-    "failed_observations": 13,
+    "failed_observations": 14,
     "failed_cases": [
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -3635,6 +3716,11 @@
         "mechanism": "external.row40_in_block",
         "scenario": "concurrent2",
         "source": "/home/dcat-overnight-20261203/range-text-q1796328276559359138/service/range-external.row40_in_block-concurrent2/result.json"
+      },
+      {
+        "mechanism": "41.tail_column",
+        "scenario": "long_prompt",
+        "source": "/home/dcat-overnight-20261203/range-text-q1796328812115866540/service/range-41.tail_column-long_prompt/result.json"
       },
       {
         "mechanism": "3.act_fn_output_mantissa3_round",
@@ -3684,6 +3770,7 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window12-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window13-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window14-review-20261204.json",
+      "docs/worker_core_v1/q38_a2_full_20261201/night-range-window15-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window2-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window3-review-20261204.json",
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window4-review-20261204.json",
@@ -3694,7 +3781,7 @@
       "docs/worker_core_v1/q38_a2_full_20261201/night-range-window9-review-20261204.json"
     ],
     "qualification_granted": false,
-    "updated_at": "2026-12-03T20:14:00.240514+00:00",
+    "updated_at": "2026-12-03T20:21:10.664764+00:00",
     "concurrency_note": "Concurrent host submissions for ordinary and persistent text paths serialized by released ingress; not model-level batching."
   },
   "clock_basis": {

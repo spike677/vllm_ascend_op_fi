@@ -58,3 +58,7 @@ row14三场景已完成。双请求各4token：2×4×16=各rank128调用/区域�
 
 
 第十四窗口：row40双提交中index1先进入，HTTP400（NaN概率JSON）后宿主置C；index0尚未进入request scope即被PRODUCT_RECOVERY_REQUIRED_INFERENCE_REFUSED拒绝。不能写成“两条请求都完成故障推理”。最大在途scope=1，clean exit5、readiness503，恢复未证明；20:13:32 UTC关闭且撤销隔离。39文件独立SHA复核，归档44cd2eab17366f261fa5fe3fc916997c9e346b73359e171f26910f12e8fcc793，见night-range-window14-review-20261204.json。下一新实例开始41，row40三个范围场景不自动重试。
+
+## 12-04 04:23：41 长输入观察失败，保持发布版
+
+第15窗口 41.tail_column 的 long_prompt 已完成封存和本地独立复算，39个文件SHA全部匹配，归档SHA256 b83c61a855b0bf9bc98c788c027877913bcfa55aaf790fe2ebcc77353a1287c4。首次模型错误为 PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，vLLM EngineCore随后退出；HTTP控制返回500，无法取得OFF/health恢复证明。两个rank计数仍UNKNOWN，不能用enable时的零计数解释故障请求。Docker OOMKilled=false。窗口隔离已撤销，原件保留；新实例继续未测的256-token及双请求观察，不重试这一失败项，不修改产品或资格。状态文件已记录关闭与新窗口开启。
