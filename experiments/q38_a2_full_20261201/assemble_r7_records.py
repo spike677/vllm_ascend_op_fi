@@ -70,7 +70,7 @@ def assemble(state_path, provenance, authority, output):
     for name in ('formal-registry.json', 'l3.json', 'registered.cfe', 'binding-review.json'):
         (reg / name).write_bytes((output / 'frontend' / name).read_bytes())
     formal = load(reg / 'l3.json'); verify_l3(formal['records'])
-    rows, effects = [], []
+    rows, effects, coverage = [], [], []
     for record in formal['records']:
         name = record['mechanism']; spec = specs[name]
         chain = checked(reg, record['release_chain'])
@@ -79,6 +79,11 @@ def assemble(state_path, provenance, authority, output):
         acceptance = checked(reg, chain['acceptance_record'])
         consistency = checked(reg, acceptance['consistency'])
         original_scalar = checked(reg, consistency['cycles'][0])
+        effect_raw = checked(reg, chain['final_product_effect_raw'])
+        coverage.append(dict(mechanism=name, original=chain['final_product_effect_raw'],
+            scopes=[dict(owner=s['owner'], index=s['index'],
+                         ranks=s['evidence']['ranks']) for s in effect_raw['scopes']],
+            interpretation='Eight counters are calls; changed_elements is separate; changed<applied is permitted; no extra calls for non-owner vocabulary ranks'))
         if env['profile'] != spec['profile']:
             raise ValueError('R7_PROFILE_PLAN_MISMATCH:' + name)
         rows.append(dict(mechanism=name, status='FORMAL_PASS', qualification_granted=True,
@@ -104,6 +109,7 @@ def assemble(state_path, provenance, authority, output):
     save(reg / '49-effects.json', dict(schema='dcat.q38.final_effects.v1', items=effects,
         limitations=['No E1-E4 grading', 'Truncated answers are not accuracy scores',
                      'Nonfinite metrics retain null and reason', 'Sampling scores are distinct from model logits']))
+    save(reg / '49-rank-coverage.json', dict(schema='dcat.q38.final_rank_coverage.v1', items=coverage))
     ledger = copy.deepcopy(load(DOCS / 'v1-ledger-scope-D032.json')); by = {r['mechanism']:r for r in rows}
     for row in ledger['rows']:
         for variant in row['variants']:
