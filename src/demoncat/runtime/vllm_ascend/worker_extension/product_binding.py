@@ -29,11 +29,17 @@ def configure_product_profiles(worker, *, profiles, authority, operator):
         require(type(name) is str and name and set(profile) == fields
             and (profile['mechanism'] in PRODUCT_CANDIDATES + NATIVE_TRIALS or external is not None)
             and profile['mode'] in ('PRODUCT_ACCEPTANCE_ONLY','PRODUCT_REGISTERED'), 'PRODUCT_PROFILE_NOT_REVIEWED')
+        from .formal_registration import environment_assessment
+        environment=environment_assessment(worker,profile['mechanism']) if profile['mode']=='PRODUCT_REGISTERED' else None
+        if environment and not environment['technical']['applicable']:
+            # Keep a visible refused catalog entry, without loading a Native
+            # library or attaching anything. Unrelated profiles remain usable.
+            continue
         if external is not None and profile['mode']=='PRODUCT_REGISTERED':
             from .formal_registration import registered_for
             registered_for(worker,profile['mechanism'])
         if native:
-            validate_blue_native_worker(worker, authority.source)
+            validate_blue_native_worker(worker, authority.source, mechanism=profile['mechanism'])
             require(profile['native_source'] == authority.source, 'PRODUCT_NATIVE_SOURCE_MISMATCH')
             validate_blue_native_library(*profile['native_library'], authority.source, worker.model_runner.vllm_config.parallel_config.tensor_parallel_size)
     setattr(worker, ATTRIBUTE, deepcopy(profiles))
@@ -62,7 +68,7 @@ def product_binding_rpc(worker, action, payload):
         from .product_policy import service_range,notices
         from .product_session_identity import session_identity
         deployment_digest=session_identity(worker)
-        return dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=mechanism,
+        result = dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=mechanism,
                     mode=profile['mode'], product_qualified=registration is not None,
                     registration_sha256=deployment_digest,
                     admission_record_sha256=registration['record_sha256'] if registration else None,registration_issue=issue,
@@ -71,6 +77,8 @@ def product_binding_rpc(worker, action, payload):
                                image_grid=[1,4,4] if mechanism=='17.spatial_padding' or mechanism in CONV20_VARIANTS or external is not None and external.stage=='vision' else None),
                     user_prompt_registry=False, named_variant=mechanism,
                     external_provider=dict(source_sha256=external.source_sha256,qualification_granted=False) if external else None)
+        from .environment_admission import annotate_capability
+        return annotate_capability(result,worker,mechanism,registration)
     b = current_binding(worker, worker.model_runner.model, mechanism)
     if action == 'rollback':
         # Idempotent for ranks that refused attach. Never remove another owner.
@@ -94,14 +102,14 @@ def product_binding_rpc(worker, action, payload):
             require(worker.model_runner.vllm_config.parallel_config.tensor_parallel_size == 2,
                     'ALIAS15_TP2_ACCEPTANCE_ONLY')
             # Reuse observed device/CANN identity checks; no Native library is used.
-            alias_identity = validate_blue_native_worker(worker, authority.source)
+            alias_identity = validate_blue_native_worker(worker, authority.source, mechanism=mechanism)
         if mechanism=='33.paged_decode':
             from fault_injection.environment import _live_soc
             soc,source=_live_soc()
             require(soc is not None and soc['family']=='A2' and soc['observed_name']=='Ascend910B4',
                 'PRODUCT33_REQUIRES_REVIEWED_A2_LAUNCH_A3_NOT_ADMITTED')
         if mechanism in NATIVE_TRIALS:
-            native_identity=validate_blue_native_worker(worker, authority.source)
+            native_identity=validate_blue_native_worker(worker, authority.source, mechanism=mechanism)
             require(profile['native_source'] == authority.source, 'PRODUCT_NATIVE_SOURCE_MISMATCH')
         result = install_continuous_binding(worker, mechanism=mechanism, prompts=profile['canary_prompts'],
                                             group_contract=payload['group_contract'], native_library=profile.get('native_library'),
@@ -113,8 +121,11 @@ def product_binding_rpc(worker, action, payload):
                          profile=payload['profile'])
         if registration:b.product['registration_sha256']=registration['record_sha256']
         external=external_site(worker,mechanism)
-        return dict(result, product_mode=True, mode=profile['mode'], registration_sha256=registration['record_sha256'] if registration else None,
+        result = dict(result, product_mode=True, mode=profile['mode'], registration_sha256=registration['record_sha256'] if registration else None,
                     external_source_sha256=external.source_sha256 if external else None)
+        if registration and 'environment_admission' in registration:
+            result['environment_admission']=deepcopy(registration['environment_admission'])
+        return result
     require(b is not None and b.product is not None, 'PRODUCT_BINDING_NOT_ATTACHED')
     if action == 'arm_canary':
         from .product_observer import make_automatic_observer
