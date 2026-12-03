@@ -4,6 +4,21 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 
+def frontend_entries(document,caps,scenario):
+    from copy import deepcopy
+    from dcatpfi_tools.records import digest
+    if scenario=='unverified':return []
+    entries=[]
+    for name,rows in caps.items():
+        record=next(r for r in document['records'] if r['l3']['mechanism']==name)
+        entry=deepcopy(record['l3']);entry.pop('registration_sha256')
+        entry.update(deployment_sha256=rows[0]['registration_sha256'],deployment_id=rows[0]['registration_sha256'],
+            admission_record_sha256=rows[0]['admission_record_sha256'],
+            validated_range=deepcopy(record['environment']['range']),range=deepcopy(rows[0]['range']))
+        entry['registration_sha256']=digest(entry);entries.append(entry)
+    return entries
+
+
 def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,document,implementation):
     from demoncat.runtime.vllm_ascend.worker_extension.product_host import ProductClient
     from demoncat.runtime.vllm_ascend.worker_extension.persistent_product_host import PersistentProductClient
@@ -44,13 +59,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     for name,rows in caps.items():
         if len(rows)!=2 or any(r.get('environment_status')!=('VERIFIED_ENVIRONMENT' if scenario=='normal' else 'UNVERIFIED_ENVIRONMENT') or r.get('product_qualified')!=(scenario=='normal') or not r.get('admission_record_sha256') for r in rows):
             raise ValueError('B1_CAPABILITIES_ENVIRONMENT_FAILED:'+name+':'+json.dumps(rows))
-    entries=[]
-    for name,rows in caps.items():
-        if scenario=='unverified':continue # no forged formal record for test identity
-        entry=dict(next(r['l3'] for r in document['records'] if r['l3']['mechanism']==name))
-        entry.pop('registration_sha256');entry.update(deployment_sha256=rows[0]['registration_sha256'],deployment_id=rows[0]['registration_sha256'],
-            admission_record_sha256=rows[0]['admission_record_sha256'],validated_range=entry['range'],range=rows[0]['range'])
-        entry['registration_sha256']=digest(entry);entries.append(entry)
+    entries=frontend_entries(document,caps,scenario)
     (root/'frontend-l3.json').write_text(json.dumps(dict(records=entries),indent=2)+'\n')
     # CFE is syntax only; unverified test uses the real reference name set, while
     # live session projection makes the qualification decision.

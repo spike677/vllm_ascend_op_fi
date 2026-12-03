@@ -49,13 +49,13 @@ class EnvironmentReviewCapture(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'TWO_RANK'):
                 compile_document({},rows,runtime_sha256='a'*64,implementation_sha256='b'*64,transition={})
 
-    def test_fused_norm_alias_keeps_exact_object_path(self):
+    def test_fused_norm_event_labels_pin_the_real_parent(self):
         from demoncat.runtime.vllm_ascend.worker_extension.environment_admission import observe_callable
-        norm=Norm();attention=NS(fused=NS(q_norm=norm))
+        attention=Norm()
         worker=NS(model_runner=NS(model=NS(named_modules=lambda:iter([('layers.3.self_attn',attention)]))))
-        targets=recipes(dict(l3=dict(mechanism='18.api_half',resolved_targets=['layers.3.self_attn.fused.q_norm'])))
-        self.assertEqual([t['attribute'] for t in targets],['fused.q_norm.forward','fused.q_norm.forward_oot'])
+        targets=recipes(dict(l3=dict(mechanism='18.api_half',resolved_targets=['layers.3.self_attn.fused.q_norm','layers.3.self_attn.fused.k_norm'])))
+        self.assertEqual(targets,[dict(root='model',module_path='layers.3.self_attn',attribute='forward')])
         for target in targets:self.assertEqual(observe_callable(worker,target)['module'],__name__)
-        attention.fused.q_norm=NS(forward=lambda x:x,forward_oot=norm.forward_oot)
+        attention.forward=lambda x:x
         # A changed callable still has a different pinned source identity.
         self.assertNotEqual(observe_callable(worker,targets[0])['qualname'],'Norm.forward')

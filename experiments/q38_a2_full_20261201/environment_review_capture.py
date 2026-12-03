@@ -37,16 +37,16 @@ def recipes(record):
         if name in ('15.alias_detach','28.fia.query_partition_proxy') and path.endswith('.attn'):
             path=path.removesuffix('.attn')
         attribute='impl.forward' if name.startswith(('external.row14_','external.row40_')) else 'forward'
-        # named_modules() deduplicates fused.q_norm/k_norm aliases. Keep the
-        # exact object path, traversed from the registered attention parent;
-        # never rewrite it to a different norm or omit the target.
-        nested=''
+        # Norm18Site creates these event labels for the two results of
+        # vllm::triton_split_qkv_rmsnorm_mrope; they are NOT model attributes.
+        # Pin the actual parent forward, matching Norm18Site.install's source
+        # check. The provider retains its exact dispatch/output/consumer guards.
         if name.startswith('18.') and path.endswith(('.self_attn.fused.q_norm','.self_attn.fused.k_norm')):
-            path,tail=path.rsplit('.fused.',1);nested='fused.'+tail+'.'
-            attribute=nested+attribute
+            result.append(dict(root='model',module_path=path.rsplit('.fused.',1)[0],attribute='forward'))
+            continue
         result.append(dict(root='model',module_path=path,attribute=attribute))
         if name.startswith('18.'):
-            result.append(dict(root='model',module_path=path,attribute=nested+'forward_oot'))
+            result.append(dict(root='model',module_path=path,attribute='forward_oot'))
     unique={json.dumps(row,sort_keys=True):row for row in result}
     return list(unique.values())
 

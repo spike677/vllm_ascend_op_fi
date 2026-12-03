@@ -34,6 +34,17 @@ names=['18.api_half','external.row14_int8_token_post','external.module_input_gai
 specs=serial_descriptors(names,persistent_factories(),'text_1024_tokens4')
 for name in names:assert config_for(name,specs[name]).mechanism==name
 checks.append('four-real-product-configs')
+from b1_service import frontend_entries
+reference=json.loads((root/'b1/reference.json').read_bytes())
+caps={r['l3']['mechanism']:[dict(registration_sha256='a'*64,admission_record_sha256='b'*64,range=r['environment']['range'])] for r in reference['records']}
+assert len(frontend_entries(reference,caps,'normal'))==49
+assert frontend_entries(reference,caps,'unverified')==[]
+checks.append('all49-real-reference-frontend-fields')
+sys.path.insert(0,str(root/'tests/product_tools'))
+import unittest
+transport=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('test_b1_http'))
+assert transport.testsRun==1 and transport.wasSuccessful() and not transport.skipped
+checks.append('real-unix-http-get-post-no-device')
 for name in ('dcat','dcatpfi-registry','demo.sh'):
  path=root/'tools/legacy-cfe-bin'/name;assert b'\\r' not in path.read_bytes();subprocess.run(['/bin/sh','-n',str(path)],check=True);checks.append('shell:'+name)
 for module in ('dcatpfi_tools.legacy_entry','dcatpfi_effect.host','demoncat.runtime.vllm_ascend.worker_extension.product_host'):

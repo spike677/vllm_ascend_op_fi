@@ -52,6 +52,8 @@ modules+=['test_final_run_plan']
 modules+=['test_final_registration','test_alias_nondeterministic_review','test_formal_serial_queue','test_formal_registration','test_formal_probe','test_formal_job']
 modules+=['test_merge_cfe','test_environment_admission','test_formal_unverified','test_unverified_frontend','test_legacy_entry','test_environment_review_capture']
 modules+=['test_b1_transfer']
+modules+=['test_b1_frontend']
+modules+=['test_b1_http']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

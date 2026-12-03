@@ -1,12 +1,13 @@
 """Run host-side legacy commands; never execute the frontend through docker exec."""
-import argparse,hashlib,http.client,json,os,socket,subprocess,time,traceback
+import argparse,hashlib,json,os,socket,subprocess,time,traceback
+from http.client import HTTPConnection
 from pathlib import Path
 DCAT='/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat'
 VENV='/opt/dcatpfi/venv312'
 
 
 def http(path,method,url,payload=None):
-    class Connection(http.client.HTTPConnection):
+    class Connection(HTTPConnection):
         def connect(self):
             self.sock=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);self.sock.settimeout(300);self.sock.connect(str(path))
     connection=Connection('localhost',timeout=300)
