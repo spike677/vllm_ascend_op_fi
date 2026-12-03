@@ -83,7 +83,7 @@ def assemble(state_path, provenance, authority, output):
         coverage.append(dict(mechanism=name, original=chain['final_product_effect_raw'],
             scopes=[dict(owner=s['owner'], index=s['index'],
                          ranks=s['evidence']['ranks']) for s in effect_raw['scopes']],
-            interpretation='Eight counters are calls; changed_elements is separate; changed<applied is permitted; no extra calls for non-owner vocabulary ranks'))
+            interpretation='Original provider counter units retained: persistent transactions are not model-forward counts; changed_elements is separate; changed<applied is permitted; no extra calls for non-owner vocabulary ranks'))
         if env['profile'] != spec['profile']:
             raise ValueError('R7_PROFILE_PLAN_MISMATCH:' + name)
         rows.append(dict(mechanism=name, status='FORMAL_PASS', qualification_granted=True,

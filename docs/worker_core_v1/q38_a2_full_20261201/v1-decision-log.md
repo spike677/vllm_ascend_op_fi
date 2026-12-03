@@ -864,3 +864,11 @@ D117工具补充：在试点运行期间核查五类正式收尾字段，发现B
 D119续：P5-B打包准备从Git提交11d37e51读取682个blob，逐个核对当前实现清单SHA后生成源码ZIP（c4ff6360a71280ca2e55c0120a33c4e9bf1979442d5bc0c19f9b2bb49741fe0c）；三Native与sidecar/构建回执原样复制并复核，记录P5-B-R7-artifacts-preparation.json，qualification_granted=false，仍等实机。独立大配置审查器新增2项CPU测试，必须原始响应恢复一致、故障响应不同、两请求确实曾同时排队、逐rank无许可和命令退出码/SHA吻合。
 
 启动类负例补核：B8的非串行金丝雀使用product_control_reply并核对PRODUCT_BATCH_CANARY_REQUIRES_SERIAL_B1；正式缺登记由ContextRefused捕获并核对确切码；8K site_negatives的threshold=512及True实际CPU调用均为RuntimeError/ROW6_ONLY_REVIEWED_4096_THRESHOLD，与探针捕获一致。未改已运行探针。新效果表明确区分本轮R7单循环测量与历史teacher-forced标量，当前没有重采的ΔNLL/PPL保持null/原因，不能借历史数字冒充本轮测量。
+
+## D120 P5-B 便携复审与验收前端身份（2026-12-03）
+
+实机文本窗口继续，当前产品682文件身份不变。提前准备打包器及独立解压复审器：必须先有五窗口49项完整链、相同实测authority及大配置收尾证明，才允许生成P5-B。大型内容寻址原件汇总为D盘ZIP，Git仅提交核心包、原件索引和SHA；不建立归档仓库，不删除历史原件。持久计数保留原始“事务”单位，不能写成模型调用数；changed_elements独立呈现。
+
+旧R6验收前端与新R7正式会话的部署摘要不能混用。保留P5-A.1验收文件原字节，明确历史来源；新增独立只读工具bind_acceptance_frontend，使用现有可信session的handshake/list生成当前验收前端，qualification_granted=false。它拒绝正式mode、admission token、混合或未知capability，不安装许可和provider；新组合仍须独立验收许可。仅离线交付工具/文档新增，正式Runtime、机制和本轮运行快照不改。
+
+新工具3项CPU测试覆盖未完成manifest拒绝、路径逃逸、原件篡改不可覆盖、正式authority不可借用；与frontend/大配置审查测试共9项通过。完整产品CPU仍以11d37e51的702项门禁为准，工具测试不冒充NPU结果。

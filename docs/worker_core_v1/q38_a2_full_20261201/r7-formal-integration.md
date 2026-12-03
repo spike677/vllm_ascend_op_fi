@@ -12,6 +12,20 @@
 
 正式模式不安装、借用或续期临时验收许可；与验收许可混用会被拒绝。验收模式原许可流程仍保留。
 
+### 验收模式前端不能借用正式 SHA
+
+`registered.cfe` 与正式 `l3.json` 使用实际测试的 authority token。不能把这些记录的 mode 简单改成验收模式，也不能把旧 R6 的部署 SHA 当成本次服务的 SHA。
+
+新组合仍走验收许可时，在可信宿主已经配置 `PRODUCT_ACCEPTANCE_ONLY` session 后运行随包工具：
+
+```sh
+python tools/bind_acceptance_frontend.py --socket /可信目录/session.sock --output /可信目录/acceptance-view
+export DCAT_L3=/可信目录/acceptance-view/acceptance-l3.json
+export DCAT_SOCKET=/可信目录/session.sock
+```
+
+该工具只读当前 session 的 list/capabilities，生成 `acceptance.cfe` 和未授予资格的前端记录；不创建 authority、不装许可、不 attach、不 enable。它只导出该 session 实际提供的能力；不同 profile 分别生成。启用时仍需要部署方按原流程安装独立的验收许可。P5-A.1 的两份验收前端文件保留在 `historical-acceptance-r6/`，仅供命令格式追溯，不作为 R7 的资格或当前部署身份。
+
 ## 身份与使用范围
 
 登记精确核对硬件原名、驱动、固件、CANN、torch、torch_npu、vLLM、vllm-ascend、模型 config/量化描述/全部权重索引 SHA、TP 和 eager，同时检查实际导入运行库和 Native 字节。当前候选是 BLUE_COMBINATION：A2 / Qwen3.8 W8A8 / vLLM 0.26 / CANN 9.1 / TP2；不是 A3 或 V4 资格。
