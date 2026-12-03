@@ -985,3 +985,10 @@ P5-B 已独立解压核验并推送标签 blue-q38-a2-v1-p5-b-20261203-r1（发�
 最终reference-r5窗口已退出，isolation_removed=true。源码清单29ca269319a02498f38cb3494fb4595098a62737ef864f30ffb9c578d9eaeaa2，完整原件归档SHA d1b913770007e493724fe4820cba0be97e9c6dcd502c8e51b6aeabcf16beb03c（75,856,073字节）。独立复审正常13次关闭、未验证2次关闭；18/row14各31请求、四种持久类各5请求均通过。三个原4题测量各64位置精确一致，18乱码；row14和module_input_gain只作为NLL/PPL数值展示。没有负责人截图。
 
 按新附件035e8c07：P5-B.1打包前只补金丝雀和msprobe使用文档，不改产品代码；发行后合并回codex/blue-q38-a2-full-20261201并保留unverified历史分支。建立yellow-handoff/LATEST，先NOT_READY；交接套件在蓝区无设备检查和A2实跑T0至T7、回滚通过后才READY。截图服务今晚不启动，明早等负责人确认。P5-B.2排在截图之后，不能提前改动本包。附件未含其引用的T0至T10具体测试表，已请求表的存档路径；套件其他部分继续。
+
+
+### 12-03 夜间计划与截图隔离
+
+P5-B.1标签已推送，交接LATEST保持NOT_READY。负责人已确认夜间持续执行：按窗口检查/home至少15GiB，单窗最多7200秒，截图服务等明早确认。套件蓝区实跑入口固定独立/opt/tool_0113_kitcheck/dcat、/opt/dcatpfi-kitcheck/venv312和独立socket，绝不写截图目录。截图12文件before-kit检查通过；after-kit、before-morning-demo各再核对并写状态。释放入口sh /home/dcat-overnight-20261203/release-cards.sh，保留全部原件。
+
+套件r2无设备安装和T0–T10空跑通过，6项CPU通过；实机窗口kitcheck-r2已启动，不能提前标READY。P5-B.2仅开发候选，49项TP2技术约束不放宽，TP4逐项报告未验证而非bootstrap整体退出。准入/既有Qwen/模型选点等24项CPU通过；49实际目标与v1 census逐项一致，不声称新增模型实机通过。

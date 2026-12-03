@@ -34,3 +34,8 @@ release-cards.sh将随交接套件部署到本任务远端根目录。它只依�
 ## 已完成起点
 
 P5-B.1最终A2和独立解包均通过，发行合并提交115731cc790085eed480838eef9117f517109a3d，标签blue-q38-a2-v1-p5-b1-20261203-r1正在推送；ZIP SHA ad60f0ae93a563ac8e83294d10808dbd167a11dbb9caa63431508e65b0aec26c。无任何夜间新服务已启动。
+
+
+### 负责人补充：截图与套件目录隔离
+
+蓝区套件实跑使用/opt/tool_0113_kitcheck/dcat/、独立venv和socket目录，不写截图入口。套件实跑结束后和明早演示启动前，重新核对demo-freeze全部文件SHA并写入overnight-state。已部署停止入口：sh /home/dcat-overnight-20261203/release-cards.sh；当前窗口账本为空，无设备任务。

@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T13:50:08.341220+00:00",
+  "updated_at": "2026-12-03T14:15:32.472885+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -15,22 +15,33 @@
       "service_started": false
     },
     "yellow_kit": {
-      "status": "PENDING"
+      "status": "RUNNING"
     },
     "kit_cpu": {
-      "status": "PENDING"
+      "status": "PASSED",
+      "tests": 6,
+      "nodevice": "preflight-r2; T0-T10 dry-run; exit 0"
     },
     "kit_a2": {
-      "status": "PENDING"
+      "status": "RUNNING",
+      "kit_manifest_sha256": "72084c7d1f96867ec57e4a608b5043f1fa565bfe8cf4b06eec407e79cb74f949",
+      "dcat_directory": "/opt/tool_0113_kitcheck/dcat",
+      "venv": "/opt/dcatpfi-kitcheck/venv312",
+      "socket_root": "/run/dcat-kitcheck-kitcheck-r2"
     },
     "b2_candidate": {
-      "status": "PENDING"
+      "status": "CPU_PASSED_NOT_RELEASED",
+      "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-cpu-20261203.json",
+      "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852"
     },
     "architecture": {
-      "status": "PENDING"
+      "status": "DRAFT_READY",
+      "path": "docs/worker_core_v1/q38_a2_full_20261201/v11-architecture-draft-20261204.md"
     },
     "model_adapter": {
-      "status": "PENDING"
+      "status": "CPU_PASSED_NOT_RELEASED",
+      "evidence": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-cpu-20261203.json",
+      "sha256": "f9e3f7de0a0a22a4eea2066303417a873c1d32e757218ba0ae34b7e679fce852"
     },
     "readonly_census": {
       "status": "PENDING"
@@ -42,6 +53,89 @@
       "status": "PENDING"
     }
   },
-  "active_window": null,
-  "release_cards_path": null
+  "active_window": "/home/dcat-overnight-20261203/kitcheck-r2",
+  "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
+  "demo_freeze_checks": [
+    {
+      "phase": "before-kit",
+      "time": "2026-12-03T14:08:56.912871+00:00",
+      "status": "PASSED",
+      "manifest_sha256": "bcf9a5be9be505991aa6598b1a5c41bfd092b76f41545e123c3c6eda6992b7f6",
+      "files": [
+        {
+          "path": "demo/cfe.cnf",
+          "expected": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "actual": "aa9bc3b3ff67a6e44b9162269abed48b2a59486423213a0eb03fd48eb1c97eff",
+          "passed": true
+        },
+        {
+          "path": "demo/dcat",
+          "expected": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "actual": "d343b77a4b1ff0f0be75fadbab78a2c306f90d9784a4a3e02d8073b757cbee1f",
+          "passed": true
+        },
+        {
+          "path": "demo/dcatpfi-registry",
+          "expected": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "actual": "aa9db93e4b606dbfdcaaf17da8144dd3be884e1279bd0861a0786e30779f0746",
+          "passed": true
+        },
+        {
+          "path": "demo/demo.sh",
+          "expected": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "actual": "084d0bfafb4ebb8ed43a380baca64c8561c00e0459067c00063eb37a2ead737d",
+          "passed": true
+        },
+        {
+          "path": "demo/input.tar.gz",
+          "expected": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "actual": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+          "passed": true
+        },
+        {
+          "path": "demo/launch-demo.py",
+          "expected": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "actual": "bfcb1c9ff2355f0adf728161b2256b19d9dbd63aec3c7de8a63c4999c4965e28",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b-review.json",
+          "expected": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "actual": "9e8eedc240ef02b50f42f34194712dbd40198ac670cf75001c4df1a14aadc8e6",
+          "passed": true
+        },
+        {
+          "path": "demo/p5b1-review.json",
+          "expected": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "actual": "d1699355a120a562c3dae292ec30f196d32fc86fe9bbf0a0e2a9cd6e923c2d9d",
+          "passed": true
+        },
+        {
+          "path": "demo/prepare.json",
+          "expected": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "actual": "0a1822c91bdcbcb14132b31577e963a74b604107fbcdf7b4ee7f7337fb7bc2fe",
+          "passed": true
+        },
+        {
+          "path": "demo/start_b1.py",
+          "expected": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "actual": "31a6d2ca542d6e818079bc61d1af2f6049c1b3ca18d489d9a5c01941b9f8e8fb",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.json",
+          "expected": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "actual": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8",
+          "passed": true
+        },
+        {
+          "path": "demo/typical-rows.md",
+          "expected": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "actual": "1e6b9a8ec4c5b11f11b3fd3b9043314c7cf2745bccd3b47182b62a3b1d211e99",
+          "passed": true
+        }
+      ],
+      "service_started": false
+    }
+  ]
 }
