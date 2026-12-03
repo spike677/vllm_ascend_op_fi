@@ -1,6 +1,6 @@
 {
   "schema": "dcat.overnight.progress.v1",
-  "updated_at": "2026-12-03T21:41:06.580005+00:00",
+  "updated_at": "2026-12-03T22:01:14.040823+00:00",
   "development_branch": "codex/blue-v1.1-dev-20261204",
   "tasks": {
     "b1_release": {
@@ -64,7 +64,7 @@
       "execution_state": "READY_TO_CONTINUE_AFTER_KIT_PUBLICATION"
     },
     "readonly_census": {
-      "status": "RUNNING",
+      "status": "WINDOWS_RECORDED_PENDING_REVIEW",
       "windows": [
         "/home/dcat-overnight-20261203/qwen-readonly-1796333991046773604"
       ],
@@ -184,9 +184,24 @@
       "proof": "docs/worker_core_v1/q38_a2_full_20261201/night-nodevice-r12-20261204.json",
       "tool_zip_sha256": "15a881dfb73bed12f8098c4c8ca44e6e6cc426848b0fc8893557d00019d626da",
       "qualification_granted": false
+    },
+    "v2_readonly": {
+      "status": "WINDOWS_RECORDED_PENDING_REVIEW",
+      "windows": [
+        "/home/dcat-overnight-20261203/v2-readonly-1796334423871897385"
+      ],
+      "completed_observations": 0
+    },
+    "v2_development": {
+      "status": "RUNNING",
+      "windows": [
+        "/home/dcat-overnight-20261203/v2-development-1796334786424096639",
+        "/home/dcat-overnight-20261203/v2-development-1796335260592696219"
+      ],
+      "completed_observations": 0
     }
   },
-  "active_window": "/home/dcat-overnight-20261203/qwen-readonly-1796333991046773604",
+  "active_window": "/home/dcat-overnight-20261203/v2-development-1796335260592696219",
   "release_cards_path": "/home/dcat-overnight-20261203/release-cards.sh",
   "demo_freeze_checks": [
     {
@@ -2510,6 +2525,66 @@
       "time": "2026-12-03T21:40:43.601516+00:00",
       "status": "REVIEWED_WITH_LIMITATIONS",
       "evidence": "docs/worker_core_v1/q38_a2_full_20261201/night-range-progress-20261204.json"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/qwen-readonly-1796333991046773604:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T21:44:40.540351+00:00",
+      "observed_at": "2026-12-03T21:44:05.363124+00:00",
+      "status": "PASSED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/v2-readonly-1796334423871897385:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T21:47:05.567718+00:00",
+      "observed_at": "2026-12-03T21:46:30.597981+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "qwen-readonly-review-20261204",
+      "event": "STAGE_REVIEW",
+      "time": "2026-12-03T21:46:52.938446+00:00",
+      "status": "REVIEWED_WITH_ADAPTATION_REQUIRED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/v2-readonly-1796334423871897385:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T21:51:56.686568+00:00",
+      "observed_at": "2026-12-03T21:51:21.502415+00:00",
+      "status": "PASSED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/v2-development-1796334786424096639:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T21:53:08.294552+00:00",
+      "observed_at": "2026-12-03T21:52:39.766791+00:00",
+      "status": "RUNNING"
+    },
+    {
+      "key": "v2-readonly-review-20261204",
+      "event": "STAGE_REVIEW",
+      "time": "2026-12-03T21:55:02.758241+00:00",
+      "status": "REVIEWED_MODEL_ADAPTATION_REQUIRED"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/v2-development-1796334786424096639:CLOSE",
+      "event": "CLOSE",
+      "time": "2026-12-03T21:56:18.815506+00:00",
+      "observed_at": "2026-12-03T21:55:49.863319+00:00",
+      "status": "FAILED"
+    },
+    {
+      "key": "v2-first-attempt-failure-20261204",
+      "event": "STAGE_REVIEW",
+      "time": "2026-12-03T21:58:10.126856+00:00",
+      "status": "TOOL_SETUP_FAILED_BEFORE_CASES"
+    },
+    {
+      "key": "/home/dcat-overnight-20261203/v2-development-1796335260592696219:OPEN",
+      "event": "OPEN",
+      "time": "2026-12-03T22:01:02.426375+00:00",
+      "observed_at": "2026-12-03T22:00:29.358023+00:00",
+      "status": "RUNNING"
     }
   ],
   "next_action": "Prepare bounded range-smoke window using immutable P5-B.1; screenshot service stays stopped",
@@ -4511,7 +4586,7 @@
       "schema": "dcat.night.window.v1",
       "kind": "qwen-readonly",
       "profile": "vision",
-      "status": "RUNNING",
+      "status": "PASSED",
       "started_at": "2026-12-03T21:39:52.932161+00:00",
       "home_free_before": 156955283456,
       "tool_manifest_sha256": "d32aca7f59c640e376fddc973775008ac037256fa185bdab89e5bc79caf0ba6f",
@@ -4520,12 +4595,132 @@
         {
           "time": "2026-12-03T21:40:10.347175+00:00",
           "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T21:44:38.303981+00:00",
+          "service_status": "PASSED"
         }
       ],
       "container_id": "206f68434c9c7470406df9260e81051848159114be6c366ed5eb5bc1d2f0ae36",
-      "service_status": "STARTING",
+      "service_status": "PASSED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-12-03T21:39:55.085189583Z",
+        "FinishedAt": "2026-12-03T21:44:36.755796174Z"
+      },
+      "ended_at": "2026-12-03T21:44:40.540351+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
       "root": "/home/dcat-overnight-20261203/qwen-readonly-1796333991046773604",
-      "window_sha256": "5e418d58e3ee51fd025e1629e76088c13e6ed0b41a217ba7cef03b7b04e51527"
+      "window_sha256": "478362c183ed785f3db8eb1a8bfac0b378006d7e215f4476badcddcc4893c061"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "v2-readonly",
+      "profile": "text",
+      "status": "PASSED",
+      "started_at": "2026-12-03T21:47:05.567718+00:00",
+      "home_free_before": 156888821760,
+      "tool_manifest_sha256": "d32aca7f59c640e376fddc973775008ac037256fa185bdab89e5bc79caf0ba6f",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T21:47:17.851674+00:00",
+          "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T21:51:56.403198+00:00",
+          "service_status": "PASSED"
+        }
+      ],
+      "container_id": "7bdd7ccb42a88dcf278f6902b60a6679fb81c415e89830f9a8c8f870fedabc76",
+      "service_status": "PASSED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-12-03T21:47:07.640375641Z",
+        "FinishedAt": "2026-12-03T21:51:55.730965247Z"
+      },
+      "ended_at": "2026-12-03T21:51:56.686568+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/v2-readonly-1796334423871897385",
+      "window_sha256": "c5bd807292be79106f0acdace34ea7573c6fcff6e690e48d181f98bddc01dc64"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "v2-development",
+      "profile": "text",
+      "status": "FAILED",
+      "started_at": "2026-12-03T21:53:08.294552+00:00",
+      "home_free_before": 156845346816,
+      "tool_manifest_sha256": "1060f936ca0a9cb8875c2038e68e8f30b491cd1758f058f1806aaba8e3df1245",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T21:53:25.691136+00:00",
+          "service_status": "STARTING"
+        },
+        {
+          "time": "2026-12-03T21:56:12.525894+00:00",
+          "service_status": "FAILED"
+        }
+      ],
+      "container_id": "c54fbd45b9fdc132a448f9ad0e8c3d49168a27d9e1f2d3738b56b94185bbbc15",
+      "service_status": "FAILED",
+      "container_state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 1,
+        "Error": "",
+        "StartedAt": "2026-12-03T21:53:10.430894329Z",
+        "FinishedAt": "2026-12-03T21:56:13.29999001Z"
+      },
+      "ended_at": "2026-12-03T21:56:18.815506+00:00",
+      "isolation_removed": true,
+      "originals_preserved": true,
+      "root": "/home/dcat-overnight-20261203/v2-development-1796334786424096639",
+      "window_sha256": "555f9366337a1070f41f724d29cc96e051c1b6400739fae5b0b493161b326daf"
+    },
+    {
+      "schema": "dcat.night.window.v1",
+      "kind": "v2-development",
+      "profile": "text",
+      "status": "RUNNING",
+      "started_at": "2026-12-03T22:01:02.426375+00:00",
+      "home_free_before": 156788338688,
+      "tool_manifest_sha256": "a8a6712c6d4d48108654b209a30d37f8e88f81420968b46726ea65adb2cfd572",
+      "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+      "steps": [
+        {
+          "time": "2026-12-03T22:01:19.758078+00:00",
+          "service_status": "STARTING"
+        }
+      ],
+      "container_id": "3e9fca83195cc5c2fb0d01a0026c709ff2b3216f5e87b4d921eb48a25880293c",
+      "service_status": "STARTING",
+      "root": "/home/dcat-overnight-20261203/v2-development-1796335260592696219",
+      "window_sha256": "b358c0750e146957c8d5129e9abb0110366f1457663aaf2f0d8ccb4162edc41e"
     }
   ],
   "owner_stop": false,
@@ -4729,5 +4924,49 @@
     "blocked_visual_unmeasured": 12,
     "qualification_changed": false,
     "last_window_review": "docs/worker_core_v1/q38_a2_full_20261201/night-range-window23-review-20261204.json"
+  },
+  "readonly_review": {
+    "qwen": {
+      "status": "REVIEWED_WITH_ADAPTATION_REQUIRED",
+      "directly_applicable": 40,
+      "needs_adaptation": 9,
+      "rank_decisions_equal": true,
+      "review_path": "docs/worker_core_v1/q38_a2_full_20261201/night-qwen-readonly-review-20261204.json",
+      "review_sha256": "bef97c44063dce18adc81856b52f647e8e31a11059c638125a273792f5b41e3f",
+      "archive_sha256": "5694ed1553fa0cdeaaf0fb537d9b17ad7a7cbf8a80e52115416ce41eb9523f5f",
+      "qualification_granted": false
+    },
+    "v2": {
+      "status": "REVIEWED_MODEL_ADAPTATION_REQUIRED",
+      "technical_reference_counts": {
+        "NEEDS_ADAPTATION": 37,
+        "NOT_APPLICABLE_CURRENT_PROFILE": 9,
+        "DIRECTLY_APPLICABLE": 3
+      },
+      "rank_decisions_equal": true,
+      "review_path": "docs/worker_core_v1/q38_a2_full_20261201/night-v2-readonly-review-20261204.json",
+      "review_sha256": "b57b4c1cec2c108cf5caf92174cab08850df394a5c728f1d717e8531b46c3839",
+      "archive_sha256": "acde211a25a21cecd2c9a36c029544f44c7aab4f562d5f7e0ddc9de9dcc4e39d",
+      "qualification_granted": false,
+      "product_route_ready": [
+        "18.api_half",
+        "22.wrong_row"
+      ],
+      "note": "Three Qwen static-function matches are row24 and two row38 variants; their V2 product routes are not adapted. 39op planner subclass omission is under CPU/no-device correction."
+    }
+  },
+  "development_reviews": {
+    "v2_first_attempt": {
+      "status": "TOOL_SETUP_FAILED_BEFORE_CASES",
+      "window": "v2-development-1796334786424096639",
+      "raw_sha256": "212ae5b5937715f6a96d31549c591003ffc8133dad14065f3c619a6fb3d13cbf",
+      "archive_sha256": "1e9c8b5c53ff5bf6c4d8156e508e5aa943f5c771ffa0bb3554a1fd679bcdd39b",
+      "started_cases": 0,
+      "cause": "Historical installed_wheel_probe expects /opt/dcat-rf, actual kit installation is /opt/dcat-kit-site. Its exception says shadowed, but the path mismatch alone is not evidence of source imports.",
+      "fix": "Use existing kit_installed_probe with exact /opt/dcat-kit-site proof. New no-device test calls the same Worker method and verifies a deliberately wrong expected root is refused.",
+      "configuration_completed": true,
+      "qualification_granted": false,
+      "product_modified": false
+    }
   }
 }
