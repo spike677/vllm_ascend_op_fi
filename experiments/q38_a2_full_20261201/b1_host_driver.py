@@ -68,6 +68,15 @@ def run(root,sockets,source,process):
                 checks.append(dict(mechanism=name,baseline=before,fault=fault,off=after,audit=audit,off_choices_exact=True))
             record['smoke']=checks
             if scenario=='normal':
+                empty=[]
+                for name in ('18.api_half','external.row14_int8_token_post'):
+                    env['DCAT_SOCKET']=ready['product_sockets'][name]
+                    command('inject '+name);active=name
+                    closed=json.loads(command('clean '+name));active=None
+                    if closed['recovery']['completed_requests']!=0 or closed['recovery']['recovery'].get('restored')is not True:
+                        raise ValueError('REFERENCE_EMPTY_CYCLE_NOT_RESTORED')
+                    empty.append(dict(mechanism=name,recovery=closed))
+                record['empty_cycles']=empty;save()
                 from b1_reference_stress import run as stress
                 record['reference_stress']=stress(directory=output,socketdir=socketdir,ready=ready,env=env,command=command,http=http);save()
                 demos=[]

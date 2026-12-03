@@ -40,8 +40,9 @@ def verify(root):
         result=check(target,root/'historical-reference')
     require(result['status']=='B1_TECHNICAL_AND_MATH_VERIFIED_AWAIT_ANSWER_REVIEW','B1_NPU_REVIEW_FAILED')
     recorded=load(root/'reports/independent-review.json')
-    for key in ('scenarios','measurements'):
+    for key in ('scenarios','measurements','reference_host'):
         require(result[key]==recorded[key],'B1_REVIEW_RESULT_CHANGED:'+key)
+    require(result['reference_host']['status']=='REFERENCE_HOST_A2_VERIFIED','B1_REFERENCE_HOST_NOT_VERIFIED')
     require(recorded.get('answer_review',{}).get('abnormal_demonstration_confirmed') is True,'B1_ANSWER_REVIEW_REQUIRED')
     return dict(status='P5_B1_DELIVERY_VERIFIED',files=len(names),historical_measurements=3,scenarios=2,
                 installed_modules={m.__name__:str(Path(m.__file__).resolve()) for m in (dcatpfi_tools,dcatpfi_effect)},

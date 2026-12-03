@@ -3,12 +3,23 @@ from pathlib import Path
 from unittest.mock import patch,Mock
 from dcatpfi_reference_host.evidence import EvidenceStore,encoded,page,rotate,export_archive,sha_file
 from dcatpfi_reference_host.control import ControlState,EvidenceRequests,COUNTERS,LIMIT
-from dcatpfi_reference_host.clients import ReferencePersistentClient,SnapshotLimit
+from dcatpfi_reference_host.clients import ReferenceProductClient,ReferencePersistentClient,SnapshotLimit
 from dcatpfi_reference_host.session import ReferenceSession
 import test_persistent_product_host as host_fixture
 from demoncat.runtime.vllm_ascend.worker_extension import external_persistent_runtime as v2
 
 class ReferenceStoreTests(unittest.TestCase):
+    def test_empty_complete_cursor_is_zero_but_missing_rank_is_unknown(self):
+        from demoncat.runtime.vllm_ascend.worker_extension.config import FaultConfig
+        with tempfile.TemporaryDirectory() as root:
+            c=ReferenceProductClient(Mock(),FaultConfig(18,'api_half'),profile='norm',operator='trusted',run_canary=Mock(),drain=Mock(),evidence_root=root)
+            c.members=[{'rank':0},{'rank':1}];c._new_store()
+            c._binding=Mock(return_value=[dict(rank=r,failure=None,requests=[],cursor=0,more=False) for r in range(2)])
+            c._collect_status();self.assertTrue(all(r['bytes_restored'] for r in c.control.recovery_rows()))
+            c.enabled=True;c._binding=Mock(side_effect=RuntimeError('MISSING_RANK'))
+            with self.assertRaisesRegex(RuntimeError,'MISSING_RANK'):c.poll()
+            self.assertTrue(all(r['state']=='UNKNOWN' and r['counters'] is None for r in c.status()['ranks']))
+            c.control.store.suspend()
     def test_eight_ranks_thousand_requests_bounded_memory_and_exact_archive(self):
         with tempfile.TemporaryDirectory() as root:
             state=ControlState(EvidenceStore(root,owner='test-owner',mechanism='18.api_half',rank_count=8,segment_bytes=32768))
@@ -86,6 +97,11 @@ class ReferencePersistentTests(unittest.TestCase):
         self.assertFalse(result['enabled']);self.assertFalse(c.bound);self.assertTrue(c.recovery['restored'])
         self.assertEqual([r['classification'] for r in c.model_failure['ranks']],['B','B'])
         self.assertTrue(c.readiness()['ready']);self.assertEqual(c.control.store.metadata['classification'],'B')
+        self.assertEqual(json.loads((c.control.store.path/'recovery.json').read_bytes())['recovery_state'],'B')
+        session=ReferenceSession({'external.scale':c},authorize_operator=lambda *a:True);session.active=c
+        with patch.object(c,'disable',side_effect=AssertionError('do not repeat recovery')):
+            cleaned=session.dispatch(dict(schema='demoncat.product.cli.v1',action='disable'),principal=0)
+        self.assertEqual(cleaned['exit_code'],0,cleaned);self.assertIsNone(session.active)
     def test_unpolled_failure_clean_classifies_without_query(self):
         c=self.failure_client()
         with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
@@ -101,6 +117,13 @@ class ReferencePersistentTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'INGRESS_REMAINS_CLOSED'):c.detach()
     def test_backend_disconnect_still_quarantines(self):
         host_fixture.PersistentHostTests.test_backend_disconnect_without_provider_error_cannot_admit_next_request(self)
+    def test_persistent_failed_poll_marks_previous_counts_unknown(self):
+        c=self.client()
+        with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            c.enable();c.control.known_empty([0,1])
+            with patch.object(c,'_all',side_effect=RuntimeError('RANK_UNREACHABLE')):result=c.poll()
+        self.assertTrue(result['recovery_required']);self.assertFalse(result['counts']['complete'])
+        self.assertTrue(all(r['counters'] is None for r in result['ranks']))
     def test_snapshot_budget_rejects_query_but_clean_has_no_query_dependency(self):
         c=self.client()
         with patch.object(v2,'create_persistent_provider',side_effect=self.resolve):

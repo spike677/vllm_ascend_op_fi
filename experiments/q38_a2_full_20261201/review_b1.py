@@ -21,6 +21,16 @@ def check_control_calls(base):
         require(reply.get('exit_code')==0,'B1_CONTROL_DISABLE_FAILED')
         status=reply['recovery']
         require(all(status.get('recovery',{}).get(k) is True for k in ('bytes_restored','resources_zero','canary_exact','restored')),'B1_THREE_PART_RECOVERY')
+        if 'counts' in status:
+            require(status['counts']['complete'] and sorted(r['rank'] for r in status['ranks'])==[0,1],'B1_REFERENCE_RANK_COUNTS')
+            for r in status['ranks']:
+                c=r['counters'];required=('observed','eligible','attempted','applied','changed','consumed','restored','failed')
+                require(r['state']=='KNOWN' and all(type(c.get(k))is int and c[k]>=0 for k in required)
+                    and c['observed']>=c['eligible'] and c['eligible']==c['attempted']==c['applied']==c['consumed']==c['restored']
+                    and c['failed']==0 and c['changed']<=c['applied'],'B1_REFERENCE_COVERAGE')
+                require(c['eligible']>0 or status.get('completed_requests')==0 or call['session']=='external.row12_lm_head_weight','B1_REFERENCE_ZERO_ELIGIBLE')
+            require(reply['detach'].get('evidence_archive',{}).get('sha256'),'B1_REFERENCE_ARCHIVE_REQUIRED')
+            closed.append(dict(mechanism=call['session'],ranks=status['ranks'],archive=reply['detach']['evidence_archive']));continue
         workers=status['cleanup']['disable']
         require(sorted(r['worker']['rank'] for r in workers)==[0,1],'B1_RECOVERY_RANKS')
         counts=[]
@@ -66,7 +76,8 @@ def check(root,registration):
         for stage in ('formal_before','formal_after'):
             require(sorted(r['rank'] for r in report[stage])==[0,1] and all(r['permit_present'] is False for r in report[stage]),'B1_ALL_RANK_NO_PERMIT')
         for i,command in enumerate(host['commands']):
-            require(command['exit_code']==command['expected'] and sha(base/f'host/{i}-stdout.txt')==command['stdout_sha256'] and sha(base/f'host/{i}-stderr.txt')==command['stderr_sha256'],'B1_CLI_ORIGINALS_CHANGED')
+            allowed=command['expected'] if isinstance(command['expected'],list) else [command['expected']]
+            require(command['exit_code'] in allowed and sha(base/f'host/{i}-stdout.txt')==command['stdout_sha256'] and sha(base/f'host/{i}-stderr.txt')==command['stderr_sha256'],'B1_CLI_ORIGINALS_CHANGED')
         result['scenarios'].append(dict(scenario=scenario,qualification=qualified,smokes=2,report_sha256=sha(base/'report.json'),host_sha256=sha(base/'host/result.json'),closures=check_control_calls(base)))
         if scenario!='normal':continue
         require([r['row'] for r in host['demos']]==[18,14,7] and all(r['exit_code']==0 for r in host['demos']),'B1_THREE_DEMOS_REQUIRED')
@@ -91,6 +102,9 @@ def check(root,registration):
                 measurement_sha256=sha(directory/'measurement-report.json'),baseline=before['choices'][0]['text'],fault=fault['choices'][0]['text'],
                 text_changed=before['choices'][0]['text']!=fault['choices'][0]['text'],summary=value['summary']))
     result['status']='B1_TECHNICAL_AND_MATH_VERIFIED_AWAIT_ANSWER_REVIEW'
+    if (root/'evidence/normal/host/reference-stress.json').exists():
+        from review_b1_reference import review
+        result['reference_host']=review(root)
     return result
 
 if __name__=='__main__':

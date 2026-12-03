@@ -23,7 +23,12 @@ class ReferenceSession(TrustedProductSession):
                 result.update(exit_code=0,mechanism=client.config.mechanism,result=value)
             else:
                 with self.lock:
-                    recovery=client.disable();detached=client.detach();self.active=None
+                    if (not client.bound and not client.enabled and (client.recovery or {}).get('restored') is True
+                        and not (client.model_failure or {}).get('recovery_required') and client.control.archive):
+                        detached=dict(status='PRODUCT_ALREADY_DETACHED',recovery=client.recovery,evidence_archive=client.control.archive)
+                    else:
+                        client.disable();detached=client.detach()
+                    self.active=None
                     result.update(exit_code=0,recovery=client.status(),detach=detached)
         except (ValueError,PermissionError) as error:result.update(exit_code=4,error=short(error,2048))
         except Exception as error:

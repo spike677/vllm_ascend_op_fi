@@ -74,15 +74,25 @@ class ReferenceMixin:
             recovery=self.recovery,model_failure=self.model_failure)
     def detach(self):
         result=super().detach()
+        if not getattr(self,'_settling_model_failure',False):self._finish_archive()
+        return dict(result,evidence_archive=self.control.archive if self.control else None)
+    def _finish_archive(self):
         if self.control is not None and self.control.store.metadata['active']:
+            require(not self.bound and not self.enabled and self.recovery and self.recovery.get('restored')is True,
+                    'REFERENCE_ARCHIVE_RECOVERY_REQUIRED')
             receipt=self.status();receipt['rank_recovery']=[dict(row,resources_zero=self.recovery.get('resources_zero'),
                 canary_exact=self.recovery.get('canary_exact')) for row in self.control.recovery_rows()]
             self.control.archive=self.control.store.close(receipt)
             rotate(self.evidence_root,keep_sessions=self.keep_sessions,max_bytes=self.archive_bytes)
-        return dict(result,evidence_archive=self.control.archive if self.control else None)
 
 
 class ReferenceProductClient(ReferenceMixin,ProductClient):
+    def _collect_status(self):
+        super()._collect_status()
+        # All ranks returned a valid empty cursor. This is positive no-write
+        # evidence, unlike a missing/unreachable rank. clean must also work
+        # immediately after enable, before the first user request.
+        if self.cursor==0:self.control.known_empty(self.control.ranks)
     def poll(self):
         if self.enabled and self.model_failure is None:
             try:self._collect_status()
@@ -141,7 +151,11 @@ class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
     def poll(self):
         # The existing failure correlation and settlement run unchanged on the
         # disk-projected response. This is a common idle control boundary.
-        PersistentProductClient.status(self)
+        result=PersistentProductClient.status(self)
+        if self.enabled and (result.get('model_failure') or {}).get('recovery_required') and not result.get('ranks'):
+            self.control.unknown(self.control.ranks,result['model_failure'].get('error','PERSISTENT_RANK_STATE_UNPROVEN'))
+        if not self.bound and self.recovery and self.recovery.get('restored') and not (self.model_failure or {}).get('recovery_required'):
+            self._finish_archive()
         return self.status()
     def enable(self,scope=None):
         super().enable(scope);self.poll();return self.status()

@@ -2,6 +2,10 @@
 
 本说明随验证记录发布。未生成 B1 正式审查记录和发行索引前，不表示已经交付。
 
+参考宿主接线与限制见 `b1-reference-host.md`：普通机制按 cursor 增量落盘，query/clean 小于256 KiB，持久类 clean 不先 query。持久 Worker 到宿主的临时快照仍随请求增长，不能称为端到端内存固定；五类增长与建议关闭阈值见 `reports/independent-review.json` 的 reference_host 字段。v1.1 再补持久 cursor。
+
+使用 `reference-host/` 和 `host-entry/` 的桥接，并设置 `DCAT_REFERENCE_HOST` 指向该目录。原三个产品 wheel 与可选测量 wheel 身份不变；仅安装 wheel 而未接入参考宿主，不能获得本次回包和 clean 改善。
+
 ## 安装与入口
 
 安装同包三个产品 wheel；测量需求另装 dcatpfi-effect wheel。不得混用开发源码。
@@ -31,7 +35,7 @@ A2 上的 910B3 预期登记仅为测试夹具，实际硬件仍如实读取为9
 
 同一推理服务按机制提供独立产品 socket：product-18.sock、product-18-under4.sock、product-14.sock、product-7.sock。它们共享互斥锁和活动故障检查，不能跨 socket 并发开启。开启前以 ready.json 的实际路径为准，不手工拼接旧进程路径。
 
-演示宿主对status/disable使用证据视图：每个请求、每个rank的计数、错误、资格与恢复状态原样保留；sites、events、region_events、readers等逐条明细及norm_variance_effect以原件引用显示。完整响应先写入product-calls.jsonl，CLI携带原件字节区间、SHA与JSON pointer。原件均随包保留，独立审查读取完整原件。此为演示宿主传输层处理，不修改产品文件或放宽16 MiB上限；list/enable不投影。不能把引用条目解释为没有发生事件。
+最终参考宿主的 status/disable 使用固定控制视图：每 rank 八项累计计数、最近32个请求、首次失败、资格及恢复状态；逐请求逐站点明细分 rank 落盘，完整记录和分段分别记 SHA。product-calls.jsonl 只记录前端控制调用，不再重复攒全量证据。clean 独立执行并返回归档 SHA。控制回包上限256 KiB；独立证据命令分页读取原件。不能把明细不在 query 中显示解释为没有发生事件。持久快照的限制和70%提示见参考宿主说明。
 
 测量端的控制trace也单独保存在measurement-control目录，报告中的control_evidence给出相对路径、字节数和SHA。record（包含逐位置统计、引用token、原件指纹）与summary不投影、不重算，直接透传原工具对象。此处理避免重复的控制证据超过测量接口32 MiB上限；四个wheel和数值算法均不变。完整控制trace包含测量身份、各阶段与清理结果，独立审查校验原件SHA、owner、mechanism及清理结论。
 
