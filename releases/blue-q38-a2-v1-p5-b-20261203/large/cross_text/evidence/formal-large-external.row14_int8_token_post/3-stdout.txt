@@ -1,0 +1,1507 @@
+会话=explicit 部署=a20acbaf33804791befe0ac5ee893f2d15b387b32b23a3d24da860c4ed4c4a21 模式=PRODUCT_REGISTERED
+{
+  "schema": "demoncat.product.cli.v1",
+  "exit_code": 0,
+  "result": {
+    "enabled": true,
+    "ranks": [
+      {
+        "status": "QUERY_OK",
+        "worker": {
+          "configured_logical_device": 0,
+          "extension_version": "1",
+          "logical_device": 0,
+          "model_instance_id": "8790c94b9fe2ba97cca6ea90b0c6cae6",
+          "observed_logical_device": 0,
+          "pid": 398,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:398:193935754",
+          "rank": 0,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "caea9aa35503858849812025fee561d6"
+        },
+        "response": {
+          "native": null,
+          "phase": "ATTEMPTED",
+          "provider_state": {
+            "coverage": {
+              "applied": 0,
+              "attempted": 0,
+              "changed": 0,
+              "consumed": 0,
+              "eligible": 0,
+              "failed": 0,
+              "observed": 0,
+              "restored": 0
+            },
+            "deployment_acceptance_use": {
+              "accepted": true,
+              "accepted_record_created": false,
+              "action": "query",
+              "actual": {
+                "cann": "9.1.0",
+                "dp": 1,
+                "driver": "25.5.0.b060",
+                "dtype": "torch.bfloat16",
+                "eager": true,
+                "firmware": "7.8.0.5.201",
+                "hardware_device_name": "Ascend910B4",
+                "hardware_family": "A2",
+                "hardware_identity_source": "INITIALIZED_TORCH_NPU_DEVICE_QUERY",
+                "hardware_logical_device": 0,
+                "live_config_matches_file": true,
+                "max_model_len": 8192,
+                "max_num_batched_tokens": 1024,
+                "max_num_seqs": 4,
+                "model_class": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+                "model_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+                "pp": 1,
+                "quant_model_description_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+                "safetensors_index_sha256": {
+                  "quant_model_weights.safetensors.index.json": "939c73d639e0ad8b758e7d9f17b282b0d2ce5fbc39ce751fbd2b49ef508cbe92"
+                },
+                "torch": "2.10.0+cpu",
+                "torch_npu": "2.10.0.post4",
+                "tp": 2,
+                "vllm": "0.26.0+empty",
+                "vllm_ascend": "0.26.0rc1"
+              },
+              "mode": "PRODUCT_REGISTERED",
+              "permit": null,
+              "registration_source": "BLUE_COMBINATION",
+              "reviewed_combination": "ae5b624c3ba93875d3a6ddf5feeed6305dfe3b2f02cbd068fb64c1d4ff355345",
+              "schema": "demoncat.acceptance_use.v1",
+              "scope_valid": true
+            },
+            "device_readers_complete": true,
+            "enabled": true,
+            "events": [],
+            "exclusive_ingress_paused": true,
+            "execution_boundary": "python_hook",
+            "failure": null,
+            "generation": 2,
+            "hook_owned": true,
+            "hook_state_available": true,
+            "inflight": 0,
+            "leases": 0,
+            "maximum_backup_bytes": 4294967296,
+            "model_failure": {
+              "classification": null,
+              "failure": null,
+              "generation": 2,
+              "inference_allowed": true,
+              "owner": "b4edc6d4ac2855b6a1d0adcc7590154c",
+              "rank": 0,
+              "recovery": null,
+              "recovery_required": false,
+              "writes": {},
+              "writes_accounted": true
+            },
+            "native_loaded": false,
+            "native_registered": false,
+            "owned_hooks": 49,
+            "owner": "b4edc6d4ac2855b6a1d0adcc7590154c",
+            "peak_backup_bytes": 0,
+            "persistent_leases": 0,
+            "persistent_protocol_version": 2,
+            "qualification_granted": false,
+            "reader_observations": 0,
+            "readers": [],
+            "recovery": {
+              "bytes_restored": true,
+              "resources_zero": false
+            },
+            "region_events": [],
+            "registered": true,
+            "replay_failed": false,
+            "replay_pending": false,
+            "selected_sites": [
+              "language_model.model.layers.3.self_attn.attn",
+              "language_model.model.layers.7.self_attn.attn",
+              "language_model.model.layers.11.self_attn.attn",
+              "language_model.model.layers.15.self_attn.attn",
+              "language_model.model.layers.19.self_attn.attn",
+              "language_model.model.layers.23.self_attn.attn",
+              "language_model.model.layers.27.self_attn.attn",
+              "language_model.model.layers.31.self_attn.attn",
+              "language_model.model.layers.35.self_attn.attn",
+              "language_model.model.layers.39.self_attn.attn",
+              "language_model.model.layers.43.self_attn.attn",
+              "language_model.model.layers.47.self_attn.attn",
+              "language_model.model.layers.51.self_attn.attn",
+              "language_model.model.layers.55.self_attn.attn",
+              "language_model.model.layers.59.self_attn.attn",
+              "language_model.model.layers.63.self_attn.attn"
+            ],
+            "state_source": "OWNED_PYTHON_HOOKS"
+          },
+          "quarantined": false,
+          "recovery_required": false,
+          "replay_pending": false,
+          "status": "QUERY_OK",
+          "ticket": {
+            "attach_nonce": "0c4aca4038123f9488ef524fdd3f7a6a",
+            "generation": 2,
+            "implementation_version": "2",
+            "mechanism": "external.row14_int8_token_post",
+            "owner": "worker-group-685ec48c426b486c97eff92a3b318129",
+            "tenant_id": "worker-group-client-1e8c383a10564175843eca15843a18f0",
+            "worker": {
+              "configured_logical_device": 0,
+              "extension_version": "1",
+              "logical_device": 0,
+              "model_instance_id": "8790c94b9fe2ba97cca6ea90b0c6cae6",
+              "observed_logical_device": 0,
+              "pid": 398,
+              "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:398:193935754",
+              "rank": 0,
+              "visible_devices": null,
+              "visible_devices_source": null,
+              "vllm_ascend_version": "0.26.0rc1",
+              "vllm_version": "0.26.0+empty",
+              "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+              "worker_start_identity": "caea9aa35503858849812025fee561d6"
+            }
+          }
+        },
+        "ownership_retained": true,
+        "ticket": {
+          "attach_nonce": "0c4aca4038123f9488ef524fdd3f7a6a",
+          "generation": 2,
+          "implementation_version": "2",
+          "mechanism": "external.row14_int8_token_post",
+          "owner": "worker-group-685ec48c426b486c97eff92a3b318129",
+          "tenant_id": "worker-group-client-1e8c383a10564175843eca15843a18f0",
+          "worker": {
+            "configured_logical_device": 0,
+            "extension_version": "1",
+            "logical_device": 0,
+            "model_instance_id": "8790c94b9fe2ba97cca6ea90b0c6cae6",
+            "observed_logical_device": 0,
+            "pid": 398,
+            "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:398:193935754",
+            "rank": 0,
+            "visible_devices": null,
+            "visible_devices_source": null,
+            "vllm_ascend_version": "0.26.0rc1",
+            "vllm_version": "0.26.0+empty",
+            "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+            "worker_start_identity": "caea9aa35503858849812025fee561d6"
+          }
+        },
+        "attachment": {
+          "attach_nonce": "0c4aca4038123f9488ef524fdd3f7a6a",
+          "tenant_id": "worker-group-client-1e8c383a10564175843eca15843a18f0",
+          "worker": {
+            "configured_logical_device": 0,
+            "extension_version": "1",
+            "logical_device": 0,
+            "model_instance_id": "8790c94b9fe2ba97cca6ea90b0c6cae6",
+            "observed_logical_device": 0,
+            "pid": 398,
+            "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:398:193935754",
+            "rank": 0,
+            "visible_devices": null,
+            "visible_devices_source": null,
+            "vllm_ascend_version": "0.26.0rc1",
+            "vllm_version": "0.26.0+empty",
+            "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+            "worker_start_identity": "caea9aa35503858849812025fee561d6"
+          }
+        }
+      },
+      {
+        "status": "QUERY_OK",
+        "worker": {
+          "configured_logical_device": 1,
+          "extension_version": "1",
+          "logical_device": 1,
+          "model_instance_id": "fc39f7fcbe042da7c1425394a5922aa6",
+          "observed_logical_device": 1,
+          "pid": 399,
+          "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:399:193935754",
+          "rank": 1,
+          "visible_devices": null,
+          "visible_devices_source": null,
+          "vllm_ascend_version": "0.26.0rc1",
+          "vllm_version": "0.26.0+empty",
+          "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+          "worker_start_identity": "414f89c00616503c3ab75e449dfeb0f1"
+        },
+        "response": {
+          "native": null,
+          "phase": "ATTEMPTED",
+          "provider_state": {
+            "coverage": {
+              "applied": 0,
+              "attempted": 0,
+              "changed": 0,
+              "consumed": 0,
+              "eligible": 0,
+              "failed": 0,
+              "observed": 0,
+              "restored": 0
+            },
+            "deployment_acceptance_use": {
+              "accepted": true,
+              "accepted_record_created": false,
+              "action": "query",
+              "actual": {
+                "cann": "9.1.0",
+                "dp": 1,
+                "driver": "25.5.0.b060",
+                "dtype": "torch.bfloat16",
+                "eager": true,
+                "firmware": "7.8.0.5.201",
+                "hardware_device_name": "Ascend910B4",
+                "hardware_family": "A2",
+                "hardware_identity_source": "INITIALIZED_TORCH_NPU_DEVICE_QUERY",
+                "hardware_logical_device": 1,
+                "live_config_matches_file": true,
+                "max_model_len": 8192,
+                "max_num_batched_tokens": 1024,
+                "max_num_seqs": 4,
+                "model_class": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+                "model_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+                "pp": 1,
+                "quant_model_description_sha256": "ae7835acbab2264a4e9940e1b45507fdc80be75b527fec2dbc21f0701c7c178b",
+                "safetensors_index_sha256": {
+                  "quant_model_weights.safetensors.index.json": "939c73d639e0ad8b758e7d9f17b282b0d2ce5fbc39ce751fbd2b49ef508cbe92"
+                },
+                "torch": "2.10.0+cpu",
+                "torch_npu": "2.10.0.post4",
+                "tp": 2,
+                "vllm": "0.26.0+empty",
+                "vllm_ascend": "0.26.0rc1"
+              },
+              "mode": "PRODUCT_REGISTERED",
+              "permit": null,
+              "registration_source": "BLUE_COMBINATION",
+              "reviewed_combination": "ae5b624c3ba93875d3a6ddf5feeed6305dfe3b2f02cbd068fb64c1d4ff355345",
+              "schema": "demoncat.acceptance_use.v1",
+              "scope_valid": true
+            },
+            "device_readers_complete": true,
+            "enabled": true,
+            "events": [],
+            "exclusive_ingress_paused": true,
+            "execution_boundary": "python_hook",
+            "failure": null,
+            "generation": 2,
+            "hook_owned": true,
+            "hook_state_available": true,
+            "inflight": 0,
+            "leases": 0,
+            "maximum_backup_bytes": 4294967296,
+            "model_failure": {
+              "classification": null,
+              "failure": null,
+              "generation": 2,
+              "inference_allowed": true,
+              "owner": "c5dbb2f2a5c25a9d1e7c9630dfed1d38",
+              "rank": 1,
+              "recovery": null,
+              "recovery_required": false,
+              "writes": {},
+              "writes_accounted": true
+            },
+            "native_loaded": false,
+            "native_registered": false,
+            "owned_hooks": 49,
+            "owner": "c5dbb2f2a5c25a9d1e7c9630dfed1d38",
+            "peak_backup_bytes": 0,
+            "persistent_leases": 0,
+            "persistent_protocol_version": 2,
+            "qualification_granted": false,
+            "reader_observations": 0,
+            "readers": [],
+            "recovery": {
+              "bytes_restored": true,
+              "resources_zero": false
+            },
+            "region_events": [],
+            "registered": true,
+            "replay_failed": false,
+            "replay_pending": false,
+            "selected_sites": [
+              "language_model.model.layers.3.self_attn.attn",
+              "language_model.model.layers.7.self_attn.attn",
+              "language_model.model.layers.11.self_attn.attn",
+              "language_model.model.layers.15.self_attn.attn",
+              "language_model.model.layers.19.self_attn.attn",
+              "language_model.model.layers.23.self_attn.attn",
+              "language_model.model.layers.27.self_attn.attn",
+              "language_model.model.layers.31.self_attn.attn",
+              "language_model.model.layers.35.self_attn.attn",
+              "language_model.model.layers.39.self_attn.attn",
+              "language_model.model.layers.43.self_attn.attn",
+              "language_model.model.layers.47.self_attn.attn",
+              "language_model.model.layers.51.self_attn.attn",
+              "language_model.model.layers.55.self_attn.attn",
+              "language_model.model.layers.59.self_attn.attn",
+              "language_model.model.layers.63.self_attn.attn"
+            ],
+            "state_source": "OWNED_PYTHON_HOOKS"
+          },
+          "quarantined": false,
+          "recovery_required": false,
+          "replay_pending": false,
+          "status": "QUERY_OK",
+          "ticket": {
+            "attach_nonce": "93b4d7bd523229365f167e4e0321585d",
+            "generation": 2,
+            "implementation_version": "2",
+            "mechanism": "external.row14_int8_token_post",
+            "owner": "worker-group-685ec48c426b486c97eff92a3b318129",
+            "tenant_id": "worker-group-client-1e8c383a10564175843eca15843a18f0",
+            "worker": {
+              "configured_logical_device": 1,
+              "extension_version": "1",
+              "logical_device": 1,
+              "model_instance_id": "fc39f7fcbe042da7c1425394a5922aa6",
+              "observed_logical_device": 1,
+              "pid": 399,
+              "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:399:193935754",
+              "rank": 1,
+              "visible_devices": null,
+              "visible_devices_source": null,
+              "vllm_ascend_version": "0.26.0rc1",
+              "vllm_version": "0.26.0+empty",
+              "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+              "worker_start_identity": "414f89c00616503c3ab75e449dfeb0f1"
+            }
+          }
+        },
+        "ownership_retained": true,
+        "ticket": {
+          "attach_nonce": "93b4d7bd523229365f167e4e0321585d",
+          "generation": 2,
+          "implementation_version": "2",
+          "mechanism": "external.row14_int8_token_post",
+          "owner": "worker-group-685ec48c426b486c97eff92a3b318129",
+          "tenant_id": "worker-group-client-1e8c383a10564175843eca15843a18f0",
+          "worker": {
+            "configured_logical_device": 1,
+            "extension_version": "1",
+            "logical_device": 1,
+            "model_instance_id": "fc39f7fcbe042da7c1425394a5922aa6",
+            "observed_logical_device": 1,
+            "pid": 399,
+            "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:399:193935754",
+            "rank": 1,
+            "visible_devices": null,
+            "visible_devices_source": null,
+            "vllm_ascend_version": "0.26.0rc1",
+            "vllm_version": "0.26.0+empty",
+            "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+            "worker_start_identity": "414f89c00616503c3ab75e449dfeb0f1"
+          }
+        },
+        "attachment": {
+          "attach_nonce": "93b4d7bd523229365f167e4e0321585d",
+          "tenant_id": "worker-group-client-1e8c383a10564175843eca15843a18f0",
+          "worker": {
+            "configured_logical_device": 1,
+            "extension_version": "1",
+            "logical_device": 1,
+            "model_instance_id": "fc39f7fcbe042da7c1425394a5922aa6",
+            "observed_logical_device": 1,
+            "pid": 399,
+            "process_start_identity": "proc:e15e1842-4541-4ec5-a763-0666d2cf3ed1:399:193935754",
+            "rank": 1,
+            "visible_devices": null,
+            "visible_devices_source": null,
+            "vllm_ascend_version": "0.26.0rc1",
+            "vllm_version": "0.26.0+empty",
+            "worker_class": "vllm_ascend.worker.worker.NPUWorker",
+            "worker_start_identity": "414f89c00616503c3ab75e449dfeb0f1"
+          }
+        }
+      }
+    ],
+    "recovery": null,
+    "canary": {
+      "before": [
+        {
+          "rank": 0,
+          "all_finite": true,
+          "output": {
+            "hidden": [
+              [
+                {
+                  "shape": [
+                    9,
+                    5120
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "82267ce6e4a2aeb07aee8f4c7b74ca2cf1496d78952edb4f9821329e7001d180",
+                  "finite": true
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    5120
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "0ae57726b4aab4aa564554e3afa8d75ff31e255af3ccd3cac2675f07a1c240d6",
+                  "finite": true
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    5120
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "81dfba6e8791974461f87c36868354849f689929cf6e8e1e97b85f9126c5d508",
+                  "finite": true
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    5120
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "d461828783a1b6cfe8ab89ced8492347d9a5f57f69db2f8d19d7a9ad28b31bda",
+                  "finite": true
+                }
+              ]
+            ],
+            "logits": [
+              [
+                {
+                  "shape": [
+                    1,
+                    248320
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "f56dc9073a3a3fed9dcfe9d8dcd90d44830ec6dff56f81e6e5a303845e1db953",
+                  "finite": true,
+                  "fixed_token_logprobs": [
+                    {
+                      "token_id": 271,
+                      "logprob": -0.1744639277458191,
+                      "probability": 0.839907169342041
+                    },
+                    {
+                      "token_id": 4844,
+                      "logprob": -3.674463987350464,
+                      "probability": 0.025362996384501457
+                    },
+                    {
+                      "token_id": 28763,
+                      "logprob": -4.174463748931885,
+                      "probability": 0.015383439138531685
+                    },
+                    {
+                      "token_id": 13962,
+                      "logprob": -4.611963748931885,
+                      "probability": 0.009932294487953186
+                    },
+                    {
+                      "token_id": 198,
+                      "logprob": -5.049463748931885,
+                      "probability": 0.00641277153044939
+                    },
+                    {
+                      "token_id": 7054,
+                      "logprob": -5.174463748931885,
+                      "probability": 0.005659251008182764
+                    },
+                    {
+                      "token_id": 733,
+                      "logprob": -5.174463748931885,
+                      "probability": 0.005659251008182764
+                    },
+                    {
+                      "token_id": 21708,
+                      "logprob": -5.236963748931885,
+                      "probability": 0.0053163738921284676
+                    },
+                    {
+                      "token_id": 3437,
+                      "logprob": -5.299463748931885,
+                      "probability": 0.004994271323084831
+                    },
+                    {
+                      "token_id": 471,
+                      "logprob": -5.299463748931885,
+                      "probability": 0.004994271323084831
+                    },
+                    {
+                      "token_id": 318,
+                      "logprob": -5.299463748931885,
+                      "probability": 0.004994271323084831
+                    },
+                    {
+                      "token_id": 561,
+                      "logprob": -5.486963748931885,
+                      "probability": 0.004140396602451801
+                    },
+                    {
+                      "token_id": 5272,
+                      "logprob": -5.674463748931885,
+                      "probability": 0.003432509256526828
+                    },
+                    {
+                      "token_id": 4465,
+                      "logprob": -5.736963748931885,
+                      "probability": 0.003224543994292617
+                    },
+                    {
+                      "token_id": 8169,
+                      "logprob": -5.799463748931885,
+                      "probability": 0.0030291785951703787
+                    },
+                    {
+                      "token_id": 332,
+                      "logprob": -6.049463748931885,
+                      "probability": 0.0023591266945004463
+                    },
+                    {
+                      "token_id": 735,
+                      "logprob": -6.111963748931885,
+                      "probability": 0.002216194523498416
+                    },
+                    {
+                      "token_id": 2091,
+                      "logprob": -6.111963748931885,
+                      "probability": 0.002216194523498416
+                    },
+                    {
+                      "token_id": 248046,
+                      "logprob": -6.299463748931885,
+                      "probability": 0.0018372897757217288
+                    },
+                    {
+                      "token_id": 38256,
+                      "logprob": -6.299463748931885,
+                      "probability": 0.0018372897757217288
+                    }
+                  ],
+                  "probability_source": "FULL_OBSERVED_LOGITS_CPU_FP32_LOG_SOFTMAX_BASELINE_TOP20_IDS"
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    248320
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "46009d4ec6dad9558c213a2c3a0ce7c7656a2fe388b824aa4279d3df492a6ad5",
+                  "finite": true,
+                  "fixed_token_logprobs": [
+                    {
+                      "token_id": 760,
+                      "logprob": -0.6987495422363281,
+                      "probability": 0.4972066581249237
+                    },
+                    {
+                      "token_id": 248068,
+                      "logprob": -1.3237495422363281,
+                      "probability": 0.2661355435848236
+                    },
+                    {
+                      "token_id": 16,
+                      "logprob": -2.948749542236328,
+                      "probability": 0.05240519344806671
+                    },
+                    {
+                      "token_id": 32,
+                      "logprob": -3.198749542236328,
+                      "probability": 0.04081320762634277
+                    },
+                    {
+                      "token_id": 4350,
+                      "logprob": -4.073749542236328,
+                      "probability": 0.01701347529888153
+                    },
+                    {
+                      "token_id": 13512,
+                      "logprob": -4.323749542236328,
+                      "probability": 0.013250108808279037
+                    },
+                    {
+                      "token_id": 29108,
+                      "logprob": -4.323749542236328,
+                      "probability": 0.013250108808279037
+                    },
+                    {
+                      "token_id": 12115,
+                      "logprob": -4.886249542236328,
+                      "probability": 0.007549684029072523
+                    },
+                    {
+                      "token_id": 13672,
+                      "logprob": -5.011249542236328,
+                      "probability": 0.006662572734057903
+                    },
+                    {
+                      "token_id": 83017,
+                      "logprob": -5.261249542236328,
+                      "probability": 0.005188817158341408
+                    },
+                    {
+                      "token_id": 9930,
+                      "logprob": -5.323749542236328,
+                      "probability": 0.004874442704021931
+                    },
+                    {
+                      "token_id": 10025,
+                      "logprob": -5.386249542236328,
+                      "probability": 0.004579114727675915
+                    },
+                    {
+                      "token_id": 1206,
+                      "logprob": -5.386249542236328,
+                      "probability": 0.004579114727675915
+                    },
+                    {
+                      "token_id": 44414,
+                      "logprob": -5.573749542236328,
+                      "probability": 0.0037962195929139853
+                    },
+                    {
+                      "token_id": 15666,
+                      "logprob": -5.886249542236328,
+                      "probability": 0.002777373418211937
+                    },
+                    {
+                      "token_id": 31248,
+                      "logprob": -6.011249542236328,
+                      "probability": 0.0024510235525667667
+                    },
+                    {
+                      "token_id": 24342,
+                      "logprob": -6.198749542236328,
+                      "probability": 0.002031969837844372
+                    },
+                    {
+                      "token_id": 5537,
+                      "logprob": -6.448749542236328,
+                      "probability": 0.0015824998263269663
+                    },
+                    {
+                      "token_id": 13962,
+                      "logprob": -6.448749542236328,
+                      "probability": 0.0015824998263269663
+                    },
+                    {
+                      "token_id": 17413,
+                      "logprob": -6.573749542236328,
+                      "probability": 0.001396551146171987
+                    }
+                  ],
+                  "probability_source": "FULL_OBSERVED_LOGITS_CPU_FP32_LOG_SOFTMAX_BASELINE_TOP20_IDS"
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    248320
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "0aa2a0b4f12bba96b28c563a60fd03acdb6dc607f9b3e2263d3d3ba1707a27f2",
+                  "finite": true,
+                  "fixed_token_logprobs": [
+                    {
+                      "token_id": 12515,
+                      "logprob": -0.10167227685451508,
+                      "probability": 0.9033255577087402
+                    },
+                    {
+                      "token_id": 6105,
+                      "logprob": -3.7266721725463867,
+                      "probability": 0.024072812870144844
+                    },
+                    {
+                      "token_id": 2781,
+                      "logprob": -4.226672172546387,
+                      "probability": 0.014600899070501328
+                    },
+                    {
+                      "token_id": 1829,
+                      "logprob": -4.351672172546387,
+                      "probability": 0.01288524828851223
+                    },
+                    {
+                      "token_id": 10771,
+                      "logprob": -4.601672172546387,
+                      "probability": 0.010035041719675064
+                    },
+                    {
+                      "token_id": 2716,
+                      "logprob": -4.726672172546387,
+                      "probability": 0.008855893276631832
+                    },
+                    {
+                      "token_id": 9686,
+                      "logprob": -5.976672172546387,
+                      "probability": 0.0025372556410729885
+                    },
+                    {
+                      "token_id": 24057,
+                      "logprob": -6.039172172546387,
+                      "probability": 0.002383531304076314
+                    },
+                    {
+                      "token_id": 6797,
+                      "logprob": -6.164172172546387,
+                      "probability": 0.002103458857163787
+                    },
+                    {
+                      "token_id": 8964,
+                      "logprob": -6.414172172546387,
+                      "probability": 0.0016381754539906979
+                    },
+                    {
+                      "token_id": 7806,
+                      "logprob": -6.726672172546387,
+                      "probability": 0.0011985148303210735
+                    },
+                    {
+                      "token_id": 9155,
+                      "logprob": -6.789172172546387,
+                      "probability": 0.0011259004240855575
+                    },
+                    {
+                      "token_id": 16078,
+                      "logprob": -6.914172172546387,
+                      "probability": 0.0009936036076396704
+                    },
+                    {
+                      "token_id": 37728,
+                      "logprob": -6.976672172546387,
+                      "probability": 0.0009334042551927269
+                    },
+                    {
+                      "token_id": 5839,
+                      "logprob": -7.039172172546387,
+                      "probability": 0.0008768521365709603
+                    },
+                    {
+                      "token_id": 69377,
+                      "logprob": -7.101672172546387,
+                      "probability": 0.0008237263537012041
+                    },
+                    {
+                      "token_id": 59024,
+                      "logprob": -7.351672172546387,
+                      "probability": 0.0006415187381207943
+                    },
+                    {
+                      "token_id": 14296,
+                      "logprob": -7.476672172546387,
+                      "probability": 0.0005661383038386703
+                    },
+                    {
+                      "token_id": 1447,
+                      "logprob": -7.539172172546387,
+                      "probability": 0.0005318376934155822
+                    },
+                    {
+                      "token_id": 12106,
+                      "logprob": -7.539172172546387,
+                      "probability": 0.0005318376934155822
+                    }
+                  ],
+                  "probability_source": "FULL_OBSERVED_LOGITS_CPU_FP32_LOG_SOFTMAX_BASELINE_TOP20_IDS"
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    248320
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "69ca351c9b74c2a6ccf359f7602db0ae4e9d10ddd1927c164b277363a0a9cd7a",
+                  "finite": true,
+                  "fixed_token_logprobs": [
+                    {
+                      "token_id": 7701,
+                      "logprob": -0.024136628955602646,
+                      "probability": 0.9761523008346558
+                    },
+                    {
+                      "token_id": 5686,
+                      "logprob": -4.149136543273926,
+                      "probability": 0.015778034925460815
+                    },
+                    {
+                      "token_id": 369,
+                      "logprob": -5.399136543273926,
+                      "probability": 0.004520482383668423
+                    },
+                    {
+                      "token_id": 579,
+                      "logprob": -6.399136543273926,
+                      "probability": 0.0016629926394671202
+                    },
+                    {
+                      "token_id": 725,
+                      "logprob": -8.711636543273926,
+                      "probability": 0.00016465855878777802
+                    },
+                    {
+                      "token_id": 24572,
+                      "logprob": -8.711636543273926,
+                      "probability": 0.00016465855878777802
+                    },
+                    {
+                      "token_id": 682,
+                      "logprob": -9.024136543273926,
+                      "probability": 0.00012046677875332534
+                    },
+                    {
+                      "token_id": 10263,
+                      "logprob": -9.024136543273926,
+                      "probability": 0.00012046677875332534
+                    },
+                    {
+                      "token_id": 318,
+                      "logprob": -9.461636543273926,
+                      "probability": 7.777920109219849e-05
+                    },
+                    {
+                      "token_id": 2261,
+                      "logprob": -9.649136543273926,
+                      "probability": 6.44812171231024e-05
+                    },
+                    {
+                      "token_id": 198,
+                      "logprob": -9.711636543273926,
+                      "probability": 6.057450082153082e-05
+                    },
+                    {
+                      "token_id": 5055,
+                      "logprob": -9.836636543273926,
+                      "probability": 5.345680983737111e-05
+                    },
+                    {
+                      "token_id": 1503,
+                      "logprob": -9.836636543273926,
+                      "probability": 5.345680983737111e-05
+                    },
+                    {
+                      "token_id": 11,
+                      "logprob": -9.899136543273926,
+                      "probability": 5.021802644478157e-05
+                    },
+                    {
+                      "token_id": 4833,
+                      "logprob": -10.086636543273926,
+                      "probability": 4.163220364716835e-05
+                    },
+                    {
+                      "token_id": 4816,
+                      "logprob": -10.149136543273926,
+                      "probability": 3.9109836507122964e-05
+                    },
+                    {
+                      "token_id": 303,
+                      "logprob": -10.211636543273926,
+                      "probability": 3.6740289942827076e-05
+                    },
+                    {
+                      "token_id": 421,
+                      "logprob": -10.336636543273926,
+                      "probability": 3.2423195079900324e-05
+                    },
+                    {
+                      "token_id": 314,
+                      "logprob": -10.336636543273926,
+                      "probability": 3.2423195079900324e-05
+                    },
+                    {
+                      "token_id": 10813,
+                      "logprob": -10.774136543273926,
+                      "probability": 2.0933986888849176e-05
+                    }
+                  ],
+                  "probability_source": "FULL_OBSERVED_LOGITS_CPU_FP32_LOG_SOFTMAX_BASELINE_TOP20_IDS"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "rank": 1,
+          "all_finite": true,
+          "output": {
+            "hidden": [
+              [
+                {
+                  "shape": [
+                    9,
+                    5120
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "82267ce6e4a2aeb07aee8f4c7b74ca2cf1496d78952edb4f9821329e7001d180",
+                  "finite": true
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    5120
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "0ae57726b4aab4aa564554e3afa8d75ff31e255af3ccd3cac2675f07a1c240d6",
+                  "finite": true
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    5120
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "81dfba6e8791974461f87c36868354849f689929cf6e8e1e97b85f9126c5d508",
+                  "finite": true
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    5120
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "d461828783a1b6cfe8ab89ced8492347d9a5f57f69db2f8d19d7a9ad28b31bda",
+                  "finite": true
+                }
+              ]
+            ],
+            "logits": [
+              [
+                {
+                  "shape": [
+                    1,
+                    248320
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "f56dc9073a3a3fed9dcfe9d8dcd90d44830ec6dff56f81e6e5a303845e1db953",
+                  "finite": true,
+                  "fixed_token_logprobs": [
+                    {
+                      "token_id": 271,
+                      "logprob": -0.1744639277458191,
+                      "probability": 0.839907169342041
+                    },
+                    {
+                      "token_id": 4844,
+                      "logprob": -3.674463987350464,
+                      "probability": 0.025362996384501457
+                    },
+                    {
+                      "token_id": 28763,
+                      "logprob": -4.174463748931885,
+                      "probability": 0.015383439138531685
+                    },
+                    {
+                      "token_id": 13962,
+                      "logprob": -4.611963748931885,
+                      "probability": 0.009932294487953186
+                    },
+                    {
+                      "token_id": 198,
+                      "logprob": -5.049463748931885,
+                      "probability": 0.00641277153044939
+                    },
+                    {
+                      "token_id": 7054,
+                      "logprob": -5.174463748931885,
+                      "probability": 0.005659251008182764
+                    },
+                    {
+                      "token_id": 733,
+                      "logprob": -5.174463748931885,
+                      "probability": 0.005659251008182764
+                    },
+                    {
+                      "token_id": 21708,
+                      "logprob": -5.236963748931885,
+                      "probability": 0.0053163738921284676
+                    },
+                    {
+                      "token_id": 3437,
+                      "logprob": -5.299463748931885,
+                      "probability": 0.004994271323084831
+                    },
+                    {
+                      "token_id": 471,
+                      "logprob": -5.299463748931885,
+                      "probability": 0.004994271323084831
+                    },
+                    {
+                      "token_id": 318,
+                      "logprob": -5.299463748931885,
+                      "probability": 0.004994271323084831
+                    },
+                    {
+                      "token_id": 561,
+                      "logprob": -5.486963748931885,
+                      "probability": 0.004140396602451801
+                    },
+                    {
+                      "token_id": 5272,
+                      "logprob": -5.674463748931885,
+                      "probability": 0.003432509256526828
+                    },
+                    {
+                      "token_id": 4465,
+                      "logprob": -5.736963748931885,
+                      "probability": 0.003224543994292617
+                    },
+                    {
+                      "token_id": 8169,
+                      "logprob": -5.799463748931885,
+                      "probability": 0.0030291785951703787
+                    },
+                    {
+                      "token_id": 332,
+                      "logprob": -6.049463748931885,
+                      "probability": 0.0023591266945004463
+                    },
+                    {
+                      "token_id": 735,
+                      "logprob": -6.111963748931885,
+                      "probability": 0.002216194523498416
+                    },
+                    {
+                      "token_id": 2091,
+                      "logprob": -6.111963748931885,
+                      "probability": 0.002216194523498416
+                    },
+                    {
+                      "token_id": 248046,
+                      "logprob": -6.299463748931885,
+                      "probability": 0.0018372897757217288
+                    },
+                    {
+                      "token_id": 38256,
+                      "logprob": -6.299463748931885,
+                      "probability": 0.0018372897757217288
+                    }
+                  ],
+                  "probability_source": "FULL_OBSERVED_LOGITS_CPU_FP32_LOG_SOFTMAX_BASELINE_TOP20_IDS"
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    248320
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "46009d4ec6dad9558c213a2c3a0ce7c7656a2fe388b824aa4279d3df492a6ad5",
+                  "finite": true,
+                  "fixed_token_logprobs": [
+                    {
+                      "token_id": 760,
+                      "logprob": -0.6987495422363281,
+                      "probability": 0.4972066581249237
+                    },
+                    {
+                      "token_id": 248068,
+                      "logprob": -1.3237495422363281,
+                      "probability": 0.2661355435848236
+                    },
+                    {
+                      "token_id": 16,
+                      "logprob": -2.948749542236328,
+                      "probability": 0.05240519344806671
+                    },
+                    {
+                      "token_id": 32,
+                      "logprob": -3.198749542236328,
+                      "probability": 0.04081320762634277
+                    },
+                    {
+                      "token_id": 4350,
+                      "logprob": -4.073749542236328,
+                      "probability": 0.01701347529888153
+                    },
+                    {
+                      "token_id": 13512,
+                      "logprob": -4.323749542236328,
+                      "probability": 0.013250108808279037
+                    },
+                    {
+                      "token_id": 29108,
+                      "logprob": -4.323749542236328,
+                      "probability": 0.013250108808279037
+                    },
+                    {
+                      "token_id": 12115,
+                      "logprob": -4.886249542236328,
+                      "probability": 0.007549684029072523
+                    },
+                    {
+                      "token_id": 13672,
+                      "logprob": -5.011249542236328,
+                      "probability": 0.006662572734057903
+                    },
+                    {
+                      "token_id": 83017,
+                      "logprob": -5.261249542236328,
+                      "probability": 0.005188817158341408
+                    },
+                    {
+                      "token_id": 9930,
+                      "logprob": -5.323749542236328,
+                      "probability": 0.004874442704021931
+                    },
+                    {
+                      "token_id": 10025,
+                      "logprob": -5.386249542236328,
+                      "probability": 0.004579114727675915
+                    },
+                    {
+                      "token_id": 1206,
+                      "logprob": -5.386249542236328,
+                      "probability": 0.004579114727675915
+                    },
+                    {
+                      "token_id": 44414,
+                      "logprob": -5.573749542236328,
+                      "probability": 0.0037962195929139853
+                    },
+                    {
+                      "token_id": 15666,
+                      "logprob": -5.886249542236328,
+                      "probability": 0.002777373418211937
+                    },
+                    {
+                      "token_id": 31248,
+                      "logprob": -6.011249542236328,
+                      "probability": 0.0024510235525667667
+                    },
+                    {
+                      "token_id": 24342,
+                      "logprob": -6.198749542236328,
+                      "probability": 0.002031969837844372
+                    },
+                    {
+                      "token_id": 5537,
+                      "logprob": -6.448749542236328,
+                      "probability": 0.0015824998263269663
+                    },
+                    {
+                      "token_id": 13962,
+                      "logprob": -6.448749542236328,
+                      "probability": 0.0015824998263269663
+                    },
+                    {
+                      "token_id": 17413,
+                      "logprob": -6.573749542236328,
+                      "probability": 0.001396551146171987
+                    }
+                  ],
+                  "probability_source": "FULL_OBSERVED_LOGITS_CPU_FP32_LOG_SOFTMAX_BASELINE_TOP20_IDS"
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    248320
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "0aa2a0b4f12bba96b28c563a60fd03acdb6dc607f9b3e2263d3d3ba1707a27f2",
+                  "finite": true,
+                  "fixed_token_logprobs": [
+                    {
+                      "token_id": 12515,
+                      "logprob": -0.10167227685451508,
+                      "probability": 0.9033255577087402
+                    },
+                    {
+                      "token_id": 6105,
+                      "logprob": -3.7266721725463867,
+                      "probability": 0.024072812870144844
+                    },
+                    {
+                      "token_id": 2781,
+                      "logprob": -4.226672172546387,
+                      "probability": 0.014600899070501328
+                    },
+                    {
+                      "token_id": 1829,
+                      "logprob": -4.351672172546387,
+                      "probability": 0.01288524828851223
+                    },
+                    {
+                      "token_id": 10771,
+                      "logprob": -4.601672172546387,
+                      "probability": 0.010035041719675064
+                    },
+                    {
+                      "token_id": 2716,
+                      "logprob": -4.726672172546387,
+                      "probability": 0.008855893276631832
+                    },
+                    {
+                      "token_id": 9686,
+                      "logprob": -5.976672172546387,
+                      "probability": 0.0025372556410729885
+                    },
+                    {
+                      "token_id": 24057,
+                      "logprob": -6.039172172546387,
+                      "probability": 0.002383531304076314
+                    },
+                    {
+                      "token_id": 6797,
+                      "logprob": -6.164172172546387,
+                      "probability": 0.002103458857163787
+                    },
+                    {
+                      "token_id": 8964,
+                      "logprob": -6.414172172546387,
+                      "probability": 0.0016381754539906979
+                    },
+                    {
+                      "token_id": 7806,
+                      "logprob": -6.726672172546387,
+                      "probability": 0.0011985148303210735
+                    },
+                    {
+                      "token_id": 9155,
+                      "logprob": -6.789172172546387,
+                      "probability": 0.0011259004240855575
+                    },
+                    {
+                      "token_id": 16078,
+                      "logprob": -6.914172172546387,
+                      "probability": 0.0009936036076396704
+                    },
+                    {
+                      "token_id": 37728,
+                      "logprob": -6.976672172546387,
+                      "probability": 0.0009334042551927269
+                    },
+                    {
+                      "token_id": 5839,
+                      "logprob": -7.039172172546387,
+                      "probability": 0.0008768521365709603
+                    },
+                    {
+                      "token_id": 69377,
+                      "logprob": -7.101672172546387,
+                      "probability": 0.0008237263537012041
+                    },
+                    {
+                      "token_id": 59024,
+                      "logprob": -7.351672172546387,
+                      "probability": 0.0006415187381207943
+                    },
+                    {
+                      "token_id": 14296,
+                      "logprob": -7.476672172546387,
+                      "probability": 0.0005661383038386703
+                    },
+                    {
+                      "token_id": 1447,
+                      "logprob": -7.539172172546387,
+                      "probability": 0.0005318376934155822
+                    },
+                    {
+                      "token_id": 12106,
+                      "logprob": -7.539172172546387,
+                      "probability": 0.0005318376934155822
+                    }
+                  ],
+                  "probability_source": "FULL_OBSERVED_LOGITS_CPU_FP32_LOG_SOFTMAX_BASELINE_TOP20_IDS"
+                }
+              ],
+              [
+                {
+                  "shape": [
+                    1,
+                    248320
+                  ],
+                  "dtype": "torch.bfloat16",
+                  "sha256": "69ca351c9b74c2a6ccf359f7602db0ae4e9d10ddd1927c164b277363a0a9cd7a",
+                  "finite": true,
+                  "fixed_token_logprobs": [
+                    {
+                      "token_id": 7701,
+                      "logprob": -0.024136628955602646,
+                      "probability": 0.9761523008346558
+                    },
+                    {
+                      "token_id": 5686,
+                      "logprob": -4.149136543273926,
+                      "probability": 0.015778034925460815
+                    },
+                    {
+                      "token_id": 369,
+                      "logprob": -5.399136543273926,
+                      "probability": 0.004520482383668423
+                    },
+                    {
+                      "token_id": 579,
+                      "logprob": -6.399136543273926,
+                      "probability": 0.0016629926394671202
+                    },
+                    {
+                      "token_id": 725,
+                      "logprob": -8.711636543273926,
+                      "probability": 0.00016465855878777802
+                    },
+                    {
+                      "token_id": 24572,
+                      "logprob": -8.711636543273926,
+                      "probability": 0.00016465855878777802
+                    },
+                    {
+                      "token_id": 682,
+                      "logprob": -9.024136543273926,
+                      "probability": 0.00012046677875332534
+                    },
+                    {
+                      "token_id": 10263,
+                      "logprob": -9.024136543273926,
+                      "probability": 0.00012046677875332534
+                    },
+                    {
+                      "token_id": 318,
+                      "logprob": -9.461636543273926,
+                      "probability": 7.777920109219849e-05
+                    },
+                    {
+                      "token_id": 2261,
+                      "logprob": -9.649136543273926,
+                      "probability": 6.44812171231024e-05
+                    },
+                    {
+                      "token_id": 198,
+                      "logprob": -9.711636543273926,
+                      "probability": 6.057450082153082e-05
+                    },
+                    {
+                      "token_id": 5055,
+                      "logprob": -9.836636543273926,
+                      "probability": 5.345680983737111e-05
+                    },
+                    {
+                      "token_id": 1503,
+                      "logprob": -9.836636543273926,
+                      "probability": 5.345680983737111e-05
+                    },
+                    {
+                      "token_id": 11,
+                      "logprob": -9.899136543273926,
+                      "probability": 5.021802644478157e-05
+                    },
+                    {
+                      "token_id": 4833,
+                      "logprob": -10.086636543273926,
+                      "probability": 4.163220364716835e-05
+                    },
+                    {
+                      "token_id": 4816,
+                      "logprob": -10.149136543273926,
+                      "probability": 3.9109836507122964e-05
+                    },
+                    {
+                      "token_id": 303,
+                      "logprob": -10.211636543273926,
+                      "probability": 3.6740289942827076e-05
+                    },
+                    {
+                      "token_id": 421,
+                      "logprob": -10.336636543273926,
+                      "probability": 3.2423195079900324e-05
+                    },
+                    {
+                      "token_id": 314,
+                      "logprob": -10.336636543273926,
+                      "probability": 3.2423195079900324e-05
+                    },
+                    {
+                      "token_id": 10813,
+                      "logprob": -10.774136543273926,
+                      "probability": 2.0933986888849176e-05
+                    }
+                  ],
+                  "probability_source": "FULL_OBSERVED_LOGITS_CPU_FP32_LOG_SOFTMAX_BASELINE_TOP20_IDS"
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "after": null
+    },
+    "cleanup": null,
+    "ingress": {
+      "owner": "worker-group-685ec48c426b486c97eff92a3b318129",
+      "accepting": true,
+      "inflight": 0,
+      "backend_drained": false,
+      "admitted": 0,
+      "rejected": 0,
+      "device_readers_complete": null
+    },
+    "model_failure": null,
+    "readiness": {
+      "ready": true,
+      "recovery_required": false,
+      "http_status": 200
+    },
+    "product_qualified": true,
+    "registration_sha256": "ae5b624c3ba93875d3a6ddf5feeed6305dfe3b2f02cbd068fb64c1d4ff355345"
+  },
+  "session": {
+    "session_name": "explicit",
+    "socket_path": "/evidence/formal-large-external.row14_int8_token_post/session.sock",
+    "deployment_identity": "a20acbaf33804791befe0ac5ee893f2d15b387b32b23a3d24da860c4ed4c4a21",
+    "mode": "PRODUCT_REGISTERED",
+    "deployment_sha256": "a20acbaf33804791befe0ac5ee893f2d15b387b32b23a3d24da860c4ed4c4a21",
+    "candidates": [
+      {
+        "profile": "smoke",
+        "status": "PRODUCT_REGISTERED",
+        "mechanism": "external.row14_int8_token_post",
+        "mode": "PRODUCT_REGISTERED",
+        "product_qualified": true,
+        "range": {
+          "image_grid": null,
+          "max_context": 8192,
+          "max_num_seqs": 4,
+          "max_tokens": 8190,
+          "single_chunk": false
+        },
+        "named_variant": "external.row14_int8_token_post",
+        "registration_sha256": "a20acbaf33804791befe0ac5ee893f2d15b387b32b23a3d24da860c4ed4c4a21",
+        "admission_record_sha256": "ae5b624c3ba93875d3a6ddf5feeed6305dfe3b2f02cbd068fb64c1d4ff355345",
+        "registration_issue": null,
+        "external_provider": {
+          "qualification_granted": false,
+          "region_kind": "persistent_kv",
+          "source_sha256": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62"
+        }
+      }
+    ]
+  },
+  "mechanism": "external.row14_int8_token_post",
+  "warnings": [
+    "该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。",
+    "已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。"
+  ]
+}

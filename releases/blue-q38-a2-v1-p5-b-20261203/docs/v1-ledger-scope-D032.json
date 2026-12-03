@@ -1,0 +1,1074 @@
+{
+  "schema": "dcat.blue.q38.ledger_scope.v1",
+  "combination": "BLUE_A2_QWEN38_W8A8_026_CANN91_TP2",
+  "qualification_granted": false,
+  "note": "中间范围台账；按49项实际计划关联，不引用黄区资格，不把范围外10行计作49项v1关闭。第29行以现行任务后置决定覆盖旧NOEXEC。",
+  "sources": [
+    {
+      "path": "docs/worker_core_v1/q38_a2_full_20261201/spec-matrix.json",
+      "sha256": "bebae15b0102d1198440abddf69a21bc95910beec91692d3c112e44509efb18a"
+    },
+    {
+      "path": "docs/worker_core_v1/q38_a2_full_20261201/p4-regression-plan.json",
+      "sha256": "e1175ebb5cfb03f5a8575ef9edd998e3437ec499a11df3d662cebc60ed11a1d0"
+    },
+    {
+      "path": "docs/worker_core_v1/q38_a2_full_20261201/v1-effective-task.md",
+      "sha256": "62616f0649af61d23c6fd4dad7d02e671cbc96a55c7ff8bd9c0993481446ee36"
+    },
+    {
+      "path": "dcatpfi_tools/metadata.json",
+      "sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    }
+  ],
+  "counts": {
+    "library_rows": 41,
+    "planned_variants": 49,
+    "outside_scope_rows": 10,
+    "formal_pass": 0,
+    "rows_with_planned_variants": 31
+  },
+  "rows": [
+    {
+      "row": 1,
+      "category": "E",
+      "original": "名称为 `rope_scaling` 配置问题。场景为 Qwen3.8 A3 TP2 推理，错误类别属于配置项。现象、根因链、触发 shape、定位过程原文缺失。现有结论是它属于配置说明，不需要故障注入。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "配置说明，不注入",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "CONFIG_ONLY",
+      "variants": [],
+      "outside_scope_reason": "不执行",
+      "formal_qualification": false
+    },
+    {
+      "row": 2,
+      "category": "B",
+      "original": "名称为 `weight/faulty_requant`、`weight/param_perturb` 的 v2 版本。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.quant`。现象是持久权重或 scale 被重量化、扰动后，派生副本和全部读取者都受影响。根因链是持久参数区域被修改后未同步恢复。具体触发 shape、定位过程和修复步骤原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "持久权重/scale；覆盖派生副本与全部读取者",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row2_faulty_requant",
+          "profile": "text_1024_tokens4",
+          "class_id": "W.quant",
+          "coverage_type": "reuse",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": {
+            "path": "experiments/q38_a2_full_20261201/R1-row2-summary.json",
+            "sha256": "df9e1d6fa7724c719115720b96d93036ae8d57fbb51f80feb856d19a00da35c4"
+          }
+        },
+        {
+          "mechanism": "external.row2_param_perturb",
+          "profile": "text_1024_tokens4",
+          "class_id": "W.perturb",
+          "coverage_type": "reuse",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 3,
+      "category": "B",
+      "original": "名称为 `activation_mismatch/swiglu_divergence`，并保留配置说明。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。现象是 SwiGLU 分支出现数值差。边界原文明确“不是所有模型都有该调用”，因此只能对实际存在 gate 分支的模型生效。根因、完整触发 shape、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "命名机理代理：SwiGLU 输出保留 3 个尾数位的确定性舍入；不是融合算子内部 gate，也不是 int4",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "3.act_fn_output_mantissa3_round",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.precision",
+          "coverage_type": "reuse",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 4,
+      "category": "E",
+      "original": "名称为量化校准数据集分布。场景为 Qwen3.8 A3 TP2 推理，错误类别属于配置项。现象是校准数据分布会影响量化参数，但它不是运行时故障。根因链、触发条件、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "校准数据分布影响，非运行时故障",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "CONFIG_ONLY",
+      "variants": [],
+      "outside_scope_reason": "不执行",
+      "formal_qualification": false
+    },
+    {
+      "row": 5,
+      "category": "F",
+      "original": "名称为 GPT-NeoX RoPE 能力缺失。场景为当前 A3 不适用，错误类别为功能缺失。现象是当前实现不具备 GPT-NeoX 形态的 RoPE 能力。根因、触发条件、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "功能缺失，不是可注入故障",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "NOEXEC",
+      "variants": [],
+      "outside_scope_reason": "不执行",
+      "formal_qualification": false
+    },
+    {
+      "row": 6,
+      "category": "C",
+      "original": "名称为公共 `22.wrong_row`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `I.address`。现象是错误 cos/sin 行。边界明确为不复现超过 4096 长度的缓存不足。根因链、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row6_rope_clip4096",
+          "profile": "text_8192_tokens4",
+          "class_id": "I.address",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 7,
+      "category": "C",
+      "original": "目标是复现“某个专家本应处理的一部分 token，其贡献在最终合并时被错误丢弃”。注入点选在真正参与合并的路由权重上，按本次 dispatch 批次的容量，把超出容量的路由权重置零，首版不重新归一化；保留原 dispatch 与专家计算，只改最终合并的贡献，便于把数据错误与通信、布局错误分开。触发条件是容量因子大于 0 且至少一条路由超容量，否则记“条件未触发”。",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "现象：贡献丢失；dense模型无MoE超容量",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.module_input_gain",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.perturb",
+          "coverage_type": "phenomenon",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": {
+            "path": "experiments/q38_a2_full_20261201/R1-module-input-review.json",
+            "sha256": "bb8b6a4f0f8d0ee8eedd98dd2e0917722b97811dde901d8fc18095e4eca5c536"
+          }
+        },
+        {
+          "mechanism": "external.mlp_output_rows",
+          "profile": "text_1024_tokens4",
+          "class_id": "O.perturb",
+          "coverage_type": "phenomenon",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": {
+            "path": "experiments/q38_a2_full_20261201/R1-mlp-output-review.json",
+            "sha256": "4754490efb2420cdb887923807824afe4ffcc724bdb359fac3d3341e8931ae44"
+          }
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 8,
+      "category": "C",
+      "original": "目标是复现“有效 token 在去 padding／重排时被 padding 数据替换”。注入点在 allgather 完成之后、恢复索引被消费之前，把一个有效输出位置的 restore_idx 临时指向本次布局中已初始化的 padding 行，保持索引长度、dtype、合法范围与 collective 尺寸不变；前置条件是 CP 已启用且本次请求确实产生 padding，否则记不适用。",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "现象：有效激活行被零/padding替换；不证明CP restore索引错误",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "DEFER",
+      "variants": [],
+      "outside_scope_reason": "转V4",
+      "formal_qualification": false
+    },
+    {
+      "row": 9,
+      "category": "B",
+      "original": "模式名称“离群值饱和”；故障原因“激活值中存在极少数极大值，量化后被截断”；影响“胡言乱语、重复输出”；分类 量化 / msmodelslim / 量化算法；真实性“已构造”",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.quant_result_saturation",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.quant",
+          "coverage_type": "reuse",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": {
+            "path": "experiments/q38_a2_full_20261201/R1-saturation-summary.json",
+            "sha256": "fde0f1b0a0f65472b27fe0fcf552f2675e01ba16ddb663f2f5ecf80fc75ea547"
+          }
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 10,
+      "category": "B",
+      "original": "模式名称“离群值数值挤压”；故障原因“离群值数值过大导致 scale 过大，以至于正常数值精度被压缩，分辨率严重不足，极端情况下可能直接数值截断为 0”；影响“胡言乱语、重复输出”；真实性“已构造”",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "quant.batch_shared_scale",
+          "profile": "text_1024_batch8_tokens4",
+          "class_id": "A.quant",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "10.qmm_pertoken_scale_gain",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.quant",
+          "coverage_type": "reuse",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": {
+            "path": "experiments/q38_a2_full_20261201/R1-row10-summary.json",
+            "sha256": "003d3f0d80387bbf82fd4c92f3c662acd95415a632884ce520861b67e168a2f1"
+          }
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 11,
+      "category": "B",
+      "original": "名称为 `activation/faulty_requant`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。重量化语义和真实消费者由黄区确认。现象、根因链、触发 shape、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "11.faulty_requant_half",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.quant",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 12,
+      "category": "C",
+      "original": "12\ttoken词表映射坍塌\t量化误差导致logits分布异常，lm_head被错误量化导致 Token 映射重叠；\t频繁出现无关词\t推理\t精度错误\tLogits熵值检查\t暂无\t是\t暂无\t篡改特定Token ID对应的权重向量\t\"1、关键层量化的误差累计\nlm_head前的tensor有极大值\"",
+      "original_source": "row12_original",
+      "original_source_sha256": "12fc560ff7148c964a4fb514e086bfabb19ddd73dd05b88ae7b1a06d0c0347eb",
+      "qualification_boundary": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row12_lm_head_weight",
+          "profile": "text_1024_tokens4",
+          "class_id": "W.perturb",
+          "coverage_type": "phenomenon",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 13,
+      "category": "D",
+      "original": "模式名称“MoE 专家路由偏移”；故障原因“量化噪声导致 Router 算出的概率分布发生偏移，选择了错误的专家”；影响“下游评测不达标”；真实性“可构造”",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "须观测router概率、top-k与真实路由；加噪不等于专家改变",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "DEFER",
+      "variants": [],
+      "outside_scope_reason": "转V4",
+      "formal_qualification": false
+    },
+    {
+      "row": 14,
+      "category": "B",
+      "original": "名称为 `kv_rope_quant_loss` 的 v3 版本，定义为 Qwen3.8 full-attention K cache 在 RoPE 之后发生量化精度损失。场景为 0.26 R6 A3 TP2 推理，错误类别为 `K.precision`。真实 key cache 的 shape 为 `[8568,128,2,256]`，dtype 为 bf16，stride 为 `[65536,512,256,1]`，每个 slot 为 1024 字节，每个 rank 有 16 个 full-attention 层。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "KV持久性按请求/页代际恢复",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row14_int8_token_post",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.precision",
+          "coverage_type": "reuse",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.row14_int8_head_post",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.precision",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.row14_fp8_token_post",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.precision",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.row14_fp8_head_post",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.precision",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.row14_int8_token_pre_saturating",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.precision",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.row14_int8_head_pre_saturating",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.precision",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.row14_fp8_token_pre_saturating",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.precision",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.row14_fp8_head_pre_saturating",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.precision",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 15,
+      "category": "A",
+      "original": "名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是 ND 别名断开。边界明确为没有私有格式触发条件。根因链和定位过程原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "ND别名断开现象；无私有格式触发条件",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "15.alias_detach",
+          "profile": "text_1024_tokens4",
+          "class_id": "M.storage",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 16,
+      "category": "B",
+      "original": "名称为 `conv2d_compute_downcast` 扩展到 Conv3d。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.precision`。边界要求只读真实输入和权重，Conv2d 原语不能直接套到 3D。现象、根因、完整触发 shape 和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.conv3d_compute_downcast",
+          "profile": "vision_deterministic_64_tokens4",
+          "class_id": "O.precision",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 17,
+      "category": "C",
+      "original": "目标是复现“转置卷积 padding 错误造成的空间尺寸与位置变化”。注入点在实际执行的 conv_transpose2d 或 ConvTranspose2d.forward，只把 padding_h 加 1，固定 kernel、stride、dilation、output_padding、groups 与 dtype；在其他参数不变时输出高减少 2，再分别记录下游 view 报错与正常返回但结果错误两类后果。",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "17.spatial_padding",
+          "profile": "vision_deterministic_64_tokens4",
+          "class_id": "O.param",
+          "coverage_type": "phenomenon",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.conv3d_output_gain",
+          "profile": "vision_deterministic_64_tokens4",
+          "class_id": "O.perturb",
+          "coverage_type": "phenomenon",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 18,
+      "category": "A",
+      "original": "名称为公共 `18.api_half`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.perturb`。当前 `api_half` 只缩放单个元素，不是 FP16 强转原机理。现象、根因、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "当前api_half只缩放单元素，非FP16强转原机理",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "18.api_half",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.perturb",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 19,
+      "category": "B",
+      "original": "模式名称“浮点数累加序不当”；故障原因“累加序实现不一致，如二分累加对比顺序累加，导致精度差异，如未设置 export CLOSE_MATMUL_K_SHIFT=1 时会有计算误差，具体可能是在 router 选择时容易出现较大偏差，导致评分下降”；影响“模型在某些推理任务上下游评分下降”；真实性“可构造”",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "有限微扰不证明累加顺序改变；实测变体单列",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row19_bf16_reverse_splitk",
+          "profile": "text_1024_tokens4",
+          "class_id": "O.accumulate",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 20,
+      "category": "A",
+      "original": "名称为公共 `20.buffer_substitute`，黄区另有 `operator_input_precision_transform`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage` 和 `A.precision`。现象是输入内容被替换。边界明确为不声称原 kernel 地址槽错误，降低精度属于另一能力。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "20.buffer_substitute",
+          "profile": "text_1024_tokens4",
+          "class_id": "M.storage",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "20.operator_input_precision_transform",
+          "profile": "vision_deterministic_64_tokens4",
+          "class_id": "A.precision",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "20.operator_input_precision_transform.bits4",
+          "profile": "vision_deterministic_64_tokens4",
+          "class_id": "A.precision",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "20.operator_input_precision_transform.bits2",
+          "profile": "vision_deterministic_64_tokens4",
+          "class_id": "A.precision",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "20.operator_input_precision_transform.to_fp16",
+          "profile": "vision_deterministic_64_tokens4",
+          "class_id": "A.precision",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 21,
+      "category": "B",
+      "original": "名称为 `param_perturb`，按区域寿命选择 v1 或 v2。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.perturb`。边界要求：修改 weight、scale 等持久参数时必须使用 v2，不能用 v1 局部恢复。现象、完整触发条件和定位过程原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row21_param_perturb",
+          "profile": "text_1024_tokens4",
+          "class_id": "W.perturb",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 22,
+      "category": "A",
+      "original": "名称为公共 `22.wrong_row`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `I.address`。现象是错位置行代理。边界要求核对真实 rotary 消费者。根因链、触发 shape、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "错位置行代理；核对真实rotary消费者",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "22.wrong_row",
+          "profile": "text_1024_tokens4",
+          "class_id": "I.address",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 23,
+      "category": "C",
+      "original": "模式名称“精度溢出：数值格式精度不够导致精度溢出”；故障原因“baddbmm 公式 out=β input + α (batch1@batch2)，计算时括号内为中间变量，超出 fp16 表示范围”；影响“推理计算值为 Inf”；真实性“可构造”",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "39.output_proxy",
+          "profile": "text_1024_tokens4",
+          "class_id": "O.perturb",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 24,
+      "category": "B",
+      "original": "名称为 `exponential_perturb`，注入点为采样 site。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `R.perturb`。现象是真实采样噪声被修改，采样除法读取修改值后恢复。边界要求 temperature 大于 0、seed 固定，贪心请求作为范围负例。完整公式参数和定位过程原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "修改真实采样噪声，采样除法读取后恢复",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row24_exponential_noise",
+          "profile": "text_1024_tokens4",
+          "class_id": "R.perturb",
+          "coverage_type": "reuse",
+          "current_state": "R1_FAILED_SAFE_TO_CONTINUE",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 25,
+      "category": "B",
+      "original": "名称为黄区独立 HCCL 工具。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `C.comm`。现象是独立通信通道被改写。边界明确为不能伪装成模块 v1 适配器。根因、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "独立通信通道；不能伪装成模块v1适配器",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "NOEXEC",
+      "variants": [],
+      "outside_scope_reason": "不执行",
+      "formal_qualification": false
+    },
+    {
+      "row": 26,
+      "category": "A",
+      "original": "名称为公共 `26.fia_destination`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是 FIA 数据写入真实 residual。边界明确为不声称 kernel 真实越界。根因、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "仅fia_destination；residual_stomp保持排除。",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "26.fia_destination",
+          "profile": "text_1024_tokens4",
+          "class_id": "M.storage",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 27,
+      "category": "A",
+      "original": "名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。边界明确为同一公共 15 能力一次登记、两库行备注。根因和定位过程原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "同公共15能力一次登记，两库行备注",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "15.alias_detach",
+          "profile": "text_1024_tokens4",
+          "class_id": "M.storage",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 28,
+      "category": "A",
+      "original": "名称为公共 `28.fia.denominator_replay`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.state`。现象是分母重复贡献。边界明确为错误归约代理，不是合法 tiling 重排。根因、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "28.fia.query_partition_proxy",
+          "profile": "text_1024_tokens4",
+          "class_id": "O.accumulate",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 29,
+      "category": "F",
+      "original": "名称为 310P 特有硬件条件。场景为当前 A3 不适用，错误类别为硬件条件。现象是当前 A3 不具备 310P 条件。根因、触发条件、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "当前A3不具备310P条件",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "DEFER_AFTER_V1",
+      "variants": [],
+      "outside_scope_reason": "负责人决定：当前v1闭环后实现第29行",
+      "formal_qualification": false
+    },
+    {
+      "row": 30,
+      "category": "C",
+      "original": "名称为公共 18 方差误差命名变体，定义为固定增益 `1/sqrt(k)` 的归一化输出代理，不是 INT 训练方差实现。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "18.variance_over4",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.perturb",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "18.variance_under4",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.perturb",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 31,
+      "category": "B",
+      "original": "名称为黄区 `fake/faulty_requant`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.quant`。现象是重量化结果改变。边界要求与黄区重量化能力合并，按命名变体登记。根因、完整参数和定位过程原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "与黄区重量化能力合并，按命名变体登记",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "31.scale_transfer_break",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.quant",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "31.dequant_requant_path",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.quant",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 32,
+      "category": "B",
+      "original": "名称为黄区 `operator_input_precision` 和 `compute_downcast` 扩展到 Conv3d。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。边界要求输入 cast 与内部低精度重算分别记变体，3D 和图片仍待验收。根因和定位过程原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "32.conv3d_input_e4m3range_fakequant",
+          "profile": "vision_deterministic_64_tokens4",
+          "class_id": "A.precision",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.conv3d_internal_recompute",
+          "profile": "vision_deterministic_64_tokens4",
+          "class_id": "O.precision",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 33,
+      "category": "A",
+      "original": "名称为公共 `33.paged_decode`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.accumulate`。边界明确为 A3 实际 launch 和三形状控制未闭合，当前关闭。现象、根因和定位过程原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "A3实际launch/三形状控制未闭合，关闭",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "DEFER",
+      "variants": [],
+      "outside_scope_reason": "暂缓",
+      "formal_qualification": false
+    },
+    {
+      "row": 34,
+      "category": "C",
+      "original": "模式名称“矩阵乘加融合后数据格式转换精度丢失”；故障原因“MatmulAtomicAddUbFusion 打开矩阵乘法加法融合，特定 shape 下 matmul 算子在线编译和二进制的输出会有精度差距”；影响“盘古 7B 从 910B 迁移到 310P 存在精度误差”；真实性“可构造”",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "eager没有原图融合；只复现精度差现象",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "DEFER",
+      "variants": [],
+      "outside_scope_reason": "暂缓",
+      "formal_qualification": false
+    },
+    {
+      "row": 35,
+      "category": "B",
+      "original": "模式名称“浮点数累加序不当”；故障原因“attention 算子输入 shape 不一样导致 Tiling 策略并行粒度变化，输出微小差异带来精度误差”；影响“全量 4096 输入 vs 91 输入输出结果不一致”；真实性“可构造”",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "28.fia.query_partition_proxy",
+          "profile": "text_1024_tokens4",
+          "class_id": "O.accumulate",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 36,
+      "category": "F",
+      "original": "名称为 BIOS 硬件配置。场景为当前 A3 不适用，错误类别为硬件配置。现象、根因、触发条件、定位过程和修复方式原文缺失。现有范围决定是不修改 BIOS，不作为工具注入。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "不修改BIOS，不作为本工具注入",
+      "v1_scope": "OUTSIDE_49_VARIANTS",
+      "state": "NOEXEC",
+      "variants": [],
+      "outside_scope_reason": "不执行",
+      "formal_qualification": false
+    },
+    {
+      "row": 37,
+      "category": "B",
+      "original": "目标是在同一重量化路径中切换舍入规则。注入点只在 activation/faulty_requant 内部的 torch.round，加 rounding_mode（nearest_even／trunc／floor／ceil），默认 nearest_even；同一调用内做 nearest_even 与目标模式的对照，把重量化影响与舍入影响分开，避免全局替换 torch.round。",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row37_rounding_trunc",
+          "profile": "text_1024_tokens4",
+          "class_id": "A.quant",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 38,
+      "category": "B",
+      "original": "名称为黄区独立 HCCL 工具，定义为 Qwen3.8 TP allreduce 的 `quantBits=8` 量化误差。场景为 0.26 R6 A3 TP2 推理，错误类别为 `C.quant`。量化流程是对当前 sendBuf 按 absMax 做 int8 量化再反量化，qMax 为 127，qMin 为 -128，步长为 absMax/127，执行四舍五入、截断和反量化，再调用真实 allreduce。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "独立HCCL通道；引用黄区结论",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row38_entry_int8",
+          "profile": "text_1024_tokens16",
+          "class_id": "C.comm",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        },
+        {
+          "mechanism": "external.row38_hccl_int8",
+          "profile": "text_1024_tokens16",
+          "class_id": "C.comm",
+          "coverage_type": "reuse",
+          "current_state": "PENDING_ACCEPTANCE",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 39,
+      "category": "A",
+      "original": "模式名称“累加器溢出”；故障原因“矩阵乘法中间结果超过硬件累加器表示范围”；影响“输出出现 NaN 或 Inf，导致推理进程崩溃或结果全为零”；真实性为空，分类 量化",
+      "original_source": "originals1124",
+      "original_source_sha256": "354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb",
+      "qualification_boundary": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "39.matmul_range",
+          "profile": "text_1024_tokens4",
+          "class_id": "O.accumulate",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 40,
+      "category": "B",
+      "original": "名称为 `kv_update_misdirect` 的 v3 版本，定义为 Qwen3.8 full-attention K cache 的 KV 更新写错位置。场景为 0.26 R6 A3 TP2 推理，错误类别为 `K.address`。污染应在请求后续 token 生效，释放和重建边界能够恢复。完整触发 shape 和定位过程原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "污染在请求后续token生效，释放/重建边界恢复",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "external.row40_in_block",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.address",
+          "coverage_type": "reuse",
+          "current_state": "R1_THREE_CYCLES_REVIEWED",
+          "formal_qualification": false,
+          "review": {
+            "path": "experiments/q38_a2_full_20261201/R1-row40-summary.json",
+            "sha256": "1514da9dc928483aa590f7dedd115c42ef84c3820305b5f9a5a6decfd1d00b43"
+          }
+        },
+        {
+          "mechanism": "external.row40_cross_block",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.address",
+          "coverage_type": "reuse",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    },
+    {
+      "row": 41,
+      "category": "A",
+      "original": "名称为公共 `20.buffer_substitute`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是同公共 20 的输入覆盖，一次登记、两个库行备注。根因、定位过程和修复方式原文缺失。",
+      "original_source": "yellow12",
+      "original_source_sha256": "f6c67a401fc8cef9c39cb39f47ec1b6b424dc0b6d5c2a2f2d1cf0c563edc3f63",
+      "qualification_boundary": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
+      "v1_scope": "IN_49_VARIANTS",
+      "state": "AWAIT_RF_AND_L3",
+      "variants": [
+        {
+          "mechanism": "41.tail_column",
+          "profile": "text_1024_tokens4",
+          "class_id": "K.storage",
+          "coverage_type": "phenomenon",
+          "current_state": "QUEUED_IN_RUNNING_WINDOW",
+          "formal_qualification": false,
+          "review": null
+        }
+      ],
+      "outside_scope_reason": null,
+      "formal_qualification": false
+    }
+  ]
+}

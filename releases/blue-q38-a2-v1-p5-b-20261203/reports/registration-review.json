@@ -1,0 +1,94 @@
+{
+  "status": "RF_L3_VERIFIED",
+  "implementation_sha256": "1d79ef9f6f404f8fd9cd04321daffe52c4481f7bf30c360a1005153db1b12fad",
+  "registered": 49,
+  "mechanisms": [
+    "external.row2_faulty_requant",
+    "external.row2_param_perturb",
+    "3.act_fn_output_mantissa3_round",
+    "external.row6_rope_clip4096",
+    "external.module_input_gain",
+    "external.mlp_output_rows",
+    "external.quant_result_saturation",
+    "quant.batch_shared_scale",
+    "10.qmm_pertoken_scale_gain",
+    "11.faulty_requant_half",
+    "external.row12_lm_head_weight",
+    "external.row14_int8_token_post",
+    "external.row14_int8_head_post",
+    "external.row14_fp8_token_post",
+    "external.row14_fp8_head_post",
+    "external.row14_int8_token_pre_saturating",
+    "external.row14_int8_head_pre_saturating",
+    "external.row14_fp8_token_pre_saturating",
+    "external.row14_fp8_head_pre_saturating",
+    "15.alias_detach",
+    "external.conv3d_compute_downcast",
+    "17.spatial_padding",
+    "external.conv3d_output_gain",
+    "18.api_half",
+    "external.row19_bf16_reverse_splitk",
+    "20.buffer_substitute",
+    "20.operator_input_precision_transform",
+    "external.row21_param_perturb",
+    "22.wrong_row",
+    "39.output_proxy",
+    "external.row24_exponential_noise",
+    "26.fia_destination",
+    "28.fia.query_partition_proxy",
+    "18.variance_over4",
+    "18.variance_under4",
+    "31.scale_transfer_break",
+    "31.dequant_requant_path",
+    "32.conv3d_input_e4m3range_fakequant",
+    "external.conv3d_internal_recompute",
+    "external.row37_rounding_trunc",
+    "external.row38_entry_int8",
+    "external.row38_hccl_int8",
+    "39.matmul_range",
+    "external.row40_in_block",
+    "external.row40_cross_block",
+    "41.tail_column",
+    "20.operator_input_precision_transform.bits4",
+    "20.operator_input_precision_transform.bits2",
+    "20.operator_input_precision_transform.to_fp16"
+  ],
+  "files": {
+    "formal-registry.json": "827593faeead716a6129d5e14fb29825461ed1899924f0d15be62e20c3ae090a",
+    "l3.json": "baa6ebe539d13202065dda377ab3e7719ab18d3331477aae4d7295b9b19312c1",
+    "registered.cfe": "3de62d958716dc110cda403cd290489192f9628dd723d8ae99ffdabcc104aeed",
+    "binding-review.json": "2f55d5b2dca0318d6300f882418dbe45757ace0f5af67827f068061c5aaf0015",
+    "registration-sources.json": "4500a49da8475aafc1100c2d1907fb69f01a80198b4f66618a527d448223e44c"
+  },
+  "initial_evidence_view_files": {
+    "evidence-l3.json": "a1a6d022b7a6550c84d3383ede53f439ff58df500b9836ec83bea48d7e07d2c3",
+    "evidence-registered.cfe": "31affbfe1272587db2c7efff3171087b0bfd2e461f8fcc294c38ee324fe82a24"
+  },
+  "binding": {
+    "status": "R7_FRONTEND_BOUND_TO_OBSERVED_AUTHORITY",
+    "records": 49,
+    "implementation_sha256": "1d79ef9f6f404f8fd9cd04321daffe52c4481f7bf30c360a1005153db1b12fad",
+    "authority_registry_sha256": "827593faeead716a6129d5e14fb29825461ed1899924f0d15be62e20c3ae090a",
+    "proof_objects_base": "experiments\\q38_a2_full_20261201\\evidence\\P5-B-R7-records\\registration",
+    "files": {
+      "formal-registry.json": "827593faeead716a6129d5e14fb29825461ed1899924f0d15be62e20c3ae090a",
+      "l3.json": "baa6ebe539d13202065dda377ab3e7719ab18d3331477aae4d7295b9b19312c1",
+      "registered.cfe": "3de62d958716dc110cda403cd290489192f9628dd723d8ae99ffdabcc104aeed"
+    }
+  },
+  "counts": {
+    "FORMAL_PASS": 49
+  },
+  "actual_new_process_runs": 49,
+  "source": {
+    "path": "experiments/q38_a2_full_20261201/release-11d37e51-r7-provenance.json",
+    "bytes": 163688,
+    "sha256": "fb30dcfe6932781041e7ec039c302af891c790a042268cf0fb96072723babec2"
+  },
+  "state": {
+    "path": "experiments/q38_a2_full_20261201/evidence/P5-B-R7-records/sequence-snapshot.json",
+    "bytes": 4835,
+    "sha256": "c61202eb83b07c77254bf1a9f0a97e03140ba9ff70fbb498a80dcef3d15e2431"
+  },
+  "large_smoke": "SEPARATE_REVIEW_REQUIRED"
+}

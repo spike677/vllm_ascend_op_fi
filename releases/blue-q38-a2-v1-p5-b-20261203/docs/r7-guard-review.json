@@ -1,0 +1,208 @@
+{
+  "baseline": "f566e960",
+  "scope": "R7准入/证据变更及关联安全边界，非历史全库扫描",
+  "guards": [
+    {
+      "guard": "EXTERNAL_PRODUCT_REGISTRATION_NOT_REVIEWED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_binding.py",
+      "lines": [
+        33
+      ],
+      "kind": "准入",
+      "purpose": "外部v1只准验收",
+      "action": "删除该限制；改由正式L3、环境和实现身份授权"
+    },
+    {
+      "guard": "mode='PRODUCT_ACCEPTANCE_ONLY'",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_cli_capabilities.py",
+      "lines": [
+        36,
+        38
+      ],
+      "kind": "准入",
+      "purpose": "持久v2固定验收模式",
+      "action": "正式注册时提供PRODUCT_REGISTERED及准入SHA；验收保留"
+    },
+    {
+      "guard": "EXTERNAL_V2_CURRENT_ACCEPTANCE_PERMIT_REQUIRED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/external_persistent_runtime.py",
+      "lines": [
+        81
+      ],
+      "kind": "准入",
+      "purpose": "v2只认临时permit",
+      "action": "已安装正式登记可替代permit，每次prepare核对"
+    },
+    {
+      "guard": "SUITE_SERIAL_TP2_DEPLOYMENT_REQUIRED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py",
+      "lines": [
+        67
+      ],
+      "kind": "准入",
+      "purpose": "固定max_num_seqs=1",
+      "action": "保留TP2/eager身份；并发配置只提示"
+    },
+    {
+      "guard": "self.max_generation_tokens = 4",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_request.py",
+      "lines": [
+        23
+      ],
+      "kind": "准入",
+      "purpose": "生成上限4",
+      "action": "正式登记跟随服务max_model_len和真实请求max_tokens"
+    },
+    {
+      "guard": "self.skip.extend(request_range",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_request.py",
+      "lines": [
+        113
+      ],
+      "kind": "准入",
+      "purpose": "请求范围/单prefill/固定图片",
+      "action": "正式模式政策限制改warning；视觉真实输入及28fresh条件保留跳过原因"
+    },
+    {
+      "guard": "PRODUCT_BATCH_MAX_NUM_SEQS_EIGHT_REQUIRED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_batch.py",
+      "lines": [
+        52
+      ],
+      "kind": "准入",
+      "purpose": "B8部署固定8",
+      "action": "正式模式按服务配置，不改变eligible批次至少2真实decode请求"
+    },
+    {
+      "guard": "diff=[k for k in IDENTITY_FIELDS",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_registration.py",
+      "lines": [
+        131
+      ],
+      "kind": "准入",
+      "purpose": "部署参数参与登记",
+      "action": "服务参数只记录；身份必须包括驱动/固件，不能缺字段补默认"
+    },
+    {
+      "guard": "LM_HEAD_SERIAL_REQUEST_REQUIRED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+      "lines": [
+        90
+      ],
+      "kind": "证据/模型步骤",
+      "purpose": "权重消费事件的请求归属",
+      "action": "正式模式记并发归属未知；验收模式仍拒绝；权重字节/lease检查保留"
+    },
+    {
+      "guard": "EXTERNAL_EVENT_REQUEST_MAPPING_UNPROVEN",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_request.py",
+      "lines": [
+        251
+      ],
+      "kind": "证据/模型步骤",
+      "purpose": "逐请求事件关联",
+      "action": "串行仍精确；并发不能伪造归属，正式模式可记录unknown"
+    },
+    {
+      "guard": "PRODUCT_SERIAL_SCHEDULER_CONTRACT_CHANGED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_observer.py",
+      "lines": [
+        62
+      ],
+      "kind": "执行所有权/模型步骤",
+      "purpose": "单session对全局patch的拥有关系",
+      "action": "不能简单删除后复用ids[0]；需整体并发会话边界，未证明时保留C并明确告知"
+    },
+    {
+      "guard": "PRODUCT_UNRESTORED_OR_UNCOVERED_SITE",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_request.py",
+      "lines": [
+        256
+      ],
+      "kind": "安全/模型步骤",
+      "purpose": "尚有待消费/恢复对象",
+      "action": "保留，按现有恢复边界B/C"
+    },
+    {
+      "guard": "PRODUCT_DEVICE_CONSUMPTION_PENDING",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_observer.py",
+      "lines": [
+        102
+      ],
+      "kind": "安全/收尾",
+      "purpose": "设备仍读写活跃区域",
+      "action": "保留，不强写旧快照"
+    },
+    {
+      "guard": "PRODUCT_AUTOMATIC_WRAPPER_OWNER_CHANGED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_observer.py",
+      "lines": [
+        110
+      ],
+      "kind": "安全/收尾",
+      "purpose": "包装所有权改变",
+      "action": "保留C"
+    },
+    {
+      "guard": "EXTERNAL_V2_ALL_RANK_DRAIN_UNPROVEN",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py",
+      "lines": [
+        36
+      ],
+      "kind": "安全/控制边界",
+      "purpose": "所有rank实际读取排空",
+      "action": "保留C，拒绝正常请求/enable"
+    },
+    {
+      "guard": "EXTERNAL_V2_BYTES_NOT_RESTORED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py",
+      "lines": [
+        210
+      ],
+      "kind": "安全/控制边界",
+      "purpose": "真实字节恢复",
+      "action": "保留C"
+    },
+    {
+      "guard": "PRODUCT_RECOVERY_NOT_PROVEN",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_product_host.py",
+      "lines": [
+        215
+      ],
+      "kind": "安全/控制边界",
+      "purpose": "金丝雀与资源零",
+      "action": "保留C"
+    },
+    {
+      "guard": "LM_HEAD_REGION_CHANGED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+      "lines": [
+        81
+      ],
+      "kind": "安全/模型步骤",
+      "purpose": "权重有其他写入",
+      "action": "保留C，不强行覆盖"
+    },
+    {
+      "guard": "LM_HEAD_WHOLE_WEIGHT_NOT_RESTORED",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+      "lines": [
+        117
+      ],
+      "kind": "安全/收尾",
+      "purpose": "完整权重恢复",
+      "action": "保留C"
+    },
+    {
+      "guard": "PRODUCT_BATCH_CANARY_REQUIRES_SERIAL_B1",
+      "file": "src/demoncat/runtime/vllm_ascend/worker_extension/product_batch.py",
+      "lines": [
+        89,
+        164
+      ],
+      "kind": "安全/受控金丝雀",
+      "purpose": "恢复比较用串行金丝雀",
+      "action": "保留；这不是对普通用户并发的准入限制"
+    }
+  ]
+}

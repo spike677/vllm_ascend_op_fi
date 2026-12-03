@@ -1,0 +1,66 @@
+{
+  "status": "PASSED",
+  "issues": [],
+  "checks": {
+    "source": {
+      "files": 1951,
+      "sha256": "44acc5188f3ea035f2ed8facf16a9089242c538508fc0ff55e70959c1d00b6c4"
+    },
+    "torch": {
+      "file": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py"
+    },
+    "torch_npu": {
+      "file": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py"
+    },
+    "vllm": {
+      "file": "/vllm-workspace/vllm/vllm/__init__.py"
+    },
+    "vllm_ascend": {
+      "file": "/vllm-workspace/vllm-ascend/vllm_ascend/__init__.py"
+    },
+    "fault_injection.product_contract": {
+      "file": "/opt/dcat-rf/fault_injection/product_contract.py"
+    },
+    "demoncat.runtime.vllm_ascend.worker_extension.product_host": {
+      "file": "/opt/dcat-rf/demoncat/runtime/vllm_ascend/worker_extension/product_host.py"
+    },
+    "row38_product": {
+      "file": "/source/experiments/blue_rows14_40_38_20261201/row38_product.py"
+    },
+    "product_http_probe": {
+      "file": "/source/experiments/worker_core_v11_20261118/product_http_probe.py"
+    },
+    "tools.product_effect_probe": {
+      "file": "/source/tools/product_effect_probe.py"
+    },
+    "dcatpfi_tools.registry": {
+      "file": "/opt/dcat-rf/dcatpfi_tools/registry.py"
+    },
+    "real_model_class": {
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "resolved": "<class 'vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration'>",
+      "selected": "Qwen3_5ForConditionalGeneration",
+      "config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab"
+    },
+    "routes": {
+      "public18": true,
+      "external_site": true,
+      "a3_qualification": false
+    },
+    "native_deployment_build_attestation": {
+      "library_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+      "build_metadata_sha256": "c61f1a27a78e27d65cb714f786a5f1015d64754550460027097ad0b04a973ea9",
+      "cann": "9.1.0",
+      "qualification_granted": false
+    },
+    "native_runtime": {
+      "acl_loaded": true,
+      "metadata_path": "/usr/local/Ascend/cann/aarch64-linux/ascend_toolkit_install.info",
+      "metadata": "package_name=Ascend-cann-toolkit\nversion=9.1.0\ninnerversion=V100R001C11SPC001B243\ncompatible_version=[V100R001C15],[V100R001C21],[V100R001C23],[V100R001C10]\narch=aarch64\nos=linux\npath=/usr/local/Ascend/cann-9.1.0\n"
+    }
+  },
+  "model_loaded": false,
+  "hccl": "SEPARATE_DEVICE_CHECK_REQUIRED"
+}
