@@ -92,7 +92,9 @@ def run():
         report['status']='SERVING';save()
         from range_cases import run as observe_range
         report['range_result']=observe_range(ex=ex,suite=suite,persistent=persistent,send=send,canary=canary,state=state,root=root,names=names,plan=plan)
-        report['persistent_finish']=persistent('finish');report['formal_after']=suite('formal_audit');report['status']='PASSED';save()
+        from shared_profile_control import persistent_factories
+        if any(n in persistent_factories() for n in names):report['persistent_finish']=persistent('finish')
+        report['formal_after']=suite('formal_audit');report['status']='PASSED';save()
     except BaseException:
         report.update(status='FAILED',error=traceback.format_exc());save();raise
     finally:

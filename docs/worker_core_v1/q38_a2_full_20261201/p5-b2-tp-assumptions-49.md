@@ -55,3 +55,5 @@
 | 20.operator_input_precision_transform.to_fp16 | 视觉张量 | 当前资格TP2；视觉模块是否复制需现场组与切分证据，不能由名称推断 |
 
 明确的实现级双 rank 约束：第38行两档共用 Collective38Site.install 的 world_size==2、ranks==[0,1] 守卫（原生档继承同一检查）。其余行的表项是必须审查的切分语义，不把“当前资格TP2”误写成每个算子都硬编码两个rank。第24行的采样临时张量不属于row2持久权重，已更正文档分类；无运行代码变化。
+
+补充实现证据：15.alias_detach 的 attach 直接要求 tensor_parallel_size==2（product_binding.py，ALIAS15_TP2_ACCEPTANCE_ONLY）。共同的0.26请求观测器 parallel_assessment 也只审定TP1/TP2，TP4返回V026_ONLY_TP1_TP2_REVIEWED。B.2保留这些执行边界，只把不适用项在启动时列出；不把“模型能启动”当成TP4故障可用。冻结套件当前要求特定TP2测试项，B.2若后续交付TP4启动探查，还需单独整合空可用清单的宿主展示；今晚的套件不修改。

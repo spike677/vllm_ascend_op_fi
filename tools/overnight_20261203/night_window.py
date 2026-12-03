@@ -80,6 +80,8 @@ def run(window,kind,profile,source):
             HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',TOKENIZERS_PARALLELISM='false',
             BLUE_HCCL_AUDIT_DIR='/evidence',DCAT_ROW38_EVIDENCE='/evidence')
         script='set -eu\nsource '+c['CANN_ENV']+'\nunset ASCEND_RT_VISIBLE_DEVICES\n'
+        if profile=='communication' and kind=='range':
+            env.update(BLUE_NATIVE_LIBRARY='/source/native/libblue_hccl_quant.so',BLUE_NATIVE_SHA256=sha(release/'native/libblue_hccl_quant.so'))
         script+='python -m pip install --no-index --no-deps --no-compile --target /opt/dcat-kit-site /release/candidate/wheels/*.whl /release/optional/*.whl\n'
         script+='export DCAT_INSTALLED_SITE=/opt/dcat-kit-site\npython /source/tools/check_q38_candidate_install.py --site /opt/dcat-kit-site --candidate /source/installed-candidate --output /evidence/install.json\n'
         if profile=='communication' and kind=='range':script+='export LD_PRELOAD=/source/native/libhccl_observe.so:/source/native/libblue_hccl_quant.so\n'

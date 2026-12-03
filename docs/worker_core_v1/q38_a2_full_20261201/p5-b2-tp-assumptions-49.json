@@ -140,7 +140,9 @@
       "tensor_category": "行/列切分或局部激活",
       "technical_tp": 2,
       "tp4": "NOT_APPLICABLE_TP_NOT_VALIDATED",
-      "reason": "实际投影/注意力输入输出分片、局部消费者、全rank关闭证明"
+      "reason": "实际投影/注意力输入输出分片、局部消费者、全rank关闭证明",
+      "explicit_tp2_implementation": true,
+      "source_reference": "src/demoncat/runtime/vllm_ascend/worker_extension/product_binding.py:attach ALIAS15_TP2_ACCEPTANCE_ONLY"
     },
     {
       "mechanism": "external.conv3d_compute_downcast",
@@ -350,5 +352,14 @@
       "tp4": "NOT_APPLICABLE_TP_NOT_VALIDATED",
       "reason": "当前资格TP2；视觉模块是否复制需现场组与切分证据，不能由名称推断"
     }
-  ]
+  ],
+  "shared_observer_limit": {
+    "source": "src/demoncat/runtime/vllm_ascend/worker_extension/v026_inspection.py:parallel_assessment",
+    "accepted_tp": [
+      1,
+      2
+    ],
+    "refusal": "V026_ONLY_TP1_TP2_REVIEWED",
+    "note": "Actual request observer limit; B.2 does not loosen it. TP4 stays unavailable per item."
+  }
 }
