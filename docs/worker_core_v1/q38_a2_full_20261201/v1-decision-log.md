@@ -900,3 +900,11 @@ D121续2：追加49行0.26/0.30技术适用性预判，所有行明确forecast_o
 独立测量包改为 baseline / measure / report，不调用 enable、disable、detach。故障生命周期仅由 dcat 执行；测量失败仅释放自己的 hook 和内存，demo 的独立清理保证仍执行 clean。baseline/repeat1、fault/fault_tf、off/health 数学定义不改。默认原4题4token；8题单列新测量。旧 run 自动控制接口撤销。
 黄区实际身份加入 CPU 用例：910B3 / 26.1.0 / 9.0.0.6.200 / CANN9.1.0，量化描述 d3725f719225567a6cd0fd3e340860082e36c3643dfe0f32d64e3172547bf793，索引512d41c5403b1fe0a65861ffe70da9a84a1e93a534e132fd31a01fdc32844ae9。保持 UNVERIFIED_ENVIRONMENT、qualification=false；不改真实 A2 观测值。
 P5-B 完成后，B.1 合并窗口用 TP2/eager/8192/seq1/batched8192，先正常18、row14，再测试专用910B3参考登记；三项原4题测量和三行dcat完整演示。32–64token为正式服务可运行范围的演示，超出历史4token资格范围必须保留 OUTSIDE_VALIDATED_RANGE 提示，不扩写旧资格。截图由负责人运行 demo.sh 与 script，蓝区只在拿到真实截图/记录后编索引，不合成验收截图。
+
+## D125 · 2026-12-03 · 黄区六条输出已闭合，B.1 启动预检
+
+附件 acda1568 的六条命令证据已足够，不再索取黄区输出。相同 P5-A registry / acceptance.cfe / acceptance-l3.json 且无 DCAT_SOCKET 时，六条命令 stdout、stderr、退出码逐字匹配；实际 Linux shell 入口总计213/213通过（legacy-entry-actual-r5.json）。旧参考矩阵452/452。P5-B.1 不删新registry的范围警告以伪装成旧版本。
+分段测量已取代 D122 早期自动控制原型。optional-effect-install-r3.json 为当前独立wheel的17/17 Linux验证；它从不enable/disable/detach，失败只清理观测器，故障clean由独立dcat调用负责。当前wheel SHA 1b6a0531f5fb3b924a42d96af593c9ee858507fba0db5e453729f7d6c5e7e81b；r1/r2不作为最终可选包。
+产品候选 f3268027 的全量CPU742项（740通过、2既有跳过），无设备481文件安装一致；B.1窗口脚本进一步在无设备Linux做导入、三个配置、宿主shell与安装来源预检（b1-harness-preflight-r3.json）。无设备测试关闭Torch设备后端自动加载仅用于CPU导入，不带入NPU窗口。
+普通与持久机制的deployment SHA不同。沿用现有单会话单deployment契约，三项共用同一推理服务但分别绑定product-18.sock、product-14.sock、product-7.sock，宿主按演示行设置DCAT_SOCKET。可信服务使用共同锁和全局active检查保持跨socket互斥。没有修改产品会话协议、准入或恢复。
+start_b1.py 只在读取 P5_B_DELIVERY_VERIFIED 且49条证据链通过后允许启动。实际执行仍在P5-B推送后。当前B.1工具预检不当作NPU通过；独立review_b1.py要求两模式无许可、全rank恢复、宿主命令原件及三项原4题的逐位置精确数学对照。回答异常要另看真实文本，不把“文本不同”自动判为答错。

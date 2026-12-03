@@ -1,0 +1,62 @@
+"""Independent B.1 evidence check, including unchanged historical mathematics."""
+import argparse,hashlib,json
+from pathlib import Path
+
+def load(p):return json.loads(Path(p).read_bytes())
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def require(ok,reason):
+    if not ok:raise ValueError(reason)
+
+def checked(root,ref):
+    path=Path(root)/ref['path']
+    require(path.resolve().is_relative_to(Path(root).resolve()) and sha(path)==ref['sha256'],'B1_REFERENCE_SHA_OR_PATH')
+    return load(path)
+
+def check(root,registration):
+    from dcat_smoke import validate_audit
+    from dcatpfi_effect.comparison import exact_validation
+    root=Path(root);registration=Path(registration)
+    summary=load(root/'summary.json')
+    require(summary.get('status')=='WINDOW_COMPLETE_REQUIRES_INDEPENDENT_REVIEW' and summary.get('exit_code')==0 and summary.get('isolation_removed') is True,'B1_WINDOW_NOT_CLOSED')
+    effects={r['mechanism']:r for r in load(registration/'49-effects.json')['items']}
+    result=dict(status='B1_REVIEW_PENDING',scenarios=[],measurements=[],qualification_granted=False)
+    expected={'normal':True,'unverified':False}
+    for scenario,qualified in expected.items():
+        base=root/'evidence'/scenario;report=load(base/'report.json');host=load(base/'host/result.json');ready=load(base/'ready.json')
+        require(report.get('status')==host.get('status')=='PASSED','B1_REPORT_FAILED:'+scenario)
+        complete=load(base/'host-complete.json');require(complete['host_result_sha256']==sha(base/'host/result.json'),'B1_HOST_RESULT_CHANGED')
+        require(host['entry']=='/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat' and host['frontend_on_host'] is True,'B1_HOST_PATH_REQUIRED')
+        for name,rows in ready['capabilities'].items():
+            require(len(rows)==2 and all(r.get('product_qualified') is qualified and r.get('environment_status')==('VERIFIED_ENVIRONMENT' if qualified else 'UNVERIFIED_ENVIRONMENT') for r in rows),'B1_CAPABILITY_QUALIFICATION:'+name)
+        require(len(host['smoke'])==2,'B1_TWO_SMOKES_REQUIRED')
+        for row in host['smoke']:
+            require(row['baseline']['choices']==row['off']['choices'] and row['off_choices_exact'] is True,'B1_OFF_NOT_EXACT')
+            validate_audit(row['audit']['ranks']);require(all(v['permit_present'] is False for v in row['audit']['formal']),'B1_PERMIT_PRESENT')
+        validate_audit(load(base/'final-audit.json'))
+        for stage in ('formal_before','formal_after'):
+            require(sorted(r['rank'] for r in report[stage])==[0,1] and all(r['permit_present'] is False for r in report[stage]),'B1_ALL_RANK_NO_PERMIT')
+        for i,command in enumerate(host['commands']):
+            require(command['exit_code']==command['expected'] and sha(base/f'host/{i}-stdout.txt')==command['stdout_sha256'] and sha(base/f'host/{i}-stderr.txt')==command['stderr_sha256'],'B1_CLI_ORIGINALS_CHANGED')
+        result['scenarios'].append(dict(scenario=scenario,qualification=qualified,smokes=2,report_sha256=sha(base/'report.json'),host_sha256=sha(base/'host/result.json')))
+        if scenario!='normal':continue
+        require([r['row'] for r in host['demos']]==[18,14,7] and all(r['exit_code']==0 for r in host['demos']),'B1_THREE_DEMOS_REQUIRED')
+        for row in (18,14,7):
+            directory=base/f'host/demo-row{row}'
+            current=load(directory/'measurement-report.json')
+            require(current['exit_code']==0 and current['result']['status']=='MEASURED','B1_MEASUREMENT_FAILED')
+            value=current['result'];name=value['record']['mechanism']
+            old=checked(registration,effects[name]['historical_acceptance_scalar'])
+            comparison=exact_validation(value['record'],old)
+            require(comparison['status']=='EXACT_MATCH','B1_HISTORICAL_MATH_DIFFERENT:'+name+':'+json.dumps(comparison))
+            before=load(directory/'baseline.json');fault=load(directory/'fault.json');health=load(directory/'health.json')
+            require(before['choices']==health['choices'],'B1_DEMO_HEALTH_NOT_EXACT')
+            validate_audit(load(directory/'audit.json')['ranks'])
+            result['measurements'].append(dict(row=row,mechanism=name,comparison=comparison,
+                measurement_sha256=sha(directory/'measurement-report.json'),baseline=before['choices'][0]['text'],fault=fault['choices'][0]['text'],
+                text_changed=before['choices'][0]['text']!=fault['choices'][0]['text'],summary=value['summary']))
+    result['status']='B1_TECHNICAL_AND_MATH_VERIFIED_AWAIT_ANSWER_REVIEW'
+    return result
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--registration',required=True);p.add_argument('--output',required=True);a=p.parse_args()
+    result=check(a.root,a.registration);Path(a.output).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result,ensure_ascii=False))
