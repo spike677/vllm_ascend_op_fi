@@ -34,7 +34,7 @@
 | external.row21_param_perturb | 行列切分持久权重 | 实际量化权重/scale分片、派生副本和全rank字节恢复 |
 | 22.wrong_row | 行/列切分或局部激活 | 实际投影/注意力输入输出分片、局部消费者、全rank关闭证明 |
 | 39.output_proxy | 行/列切分或局部激活 | 实际投影/注意力输入输出分片、局部消费者、全rank关闭证明 |
-| external.row24_exponential_noise | 行列切分持久权重 | 实际量化权重/scale分片、派生副本和全rank字节恢复 |
+| external.row24_exponential_noise | 采样阶段噪声 | exponential_noise 临时张量；核对采样 rank、词表聚合与 RNG 顺序，不是持久权重 |
 | 26.fia_destination | 行/列切分或局部激活 | 实际投影/注意力输入输出分片、局部消费者、全rank关闭证明 |
 | 28.fia.query_partition_proxy | 行/列切分或局部激活 | 实际投影/注意力输入输出分片、局部消费者、全rank关闭证明 |
 | 18.variance_over4 | 复制或局部分片 | 当前资格TP2；需核对Norm/采样实际分片和各rank消费者 |
@@ -53,3 +53,5 @@
 | 20.operator_input_precision_transform.bits4 | 视觉张量 | 当前资格TP2；视觉模块是否复制需现场组与切分证据，不能由名称推断 |
 | 20.operator_input_precision_transform.bits2 | 视觉张量 | 当前资格TP2；视觉模块是否复制需现场组与切分证据，不能由名称推断 |
 | 20.operator_input_precision_transform.to_fp16 | 视觉张量 | 当前资格TP2；视觉模块是否复制需现场组与切分证据，不能由名称推断 |
+
+明确的实现级双 rank 约束：第38行两档共用 Collective38Site.install 的 world_size==2、ranks==[0,1] 守卫（原生档继承同一检查）。其余行的表项是必须审查的切分语义，不把“当前资格TP2”误写成每个算子都硬编码两个rank。第24行的采样临时张量不属于row2持久权重，已更正文档分类；无运行代码变化。

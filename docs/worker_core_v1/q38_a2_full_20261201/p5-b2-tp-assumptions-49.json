@@ -214,10 +214,11 @@
     },
     {
       "mechanism": "external.row24_exponential_noise",
-      "tensor_category": "行列切分持久权重",
+      "tensor_category": "采样阶段噪声",
       "technical_tp": 2,
       "tp4": "NOT_APPLICABLE_TP_NOT_VALIDATED",
-      "reason": "实际量化权重/scale分片、派生副本和全rank字节恢复"
+      "reason": "exponential_noise 临时张量；需核对采样所在 rank、词表聚合与 RNG 顺序，不是持久权重",
+      "source_reference": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py:sampler_evidence"
     },
     {
       "mechanism": "26.fia_destination",
@@ -287,14 +288,18 @@
       "tensor_category": "通信型",
       "technical_tp": 2,
       "tp4": "NOT_APPLICABLE_TP_NOT_VALIDATED",
-      "reason": "collective38.py 显式 world_size=2、ranks=[0,1]；原生变体也使用相同组"
+      "reason": "collective38.py 显式 world_size=2、ranks=[0,1]；原生变体也使用相同组",
+      "explicit_tp2_implementation": true,
+      "source_reference": "fault_injection/sites/collective38.py:Collective38Site.install (world_size==2, ranks==[0,1]); NativeCollective38Site inherits this guard"
     },
     {
       "mechanism": "external.row38_hccl_int8",
       "tensor_category": "通信型",
       "technical_tp": 2,
       "tp4": "NOT_APPLICABLE_TP_NOT_VALIDATED",
-      "reason": "collective38.py 显式 world_size=2、ranks=[0,1]；原生变体也使用相同组"
+      "reason": "collective38.py 显式 world_size=2、ranks=[0,1]；原生变体也使用相同组",
+      "explicit_tp2_implementation": true,
+      "source_reference": "fault_injection/sites/collective38.py:Collective38Site.install (world_size==2, ranks==[0,1]); NativeCollective38Site inherits this guard"
     },
     {
       "mechanism": "39.matmul_range",
