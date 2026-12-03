@@ -1103,3 +1103,10 @@ CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。
 仅改范围工具range_cases.py：精确名称external.row24_exponential_noise的基线/故障/OFF和注入前金丝雀使用0.8；其他机制参数保持原样，产品不改。9项CPU检查通过。night-tools-r8与r7仅此文件不同，其余18工具文件逐字节相同；ZIP SHA 3be6955d5bdfe31b51fae629365087c787fab3c2095c9f45d0b1c388b661b5eb。无设备验证通过后从新窗口继续剩余场景，不重写或自动重试已记录的长输入失败。当前采样长输入在正确刺激下仍未验证。
 
 工具r8无设备检查于19:23:22 UTC exit0完成，产品安装来源和三Native库验证通过，devices=[]；见night-nodevice-r8-20261204.json。19:23:53 UTC启动queue-r6（PID750726）继续剩余观察；根STOP不存在，旧窗口全部已关闭。
+
+
+第十二窗口：row24修正为temperature=0.8后，256生成与双提交均完成真实采样、关闭及OFF/health精确恢复。两rank分别各256与8次应用/变化/消费/恢复，failed=0，但两场景接口token/文本/top-5 logprob均未变化，不记效果通过。独立归档59文件，SHA d9cb5ff5a95f166615ec328ce955c7d76a53cc7914ba0f0c33396a32ec64690e，见night-range-window12-review-20261204.json。
+
+同窗row40长输入的故障请求返回HTTP400，原因为概率JSON不能表示nan；宿主将请求异常置为C，readiness503，clean exit5 PRODUCT_RECOVERY_REQUIRED_SERVICE_RESTART，audit另报SUITE_PREVIOUS_RUNTIME_NOT_RELEASED。不是PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，也不是OOM。API仍有控制回包，最后由范围工具终止服务并关闭窗口，不能写成Worker因NaN直接崩溃。当前缺新鲜的故障后rank快照，不能将最后一次enable阶段的零计数解释为“没有写入”，也不能仅据HTTP NaN宣称完整机制消费者/恢复证据通过。
+
+发布版reference-host/clients.py的request()在super上下文异常时跳过后续poll；session status返回control.view缓存，因此本次query里counts.complete=true与0值仅是最后成功快照。此为扩大范围观察发现，今夜不改已发布产品或参考宿主；保留首错和C隔离，下一全新实例继续其他场景。后续候选应把快照新鲜度与HTTP异常结算分开设计，只有取得全部rank恢复证明才能改变C结论。

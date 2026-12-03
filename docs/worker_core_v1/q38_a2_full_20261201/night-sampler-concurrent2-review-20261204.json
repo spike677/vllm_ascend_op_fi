@@ -1,0 +1,179 @@
+{
+  "mechanism": "external.row24_exponential_noise",
+  "scenario": "concurrent2",
+  "source": "/home/dcat-overnight-20261203/range-text-q1796325833841901031/service/range-external.row24_exponential_noise-concurrent2/result.json",
+  "sha256": "bc79ca363dd9131aa5be340d792d893a4d82d5ec692617322c3a975cfa17a356",
+  "observed_status": "OBSERVED",
+  "qualification_granted": false,
+  "effects": [
+    false,
+    false
+  ],
+  "usage": [
+    {
+      "prompt_tokens": 25,
+      "total_tokens": 29,
+      "completion_tokens": 4,
+      "prompt_tokens_details": null
+    },
+    {
+      "prompt_tokens": 25,
+      "total_tokens": 29,
+      "completion_tokens": 4,
+      "prompt_tokens_details": null
+    }
+  ],
+  "rank_counts": [
+    {
+      "rank": 0,
+      "state": "KNOWN",
+      "counters": {
+        "observed": 8,
+        "eligible": 8,
+        "attempted": 8,
+        "applied": 8,
+        "changed": 8,
+        "consumed": 8,
+        "restored": 8,
+        "failed": 0
+      }
+    },
+    {
+      "rank": 1,
+      "state": "KNOWN",
+      "counters": {
+        "observed": 8,
+        "eligible": 8,
+        "attempted": 8,
+        "applied": 8,
+        "changed": 8,
+        "consumed": 8,
+        "restored": 8,
+        "failed": 0
+      }
+    }
+  ],
+  "completed_requests": 2,
+  "readiness_before_clean": {
+    "ready": true,
+    "http_status": 200,
+    "recovery_required": false
+  },
+  "actual_request_steps": {
+    "0": [
+      {
+        "request_id": "cmpl-94c4b4230659cd40-0-bf649672",
+        "model_steps": 4,
+        "expected_serial_model_steps": 4,
+        "site_hits": {
+          "sampler.random_sample.exponential_noise": 4
+        },
+        "events": 4,
+        "coverage": {
+          "applied": 4,
+          "attempted": 4,
+          "changed": 4,
+          "consumed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "observed": 4,
+          "restored": 4
+        },
+        "bytes_restored": true
+      },
+      {
+        "request_id": "cmpl-a47421d9f9d63d8c-0-a439fdb1",
+        "model_steps": 4,
+        "expected_serial_model_steps": 4,
+        "site_hits": {
+          "sampler.random_sample.exponential_noise": 4
+        },
+        "events": 4,
+        "coverage": {
+          "applied": 4,
+          "attempted": 4,
+          "changed": 4,
+          "consumed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "observed": 4,
+          "restored": 4
+        },
+        "bytes_restored": true
+      }
+    ],
+    "1": [
+      {
+        "request_id": "cmpl-94c4b4230659cd40-0-bf649672",
+        "model_steps": 4,
+        "expected_serial_model_steps": 4,
+        "site_hits": {
+          "sampler.random_sample.exponential_noise": 4
+        },
+        "events": 4,
+        "coverage": {
+          "applied": 4,
+          "attempted": 4,
+          "changed": 4,
+          "consumed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "observed": 4,
+          "restored": 4
+        },
+        "bytes_restored": true
+      },
+      {
+        "request_id": "cmpl-a47421d9f9d63d8c-0-a439fdb1",
+        "model_steps": 4,
+        "expected_serial_model_steps": 4,
+        "site_hits": {
+          "sampler.random_sample.exponential_noise": 4
+        },
+        "events": 4,
+        "coverage": {
+          "applied": 4,
+          "attempted": 4,
+          "changed": 4,
+          "consumed": 4,
+          "eligible": 4,
+          "failed": 0,
+          "observed": 4,
+          "restored": 4
+        },
+        "bytes_restored": true
+      }
+    ]
+  },
+  "step_count_review": "ACTUAL_REQUEST_AND_SITE_COUNTS_RECORDED",
+  "concurrency": {
+    "maximum_in_request_scope": 1,
+    "events": [
+      {
+        "index": 1,
+        "event": "enter",
+        "queued": 1977550.430123454,
+        "at": 1977550.430151955
+      },
+      {
+        "index": 1,
+        "event": "exit",
+        "at": 1977551.624133075
+      },
+      {
+        "index": 0,
+        "event": "enter",
+        "queued": 1977550.430399349,
+        "at": 1977551.624364139
+      },
+      {
+        "index": 0,
+        "event": "exit",
+        "at": 1977552.841343812
+      }
+    ]
+  },
+  "concurrency_note": "Concurrent host submissions were serialized by the released ingress; not simultaneous model execution.",
+  "review": "OBSERVATION_REVIEWED",
+  "issues": []
+}

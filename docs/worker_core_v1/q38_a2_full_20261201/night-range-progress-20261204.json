@@ -1,6 +1,6 @@
 {
   "schema": "dcat.night.range.progress.v1",
-  "updated_at": "2026-12-03T19:29:02.350226+00:00",
+  "updated_at": "2026-12-03T19:40:48.667089+00:00",
   "items": [
     {
       "mechanism": "external.row2_faulty_requant",
@@ -615,10 +615,20 @@
           "reason": "temperature=0; published sampler requires positive temperature; correct-stimulus long case unmeasured"
         },
         "generation256": {
-          "status": "PENDING_INDEPENDENT_REVIEW"
+          "status": "OBSERVATION_REVIEWED",
+          "interface_effect": "NOT_OBSERVED",
+          "review_document": "night-range-window12-review-20261204.json",
+          "source": "/home/dcat-overnight-20261203/range-text-q1796325833841901031/service/range-external.row24_exponential_noise-generation256/result.json",
+          "source_sha256": "29a2fc9911754783daef15a52c386ccf847fe166c4b79e6c9e25b3893cc17ded",
+          "issues": []
         },
         "concurrent2": {
-          "status": "PENDING_INDEPENDENT_REVIEW"
+          "status": "OBSERVATION_REVIEWED",
+          "interface_effect": "NOT_OBSERVED",
+          "review_document": "night-range-window12-review-20261204.json",
+          "source": "/home/dcat-overnight-20261203/range-text-q1796325833841901031/service/range-external.row24_exponential_noise-concurrent2/result.json",
+          "source_sha256": "bc79ca363dd9131aa5be340d792d893a4d82d5ec692617322c3a975cfa17a356",
+          "issues": []
         }
       }
     },
@@ -656,7 +666,17 @@
       "qualification_granted": false,
       "scenarios": {
         "long_prompt": {
-          "status": "PENDING_INDEPENDENT_REVIEW"
+          "status": "ISSUES_RECORDED",
+          "interface_effect": "UNKNOWN",
+          "review_document": "night-range-window12-review-20261204.json",
+          "source": "/home/dcat-overnight-20261203/range-text-q1796325833841901031/service/range-external.row40_in_block-long_prompt/result.json",
+          "source_sha256": "a9de268b5d80ece035db5028f02eabab5adfb9c42bc5f17a69d880e523976c7f",
+          "issues": [
+            "SERVICE_ISOLATED:RuntimeError('HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\\\"error\\\\\":{\\\\\"message\\\\\":\\\\\"Call to collective_rpc method failed: Worker failed with error \\'SUITE_PREVIOUS_RUNTIME_NOT_RELEASED\\', please check the stack trace above for the root cause\\\\\",\\\\\"type\\\\\":\\\\\"InternalServerError\\\\\",\\\\\"param\\\\\":null,\\\\\"code\\\\\":500}}\", \"body_truncated\": false}')",
+            "OFF_NOT_EXACT",
+            "HEALTH_NOT_EXACT",
+            "RECOVERY_PROOF_INCOMPLETE"
+          ]
         },
         "generation256": {
           "status": "PENDING_INDEPENDENT_REVIEW"
@@ -689,6 +709,6 @@
     }
   ],
   "total_planned_scenarios": 60,
-  "independently_reviewed_cases": 31,
+  "independently_reviewed_cases": 34,
   "qualification_granted": false
 }

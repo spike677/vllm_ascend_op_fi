@@ -45,3 +45,10 @@ row14三场景已完成。双请求各4token：2×4×16=各rank128调用/区域�
 第九窗口已独立审查：58文件SHA核对，归档 e92865229de41e1c6812d896959854ed1fbf72c626a20277ea6f930b77fd75e0。row19的256生成与双提交均恢复通过、接口无可见变化；双提交每rank8次调用，changed分别0/4，未变化不是失败。22长输入触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，两rank同错，引擎退出；恢复不作通过。独立审查night-range-window9-review-20261204.json。状态统计另列接口效果，防止把“原件复核无问题”误写成“效果必定可见”。
 
 第十窗口：22的256生成、双提交均有接口变化且恢复通过。采样row24长输入记录为无效刺激：旧工具temperature=0，而发布用例和采样契约要求正温度（0.8）。它的首次运行错误是PRODUCT_FINISHED_ID_RESCHEDULED，不与其他长prefill映射失败合并。只修观测工具参数，原件保留；正确温度下的长输入尚未验证。第十一窗口在注入前停止，28文件归档SHA 7413e6d5959293bbfdb54def034523fd7f4e8f585c5b8f63564ea5f726a464b3，0场景，不记效果/恢复通过。修正工具通过CPU9项和无设备安装/Native预检后，从新窗口继续剩余场景。
+
+
+第十二窗口：row24修正为temperature=0.8后，256生成与双提交均完成真实采样、关闭及OFF/health精确恢复。两rank分别各256与8次应用/变化/消费/恢复，failed=0，但两场景接口token/文本/top-5 logprob均未变化，不记效果通过。独立归档59文件，SHA d9cb5ff5a95f166615ec328ce955c7d76a53cc7914ba0f0c33396a32ec64690e，见night-range-window12-review-20261204.json。
+
+同窗row40长输入的故障请求返回HTTP400，原因为概率JSON不能表示nan；宿主将请求异常置为C，readiness503，clean exit5 PRODUCT_RECOVERY_REQUIRED_SERVICE_RESTART，audit另报SUITE_PREVIOUS_RUNTIME_NOT_RELEASED。不是PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，也不是OOM。API仍有控制回包，最后由范围工具终止服务并关闭窗口，不能写成Worker因NaN直接崩溃。当前缺新鲜的故障后rank快照，不能将最后一次enable阶段的零计数解释为“没有写入”，也不能仅据HTTP NaN宣称完整机制消费者/恢复证据通过。
+
+发布版reference-host/clients.py的request()在super上下文异常时跳过后续poll；session status返回control.view缓存，因此本次query里counts.complete=true与0值仅是最后成功快照。此为扩大范围观察发现，今夜不改已发布产品或参考宿主；保留首错和C隔离，下一全新实例继续其他场景。后续候选应把快照新鲜度与HTTP异常结算分开设计，只有取得全部rank恢复证明才能改变C结论。
