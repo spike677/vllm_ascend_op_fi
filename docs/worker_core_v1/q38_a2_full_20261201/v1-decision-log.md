@@ -1084,3 +1084,6 @@ row14的256-token场景也完成：25-token输入，16站点×256步=各rank4096
 row14三场景已完成。双请求各4token：2×4×16=各rank128调用/区域，累计区域读取288次，failed=0；两个输出均有变化、OFF/health精确、清理审计归零。宿主maximum_in_request_scope=1，仍是串行队列，不作为模型并行证据。三份独立KV审查分别为night-row14-long/generation256/concurrent2-kv-review-20261204.json。
 
 第七窗口已关闭：174文件逐SHA复核，归档SHA b5113afd136bea2b797eaa34d6d2b15cb68010a86226f8efb2628b944dd80aa4。量化饱和双提交、row14三场景通过观察复核；alias15长输入在后续prefill触发PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，引擎退出，不记恢复。row14三份KV报告在本地解包后独立重新计算，与远端报告全部一致（night-row14-local-replay-20261204.json）。新窗口继续alias15其余场景，未重跑失败。累计22场景，15复核无问题、7失败；全为范围观察，无新增资格。
+
+### 只读普查元数据修正（12-04 02:45）
+CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。只改readonly_survey.py：从_modules/_parameters/_buffers获取成员，记录实际对象类型，以及精确Tensor/Parameter的shape/dtype/device元数据；不读张量字节，不调用插件property，不调用任意路径。10项普查/审查CPU加4项49目标语义选点检查通过；无设备独立安装、Native符号和请求参数预检通过。night-tools-r7 ZIP SHA a32c718e6fa390b0e5c9279323a716d681601f029ed671f94fca3de9d9e8a215，18个其他工具文件与r6相同，产品未改。仅替换队列父进程：13745→447597，现役窗口range-text-q1796322606607044842、控制器330786和容器身份不变；新队列等待此窗口完成后继续，当前NPU快照仍为r6。记录见night-queue-r5-handover-20261204.json。

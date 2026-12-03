@@ -22,15 +22,45 @@ def native_probe(path,expected,symbols):
             exit_code=result.returncode,symbols=found,stderr=result.stderr.decode(errors='replace')[-2000:],calls_executed=False)
     except subprocess.TimeoutExpired:return dict(status='NEEDS_ADAPTATION',reason='NATIVE_DLOPEN_TIMEOUT',path=str(p))
 
+def registered_member(obj,name):
+    """Read Module registries without calling descriptors or custom __getattr__."""
+    values=vars(obj)
+    for registry in ('_modules','_parameters','_buffers'):
+        entries=values.get(registry,{})
+        if isinstance(entries,dict) and name in entries:return entries[name]
+    value=inspect.getattr_static(obj,name,None)
+    if isinstance(value,property) or inspect.isdatadescriptor(value):return None
+    return value
+
+
+def class_name(obj):return type(obj).__module__+'.'+type(obj).__qualname__
+
+
+def tensor_metadata(value):
+    """Only exact Tensor/Parameter metadata; no storage, CPU copy or data hash."""
+    torch=sys.modules.get('torch')
+    if torch is None or type(value) not in (torch.Tensor,torch.nn.Parameter):
+        return dict(type=class_name(value),metadata_status='UNREVIEWED_TENSOR_TYPE')
+    return dict(type=class_name(value),shape=list(value.shape),dtype=str(value.dtype),
+                device=str(value.device),requires_grad=value.requires_grad,
+                metadata_status='METADATA_ONLY',tensor_bytes_read=False)
+
+
 def inventory(worker):
     modules=[];implementations={}
     for name,module in worker.model_runner.model.named_modules():
-        cls=type(module);record=dict(path=name,type=cls.__module__+'.'+cls.__qualname__,attributes=[])
+        cls=type(module);record=dict(path=name,type=cls.__module__+'.'+cls.__qualname__,attributes=[],objects={},registered_tensors={})
         for attribute in ('quant_method','impl','weight','weight_scale','q_norm','k_norm','qkv_proj','rotary_emb','attn'):
-            value=inspect.getattr_static(module,attribute,None)
+            value=registered_member(module,attribute)
             # Do not invoke descriptors or dereference raw tensor bytes.
             if value is not None:record['attributes'].append(attribute)
-        for obj in (module,getattr(module,'quant_method',None),getattr(module,'impl',None)):
+        for registry in ('_parameters','_buffers'):
+            for attribute,value in vars(module).get(registry,{}).items():
+                if value is not None:record['registered_tensors'][attribute]=dict(registry=registry,**tensor_metadata(value))
+        for attribute in ('quant_method','impl'):
+            value=registered_member(module,attribute)
+            if value is not None:record['objects'][attribute]=class_name(value)
+        for obj in (module,registered_member(module,'quant_method'),registered_member(module,'impl')):
             if obj is None:continue
             kind=type(obj);key=kind.__module__+'.'+kind.__qualname__
             try:

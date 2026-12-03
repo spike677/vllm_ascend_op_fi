@@ -1,0 +1,92 @@
+{
+  "status": "PASSED",
+  "imports": {
+    "night_window": "/night/night_window.py",
+    "range_cases": "/night/range_cases.py",
+    "range_batch_control": "/night/range_batch_control.py",
+    "range_plan": "/night/range_plan.py",
+    "range_probe": "/night/range_probe.py",
+    "readonly_survey": "/night/readonly_survey.py",
+    "readonly_probe": "/night/readonly_probe.py",
+    "kit_extension": "/kit/kit_extension.py",
+    "dcatpfi_reference_host.clients": "/release/reference-host/dcatpfi_reference_host/clients.py",
+    "fault_injection": "/opt/dcat-kit-site/fault_injection/__init__.py",
+    "demoncat.runtime.vllm_ascend.worker_extension.product_host": "/opt/dcat-kit-site/demoncat/runtime/vllm_ascend/worker_extension/product_host.py",
+    "dcatpfi_tools": "/opt/dcat-kit-site/dcatpfi_tools/__init__.py"
+  },
+  "representatives": 20,
+  "native": {
+    "postwrite": {
+      "status": "DIRECTLY_APPLICABLE",
+      "path": "/release/native/libdcat_postwrite.so",
+      "sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+      "exit_code": 0,
+      "symbols": {
+        "dcat_pw_open_stream_v2": true,
+        "dcat_pw_copy_region_v2": true
+      },
+      "stderr": "",
+      "calls_executed": false
+    },
+    "hccl_quant": {
+      "status": "DIRECTLY_APPLICABLE",
+      "path": "/release/native/libblue_hccl_quant.so",
+      "sha256": "e8180591ab91cf848b000636bda6b29e18bd2ebb9341b1dacc21a29573c90e11",
+      "exit_code": 0,
+      "symbols": {
+        "blue_hccl_arm": true,
+        "blue_hccl_disarm": true,
+        "blue_hccl_state": true,
+        "blue_hccl_copy_quantized": true
+      },
+      "stderr": "",
+      "calls_executed": false
+    },
+    "hccl_observe": {
+      "status": "DIRECTLY_APPLICABLE",
+      "path": "/release/native/libhccl_observe.so",
+      "sha256": "dad469b5588a9f44f0709e2c21a7414c51232e973c52bccbc3acb333e9b61676",
+      "exit_code": 0,
+      "symbols": {
+        "HcclAllReduce": true
+      },
+      "stderr": "",
+      "calls_executed": false
+    }
+  },
+  "devices": [],
+  "container_state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-03T18:41:36.855146112Z",
+    "FinishedAt": "2026-12-03T18:43:01.965862372Z"
+  },
+  "zip_sha256": "a32c718e6fa390b0e5c9279323a716d681601f029ed671f94fca3de9d9e8a215",
+  "changed_from_r6": [
+    "readonly_survey.py"
+  ],
+  "originals": {
+    "requests.json": "c7e3d1008a22baa6782e2db31153396f5d26eeba6d810c9d4f3eb9be48ddaa19",
+    "run.sh": "b9d24f174e83523021a15a0877ecbe15c92f269c836ff97a9ed42a4e6a5aac34",
+    "result.json": "c9b822a3827454332b6c295c4ed94a716f23b9487f852cfa29ffaeed81d6bba0",
+    "docker.log": "ce3b22cb6c0281b2186e95203d32602c2d29555233ff5bf6d1c892526534b5f6"
+  },
+  "requests": {
+    "token_counts": {
+      "short": 25,
+      "long": 3650,
+      "long8k": 5610
+    },
+    "visual_schema": "vllm.entrypoints.openai.chat_completion.protocol",
+    "visual_logprobs": true,
+    "visual_top_logprobs": 5,
+    "qualification_granted": false
+  }
+}
