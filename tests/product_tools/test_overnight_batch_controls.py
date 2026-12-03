@@ -14,6 +14,10 @@ class BatchControls(unittest.TestCase):
         self.assertEqual(fault_deltas([],rows(),lambda x:x,enabled=False),[])
         with self.assertRaises(ValueError):fault_deltas([],rows(),lambda x:x,enabled=True)
         with self.assertRaises(ValueError):fault_deltas(rows(),rows(),lambda x:x,enabled=False)
+        doc=dict(status='STRUCTURED_ENABLE_REFUSAL',enable={'exit_code':4},scenario={'concurrency':2},baseline_batch=rows(),baseline_batch_repeat=rows(),off_batch=rows())
+        self.assertEqual(batch_controls(doc),dict(baseline_exact=True,off_exact=True,effects=[]))
+        with self.assertRaises(ValueError):batch_controls(dict(doc,fault=rows()))
+        with self.assertRaises(ValueError):batch_controls(dict(doc,enable={'exit_code':0}))
     def test_two_control_requests_really_overlap_and_keep_ordinals(self):
         lock=threading.Lock();state={'active':0,'peak':0}
         def send(prompt,sampling):

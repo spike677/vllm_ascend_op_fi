@@ -49,8 +49,12 @@ def batch_controls(document):
             raise ValueError('BATCH_CONTROL_RESPONSE_MISSING:'+key)
         return mapping
     baseline=indexed('baseline_batch');repeat=indexed('baseline_batch_repeat')
-    off=indexed('off_batch');fault=indexed('fault')
+    off=indexed('off_batch')
     same=lambda left:all(norm(left[i]['response'])==norm(baseline[i]['response']) for i in range(count))
+    if document.get('status')=='STRUCTURED_ENABLE_REFUSAL' and document.get('enable',{}).get('exit_code')==4:
+        if document.get('fault'):raise ValueError('BATCH_FAULT_RESPONSES_AFTER_ENABLE_REFUSAL')
+        return dict(baseline_exact=same(repeat),off_exact=same(off),effects=[])
+    fault=indexed('fault')
     return dict(baseline_exact=same(repeat),off_exact=same(off),
                 effects=[norm(fault[i]['response'])!=norm(baseline[i]['response'])
                          if 'response' in fault[i] else None for i in range(count)])
@@ -60,6 +64,20 @@ def review(path):
     d=json.loads(path.read_bytes());issues=[];result=dict(mechanism=d['mechanism'],scenario=d['scenario']['name'],
         source=str(path),sha256=sha(path),observed_status=d['status'],qualification_granted=False)
     if 'ended_at' not in d:return dict(result,review='IN_PROGRESS')
+    if d.get('status')=='STRUCTURED_ENABLE_REFUSAL':
+        reply=d.get('enable',{});rows=reply.get('refusals',[]);audit=d.get('audit',[])
+        result['observation_kind']='STRUCTURED_REFUSAL_NO_INJECTION'
+        result['refusal_codes']=reply.get('refusal_codes',[])
+        result['refusals']=rows
+        if (reply.get('exit_code')!=4 or not result['refusal_codes'] or d.get('fault')
+                or sorted(r.get('rank',-1) for r in rows)!=[0,1]
+                or any(r.get('code') not in result['refusal_codes'] for r in rows)):
+            issues.append('STRUCTURED_REFUSAL_RANK_PROOF_INCOMPLETE')
+        if (sorted(r.get('rank',-1) for r in audit)!=[0,1]
+                or any(r.get(k)!=0 for r in audit for k in ('leases','owners','bindings','wrappers'))
+                or d.get('readiness_after_clean',{}).get('ready') is not True
+                or d.get('readiness_after_clean',{}).get('recovery_required') is not False):
+            issues.append('REFUSAL_CLEAN_SERVICE_UNPROVEN')
     if d.get('stop_service'):issues.append('SERVICE_ISOLATED:'+d.get('recovery_error','UNSPECIFIED'))
     fault=[r['response'] for r in d.get('fault',[]) if 'response' in r]
     result['effects']=[norm(r)!=norm(d['baseline']) for r in fault]

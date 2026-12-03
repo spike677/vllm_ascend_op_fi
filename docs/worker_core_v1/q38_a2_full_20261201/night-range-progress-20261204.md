@@ -7,7 +7,7 @@
 | external.row2_faulty_requant | text | 复核完成，接口有变化 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | external.row2_param_perturb | text | 复核完成，接口有变化 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | 3.act_fn_output_mantissa3_round | text | 失败已记录 | 失败已记录 | 复核完成，接口有变化 |
-| external.row6_rope_clip4096 | 8k | 复核完成，接口未知 | 复核完成，接口未知 | 复核完成，接口未知 |
+| external.row6_rope_clip4096 | 8k | 范围拒绝（未注入） | 范围拒绝（未注入） | 范围拒绝（未注入） |
 | 18.api_half | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | external.mlp_output_rows | text | 失败已记录 | 复核完成，接口有变化 | 复核完成，接口有变化 |
 | external.quant_result_saturation | text | 失败已记录 | 失败已记录 | 复核完成，接口有变化 |
