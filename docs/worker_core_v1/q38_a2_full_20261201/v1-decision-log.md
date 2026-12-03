@@ -938,3 +938,9 @@ P5-B 已独立解压核验并推送标签 blue-q38-a2-v1-p5-b-20261203-r1（发�
 仅修演示脚本，改用--write-out检查HTTP状态，正文保存到原输出文件，连接失败保留curl退出码。无设备Linux实际Unix socket的成功、HTTP500及连接失败均验证；预检b1-harness-preflight-r11.json通过，481安装文件一致。新窗口b1-1796294129119685775使用源码清单8c0b0e19bd0c7504d04cbaabedee85b1f143fabd61f8ef4a45bdb1de7ed66b1f。产品候选f3268027未改。
 
 独立离线审查追加每次关闭的双rank八项计数、真实消费者计数、三项恢复结论；changed小于applied允许，失败数、漏rank或未恢复拒绝。这是原件审查加强，不改变本轮设备执行和产品运行时。
+
+### B.1 多请求证据超限
+
+窗口b1-1796294129119685775实际复现18.variance_under4乱码，原4题fault与fault_tf测量完成。但9个请求的status原始回包28,587,023字节，超过公共CLI的16 MiB限制；query与clean前置status均拒绝，故该窗口不能记为通过。随后宿主直接调用现有标准disable/detach，三项恢复全部成功。原件归档SHA dd5262785a8b5d0c57e6aa228794871a8a51bc20a21cc8e84c8a32105f85c384，隔离已解除。
+
+只修改演示宿主传输工具：先保存完整原件，再将逐站点/区域/读取者/方差逐元素明细投影为SHA引用，保留全部请求、rank、八项计数和控制结论。真实原件离线复核显示，最大status/disable视图217091/261330字节，均低于原16 MiB门限。list/enable行为不变。产品候选与机制不改。预检r12只验证了初版数组投影，不作为最终证据；r13使用补齐norm_variance_effect的最终快照，源码清单ed32839c7b5a88a4b68c856404ee12590d09beded487dda0d1ceec543e05200e。

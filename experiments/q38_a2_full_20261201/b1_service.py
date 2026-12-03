@@ -2,6 +2,7 @@
 import contextlib,hashlib,json,os,socket,socketserver,struct,threading,time
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from b1_control_view import cli_view
 
 
 def frontend_entries(document,caps,scenario):
@@ -87,8 +88,12 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                     else:
                         if value.get('action')=='enable' and session.active is None and value.get('mechanism')==name:suite('select',mechanism=name)
                         result=session.dispatch(value,principal=0)
-                    with (root/'product-calls.jsonl').open('a') as log:log.write(json.dumps(dict(session=name,request=value,response=result),ensure_ascii=False)+'\n')
-                self.wfile.write((json.dumps(result,ensure_ascii=False)+'\n').encode())
+                    raw=(json.dumps(dict(session=name,request=value,response=result),ensure_ascii=False)+'\n').encode()
+                    path=root/'product-calls.jsonl'
+                    with path.open('ab') as log:
+                        offset=log.tell();log.write(raw)
+                    view=cli_view(result,dict(path=str(path),byte_offset=offset,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())) if value.get('action') in ('status','disable') else result
+                self.wfile.write((json.dumps(view,ensure_ascii=False)+'\n').encode())
         return ProductHandler
     class EffectHandler(socketserver.BaseRequestHandler):
         def handle(self):serve_connection(self.request,measurement)

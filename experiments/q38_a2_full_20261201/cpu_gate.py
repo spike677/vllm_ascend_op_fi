@@ -57,6 +57,7 @@ modules+=['test_b1_frontend']
 modules+=['test_b1_http']
 modules+=['test_b1_demo_shell']
 modules+=['test_b1_review']
+modules+=['test_b1_control_view']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

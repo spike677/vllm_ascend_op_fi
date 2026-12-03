@@ -30,6 +30,8 @@ A2 上的 910B3 预期登记仅为测试夹具，实际硬件仍如实读取为9
 
 同一推理服务按机制提供独立产品 socket：product-18.sock、product-18-under4.sock、product-14.sock、product-7.sock。它们共享互斥锁和活动故障检查，不能跨 socket 并发开启。开启前以 ready.json 的实际路径为准，不手工拼接旧进程路径。
 
+演示宿主对status/disable使用证据视图：每个请求、每个rank的计数、错误、资格与恢复状态原样保留；sites、events、region_events、readers等逐条明细及norm_variance_effect以原件引用显示。完整响应先写入product-calls.jsonl，CLI携带原件字节区间、SHA与JSON pointer。原件均随包保留，独立审查读取完整原件。此为演示宿主传输层处理，不修改产品文件或放宽16 MiB上限；list/enable不投影。不能把引用条目解释为没有发生事件。
+
 每行顺序：list/show → 标准API基线32token → effect baseline → dcat inject → 标准API故障32token → effect measure → query → clean → health32token → effect report → audit=0。32token演示超过历史4token验证范围，保留范围提示，不扩写历史资格。
 
 测量只提供 baseline、measure、report，绝不调用enable/disable/detach。故障生命周期由独立dcat控制；测量失败保留第一错误、卸载自己的观测器，并提示独立clean。测量窗口由可信宿主独占，不能混入普通用户流量。
