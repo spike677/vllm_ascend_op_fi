@@ -851,3 +851,12 @@ D117工具补充：在试点运行期间核查五类正式收尾字段，发现B
 新候选11d37e51 / 实现1d79ef9f的试点p1-1796270936990519125正常结束，exit0、隔离撤销。row2、external.module_input_gain、18.api_half 三条真实原件链均通过已有最终发布门禁，review.json SHA fff014bb020b3a58fa90044a5f61d1e61d1cb3a7237d3c2dc76f584be76c2430；真实消费者、逐rank计数、完整logits/hidden/hit精确等价、OFF/health及资源清零、前后无许可审计全部闭合。前述v2/v1准入缺口均已实际越过。
 
 不等待其他profile预检：队列已立即启动文本36窗口p1-1796272058178677907，全部使用同一候选、同一正式登记文件。六路径预检已完成。本轮为每项新单循环，不用三试点替代文本计划里的对应项；之后B8、8K、视觉9、通信2、大配置dcat、P5-B继续。当前只标试点通过，不标49项全部通过。
+
+
+## D119 P5-B 登记保持实际测试 authority，离线汇总不提前授予资格（2026-12-03）
+
+文本36仍在p1-1796272058178677907运行，不改运行快照。提前准备assemble_r7_records和r7_frontend_binding：只有五窗口36+1+1+9+2全部完成、隔离撤销、完整链复核通过，才生成49项L3/台账/census/效果；未齐时在创建输出前拒绝，已用当前运行状态实测该负例。
+
+正式authority保留实测文件SHA827593faeead716a6129d5e14fb29825461ed1899924f0d15be62e20c3ae090a，不在收尾时重新编译成未实测的新身份。最终frontend在复核完整链后，逐项关联实际capabilities中的admission_record_sha256及前后无许可审计。普通能力有显式rank；持久能力原capability字典没有rank，冻结的PersistentProductClient.capabilities已逐个按完整Worker身份匹配广播回包，离线工具同时核对scalar的worker_identity和workers，并明确记录此来源，不给原件补rank。三项试点原件token均一致；4项新CPU测试含混模式、缺rank、SHA漂移、Worker身份重复和跨机制借用拒绝，配合已有formal_probe共9项通过。
+
+大配置工具另存baseline/fault/OFF/health的实际API响应与每个故障响应的choices比较；必须有可见API差异及OFF/health精确一致，不能只凭布尔摘要。该项为工具取证补齐，正式产品仍为11d37e51/1d79ef9f，当前文本运行不变；大配置尚未启动，不冒充已通过。黄区审视包仍等P5-B统一更新。

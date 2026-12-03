@@ -45,7 +45,16 @@ def run(*,ex,suite,persistent,send,canary,state,root):
             return dict(replies=replies,queue=observed,status=client.status())
         result=cli_run(Path(root)/('formal-large-'+name),client,infer,lambda:suite('audit'),formal_l3_path='/source/formal/candidate-frontend-l3.json')
         off=send(prompt,sampling);health=send(prompt,sampling)
+        result['responses']=dict(baseline=baseline,off=off,health=health)
+        result['effect_comparison']=dict(
+            kind='API_CHOICES_WITH_TOKEN_LOGPROBS_NOT_FULL_LOGITS',
+            fault_differs=[reply['choices']!=baseline['choices'] for reply in result['real_request']['replies']])
+        (Path(root)/('formal-large-'+name)/'responses.json').write_text(json.dumps(
+            dict(prompt=prompt,sampling=sampling,responses=result['responses'],
+                 fault=result['real_request']['replies'],effect_comparison=result['effect_comparison']),
+            ensure_ascii=False,indent=2)+'\n')
         if baseline['choices']!=off['choices'] or off['choices']!=health['choices']:raise ValueError('FORMAL_LARGE_OFF_HEALTH_NOT_EXACT')
+        if not all(result['effect_comparison']['fault_differs']):raise ValueError('FORMAL_LARGE_EFFECT_NOT_OBSERVED')
         result.update(off_health_exact=True,generation_tokens=6,queue=observed,no_permit=suite('formal_audit'))
         if any(r['permit_present'] for r in result['no_permit']):raise ValueError('FORMAL_LARGE_PERMIT_PRESENT')
         results.append(result)
