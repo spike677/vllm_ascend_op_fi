@@ -51,6 +51,9 @@ checks.append('real-curl-body-http-and-transport-failure')
 view_test=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('test_b1_control_view'))
 assert view_test.testsRun==2 and view_test.wasSuccessful()
 checks.append('bounded-control-view-preserves-counts-failure-and-recovery')
+archive_test=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('test_b1_measurement_archive'))
+assert archive_test.testsRun==1 and archive_test.wasSuccessful()
+checks.append('measurement-control-archive-preserves-numeric-objects')
 for name in ('dcat','dcatpfi-registry','demo.sh'):
  path=root/'tools/legacy-cfe-bin'/name;assert b'\\r' not in path.read_bytes();subprocess.run(['/bin/sh','-n',str(path)],check=True);checks.append('shell:'+name)
 for module in ('dcatpfi_tools.legacy_entry','dcatpfi_effect.host','demoncat.runtime.vllm_ascend.worker_extension.product_host'):

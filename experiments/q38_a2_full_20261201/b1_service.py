@@ -3,6 +3,7 @@ import contextlib,hashlib,json,os,socket,socketserver,struct,threading,time
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from b1_control_view import cli_view
+from b1_measurement_archive import ArchivedMeasurement
 
 
 def frontend_entries(document,caps,scenario):
@@ -96,7 +97,8 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                 self.wfile.write((json.dumps(view,ensure_ascii=False)+'\n').encode())
         return ProductHandler
     class EffectHandler(socketserver.BaseRequestHandler):
-        def handle(self):serve_connection(self.request,measurement)
+        def handle(self):serve_connection(self.request,measurement_endpoint)
+    measurement_endpoint=ArchivedMeasurement(measurement,root)
     class HTTPHandler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
         def send_json(self,code,value):

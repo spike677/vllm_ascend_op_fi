@@ -33,6 +33,8 @@ A2 上的 910B3 预期登记仅为测试夹具，实际硬件仍如实读取为9
 
 演示宿主对status/disable使用证据视图：每个请求、每个rank的计数、错误、资格与恢复状态原样保留；sites、events、region_events、readers等逐条明细及norm_variance_effect以原件引用显示。完整响应先写入product-calls.jsonl，CLI携带原件字节区间、SHA与JSON pointer。原件均随包保留，独立审查读取完整原件。此为演示宿主传输层处理，不修改产品文件或放宽16 MiB上限；list/enable不投影。不能把引用条目解释为没有发生事件。
 
+测量端的控制trace也单独保存在measurement-control目录，报告中的control_evidence给出相对路径、字节数和SHA。record（包含逐位置统计、引用token、原件指纹）与summary不投影、不重算，直接透传原工具对象。此处理避免重复的控制证据超过测量接口32 MiB上限；四个wheel和数值算法均不变。完整控制trace包含测量身份、各阶段与清理结果，独立审查校验原件SHA、owner、mechanism及清理结论。
+
 每行顺序：list/show → 标准API基线32token → effect baseline → dcat inject → 标准API故障32token → effect measure → query → clean → health32token → effect report → audit=0。32token演示超过历史4token验证范围，保留范围提示，不扩写历史资格。
 
 测量只提供 baseline、measure、report，绝不调用enable/disable/detach。故障生命周期由独立dcat控制；测量失败保留第一错误、卸载自己的观测器，并提示独立clean。测量窗口由可信宿主独占，不能混入普通用户流量。

@@ -944,3 +944,9 @@ P5-B 已独立解压核验并推送标签 blue-q38-a2-v1-p5-b-20261203-r1（发�
 窗口b1-1796294129119685775实际复现18.variance_under4乱码，原4题fault与fault_tf测量完成。但9个请求的status原始回包28,587,023字节，超过公共CLI的16 MiB限制；query与clean前置status均拒绝，故该窗口不能记为通过。随后宿主直接调用现有标准disable/detach，三项恢复全部成功。原件归档SHA dd5262785a8b5d0c57e6aa228794871a8a51bc20a21cc8e84c8a32105f85c384，隔离已解除。
 
 只修改演示宿主传输工具：先保存完整原件，再将逐站点/区域/读取者/方差逐元素明细投影为SHA引用，保留全部请求、rank、八项计数和控制结论。真实原件离线复核显示，最大status/disable视图217091/261330字节，均低于原16 MiB门限。list/enable行为不变。产品候选与机制不改。预检r12只验证了初版数组投影，不作为最终证据；r13使用补齐norm_variance_effect的最终快照，源码清单ed32839c7b5a88a4b68c856404ee12590d09beded487dda0d1ceec543e05200e。
+
+### B.1 测量控制trace独立归档
+
+窗口b1-1796295241341692635证明上项CLI修正有效：under4乱码、query、clean、健康回答恢复均已完成；随后测量报告重复携带大控制trace，触发独立32 MiB上限EFFECT_RESPONSE_BUDGET_EXCEEDED。该窗口仍记失败，原件SHA 44ec0209734fe42bc03e42588f220f5f187c64fcecfc65389d573a015f906b0b，未给最终资格。
+
+在演示宿主新增ArchivedMeasurement，只把控制trace完整落盘并以SHA引用返回；record/summary仍是原工具对象，无重算、舍入或数值变化。失败时保留首次错误和清理结论，完整trace也落盘。原三个产品wheel、可选测量wheel与机制文件均未改。最终CPU755项（753通过、2既有跳过），无设备预检r14通过。窗口b1-1796296136747011229使用源码清单fa97ebe117c19e1c2e01ccf2b1a0df78a5d3d8d4eea74b619f67947f1ec91057；此后运行快照不改。

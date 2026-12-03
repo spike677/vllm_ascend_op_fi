@@ -75,6 +75,10 @@ def check(root,registration):
             current=load(directory/'measurement-report.json')
             require(current['exit_code']==0 and current['result']['status']=='MEASURED','B1_MEASUREMENT_FAILED')
             value=current['result'];name=value['record']['mechanism']
+            control=value['control_evidence']
+            require(control.get('kind')=='ARCHIVED_ORIGINAL_CONTROL_TRACE','B1_MEASUREMENT_CONTROL_ARCHIVE_REQUIRED')
+            trace=checked(base,control)
+            require(trace['mechanism']==name and trace['owner']==value['record']['owner'] and not trace['cleanup'],'B1_MEASUREMENT_CONTROL_IDENTITY_OR_CLEANUP')
             old=checked(registration,effects[name]['historical_acceptance_scalar'])
             comparison=exact_validation(value['record'],historical_four_view(old))
             comparison['historical_original']=effects[name]['historical_acceptance_scalar']
