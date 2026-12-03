@@ -53,8 +53,12 @@ def assemble(state_path, provenance, authority, output):
     if output.exists():
         raise ValueError('NEW_P5_B_RECORDS_DIRECTORY_REQUIRED')
     output.mkdir(parents=True)
+    # The live runner may still be advancing the large smoke. Preserve this
+    # exact observation instead of referencing its subsequently mutable state.
+    save(output / 'sequence-snapshot.json', state)
+    state_ref = ref(output / 'sequence-snapshot.json')
     index = dict(status='ALL_49_R7_ACTUAL_FINAL_CHAINS_VERIFIED', implementation_sha256=impl,
-                 sequence_state=ref(state_path), windows=windows, items=items)
+                 sequence_state=state_ref, windows=windows, items=items)
     save(output / 'final-bundle-index.json', index)
     reg = output / 'registration'
     result = register([REPO / i['bundle'] for i in items], impl,
@@ -72,6 +76,9 @@ def assemble(state_path, provenance, authority, output):
         chain = checked(reg, record['release_chain'])
         env = checked(reg, chain['final_environment'])
         scalar = checked(reg, chain['final_cycle'])
+        acceptance = checked(reg, chain['acceptance_record'])
+        consistency = checked(reg, acceptance['consistency'])
+        original_scalar = checked(reg, consistency['cycles'][0])
         if env['profile'] != spec['profile']:
             raise ValueError('R7_PROFILE_PLAN_MISMATCH:' + name)
         rows.append(dict(mechanism=name, status='FORMAL_PASS', qualification_granted=True,
@@ -84,6 +91,9 @@ def assemble(state_path, provenance, authority, output):
             scope='BLUE_A2_026_QWEN38_W8A8_TP2_EAGER_REGISTERED_IDENTITY'))
         effects.append(dict(mechanism=name, status='FORMAL_PASS', effect=summarize(scalar),
             scalar_original=chain['final_cycle'], sampling=scalar.get('sampling'),
+            historical_acceptance_effect=summarize(original_scalar),
+            historical_acceptance_scalar=consistency['cycles'][0],
+            historical_metrics_note='Historical teacher-forced metrics are not new R7 measurements; alias15 fault values need not repeat',
             effect_grade=None, grade_policy='E0_ONLY_NO_E1_E4',
             scope='R7_NEW_PROCESS_NO_PERMIT_CYCLE; historical three-cycle evidence stays in release_chain',
             truncated_answer_accuracy_not_claimed=True))
@@ -109,7 +119,7 @@ def assemble(state_path, provenance, authority, output):
                            formal_rows=sum(bool(r.get('formal_qualification')) for r in ledger['rows']))
     save(reg / '41-row-ledger.json', ledger)
     result.update(binding=binding, counts=counts, actual_new_process_runs=49,
-                  source=ref(provenance), state=ref(state_path), large_smoke='SEPARATE_REVIEW_REQUIRED')
+                  source=ref(provenance), state=state_ref, large_smoke='SEPARATE_REVIEW_REQUIRED')
     save(output / 'registration-review.json', result)
     return result
 
