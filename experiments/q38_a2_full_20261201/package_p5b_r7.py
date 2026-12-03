@@ -119,7 +119,7 @@ def package(records, large, output, archive, delivery_tag):
         scope='A2 Ascend910B4 / CANN9.1 / vLLM0.26 / Qwen3.8 W8A8 / TP2 eager; actual identities required',
         historical_acceptance='R6 acceptance frontend preserved byte-for-byte for syntax history; not R7 qualification',
         formal_qualification='49 current R7 no-permit cycles joined to original three-cycle acceptance',
-        next_wait='Yellow ELF grammar confirmation and owner screenshots; no A3/V4 qualification')
+        next_wait='Yellow six-command evidence received; B.1 host demonstration and owner screenshots follow; no A3/V4 qualification')
     save(output / 'manifest.json', manifest)
     (output / 'SHA256SUMS').write_text(''.join(r['sha256'] + '  ' + r['path'] + '\n' for r in files)
         + sha(output / 'manifest.json') + '  manifest.json\n', encoding='utf8', newline='\n')

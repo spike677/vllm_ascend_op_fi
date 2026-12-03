@@ -35,9 +35,12 @@ def generate(registration, output):
         '2. 可信部署初始化器按主包 r7-formal-integration.md 安装固定 SHA 的 formal-registry.json。'
         '宿主保留鉴权；CLI 不创建信任、不能安装验收许可或登记。',
         '3. 设置 `DCAT_L3=/可信目录/l3.json`、`DCAT_SOCKET=/可信会话/session.sock`，'
-        '将 registered.cfe 交给已有 ELF 的配置入口。这里不虚构 ELF 启动选项。',
+        '将 registered.cfe 放在补丁旧版入口同目录，使用宿主绝对路径 '
+        '`/opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat/dcat "<cmd>"`。'
+        '不覆盖 /usr/local/bin/dcat；宿主 registry 通过可信 Unix socket 连接容器服务。',
         '4. 正式组合使用 PRODUCT_REGISTERED，不安装临时验收许可；身份不匹配应被拒绝。'
-        '黄区的实际语法确认和负责人演示仍单独等待，不把这份格式审视当成 A3 验收。', '',
+        '黄区六条原文及49项命令证据已收到，不再等待补命令证据；负责人演示在B.1后进行。'
+        '不把这份格式审视当成 A3 验收。', '',
         '同一真实服务执行：`list fault` → `show <机制>` → 基线推理 → `inject <机制>` → '
         '故障推理 → `query <机制>` → `clean <机制>` → OFF/health 和 audit。', '',
         '普通请求经过可信宿主 request() 排队；B8 保留真实并发。不得绕过宿主访问私有后端。', '',
@@ -76,7 +79,7 @@ def generate(registration, output):
     (output / 'commands-49.md').write_text('\n'.join(lines), encoding='utf8', newline='\n')
     proof = dict(status='P5_B_49_NAME_SYNTAX_REVIEW_ONLY', records=49,
         authority_registry_sha256=authority_sha, a3_qualification_granted=False,
-        awaiting='YELLOW_ELF_SYNTAX_CONFIRMATION_BEFORE_DEMONSTRATION',
+        awaiting='B1_HOST_DEMONSTRATION; YELLOW_COMMAND_EVIDENCE_ALREADY_RECEIVED',
         files={p.name: sha_file(p) for p in output.iterdir() if p.is_file()},
         generator_sha256=sha_file(__file__))
     (output / 'review-manifest.json').write_text(json.dumps(proof, ensure_ascii=False, indent=2) + '\n', encoding='utf8', newline='\n')

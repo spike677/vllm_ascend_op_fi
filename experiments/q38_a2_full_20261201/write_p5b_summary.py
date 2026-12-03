@@ -63,7 +63,7 @@ def write(records, large, tag):
         '- 持久计数按原事务单位保留，不当作每次模型前向；changed_elements独立，changed<applied允许，eligible失败不能豁免。LM-head非词表所属rank不补写入。',
         '- A/B只覆盖已证明的失败边界：row2后置B、row14 int8 token post后置A/B；其余不能证明合法返回/同步/恢复则C。正常注入通过不等于所有错误可续跑。C对外不可用、拒绝普通请求和enable，可能引擎退出；只通过重建服务解除。',
         '- 33、34仍按D103暂缓；8/13需V4路由语义；29等后续任务不并入本包。', '',
-        '黄区审视包已统一49项，供其自有ELF校验格式、CFE和提示。下一步等待黄区语法确认及负责人演示/截图；'
+        '黄区审视包已统一49项；黄区六条命令原文已收到，无需再补命令证据。下一步是B.1宿主模拟入口演练及负责人演示/截图；'
         '本包实测为Python兼容CLI，不声称已经测试黄区ELF。', '']
     target = DOCS / 'P5-B-one-page-summary.md'
     target.write_text('\n'.join(lines), encoding='utf8', newline='\n')
