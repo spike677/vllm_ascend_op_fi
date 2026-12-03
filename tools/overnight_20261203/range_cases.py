@@ -3,7 +3,7 @@ import json,os,threading,time,traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from range_plan import scenarios
-from range_batch_control import concurrent_control,paired_deltas,controls_equal
+from range_batch_control import concurrent_control,paired_deltas,controls_equal,fault_deltas
 
 SHORT='List the integers from 1 to 100 in order, separated by commas. Continue until the list is complete.'
 LONG=('The blue notebook contains observations of rain, clouds, rivers and forests. '*260)+ '\nSummarize the notebook in one sentence.'
@@ -54,7 +54,9 @@ def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
                 client=PersistentProductClient(ex,config,operator='v2-example',ingress=gate,run_canary=canary_run,canary_request={'tokens':4},
                     control_boundary=lambda owner,snapshot:persistent('boundary',dict(owner=owner,snapshot=snapshot)),timeout=120,evidence_root=folder/'reference-evidence')
             else:
-                client=ProductClient(ex,config,profile=name,operator='product-acceptance',run_canary=lambda:send(canary,canary_settings(name)),drain=lambda:None,timeout=120,evidence_root=folder/'reference-evidence')
+                from range_batch_bootstrap import run_canaries
+                canary_run=(lambda:run_canaries(send,canary)) if name=='quant.batch_shared_scale' else (lambda:send(canary,canary_settings(name)))
+                client=ProductClient(ex,config,profile=name,operator='product-acceptance',run_canary=canary_run,drain=lambda:None,timeout=120,evidence_root=folder/'reference-evidence')
             session=ReferenceSession({name:client},authorize_operator=lambda uid,action:uid==0)
             prompt=(LONG_8K if item['profile']=='8k' else LONG) if scenario['long_prompt'] else SHORT
             sampling=sampling_settings(name,scenario)
@@ -111,7 +113,7 @@ def run(*,ex,suite,persistent,send,canary,state,root,names,plan):
                         record['off_batch']=concurrent_control(send,prompt,sampling,scenario['concurrency'])
                         record['off']=record['off_batch'][0]['response']
                         record['off_exact']=controls_equal(record['off_batch'],record['baseline_batch'],choices)
-                        record['effects']=paired_deltas(record.get('fault',[]),record['baseline_batch'],choices)
+                        record['effects']=fault_deltas(record.get('fault',[]),record['baseline_batch'],choices,enabled=record.get('enable',{}).get('exit_code')==0)
                         if not record['baseline_batch_exact']:record['effect_comparison']='CONCURRENT_BASELINE_UNSTABLE_NO_CAUSAL_CLAIM'
                     else:
                         record['off']=send(prompt,sampling)

@@ -2,6 +2,7 @@
 import argparse,json,subprocess,sys,time
 from pathlib import Path
 from datetime import datetime,timezone
+from range_evidence import invalid_batch_attempt
 ROOT=Path('/home/dcat-overnight-20261203')
 def now():return datetime.now(timezone.utc).isoformat()
 def save(p,d):
@@ -12,7 +13,7 @@ def evidence():
         p=Path(row['root'])/'service/range-summary.json'
         if p.exists():
             for item in json.loads(p.read_bytes())['items']:
-                if 'scenario' in item:result.add((item['mechanism'],item['scenario']))
+                if 'scenario' in item and not invalid_batch_attempt(row['root'],item):result.add((item['mechanism'],item['scenario']))
     return result
 def run(root,source):
     import os

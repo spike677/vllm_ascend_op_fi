@@ -1,0 +1,92 @@
+{
+  "schema": "dcat.night.window.independent-review.v1",
+  "archive_sha256": "47caf75451be39df207644e53cf06051c5573d67073fbd3af5ed9ee1dde29309",
+  "files_verified": 39,
+  "window": {
+    "schema": "dcat.night.window.v1",
+    "kind": "range",
+    "profile": "b8",
+    "status": "FAILED",
+    "started_at": "2026-12-03T20:34:32.942434+00:00",
+    "home_free_before": 157547913216,
+    "tool_manifest_sha256": "44540bca4ddec0f773b65ff6f8f572b0971b3edf8aa3b670adec2cdf803dbed7",
+    "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+    "steps": [
+      {
+        "time": "2026-12-03T20:34:50.207500+00:00",
+        "service_status": "STARTING"
+      },
+      {
+        "time": "2026-12-03T20:39:02.999841+00:00",
+        "service_status": "SERVING"
+      },
+      {
+        "time": "2026-12-03T20:42:05.077809+00:00",
+        "service_status": "FAILED"
+      }
+    ],
+    "container_id": "a10b2b6395bdb316e4fb684ccb39b541e6e20864477328236a8998e87929a18e",
+    "service_status": "FAILED",
+    "container_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 1,
+      "Error": "",
+      "StartedAt": "2026-12-03T20:34:34.936398886Z",
+      "FinishedAt": "2026-12-03T20:42:02.670690174Z"
+    },
+    "ended_at": "2026-12-03T20:42:05.411114+00:00",
+    "isolation_removed": true,
+    "originals_preserved": true
+  },
+  "items": [
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "scenario": "concurrent2",
+      "source": "/home/dcat-overnight-20261203/range-b8-q1796330070687885329/service/range-quant.batch_shared_scale-concurrent2/result.json",
+      "sha256": "418194c019b4485ae9d383ac4af286ad8e3dda5d1c3fb85fa41c28b3f6264ec9",
+      "observed_status": "STRUCTURED_ENABLE_REFUSAL",
+      "qualification_granted": false,
+      "effects": [],
+      "usage": [],
+      "effect_comparison": "CONCURRENT_CONTROL_UNPROVEN",
+      "review": "ISSUES_RECORDED",
+      "issues": [
+        "SERVICE_ISOLATED:ValueError('CONCURRENT_CONTROL_GROUP_MISMATCH')",
+        "BATCH_CONTROL_GROUP_INCOMPLETE:fault",
+        "OFF_NOT_EXACT",
+        "HEALTH_NOT_EXACT"
+      ]
+    },
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "scenario": "generation256",
+      "source": "/home/dcat-overnight-20261203/range-b8-q1796330070687885329/service/range-quant.batch_shared_scale-generation256/result.json",
+      "sha256": "56afe089e42fde6dcabc2c333f8dc455fc74dab83ff0b2a26b42eded807c707f",
+      "observed_status": "STRUCTURED_ENABLE_REFUSAL",
+      "qualification_granted": false,
+      "effects": [],
+      "usage": [],
+      "review": "OBSERVATION_REVIEWED",
+      "issues": []
+    },
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "scenario": "long_prompt",
+      "source": "/home/dcat-overnight-20261203/range-b8-q1796330070687885329/service/range-quant.batch_shared_scale-long_prompt/result.json",
+      "sha256": "4e1cdf1dcca20505fe14e4994180a8761dd72cd6ae35b5d1975d5d39d5c02976",
+      "observed_status": "STRUCTURED_ENABLE_REFUSAL",
+      "qualification_granted": false,
+      "effects": [],
+      "usage": [],
+      "review": "OBSERVATION_REVIEWED",
+      "issues": []
+    }
+  ],
+  "qualification_granted": false
+}

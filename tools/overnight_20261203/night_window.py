@@ -2,6 +2,7 @@
 import argparse,hashlib,json,os,re,shutil,signal,subprocess,sys,time,traceback
 from datetime import datetime,timezone
 from pathlib import Path
+from range_evidence import invalid_batch_attempt
 
 ROOT=Path('/home/dcat-overnight-20261203')
 IMAGE='sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702'
@@ -69,7 +70,7 @@ def run(window,kind,profile,source):
         for previous in ledger['windows']:
             result=Path(previous['root'])/'service/range-summary.json'
             if result.exists():
-                completed.extend([r['mechanism'],r['scenario']] for r in json.loads(result.read_bytes())['items'] if 'scenario' in r)
+                completed.extend([r['mechanism'],r['scenario']] for r in json.loads(result.read_bytes())['items'] if 'scenario' in r and not invalid_batch_attempt(previous['root'],r))
         env=dict(NIGHT_COMPLETED_CASES=json.dumps(completed),KIT_TRUSTED_DEDICATED='1',KIT_PHYSICAL_CARDS='[2,5]',KIT_AUTHORITY_SOURCE='BLUE_COMBINATION',
             KIT_REGISTRY_SHA=sha(release/'registration/formal-registry.json'),KIT_SOCKET_ROOT='/night-sockets',KIT_WINDOW_SECONDS='7000',KIT_PORT='18937',
             KIT_MAX_MODEL_LEN='8192',KIT_MAX_BATCHED_TOKENS='1024',KIT_MAX_NUM_SEQS='8' if profile=='b8' else '2',KIT_MEMORY_UTILIZATION='0.8',

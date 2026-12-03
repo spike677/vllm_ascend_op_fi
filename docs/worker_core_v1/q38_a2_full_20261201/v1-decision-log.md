@@ -1124,3 +1124,13 @@ CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。
 ## 12-04 04:36：文本范围观察完成，切换 B8
 
 第16窗口63个原件SHA通过本地独立复算，归档SHA256 a70f16d0e4e469e6ef6aa24db327ac8e9643e7d6ed37c91a219b4743d59b6060。41的256-token请求每rank16个站点各256步，observed=4096、eligible/applied/changed/consumed/restored=4080、failed=0；首步16次属于PREFILL_DIRECT_KV_NOT_PAGED_DECODE，不是漏注。双提交每rank128次观察、96次注入，两个真实请求各4步，宿主最大同时进入1，不能宣称模型并发。两场景返回接口均发生变化，字节/金丝雀/资源清零、OFF和health对照均通过。文本13代表项×3共39场景已完成；25场景复核无问题、14失败/无效。继续B8→8K→视觉→通信；不改变任何资格或发布字节。
+
+## 12-04 04:50：修复夜间 B8 工具配置，保持产品冻结
+
+第17窗口三个场景均在enable被CONTINUOUS_BOUNDED_TOKEN_PROMPTS_REQUIRED拒绝，原因是夜间工具借用了只收一份金丝雀的shared-profile bootstrap；Batch要求2–8份不同prompt。三份原件审计均证明两rank leases/owners/bindings/wrappers=0，readiness正常，没有fault请求。双请求场景的收尾还错误地把不存在的fault组与baseline比较，报CONCURRENT_CONTROL_GROUP_MISMATCH；这也属于工具问题，不是产品恢复失败。归档39文件SHA全部匹配，archive=47caf75451be39df207644e53cf06051c5573d67073fbd3af5ed9ee1dde29309。
+
+仅夜间工具增加可信B8配置入口，使用已发布configure_product_profiles和两个实际捕获、跨rank相同的金丝雀，逐条发送；不改Kit、Worker、机制、许可或冻结ZIP。修正版13项CPU、同镜像无设备安装/导入、可信配置模拟、Native三库符号检查通过。工具r10 ZIP SHA=af1e3a5310df01b3d11b5fe434daabb25ca3f6dd0a34fa065a5cfb30223e1691；相对r8仅5个工具文件变化、3个工具文件新增，其他14个相同。r9中间预检不代替r10结果。
+
+原窗口全部保留；队列仅对这个精确窗口且证明从未注入的三条记录标为工具无效，其他失败不自动重跑。04:49切换队列控制器至night-queue-r7，保留正在运行的8K子窗口，结束后再补跑B8。源产品字节和资格不变。8K的ROW6_REVIEWED_A2_8K_DEPLOYMENT_REQUIRED则是明确范围限制（要求8192 batched/1 seq，本轮1024 batched/2 seq），不与B8工具错误混淆。
+
+第18窗口8K三场景均因ROW6_REVIEWED_A2_8K_DEPLOYMENT_REQUIRED在两rank enable拒绝，exit4；无fault请求，审计清零、OFF/health一致。39原件本地重放SHA通过，归档cfdca963069650ef391107ea7dac00e96a6eb29a3c3cd795bf501897a7d17788。它们证明配置边界拒绝行为，不是第6行在扩大配置上可注入的证明。新B8窗口range-b8-q1796330977854205092使用r10工具；未沿用旧工具无效结果。

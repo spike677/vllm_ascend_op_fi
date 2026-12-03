@@ -37,3 +37,10 @@ def paired_deltas(actual, baseline, normalize):
 def controls_equal(actual, baseline, normalize):
     values = paired_deltas(actual, baseline, normalize)
     return bool(values) and all(v is False for v in values)
+
+
+def fault_deltas(actual, baseline, normalize, *, enabled):
+    if not enabled:
+        if actual:raise ValueError('FAULT_RESPONSES_WITHOUT_ENABLE')
+        return []  # Refusal has no fault response; still compare OFF separately.
+    return paired_deltas(actual, baseline, normalize)

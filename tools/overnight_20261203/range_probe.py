@@ -31,7 +31,7 @@ def run():
             '--enforce-eager','--no-enable-prefix-caching','--no-async-scheduling','--enable-chunked-prefill',
             '--max-num-batched-tokens',os.environ['KIT_MAX_BATCHED_TOKENS'],'--max-model-len',os.environ['KIT_MAX_MODEL_LEN'],
             '--max-num-seqs',os.environ['KIT_MAX_NUM_SEQS'],'--block-size','128','--gpu-memory-utilization',os.environ['KIT_MEMORY_UTILIZATION'],
-            '--seed','42','--trust-remote-code','--worker-extension-cls','kit_extension.KitExtension','--limit-mm-per-prompt','{"image":0,"video":0}']
+            '--seed','42','--trust-remote-code','--worker-extension-cls','range_extension.RangeExtension' if task_profile=='b8' else 'kit_extension.KitExtension','--limit-mm-per-prompt','{"image":0,"video":0}']
         if task_profile=='vision':
             command[-1]='{"image":1,"video":0}'
             command+=['--mm-processor-cache-gb','0','--mm-encoder-tp-mode','weights','--mm-processor-kwargs','{"min_pixels":4096,"max_pixels":16384}']
@@ -86,14 +86,20 @@ def run():
             finally:
                 with request_lock:state['pending']-=1
         canary='Describe this image briefly.' if images else 'Explain briefly why the sky appears blue.'
-        boot('capture_start');send(canary);captured=boot('capture_stop')
+        boot('capture_start')
+        if task_profile=='b8':
+            from range_batch_bootstrap import run_canaries
+            run_canaries(send,canary)
+        else:send(canary)
+        captured=boot('capture_stop')
         if len(captured)!=2 or [r['tokens'] for r in captured[0]]!=[r['tokens'] for r in captured[1]]:
             raise ValueError('KIT_CANARY_RANK_MAPPING')
         ex.collective_rpc('demoncat_persistent_census',args=('start',));send(canary)
         census=ex.collective_rpc('demoncat_persistent_census',args=('stop',))
         (root/'census.json').write_text(json.dumps(census,ensure_ascii=False,indent=2)+'\n')
         native=Path('/source/native/libdcat_postwrite.so')
-        report['configuration']=kit('configure',dict(mechanisms=names,censuses=census,canary_tokens=captured[0][0]['tokens'],
+        actual_canaries=[r['tokens'] for r in captured[0]] if task_profile=='b8' else captured[0][0]['tokens']
+        report['configuration']=kit('configure',dict(mechanisms=names,censuses=census,canary_tokens=actual_canaries,
             native_library=str(native),native_sha256=hashlib.sha256(native.read_bytes()).hexdigest()))
         report['unavailable']=unavailable;report['formal_before']=suite('formal_audit')
         if any(r['permit_present'] for r in report['formal_before']):raise ValueError('KIT_PERMIT_PRESENT')

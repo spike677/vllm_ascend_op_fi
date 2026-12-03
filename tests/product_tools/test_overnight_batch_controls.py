@@ -1,7 +1,7 @@
 import sys,threading,time,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools/overnight_20261203'))
-from range_batch_control import concurrent_control,paired_deltas,controls_equal
+from range_batch_control import concurrent_control,paired_deltas,controls_equal,fault_deltas
 from review_range import batch_controls
 
 
@@ -10,6 +10,10 @@ def rows():return [dict(index=0,response=response('a')),dict(index=1,response=re
 
 
 class BatchControls(unittest.TestCase):
+    def test_refusal_has_no_fault_group_but_enabled_missing_group_is_error(self):
+        self.assertEqual(fault_deltas([],rows(),lambda x:x,enabled=False),[])
+        with self.assertRaises(ValueError):fault_deltas([],rows(),lambda x:x,enabled=True)
+        with self.assertRaises(ValueError):fault_deltas(rows(),rows(),lambda x:x,enabled=False)
     def test_two_control_requests_really_overlap_and_keep_ordinals(self):
         lock=threading.Lock();state={'active':0,'peak':0}
         def send(prompt,sampling):
