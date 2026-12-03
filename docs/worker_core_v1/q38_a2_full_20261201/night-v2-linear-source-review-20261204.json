@@ -1,0 +1,78 @@
+{
+  "source_files": [
+    {
+      "file": "ascend-linear.py",
+      "sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95",
+      "classes": {
+        "AscendUnquantizedLinearMethod": [
+          "UnquantizedLinearMethod"
+        ],
+        "AscendLinearBase": [
+          "LinearBase"
+        ],
+        "AscendQKVParallelLinear": [
+          "QKVParallelLinear"
+        ],
+        "AscendMergedColumnParallelLinear": [
+          "MergedColumnParallelLinear"
+        ],
+        "AscendRowParallelLinear": [
+          "RowParallelLinear"
+        ],
+        "AscendColumnParallelLinear": [
+          "ColumnParallelLinear"
+        ],
+        "AscendReplicatedLinear": [
+          "ReplicatedLinear"
+        ]
+      }
+    },
+    {
+      "file": "gate-linear.py",
+      "sha256": "191a894ff63e94fda4034863096edb7006fec17b36cbc993eed2c5bf2799e7f1",
+      "classes": {
+        "AscendGateLinear": [
+          "GateLinear"
+        ]
+      }
+    },
+    {
+      "file": "vllm-linear.py",
+      "sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44",
+      "classes": {
+        "LinearMethodBase": [
+          "QuantizeMethodBase"
+        ],
+        "UnquantizedLinearMethod": [
+          "LinearMethodBase"
+        ],
+        "LinearBase": [
+          "PluggableLayer"
+        ],
+        "ReplicatedLinear": [
+          "LinearBase"
+        ],
+        "ColumnParallelLinear": [
+          "LinearBase"
+        ],
+        "MergedColumnParallelLinear": [
+          "ColumnParallelLinear"
+        ],
+        "QKVParallelLinear": [
+          "ColumnParallelLinear"
+        ],
+        "MinimaxM3QKVParallelLinearWithIndexer": [
+          "QKVParallelLinear"
+        ],
+        "RowParallelLinear": [
+          "LinearBase"
+        ]
+      }
+    }
+  ],
+  "mechanism": "39.output_proxy",
+  "site_selector": "isinstance(module, LinearBase)",
+  "tool_only_change": true,
+  "qualification_granted": false,
+  "note": "Ascend projection subclasses inherit reviewed vLLM LinearBase. This is candidate selection, not complete executed-site census; runtime install and real consumers still required. AscendGateLinear is not added by this planner; live site selector retains its unchanged behavior."
+}

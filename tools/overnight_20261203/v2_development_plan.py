@@ -8,6 +8,16 @@ NORM_SHA = 'b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755'
 MLA_SHA = '67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545'
 ROTARY_SHA = '7f041448559229932b804872dbb9d77a8a83c5c206e5aa52e30b58daf5cf4d38'
 PRIORITIES = ('18.api_half', '22.wrong_row', '39.output_proxy')
+LINEAR_SOURCE = {
+    'vllm.model_executor.layers.linear': '10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44',
+    'vllm_ascend.ops.linear': '24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95',
+}
+LINEAR_CLASSES = {module + '.' + prefix + name: sha
+                  for module, prefix, sha in
+                  [('vllm.model_executor.layers.linear', '', LINEAR_SOURCE['vllm.model_executor.layers.linear']),
+                   ('vllm_ascend.ops.linear', 'Ascend', LINEAR_SOURCE['vllm_ascend.ops.linear'])]
+                  for name in ('ColumnParallelLinear', 'RowParallelLinear', 'ReplicatedLinear',
+                               'MergedColumnParallelLinear', 'QKVParallelLinear')}
 
 
 def flag(record, name, expected):
@@ -35,9 +45,7 @@ def rank_plan(row):
     mla = [m for m in modules if m.get('objects', {}).get('impl', '').rsplit('.', 1)[-1] == 'AscendMLAImpl']
     # Known LinearBase subclasses are only candidates; install still validates
     # the live type, layout and actual consumers. Do not infer them from layer numbers.
-    linears = [m for m in modules if m['type'].rsplit('.', 1)[-1] in
-               ('ColumnParallelLinear', 'RowParallelLinear', 'ReplicatedLinear',
-                'MergedColumnParallelLinear', 'QKVParallelLinear')]
+    linears = [m for m in modules if m['type'] in LINEAR_CLASSES]
     output = []
     for name in PRIORITIES:
         why = list(reasons); targets = []
@@ -62,13 +70,19 @@ def rank_plan(row):
             else:
                 targets = [m['path'] for m in linears]
                 if not linears: why.append('NO_OBSERVED_LINEAR_CANDIDATE')
+                if any(implementations.get(m['type'], {}).get('sha256') != LINEAR_CLASSES[m['type']]
+                       for m in linears):
+                    why.append('LINEAR_SOURCE_UNPROVEN')
         output.append(dict(mechanism=name, rank=row['rank'], actual_targets=targets,
                            status='DEVELOPMENT_CANDIDATE' if not why else 'NEEDS_ADAPTATION',
                            reasons=sorted(set(why)), qualification_granted=False))
     return output
 
 
-def plan(rows):
+def plan(rows, requested=None):
+    if requested is not None and (type(requested) is not list or not requested
+            or len(set(requested)) != len(requested) or any(n not in PRIORITIES for n in requested)):
+        raise ValueError('V2_EXPLICIT_PRIORITY_SUBSET_REQUIRED')
     if len(rows) != 2 or sorted(r.get('rank', -1) for r in rows) != [0, 1]:
         raise ValueError('V2_TWO_RANK_SURVEY_REQUIRED')
     for row in rows:
@@ -83,13 +97,17 @@ def plan(rows):
         elif pair[0]['actual_targets'] != pair[1]['actual_targets']:
             for x in pair:
                 x['status'] = 'NEEDS_ADAPTATION'; x['reasons'].append('RANK_TARGET_CENSUS_DIFFERS')
-    return dict(schema='dcat.v2.development.plan.v1', items=items, approved_development_mechanisms=approved,
+    result = dict(schema='dcat.v2.development.plan.v1', items=items,
+                approved_development_mechanisms=[n for n in approved if requested is None or n in requested],
                 qualification_granted=False, registration_created=False,
                 note='Only static readiness. Live product gates, EP-off check, actual consumers, effects and recovery remain mandatory. No Qwen registration is reused.')
+    if requested is not None: result['requested_development_mechanisms'] = requested
+    return result
 
 
 if __name__ == '__main__':
-    p=argparse.ArgumentParser();p.add_argument('--survey',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
-    raw=a.survey.read_bytes();result=plan(json.loads(raw));result['survey_sha256']=hashlib.sha256(raw).hexdigest()
+    p=argparse.ArgumentParser();p.add_argument('--survey',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--mechanism', action='append', choices=PRIORITIES);a=p.parse_args()
+    raw=a.survey.read_bytes();result=plan(json.loads(raw),a.mechanism);result['survey_sha256']=hashlib.sha256(raw).hexdigest()
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps(dict(approved=result['approved_development_mechanisms'])))

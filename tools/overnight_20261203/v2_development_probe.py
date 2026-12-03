@@ -11,6 +11,13 @@ def save(path,value):
 
 
 class V2DevelopmentExtension(AcceptanceExtension):
+    def installed_wheel_origins(self):
+        try:
+            from kit_installed_probe import observe
+            return observe(self.rank)
+        except Exception as error:
+            return dict(rank=self.rank,status='REFUSED',error_type=type(error).__name__,reason=str(error))
+
     def v2_development_prepare(self,options):
         try:
             if os.environ.get('DCAT_NIGHT_V2_DEVELOPMENT')!='1':
@@ -54,7 +61,7 @@ def run():
         if hashlib.sha256(survey_path.read_bytes()).hexdigest()!=plan['survey_sha256']:
             raise ValueError('V2_SURVEY_APPROVAL_SHA_MISMATCH')
         from v2_development_plan import plan as review_plan
-        expected=review_plan(json.loads(survey_path.read_bytes()))
+        expected=review_plan(json.loads(survey_path.read_bytes()),plan.get('requested_development_mechanisms'))
         if any(plan.get(k)!=v for k,v in expected.items()):raise ValueError('V2_DEVELOPMENT_PLAN_REPLAY_CHANGED')
         names=plan['approved_development_mechanisms']
         if not names:raise ValueError('NO_REVIEWED_V2_DEVELOPMENT_CANDIDATE')
@@ -88,7 +95,8 @@ def run():
         if sorted(r.get('rank') for r in record['configuration'])!=[0,1] or any(r['status']!='V2_DEVELOPMENT_CONFIGURED' for r in record['configuration']):
             raise ValueError('V2_PREPARE_REFUSED')
         record['installed_workers']=ex.collective_rpc('installed_wheel_origins')
-        if any(r.get('status')!='INSTALLED_WHEEL_IMPORTS_PROVEN' for r in record['installed_workers']):
+        if (sorted(r.get('rank',-1) for r in record['installed_workers']) != [0,1]
+                or any(r.get('status')!='INSTALLED_WHEEL_IMPORTS_PROVEN' for r in record['installed_workers'])):
             raise ValueError('V2_INSTALLED_IMPORTS_UNPROVEN')
         record['status']='SERVING';report()
         from dcatpfi_reference_host.clients import ReferenceProductClient

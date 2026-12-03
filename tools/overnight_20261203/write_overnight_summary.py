@@ -11,6 +11,8 @@ summary=state['range_review'];tasks=state['tasks']
 readonly=state.get('readonly_review',{})
 qwen_note=(f"独立复核完成：{readonly['qwen']['directly_applicable']}项源码/目标检查通过，{readonly['qwen']['needs_adaptation']}项需适配；两个rank一致。仅只读证据，不授予资格"
            if 'qwen' in readonly else tasks.get('readonly_census',{}).get('status','PENDING'))
+v2_note=(f"独立复核完成，Qwen静态技术模板对照：{readonly['v2']['technical_reference_counts']}；两个rank一致。静态匹配不代替V2模型路由；18/22另经实际站点审查进入开发单循环"
+         if 'v2' in readonly else tasks.get('v2_readonly',{}).get('status','PENDING'))
 cases=[v for item in progress['items'] for v in item['scenarios'].values()]
 counts=Counter(v['status'] for v in cases)
 assert len(cases)==60 and summary['completed_observations']==progress['independently_reviewed_cases']
@@ -25,7 +27,7 @@ lines=['# 夜间结果快照（继续执行中）','',f'生成于 {stamp}。计�
 '| 语义选点 | Qwen49目标CPU对照一致；不等于真实视觉技术模板已通过。模型适配候选未发布 |',
 f"| 范围观察 | {summary['completed_observations']}/60场景已有独立复核：{summary['successful_execution_reviews']}项执行复核无问题，{summary['structured_refusals']}项配置范围拒绝（未注入），{summary['failed_observations']}项失败/刺激无效。另{counts['BLOCKED_TECHNICAL_IDENTITY_NOT_RUN']}项技术身份阻塞未测，{counts['PENDING_INDEPENDENT_REVIEW']}项待测/待独立复核。不改变资格 |",
 f"| Qwen只读 | {qwen_note} |",
-f"| V2只读 | {tasks.get('v2_readonly',{}).get('status','PENDING')} |",
+f"| V2只读 | {v2_note} |",
 f"| V2开发单循环 | {tasks.get('v2_development',{}).get('status','PENDING_LIVE_CENSUS')}；模型目录只读，结果仅开发证据，不借用Qwen资格 |",
 '| 架构草案 | v11-architecture-draft-20261204.md；包含软件栈/模型适配、Native、TP分片、持久query分页和新鲜度；未发布实现 |','',
 '| 范围profile | 已复核 | 技术阻塞未测 | 待测/待复核 |','|---|---:|---:|---:|']
