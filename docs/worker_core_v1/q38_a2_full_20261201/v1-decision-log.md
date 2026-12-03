@@ -1186,3 +1186,11 @@ Qwen窗口 qwen-readonly-1796333991046773604 已关闭并撤销隔离，26份原
 ## 2026-12-04 视觉适配继续只读定点（R15；事件时间见状态文件）
 
 按夜间4.4项继续分析普查缺口：实际AscendConv3dLayer源码匹配，CustomOp.forward分派到实例_forward_method；不能只换通用forward SHA后放行，因为native分支还有enable_linear选择。R15只在只读普查记录此目标的MRO、绑定方法来源及enable_linear/_enforce_enable，不调用方法、不读取张量值、不安装许可。14项CPU通过，无设备检查中；冻结运行时和技术模板均不改。
+
+## 2026-12-04 状态同步短时中断修复
+
+第四个状态同步进程因单次SSH 45秒超时退出，远端窗口控制器和隔离未受影响。已补齐第28窗口OPEN事件，保留远端实际开始时间；第五个同步进程增加记录错误并重试，失败时明确标记观测过期，不伪造窗口关闭。CPU测试验证超时后保留审查、恢复后补OPEN/CLOSE。任务表分开记录采集状态与review_status，避免已审查结果仍显示待审查。
+
+## 2026-12-04 视觉分派只读补证完成
+
+第28窗口两rank都观测到绑定本对象的AscendConv3dLayer.forward_oot，enable_linear=true但当前选中的OOT源码直接调用F.conv3d链路。只读元数据与源码推断分开记录，未执行视觉前向、不授予资格。拟修正需新候选的显式分派身份规则；不泛化放宽实例包装，不修改P5-B.1，也不加入仅TP启动行为的B.2候选。详见night-vision-template-candidate-plan-20261204.md。

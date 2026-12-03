@@ -43,6 +43,7 @@ lines+=['',f"接口变化{effects['interface_change_observed']}项、无变化{e
 '关键发现：长分段prefill在多个普通站点触发请求映射守卫；row3标量CPU参考及量化/持久证据扫描出现耗时限制；row40非有限输出引起HTTP JSON异常，恢复未证。原件均保留，C状态不继续新流量。row14三场景恢复已独立复核，256-token快照约8MB且建议剩余请求数已为0，已及时clean。详见night-range-boundaries-20261204.md。',
 '',
 '视觉阻塞：技术模板取自文本实例缺视觉塔时的torch.nn.Conv3d类预期，实际是vLLM CustomOp；两rank九个名称在configure前拒绝。四个代表项12场景未测，不能用旧P5-B视觉结果替代B.1新技术模板检查。冻结包未改；详见night-vision-technical-block-20261204.md。',
+'后续只读补证：两rank的实例分派指向本对象的AscendConv3dLayer.forward_oot；该源码走Conv3d，不受enable_linear=true影响。尚未执行视觉前向或修正模板；候选方案见night-vision-template-candidate-plan-20261204.md。',
 '',
 'B8双请求确实同时进入，共享两次纯decode批次；每rank实际批调用applied608、changed577，按请求参与汇总为1216/1154，不重复算成物理调用。普通/持久文本双提交由宿主串行，不能声称模型级并发。详见night-b8-count-review-20261204.json。',
 '',
