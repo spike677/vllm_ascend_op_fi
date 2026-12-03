@@ -1140,3 +1140,9 @@ CPU复现PyTorch weight位于_parameters，原inspect.getattr_static会漏报。
 ## 12-04 04:56：B8 工具接线实测打通，长分段范围仍拒绝
 
 第19窗口使用工具r10，在两rank配置2份真实金丝雀并完成serial warmup，enable exit0，未安装验收许可。长prompt实际运行后触发 PRODUCT_BATCH_COMPUTED_TOKEN_MAPPING_CHANGED，EngineCore退出，控制HTTP500，恢复证据缺失；不将它混同此前无效工具尝试，也不把它记为通过。39原件本地SHA重放通过，归档e7d27aef6c6e98b536b5608fc5369a053eaf185d7ff42c5da2445cf97776698c。当前新实例补测B8的256生成与双提交；不修改已发布产品。
+
+## 12-04 05:13：B8 余下场景复核与批调用计数
+
+第20窗口51原件本地重放通过，归档10f91884bb94566b9958d9603c661da1796761e757e065450a9a01188415d9cd。256生成只有一个请求，逐rank observed=77824（304站点×256步），applied=0；排除原因是prefill/mixed或decode batch size one，接口无变化，OFF/health精确恢复。它不是单请求可注入的证明。
+
+双提交max_simultaneous_ingress=2，两次并发baseline一致，两个fault请求都出现接口变化，OFF/health和资源清零通过。按原件frame index及事件SHA核对：5个真实模型帧，只有frame2/3是两请求各1 token的纯decode；每rank去重批调用observed=1520、applied=608、changed=577、restored=608、failed=0。每请求参与计数observed=1216、applied=608、changed=577；汇总两个请求为observed=2432、applied=1216、changed=1154，不能当作独立物理调用数。完整帧证据见night-b8-count-review-20261204.json。当前视觉窗口已开启；不改产品资格或冻结版本。
