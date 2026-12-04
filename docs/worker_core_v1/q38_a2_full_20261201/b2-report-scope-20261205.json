@@ -1,0 +1,679 @@
+{
+  "status": "SCOPE_AND_SOURCE_DESCRIPTION_ONLY",
+  "implementation_sha256": "742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2",
+  "source_metadata_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e",
+  "mechanisms": 49,
+  "profiles": {
+    "text_1024_tokens4": 36,
+    "text_1024_tokens16": 2,
+    "text_1024_batch8_tokens4": 1,
+    "text_8192_tokens4": 1,
+    "vision_deterministic_64_tokens4": 9
+  },
+  "classes": {
+    "W.perturb": 3,
+    "K.precision": 8,
+    "W.quant": 1,
+    "K.address": 2,
+    "C.comm": 2,
+    "M.storage": 3,
+    "K.storage": 1,
+    "A.quant": 7,
+    "I.address": 2,
+    "O.param": 1,
+    "A.precision": 6,
+    "O.precision": 2,
+    "O.perturb": 3,
+    "A.perturb": 4,
+    "O.accumulate": 3,
+    "R.perturb": 1
+  },
+  "items": [
+    {
+      "mechanism": "external.row12_lm_head_weight",
+      "profile": "text_1024_tokens4",
+      "class_id": "W.perturb",
+      "coverage": [
+        {
+          "row": 12,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row14_fp8_head_post",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row14_fp8_head_pre_saturating",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row14_fp8_token_post",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row14_fp8_token_pre_saturating",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row14_int8_head_post",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row14_int8_head_pre_saturating",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row14_int8_token_post",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row14_int8_token_pre_saturating",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.precision",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "KV持久性按请求/页代际恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row21_param_perturb",
+      "profile": "text_1024_tokens4",
+      "class_id": "W.perturb",
+      "coverage": [
+        {
+          "row": 21,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row2_faulty_requant",
+      "profile": "text_1024_tokens4",
+      "class_id": "W.quant",
+      "coverage": [
+        {
+          "row": 2,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "profile": "text_1024_tokens4",
+      "class_id": "W.perturb",
+      "coverage": [
+        {
+          "row": 2,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row40_cross_block",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.address",
+      "coverage": [
+        {
+          "row": 40,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row40_in_block",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.address",
+      "coverage": [
+        {
+          "row": 40,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
+      "transport": "HOST_UNIX_PROXY"
+    },
+    {
+      "mechanism": "external.row38_hccl_int8",
+      "profile": "text_1024_tokens16",
+      "class_id": "C.comm",
+      "coverage": [
+        {
+          "row": 38,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "独立HCCL通道；引用黄区结论",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "20.buffer_substitute",
+      "profile": "text_1024_tokens4",
+      "class_id": "M.storage",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "26.fia_destination",
+      "profile": "text_1024_tokens4",
+      "class_id": "M.storage",
+      "coverage": [
+        {
+          "row": 26,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "仅fia_destination；residual_stomp保持排除。",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "41.tail_column",
+      "profile": "text_1024_tokens4",
+      "class_id": "K.storage",
+      "coverage": [
+        {
+          "row": 41,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "profile": "text_1024_batch8_tokens4",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 10,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "须观测共享/增大scale造成的量化分辨率降低",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.row6_rope_clip4096",
+      "profile": "text_8192_tokens4",
+      "class_id": "I.address",
+      "coverage": [
+        {
+          "row": 6,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "17.spatial_padding",
+      "profile": "vision_deterministic_64_tokens4",
+      "class_id": "O.param",
+      "coverage": [
+        {
+          "row": 17,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform",
+      "profile": "vision_deterministic_64_tokens4",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "profile": "vision_deterministic_64_tokens4",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "profile": "vision_deterministic_64_tokens4",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "profile": "vision_deterministic_64_tokens4",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "profile": "vision_deterministic_64_tokens4",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 32,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.conv3d_compute_downcast",
+      "profile": "vision_deterministic_64_tokens4",
+      "class_id": "O.precision",
+      "coverage": [
+        {
+          "row": 16,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.conv3d_internal_recompute",
+      "profile": "vision_deterministic_64_tokens4",
+      "class_id": "O.precision",
+      "coverage": [
+        {
+          "row": 32,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.conv3d_output_gain",
+      "profile": "vision_deterministic_64_tokens4",
+      "class_id": "O.perturb",
+      "coverage": [
+        {
+          "row": 17,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.row38_entry_int8",
+      "profile": "text_1024_tokens16",
+      "class_id": "C.comm",
+      "coverage": [
+        {
+          "row": 38,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "独立HCCL通道；引用黄区结论",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "10.qmm_pertoken_scale_gain",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 10,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "11.faulty_requant_half",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 11,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "15.alias_detach",
+      "profile": "text_1024_tokens4",
+      "class_id": "M.storage",
+      "coverage": [
+        {
+          "row": 15,
+          "type": "phenomenon"
+        },
+        {
+          "row": 27,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "ND别名断开现象；无私有格式触发条件",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "18.api_half",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.perturb",
+      "coverage": [
+        {
+          "row": 18,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "当前api_half只缩放单元素，非FP16强转原机理",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "18.variance_over4",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.perturb",
+      "coverage": [
+        {
+          "row": 30,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "18.variance_under4",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.perturb",
+      "coverage": [
+        {
+          "row": 30,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "22.wrong_row",
+      "profile": "text_1024_tokens4",
+      "class_id": "I.address",
+      "coverage": [
+        {
+          "row": 22,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "错位置行代理；核对真实rotary消费者",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "28.fia.query_partition_proxy",
+      "profile": "text_1024_tokens4",
+      "class_id": "O.accumulate",
+      "coverage": [
+        {
+          "row": 28,
+          "type": "phenomenon"
+        },
+        {
+          "row": 35,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.precision",
+      "coverage": [
+        {
+          "row": 3,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "31.dequant_requant_path",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 31,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "与黄区重量化能力合并，按命名变体登记",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "31.scale_transfer_break",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 31,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "与黄区重量化能力合并，按命名变体登记",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "39.matmul_range",
+      "profile": "text_1024_tokens4",
+      "class_id": "O.accumulate",
+      "coverage": [
+        {
+          "row": 39,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "39.output_proxy",
+      "profile": "text_1024_tokens4",
+      "class_id": "O.perturb",
+      "coverage": [
+        {
+          "row": 23,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.mlp_output_rows",
+      "profile": "text_1024_tokens4",
+      "class_id": "O.perturb",
+      "coverage": [
+        {
+          "row": 7,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.module_input_gain",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.perturb",
+      "coverage": [
+        {
+          "row": 7,
+          "type": "phenomenon"
+        }
+      ],
+      "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.quant_result_saturation",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 9,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "profile": "text_1024_tokens4",
+      "class_id": "O.accumulate",
+      "coverage": [
+        {
+          "row": 19,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "有限微扰不证明累加顺序改变；实测变体单列",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.row24_exponential_noise",
+      "profile": "text_1024_tokens4",
+      "class_id": "R.perturb",
+      "coverage": [
+        {
+          "row": 24,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "修改真实采样噪声，采样除法读取后恢复",
+      "transport": "DIRECT_VLLM_HTTP"
+    },
+    {
+      "mechanism": "external.row37_rounding_trunc",
+      "profile": "text_1024_tokens4",
+      "class_id": "A.quant",
+      "coverage": [
+        {
+          "row": 37,
+          "type": "reuse"
+        }
+      ],
+      "fidelity": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
+      "transport": "DIRECT_VLLM_HTTP"
+    }
+  ],
+  "qualification_granted": false
+}

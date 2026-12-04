@@ -29,6 +29,14 @@ def prepare(base,plan,mechanisms,output):
         files['validation/'+str(p.relative_to(ROOT)).replace('\\','/')]=p.read_bytes()
     for name in ('effect_raw_control.py','service_profile_plan.py','batch_service.py'):
         files['validation/'+name]=(ROOT/'experiments/q38_a2_full_20261201'/name).read_bytes()
+    # KV evidence checks import the established non-target-byte reviewer at
+    # call time. Ship its original bytes; repository imports are unavailable
+    # in the installed-only host and must not be an implicit dependency.
+    kv='experiments/blue_rows14_40_38_20261201/'
+    files['validation/experiments/__init__.py']=b''
+    files['validation/'+kv+'__init__.py']=b''
+    files['validation/'+kv+'review_kv.py']=(ROOT/kv/'review_kv.py').read_bytes()
+    files['validation/kv_effect_evidence.py']=(ROOT/kv/'kv_effect_evidence.py').read_bytes()
     files['validation/product_http_probe.py']=(ROOT/'experiments/worker_core_v11_20261118/product_http_probe.py').read_bytes()
     files['validation/registration_fixture.py']=Path(__file__).with_name('registration_fixture.py').read_bytes()
     files['validation/b2_fixture.py']=Path(__file__).with_name('b2_fixture.py').read_bytes()

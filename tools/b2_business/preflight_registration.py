@@ -33,6 +33,15 @@ import dcatpfi_tools.serving_config,tools.effect_persistent_runner,tools.effect_
 import tools.b2_business.registration_profiles as profiles
 from tools.effect_raw import canonical
 source=pathlib.Path(SOURCE);profile=PROFILE
+if any(n.startswith(('external.row14_','external.row40_')) for n in MECHANISMS):
+ from tools.effect_kv import row_evidence
+ from experiments.blue_rows14_40_38_20261201.review_kv import non_target_proven
+ try:row_evidence({},0,'cpu-no-evidence')
+ except ValueError as e:assert str(e)=='KV_EFFECT_FULL_ATTENTION_SITES_UNPROVEN'
+ else:raise AssertionError('EMPTY_KV_EVIDENCE_MUST_REFUSE')
+ assert not non_target_proven({})
+ digest='a'*64
+ assert non_target_proven(dict(non_target_before=digest,non_target_after=digest,value_cache_before=digest,value_cache_after=digest))
 if profile=='vision_deterministic_64_tokens4':
  images,ids=tools.effect_visual_runner.fixture_images()
  assert len(images)==len(ids)==3
@@ -44,7 +53,7 @@ origins={n:str(pathlib.Path(m.__file__).resolve()) for n,m in sys.modules.items(
 assert origins and all(pathlib.Path(p).is_relative_to(pathlib.Path(INSTALLED)) for p in origins.values())
 print(json.dumps(dict(status='PASSED',product_module_origins=origins,torch_loaded=False,pillow_loaded=False)))
 '''
-            for name,value in dict(INSTALLED=str(installed),VALIDATION=str(source/'validation'),SOURCE=str(source),PROFILE=job['profile']).items():script=script.replace(name,repr(value))
+            for name,value in dict(INSTALLED=str(installed),VALIDATION=str(source/'validation'),SOURCE=str(source),PROFILE=job['profile'],MECHANISMS=job['mechanisms']).items():script=script.replace(name,repr(value))
             proc=subprocess.run([sys.executable,'-I','-S','-c',script],capture_output=True,text=True)
             if proc.returncode:raise ValueError('HOST_IMPORT_FAILED:'+proc.stderr)
             checked.append(dict(profile=job['profile'],mechanisms=job['mechanisms'],package=str(package),archive_sha256=proof['archive_sha256'],
