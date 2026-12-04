@@ -94,6 +94,12 @@ class PersistentStepGuard:
         if phase not in ('before','after') or type(ids)is not list or any(type(r)is not str or not r for r in ids) or len(ids)!=len(set(ids)):
             raise ValueError('PERSISTENT_STEP_ACTUAL_REQUEST_IDS_REQUIRED')
         if self.recovery_required:raise RuntimeError('PERSISTENT_RECOVERY_REQUIRED_INFERENCE_REFUSED')
+        # Provider query itself reads the trusted model-boundary context.
+        # Establish the all-rank cohort before that first observation, without
+        # claiming recovery or executing any provider write.
+        if self.sequence==0:
+            if phase!='before':raise ValueError('PERSISTENT_FIRST_BOUNDARY_MUST_BE_BEFORE')
+            self._group('before',ids,None)
         reason=None
         skip=phase=='before' and (len(ids)>1 or bool(set(ids)&self.partial_requests))
         if not self.stopped:

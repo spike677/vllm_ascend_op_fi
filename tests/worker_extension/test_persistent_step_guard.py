@@ -13,6 +13,20 @@ class Group:
         self.barrier.wait(2);return result
 
 class PersistentBoundaryTests(unittest.TestCase):
+    def test_first_observation_requires_pinned_group_and_after_first_refuses(self):
+        guards,states,data,restores=self.setup_group()
+        for g in guards:
+            def observe(guard=g):
+                if guard.identities is None:raise ValueError('GROUP_NOT_YET_PROVEN')
+                return dict(snapshot_bytes=0,failure=None)
+            g.observe=observe
+        self.assertEqual(self.together(guards,'before',['r']),[True,True])
+        for g,r in zip(guards,restores):
+            self.assertEqual(sorted(g.identities),[0,1]);r.assert_not_called()
+        fresh,*_=self.setup_group()
+        for g in fresh:
+            with self.assertRaisesRegex(ValueError,'FIRST_BOUNDARY'):g.boundary('after',['r'])
+
     def setup_group(self,fail_rank=None,restore_bad_rank=None):
         group=Group();states=[dict(snapshot_bytes=100,failure=None) for _ in range(2)]
         data=[[7],[7]];original=[[1],[1]];guards=[];restores=[]

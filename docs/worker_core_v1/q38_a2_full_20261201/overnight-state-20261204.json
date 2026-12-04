@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T14:43:47.028623+00:00",
+  "updated_at": "2026-12-04T14:56:25.230427+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -61,15 +61,15 @@
     "live_query_receipt_gap": true
   },
   "stage3": {
-    "status": "REPAIR1_CPU_PASSED",
+    "status": "REPAIR2_CPU_PASSED",
     "targeted_cpu_tests": 33,
     "targeted_cpu_passed": true,
     "full_cpu": {
       "status": "PASSED",
-      "tests": 919,
+      "tests": 920,
       "skipped": 2,
-      "path": "experiments/q38_a2_full_20261201/cpu-1796395391255464300.json",
-      "sha256": "35bb918371db972c5801bd3767a438e02c3b6a0fc22e0ba7e3443911f3a1f9d4",
+      "path": "experiments/q38_a2_full_20261201/cpu-1796396139029607300.json",
+      "sha256": "ef608bd358e9fc2006fbfe81fcc576b788edb48bc42b610ae332ed1f53ac03ab",
       "current_product_matches": true
     },
     "complete": false,
@@ -80,19 +80,19 @@
       "result": "PASSED_BEFORE_HOST_CLEAN_FIX"
     },
     "review_document": "b2-worker-boundary-review-20261204.md",
-    "source_commit": "213b51c7c03873a34b0b4ab0158fac7310ad596b",
-    "implementation_sha256": "4ba9025bc6a80acdc25231ff3f3d835ed9eb4a85c33560954c9f0dcea4e4833c",
-    "runtime_sha256": "77692da2e94726505c82e8eec52f5466a66b0ce5c7d88f5b9675523e118e6a73",
+    "source_commit": "6bf3f3eb8963809025ff55f7418d07ee681b8a7e",
+    "implementation_sha256": "236a0146669b190043df0cc26d8b3ca896a5e52a0153ac4552d01eecb5498545",
+    "runtime_sha256": "b9eb904ef617dd76c53efe9be2889eb0460d3f7f372546b27aa5bbf44093368b",
     "install": {
-      "path": ".codex-tmp/b2/install-213b51c7.json",
-      "sha256": "af143f785c621f64358f47ae7252e8523759b1bcff819b588ffb63494e81fe0a",
+      "path": ".codex-tmp/b2/install-6bf3f3eb.json",
+      "sha256": "cb87a20dc21cc23cf09a00564a935b5a48a157c4803168789a28d763e831e7f3",
       "passed": true
     }
   },
   "stage4": {
-    "status": "WINDOW_CLOSED_PRODUCT_HOST_RETRY_DEFECT",
-    "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796394530937144367",
-    "a2_product_repairs": 1,
+    "status": "REPAIRING_FIRST_WORKER_BOUNDARY",
+    "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796395575709676262",
+    "a2_product_repairs": 2,
     "failures": [
       {
         "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796394530937144367",
@@ -103,6 +103,16 @@
         "originals_sha256": "6351cacd58b1de3797135f89b4886d5d88820a342f66fa6dd83469162a7ca190",
         "repair": "Rebuild one-shot persistent clients only after verified all-rank rollback, retain owner and evidence sink",
         "product_repair_number": 1
+      },
+      {
+        "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796395575709676262",
+        "classification": "C_SHARED_WORKER",
+        "code": "PERSISTENT_COMMON_MODEL_BOUNDARY_UNPROVEN",
+        "writes_started": false,
+        "forced_failure_started": false,
+        "originals_sha256": "30b2671f362f56175214efedc74b3f24c2c86d65523af5335ef6dc8a77ebab45",
+        "repair": "Pin all-rank cohort at first fixed before boundary before provider query; no drain-proof relaxation",
+        "product_repair_number": 2
       }
     ]
   },
@@ -124,7 +134,7 @@
     "pause_registration_only_on_explicit_owner_request": true
   },
   "risk_policy": {
-    "persistent_a2_product_repairs": 1,
+    "persistent_a2_product_repairs": 2,
     "fallback_after_unsuccessful_repairs": 2,
     "first_a2": "row14_with_forced_failure",
     "profiles": [
@@ -140,15 +150,15 @@
   "current_npu_window": {
     "status": "FAILED_CLOSED",
     "kind": "b2row14",
-    "source_commit": "213b51c7c03873a34b0b4ab0158fac7310ad596b",
-    "implementation_sha256": "4ba9025bc6a80acdc25231ff3f3d835ed9eb4a85c33560954c9f0dcea4e4833c",
-    "runtime_sha256": "77692da2e94726505c82e8eec52f5466a66b0ce5c7d88f5b9675523e118e6a73",
-    "archive_sha256": "460c123723f9cebceb8e476ec99bc90c83508b2526704c7d3649938e0c4d3646",
+    "source_commit": "6bf3f3eb8963809025ff55f7418d07ee681b8a7e",
+    "implementation_sha256": "236a0146669b190043df0cc26d8b3ca896a5e52a0153ac4552d01eecb5498545",
+    "runtime_sha256": "b9eb904ef617dd76c53efe9be2889eb0460d3f7f372546b27aa5bbf44093368b",
+    "archive_sha256": "9f38bb678d7ca15b1dc6cf9c4eff58a7062083c9697b38af75bd517775b44756",
     "max_window_seconds": 6900,
     "home_min_gib": 10,
     "qualification_granted": false,
-    "root": "/home/dcat-q38-full-20261201/r4-b2row14-1796394530937144367",
-    "pid": 3303099,
+    "root": "/home/dcat-q38-full-20261201/r4-b2row14-1796395575709676262",
+    "pid": 3362208,
     "isolation_removed": true
   }
 }

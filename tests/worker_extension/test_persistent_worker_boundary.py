@@ -29,6 +29,7 @@ class ExistingProviderFixture:
         self.enabled = self._registered = False; self.fail = fail
         self.data = torch.tensor([1., 2.]); self.original_data = self.data.clone()
         self.regions = None; self.slot_by_name = {}; self.clean_calls = 0
+        self.context=dict(boundary=lambda:dict(accepting=True,inflight=0))
 
     def dispatch(self, action, settings, *, owner, generation):
         if action == 'register':
@@ -58,10 +59,11 @@ class ExistingProviderFixture:
         return self.query(owner=owner, generation=generation)
 
     def query(self, **scope):
+        boundary=self.context['boundary']()
         count = len(self.regions.entries) if self.regions else 0
         return dict(**scope, enabled=self.enabled, registered=self._registered, inflight=self.inside,
             persistent_leases=count, leases=count, owned_hooks=int(self.enabled), failure=self.failure,
-            recovery=dict(bytes_restored=count == 0, resources_zero=count == 0 and not self.enabled and not self._registered))
+            boundary=boundary,recovery=dict(bytes_restored=count == 0, resources_zero=count == 0 and not self.enabled and not self._registered))
 
 
 class WorkerBoundaryTests(unittest.TestCase):
