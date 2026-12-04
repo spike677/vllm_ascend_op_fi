@@ -1,0 +1,7 @@
+# B.1-r2 接入材料
+
+先校验主包 ZIP 与 manifest，再解压本材料。使用 tools/host_setup.sh 重新开始，完整启动命令见 startup-and-operation.md 和 manual/；不再使用 r1 的 kit_extension.py 或旧 start_service.sh。重点核对现场 ELF 的 T1/T2：旧重复 CFE 能否列出和按名调用。工具只提供配置、安装与回滚，不自动启动截图服务。测试验收环境的证据不能冒充现场 ELF 或 A3 资格。
+
+本材料是 r2 的显式接入步骤，未把旧版 T0–T10 自动脚本复制为新版本。各步骤对应关系见 yellow-r2-migration.md。主包包含逐行 demo.sh、图片、请求样例、报告和原件索引。
+
+截图命令以 manual/ 的标准 JSON curl 为准；不使用自动 demo.sh 的 text/plain。先读 r2-use-constraints.md；第23/39行效果及代理口径见 r2-report-boundaries.md。v1.1 仅为计划；并发后果验证须等全部截图完成，另开实例。

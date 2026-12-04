@@ -1,20 +1,19 @@
 {
   "status": "READY",
-  "version": "P5-B.1",
-  "tag": "blue-q38-a2-v1-p5-b1-20261203-r1",
-  "commit": "115731cc790085eed480838eef9117f517109a3d",
-  "zip_path": "releases/blue-q38-a2-v1-p5-b1-20261203.zip",
-  "zip_sha256": "ad60f0ae93a563ac8e83294d10808dbd167a11dbb9caa63431508e65b0aec26c",
-  "kit_path": "releases/yellow-handoff/p5-b1/yellow-kit.zip",
-  "kit_sha256": "f10dfa70930dcc75e99fb83c4a4088e7f9c721bfdc4514d337fe48f0aa725e02",
-  "plan_path": "releases/yellow-handoff/p5-b1/yellow-plan.md",
-  "updated_at": "2026-12-03T22:08:15.917671+00:00",
+  "version": "P5-B.1-r2",
+  "tag": "blue-q38-a2-v1-p5-b1-20261204-r2",
+  "commit": "118b9c01200a50d334a87f016599b9c2d0019c42",
+  "zip_path": "releases/blue-q38-a2-v1-p5-b1-20261204-r2.zip",
+  "zip_sha256": "643cf3cb1ed6cca9e083d33d612ecfcbf6db2383988a4c9b97ec8b0555d2d7c5",
+  "kit_path": "releases/yellow-handoff/p5-b1-r2/yellow-kit.zip",
+  "kit_sha256": "23d177ac43b7cefdf22a15e58704dbd93287742688008bee5663576a437b56ec",
+  "plan_path": "releases/yellow-handoff/p5-b1-r2/yellow-plan.md",
+  "updated_at": "2026-12-04T16:20:05.826202+08:00",
   "notes": [
-    "主包、冻结截图及产品wheel未改；套件蓝区A2的T0至T7、回滚及独立复核通过。",
-    "先核对主包和套件SHA，再按yellow-plan.md执行。蓝区使用模拟dcat，黄区ELF仍按自己的T0至T10验证。",
-    "本次文本profile为36项可用、13项明确不适用；详见p5-b1/kit-validation.md。",
-    "CANN同镜像原字节只读挂回，详见p5-b1/overlay-runtime-note.md。",
-    "截图服务尚未启动；明早启动前仍需冻结SHA复核。B.2候选未发布。",
-    "READY后的视觉技术身份阻塞、范围观察及V2开发证据见p5-b1/post-ready-night-notes-20261204.md；冻结包未改。"
+    "黄区从本版 tools/host_setup.sh 重新开始；重点检查 T1、T2 在旧重复 CFE 下的现场 ELF list/按名调用。",
+    "使用安装包中的固定 DemonCATWorkerExtension 和显式 vLLM 命令；不要复用 r1 的实验扩展启动脚本。",
+    "7/14/18 与 r1 精确一致、视觉九项和第40行通过；B8 两处接线已修复并经正式 dcat 入口通过，8K/通信含独立窗口原件，逐项结果见报告。其余文本项待负责人手动实跑，不宣称31行全部通过；A2证据不等同A3资格。",
+    "截图版本已冻结但尚未启动，等待负责人确认；机制和Native字节不变。",
+    "截图使用 manual/ 标准 JSON curl；第39行为数值偏差，第23行非有限值且NLL/PPL不可定义，代理类用例显式标注。v1.1与截图后的并发验证未执行。"
   ]
 }

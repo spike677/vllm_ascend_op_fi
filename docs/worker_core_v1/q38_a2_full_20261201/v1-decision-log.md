@@ -998,3 +998,10 @@ B8 两处接线修复已在源码 8d8a378b81395a0d82e7151fc2a1cfe0f90be634 下�
 实际宿主入口串行、四参数、max_tokens=1–64、默认 temperature=0/seed=42、<=4 的 min_tokens=4/ignore_eos=True、固定图片和 B8 单 HTTP 八 prompt 都写进使用约束；1–3 冲突不在 r2 修复。历史长输入/分段 prefill 守卫、通信引擎退出、持久快照容量、生成与 list 开销以 boundary-evidence 原件和审查副本说明。
 
 直接业务 API 并发、参数透传、用户图片、零命中原因、能力准入、B9/B10、其他容量、TP/KV 层数及性能分页均进入 v1.1-business-adaptation-plan.md，本轮只给计划。截图全部结束后才在独立实例按 post-screenshot-concurrency-plan.md 验证并发后果；不得在截图服务试验。
+
+
+### B.1-r2 冻结及交接就绪（12-04）
+
+最终发行提交118b9c01200a50d334a87f016599b9c2d0019c42，源码8d8a378b81395a0d82e7151fc2a1cfe0f90be634，标签blue-q38-a2-v1-p5-b1-20261204-r2。主包SHA256为643cf3cb1ed6cca9e083d33d612ecfcbf6db2383988a4c9b97ec8b0555d2d7c5。五个同包窗口均已关闭、撤销隔离并复审通过，合计16个变体用例；典型清单10行有当前原件，21行待负责人手动实跑。最终ZIP无设备实际安装通过，887文件SHA、404个shell语法块、旧重复CFE的解析/合并和回滚通过；模拟器证据不冒充现场ELF。
+
+新的交接目录p5-b1-r2及LATEST状态READY。50个新截图文件冻结，原r1的12个文件未变；当前未启动截图服务。黄区从本版host_setup.sh重新开始，重点检查T1/T2。标准JSON手动命令、代理/数值口径、使用约束、v1.1计划随包提供；截图后独立并发测试仍等待全部截图完成。

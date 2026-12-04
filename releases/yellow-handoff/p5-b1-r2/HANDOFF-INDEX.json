@@ -1,0 +1,22 @@
+{
+  "status": "READY",
+  "version": "P5-B.1-r2",
+  "tag": "blue-q38-a2-v1-p5-b1-20261204-r2",
+  "commit": "118b9c01200a50d334a87f016599b9c2d0019c42",
+  "zip_path": "releases/blue-q38-a2-v1-p5-b1-20261204-r2.zip",
+  "zip_sha256": "643cf3cb1ed6cca9e083d33d612ecfcbf6db2383988a4c9b97ec8b0555d2d7c5",
+  "kit_path": "releases/yellow-handoff/p5-b1-r2/yellow-kit.zip",
+  "kit_sha256": "23d177ac43b7cefdf22a15e58704dbd93287742688008bee5663576a437b56ec",
+  "plan_path": "releases/yellow-handoff/p5-b1-r2/yellow-plan.md",
+  "updated_at": "2026-12-04T16:20:05.826202+08:00",
+  "notes": [
+    "黄区从本版 tools/host_setup.sh 重新开始；重点检查 T1、T2 在旧重复 CFE 下的现场 ELF list/按名调用。",
+    "使用安装包中的固定 DemonCATWorkerExtension 和显式 vLLM 命令；不要复用 r1 的实验扩展启动脚本。",
+    "7/14/18 与 r1 精确一致、视觉九项和第40行通过；B8 两处接线已修复并经正式 dcat 入口通过，8K/通信含独立窗口原件，逐项结果见报告。其余文本项待负责人手动实跑，不宣称31行全部通过；A2证据不等同A3资格。",
+    "截图版本已冻结但尚未启动，等待负责人确认；机制和Native字节不变。",
+    "截图使用 manual/ 标准 JSON curl；第39行为数值偏差，第23行非有限值且NLL/PPL不可定义，代理类用例显式标注。v1.1与截图后的并发验证未执行。"
+  ],
+  "manifest_sha256": "8597d087bd810bfa4392c87032e97dd22761c42cbf5c6cf962ce0cbc3a52df54",
+  "demo_freeze_sha256": "db88bfc9969e785b3a3feb05c86781a9ab63bddcd7c981c4796824d43c959267",
+  "release_validation_sha256": "6e0a1839d7e33cd55e17ac39729f22b7ba712f48941ae415a3580615bd62e05f"
+}

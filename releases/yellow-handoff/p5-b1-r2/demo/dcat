@@ -1,0 +1,5 @@
+#!/opt/dcatpfi-r2/venv/bin/python
+import sys
+from pathlib import Path
+from dcatpfi_tools.legacy_entry import main
+raise SystemExit(main([str(Path(__file__).with_name("cfe.cnf")), *sys.argv[1:]]))

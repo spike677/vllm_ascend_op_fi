@@ -1,0 +1,142 @@
+{
+  "status": "PASSED",
+  "device_mapped": false,
+  "zip_sha256": "643cf3cb1ed6cca9e083d33d612ecfcbf6db2383988a4c9b97ec8b0555d2d7c5",
+  "files": 887,
+  "shell_blocks": 404,
+  "installer": {
+    "status": "HOST_SETUP_PASSED_SERVICE_NOT_STARTED",
+    "release": "/tmp/release",
+    "manifest_sha256": "8597d087bd810bfa4392c87032e97dd22761c42cbf5c6cf962ce0cbc3a52df54",
+    "dcat_dir": "/opt/tool_0113_kitcheck/dcat",
+    "dcat_sha256": "79bec9db4d1ee69df3631cef8ec897149c8146a71f2211cddaef5bf8c88ac8d0",
+    "venv": "/opt/dcatpfi-r2/venv",
+    "cfe_before_sha256": "ff8317c5edf4ea70b3bab101957bc08d43de4ab91da9a596f717d7484dee01fe",
+    "wrapper_existed": false,
+    "merge": {
+      "original_bytes": 62,
+      "appended_sections": 80,
+      "appended_mechanisms": 80,
+      "original_bytes_preserved": true,
+      "warnings": [
+        {
+          "code": "CFE_EXISTING_DUPLICATE_SECTION",
+          "name": "ai_model_inj",
+          "line": 3
+        }
+      ]
+    },
+    "cfe_after_sha256": "bb15ac21095c729254b6e4e627296cadc09015b5775315dfe6775aaaf9821880",
+    "wrapper_after_sha256": "b2ff7c9d0abac8a9799a1881f18f3adaf11677f068f3b2d19c1b4432b137f53e"
+  },
+  "rollback": {
+    "status": "ROLLED_BACK_VENV_AND_ORIGINALS_RETAINED",
+    "release": "/tmp/release",
+    "manifest_sha256": "8597d087bd810bfa4392c87032e97dd22761c42cbf5c6cf962ce0cbc3a52df54",
+    "dcat_dir": "/opt/tool_0113_kitcheck/dcat",
+    "dcat_sha256": "79bec9db4d1ee69df3631cef8ec897149c8146a71f2211cddaef5bf8c88ac8d0",
+    "venv": "/opt/dcatpfi-r2/venv",
+    "cfe_before_sha256": "ff8317c5edf4ea70b3bab101957bc08d43de4ab91da9a596f717d7484dee01fe",
+    "wrapper_existed": false,
+    "merge": {
+      "original_bytes": 62,
+      "appended_sections": 80,
+      "appended_mechanisms": 80,
+      "original_bytes_preserved": true,
+      "warnings": [
+        {
+          "code": "CFE_EXISTING_DUPLICATE_SECTION",
+          "name": "ai_model_inj",
+          "line": 3
+        }
+      ]
+    },
+    "cfe_after_sha256": "bb15ac21095c729254b6e4e627296cadc09015b5775315dfe6775aaaf9821880",
+    "wrapper_after_sha256": "b2ff7c9d0abac8a9799a1881f18f3adaf11677f068f3b2d19c1b4432b137f53e",
+    "restored_cfe_sha256": "ff8317c5edf4ea70b3bab101957bc08d43de4ab91da9a596f717d7484dee01fe"
+  },
+  "commands": [
+    {
+      "argv": [
+        "/usr/local/python3.12.13/bin/python",
+        "-m",
+        "venv",
+        "/opt/dcatpfi-r2/venv"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/dcatpfi-r2/venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "/tmp/release/wheels/demoncat_fault39_core-0.3.0rc8-py3-none-any.whl",
+        "/tmp/release/wheels/demoncat_worker_extension-0.3.0rc8-py3-none-any.whl",
+        "/tmp/release/wheels/demoncatpfi-0.4.0rc8-py3-none-any.whl",
+        "/tmp/release/optional/dcatpfi_effect-0.1.0rc1-py3-none-any.whl"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "156fcd3985e68ffc588c0307aa3148ef63baa7f44b336db4d2d920acbf90ea32",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "Processing /tmp/release/wheels/demoncat_fault39_core-0.3.0rc8-py3-none-any.whl\nProcessing /tmp/release/wheels/demoncat_worker_extension-0.3.0rc8-py3-none-any.whl\nProcessing /tmp/release/wheels/demoncatpfi-0.4.0rc8-py3-none-any.whl\nProcessing /tmp/release/optional/dcatpfi_effect-0.1.0rc1-py3-none-any.whl\nInstalling collected packages: demoncatpfi, demoncat-worker-extension, demoncat-fault39-core, dcatpfi-effect\nSuccessfully installed dcatpfi-effect-0.1.0rc1 demoncat-fault39-core-0.3.0rc8 demoncat-worker-extension-0.3.0rc8 demoncatpfi-0.4.0rc8\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/opt/dcatpfi-r2/venv/bin/python",
+        "-m",
+        "dcatpfi_tools.registry",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8b579b8211ff993ec6698a2c853235152ce9c8599e20ad73ee50225cf0b8943d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "usage: dcatpfi-registry [-h] [--metadata METADATA] [--l3-registry L3_REGISTRY]\n                        {list,show,enable,status,disable,session-write,export-cfe,generate-l3,validate}\n                        ...\n\npositional arguments:\n  {list,show,enable,status,disable,session-write,export-cfe,generate-l3,validate}\n\noptions:\n  -h, --help            show this help message and exit\n  --metadata METADATA\n  --l3-registry L3_REGISTRY\n",
+      "stderr": ""
+    }
+  ],
+  "missing_service_negatives": [
+    {
+      "command": "list fault",
+      "exit_code": 5,
+      "stdout": "{\n  \"error\": \"SERVICE_INDEX_FILE_MISSING\",\n  \"exit_code\": 5\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": "show 18.variance_under4",
+      "exit_code": 5,
+      "stdout": "{\n  \"error\": \"SERVICE_INDEX_FILE_MISSING\",\n  \"exit_code\": 5\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": "inject 18.variance_under4",
+      "exit_code": 5,
+      "stdout": "{\n  \"error\": \"SERVICE_INDEX_FILE_MISSING\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "CFE_LEGACY_DUPLICATE_SECTION_IGNORED:ai_model_inj\n"
+    },
+    {
+      "command": "query 18.variance_under4",
+      "exit_code": 5,
+      "stdout": "{\n  \"error\": \"SERVICE_INDEX_FILE_MISSING\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "CFE_LEGACY_DUPLICATE_SECTION_IGNORED:ai_model_inj\n"
+    },
+    {
+      "command": "clean 18.variance_under4",
+      "exit_code": 5,
+      "stdout": "{\n  \"error\": \"SERVICE_INDEX_FILE_MISSING\",\n  \"exit_code\": 5\n}\n",
+      "stderr": "CFE_LEGACY_DUPLICATE_SECTION_IGNORED:ai_model_inj\n"
+    }
+  ],
+  "scope": "Actual final ZIP; simulated dcat; no live NPU service and no Yellow ELF claim",
+  "exit_code": 0,
+  "output": "RELEASE_CHECK={\"status\": \"PASSED\", \"device_mapped\": false, \"zip_sha256\": \"643cf3cb1ed6cca9e083d33d612ecfcbf6db2383988a4c9b97ec8b0555d2d7c5\", \"files\": 887, \"shell_blocks\": 404, \"installer\": {\"status\": \"HOST_SETUP_PASSED_SERVICE_NOT_STARTED\", \"release\": \"/tmp/release\", \"manifest_sha256\": \"8597d087bd810bfa4392c87032e97dd22761c42cbf5c6cf962ce0cbc3a52df54\", \"dcat_dir\": \"/opt/tool_0113_kitcheck/dcat\", \"dcat_sha256\": \"79bec9db4d1ee69df3631cef8ec897149c8146a71f2211cddaef5bf8c88ac8d0\", \"venv\": \"/opt/dcatpfi-r2/venv\", \"cfe_before_sha256\": \"ff8317c5edf4ea70b3bab101957bc08d43de4ab91da9a596f717d7484dee01fe\", \"wrapper_existed\": false, \"merge\": {\"original_bytes\": 62, \"appended_sections\": 80, \"appended_mechanisms\": 80, \"original_bytes_preserved\": true, \"warnings\": [{\"code\": \"CFE_EXISTING_DUPLICATE_SECTION\", \"name\": \"ai_model_inj\", \"line\": 3}]}, \"cfe_after_sha256\": \"bb15ac21095c729254b6e4e627296cadc09015b5775315dfe6775aaaf9821880\", \"wrapper_after_sha256\": \"b2ff7c9d0abac8a9799a1881f18f3adaf11677f068f3b2d19c1b4432b137f53e\"}, \"rollback\": {\"status\": \"ROLLED_BACK_VENV_AND_ORIGINALS_RETAINED\", \"release\": \"/tmp/release\", \"manifest_sha256\": \"8597d087bd810bfa4392c87032e97dd22761c42cbf5c6cf962ce0cbc3a52df54\", \"dcat_dir\": \"/opt/tool_0113_kitcheck/dcat\", \"dcat_sha256\": \"79bec9db4d1ee69df3631cef8ec897149c8146a71f2211cddaef5bf8c88ac8d0\", \"venv\": \"/opt/dcatpfi-r2/venv\", \"cfe_before_sha256\": \"ff8317c5edf4ea70b3bab101957bc08d43de4ab91da9a596f717d7484dee01fe\", \"wrapper_existed\": false, \"merge\": {\"original_bytes\": 62, \"appended_sections\": 80, \"appended_mechanisms\": 80, \"original_bytes_preserved\": true, \"warnings\": [{\"code\": \"CFE_EXISTING_DUPLICATE_SECTION\", \"name\": \"ai_model_inj\", \"line\": 3}]}, \"cfe_after_sha256\": \"bb15ac21095c729254b6e4e627296cadc09015b5775315dfe6775aaaf9821880\", \"wrapper_after_sha256\": \"b2ff7c9d0abac8a9799a1881f18f3adaf11677f068f3b2d19c1b4432b137f53e\", \"restored_cfe_sha256\": \"ff8317c5edf4ea70b3bab101957bc08d43de4ab91da9a596f717d7484dee01fe\"}, \"commands\": [{\"argv\": [\"/usr/local/python3.12.13/bin/python\", \"-m\", \"venv\", \"/opt/dcatpfi-r2/venv\"], \"exit_code\": 0, \"stdout_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"stdout\": \"\", \"stderr\": \"\"}, {\"argv\": [\"/opt/dcatpfi-r2/venv/bin/python\", \"-m\", \"pip\", \"install\", \"--no-index\", \"--no-deps\", \"--no-compile\", \"/tmp/release/wheels/demoncat_fault39_core-0.3.0rc8-py3-none-any.whl\", \"/tmp/release/wheels/demoncat_worker_extension-0.3.0rc8-py3-none-any.whl\", \"/tmp/release/wheels/demoncatpfi-0.4.0rc8-py3-none-any.whl\", \"/tmp/release/optional/dcatpfi_effect-0.1.0rc1-py3-none-any.whl\"], \"exit_code\": 0, \"stdout_sha256\": \"156fcd3985e68ffc588c0307aa3148ef63baa7f44b336db4d2d920acbf90ea32\", \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"stdout\": \"Processing /tmp/release/wheels/demoncat_fault39_core-0.3.0rc8-py3-none-any.whl\\nProcessing /tmp/release/wheels/demoncat_worker_extension-0.3.0rc8-py3-none-any.whl\\nProcessing /tmp/release/wheels/demoncatpfi-0.4.0rc8-py3-none-any.whl\\nProcessing /tmp/release/optional/dcatpfi_effect-0.1.0rc1-py3-none-any.whl\\nInstalling collected packages: demoncatpfi, demoncat-worker-extension, demoncat-fault39-core, dcatpfi-effect\\nSuccessfully installed dcatpfi-effect-0.1.0rc1 demoncat-fault39-core-0.3.0rc8 demoncat-worker-extension-0.3.0rc8 demoncatpfi-0.4.0rc8\\n\", \"stderr\": \"\"}, {\"argv\": [\"/opt/dcatpfi-r2/venv/bin/python\", \"-m\", \"dcatpfi_tools.registry\", \"--help\"], \"exit_code\": 0, \"stdout_sha256\": \"8b579b8211ff993ec6698a2c853235152ce9c8599e20ad73ee50225cf0b8943d\", \"stderr_sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"stdout\": \"usage: dcatpfi-registry [-h] [--metadata METADATA] [--l3-registry L3_REGISTRY]\\n                        {list,show,enable,status,disable,session-write,export-cfe,generate-l3,validate}\\n                        ...\\n\\npositional arguments:\\n  {list,show,enable,status,disable,session-write,export-cfe,generate-l3,validate}\\n\\noptions:\\n  -h, --help            show this help message and exit\\n  --metadata METADATA\\n  --l3-registry L3_REGISTRY\\n\", \"stderr\": \"\"}], \"missing_service_negatives\": [{\"command\": \"list fault\", \"exit_code\": 5, \"stdout\": \"{\\n  \\\"error\\\": \\\"SERVICE_INDEX_FILE_MISSING\\\",\\n  \\\"exit_code\\\": 5\\n}\\n\", \"stderr\": \"\"}, {\"command\": \"show 18.variance_under4\", \"exit_code\": 5, \"stdout\": \"{\\n  \\\"error\\\": \\\"SERVICE_INDEX_FILE_MISSING\\\",\\n  \\\"exit_code\\\": 5\\n}\\n\", \"stderr\": \"\"}, {\"command\": \"inject 18.variance_under4\", \"exit_code\": 5, \"stdout\": \"{\\n  \\\"error\\\": \\\"SERVICE_INDEX_FILE_MISSING\\\",\\n  \\\"exit_code\\\": 5\\n}\\n\", \"stderr\": \"CFE_LEGACY_DUPLICATE_SECTION_IGNORED:ai_model_inj\\n\"}, {\"command\": \"query 18.variance_under4\", \"exit_code\": 5, \"stdout\": \"{\\n  \\\"error\\\": \\\"SERVICE_INDEX_FILE_MISSING\\\",\\n  \\\"exit_code\\\": 5\\n}\\n\", \"stderr\": \"CFE_LEGACY_DUPLICATE_SECTION_IGNORED:ai_model_inj\\n\"}, {\"command\": \"clean 18.variance_under4\", \"exit_code\": 5, \"stdout\": \"{\\n  \\\"error\\\": \\\"SERVICE_INDEX_FILE_MISSING\\\",\\n  \\\"exit_code\\\": 5\\n}\\n\", \"stderr\": \"CFE_LEGACY_DUPLICATE_SECTION_IGNORED:ai_model_inj\\n\"}], \"scope\": \"Actual final ZIP; simulated dcat; no live NPU service and no Yellow ELF claim\"}\n\r\nAuthorized users only. All activities may be monitored and reported.\r\n",
+  "remote_archive": "/home/dcat-q38-full-20261201/r2-releasecheck-1796372256817670900/input.zip"
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "dcat.night.window.independent-review.v1",
+  "archive_sha256": "70a5d3e7b72b85a6909a95fe06d5abe84577c277896fc0b0325da69666855d38",
+  "files_verified": 41,
+  "window": {
+    "schema": "dcat.night.window.v1",
+    "kind": "range",
+    "profile": "communication",
+    "status": "FAILED",
+    "started_at": "2026-12-03T21:14:10.174479+00:00",
+    "home_free_before": 157215223808,
+    "tool_manifest_sha256": "b908d7abb0ad8492e41b3b1977bdb361992b95ca2f57b4840ff921c6c0005290",
+    "product_manifest_sha256": "8aa88cc8fd6b58fb2499ee3c5cf9b46ab0ee23066e083a3043f7a3d9530ebcca",
+    "steps": [
+      {
+        "time": "2026-12-03T21:14:22.530864+00:00",
+        "service_status": "STARTING"
+      },
+      {
+        "time": "2026-12-03T21:20:01.239041+00:00",
+        "service_status": "SERVING"
+      },
+      {
+        "time": "2026-12-03T21:21:52.476534+00:00",
+        "service_status": "FAILED"
+      }
+    ],
+    "container_id": "2d76f4c202d126fc9be82aa764881c043b832d1eb8bb503dfdc30374cbcd8952",
+    "service_status": "FAILED",
+    "container_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 1,
+      "Error": "",
+      "StartedAt": "2026-12-03T21:14:12.324062358Z",
+      "FinishedAt": "2026-12-03T21:21:54.1703481Z"
+    },
+    "ended_at": "2026-12-03T21:21:58.667214+00:00",
+    "isolation_removed": true,
+    "originals_preserved": true
+  },
+  "items": [
+    {
+      "mechanism": "external.row38_entry_int8",
+      "scenario": "long_prompt",
+      "source": "/home/dcat-overnight-20261203/range-communication-q1796332448517971994/service/range-external.row38_entry_int8-long_prompt/result.json",
+      "sha256": "e8df295a2a88bacea8258eb94d9de806bfba63cc203d1e6068b1aab6274020fe",
+      "observed_status": "REQUEST_ERROR_OBSERVED",
+      "qualification_granted": false,
+      "effects": [],
+      "usage": [],
+      "rank_counts": [
+        {
+          "rank": 0,
+          "state": "UNKNOWN",
+          "counters": null
+        },
+        {
+          "rank": 1,
+          "state": "UNKNOWN",
+          "counters": null
+        }
+      ],
+      "completed_requests": 0,
+      "readiness_before_clean": {
+        "ready": false,
+        "http_status": 503,
+        "recovery_required": true
+      },
+      "concurrency": {
+        "maximum_in_request_scope": 1,
+        "events": [
+          {
+            "index": 0,
+            "event": "enter",
+            "queued": 1983884.773888152,
+            "at": 1983884.773926002
+          },
+          {
+            "index": 0,
+            "event": "exit",
+            "at": 1983892.387193181
+          }
+        ]
+      },
+      "review": "ISSUES_RECORDED",
+      "issues": [
+        "SERVICE_ISOLATED:RuntimeError('HTTP_REQUEST_FAILED:{\"path\": \"/collective_rpc\", \"status\": 500, \"body\": \"{\\\\\"error\\\\\":{\\\\\"message\\\\\":\\\\\"EngineCore encountered an issue. See stack trace (above) for the root cause.\\\\\",\\\\\"type\\\\\":\\\\\"InternalServerError\\\\\",\\\\\"param\\\\\":null,\\\\\"code\\\\\":500}}\", \"body_truncated\": false}')",
+        "OFF_NOT_EXACT",
+        "HEALTH_NOT_EXACT",
+        "COUNTS_UNKNOWN",
+        "COUNTERS_UNKNOWN_RANK:0",
+        "COUNTERS_UNKNOWN_RANK:1",
+        "RECOVERY_PROOF_INCOMPLETE"
+      ]
+    }
+  ],
+  "qualification_granted": false
+}
