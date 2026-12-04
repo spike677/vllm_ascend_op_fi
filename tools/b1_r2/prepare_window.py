@@ -24,6 +24,8 @@ def prepare(candidate,optional,install,cpu,kind,output):
     profile=profiles[kind]
     if kind=='text3':demos=[next(r for r in plan['rows'] if r['row']==i) for i in (7,14,18)]
     else:demos=[r for r in plan['rows'] if r.get('profile')==profile and (kind!='text' or r['row'] not in (7,14,18))]
+    if kind=='text':
+        demos.sort(key=lambda r: ((0 if r['row']==40 else 1 if r['row']==23 else 2), r['row']))
     if kind=='visual':
         from tools.b1_r2.visual_template import VISUAL_NAMES
         demos=[dict(row=next((r['row'] for r in demos if r['mechanism']==n),0),mechanism=n) for n in sorted(VISUAL_NAMES)]

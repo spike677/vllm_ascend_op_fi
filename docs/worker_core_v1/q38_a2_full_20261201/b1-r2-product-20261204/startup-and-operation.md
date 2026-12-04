@@ -15,7 +15,7 @@ python3 -m venv /opt/dcatpfi-r2/venv
 
 黄区保留自己的 dcat ELF；`dcatpfi-registry` 是在安装时配置好绝对 Python 路径的包装入口，放在 CFE 能找到的 PATH 中。测试验收环境使用同一命令语法的模拟入口。`dcat_compat.py` 位于 wheel 内，其 SHA 因修复而改变；黄区 ELF 不执行这个模拟器文件。
 
-CFE 用 `merge_cfe.py --check` 检查后追加 registered section。旧重复 section 或 mechanism 仅警告并原字节保留；新增名字与旧内容任一名字冲突、新增内容自身重复仍拒绝。按名调用时，目标 section、目标参数或机制映射存在歧义仍拒绝。黄区升级从 `host_setup.sh` 重新开始，重点核对 T1/T2。
+CFE 用 `merge_cfe.py --check` 检查后追加 registered section。如果 r1 的同名条目已追加，先按 r1 保存的备份和 SHA 回滚其自有追加段；不能直接重复追加，也不能删除无关旧内容。旧重复 section 或 mechanism 仅警告并原字节保留；新增名字与旧内容任一名字冲突、新增内容自身重复仍拒绝。按名调用时，目标 section、目标参数或机制映射存在歧义仍拒绝。黄区升级从 `host_setup.sh` 重新开始，重点核对 T1/T2。
 
 vLLM 容器内安装，不把 experiments、build-tools 或源码树放入 PYTHONPATH：
 
@@ -27,6 +27,16 @@ export PYTHONPATH=/opt/dcat-r2:${PYTHONPATH:-}
 ```
 
 可信初始化是本地启动插件，不是控制 RPC。部署方准备 root 所有、0600 的 `startup-policy.json`，校验 SHA 后在进程启动时指定。文件固定列出 source、两个操作员及其精确 action、物理卡号、登记表路径/SHA、三个 Native 路径。无 action 通配符。也可以由部署方自己的本地插件调用 `register_initializer(callback)`，继续使用原有鉴权回调。公共 RPC 无法创建 authority。
+
+安装后，用交付目录中的配置工具生成私有配置。例如测试验收环境的文本 profile：
+
+```sh
+/opt/dcatpfi-r2/venv/bin/python /opt/dcatpfi-r2/release/tools/prepare_deployment.py \
+  --release /opt/dcatpfi-r2/release --output /opt/dcatpfi-r2/config/text \
+  --profile text_1024_tokens4 --cards 2,5 --source BLUE_COMBINATION --port 18947
+```
+
+此命令只读模型无关的发行配置和 Native SHA，不启动服务、不安装许可。现场改为实际物理卡和 `YELLOW_DEDICATED_INSTANCE`；它不会把现场身份改成测试身份。将生成的 `startup-policy.json` 只读挂为容器 `/startup-policy.json`，将发行目录只读挂为 `/release`，实际模型目录只读挂为 `/model`。宿主配置取生成目录中的 `host-config.json`，不要再使用下面示例中的占位路径。
 
 默认插件在没有显式 policy 时不做任何事情。policy 的 SHA 或权限不符则启动拒绝。不要把 Worker 管理 RPC 端口暴露给非可信网络；下列 API 只绑定本机回环，用户侧操作走 root 所有的 Unix socket。
 

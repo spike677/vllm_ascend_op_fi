@@ -1,6 +1,6 @@
 # 推理计算故障测试报告（B.1-r2 草稿）
 
-本报告环境统称“测试验收环境”。第 7、14、18 行已由 r2 原件审查确认；其余行待本次实测。不沿用 r1 结果作 r2 验收结论。
+本报告环境统称“测试验收环境”。第 7、14、18、16、17、32 行已由 r2 原件审查确认，另有 6 个视觉变体验证通过；其余库行待本次实测。不沿用 r1 结果作 r2 验收结论。
 
 ## 1.1 测试目的
 
@@ -45,29 +45,23 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 
 每个用例保存真实原件与 SHA。数值变化不自动等同回答错误；NLL 下降也不写成退化；非有限值单独报告，不能丢弃位置后输出有限子集的 PPL。
 
-| 故障类别 | 本轮库行数 |
-|---|---:|
-| A.perturb | 3 |
-| A.precision | 2 |
-| A.quant | 5 |
-| C.comm | 1 |
-| I.address | 2 |
-| K.address | 1 |
-| K.precision | 1 |
-| K.storage | 1 |
-| M.storage | 4 |
-| O.accumulate | 4 |
-| O.param | 1 |
-| O.perturb | 1 |
-| O.precision | 1 |
-| R.perturb | 1 |
-| W.perturb | 2 |
-| W.quant | 1 |
-| 合计 | 31 |
+| 报告类别 | 库行 | 数量 |
+|---|---|---:|
+| 量化与精度 | 2、3、9、10、11、31、37 | 7 |
+| 激活与权重扰动 | 7、12、21 | 3 |
+| 归一化 | 18、30 | 2 |
+| 注意力与位置编码 | 6、26、28、35 | 4 |
+| MatMul | 19、20、23、39 | 4 |
+| 视觉计算 | 16、17、32 | 3 |
+| 索引与视图别名 | 15、22、27 | 3 |
+| KV 计算与存储 | 14、40、41 | 3 |
+| 采样 | 24 | 1 |
+| 通信 | 38 | 1 |
+| 合计 | 每行仅计一次 | 31 |
 
 ## 2.1 分类结果
 
-当前 3 项完成 r2 原件审查，其他项为“未验证”。结果使用“业务连续，推理结果异常”“业务连续，数值偏差”“业务中断”“未验证”。按类别由逐行结果汇总，不把历史通过自动计入。
+当前 6 个库行完成 r2 原件审查，其他库行为“未验证”；视觉技术模板覆盖的 9 个变体均已通过。结果使用“业务连续，推理结果异常”“业务连续，数值偏差”“业务中断”“未验证”。按类别由逐行结果汇总，不把历史通过自动计入。
 
 ### R02 / external.row2_faulty_requant
 
@@ -370,15 +364,17 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 | 预置条件 | profile=vision_deterministic_64_tokens4；安装与身份核对通过；无遗留 owner |
 | 测试过程 | show → 基线推理 → baseline → inject → 故障推理 → npu-smi → measure → query → clean → 健康推理 → report → audit |
 | 详细记录 | 见下列七项；待真实原件补入 |
-| 测试结果 | 未验证 |
+| 测试结果 | 业务连续，数值偏差；r2 原件审查通过，截图尚未开始 |
 
 1. 【故障模式】保存 `dcat "show external.conv3d_compute_downcast"`，待截图。
 2. 【注入命令】保存 `dcat "inject external.conv3d_compute_downcast"`，待截图。
-3. 【npu-smi info 校验】待注入期间实测，不能以启动前 Health=OK 代替。
-4. 【NPU slog】待按本项起止时间核对；不预填“无相关错误”。
+3. 【npu-smi info 校验】注入期间原件 SHA `7c329c613b1cc8d8c305ad2de4bab4d96617fff30adff2545878fe0a80cf8713`，该时刻两卡 Health=OK。
+4. 【NPU slog】未完成系统 slog 时段检索；保留实际 API/Worker 日志，不声称无相关告警。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；需真实图片产品请求和视觉专用profile；当前三行文本演示不替代视觉实测。
+
+审查：[visual-a2-review.json](visual-a2-review.json)。ΔNLL=0.04248735382765702，PPL 比值=1.0434028612378379，非有限值=0。本次短回答未改变；两 rank 的 hidden/logits 恢复精确，资源审计为零。
 
 ### R17 / 17.spatial_padding
 
@@ -393,15 +389,17 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 | 预置条件 | profile=vision_deterministic_64_tokens4；安装与身份核对通过；无遗留 owner |
 | 测试过程 | show → 基线推理 → baseline → inject → 故障推理 → npu-smi → measure → query → clean → 健康推理 → report → audit |
 | 详细记录 | 见下列七项；待真实原件补入 |
-| 测试结果 | 未验证 |
+| 测试结果 | 业务连续，数值偏差；r2 原件审查通过，截图尚未开始 |
 
 1. 【故障模式】保存 `dcat "show 17.spatial_padding"`，待截图。
 2. 【注入命令】保存 `dcat "inject 17.spatial_padding"`，待截图。
-3. 【npu-smi info 校验】待注入期间实测，不能以启动前 Health=OK 代替。
-4. 【NPU slog】待按本项起止时间核对；不预填“无相关错误”。
+3. 【npu-smi info 校验】注入期间原件 SHA `2a16743ce3c4be4d55af31eade2126251a87675f4626db7fa3928cae8bd49008`，该时刻两卡 Health=OK。
+4. 【NPU slog】未完成系统 slog 时段检索；保留实际 API/Worker 日志，不声称无相关告警。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；需真实图片产品请求和视觉专用profile；当前三行文本演示不替代视觉实测。
+
+审查：[visual-a2-review.json](visual-a2-review.json)。ΔNLL=0.3736204507051164，PPL 比值=1.4529855661396505，非有限值=0。本次短回答未改变；两 rank 的 hidden/logits 恢复精确，资源审计为零。
 
 ### R18 / 18.variance_under4
 
@@ -719,15 +717,17 @@ uC>|�rary8
 | 预置条件 | profile=vision_deterministic_64_tokens4；安装与身份核对通过；无遗留 owner |
 | 测试过程 | show → 基线推理 → baseline → inject → 故障推理 → npu-smi → measure → query → clean → 健康推理 → report → audit |
 | 详细记录 | 见下列七项；待真实原件补入 |
-| 测试结果 | 未验证 |
+| 测试结果 | 业务连续，数值偏差；r2 原件审查通过，截图尚未开始 |
 
 1. 【故障模式】保存 `dcat "show 32.conv3d_input_e4m3range_fakequant"`，待截图。
 2. 【注入命令】保存 `dcat "inject 32.conv3d_input_e4m3range_fakequant"`，待截图。
-3. 【npu-smi info 校验】待注入期间实测，不能以启动前 Health=OK 代替。
-4. 【NPU slog】待按本项起止时间核对；不预填“无相关错误”。
+3. 【npu-smi info 校验】注入期间原件 SHA `09758ead5ca0fff91b5fd9ab687d46ac060aea464a65dcdce20170d603c477fe`，该时刻两卡 Health=OK。
+4. 【NPU slog】未完成系统 slog 时段检索；保留实际 API/Worker 日志，不声称无相关告警。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；需真实图片产品请求和视觉专用profile；当前三行文本演示不替代视觉实测。
+
+审查：[visual-a2-review.json](visual-a2-review.json)。ΔNLL=0.15945666752266704，PPL 比值=1.1728734376079084，非有限值=0。本次短回答未改变；两 rank 的 hidden/logits 恢复精确，资源审计为零。
 
 ### R35 / 28.fia.query_partition_proxy
 
