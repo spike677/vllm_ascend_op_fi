@@ -1,6 +1,7 @@
-[OK] 可用  quant.batch_shared_scale
-  作用：            让实际 decode 批次共享尺度，降低部分 token 的量化分辨率。 复用能力；批内共享 ...
-  登记目标：        304 个；64 层（0–63）；库行 10
+[OK] 可用  批内共享量化尺度 — quant.batch_shared_scale（故障库第 10 行 · 机理模拟）
+  环境：            已验证 · 正式登记
+  作用：            让实际 decode 批次共享尺度，降低部分 token 的量化分辨率。
+  登记目标：        304 个；64 层（0–63）
   模块：            mlp.down_proj 64 · mlp.gate_up_proj 64 · linear_attn.in_proj_ba 48
                     linear_attn.in_proj_qkvz 48 · linear_attn.out_proj 48 · 其他 32
   部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · TP2

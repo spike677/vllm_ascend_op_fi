@@ -1,9 +1,9 @@
-[OK] 可用  18.variance_under4  2.8 秒
-  作用：            按方差偏小 4 倍对应的固定增益放大归一化输出。 现象代理
-  登记目标：        161 个；64 层（0–63）；库行 30
+[OK] 可用  归一化方差偏小代理 — 18.variance_under4（故障库第 30 行 · 现象代理）  2.8 秒
+  环境：            已验证 · 正式登记
+  作用：            按方差偏小 4 倍对应的固定增益放大归一化输出。
+  登记目标：        161 个；64 层（0–63）；层外 language_model.model.norm
   模块：            input_layernorm 64 · post_attention_layernorm 64 · self_attn.fused.k_norm 16
                     self_attn.fused.q_norm 16
-  非层目标：        language_model.model.norm
   部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · Qwen3.8-27B W8A8 · TP2
   已验证范围：      上下文 1,024；生成 4 token；1 序列
   服务容量：        上下文 8,192；生成 8,190 token；1 序列

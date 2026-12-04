@@ -1,6 +1,7 @@
-[OK] 可用  20.operator_input_precision_transform.to_fp16
-  作用：            将真实 Conv3d 计算参数副本按 FP16 变换后参与计算。 复用能力；精度变体
-  非层目标：        visual.patch_embed.proj
+[OK] 可用  Conv3d 参数副本 FP16 — 20.operator_input_precision_transform.to_fp16
+  覆盖：            故障库第 20 行 · 机理模拟
+  环境：            已验证 · 正式登记
+  作用：            将真实 Conv3d 计算参数副本按 FP16 变换后参与计算。
   部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · TP2
   已验证范围：      上下文 1,024；生成 4 token；1 序列
   服务容量：        上下文 8,192；生成 8,190 token；1 序列

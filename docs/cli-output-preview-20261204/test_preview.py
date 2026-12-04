@@ -45,8 +45,8 @@ class PreviewTests(unittest.TestCase):
                     self.assertNotRegex(line,r'\b(True|False|None)\b|\{["\']|Worker RPC:')
                 marker=e['render_args'].get('marker')
                 if marker:self.assertEqual(lines[-1],'JSON_FILE='+marker)
-                if e['sample']=='samples/fixture-refused.txt':self.assertIn('PRODUCT_ATTACHMENT_CONTRACT_REJECTED','\n'.join(lines[:3]))
-                if e['sample']=='samples/real-service-missing.txt':self.assertIn('SERVICE_INDEX_FILE_MISSING','\n'.join(lines[:3]))
+                if e['sample']=='samples/fixture-refused.txt':self.assertIn('PRODUCT_ATTACHMENT_CONTRACT_REJECTED','\n'.join(lines))
+                if e['sample']=='samples/real-service-missing.txt':self.assertIn('SERVICE_INDEX_FILE_MISSING','\n'.join(lines))
 
     def test_real_statistics_not_attachment_guesses(self):
         facts={r['row']:r for r in p.read(p.OUT/'facts.json')}
@@ -79,7 +79,11 @@ class PreviewTests(unittest.TestCase):
             self.assertIn('原 4 题测量回答',text)
             self.assertNotIn('非注入元素数',text)
             self.assertTrue(text.splitlines()[-1].startswith('JSON_FILE='))
-            self.assertEqual('变化不等于退化' in text,summary['delta_nll_mean']<0)
+            self.assertNotIn('变化不等于退化',text)
+            self.assertNotIn('SHA',text)
+            values=p.report_values(p.read(d/'measurement-report.json')['result']['record'],summary)
+            self.assertAlmostEqual(values[1]-values[0],summary['delta_nll_mean'])
+            self.assertAlmostEqual(values[3]/values[2],summary['ppl_ratio'])
 
     def test_unknown_and_missing_recovery_never_claim_success(self):
         unknown=(p.OUT/'samples/fixture-missing-rank.txt').read_text(encoding='utf8')
@@ -98,7 +102,7 @@ class PreviewTests(unittest.TestCase):
         for d in ds:
             self.assertTrue(all(d[k] for k in ('description','location','kind','limits','display')))
             self.assertEqual(d['source_sha256'],p.sha(p.ROOT/'dcatpfi_tools/metadata.json'))
-            self.assertNotEqual(d['kind'],'原机理复现')
+            self.assertIn(d['kind'],('原机理复现','机理模拟','现象代理'))
         var=next(d for d in ds if d['mechanism']=='18.variance_under4')
         self.assertEqual([c['row'] for c in var['coverage']],[30])
 
@@ -146,6 +150,40 @@ class PreviewTests(unittest.TestCase):
         for action in ('show','inject','query','clean'):self.assertIn(f'dcat "{action} 18.api_half"',manual)
         self.assertNotIn('18.variance_under4',manual)
         self.assertEqual(len(p.read(p.OUT/'corrected-demo/row-mapping.json')['ledgers']),3)
+
+    def test_coverage_corrections_and_primary_row7(self):
+        ds={d['mechanism']:d for d in p.read(p.OUT/'descriptions.json')['rows']}
+        self.assertEqual([c['row'] for c in ds['28.fia.query_partition_proxy']['coverage']],[35])
+        self.assertIn(28,[c['row'] for c in ds['28.fia.query_partition_proxy']['original']['coverage']])
+        self.assertEqual(ds['39.matmul_range']['kind'],'现象代理')
+        self.assertIn('不产生 NaN/Inf',ds['39.matmul_range']['display'])
+        plan=p.read(p.OUT/'corrected-demo/typical-rows.json')
+        self.assertEqual(next(r for r in plan['rows'] if r['row']==7)['mechanism'],'external.mlp_output_rows')
+        row28=next(r for r in plan['rows'] if r['row']==28)
+        self.assertFalse(row28['counted_as_covered']);self.assertIsNone(row28['mechanism'])
+        self.assertEqual(p.read(p.OUT/'coverage-counts.json')['primary_mechanisms'],sum(bool(r.get('mechanism')) for r in plan['rows']))
+        manual=(p.OUT/'corrected-demo/manual/row7.md').read_text(encoding='utf8')
+        for action in ('show','inject','query','clean'):self.assertIn(f'dcat "{action} external.mlp_output_rows"',manual)
+        self.assertNotIn('external.module_input_gain',manual)
+
+    def test_no_write_impact_requires_both_proofs(self):
+        v=dict(exit_code=4,error='PRODUCT_ATTACHMENT_CONTRACT_REJECTED')
+        for extra in ({},{'state_unchanged':True},{'service_healthy':True}):
+            text=p.render('inject',dict(v,**extra))
+            self.assertIn('状态未知，暂停新流量',text)
+            self.assertNotIn('服务可继续',text)
+        self.assertIn('未改动状态，服务可继续',p.render('inject',dict(v,state_unchanged=True,service_healthy=True)))
+
+    def test_show_always_has_environment_and_no_qualification_inference(self):
+        for e in p.read(p.OUT/'sample-index.json')['samples']:
+            if e['action']=='show':self.assertIn('环境：',(p.OUT/e['sample']).read_text(encoding='utf8'))
+        self.assertIn('未验证环境 · 未登记',p.render('show',dict(mechanism='18.api_half',applicability='AVAILABLE')))
+
+    def test_report_missing_or_inconsistent_values_not_invented(self):
+        self.assertEqual(p.report_values({},{}),(None,None,None,None,None))
+        d=p.R3/'evidence/window1/row-14-external_row14_int8_token_post/measurement-report.json'
+        value=p.read(d)['result'];summary=dict(value['summary'],delta_nll_mean=123)
+        self.assertEqual(p.report_values(value['record'],summary)[:4],(None,None,None,None))
 
 
 if __name__=='__main__':unittest.main()

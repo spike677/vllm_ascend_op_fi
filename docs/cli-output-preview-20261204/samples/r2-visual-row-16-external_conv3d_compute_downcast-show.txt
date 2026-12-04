@@ -1,6 +1,6 @@
-[OK] 可用  external.conv3d_compute_downcast
-  作用：            使用低精度副本重算真实视觉 Conv3d，改变卷积结果。 复用能力；低精度计算
-  非层目标：        visual.patch_embed.proj
+[OK] 可用  Conv3d 低精度重算 — external.conv3d_compute_downcast（故障库第 16 行 · 机理模拟）
+  环境：            已验证 · 正式登记
+  作用：            使用低精度副本重算真实视觉 Conv3d，改变卷积结果。
   部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · TP2
   已验证范围：      上下文 1,024；生成 4 token；1 序列
   服务容量：        上下文 8,192；生成 8,190 token；1 序列

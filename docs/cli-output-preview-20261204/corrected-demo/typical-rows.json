@@ -56,62 +56,12 @@
     },
     {
       "row": 7,
-      "mechanism": "external.module_input_gain",
+      "mechanism": "external.mlp_output_rows",
       "profile": "text_1024_tokens4",
       "display": "NLL/PPL 与回答对比",
-      "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
-      "status": "R3_A2_DISPLAY_AND_R2_NUMERICAL_EXACT",
-      "answer_changed": false,
-      "measurement": {
-        "mechanism": "external.module_input_gain",
-        "owner": "worker-group-6bf9d8a59426445eb7eb51d995810162",
-        "delta_nll_mean": 0.02862421145233061,
-        "ppl_ratio": 1.029037821178877,
-        "nll_reason": null,
-        "forced_decode_positions": 24,
-        "kl": {
-          "mean": 0.018428483636059857,
-          "maximum": 0.14042836243990012,
-          "positions": 32
-        },
-        "js": {
-          "mean": 0.004351499106632606,
-          "maximum": 0.031352155760864385,
-          "positions": 32
-        },
-        "top1_agreement": 0.9375,
-        "reference_token_fault_rank_median": 1.0,
-        "relative_l2": {
-          "mean": 0.1264597854030477,
-          "maximum": 0.2401914151870709,
-          "positions": 32
-        },
-        "nonfinite_count": 0,
-        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
-        "first_nonfinite": null,
-        "first_divergent_token": 3,
-        "text_changed": true,
-        "answer_review_counts": {
-          "TRUNCATED_REVIEW_REQUIRED": 3,
-          "MATCHES_FIXED_ANSWER": 1
-        },
-        "api_prompt_nll": {
-          "baseline_mean": null,
-          "fault_mean": null,
-          "delta_mean": null,
-          "positions": 0,
-          "reason": "API_PROMPT_NOT_COLLECTED"
-        },
-        "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
-        "effect_grade": null,
-        "qualification_granted": false
-      },
-      "evidence_review": "reports/",
-      "case_name": "MLP 贡献变化（现象代理）",
-      "qualification_boundary": "现象代理，不宣称原机理复现",
-      "result_annotation": "现象代理；本次原件已审查，具体效果见报告",
-      "r2_status": "R2_A2_ORIGINALS_REVIEWED",
-      "evidence": "docs/a2-review.json"
+      "reason": "选中 token 的 MLP 输出行置零，复现贡献丢失",
+      "status": "AWAIT_MLP_SCREENSHOT_DEMO",
+      "coverage_kind": "现象代理"
     },
     {
       "row": 8,
@@ -444,16 +394,11 @@
     },
     {
       "row": 28,
-      "mechanism": "28.fia.query_partition_proxy",
-      "profile": "text_1024_tokens4",
-      "display": "NLL / PPL",
-      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
-      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
-      "evidence_review": null,
-      "case_name": "query 分块（现象代理）",
-      "qualification_boundary": "现象代理，不宣称原机理复现",
-      "result_annotation": "现象代理；待负责人手动实跑",
-      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+      "mechanism": null,
+      "status": "NOT_IMPLEMENTED",
+      "display": null,
+      "reason": "denominator_replay 未完成；合法 query32 分区归第 35 行",
+      "counted_as_covered": false
     },
     {
       "row": 29,
@@ -736,6 +681,66 @@
       "qualification_boundary": "现象代理，不宣称原机理复现",
       "result_annotation": "现象代理；待负责人手动实跑",
       "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 7,
+      "mechanism": "external.module_input_gain",
+      "profile": "text_1024_tokens4",
+      "display": "NLL/PPL 与回答对比",
+      "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
+      "status": "R3_A2_DISPLAY_AND_R2_NUMERICAL_EXACT",
+      "answer_changed": false,
+      "measurement": {
+        "mechanism": "external.module_input_gain",
+        "owner": "worker-group-6bf9d8a59426445eb7eb51d995810162",
+        "delta_nll_mean": 0.02862421145233061,
+        "ppl_ratio": 1.029037821178877,
+        "nll_reason": null,
+        "forced_decode_positions": 24,
+        "kl": {
+          "mean": 0.018428483636059857,
+          "maximum": 0.14042836243990012,
+          "positions": 32
+        },
+        "js": {
+          "mean": 0.004351499106632606,
+          "maximum": 0.031352155760864385,
+          "positions": 32
+        },
+        "top1_agreement": 0.9375,
+        "reference_token_fault_rank_median": 1.0,
+        "relative_l2": {
+          "mean": 0.1264597854030477,
+          "maximum": 0.2401914151870709,
+          "positions": 32
+        },
+        "nonfinite_count": 0,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": null,
+        "first_divergent_token": 3,
+        "text_changed": true,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 3,
+          "MATCHES_FIXED_ANSWER": 1
+        },
+        "api_prompt_nll": {
+          "baseline_mean": null,
+          "fault_mean": null,
+          "delta_mean": null,
+          "positions": 0,
+          "reason": "API_PROMPT_NOT_COLLECTED"
+        },
+        "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "evidence_review": "reports/",
+      "case_name": "MLP 贡献变化（现象代理）",
+      "qualification_boundary": "现象代理，不宣称原机理复现",
+      "result_annotation": "现象代理；本次原件已审查，具体效果见报告",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED",
+      "evidence": "docs/a2-review.json",
+      "role": "SECONDARY_VARIANT"
     }
   ],
   "correction": "库行18=api_half；库行30=variance_under4/variance_over4；不改原件或资格。"

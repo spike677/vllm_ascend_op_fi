@@ -1,6 +1,6 @@
-[OK] 可用  external.row38_entry_int8
-  作用：            在 TP 通信入口进行 INT8 量化变换，观察归约误差。 复用能力；通信入口变体
-  非层目标：        tensor_model_parallel_all_reduce
+[OK] 可用  通信入口 INT8 误差 — external.row38_entry_int8（故障库第 38 行 · 原机理复现）
+  环境：            已验证 · 正式登记
+  作用：            在 TP 通信入口进行 INT8 量化变换，观察归约误差。
   部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · TP2
   已验证范围：      上下文 1,024；生成 16 token；1 序列
   服务容量：        上下文 8,192；生成 8,190 token；1 序列

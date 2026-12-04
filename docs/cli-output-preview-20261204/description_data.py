@@ -23,7 +23,7 @@ WORDS = {
 '39.output_proxy': ('投影输出非有限值', '把投影输出的有限值改为正无穷，让消费者读取异常值。', '现象代理', '不复现baddbmm内部FP16溢出根因'),
 'external.row24_exponential_noise': ('采样指数噪声扰动', '改变真实采样除法使用的指数噪声，随后恢复。', '复用能力；采样变换', '需要真实采样路径；确定性采样不能冒充随机路径命中'),
 '26.fia_destination': ('FIA目标缓冲扰动', '在FIA的真实目标缓冲处施加输出扰动。', '现象代理', '仅fia_destination；不包含residual_stomp'),
-'28.fia.query_partition_proxy': ('Attention查询分块', '用合法query32分区产生累加或舍入差异。', '现象代理', '不复刻原内部分块根因；库行28/35共用'),
+'28.fia.query_partition_proxy': ('Attention查询分块', '用合法query32分区产生累加或舍入差异。', '现象代理', '对应库行35；库行28分母重复贡献未实现'),
 '18.variance_over4': ('归一化方差偏大代理', '按方差偏大4倍对应的固定增益缩小归一化输出。', '现象代理', '不实现训练方差错误；对应故障库行30'),
 '18.variance_under4': ('归一化方差偏小代理', '按方差偏小4倍对应的固定增益放大归一化输出。', '现象代理', '不实现训练方差错误；对应故障库行30'),
 '31.scale_transfer_break': ('量化尺度传递断裂', '在真实量化投影边界扰动尺度传递，造成反量化不一致。', '复用能力；命名尺度变体', '只使用登记的命名配置，不外推到所有scale路径'),
@@ -33,7 +33,7 @@ WORDS = {
 'external.row37_rounding_trunc': ('量化舍入截断', '固定输入和尺度，将局部量化舍入改为向零截断。', '复用能力；舍入变体', '不全局替换torch.round'),
 'external.row38_entry_int8': ('通信入口INT8误差', '在TP通信入口进行INT8量化变换，观察归约误差。', '复用能力；通信入口变体', 'TP2、16token专用部署；与原生HCCL变体分列'),
 'external.row38_hccl_int8': ('原生HCCL INT8归约', '在原生HCCL边界使用INT8归约变体，改变通信数值。', '复用能力；原生通信变体', '独立通道、全rank一致；16token专用部署'),
-'39.matmul_range': ('矩阵乘数值范围扰动', '扰动投影计算的数值范围，观察有限误差或非有限结果。', '复用能力；范围变体', '仅非有限实测可支持溢出结论，有限差异只说明精度变化'),
+'39.matmul_range': ('矩阵乘精度偏差', '改变投影重算的精度，产生有限数值偏差。', '现象代理', '数值偏差，不产生NaN/Inf'),
 'external.row40_in_block': ('KV块内错写', '将KV写入错向同块目标槽，保留源槽旧内容。', '复用能力；KV错槽写入', '后续token可能读到污染；按请求/页代际恢复'),
 'external.row40_cross_block': ('KV跨块错写', '将KV写入错向另一块目标槽，保留源槽旧内容。', '复用能力；KV错槽写入', '不得覆盖已复用页面或后续合法写入'),
 '41.tail_column': ('KV尾列扰动', '改变真实KV写入区域的尾部列，影响后续读取。', '现象代理', '依赖已审核Native库、部署和真实消费者'),
@@ -48,3 +48,21 @@ for fmt in ('int8','fp8'):
       ('使用旋转后尺度' if timing=='post' else '尺度取自旋转前；旋转后允许饱和误差')+'；仅全注意力层、按页代际恢复')
 for suffix,label in [('', '默认精度'),('.bits4','4bit'),('.bits2','2bit'),('.to_fp16','FP16')]:
  WORDS['20.operator_input_precision_transform'+suffix]=(f'Conv3d参数副本{label}',f'将真实Conv3d计算参数副本按{label}变换后参与计算。','复用能力；精度变体','原始权重不写入；视觉部署；与输入缓冲替换不同')
+
+# Public labels are reviewed separately from unchanged internal coverage.type.
+ORIGINAL = {
+ 'external.row38_entry_int8', 'external.row38_hccl_int8',
+ 'external.row40_in_block', 'external.row40_cross_block',
+} | {name for name in WORDS if name.startswith('external.row14_')}
+PHENOMENON = {
+ 'external.module_input_gain', 'external.mlp_output_rows',
+ '10.qmm_pertoken_scale_gain', 'external.row12_lm_head_weight', '15.alias_detach',
+ '17.spatial_padding', 'external.conv3d_output_gain', '18.api_half',
+ '39.output_proxy', '26.fia_destination', '28.fia.query_partition_proxy',
+ '18.variance_over4', '18.variance_under4',
+ '32.conv3d_input_e4m3range_fakequant', '39.matmul_range', '41.tail_column',
+}
+INTERNAL_KINDS = {name: value[2] for name, value in WORDS.items()}
+for name, (title, description, _, limits) in list(WORDS.items()):
+ WORDS[name] = (title, description,
+                '原机理复现' if name in ORIGINAL else '现象代理' if name in PHENOMENON else '机理模拟', limits)

@@ -12,10 +12,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；量化故障模拟",
+      "kind": "机理模拟",
       "limits": "不是重跑原重量化内核",
+      "internal_kind": "复用能力；量化故障模拟",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "量化投影int8权重主体",
         "transform": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
@@ -41,10 +42,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；位扰动",
+      "kind": "机理模拟",
       "limits": "只作用于已登记的真实权重区域",
+      "internal_kind": "复用能力；位扰动",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "量化投影int8权重主体",
         "transform": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
@@ -70,10 +72,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；命名机理代理",
+      "kind": "机理模拟",
       "limits": "保留BF16指数；不是融合gate内部或原生FP8故障",
+      "internal_kind": "复用能力；命名机理代理",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "融合SwiGLU输出",
         "transform": "机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障",
@@ -99,10 +102,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；真实索引变换",
+      "kind": "机理模拟",
       "limits": "仅8K部署；没有到达阈值就不能证明效果",
+      "internal_kind": "复用能力；真实索引变换",
       "display": "回答对比及命中/恢复证据",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "RoPE实际position输入",
         "transform": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
@@ -130,8 +134,9 @@
       ],
       "kind": "现象代理",
       "limits": "不是token贡献置零，也不复现MoE超容量根因",
+      "internal_kind": "现象代理",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "投影模块输入",
         "transform": "现象：贡献丢失；dense模型无MoE超容量",
@@ -159,8 +164,9 @@
       ],
       "kind": "现象代理",
       "limits": "dense路径不复现MoE路由超容量",
+      "internal_kind": "现象代理",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "MLP输出行",
         "transform": "现象：贡献丢失；dense模型无MoE超容量",
@@ -186,10 +192,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；量化变换",
+      "kind": "机理模拟",
       "limits": "须有真实scale除法和clip消费者",
+      "internal_kind": "复用能力；量化变换",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "W8A8投影DynamicQuant/QMM输入",
         "transform": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
@@ -215,10 +222,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；批内共享scale",
+      "kind": "机理模拟",
       "limits": "B8业务并发；金丝雀串行；单请求批不注入",
+      "internal_kind": "复用能力；批内共享scale",
       "display": "回答对比及命中/恢复证据",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "同decode批次DynamicQuant共享scale",
         "transform": "须观测共享/增大scale造成的量化分辨率降低",
@@ -244,10 +252,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "现象代理（原归属为复用）",
+      "kind": "现象代理",
       "limits": "不是批内共享scale，库行10主覆盖仍为Batch",
+      "internal_kind": "现象代理（原归属为复用）",
       "display": "回答对比及命中/恢复证据",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "W8A8投影DynamicQuant/QMM输入",
         "transform": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
@@ -273,10 +282,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；机理模拟",
+      "kind": "机理模拟",
       "limits": "步骤由命名变体定义，不声称恢复黄区遗失的原实现",
+      "internal_kind": "复用能力；机理模拟",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "W8A8投影DynamicQuant/QMM输入",
         "transform": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
@@ -304,8 +314,9 @@
       ],
       "kind": "现象代理",
       "limits": "只在词表所属rank写入；不复刻完整映射坍塌根因",
+      "internal_kind": "现象代理",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "lm_head词表权重行",
         "transform": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
@@ -331,10 +342,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV量化变体",
+      "kind": "原机理复现",
       "limits": "使用旋转后尺度；仅全注意力层、按页代际恢复",
+      "internal_kind": "复用能力；KV量化变体",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "KV持久性按请求/页代际恢复",
@@ -360,10 +372,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV量化变体",
+      "kind": "原机理复现",
       "limits": "使用旋转后尺度；仅全注意力层、按页代际恢复",
+      "internal_kind": "复用能力；KV量化变体",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "KV持久性按请求/页代际恢复",
@@ -389,10 +402,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV量化变体",
+      "kind": "原机理复现",
       "limits": "使用旋转后尺度；仅全注意力层、按页代际恢复",
+      "internal_kind": "复用能力；KV量化变体",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "KV持久性按请求/页代际恢复",
@@ -418,10 +432,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV量化变体",
+      "kind": "原机理复现",
       "limits": "使用旋转后尺度；仅全注意力层、按页代际恢复",
+      "internal_kind": "复用能力；KV量化变体",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "KV持久性按请求/页代际恢复",
@@ -447,10 +462,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV量化变体",
+      "kind": "原机理复现",
       "limits": "尺度取自旋转前；旋转后允许饱和误差；仅全注意力层、按页代际恢复",
+      "internal_kind": "复用能力；KV量化变体",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "KV持久性按请求/页代际恢复",
@@ -476,10 +492,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV量化变体",
+      "kind": "原机理复现",
       "limits": "尺度取自旋转前；旋转后允许饱和误差；仅全注意力层、按页代际恢复",
+      "internal_kind": "复用能力；KV量化变体",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "KV持久性按请求/页代际恢复",
@@ -505,10 +522,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV量化变体",
+      "kind": "原机理复现",
       "limits": "尺度取自旋转前；旋转后允许饱和误差；仅全注意力层、按页代际恢复",
+      "internal_kind": "复用能力；KV量化变体",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "KV持久性按请求/页代际恢复",
@@ -534,10 +552,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV量化变体",
+      "kind": "原机理复现",
       "limits": "尺度取自旋转前；旋转后允许饱和误差；仅全注意力层、按页代际恢复",
+      "internal_kind": "复用能力；KV量化变体",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "KV持久性按请求/页代际恢复",
@@ -569,8 +588,9 @@
       ],
       "kind": "现象代理",
       "limits": "B档ND语义；不含私有格式触发条件",
+      "internal_kind": "现象代理",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "Attention预分配output视图",
         "transform": "ND别名断开现象；无私有格式触发条件",
@@ -600,10 +620,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；低精度计算",
+      "kind": "机理模拟",
       "limits": "必须有真实视觉塔和图片输入；原权重不写入",
+      "internal_kind": "复用能力；低精度计算",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "视觉真实Conv3d输入/输出",
         "transform": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
@@ -631,8 +652,9 @@
       ],
       "kind": "现象代理",
       "limits": "不等价于ConvTranspose输出高度减2",
+      "internal_kind": "现象代理",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "视觉真实Conv3d输入/输出",
         "transform": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
@@ -660,8 +682,9 @@
       ],
       "kind": "现象代理",
       "limits": "只模拟输出误差，不是padding配置根因",
+      "internal_kind": "现象代理",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "视觉真实Conv3d输入/输出",
         "transform": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
@@ -689,8 +712,9 @@
       ],
       "kind": "现象代理",
       "limits": "不是整体FP16强转，也不是方差档",
+      "internal_kind": "现象代理",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "真实RMSNorm返回",
         "transform": "当前api_half只缩放单元素，非FP16强转原机理",
@@ -716,10 +740,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；命名累加变体",
+      "kind": "机理模拟",
       "limits": "有限误差不能证明溢出或原编译融合根因",
+      "internal_kind": "复用能力；命名累加变体",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "非量化词表投影",
         "transform": "有限微扰不证明累加顺序改变；实测变体单列",
@@ -745,10 +770,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；内容替换",
+      "kind": "机理模拟",
       "limits": "不声称复现内核地址槽错误",
+      "internal_kind": "复用能力；内容替换",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "DynamicQuant真实输入缓冲",
         "transform": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
@@ -774,10 +800,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；精度变体",
+      "kind": "机理模拟",
       "limits": "原始权重不写入；视觉部署；与输入缓冲替换不同",
+      "internal_kind": "复用能力；精度变体",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "视觉真实Conv3d输入/输出",
         "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
@@ -803,10 +830,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；持久参数变换",
+      "kind": "机理模拟",
       "limits": "须走持久区恢复，不能以临时输入恢复代替",
+      "internal_kind": "复用能力；持久参数变换",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "量化投影持久weight_scale",
         "transform": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
@@ -832,10 +860,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；错行代理",
+      "kind": "机理模拟",
       "limits": "实际rotary消费者必须存在",
+      "internal_kind": "复用能力；错行代理",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "融合mRoPE的Q/K行",
         "transform": "错位置行代理；核对真实rotary消费者",
@@ -863,8 +892,9 @@
       ],
       "kind": "现象代理",
       "limits": "不复现baddbmm内部FP16溢出根因",
+      "internal_kind": "现象代理",
       "display": "非有限值与回答变化",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "投影BF16 ND输出",
         "transform": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
@@ -890,10 +920,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；采样变换",
+      "kind": "机理模拟",
       "limits": "需要真实采样路径；确定性采样不能冒充随机路径命中",
+      "internal_kind": "复用能力；采样变换",
       "display": "采样变化",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "采样器指数噪声除法",
         "transform": "修改真实采样噪声，采样除法读取后恢复",
@@ -921,8 +952,9 @@
       ],
       "kind": "现象代理",
       "limits": "仅fia_destination；不包含residual_stomp",
+      "internal_kind": "现象代理",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "FIA真实residual目的缓冲",
         "transform": "仅fia_destination；residual_stomp保持排除。",
@@ -944,18 +976,15 @@
       "location": "full-attention query分区",
       "coverage": [
         {
-          "row": 28,
-          "type": "phenomenon"
-        },
-        {
           "row": 35,
           "type": "phenomenon"
         }
       ],
       "kind": "现象代理",
-      "limits": "不复刻原内部分块根因；库行28/35共用",
+      "limits": "对应库行35；库行28分母重复贡献未实现",
+      "internal_kind": "现象代理",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention query分区",
         "transform": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
@@ -987,8 +1016,9 @@
       ],
       "kind": "现象代理",
       "limits": "不实现训练方差错误；对应故障库行30",
+      "internal_kind": "现象代理",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "真实RMSNorm返回",
         "transform": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
@@ -1016,8 +1046,9 @@
       ],
       "kind": "现象代理",
       "limits": "不实现训练方差错误；对应故障库行30",
+      "internal_kind": "现象代理",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "真实RMSNorm返回",
         "transform": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
@@ -1043,10 +1074,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；命名尺度变体",
+      "kind": "机理模拟",
       "limits": "只使用登记的命名配置，不外推到所有scale路径",
+      "internal_kind": "复用能力；命名尺度变体",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "量化投影scale或反量化重算边界",
         "transform": "与黄区重量化能力合并，按命名变体登记",
@@ -1072,10 +1104,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；命名计算变体",
+      "kind": "机理模拟",
       "limits": "仅登记的W8A8路径适用",
+      "internal_kind": "复用能力；命名计算变体",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "量化投影scale或反量化重算边界",
         "transform": "与黄区重量化能力合并，按命名变体登记",
@@ -1101,10 +1134,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；数值代理",
+      "kind": "现象代理",
       "limits": "不是FP8 dtype或原生FP8算子",
+      "internal_kind": "复用能力；数值代理",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "视觉真实Conv3d输入/输出",
         "transform": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
@@ -1130,10 +1164,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；计算精度变体",
+      "kind": "机理模拟",
       "limits": "与输入cast变体分别记录，不宣称内部硬件故障",
+      "internal_kind": "复用能力；计算精度变体",
       "display": "NLL/PPL 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "视觉真实Conv3d输入/输出",
         "transform": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
@@ -1159,10 +1194,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；舍入变体",
+      "kind": "机理模拟",
       "limits": "不全局替换torch.round",
+      "internal_kind": "复用能力；舍入变体",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "W8A8投影DynamicQuant/QMM输入",
         "transform": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
@@ -1188,10 +1224,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；通信入口变体",
+      "kind": "原机理复现",
       "limits": "TP2、16token专用部署；与原生HCCL变体分列",
+      "internal_kind": "复用能力；通信入口变体",
       "display": "回答对比及命中/恢复证据",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "TP通信入口",
         "transform": "独立HCCL通道；引用黄区结论",
@@ -1217,10 +1254,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；原生通信变体",
+      "kind": "原机理复现",
       "limits": "独立通道、全rank一致；16token专用部署",
+      "internal_kind": "复用能力；原生通信变体",
       "display": "回答对比及命中/恢复证据",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "原生HCCL归约边界",
         "transform": "独立HCCL通道；引用黄区结论",
@@ -1237,8 +1275,8 @@
     },
     {
       "mechanism": "39.matmul_range",
-      "title": "矩阵乘数值范围扰动",
-      "description": "扰动投影计算的数值范围，观察有限误差或非有限结果。",
+      "title": "矩阵乘精度偏差",
+      "description": "改变投影重算的精度，产生有限数值偏差。",
       "location": "投影累加输出",
       "coverage": [
         {
@@ -1246,10 +1284,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；范围变体",
-      "limits": "仅非有限实测可支持溢出结论，有限差异只说明精度变化",
-      "display": "数值偏差",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "kind": "现象代理",
+      "limits": "数值偏差，不产生NaN/Inf",
+      "internal_kind": "现象代理",
+      "display": "数值偏差，不产生 NaN/Inf",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "投影累加输出",
         "transform": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
@@ -1275,10 +1314,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV错槽写入",
+      "kind": "原机理复现",
       "limits": "后续token可能读到污染；按请求/页代际恢复",
+      "internal_kind": "复用能力；KV错槽写入",
       "display": "非有限 logits 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "污染在请求后续token生效，释放/重建边界恢复",
@@ -1304,10 +1344,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；KV错槽写入",
+      "kind": "原机理复现",
       "limits": "不得覆盖已复用页面或后续合法写入",
+      "internal_kind": "复用能力；KV错槽写入",
       "display": "非有限 logits 与回答对比",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "full-attention的真实K/V cache",
         "transform": "污染在请求后续token生效，释放/重建边界恢复",
@@ -1335,8 +1376,9 @@
       ],
       "kind": "现象代理",
       "limits": "依赖已审核Native库、部署和真实消费者",
+      "internal_kind": "现象代理",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "真实KV写入区域",
         "transform": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
@@ -1362,10 +1404,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；精度变体",
+      "kind": "机理模拟",
       "limits": "原始权重不写入；视觉部署；与输入缓冲替换不同",
+      "internal_kind": "复用能力；精度变体",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "视觉真实Conv3d输入/输出",
         "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
@@ -1391,10 +1434,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；精度变体",
+      "kind": "机理模拟",
       "limits": "原始权重不写入；视觉部署；与输入缓冲替换不同",
+      "internal_kind": "复用能力；精度变体",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "视觉真实Conv3d输入/输出",
         "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
@@ -1420,10 +1464,11 @@
           "type": "reuse"
         }
       ],
-      "kind": "复用能力；精度变体",
+      "kind": "机理模拟",
       "limits": "原始权重不写入；视觉部署；与输入缓冲替换不同",
+      "internal_kind": "复用能力；精度变体",
       "display": "NLL / PPL",
-      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "display_basis": "库行典型方案",
       "original": {
         "semantic_role": "视觉真实Conv3d输入/输出",
         "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
