@@ -1,0 +1,248 @@
+{
+  "schema": "demoncat.product.cli.v1",
+  "exit_code": 0,
+  "recovery": {
+    "owner": "worker-group-d36531ca895d44349334f13b284bca2f",
+    "mechanism": "external.row40_in_block",
+    "mode": "PRODUCT_REGISTERED",
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "product_qualified": true,
+    "enabled": false,
+    "counts": {
+      "known_rank_total": {
+        "observed": 1152,
+        "eligible": 1152,
+        "attempted": 1152,
+        "applied": 1152,
+        "changed": 1152,
+        "consumed": 1152,
+        "restored": 1152,
+        "failed": 0
+      },
+      "complete": true,
+      "minimum": {
+        "observed": 576,
+        "eligible": 576,
+        "attempted": 576,
+        "applied": 576,
+        "changed": 576,
+        "consumed": 576,
+        "restored": 576,
+        "failed": 0
+      },
+      "maximum": {
+        "observed": 576,
+        "eligible": 576,
+        "attempted": 576,
+        "applied": 576,
+        "changed": 576,
+        "consumed": 576,
+        "restored": 576,
+        "failed": 0
+      }
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 576,
+          "eligible": 576,
+          "attempted": 576,
+          "applied": 576,
+          "changed": 576,
+          "consumed": 576,
+          "restored": 576,
+          "failed": 0
+        }
+      },
+      {
+        "rank": 1,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 576,
+          "eligible": 576,
+          "attempted": 576,
+          "applied": 576,
+          "changed": 576,
+          "consumed": 576,
+          "restored": 576,
+          "failed": 0
+        }
+      }
+    ],
+    "anomalous_ranks": [],
+    "additional_anomalous_ranks": 0,
+    "completed_requests": 9,
+    "recent_requests": [
+      {
+        "request_number": 1,
+        "snapshot_bytes": {
+          "0": 325621,
+          "1": 325621
+        }
+      },
+      {
+        "request_number": 2,
+        "snapshot_bytes": {
+          "0": 647626,
+          "1": 647626
+        }
+      },
+      {
+        "request_number": 3,
+        "snapshot_bytes": {
+          "0": 970440,
+          "1": 970440
+        }
+      },
+      {
+        "request_number": 4,
+        "snapshot_bytes": {
+          "0": 1293027,
+          "1": 1293027
+        }
+      },
+      {
+        "request_number": 5,
+        "snapshot_bytes": {
+          "0": 1615655,
+          "1": 1615655
+        }
+      },
+      {
+        "request_number": 6,
+        "snapshot_bytes": {
+          "0": 1938363,
+          "1": 1938363
+        }
+      },
+      {
+        "request_number": 7,
+        "snapshot_bytes": {
+          "0": 2261437,
+          "1": 2261437
+        }
+      },
+      {
+        "request_number": 8,
+        "snapshot_bytes": {
+          "0": 2584255,
+          "1": 2584255
+        }
+      },
+      {
+        "request_number": 9,
+        "snapshot_bytes": {
+          "0": 2906883,
+          "1": 2906883
+        }
+      }
+    ],
+    "first_failure": null,
+    "recovery": {
+      "bytes_restored": true,
+      "resources_zero": true,
+      "canary_exact": true,
+      "restored": true
+    },
+    "recovery_state": "NORMAL",
+    "recovery_required": false,
+    "model_failure": null,
+    "readiness": {
+      "ready": true,
+      "http_status": 200
+    },
+    "evidence": {
+      "session": "/home/dcat-q38-full-20261201/r3-text3-1796380753378375289/service/reference-evidence/session-0dea949afc5640d284ad4719197b988e",
+      "records": 54,
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/r3-text3-1796380753378375289/service/reference-evidence/session-0dea949afc5640d284ad4719197b988e.tar.gz",
+        "sha256": "983c1a449bda58f03878c468faf6a1078e9e32e2f2f9a91445e3266604ce58a9",
+        "bytes": 4080178,
+        "records": 54
+      }
+    },
+    "control_limit_bytes": 262144,
+    "persistent_snapshot": {
+      "limit_bytes": 16777216,
+      "warning_fraction": 0.7,
+      "warning": false,
+      "exceeded": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "bytes": 5812858,
+          "base": {
+            "bytes": 3936,
+            "requests": 0
+          },
+          "max_observed_growth_bytes": 323074,
+          "estimated_additional_requests": 33,
+          "recommended_additional_requests_before_clean": 14
+        },
+        {
+          "rank": 1,
+          "bytes": 5812858,
+          "base": {
+            "bytes": 3936,
+            "requests": 0
+          },
+          "max_observed_growth_bytes": 323074,
+          "estimated_additional_requests": 33,
+          "recommended_additional_requests_before_clean": 14
+        }
+      ],
+      "action": "clean then inject again",
+      "limitation": "Worker-to-host temporary full snapshot grows with requests; cursor pagination is planned for v1.1"
+    }
+  },
+  "detach": {
+    "status": "PRODUCT_DETACHED",
+    "recovery": {
+      "bytes_restored": true,
+      "resources_zero": true,
+      "canary_exact": true,
+      "restored": true
+    },
+    "evidence_archive": {
+      "path": "/home/dcat-q38-full-20261201/r3-text3-1796380753378375289/service/reference-evidence/session-0dea949afc5640d284ad4719197b988e.tar.gz",
+      "sha256": "983c1a449bda58f03878c468faf6a1078e9e32e2f2f9a91445e3266604ce58a9",
+      "bytes": 4080178,
+      "records": 54
+    }
+  },
+  "presentation": {
+    "request_counts": {
+      "business": 1,
+      "measurement": 8,
+      "canary": 3
+    },
+    "request_count_basis": "completed choices by host origin in current enable cycle",
+    "owner": "worker-group-d36531ca895d44349334f13b284bca2f",
+    "generation": 1
+  },
+  "audit": {
+    "ranks": [
+      {
+        "rank": 0,
+        "leases": 0,
+        "owners": 0,
+        "bindings": 0,
+        "wrappers": 0
+      },
+      {
+        "rank": 1,
+        "leases": 0,
+        "owners": 0,
+        "bindings": 0,
+        "wrappers": 0
+      }
+    ],
+    "original": {
+      "path": "/home/dcat-q38-full-20261201/r3-text3-1796380753378375289/service/audit-6eedb851f16040568f9516dadfd94443.json",
+      "sha256": "017e3c4fb52028efee1d519c3dc4eb749b7558f242697eb2a4129bbc4b05e8e6",
+      "bytes": 34480
+    }
+  }
+}

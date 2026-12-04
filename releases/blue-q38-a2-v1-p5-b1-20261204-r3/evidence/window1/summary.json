@@ -1,0 +1,63 @@
+{
+  "status": "PASSED_AWAIT_INDEPENDENT_REVIEW",
+  "started_utc": "2026-12-04T10:22:03.312367+00:00",
+  "job": {
+    "kind": "text3",
+    "profile": "text_1024_tokens4",
+    "mechanisms": [
+      "external.module_input_gain",
+      "external.row14_int8_token_post",
+      "18.variance_under4"
+    ],
+    "demos": [
+      {
+        "row": 7,
+        "mechanism": "external.module_input_gain",
+        "profile": "text_1024_tokens4",
+        "display": "NLL / PPL",
+        "reason": "最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。",
+        "status": "B1_NUMERICAL_DEMO_VERIFIED"
+      },
+      {
+        "row": 14,
+        "mechanism": "external.row14_int8_token_post",
+        "profile": "text_1024_tokens4",
+        "display": "NLL / PPL",
+        "reason": "最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。",
+        "status": "B1_NUMERICAL_DEMO_VERIFIED"
+      },
+      {
+        "row": 18,
+        "mechanism": "18.variance_under4",
+        "profile": "text_1024_tokens4",
+        "display": "推理异常与 NLL / PPL",
+        "reason": "最终B.1排序演示出现乱码，clean后回答精确恢复；原4题数值一致。",
+        "status": "B1_ABNORMAL_TEXT_DEMO_VERIFIED"
+      }
+    ],
+    "source_commit": "ae94099a4674070272f8522d43fbe9b46d6d901e",
+    "implementation_sha256": "e22a30d1fc943841db1ef337ba39e6c13ba5f09d901759c41f4f967a976de3d7",
+    "optional_wheel_sha256": "a3e16d4a6a04f057378dffed608f13fd434507964e6ad0c973bb65c32fab5e16"
+  },
+  "phase": "WINDOW_CLOSED",
+  "updated_utc": "2026-12-04T10:38:22.268842+00:00",
+  "demos": [
+    {
+      "row": 7,
+      "mechanism": "external.module_input_gain",
+      "exit_code": 0
+    },
+    {
+      "row": 14,
+      "mechanism": "external.row14_int8_token_post",
+      "exit_code": 0
+    },
+    {
+      "row": 18,
+      "mechanism": "18.variance_under4",
+      "exit_code": 0
+    }
+  ],
+  "isolation_removed": true,
+  "ended_utc": "2026-12-04T10:38:22.268784+00:00"
+}

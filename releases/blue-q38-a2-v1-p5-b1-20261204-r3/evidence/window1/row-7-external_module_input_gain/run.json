@@ -1,0 +1,220 @@
+{
+  "status": "PASSED_AWAIT_ORIGINAL_REVIEW",
+  "row": 7,
+  "mechanism": "external.module_input_gain",
+  "profile": "text_1024_tokens4",
+  "commands": [
+    {
+      "label": "show",
+      "args": [
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/dcat/dcat",
+        "show external.module_input_gain"
+      ],
+      "exit_code": 0,
+      "seconds": 2.802363055991009,
+      "stdout_sha256": "699f09a60183f1a5dbcff6bb3b4aa1234ebf38abcdce071d3efdd02ea77a5e0a",
+      "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+    },
+    {
+      "label": "baseline",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/row-7-external_module_input_gain/baseline.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/row-7-external_module_input_gain/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 2.270314190071076,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-baseline",
+      "args": [
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "baseline",
+        "external.module_input_gain",
+        "--output",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/row-7-external_module_input_gain/measurement-baseline.json"
+      ],
+      "exit_code": 0,
+      "seconds": 13.106496046995744,
+      "stdout_sha256": "0c7ac3444a5fa8219087978129a29e827776e2ca104aa71f63fceaa681798930",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "inject",
+      "args": [
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/dcat/dcat",
+        "inject external.module_input_gain"
+      ],
+      "exit_code": 0,
+      "seconds": 54.888748278841376,
+      "stdout_sha256": "2bc84b9b0ffdf00ce663e96c0d120c03b750eff6995ba8ee78943cd141e10830",
+      "stderr_sha256": "1bc1b41ac5f51f3bde193b0108e25d612de2b8de5d49f2cf658a9ae192d251d7"
+    },
+    {
+      "label": "fault",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/row-7-external_module_input_gain/fault.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/row-7-external_module_input_gain/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 28.430974025046453,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "npu-smi",
+      "args": [
+        "npu-smi",
+        "info"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9331610968802124,
+      "stdout_sha256": "579b3580e9935c903e35ac115f36fa90336ddff44db3717b984db57cdec73be2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-measure",
+      "args": [
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "measure",
+        "external.module_input_gain",
+        "--output",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/row-7-external_module_input_gain/measurement-measure.json"
+      ],
+      "exit_code": 0,
+      "seconds": 106.10538744693622,
+      "stdout_sha256": "eb9f82942faa878ae56f84b0580b2748e0688fc47755aee75556195345d7c95e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "query",
+      "args": [
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/dcat/dcat",
+        "query external.module_input_gain"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15440265205688775,
+      "stdout_sha256": "9aeb98245f58873454f117a1e11d41b8d8601274a8e91a57c94c0e6754d231d3",
+      "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+    },
+    {
+      "label": "query-all",
+      "args": [
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/dcat/dcat",
+        "query fault"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15868423599749804,
+      "stdout_sha256": "f67ade2f51e8c4c2e22a07878c0d8ecdcc77dc4190c018d150be1e08474b0723",
+      "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+    },
+    {
+      "label": "clean",
+      "args": [
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/dcat/dcat",
+        "clean external.module_input_gain"
+      ],
+      "exit_code": 0,
+      "seconds": 26.910368324955925,
+      "stdout_sha256": "30005d62afe4d1f9fe38f4a714eb4b625663909b2bd8008bdf846a9db34289f4",
+      "stderr_sha256": "f08848224d39da337fec597624ea31ec5f6ffb282225e1c1497946a7840b32bc"
+    },
+    {
+      "label": "health",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/row-7-external_module_input_gain/health.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/row-7-external_module_input_gain/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 2.3825892040040344,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-report",
+      "args": [
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "report",
+        "external.module_input_gain",
+        "--output",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/row-7-external_module_input_gain/measurement-report.json"
+      ],
+      "exit_code": 0,
+      "seconds": 14.461389044998214,
+      "stdout_sha256": "4d226ab34c93596251d22f6caad4b9063dbb97d9ae57a72295482f3e21b0f1f0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "audit",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--fail",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r3-text3-1796379723187166714/service/sockets/inference.sock",
+        "http://localhost/audit"
+      ],
+      "exit_code": 0,
+      "seconds": 0.116807971149683,
+      "stdout_sha256": "60ecaf988234926d6b55d16cd733af25093749038bebf05b0e8cdaac673217f1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "started_utc": "2026-12-04T10:26:53.726780+00:00",
+  "audit_zero": true,
+  "health_text_exact": true,
+  "answer_changed": false,
+  "measurement": true,
+  "ended_utc": "2026-12-04T10:31:06.489128+00:00",
+  "active_at_end": false
+}
