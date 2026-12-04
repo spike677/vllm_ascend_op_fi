@@ -1,5 +1,5 @@
 """Freeze only after the r2 originals cover all requested demonstrations."""
-import argparse,hashlib,json,shutil,zipfile
+import argparse,hashlib,json,re,shutil,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 DOC=ROOT/'docs/worker_core_v1/q38_a2_full_20261201/b1-r2-product-20261204'
@@ -20,10 +20,17 @@ def build(review_paths,output):
         item=next(r for (row,name),r in actual.items() if row==n);assert item['r1_comparison']['status']=='EXACT_MATCH' and item['r1_hidden_exact']
     install=json.loads((DOC/'install-final.json').read_bytes());assert install['passed'] and install['exit_code']==0
     cpu=json.loads((DOC/'cpu.json').read_bytes())
-    # CPU gate schema is carried unchanged; the source/installation builder already validates it.
-    assert (DOC/'shared-byte-comparison.json').is_file()
+    assert cpu['exit_code']==0
+    counts=json.loads(re.search(r'CPU_RESULT=(\{[^\n]+\})',cpu['output'])[1]);assert counts['failures']==counts['errors']==0 and counts['tests']>=804
+    protected=json.loads((DOC/'shared-byte-comparison.json').read_bytes());assert protected['status']=='ALL_PROTECTED_FILES_BYTE_IDENTICAL' and all(r['identical'] and r['baseline_sha256']==r['candidate_sha256'] for r in protected['files'])
+    assert install['source_commit']==source
+    optional_install=json.loads((DOC/'optional-install-final.json').read_bytes());assert optional_install['exit_code']==0
     out=Path(output);out.mkdir(parents=True,exist_ok=False)
     candidate=ROOT/'experiments/q38_a2_full_20261201/evidence/b1-r2-final-candidate'
+    candidate_manifest=json.loads((candidate/'candidate-manifest.json').read_bytes());assert candidate_manifest['source_commit']==source
+    for name,digest in install['inputs'].items():
+        candidate_file=candidate/name
+        if candidate_file.is_file():assert sha(candidate_file)==digest,('INSTALLED_CANDIDATE_CHANGED',name)
     shutil.copytree(candidate,out/'candidate');shutil.copytree(candidate/'wheels',out/'wheels')
     shutil.copytree(ROOT/'experiments/q38_a2_full_20261201/evidence/b1-r2-optional-final',out/'optional')
     shutil.copytree(ROOT/'releases/blue-q38-a2-v1-p5-b1-20261203/native',out/'native')
@@ -53,7 +60,23 @@ def build(review_paths,output):
     (out/'host-entry/dcatpfi-registry').write_text(wrapper,newline='\n')
     (out/'demo/demo.sh').write_text('#!/bin/sh\nset -eu\nHERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec /opt/dcatpfi-r2/venv/bin/python "$HERE/demo.py" "$@"\n',newline='\n')
     for action in ('host_setup','rollback'):
-        (out/'tools'/('host_setup.sh' if action=='host_setup' else 'rollback.sh')).write_text('#!/bin/sh\nset -eu\nHERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec python3 "$HERE/host_setup.py" '+('setup' if action=='host_setup' else 'rollback')+' "$@"\n',newline='\n')
+        header="""#!/bin/sh
+set -eu
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PYTHON=${KIT_PYTHON:-}
+if [ -z "$PYTHON" ]; then
+  for candidate in python3.12 python3.11 python3.10 python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import sys;sys.exit(sys.version_info<(3,10))' 2>/dev/null; then
+      PYTHON=$(command -v "$candidate"); break
+    fi
+  done
+fi
+if [ -z "$PYTHON" ] || ! "$PYTHON" -c 'import sys;sys.exit(sys.version_info<(3,10))'; then
+  echo 'PYTHON_3_10_REQUIRED: choose an existing >=3.10 interpreter with KIT_PYTHON; do not replace system Python.' >&2
+  exit 5
+fi
+"""
+        (out/'tools'/('host_setup.sh' if action=='host_setup' else 'rollback.sh')).write_text(header+'exec "$PYTHON" "$HERE/host_setup.py" '+('setup' if action=='host_setup' else 'rollback')+' "$@"\n',newline='\n')
     for p in out.rglob('*'):
         if p.is_file() and p.suffix in ('.sh',):p.chmod(0o755)
     files=[dict(path=p.relative_to(out).as_posix(),bytes=p.stat().st_size,sha256=sha(p)) for p in sorted(out.rglob('*')) if p.is_file()]

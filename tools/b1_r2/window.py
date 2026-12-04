@@ -11,6 +11,7 @@ def run(root):
     status=dict(status='PREPARING',started_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),job=job)
     deadline=time.monotonic()+6900
     def save(phase):
+        if phase.startswith('RUNNING:') or phase in ('READY_RUNNING_DEMOS','ITEM_FINISHED'):status['status']='RUNNING'
         status.update(phase=phase,updated_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
         (root/'state.json').write_text(json.dumps(status,ensure_ascii=False,indent=2)+'\n')
     def wait_path(path,seconds,processes):
@@ -98,8 +99,8 @@ def run(root):
         old=b'[ai_model_inj]\npath=old-one.sh\n[ai_model_inj]\npath=old-two.sh\n'
         (entry/'cfe.cnf').write_bytes(old+(service/'cfe.cnf').read_bytes());save('READY_RUNNING_DEMOS')
         listenv=dict(hostenv);listenv['PATH']=str(entry)+':'+str(venv/'bin')+':'+listenv.get('PATH','')
-        listed=subprocess.run([str(entry/'dcat'),'list fault'],env=listenv,capture_output=True,timeout=60)
-        (root/'duplicate-cfe-list.stdout').write_bytes(listed.stdout);(root/'duplicate-cfe-list.stderr').write_bytes(listed.stderr)
+        with (root/'duplicate-cfe-list.stdout').open('wb') as out, (root/'duplicate-cfe-list.stderr').open('wb') as err:
+            listed=subprocess.run([str(entry/'dcat'),'list fault'],env=listenv,stdout=out,stderr=err,timeout=min(300,int(deadline-time.monotonic())))
         if listed.returncode:raise ValueError('DUPLICATE_CFE_LIST_FAILED:'+str(listed.returncode))
         results=[]
         for item in job['demos']:

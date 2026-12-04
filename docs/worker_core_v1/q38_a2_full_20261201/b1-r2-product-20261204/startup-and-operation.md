@@ -6,6 +6,18 @@
 
 三个产品 wheel 安装在 vLLM 容器和宿主 Python 环境；测量 wheel 是单独可选件，以下演示安装它。Native 三个 ELF 沿用 r1，安装前必须核对发行清单中的 SHA。实际命令中的 `/opt/dcatpfi-r2/release` 是已解压并校验的 r2 交付目录。
 
+现场推荐从本版 `tools/host_setup.sh` 重新开始。先核对交付索引的 ZIP 和 manifest SHA，然后执行（清单 SHA 使用交付索引中确认的值）：
+
+```sh
+sh /opt/dcatpfi-r2/release/tools/host_setup.sh \
+  --release /opt/dcatpfi-r2/release --manifest-sha256 '填入交付索引中已核对的清单SHA' \
+  --dcat-dir /opt/tool_0113/5.10.0-60.18.0.50.oe2203.aarch64/dcat \
+  --dcat-sha256 8a4d7145a3019d1dbada804cb5dcaaf10298230c5db6b61446bab73cc0b3a5c8 \
+  --venv /opt/dcatpfi-r2/venv --record /opt/dcatpfi-r2/install-record
+```
+
+安装器要求新的 venv 和记录目录；备份原 CFE/包装入口，检查全部 SHA，原字节追加 CFE，并生成固定解释器的 dcatpfi-registry。它不启动服务。旧 r1 同名条目须先按已知备份回滚，否则追加冲突照常拒绝。以下 venv/pip 命令用于说明手工安装步骤；使用安装器时无需重复执行这两条。
+
 宿主操作一次即可；后续每行不再 `source row*.env`。在测试中使用独立的 venv、dcat、socket 目录，不覆盖 r1 截图冻结目录。
 
 ```sh

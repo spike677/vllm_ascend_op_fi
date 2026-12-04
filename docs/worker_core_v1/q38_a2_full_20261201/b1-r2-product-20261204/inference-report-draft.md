@@ -150,7 +150,7 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 1. 【故障模式】保存 `dcat "show external.module_input_gain"`，待截图。
 2. 【注入命令】保存 `dcat "inject external.module_input_gain"`，待截图。
 3. 【npu-smi info 校验】注入期间原件 SHA `9a9da3b967a2bc643487412fc591347485ef7e2669ae986d5a5f5735020fead8`；该时刻两卡 Health=OK，仅代表该瞬间的设备观察。
-4. 【NPU slog】本轮未完成系统 slog 时段检索，不能声称“无相关告警”。API/Worker 日志已随原件保存。
+4. 【NPU slog】已核查本容器 device/plog 与 vLLM 日志；本用例完整执行时段内未检索到 WARNING/ERROR。整窗仍有启动警告和停机 AsyncLLM 错误原件，见 text3-final-02-container-logs.json；未验证宿主全局 slog，不宣称整个系统无告警。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。。
@@ -293,7 +293,7 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 1. 【故障模式】保存 `dcat "show external.row14_int8_token_post"`，待截图。
 2. 【注入命令】保存 `dcat "inject external.row14_int8_token_post"`，待截图。
 3. 【npu-smi info 校验】注入期间原件 SHA `5ed5e38da6fc54fb6c37cfca12770dafa908a512d343787f6574605dcd646b8e`；该时刻两卡 Health=OK，仅代表该瞬间的设备观察。
-4. 【NPU slog】本轮未完成系统 slog 时段检索，不能声称“无相关告警”。API/Worker 日志已随原件保存。
+4. 【NPU slog】已核查本容器 device/plog 与 vLLM 日志；本用例完整执行时段内未检索到 WARNING/ERROR。整窗仍有启动警告和停机 AsyncLLM 错误原件，见 text3-final-02-container-logs.json；未验证宿主全局 slog，不宣称整个系统无告警。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。。
@@ -369,7 +369,7 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 1. 【故障模式】保存 `dcat "show external.conv3d_compute_downcast"`，待截图。
 2. 【注入命令】保存 `dcat "inject external.conv3d_compute_downcast"`，待截图。
 3. 【npu-smi info 校验】注入期间原件 SHA `7c329c613b1cc8d8c305ad2de4bab4d96617fff30adff2545878fe0a80cf8713`，该时刻两卡 Health=OK。
-4. 【NPU slog】未完成系统 slog 时段检索；保留实际 API/Worker 日志，不声称无相关告警。
+4. 【NPU slog】已核查本容器 device/plog 与 vLLM 日志；本用例完整执行时段内未检索到 WARNING/ERROR。启动与停机日志中的警告/错误完整保留，见 visual-final-02-container-logs.json；未验证宿主全局 slog。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；需真实图片产品请求和视觉专用profile；当前三行文本演示不替代视觉实测。
@@ -394,7 +394,7 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 1. 【故障模式】保存 `dcat "show 17.spatial_padding"`，待截图。
 2. 【注入命令】保存 `dcat "inject 17.spatial_padding"`，待截图。
 3. 【npu-smi info 校验】注入期间原件 SHA `2a16743ce3c4be4d55af31eade2126251a87675f4626db7fa3928cae8bd49008`，该时刻两卡 Health=OK。
-4. 【NPU slog】未完成系统 slog 时段检索；保留实际 API/Worker 日志，不声称无相关告警。
+4. 【NPU slog】已核查本容器 device/plog 与 vLLM 日志；本用例完整执行时段内未检索到 WARNING/ERROR。启动与停机日志中的警告/错误完整保留，见 visual-final-02-container-logs.json；未验证宿主全局 slog。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；需真实图片产品请求和视觉专用profile；当前三行文本演示不替代视觉实测。
@@ -419,7 +419,7 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 1. 【故障模式】保存 `dcat "show 18.variance_under4"`，待截图。
 2. 【注入命令】保存 `dcat "inject 18.variance_under4"`，待截图。
 3. 【npu-smi info 校验】注入期间原件 SHA `df18fb3d1dcb7de0e71a5badfef5be3fd568d8b1d4a7ea88f7f8f1038575dc85`；该时刻两卡 Health=OK，仅代表该瞬间的设备观察。
-4. 【NPU slog】本轮未完成系统 slog 时段检索，不能声称“无相关告警”。API/Worker 日志已随原件保存。
+4. 【NPU slog】已核查本容器 device/plog 与 vLLM 日志；本用例完整执行时段内未检索到 WARNING/ERROR。整窗仍有启动警告和停机 AsyncLLM 错误原件，见 text3-final-02-container-logs.json；未验证宿主全局 slog，不宣称整个系统无告警。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：推理异常与 NLL / PPL；最终B.1排序演示出现乱码，clean后回答精确恢复；原4题数值一致。。
@@ -722,7 +722,7 @@ uC>|�rary8
 1. 【故障模式】保存 `dcat "show 32.conv3d_input_e4m3range_fakequant"`，待截图。
 2. 【注入命令】保存 `dcat "inject 32.conv3d_input_e4m3range_fakequant"`，待截图。
 3. 【npu-smi info 校验】注入期间原件 SHA `09758ead5ca0fff91b5fd9ab687d46ac060aea464a65dcdce20170d603c477fe`，该时刻两卡 Health=OK。
-4. 【NPU slog】未完成系统 slog 时段检索；保留实际 API/Worker 日志，不声称无相关告警。
+4. 【NPU slog】已核查本容器 device/plog 与 vLLM 日志；本用例完整执行时段内未检索到 WARNING/ERROR。启动与停机日志中的警告/错误完整保留，见 visual-final-02-container-logs.json；未验证宿主全局 slog。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；需真实图片产品请求和视觉专用profile；当前三行文本演示不替代视觉实测。
