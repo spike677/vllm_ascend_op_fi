@@ -3,7 +3,18 @@ import argparse,hashlib,json,sys
 from pathlib import Path
 
 
-def review(root,semantics,host_environment,output):
+def selected_jobs(window,job,mechanisms=None):
+    if window.get('isolation_removed') is not True or window.get('status') not in ('PASSED_AWAIT_INDEPENDENT_REVIEW','FAILED'):
+        raise ValueError('CLOSED_WINDOW_REQUIRED')
+    if window['status']=='FAILED' and not mechanisms:
+        raise ValueError('FAILED_WINDOW_EXPLICIT_COMPLETE_ITEMS_REQUIRED')
+    available={r['mechanism'] for r in job['demos']}
+    if mechanisms is not None and (not mechanisms or len(mechanisms)!=len(set(mechanisms)) or not set(mechanisms)<=available):
+        raise ValueError('EXPLICIT_WINDOW_MECHANISMS_REQUIRED')
+    return [r for r in job['demos'] if mechanisms is None or r['mechanism'] in mechanisms]
+
+
+def review(root,semantics,host_environment,output,mechanisms=None):
     root=Path(root).resolve();output=Path(output).resolve();output.mkdir(exist_ok=False)
     repo=Path(__file__).resolve().parents[2]
     sys.path.insert(0,str(repo/'experiments/q38_a2_full_20261201'))
@@ -14,13 +25,12 @@ def review(root,semantics,host_environment,output):
     def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
     def save(p,value):p.write_text(json.dumps(value,indent=2)+'\n')
     window=load(root/'summary.json');job=load(root/'source/job.json')
-    if window['status']!='PASSED_AWAIT_INDEPENDENT_REVIEW' or window['isolation_removed'] is not True:
-        raise ValueError('CLOSED_PASS_WINDOW_REQUIRED')
+    jobs=selected_jobs(window,job,mechanisms)
     source=load(semantics)
     if source['implementation_sha256']!=job['implementation_sha256']:raise ValueError('SOURCE_REVIEW_CANDIDATE_CHANGED')
     specs={r['mechanism']:r for r in source['items']};items=[]
     configured=load(root/'service/configured.json')
-    for index,item in enumerate(job['demos']):
+    for index,item in enumerate(jobs):
         name=item['mechanism'];case=root/('row-'+str(item['row'])+'-'+name.replace('.','_'))
         run=load(case/'run.json');sums=load(case/'SHA256.json')
         for filename,digest in sums.items():
@@ -57,6 +67,8 @@ def review(root,semantics,host_environment,output):
         save(output/'progress.json',dict(status='REVIEW_IN_PROGRESS',items=items,qualification_granted=False))
         print(json.dumps(dict(mechanism=name,status=result['status'])),flush=True)
     result=dict(status='B2_FINAL_CHAINS_VERIFIED',implementation_sha256=job['implementation_sha256'],items=items,
+        window_status=window['status'],checked_mechanisms=[r['mechanism'] for r in jobs],
+        omitted_mechanisms=[r['mechanism'] for r in job['demos'] if r not in jobs],
         acceptance_mode=True,qualification_granted=False,formal_registration_pending=True)
     save(output/'review.json',result)
     return dict(status=result['status'],count=len(items))
@@ -65,4 +77,5 @@ def review(root,semantics,host_environment,output):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for n in ('root','semantics','host-environment','output'):p.add_argument('--'+n,required=True)
+    p.add_argument('--mechanisms',nargs='+',help='Explicit completed items only; mandatory for a failed closed window')
     print(json.dumps(review(**vars(p.parse_args()))))

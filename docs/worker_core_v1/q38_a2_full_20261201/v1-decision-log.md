@@ -1033,3 +1033,7 @@ B8 两处接线修复已在源码 8d8a378b81395a0d82e7151fc2a1cfe0f90be634 下�
 段5第一组4项（row12、row21、row2两个变体）已通过FINAL_RELEASE_CHAIN_VERIFIED：本次新循环与原验收目标/行为指纹、环境和恢复证据核对通过。原件归档SHA 3b13a6b921bb127760b0b8b8be588d95f823a71d2b7f56057260a05cde89ea8f；尚未生成L3，不提前授予资格。10个KV变体窗口r4-registration-1796402748194925104已启动。轮询工具适配登记run.json无row字段的结构，不改已运行包和产品。
 
 KV组首项在disable和detach均完成后，证据工具懒加载experiments.blue_rows14_40_38_20261201.review_kv失败，属于A类工具打包缺件。原件SHA add07aa0e29a5123bf487eee114d4f6034141e304e885a0df12bee8cc3ca2d62；两个rank的真实读者、区域与非目标字节恢复已离线复核，缺后续OFF/health，不能通过。新包保留原review_kv源码并补依赖，不改任何wheel；新增隔离预检实际调用row_evidence的拒绝分支，旧包复现ModuleNotFoundError、新包通过。仅KV组重跑，4项已验证证据链保留。
+
+## 2026-12-05 row40 registration observation correction
+
+KV window closed and isolation removed. Eight row14 final chains independently verified; retained without rerun. row40_cross_block failed NONFINITE_COUNTS_REQUIRED because the fixture routed to the hash-only product canary trace. Reuse the existing row38 observation trace in the validation package only (counts plus first observed nonfinite module); no wheel, mechanism, Native, or qualification change. CPU route/NaN/cleanup/authority and partial-review tests: 8 passed. Installed-only package preflight passed. Rerun only the two row40 variants. Originals archive SHA256: 94c23a23f985a6d38252d6dcbc8b07d725b32e2b65857f952bfc20e856b22599.

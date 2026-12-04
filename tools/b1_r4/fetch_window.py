@@ -1,6 +1,20 @@
 """Archive closed-window originals without deleting remote files."""
-import argparse,hashlib,json,subprocess,tarfile
+import argparse,hashlib,json,os,subprocess,tarfile
 from pathlib import Path
+
+def extract_verified(output):
+    output=Path(output).resolve()
+    if os.name=='nt' and not str(output).startswith('\\\\?\\'):
+        output=Path('\\\\?\\'+str(output))
+    record=json.loads((output/'collection.json').read_bytes())
+    assert hashlib.sha256((output/'originals.tar.gz').read_bytes()).hexdigest()==record['archive_sha256']
+    replay=output/'replay';replay.mkdir(exist_ok=True)
+    with tarfile.open(output/'originals.tar.gz') as tf:
+        for m in tf.getmembers():assert m.isfile() and (replay/m.name).resolve().is_relative_to(replay.resolve())
+        tf.extractall(replay,filter='data')
+    for name,item in record['files'].items():
+        raw=(replay/name).read_bytes();assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
+    return dict(local=str(output),replay=str(replay),archive_sha256=record['archive_sha256'],originals_verified=True)
 
 def fetch(remote,output):
     if not remote.startswith('/home/dcat-q38-full-20261201/r4-') or any(p=='..' for p in Path(remote).parts):
@@ -25,13 +39,7 @@ record=dict(root=str(root),status=summary['status'],archive_sha256=hashlib.sha25
     for name in ('originals.tar.gz','collection.json'):
         subprocess.run(['scp','npu-dual:'+remote+'/'+name,str(output/name)],check=True)
     assert hashlib.sha256((output/'originals.tar.gz').read_bytes()).hexdigest()==brief['archive_sha256']
-    replay=output/'replay';replay.mkdir()
-    with tarfile.open(output/'originals.tar.gz') as tf:
-        for m in tf.getmembers():assert m.isfile() and (replay/m.name).resolve().is_relative_to(replay.resolve())
-        tf.extractall(replay,filter='data')
-    for name,item in json.loads((output/'collection.json').read_bytes())['files'].items():
-        raw=(replay/name).read_bytes();assert len(raw)==item['bytes'] and hashlib.sha256(raw).hexdigest()==item['sha256']
-    print(json.dumps(dict(brief,local=str(output.resolve()),originals_verified=True)))
+    print(json.dumps(dict(brief,**extract_verified(output))))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--remote',required=True);p.add_argument('--output',required=True);fetch(**vars(p.parse_args()))

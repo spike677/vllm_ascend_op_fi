@@ -34,6 +34,8 @@ import tools.b2_business.registration_profiles as profiles
 from tools.effect_raw import canonical
 source=pathlib.Path(SOURCE);profile=PROFILE
 if any(n.startswith(('external.row14_','external.row40_')) for n in MECHANISMS):
+ from row38_product import RowsExtension
+ assert callable(RowsExtension.rows_control)
  from tools.effect_kv import row_evidence
  from experiments.blue_rows14_40_38_20261201.review_kv import non_target_proven
  try:row_evidence({},0,'cpu-no-evidence')

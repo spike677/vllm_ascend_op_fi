@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T16:55:20.594925+00:00",
+  "updated_at": "2026-12-04T17:28:08.078424+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -262,27 +262,20 @@
     "source_commit": "e91dd95e276f6552d6baf9499576d37b639b2407",
     "implementation_sha256": "742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2",
     "runtime_sha256": "2a29475bf1940b6bd9694d3d618d6867947137daac9d278182c77d1c304c845d",
-    "archive_sha256": "a93e8b7301cb311087b72030d2bd1b834e5fed02ae4365609c22f414be7a1930",
+    "archive_sha256": "177e5b0842bc6a857ffdfdcefdf0b790abba84be09b27f5e7ee25d3e54d2ba7c",
     "max_window_seconds": 6900,
     "home_min_gib": 10,
     "qualification_granted": false,
     "profile": "text_1024_tokens4",
     "mechanisms": [
-      "external.row14_fp8_head_post",
-      "external.row14_fp8_head_pre_saturating",
-      "external.row14_fp8_token_post",
-      "external.row14_fp8_token_pre_saturating",
-      "external.row14_int8_head_post",
-      "external.row14_int8_head_pre_saturating",
-      "external.row14_int8_token_post",
-      "external.row14_int8_token_pre_saturating",
       "external.row40_cross_block",
       "external.row40_in_block"
     ],
     "wheels_unchanged": true,
-    "root": "/home/dcat-q38-full-20261201/r4-registration-1796403332522672708",
-    "pid": 3857911,
-    "isolation_removed": false
+    "root": "/home/dcat-q38-full-20261201/r4-registration-1796405035606447565",
+    "pid": 3959412,
+    "isolation_removed": false,
+    "phase": "RUNNING:external.row40_cross_block"
   },
   "stage5_preparation": {
     "status": "RUNNING",
@@ -308,15 +301,23 @@
     "tool_revision": "protocol_recorded_after_enable"
   },
   "stage5_progress": {
-    "chains_verified": 4,
+    "chains_verified": 12,
     "formal_registered": 0,
     "total": 49,
     "reviews": [
       {
         "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-group0-review-20261205.json",
         "sha256": "3f65fcb15223d65b087ef3840e52fb34d4f4a32d45daafe5ca58d8ee3dbe1617"
+      },
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-row14-review-20261205.json",
+        "sha256": "4353a76bb8f019a09ed26564dc0c23f15842377fd12db7ad143f9da83df13f87"
       }
-    ]
+    ],
+    "current_group_collected": 0,
+    "current_group_total": 2,
+    "collected_total": 12,
+    "active_mechanism": "RUNNING:external.row40_cross_block"
   },
   "stage5_failures": [
     {
@@ -329,6 +330,14 @@
       "core_recovery_proven": true,
       "full_cycle_complete": false,
       "review": "b2-kv-dependency-failure-20261205.json"
+    },
+    {
+      "root": "/home/dcat-q38-full-20261201/r4-registration-1796403332522672708",
+      "classification": "A_TOOL_NONFINITE_COUNTS_NOT_COLLECTED",
+      "product_changed": false,
+      "archive_sha256": "94c23a23f985a6d38252d6dcbc8b07d725b32e2b65857f952bfc20e856b22599",
+      "isolation_removed": true,
+      "completed_items_retained": 8
     }
   ]
 }

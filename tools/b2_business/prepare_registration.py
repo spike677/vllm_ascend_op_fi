@@ -37,6 +37,7 @@ def prepare(base,plan,mechanisms,output):
     files['validation/'+kv+'__init__.py']=b''
     files['validation/'+kv+'review_kv.py']=(ROOT/kv/'review_kv.py').read_bytes()
     files['validation/kv_effect_evidence.py']=(ROOT/kv/'kv_effect_evidence.py').read_bytes()
+    files['validation/row38_product.py']=(ROOT/kv/'row38_product.py').read_bytes()
     files['validation/product_http_probe.py']=(ROOT/'experiments/worker_core_v11_20261118/product_http_probe.py').read_bytes()
     files['validation/registration_fixture.py']=Path(__file__).with_name('registration_fixture.py').read_bytes()
     files['validation/b2_fixture.py']=Path(__file__).with_name('b2_fixture.py').read_bytes()
