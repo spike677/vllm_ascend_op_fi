@@ -62,17 +62,19 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         other['registration_sha256']=digest(other);entries.append(other);clients['other']=other_client
     l3=root/'acceptance-l3.json';l3.write_text(json.dumps(dict(records=entries)))
     cfe=root/'acceptance.cnf';cfe.write_text(export_cfe(metadata,entries,'PRODUCT_REGISTERED' if formal_l3_path else 'PRODUCT_ACCEPTANCE_ONLY')[0])
-    binpath=Path(installed)/'bin' if installed else root/'bin'
+    binpath=root/'bin';binpath.mkdir()
     if installed:
-        if any(not (binpath/n).is_file() for n in ('dcatpfi-product','dcatpfi-registry')):
+        if any(not (Path(installed)/'bin'/n).is_file() for n in ('dcatpfi-product','dcatpfi-registry')):
             raise ValueError('INSTALLED_CONSOLE_SCRIPTS_REQUIRED')
-    else:
-        binpath.mkdir()
-        for executable,module in [('dcatpfi-product','product'),('dcatpfi-registry','registry')]:
-            p=binpath/executable;p.write_text('#!'+sys.executable+'\nfrom dcatpfi_tools.'+module+' import main\nraise SystemExit(main())\n');p.chmod(0o700)
-    env=dict(os.environ,PATH=str(binpath)+os.pathsep+os.environ['PATH'],DCAT_L3=str(l3),
-        DCAT_METADATA=str(metadata_path),DEMONCAT_RUNTIME_DIR=str(root/'runtime'))
-    sockpath=root/'session.sock';env['DCAT_SOCKET']=str(sockpath)
+    sockpath=root/'session.sock'
+    # This isolated legacy-protocol fixture supplies explicit arguments. The
+    # shipped r2 frontend discovers its service through the fixed index instead.
+    for executable,module in [('dcatpfi-product','product'),('dcatpfi-registry','registry')]:
+        expression='sys.argv[1:]'
+        if module=='registry':
+            expression=repr(['--metadata',str(metadata_path),'--l3-registry',str(l3)])+'+sys.argv[1:]+'+repr(['--socket',str(sockpath)])
+        p=binpath/executable;p.write_text('#!'+sys.executable+'\nimport sys\nfrom dcatpfi_tools.'+module+' import main\nraise SystemExit(main('+expression+'))\n');p.chmod(0o700)
+    env=dict(os.environ,PATH=str(binpath)+os.pathsep+os.environ['PATH'],DEMONCAT_RUNTIME_DIR=str(root/'runtime'))
     session=TrustedProductSession(clients,authorize_operator=lambda uid,action:uid==os.getuid() and (not read_only or action=='product_cli.list'))
     server=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);server.bind(str(sockpath));sockpath.chmod(0o600)
     server.listen(4);server.settimeout(.1);stop=threading.Event();errors=[]
@@ -96,7 +98,7 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
     result['installed_wheel_host']=installed_origin
     def save():(root/'smoke.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
     def command(text,*,registry=False,expected=0,code=None):
-        args=[sys.executable,'-m','dcatpfi_tools.registry',*text.split()] if registry else [sys.executable,'-m','dcatpfi_tools.dcat_compat',text,'--cfe',str(cfe)]
+        args=[sys.executable,'-m','dcatpfi_tools.registry','--metadata',str(metadata_path),'--l3-registry',str(l3),*text.split(),'--socket',str(sockpath)] if registry else [sys.executable,'-m','dcatpfi_tools.dcat_compat',text,'--cfe',str(cfe)]
         proc=subprocess.run(args,
             env=env,capture_output=True,timeout=1810)
         index=len(result['commands'])

@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import socket
 import stat
+import math
+import statistics
 
 SCHEMA='dcat.optional_effect.rpc.v1'
 LIMIT=32*1024*1024
@@ -34,14 +36,29 @@ def exchange(path, request):
 
 def render(result):
     summary=result['summary']
-    keys=('delta_nll_mean','ppl_ratio','nll_reason','kl','js','top1_agreement',
-          'reference_token_fault_rank_median','relative_l2','nonfinite_count','first_nonfinite',
-          'first_divergent_token','text_changed')
-    lines=['Metric | Value','--- | ---']
-    lines += [k+' | '+json.dumps(summary[k],ensure_ascii=False,sort_keys=True) for k in keys]
-    lines += ['', 'Question | Baseline | Fault', '--- | --- | ---']
-    lines += [a['question_id']+' | '+json.dumps(a['base_text'],ensure_ascii=False)+' | '+json.dumps(a['fault_text'],ensure_ascii=False)
-              for a in result['record']['answers']]
+    # Presentation only: use the same rank order, same-prefix forced decode
+    # positions and validity rules as the frozen offline summarizer.
+    pairs=[]
+    for worker in sorted(result['record']['workers'],key=lambda w:w['rank']):
+        for phase in worker['phases']:
+            if phase['phase']!='fault_tf' or phase.get('teacher_forcing') is not True:continue
+            for row in phase.get('logits',[]):
+                value=row.get('statistics')
+                if (isinstance(value,dict) and row['position']>0 and value.get('same_prefix') is True
+                    and all(type(value.get(k)) in (int,float) and math.isfinite(value[k]) for k in ('base_nll','fault_nll'))):
+                    pairs.append((value['base_nll'],value['fault_nll']))
+    base=fault=None
+    if not summary['nll_reason'] and pairs:
+        base=statistics.mean(b for b,f in pairs);fault=statistics.mean(f for b,f in pairs)
+    def exp(value):
+        try:return math.exp(value) if value is not None else None
+        except OverflowError:return None
+    values=(('基线 NLL',base),('故障 NLL',fault),('ΔNLL',summary['delta_nll_mean']),
+            ('基线 PPL',exp(base)),('故障 PPL',exp(fault)),('PPL 比值',summary['ppl_ratio']),
+            ('非有限值数量',summary['nonfinite_count']))
+    lines=[label+' : '+(repr(value) if value is not None else 'N/A') for label,value in values]
+    if summary['nll_reason']:lines.append('原因 : '+summary['nll_reason'])
+    elif any(v is not None and exp(v) is None for v in (base,fault)):lines.append('原因 : PPL_DISPLAY_OVERFLOW')
     return '\n'.join(lines)
 
 
@@ -50,12 +67,14 @@ def main(argv=None):
     sub=parser.add_subparsers(dest='action',required=True)
     for action in ('baseline','measure','report'):
         run=sub.add_parser(action);run.add_argument('mechanism')
-        run.add_argument('--socket',default=os.environ.get('DCAT_EFFECT_SOCKET'))
+        run.add_argument('--socket')
         run.add_argument('--suite',choices=('validation4','extension8'),default='validation4')
         run.add_argument('--output',type=Path,required=True)
     args=parser.parse_args(argv)
     try:
-        if not args.socket:raise ValueError('EFFECT_TRUSTED_SOCKET_REQUIRED')
+        if not args.socket:
+            from dcatpfi_tools.service_index import resolve
+            args.socket=resolve(args.mechanism,endpoint='effect')['socket']
         # Reserve the result first, so a collision cannot discard a completed run.
         with args.output.open('xb') as stream:
             try:
@@ -70,7 +89,7 @@ def main(argv=None):
             print(render(result['result']) if args.action=='report' else json.dumps(result['result'],ensure_ascii=False,sort_keys=True))
         return code if code in (0,4,5) else 5
     except (ValueError,OSError) as error:
-        print(str(error));return 4
+        print(str(error));return getattr(error,'code',4)
 
 
 if __name__=='__main__':raise SystemExit(main())

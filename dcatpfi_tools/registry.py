@@ -15,7 +15,7 @@ def environment_lines(info,mechanism=None):
         output(dict(mechanism=row['mechanism'],environment=env,
                     message=env['environment_message'],qualification_granted=env['qualification_granted']))
 def parser():
-    p=argparse.ArgumentParser(prog='dcatpfi-registry');p.add_argument('--metadata',default=os.environ.get('DCAT_METADATA',str(Path(__file__).with_name('metadata.json'))));p.add_argument('--l3-registry',default=os.environ.get('DCAT_L3'))
+    p=argparse.ArgumentParser(prog='dcatpfi-registry');p.add_argument('--metadata',default=str(Path(__file__).with_name('metadata.json')));p.add_argument('--l3-registry')
     commands=p.add_subparsers(dest='action',required=True)
     for action in ('list','show','enable','status','disable','session-write'):
         q=commands.add_parser(action)
@@ -36,6 +36,18 @@ def main(argv=None):
         if a.action=='enable' and a.param:
             output(dict(error='PARAMETERS_NOT_SUPPORTED_V1',hint='请使用命名变体',exit_code=2));return 2
         metadata=load(a.metadata)['mechanisms'];validate_metadata(metadata)
+        indexed=None
+        if a.action in ('list','show','enable','status','disable') and not (a.socket or a.session or a.l3_registry):
+            from .service_index import resolve as index_resolve
+            name=resolve(a.mechanism,metadata)['mechanism'] if getattr(a,'mechanism',None) else None
+            indexed=index_resolve(name)
+            a.socket=indexed['socket'];a.l3_registry=indexed['l3_registry'];a.product_cli=None
+            # Bounded control transport: routing does not query provider state.
+            # The authenticated host checks the exact active mechanism itself.
+            if a.action in ('status','disable'):
+                from .product import invoke as direct
+                response=direct(a.socket,a.action,name)
+                output(response);return response['exit_code']
         l3path=getattr(a,'export_l3',None) or a.l3_registry
         l3=load(l3path) if l3path else dict(records=[]);records=l3['records'];verify_l3(records)
         if a.action=='generate-l3':
@@ -58,7 +70,18 @@ def main(argv=None):
         if a.action=='session-write':
             if not a.socket:raise Refusal('SOCKET_REQUIRED',2)
             s=sessions.write_session(a.socket,a.session or 'default',a.product_cli,records,a.output);print(session_line(s));output(s);return 0
-        s=sessions.select(a.socket,a.session,a.product_cli,required=a.action not in ('list','show'))
+        if indexed is not None and a.action=='list':
+            views=[]
+            for name in indexed['service']['mechanisms']:
+                route=index_resolve(name)
+                if route['service']['service_id']!=indexed['service']['service_id']:raise Refusal('SERVICE_INDEX_GENERATION_CHANGED',5)
+                views.append(sessions.select(route['socket'],None,None))
+            modes={v['mode'] for v in views}
+            if len(modes)!=1:raise Refusal('SERVICE_INDEX_MIXED_MODE',5)
+            s=dict(session_name=indexed['service']['service_id'],mode=modes.pop(),
+                deployment_identity='PER_MECHANISM',deployment_sha256=None,
+                candidates=[c for v in views for c in v['candidates']])
+        else:s=sessions.select(a.socket,a.session,a.product_cli,required=a.action not in ('list','show'))
         info=s or {};available={r['mechanism'] for r in info.get('candidates',[])}
         current=sessions.match_records(records,info)
         if a.action in ('list','show'):
@@ -110,5 +133,5 @@ def main(argv=None):
         output(dict(response,session=s,mechanism=meta['mechanism'] if meta else None,
             warnings=notices(meta['mechanism']) if meta and a.action=='enable' else []));return 0
     except Refusal as e:output(dict(error=str(e),exit_code=e.code));return e.code
-    except (OSError,ValueError,KeyError,TypeError) as e:output(dict(error=str(e),exit_code=5));return 5
+    except (OSError,ValueError,KeyError,TypeError,RuntimeError) as e:output(dict(error=str(e),exit_code=5));return 5
 if __name__=='__main__':raise SystemExit(main())

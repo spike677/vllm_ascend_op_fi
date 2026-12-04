@@ -7,6 +7,17 @@ from tools.merge_cfe import merge, main
 
 
 class MergeCfe(unittest.TestCase):
+    def test_existing_duplicates_warn_and_preserve_every_byte(self):
+        old = b'[ai_model_inj]\r\nmechanism=old.a\r\n[ai_model_inj]\r\nmechanism=old.a'
+        result, report = merge(old, b'[new]\nmechanism=new.one\n')
+        self.assertEqual(result[:len(old)], old)
+        self.assertEqual([x['code'] for x in report['warnings']],
+                         ['CFE_EXISTING_DUPLICATE_SECTION', 'CFE_EXISTING_DUPLICATE_MECHANISM'])
+        for new in (b'[ai_model_inj]\nmechanism=new.one', b'[new]\nmechanism=old.a',
+                    b'[new]\nmechanism=new.one\n[other]\nmechanism=new.one'):
+            with self.subTest(new=new), self.assertRaises(ValueError):
+                merge(old, new)
+
     def test_preserves_original_bytes_including_bom_crlf_and_missing_final_newline(self):
         old = b'\xef\xbb\xbf# old\r\n[ old ]\r\nmechanism = old.one'
         new = b'\xef\xbb\xbf[ new ]\nmechanism = new.one\n'

@@ -44,15 +44,15 @@ class UnverifiedFrontend(unittest.TestCase):
         for command in (['list'],['show','18.api_half'],['enable','18.api_half'],['status','18.api_half'],['disable','18.api_half']):
             with self.subTest(command=command),patch.object(sessions,'select',return_value=self.info),patch.object(sessions,'invoke',side_effect=invoke):
                 stream=io.StringIO()
-                with contextlib.redirect_stdout(stream):code=registry.main(command)
+                with contextlib.redirect_stdout(stream):code=registry.main(command+['--socket','/fixture'])
                 self.assertEqual(code,0,stream.getvalue())
                 self.assertIn('未验证环境',stream.getvalue());self.assertIn('Ascend910B3',stream.getvalue())
 
     def test_mechanism_unavailable_refuses_enable_only_and_bad_proof_is_not_trusted(self):
         self.environment['technical']=dict(applicable=False,reasons=['TARGET_SOURCE_SHA256_MISMATCH'])
         with patch.object(sessions,'select',return_value=self.info),patch.object(sessions,'invoke') as invoke,contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(registry.main(['enable','18.api_half']),4)
-            self.assertEqual(registry.main(['show','18.api_half']),0)
+            self.assertEqual(registry.main(['enable','18.api_half','--socket','/fixture']),4)
+            self.assertEqual(registry.main(['show','18.api_half','--socket','/fixture']),0)
             invoke.assert_not_called()
         self.environment['qualification_granted']=True
         with self.assertRaisesRegex(Refusal,'PROOF_INVALID'):sessions.match_records([],self.info)

@@ -12,6 +12,11 @@ def socket_stat(path):
     return s
 
 def invoke(cli,path,action,mechanism=None):
+    if cli is None:
+        from .product import invoke as direct
+        body=direct(str(path),action,mechanism)
+        if body['exit_code']:raise Refusal(body.get('error','PRODUCT_REFUSED'),body['exit_code'])
+        return body
     args=[cli,'fault',action,'--socket',str(path)]
     if action=='enable':args+=['--fault-id',mechanism]
     try:r=subprocess.run(args,capture_output=True,text=True,encoding='utf8',timeout=1810)

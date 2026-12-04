@@ -6,17 +6,20 @@ import re
 from pathlib import Path
 
 
-def inventory(raw):
+def inventory(raw, *, allow_existing_duplicates=False, warnings=None):
     # Parse only the identity-bearing lines; never normalize/re-serialize CFE.
     text = raw.decode('utf-8-sig')
     sections, mechanisms = set(), set()
     current = None
-    for line in text.splitlines():
+    for number, line in enumerate(text.splitlines(), 1):
         header = re.fullmatch(r'\s*\[\s*([^\[\]]+?)\s*\]\s*(?:[#;].*)?', line)
         if header:
             current = header[1].strip()
             if current in sections:
-                raise ValueError('CFE_DUPLICATE_SECTION:' + current)
+                if not allow_existing_duplicates:
+                    raise ValueError('CFE_DUPLICATE_SECTION:' + current)
+                if warnings is not None:
+                    warnings.append(dict(code='CFE_EXISTING_DUPLICATE_SECTION', name=current, line=number))
             sections.add(current)
             continue
         field = re.match(r'^\s*mechanism\s*=\s*(.*?)\s*$', line)
@@ -24,13 +27,17 @@ def inventory(raw):
             if current is None or not field[1]:
                 raise ValueError('CFE_MECHANISM_OUTSIDE_SECTION_OR_EMPTY')
             if field[1] in mechanisms:
-                raise ValueError('CFE_DUPLICATE_MECHANISM:' + field[1])
+                if not allow_existing_duplicates:
+                    raise ValueError('CFE_DUPLICATE_MECHANISM:' + field[1])
+                if warnings is not None:
+                    warnings.append(dict(code='CFE_EXISTING_DUPLICATE_MECHANISM', name=field[1], line=number))
             mechanisms.add(field[1])
     return sections, mechanisms
 
 
 def merge(existing, addition):
-    old_sections, old_names = inventory(existing)
+    warnings = []
+    old_sections, old_names = inventory(existing, allow_existing_duplicates=True, warnings=warnings)
     sections, names = inventory(addition)
     if not sections or not names:
         raise ValueError('CFE_ADDITION_EMPTY')
@@ -44,7 +51,8 @@ def merge(existing, addition):
     result = existing + separator + suffix
     assert result[:len(existing)] == existing
     return result, dict(original_bytes=len(existing), appended_sections=len(sections),
-                       appended_mechanisms=len(names), original_bytes_preserved=True)
+                       appended_mechanisms=len(names), original_bytes_preserved=True,
+                       warnings=warnings)
 
 
 def main(argv=None):

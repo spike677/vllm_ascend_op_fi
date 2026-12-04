@@ -2,6 +2,38 @@
 import re
 from .records import section,unsection,Refusal
 ACTIONS={'list','show','inject','query','clean'}
+
+def selected_cfe(path, target, mechanism):
+    """Read the invoked section strictly; preserve unrelated legacy duplicates."""
+    import configparser
+    import sys
+    from pathlib import Path
+    blocks=[];current=None
+    for line in Path(path).read_text(encoding='utf-8-sig').splitlines(keepends=True):
+        header=configparser.ConfigParser.SECTCRE.match(line.strip())
+        if header:
+            current=dict(name=header.group('header').strip(), lines=[line])
+            blocks.append(current)
+        elif current is not None:
+            current['lines'].append(line)
+    selected=[b for b in blocks if b['name']==target]
+    if not selected:raise Refusal('CFE_NAME_UNKNOWN: use list --all',4)
+    if len(selected)!=1:raise Refusal('CFE_DUPLICATE_TARGET_SECTION:'+target,5)
+    counts={}
+    for block in blocks:
+        counts[block['name']]=counts.get(block['name'],0)+1
+        if block['name']!=target:
+            for line in block['lines'][1:]:
+                field=re.match(r'^\s*mechanism\s*=\s*(.*?)\s*$',line)
+                if field and field[1]==mechanism:
+                    raise Refusal('CFE_MECHANISM_CONFLICT:'+mechanism,5)
+    for name,count in sorted(counts.items()):
+        if count>1:
+            print('CFE_LEGACY_DUPLICATE_SECTION_IGNORED:'+name, file=sys.stderr)
+    cfg=configparser.ConfigParser(interpolation=None,strict=True);cfg.optionxform=str
+    try:cfg.read_string(''.join(selected[0]['lines']))
+    except configparser.Error as error:raise Refusal('CFE_TARGET_PARSE_ERROR:'+type(error).__name__,5) from error
+    return cfg[cfg.sections()[0]]
 def rewrite(text):
     match=re.match(r'^(\s*)(\S+)(\s+)([^\s(]+)',text)
     if not match or match[2].lower() not in ACTIONS:return text
@@ -33,12 +65,8 @@ def _run(argv=None):
     elif action=='show' and not tail.strip():args=['show',unsection(name)]
     else:
         if action not in ('inject','query','clean') or not a.cfe:raise Refusal('CFE_REQUIRED',5)
-        import configparser
-        cfg=configparser.ConfigParser(interpolation=None,strict=True);cfg.optionxform=str;cfg.read(a.cfe,encoding='utf-8-sig')
         sec=section(unsection(name))
-        found=[s for s in cfg.sections() if s.strip()==sec]
-        if len(found)!=1:raise Refusal('CFE_NAME_UNKNOWN: use list --all',4)
-        row=cfg[found[0]]
+        row=selected_cfe(a.cfe,sec,unsection(sec))
         if row.get('mechanism')!=unsection(sec):raise Refusal('CFE_SECTION_MISMATCH',5)
         if tail.strip():raise Refusal('PARAMETERS_NOT_SUPPORTED_V1',2)
         key={'inject':'+','query':'?','clean':'-'}[action];template=row[key]

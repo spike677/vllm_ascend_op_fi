@@ -9,6 +9,9 @@ description = "DemonCATPFI attachment for an existing vLLM-Ascend worker"
 requires-python = ">=3.10"
 dependencies = []
 
+[project.entry-points."vllm.general_plugins"]
+demoncat_deployment = "demoncat.runtime.vllm_ascend.worker_extension.deployment_startup:register"
+
 [tool.setuptools.packages.find]
 include = ["demoncat.runtime*"]
 namespaces = true
