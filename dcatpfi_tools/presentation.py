@@ -8,57 +8,14 @@ def state_of(value):
     return body if isinstance(body,dict) else {}
 
 
-def _summary(action,value):
-    s=state_of(value); code=value.get('exit_code',0); name=value.get('mechanism') or s.get('mechanism') or '当前部署'
-    if 'sessions' in value:
-        lines=['状态未知：'+r['mechanism']+' '+str(r.get('reason')) for r in value['sessions'] if r['state']=='UNKNOWN']
-        lines += ['活动：'+r['mechanism']+' owner='+str(r.get('owner'))+' 代际='+str(r.get('generation','未知')) for r in value['sessions'] if r['state']=='ACTIVE']
-        if not lines:lines=['无活动会话（所有会话均已确认未开启）']
-        return lines
-    if code:
-        return ['拒绝/失败：'+str(value.get('error','UNKNOWN_ERROR'))[:180], '下一步：保留原件；恢复未证实时停止新流量，核对状态后按标准 clean。']
-    if action=='list':
-        session=value.get('session') or {}; rows=[r for g in value.get('groups',{}).values() for r in g]
-        ok=sum(r.get('applicability')=='AVAILABLE' for r in rows)
-        profile=value.get('deployment_profile') or '未知（旧原件未记录部署 profile）'
-        return ['部署：'+str(session.get('session_name','未连接'))+' profile='+profile,f'可用 {ok} / 受限 {len(rows)-ok}']+[r['mechanism']+' '+r.get('applicability','UNKNOWN') for r in rows]
-    if action=='show':
-        record=value.get('registration') or {};session=value.get('session') or {}
-        return ['机制：'+str(name),'本部署：'+str(record.get('implementation_status','无记录'))+' / '+str(value.get('applicability','UNKNOWN')),
-                '模式：'+str(session.get('mode','未知'))+'；范围：'+json.dumps(record.get('range',record.get('validated_range',{})),ensure_ascii=False,separators=(',',':'))]
-    if action=='enable':
-        return ['已开启，等待符合条件的请求' if s.get('enabled') is True else '开启结果待核对', '机制：'+str(name), '调用计数：尚未观测；不按 0 次命中解释。']
-    if action=='disable':
-        proof=s.get('recovery') or {};audit=value.get('audit') or {};ranks=audit.get('ranks',[])
-        zero=len(ranks)==2 and {r.get('rank') for r in ranks}=={0,1} and all(r.get(k)==0 for r in ranks for k in ('leases','owners','bindings','wrappers'))
-        bytes_ok=proof.get('bytes_restored') is True; canary=proof.get('canary_exact') is True
-        restored=proof.get('restored') is True and proof.get('resources_zero') is True and bytes_ok and canary and zero and not s.get('recovery_required')
-        return ['字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务' if restored else '恢复未证实；请核对原件，停止新流量', '机制：'+str(name),
-                '证明：字节='+str(bytes_ok)+' 金丝雀='+str(canary)+' 资源='+str(zero)]
-    lines=[]
-    bad=s.get('anomalous_ranks') or [];failure=s.get('first_failure')
-    if bad:lines.append('异常/未观测 rank：'+json.dumps(bad,ensure_ascii=False,separators=(',',':'))[:250])
-    if failure:lines.append('首个拒绝/失败：'+str(failure)[:180])
-    lines.append('机制：'+str(name)+'；'+('已开启' if s.get('enabled') else '未开启'))
-    counts=(value.get('presentation') or {}).get('request_counts')
-    lines.append('请求来源（本次开启周期，宿主已完成）：'+('业务='+str(counts['business'])+' 测量='+str(counts['measurement'])+' 金丝雀='+str(counts['canary']) if counts else '未知，历史原件无来源字段'))
-    total=s.get('counts') or {}
-    c=total.get('known_rank_total') or {}
-    lines.append('调用次数（跨 rank 合计，非请求数）：'+('已施加='+str(c.get('applied'))+' 数值改变='+str(c.get('changed'))+' 失败='+str(c.get('failed')) if total.get('complete') else 'UNKNOWN，rank 尚未全部观测'))
-    return lines
-
-
-def summary(action,value):
-    lines=_summary(action,value)
-    candidates=(value.get('session') or {}).get('candidates',[]) if isinstance(value.get('session'),dict) else []
-    environments=[r.get('environment_admission') for r in candidates]
-    environments += [state_of(value).get('environment_admission')]
-    warnings=[]
-    for env in environments:
-        if isinstance(env,dict) and env.get('environment_status')=='UNVERIFIED_ENVIRONMENT':
-            msg='未验证环境：'+json.dumps(env.get('environment_differences',{}),ensure_ascii=False,separators=(',',':'))[:250]
-            if msg not in warnings:warnings.append(msg)
-    return warnings[:1]+lines
+def summary(action,value,*,seconds=None,context=None,marker=None):
+    from .display_renderer import render
+    action={'enable':'inject','disable':'clean','status':'query'}.get(action,action)
+    ctx=dict(context or {})
+    display=value.get('presentation') or {}
+    for key in ('enabled_elapsed_seconds','elapsed_basis'):
+        if key in display:ctx[key]=display[key]
+    return render(action,value,seconds=seconds,context=ctx,marker=marker).splitlines()
 
 
 class Presentation:
@@ -68,7 +25,7 @@ class Presentation:
         root.mkdir(parents=True,exist_ok=True,mode=0o700)
         if root.is_symlink():raise ValueError('OPERATION_EVIDENCE_SYMLINK_REFUSED')
         fd,name=tempfile.mkstemp(prefix=time.strftime('%Y%m%d-%H%M%S-')+action+'-',suffix='.json',dir=root)
-        self.path=Path(name).resolve();self.stream=os.fdopen(fd,'w',encoding='utf8');self.finished=False
+        self.path=Path(name).resolve();self.stream=os.fdopen(fd,'w',encoding='utf8');self.finished=False;self.context={}
     def progress(self):
         if self.as_json:return
         import sys
@@ -86,7 +43,7 @@ class Presentation:
                         except ValueError:continue
                         key=(r.get('time'),r.get('stage'),r.get('mechanism'))
                         if r.get('time',0)>=self.started and key not in seen and r.get('mechanism')==getattr(self,'mechanism',None):
-                            seen.add(key);print('阶段：'+str(r.get('stage')),file=sys.stderr,flush=True)
+                            seen.add(key)  # Detailed internal stages remain in the log.
         self.thread=threading.Thread(target=run,daemon=True);self.thread.start()
     def emit(self,value):
         if self.finished:raise ValueError('ONE_OPERATION_ONE_RESULT_REQUIRED')
@@ -95,8 +52,9 @@ class Presentation:
         raw=json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False)+'\n';self.stream.write(raw);self.stream.flush();os.fsync(self.stream.fileno());self.stream.close();self.finished=True
         if self.as_json:print(raw,end='')
         else:
-            for line in summary(self.action,value):print(line)
-            print('JSON_FILE='+str(self.path))
+            import sys
+            context=dict(self.context,mechanism=getattr(self,'mechanism',None),output_mode='terminal' if sys.stdout.isatty() else 'script')
+            for line in summary(self.action,value,seconds=time.time()-self.started,context=context,marker=str(self.path)):print(line)
         return self.path
 
 

@@ -11,7 +11,7 @@ class LegacyEntry(unittest.TestCase):
             with contextlib.redirect_stdout(stdout),contextlib.redirect_stderr(stderr),patch('dcatpfi_tools.dcat_compat._run',side_effect=Refusal(original,code)) as call:
                 self.assertEqual(main(['/approved/cfe.cnf','inject 99.unknown']),code)
             call.assert_called_once_with(['inject 99.unknown','--cfe','/approved/cfe.cnf'])
-            self.assertIn(wanted,stdout.getvalue());self.assertEqual(stderr.getvalue(),'')
+            self.assertIn('原因：',stdout.getvalue());self.assertEqual(stderr.getvalue(),'')
             from dcatpfi_tools.presentation import read_saved_output
             self.assertEqual(read_saved_output(stdout.getvalue())['error'],wanted)
 

@@ -33,7 +33,7 @@ r4 的“已恢复”仍要求字节恢复、资源清零和现有恢复校验�
 
 r4 接线时在现有 vllm-host.log 事件上增加显示标签：业务请求为“业务请求”，canary/measurement 为“内部检查”，原来源字段保留。只加日志标签，不重发请求、不改请求参数。CPU 核对标签与来源，A2 核对实际日志。
 
-当前 inject/clean 的耗时包含内部恢复校验；持久类开关期间，用户请求可能排队、首 token 延迟增加。内部请求也会进入服务日志和指标。v1.1 包 A 将恢复校验迁入测评工具，日常和验收策略分别定义。
+当前 inject/clean 的耗时包含内部恢复校验；持久类开关期间，用户请求可能排队、首 token 延迟增加。内部请求也会进入服务日志和指标。B.2 包 A 将恢复校验迁入测评工具，日常和验收策略分别定义。
 
 ## 排版与测量
 
@@ -43,8 +43,8 @@ NLL/PPL 使用原 4 题、相同前缀的参考位置。NLL 变化为差值，PP
 
 ## 实施顺序
 
-先确认 [样张](cli-output-preview-20261204/README.md)，再接入 r4：CPU 与原件回放 → A2 第 7（MLP）、14、30、40 行 → 发布与截图。此次只改样张和计划。
+[样张](cli-output-preview-20261204/README.md)已批准，正在接入 r4：CPU 与原件回放 → A2 第 7（MLP）、14、30、40 行 → 发布与截图。Worker、机制和 Native 不变。
 
-B.2 在截图完成后发布：TP 准入候选、r4 回显、黄区套件 JSON_FILE 读取；内部恢复校验的行为调整放进 v1.1 包 A。
+B.2 在截图完成后发布：TP 准入、注入和测评分离、直连业务 API、Worker 请求观测和持久预算、参数透传、黄区 JSON_FILE 读取。生命周期在 L3 实现身份内，因此新身份下重跑 49 项单循环并重新登记。
 
 参考：[systemctl](https://github.com/systemd/systemd/blob/main/src/systemctl/systemctl-show.c)、[kubectl](https://github.com/kubernetes/cli-runtime/blob/master/pkg/printers/tableprinter.go)、[CLI Guidelines](https://clig.dev/#output)。

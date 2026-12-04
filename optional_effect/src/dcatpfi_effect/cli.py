@@ -35,31 +35,8 @@ def exchange(path, request):
 
 
 def render(result):
-    summary=result['summary']
-    # Presentation only: use the same rank order, same-prefix forced decode
-    # positions and validity rules as the frozen offline summarizer.
-    pairs=[]
-    for worker in sorted(result['record']['workers'],key=lambda w:w['rank']):
-        for phase in worker['phases']:
-            if phase['phase']!='fault_tf' or phase.get('teacher_forcing') is not True:continue
-            for row in phase.get('logits',[]):
-                value=row.get('statistics')
-                if (isinstance(value,dict) and row['position']>0 and value.get('same_prefix') is True
-                    and all(type(value.get(k)) in (int,float) and math.isfinite(value[k]) for k in ('base_nll','fault_nll'))):
-                    pairs.append((value['base_nll'],value['fault_nll']))
-    base=fault=None
-    if not summary['nll_reason'] and pairs:
-        base=statistics.mean(b for b,f in pairs);fault=statistics.mean(f for b,f in pairs)
-    def exp(value):
-        try:return math.exp(value) if value is not None else None
-        except OverflowError:return None
-    values=(('ΔNLL',summary['delta_nll_mean']),('PPL 比值',summary['ppl_ratio']),
-            ('非有限值数量',summary['nonfinite_count']),('测量题数',len(result['record'].get('answers',[]))),
-            ('基线 NLL',base),('故障 NLL',fault),('基线 PPL',exp(base)),('故障 PPL',exp(fault)))
-    lines=[label+' : '+(repr(value) if value is not None else 'N/A') for label,value in values]
-    if summary['nll_reason']:lines.append('原因 : '+summary['nll_reason'])
-    elif any(v is not None and exp(v) is None for v in (base,fault)):lines.append('原因 : PPL_DISPLAY_OVERFLOW')
-    return '\n'.join(lines)
+    from dcatpfi_tools.display_renderer import render as display
+    return display('report',{'result':result}).rstrip()
 
 
 def main(argv=None):
@@ -86,7 +63,8 @@ def main(argv=None):
         code=result.get('exit_code',5)
         if code==0:
             print(render(result['result']) if args.action=='report' else json.dumps(result['result'],ensure_ascii=False,sort_keys=True))
-        print(json.dumps(dict(path=str(args.output.resolve()),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())))
+        import sys
+        print(('详情：' if sys.stdout.isatty() else 'JSON_FILE=')+str(args.output.resolve()))
         return code if code in (0,4,5) else 5
     except (ValueError,OSError) as error:
         print(str(error));return getattr(error,'code',4)

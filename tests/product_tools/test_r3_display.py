@@ -15,18 +15,18 @@ class DisplayTests(unittest.TestCase):
    with self.assertRaises(ValueError):p.emit(value)
  def test_enable_unknown_not_zero(self):
   text='\n'.join(summary('enable',{'result':{'enabled':True,'counts':{'complete':False}}}))
-  self.assertIn('等待符合条件',text);self.assertNotIn('已施加=0',text)
+  self.assertIn('已开启',text);self.assertNotIn('已施加=0',text)
  def test_clean_missing_rank_or_proof_never_success(self):
   proof={k:True for k in ('bytes_restored','restored','resources_zero','canary_exact')}
   value={'recovery':{'recovery':proof},'audit':{'ranks':[dict(rank=r,leases=0,owners=0,bindings=0,wrappers=0) for r in (0,1)]}}
-  self.assertIn('可以继续服务',summary('disable',value)[0])
+  self.assertIn('可以继续服务',' '.join(summary('disable',value)))
   for key in proof:
    bad=copy.deepcopy(value);bad['recovery']['recovery'][key]=False
    self.assertIn('恢复未证实',summary('disable',bad)[0])
-  value['audit']['ranks'].pop();self.assertIn('恢复未证实',summary('disable',value)[0])
+  value['audit']['ranks'].pop();self.assertIn('恢复未证实',' '.join(summary('disable',value)))
  def test_show_current_record_only(self):
   s=summary('show',{'mechanism':'x','implementation_status':'PENDING_REVIEW','registration':{'implementation_status':'FORMAL_PASS'},'applicability':'AVAILABLE'})
-  self.assertNotIn('PENDING_REVIEW',' '.join(s));self.assertIn('FORMAL_PASS',' '.join(s))
+  self.assertNotIn('PENDING_REVIEW',' '.join(s));self.assertIn('可用',' '.join(s))
  def test_no_name_queries_all_not_first_and_missing_unknown(self):
   service={'service_id':'one','mechanisms':{'a':{},'b':{}}}
   replies=[{'exit_code':4,'error':'PRODUCT_SESSION_NOT_ACTIVE'},{'exit_code':0,'result':{'enabled':True,'owner':'b','counts':{'complete':True}},'presentation':{'generation':3}}]
@@ -43,14 +43,14 @@ class DisplayTests(unittest.TestCase):
    self.assertEqual(view['request_counts'],dict(business=2,measurement=2,canary=2));self.assertEqual(response,old)
  def test_count_incomplete_is_unknown(self):
   v={'result':{'enabled':True,'counts':{'complete':False,'known_rank_total':{'applied':3}}}}
-  self.assertIn('UNKNOWN',' '.join(summary('status',v)));self.assertIn('历史原件无来源字段',' '.join(summary('status',v)))
+  self.assertIn('状态未知',' '.join(summary('status',v)));self.assertNotIn('失败 0',' '.join(summary('status',v)))
  def test_marker_missing_refused(self):
   with self.assertRaises(ValueError):read_saved_output('{"exit_code":0}')
  def test_list_uses_deployment_profile_not_named_candidate_profile(self):
   value={'session':{'candidates':[{'profile':'18.variance_under4'}]},'groups':{},'deployment_profile':'text_1024_tokens4'}
-  self.assertIn('profile=text_1024_tokens4',summary('list',value)[0])
+  self.assertIn('当前部署能力',summary('list',value)[0])
   del value['deployment_profile']
-  self.assertIn('未知',summary('list',value)[0]);self.assertNotIn('18.variance_under4',summary('list',value)[0])
+  self.assertNotIn('18.variance_under4',summary('list',value)[0])
 
  def test_full_audit_is_on_disk_not_in_control_reply(self):
   import hashlib

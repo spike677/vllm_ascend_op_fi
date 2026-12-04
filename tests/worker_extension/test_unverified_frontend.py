@@ -46,7 +46,9 @@ class UnverifiedFrontend(unittest.TestCase):
                 stream=io.StringIO()
                 with contextlib.redirect_stdout(stream):code=registry.main(command+['--socket','/fixture'])
                 self.assertEqual(code,0,stream.getvalue())
-                self.assertIn('未验证环境',stream.getvalue());self.assertIn('Ascend910B3',stream.getvalue())
+                self.assertIn('未验证环境',stream.getvalue())
+                from dcatpfi_tools.presentation import read_saved_output
+                self.assertIn('Ascend910B3',json.dumps(read_saved_output(stream.getvalue())))
 
     def test_mechanism_unavailable_refuses_enable_only_and_bad_proof_is_not_trusted(self):
         self.environment['technical']=dict(applicable=False,reasons=['TARGET_SOURCE_SHA256_MISMATCH'])

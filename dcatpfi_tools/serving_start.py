@@ -20,6 +20,15 @@ BATCH_CANARY_PROMPTS=(
     'How many even integers are there from 1 through 22 inclusive? Reply with only the number.')
 
 
+def sampling_settings(sampling=None):
+    settings=dict(temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True)
+    if sampling is not None:
+        settings.update(sampling,return_token_ids=True,return_tokens_as_token_ids=True)
+        if settings['max_tokens']<4:settings['min_tokens']=settings['max_tokens']
+        if settings['max_tokens']>4:settings.pop('min_tokens',None);settings['ignore_eos']=False
+    return settings
+
+
 def serial_canaries(send, prompts):
     """Trusted internal tuple only; user prompt lists remain one real batch."""
     if type(prompts) is not tuple or not 2<=len(prompts)<=8 or any(type(p)is not str or not p for p in prompts):
@@ -96,10 +105,7 @@ def run(config, root):
         if batch and type(prompt)is tuple:
             if sampling is not None:raise ValueError('HOST_BATCH_CANARY_SAMPLING_FIXED')
             return serial_canaries(send,prompt)
-        settings=dict(temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True)
-        if sampling is not None:
-            settings.update(sampling,return_token_ids=True,return_tokens_as_token_ids=True)
-            if settings['max_tokens']>4:settings.pop('min_tokens',None);settings['ignore_eos']=False
+        settings=sampling_settings(sampling)
         state['pending']+=1
         try:
             if visual:

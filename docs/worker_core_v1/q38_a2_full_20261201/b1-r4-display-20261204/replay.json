@@ -1,0 +1,1192 @@
+{
+  "status": "PASSED",
+  "cases": [
+    {
+      "version": "r2",
+      "row": 6,
+      "mechanism": "external.row6_rope_clip4096",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\8k\\row-6-external_row6_rope_clip4096\\show.stdout",
+          "sha256": "d715091d1578dc422f51f4a49608aad8fad0e81bc1efbc97b294ed59961e448c",
+          "lines": [
+            "[可用] RoPE 位置截断 — external.row6_rope_clip4096",
+            "作用：把不小于 4096 的位置索引截为 4095，改变旋转位置编码。",
+            "位置：16 层 · self_attn · 16 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\8k\\row-6-external_row6_rope_clip4096\\inject.stdout",
+          "sha256": "d8497fe8b045f6d7531977335bb35960241f3295dc1bf3411bb18fdb0d66e927",
+          "lines": [
+            "[已开启] external.row6_rope_clip4096",
+            "下一步：发起推理，再运行 dcat \"query external.row6_rope_clip4096\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\8k\\row-6-external_row6_rope_clip4096\\query.stdout",
+          "sha256": "543113ff72b9c1afd8b94109f92f4afc226e477ef845dba19523231945e0da54",
+          "lines": [
+            "[运行中] external.row6_rope_clip4096",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\8k\\row-6-external_row6_rope_clip4096\\clean.stdout",
+          "sha256": "792416456ac1bebc63b51f46624d14c39bf8c5d25b9d1b7b32ced450b764f974",
+          "lines": [
+            "[已关闭] external.row6_rope_clip4096",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 10,
+      "mechanism": "quant.batch_shared_scale",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\batch\\row-10-quant_batch_shared_scale\\show.stdout",
+          "sha256": "55b3bb39bda24782a476a44bdfb4f3de6da25be70f0476e76e35420823bb6215",
+          "lines": [
+            "[可用] 批内共享量化尺度 — quant.batch_shared_scale",
+            "作用：让实际 decode 批次共享尺度，降低部分 token 的量化分辨率。",
+            "位置：64 层 · mlp.down_proj、mlp.gate_up_proj 等 · 304 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\batch\\row-10-quant_batch_shared_scale\\inject.stdout",
+          "sha256": "18b4bb4f64381feef7bbc1d7c7e9bf6a3cafd151bf1eadab97b57dee543542d9",
+          "lines": [
+            "[已开启] quant.batch_shared_scale",
+            "下一步：发起推理，再运行 dcat \"query quant.batch_shared_scale\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\batch\\row-10-quant_batch_shared_scale\\query.stdout",
+          "sha256": "216e2a7ef5a1ed8972d7f2a9a66c011e81dc364a89a8b75ca3633d456e548945",
+          "lines": [
+            "[状态未知] quant.batch_shared_scale",
+            "原因：运行证据异常，改动状态待确认",
+            "处理：暂停新流量，查看详情",
+            "rank 0：状态未知",
+            "rank 1：状态未知",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\batch\\row-10-quant_batch_shared_scale\\clean.stdout",
+          "sha256": "8f89dcd807127bdf23775b9313f2260d431a19e50607c8710dd98c31d0ec931f",
+          "lines": [
+            "[已关闭] quant.batch_shared_scale",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 38,
+      "mechanism": "external.row38_entry_int8",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\communication\\row-38-external_row38_entry_int8\\show.stdout",
+          "sha256": "d1bb80130fdbcd36ed785e7c54865f9e847d91bd39604df4147d04f3743b5eae",
+          "lines": [
+            "[可用] 通信入口 INT8 误差 — external.row38_entry_int8",
+            "作用：在 TP 通信入口进行 INT8 量化变换，观察归约误差。",
+            "位置：0 层 · tensor_model_parallel_all_reduce · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\communication\\row-38-external_row38_entry_int8\\inject.stdout",
+          "sha256": "8a93f36da255feac2e25e7b447f7b3387441033256a47a3558b25491853aed50",
+          "lines": [
+            "[已开启] external.row38_entry_int8",
+            "下一步：发起推理，再运行 dcat \"query external.row38_entry_int8\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\communication\\row-38-external_row38_entry_int8\\query.stdout",
+          "sha256": "09a38963b5daeb0342a9eabc3c2af4ad518028b142b467f32ff6aa8eb5014db1",
+          "lines": [
+            "[状态未知] external.row38_entry_int8",
+            "原因：运行证据异常，改动状态待确认",
+            "处理：暂停新流量，查看详情",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\communication\\row-38-external_row38_entry_int8\\clean.stdout",
+          "sha256": "f1320c74a4011771ef1f2821d4e74ad6858c7295fb1b0d2b294f7c0abc27b25e",
+          "lines": [
+            "[已关闭] external.row38_entry_int8",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 14,
+      "mechanism": "external.row14_int8_token_post",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\show.stdout",
+          "sha256": "8e60714267ba6351088af52e22f9de7594b4e124b51d4074509f9806bed6b13e",
+          "lines": [
+            "[可用] K 缓存 INT8 逐 token 旋转后 — external.row14_int8_token_post",
+            "作用：以逐 token 尺度对写入 K 缓存的值做 INT8 量化变换。",
+            "位置：16 层 · self_attn.attn · 16 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\inject.stdout",
+          "sha256": "d6349d740f272dcb2b6b2d0f21bfbf0e7fdb6be5f85a3997c73d329187b10e6b",
+          "lines": [
+            "[已开启] external.row14_int8_token_post",
+            "下一步：发起推理，再运行 dcat \"query external.row14_int8_token_post\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\query.stdout",
+          "sha256": "6119b03422f9c9171129c94ca56cacaba0a0e5b873eded2d9627c8d28c28a4a3",
+          "lines": [
+            "[运行中] external.row14_int8_token_post",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\clean.stdout",
+          "sha256": "2562991e9d13d36230737c495af6617827cc3b1003dd491f525a4b58144c8278",
+          "lines": [
+            "[已关闭] external.row14_int8_token_post",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\measurement-report.json",
+          "sha256": "65d87018555119dcfd8eb93146d5298a11de49f6ee2b5c16daab23b03fea1b5c",
+          "lines": [
+            "效果报告 external.row14_int8_token_post",
+            "指标             基线             故障             变化",
+            "NLL              0.711201         0.631079         -0.0801225",
+            "PPL              2.03644          1.87964          × 0.923003",
+            "非有限值         0                0                0",
+            "原 4 题回答：无变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 18,
+      "mechanism": "18.variance_under4",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\show.stdout",
+          "sha256": "04173d5024543fef64418a544221c295dcab0251090067c63373a854a0a4f313",
+          "lines": [
+            "[可用] 归一化方差偏小代理 — 18.variance_under4",
+            "作用：按方差偏小 4 倍对应的固定增益放大归一化输出。",
+            "位置：64 层 · input_layernorm、post_attention_layernorm 等 · 161 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\inject.stdout",
+          "sha256": "db962e2a21880eff057f2ba6387430b6537b908909a499c315a6c7426934a32c",
+          "lines": [
+            "[已开启] 18.variance_under4",
+            "下一步：发起推理，再运行 dcat \"query 18.variance_under4\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\query.stdout",
+          "sha256": "0d5f67a8d57ae10459a264be35e8761662cebe85c1d5ea19aaa2649d80f5e797",
+          "lines": [
+            "[运行中] 18.variance_under4",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\clean.stdout",
+          "sha256": "faf8b47db86645c7f94360f438f46881ba876db59e9f05d62f25f119e480a907",
+          "lines": [
+            "[已关闭] 18.variance_under4",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\measurement-report.json",
+          "sha256": "f3da5d194570e345a1097efec11a4f98303ccf604bd1eab52aab2a2a48a875fd",
+          "lines": [
+            "效果报告 18.variance_under4",
+            "指标             基线             故障             变化",
+            "NLL              1.36414          11.4061          10.0419",
+            "PPL              3.91236          89,867           × 22,970.1",
+            "非有限值         0                0                0",
+            "原 4 题回答：有变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 40,
+      "mechanism": "external.row40_in_block",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\show.stdout",
+          "sha256": "caaaef85272366a83d2986e926b1b6866c20534763fa59e3b85924f77c8e95e4",
+          "lines": [
+            "[可用] KV 块内错写 — external.row40_in_block",
+            "作用：将 KV 写入错向同块目标槽，保留源槽旧内容。",
+            "位置：16 层 · self_attn.attn · 16 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\inject.stdout",
+          "sha256": "c3f7c57b65ba23512297d12b51fb6eee88aa67a276f221d0486dc911030dcce9",
+          "lines": [
+            "[已开启] external.row40_in_block",
+            "下一步：发起推理，再运行 dcat \"query external.row40_in_block\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\query.stdout",
+          "sha256": "28f04a976198d714f444a342527a1bbd14e9a4adbd73fc0ac95ca7889dce82be",
+          "lines": [
+            "[运行中] external.row40_in_block",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\clean.stdout",
+          "sha256": "05b8aa4242c8a32a426c2ec3f7e0bd04602fb9662db863a495cf4ce6b924a980",
+          "lines": [
+            "[已关闭] external.row40_in_block",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\measurement-report.json",
+          "sha256": "a2c9ffc7136d753db84aacf1b619dead1026b8c81f28a3fed60684de6e45c1cd",
+          "lines": [
+            "效果报告 external.row40_in_block",
+            "指标             基线             故障             变化",
+            "NLL              —                —                —",
+            "PPL              —                —                × —",
+            "非有限值         0                5.95968e+06      5.95968e+06",
+            "原 4 题回答：有变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 7,
+      "mechanism": "external.module_input_gain",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\show.stdout",
+          "sha256": "8be45ca002b31daefc07de97cf040b605099dfd25dc87044f3515b00101a9789",
+          "lines": [
+            "[可用] 投影输入增益 — external.module_input_gain",
+            "作用：改变投影模块输入幅值，观察下游量化与推理变化。",
+            "位置：64 层 · mlp.down_proj、mlp.gate_up_proj 等 · 304 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\inject.stdout",
+          "sha256": "12db12c54a7a6f7d4d09d35042d758b824c150cf82c741dda4109faad24ce050",
+          "lines": [
+            "[已开启] external.module_input_gain",
+            "下一步：发起推理，再运行 dcat \"query external.module_input_gain\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\query.stdout",
+          "sha256": "1d616d7ff51bd631d0be915bf0ca9ecaff36336be3db22a4463fad4b83c2604c",
+          "lines": [
+            "[运行中] external.module_input_gain",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\clean.stdout",
+          "sha256": "7bf13dd0eff71178514eb772d71b57922d8a42d426b847eecae269f55ca93590",
+          "lines": [
+            "[已关闭] external.module_input_gain",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\measurement-report.json",
+          "sha256": "53ed6cbd0a3bcaa05fea08480abfe605155acba1535340350998dd6982f6c53d",
+          "lines": [
+            "效果报告 external.module_input_gain",
+            "指标             基线             故障             变化",
+            "NLL              1.36414          1.39276          0.0286242",
+            "PPL              3.91236          4.02596          × 1.02904",
+            "非有限值         0                0                0",
+            "原 4 题回答：有变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 0,
+      "mechanism": "20.operator_input_precision_transform",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\show.stdout",
+          "sha256": "0981f9ee1a82e48a4f861c51026bbb817ba0308e093ceabcaf27e2fe0e847074",
+          "lines": [
+            "[可用] Conv3d 参数副本默认精度 — 20.operator_input_precision_transform",
+            "作用：将真实 Conv3d 计算参数副本按默认精度变换后参与计算。",
+            "位置：0 层 · visual.patch_embed.proj · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\inject.stdout",
+          "sha256": "babb66f527d7c2aafd078eb8857f7447ee6bc8502726251154bda174b93bcae9",
+          "lines": [
+            "[已开启] 20.operator_input_precision_transform",
+            "下一步：发起推理，再运行 dcat \"query 20.operator_input_precision_transform\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\query.stdout",
+          "sha256": "a55c0829b2343a02697ef2998ac9d95f3e0a67a0f0b571e00968c457be7cc029",
+          "lines": [
+            "[运行中] 20.operator_input_precision_transform",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\clean.stdout",
+          "sha256": "dad07fb545d86aae31ae6e52c6a87f37e15e963c1095b5eb48c82d55d1d96c44",
+          "lines": [
+            "[已关闭] 20.operator_input_precision_transform",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\measurement-report.json",
+          "sha256": "3573d6403741d5a0c49195cc17b01e31b527f199fc66424d8997c5574e8ce48a",
+          "lines": [
+            "效果报告 20.operator_input_precision_transform",
+            "指标             基线             故障             变化",
+            "NLL              0.0933712        0.112339         0.0189681",
+            "PPL              1.09787          1.11889          × 1.01915",
+            "非有限值         0                0                0",
+            "原 4 题回答：无变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 0,
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\show.stdout",
+          "sha256": "9701b13dc860ed89f5961cfac7f74a14aeff98e2bbc83a9c834c221b3048a355",
+          "lines": [
+            "[可用] Conv3d 参数副本 2bit — 20.operator_input_precision_transform.bits2",
+            "作用：将真实 Conv3d 计算参数副本按 2bit 变换后参与计算。",
+            "位置：0 层 · visual.patch_embed.proj · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\inject.stdout",
+          "sha256": "65c9b4565cfca4815935e4643289b68e876acd3afd9710fe04b949900d333cee",
+          "lines": [
+            "[已开启] 20.operator_input_precision_transform.bits2",
+            "下一步：发起推理，再运行 dcat \"query 20.operator_input_precision_transform.bits2\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\query.stdout",
+          "sha256": "285506b16ba88fc3e48cce0c2a821563a915efc0bd4b0cdc599bde49bc75f42d",
+          "lines": [
+            "[运行中] 20.operator_input_precision_transform.bits2",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\clean.stdout",
+          "sha256": "3fb1624ca06e4fd1d7481edafb8687100e16d607f320560a955faf33a007a258",
+          "lines": [
+            "[已关闭] 20.operator_input_precision_transform.bits2",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\measurement-report.json",
+          "sha256": "9c98b4a97dcce2c4d155301058c261cc0c85e1972f33c156f26e13243a3ea121",
+          "lines": [
+            "效果报告 20.operator_input_precision_transform.bits2",
+            "指标             基线             故障             变化",
+            "NLL              0.0933712        0.254376         0.161005",
+            "PPL              1.09787          1.28966          × 1.17469",
+            "非有限值         0                0                0",
+            "原 4 题回答：无变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 0,
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\show.stdout",
+          "sha256": "fa34cce6e3c65abe9a82f33737f9e454a8a5c48fdf9fd1d866587fb7effb3f35",
+          "lines": [
+            "[可用] Conv3d 参数副本 4bit — 20.operator_input_precision_transform.bits4",
+            "作用：将真实 Conv3d 计算参数副本按 4bit 变换后参与计算。",
+            "位置：0 层 · visual.patch_embed.proj · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\inject.stdout",
+          "sha256": "13aeeb1bc3c0eae1742c5228ec140118d73b0163731599d623417eac6faf9990",
+          "lines": [
+            "[已开启] 20.operator_input_precision_transform.bits4",
+            "下一步：发起推理，再运行 dcat \"query 20.operator_input_precision_transform.bits4\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\query.stdout",
+          "sha256": "192fa311ddc8a329de22469fcf8a9b03f2f7e7ceaddad2206f16f79a5b23781b",
+          "lines": [
+            "[运行中] 20.operator_input_precision_transform.bits4",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\clean.stdout",
+          "sha256": "71fa1a38fcc71349dd50a0e7845f47d60100d3bbcfdc7d51ba3d46e5e9419f57",
+          "lines": [
+            "[已关闭] 20.operator_input_precision_transform.bits4",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\measurement-report.json",
+          "sha256": "1146757db17aa9c105ddd77e690bb5b15310eeeffb4c259a17304929244d7529",
+          "lines": [
+            "效果报告 20.operator_input_precision_transform.bits4",
+            "指标             基线             故障             变化",
+            "NLL              0.0933712        0.0998018        0.00643058",
+            "PPL              1.09787          1.10495          × 1.00645",
+            "非有限值         0                0                0",
+            "原 4 题回答：无变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 0,
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\show.stdout",
+          "sha256": "ddaac0b32d72c1cf7d11b454e8e7e040b7b2cdccef652c44099776848a22cefe",
+          "lines": [
+            "[可用] Conv3d 参数副本 FP16 — 20.operator_input_precision_transform.to_fp16",
+            "作用：将真实 Conv3d 计算参数副本按 FP16 变换后参与计算。",
+            "位置：0 层 · visual.patch_embed.proj · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\inject.stdout",
+          "sha256": "1ad378267558b4ea00a1f37543437f4443d50de2a37d450ffecf591f1f4fc211",
+          "lines": [
+            "[已开启] 20.operator_input_precision_transform.to_fp16",
+            "下一步：发起推理，再运行 dcat \"query 20.operator_input_precision_transform.to_fp16\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\query.stdout",
+          "sha256": "cd7e1010dab3a5ea224e6a22dfb34da7b31cc2fac29b04f4d24a73c433df2a20",
+          "lines": [
+            "[运行中] 20.operator_input_precision_transform.to_fp16",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\clean.stdout",
+          "sha256": "9005bd3340998eea606a410a26c3490453f425c32b8cb35da9babf08aa3acd82",
+          "lines": [
+            "[已关闭] 20.operator_input_precision_transform.to_fp16",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\measurement-report.json",
+          "sha256": "b0a6983b930fe657e8c23b767ce0d0f119da1257d4344ba2e2f8ac2b902326a1",
+          "lines": [
+            "效果报告 20.operator_input_precision_transform.to_fp16",
+            "指标             基线             故障             变化",
+            "NLL              0.0933712        0.135859         0.0424874",
+            "PPL              1.09787          1.14552          × 1.0434",
+            "非有限值         0                0                0",
+            "原 4 题回答：无变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 0,
+      "mechanism": "external.conv3d_internal_recompute",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\show.stdout",
+          "sha256": "7ceef3a9a8f30ace43b03bcc9074403bef0de6d8ee841bf601d5379185617803",
+          "lines": [
+            "[可用] Conv3d 内部低精度重算 — external.conv3d_internal_recompute",
+            "作用：以低精度副本重算视觉卷积输出。",
+            "位置：0 层 · visual.patch_embed.proj · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\inject.stdout",
+          "sha256": "144c6c650aabe4f624c2c44d134dc945c81439a30a6af883b94de1454ac43c41",
+          "lines": [
+            "[已开启] external.conv3d_internal_recompute",
+            "下一步：发起推理，再运行 dcat \"query external.conv3d_internal_recompute\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\query.stdout",
+          "sha256": "43bf89e8766aef5c00cf91b5ff878c90016cbad9f32e98ed2f71e4ed640924ad",
+          "lines": [
+            "[运行中] external.conv3d_internal_recompute",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\clean.stdout",
+          "sha256": "56d1bddf2dce78587c05e44b77639e14aed7dfd3b9a801101e1f99f65fd4e2f8",
+          "lines": [
+            "[已关闭] external.conv3d_internal_recompute",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\measurement-report.json",
+          "sha256": "17d5584aa9ed46f6f01b86ec88c07c635ba93a37204838c11023444f9e94e432",
+          "lines": [
+            "效果报告 external.conv3d_internal_recompute",
+            "指标             基线             故障             变化",
+            "NLL              0.0933712        0.135859         0.0424874",
+            "PPL              1.09787          1.14552          × 1.0434",
+            "非有限值         0                0                0",
+            "原 4 题回答：无变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 0,
+      "mechanism": "external.conv3d_output_gain",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\show.stdout",
+          "sha256": "44e2bb925111132a5191f9d35aa769d8f6e921dbc04cc127ddb8fe9d0c6be498",
+          "lines": [
+            "[可用] Conv3d 输出增益 — external.conv3d_output_gain",
+            "作用：将视觉 Conv3d 输出乘 0.75，改变下游视觉特征。",
+            "位置：0 层 · visual.patch_embed.proj · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\inject.stdout",
+          "sha256": "ceec73fa01121082c2ca5ea10ab697b06b51d2a782fd4c68d98752d7355ced6e",
+          "lines": [
+            "[已开启] external.conv3d_output_gain",
+            "下一步：发起推理，再运行 dcat \"query external.conv3d_output_gain\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\query.stdout",
+          "sha256": "b2163f99887142544dee80b00c2137b1e5b3c1acc8c92a9d81c564b6b6b430b5",
+          "lines": [
+            "[运行中] external.conv3d_output_gain",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\clean.stdout",
+          "sha256": "518ad7a962a2f955b7c8d8062c48e143811479842b95f198a8c06f1b8613f90e",
+          "lines": [
+            "[已关闭] external.conv3d_output_gain",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\measurement-report.json",
+          "sha256": "97eb6ac3e5359edccb34b1569f24a0ea28f1fc5b1bc30e17539bffb30df21a7b",
+          "lines": [
+            "效果报告 external.conv3d_output_gain",
+            "指标             基线             故障             变化",
+            "NLL              0.0933712        0.278713         0.185342",
+            "PPL              1.09787          1.32143          × 1.20363",
+            "非有限值         0                0                0",
+            "原 4 题回答：有变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 16,
+      "mechanism": "external.conv3d_compute_downcast",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\show.stdout",
+          "sha256": "3269c4ea3bfdfc635d61b4bb42d116e921b2fbe0ec7fe990900acae105805f4c",
+          "lines": [
+            "[可用] Conv3d 低精度重算 — external.conv3d_compute_downcast",
+            "作用：使用低精度副本重算真实视觉 Conv3d，改变卷积结果。",
+            "位置：0 层 · visual.patch_embed.proj · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\inject.stdout",
+          "sha256": "1692db475ff9a45f45c849222ea1504211c5502063ff8f93625d9f9a3eb4697a",
+          "lines": [
+            "[已开启] external.conv3d_compute_downcast",
+            "下一步：发起推理，再运行 dcat \"query external.conv3d_compute_downcast\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\query.stdout",
+          "sha256": "d9f468ff13a40639214caf3f1205776b3b08847efb252623a8b6958968f63861",
+          "lines": [
+            "[运行中] external.conv3d_compute_downcast",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\clean.stdout",
+          "sha256": "6e1cefae9d5b2d1842ef287892eaf1f29ada1a186091e976bc4fbabafa6af6fd",
+          "lines": [
+            "[已关闭] external.conv3d_compute_downcast",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\measurement-report.json",
+          "sha256": "52aa6b5e874260f4cd109fd3b1fe18483365e910f570fdf9fcb64c6261dab238",
+          "lines": [
+            "效果报告 external.conv3d_compute_downcast",
+            "指标             基线             故障             变化",
+            "NLL              0.0933712        0.135859         0.0424874",
+            "PPL              1.09787          1.14552          × 1.0434",
+            "非有限值         0                0                0",
+            "原 4 题回答：无变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 17,
+      "mechanism": "17.spatial_padding",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\show.stdout",
+          "sha256": "e00e229e260fb74331f19a186a8e3ac026ac63d17b9dae69e9ea4100ab51ec36",
+          "lines": [
+            "[可用] Conv3d 空间 padding — 17.spatial_padding",
+            "作用：改变视觉 Conv3d 空间 padding，制造边界或位置差异。",
+            "位置：0 层 · patch_embed.proj · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\inject.stdout",
+          "sha256": "4eae6a61567f18f84bd0413b7cebe2abd510f6632cd9ad0305e9bb010b4502f6",
+          "lines": [
+            "[已开启] 17.spatial_padding",
+            "下一步：发起推理，再运行 dcat \"query 17.spatial_padding\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\query.stdout",
+          "sha256": "de7c599b1c43563e10acc5dbcbf36b2bda939b788998522837f50c3ee792c5f8",
+          "lines": [
+            "[运行中] 17.spatial_padding",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\clean.stdout",
+          "sha256": "9e2dc86e438e836f41e5f21b30435db1ca05842544cfab76a4262186d7987539",
+          "lines": [
+            "[已关闭] 17.spatial_padding",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\measurement-report.json",
+          "sha256": "e8ff66a260290c1aac005e118d82683eb04379e4e96f0526be3c761767f27e4d",
+          "lines": [
+            "效果报告 17.spatial_padding",
+            "指标             基线             故障             变化",
+            "NLL              0.0933712        0.466992         0.37362",
+            "PPL              1.09787          1.59519          × 1.45299",
+            "非有限值         0                0                0",
+            "原 4 题回答：有变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r2",
+      "row": 32,
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\show.stdout",
+          "sha256": "e8df15ac87b530af177688766946553bbcc1669d96f134a41f3f037f2af40dba",
+          "lines": [
+            "[可用] Conv3d 输入伪量化 — 32.conv3d_input_e4m3range_fakequant",
+            "作用：按 E4M3 数值范围对 Conv3d 输入做逐张量对称均匀伪量化。",
+            "位置：0 层 · visual.patch_embed.proj · 1 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\inject.stdout",
+          "sha256": "82ae8170e839317a4d941303a3c3e4aa79a434b2cae5b5fd49f8299e2a47679d",
+          "lines": [
+            "[已开启] 32.conv3d_input_e4m3range_fakequant",
+            "下一步：发起推理，再运行 dcat \"query 32.conv3d_input_e4m3range_fakequant\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\query.stdout",
+          "sha256": "e805c3087068c51b7b5186f647e7b9a80bb4471959692e2437c8b2d1c5dc259f",
+          "lines": [
+            "[运行中] 32.conv3d_input_e4m3range_fakequant",
+            "失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\clean.stdout",
+          "sha256": "b7e0f0c037c4af5069733ca9962385b9ebea1c26368fd0df6f90b80bdea5ce03",
+          "lines": [
+            "[已关闭] 32.conv3d_input_e4m3range_fakequant",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\measurement-report.json",
+          "sha256": "ba542b08d74d7545ae6cbf3f5742caf84102218d81518696c59b35c3b99a2a2a",
+          "lines": [
+            "效果报告 32.conv3d_input_e4m3range_fakequant",
+            "指标             基线             故障             变化",
+            "NLL              0.0933712        0.252828         0.159457",
+            "PPL              1.09787          1.28766          × 1.17287",
+            "非有限值         0                0                0",
+            "原 4 题回答：有变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r3",
+      "row": 14,
+      "mechanism": "external.row14_int8_token_post",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-14-external_row14_int8_token_post\\show.json",
+          "sha256": "8b61effa697455043d188a4f596578d7bcc3414cd4dd8d849941148c7197eb00",
+          "lines": [
+            "[可用] K 缓存 INT8 逐 token 旋转后 — external.row14_int8_token_post",
+            "作用：以逐 token 尺度对写入 K 缓存的值做 INT8 量化变换。",
+            "位置：16 层 · self_attn.attn · 16 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-14-external_row14_int8_token_post\\inject.json",
+          "sha256": "d6823cb00e29159c000696d3392065a111d94357c297b0d15a428ed659254927",
+          "lines": [
+            "[已开启] external.row14_int8_token_post",
+            "下一步：发起推理，再运行 dcat \"query external.row14_int8_token_post\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-14-external_row14_int8_token_post\\query.json",
+          "sha256": "9e05d6782ebff40c0a6912e299024decef164d7da6e36296357faedb89c38f02",
+          "lines": [
+            "[运行中] external.row14_int8_token_post",
+            "已注入 1 个请求 · 失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-14-external_row14_int8_token_post\\clean.json",
+          "sha256": "283a75592a7c256641a81196b339454142a78072d379be5e73ecd8dff658e18a",
+          "lines": [
+            "[已关闭] external.row14_int8_token_post",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-14-external_row14_int8_token_post\\measurement-report.json",
+          "sha256": "cfafac0ec4bca3156cbae14d6208aa07b13bdd440a209a5d162a802a6a33e565",
+          "lines": [
+            "效果报告 external.row14_int8_token_post",
+            "指标             基线             故障             变化",
+            "NLL              0.711201         0.631079         -0.0801225",
+            "PPL              2.03644          1.87964          × 0.923003",
+            "非有限值         0                0                0",
+            "原 4 题回答：无变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r3",
+      "row": 18,
+      "mechanism": "18.variance_under4",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-18-18_variance_under4\\show.json",
+          "sha256": "7a8d421cc51c36116449466a7dbaee15e3d96397bea9506f7e92f2d1817a0149",
+          "lines": [
+            "[可用] 归一化方差偏小代理 — 18.variance_under4",
+            "作用：按方差偏小 4 倍对应的固定增益放大归一化输出。",
+            "位置：64 层 · input_layernorm、post_attention_layernorm 等 · 161 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-18-18_variance_under4\\inject.json",
+          "sha256": "a8c19d40902e57d26cb04ea36738c0cd727d24e2c6276d5e3a4d972f719ef027",
+          "lines": [
+            "[已开启] 18.variance_under4",
+            "下一步：发起推理，再运行 dcat \"query 18.variance_under4\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-18-18_variance_under4\\query.json",
+          "sha256": "2829469bddf658bafb5387536a41b446226a8873497994e9eaf5a0ac27aa9fe8",
+          "lines": [
+            "[运行中] 18.variance_under4",
+            "已注入 1 个请求 · 失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-18-18_variance_under4\\clean.json",
+          "sha256": "5f1012e56dfb32b388f1c4f43aaaa620fafc25463cf1e6d8ff8d81f16b27d29f",
+          "lines": [
+            "[已关闭] 18.variance_under4",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-18-18_variance_under4\\measurement-report.json",
+          "sha256": "0aa9deef2ceb6e29b6c8912954f8393326396582d0059e8d5eb448eef1d07118",
+          "lines": [
+            "效果报告 18.variance_under4",
+            "指标             基线             故障             变化",
+            "NLL              1.36414          11.4061          10.0419",
+            "PPL              3.91236          89,867           × 22,970.1",
+            "非有限值         0                0                0",
+            "原 4 题回答：有变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r3",
+      "row": 7,
+      "mechanism": "external.module_input_gain",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-7-external_module_input_gain\\show.json",
+          "sha256": "1a508ffa101f0a2f56bf7a807d34121561d07d4334496538a09b394a4de0e142",
+          "lines": [
+            "[可用] 投影输入增益 — external.module_input_gain",
+            "作用：改变投影模块输入幅值，观察下游量化与推理变化。",
+            "位置：64 层 · mlp.down_proj、mlp.gate_up_proj 等 · 304 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-7-external_module_input_gain\\inject.json",
+          "sha256": "33e378a42c64056591566211c99a6cc03d5438201358a16234f7ea8fbfee5a39",
+          "lines": [
+            "[已开启] external.module_input_gain",
+            "下一步：发起推理，再运行 dcat \"query external.module_input_gain\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-7-external_module_input_gain\\query.json",
+          "sha256": "4c3617c30b4b152b3018c9e77e2080cf210e44cf338e4836f526ab481184657a",
+          "lines": [
+            "[运行中] external.module_input_gain",
+            "已注入 1 个请求 · 失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-7-external_module_input_gain\\clean.json",
+          "sha256": "1d320d4e39e7c31097ea8c3b00d97f81b9a0b0143b872942435dd2941b020a53",
+          "lines": [
+            "[已关闭] external.module_input_gain",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window1\\row-7-external_module_input_gain\\measurement-report.json",
+          "sha256": "83ce624a70f365a8d5f61270d77678f569097aaa4014159ed0b8679f30516a61",
+          "lines": [
+            "效果报告 external.module_input_gain",
+            "指标             基线             故障             变化",
+            "NLL              1.36414          1.39276          0.0286242",
+            "PPL              3.91236          4.02596          × 1.02904",
+            "非有限值         0                0                0",
+            "原 4 题回答：有变化"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "r3",
+      "row": 40,
+      "mechanism": "external.row40_in_block",
+      "operations": [
+        {
+          "action": "show",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window2\\row-40-external_row40_in_block\\show.json",
+          "sha256": "a2b3db5f742254acd3b15a0048f7532bcccd85b563c60b859b4b4886962844f8",
+          "lines": [
+            "[可用] KV 块内错写 — external.row40_in_block",
+            "作用：将 KV 写入错向同块目标槽，保留源槽旧内容。",
+            "位置：16 层 · self_attn.attn · 16 个目标",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "inject",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window2\\row-40-external_row40_in_block\\inject.json",
+          "sha256": "953bad02b689f9b42e5ddb5ecfd3c3c9d4bc025fbaf0525e07adbfcabfb94dd1",
+          "lines": [
+            "[已开启] external.row40_in_block",
+            "下一步：发起推理，再运行 dcat \"query external.row40_in_block\"",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "query",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window2\\row-40-external_row40_in_block\\query.json",
+          "sha256": "d8ce780a0f0afe8afadc05703bb30028b56e9184abf263b414099925a0629844",
+          "lines": [
+            "[运行中] external.row40_in_block",
+            "已注入 1 个请求 · 失败 0",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "clean",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window2\\row-40-external_row40_in_block\\clean.json",
+          "sha256": "412ba5c3778ce3a2dfc2b25134f8505fe44a03ef0467d0d26232e3024c479f4e",
+          "lines": [
+            "[已关闭] external.row40_in_block",
+            "已恢复，可以继续服务",
+            "JSON_FILE=/original.json"
+          ]
+        },
+        {
+          "action": "report",
+          "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\evidence\\window2\\row-40-external_row40_in_block\\measurement-report.json",
+          "sha256": "4f5fb8d227650b6d22e6fa2e10dab0006c7b33ac5ccfc69e1b090edcdb344a5d",
+          "lines": [
+            "效果报告 external.row40_in_block",
+            "指标             基线             故障             变化",
+            "NLL              —                —                —",
+            "PPL              —                —                × —",
+            "非有限值         0                5.95968e+06      5.95968e+06",
+            "原 4 题回答：有变化"
+          ]
+        }
+      ]
+    }
+  ],
+  "raw_evidence_unchanged": true,
+  "unjoined_business_calls_omitted": true
+}

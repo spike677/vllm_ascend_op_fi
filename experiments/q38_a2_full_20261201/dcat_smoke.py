@@ -107,7 +107,9 @@ def run(root, client, infer, audit, *, metadata_path='/source/dcatpfi_tools/meta
         result['commands'].append(dict(command=text,interface='registry' if registry else 'dcat',expected_exit=expected,expected_code=code,exit_code=proc.returncode,
             stdout_sha256=hashlib.sha256(proc.stdout).hexdigest(),stderr_sha256=hashlib.sha256(proc.stderr).hexdigest()))
         save()
-        if proc.returncode!=expected or code and code.encode() not in proc.stdout:
+        from dcatpfi_tools.presentation import read_saved_output
+        original=read_saved_output(proc.stdout.decode('utf8'))
+        if proc.returncode!=expected or code and code not in json.dumps(original):
             raise RuntimeError('DCAT_SMOKE_COMMAND_UNEXPECTED:'+text+':'+str(proc.returncode))
     try:
         command('list fault',code=name);command('show '+name,code=name)

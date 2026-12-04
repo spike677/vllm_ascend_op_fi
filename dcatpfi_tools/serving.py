@@ -98,6 +98,8 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                     else:
                         if value.get('action')=='enable' and session.active is None and value.get('mechanism')==name:suite('select',mechanism=name)
                         result=session.dispatch(value,principal=0)
+                    if action=='enable' and result.get('exit_code')==0 and (result.get('result') or {}).get('enabled') is True:
+                        observations.enabled(name,clients[name].identity.owner)
                     result['presentation']=observations.view(name,clients[name])
                     if action=='disable' and result.get('exit_code')==0:
                         try:result['audit']=observations.archive_audit(dict(ranks=suite('audit'),formal=suite('formal_audit')))
@@ -156,15 +158,19 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                     self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
                 else:self.send_json(200,response)
             except Exception as error:self.send_json(500,dict(error=repr(error)))
-    servers=[];threads=[];published=None
+    from .fixed_inference import prepare as prepare_inference, release as release_inference
+    from .service_index import private_path
+    servers=[];threads=[];published=None;inference_identity=None
+    inference_path=prepare_inference()
     try:
         for name,handler in [(socket_names[n],product_handler(n)) for n in clients]+[('effect.sock',EffectHandler),('inference.sock',HTTPHandler)]:
-            path=socket_root/name
+            path=inference_path if name=='inference.sock' else socket_root/name
             server=socketserver.ThreadingUnixStreamServer(str(path),handler);server.daemon_threads=True;os.chmod(path,0o600)
+            if name=='inference.sock':inference_identity=private_path(path,socket=True)
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();servers.append(server);threads.append(thread)
         from .service_index import publish
         published=publish({n:socket_root/socket_names[n] for n in clients},root/'frontend-l3.json',
-                          endpoints={'effect':socket_root/'effect.sock','inference':socket_root/'inference.sock'})
+                          endpoints={'effect':socket_root/'effect.sock','inference':inference_path})
         (root/'ready.json').write_text(json.dumps(dict(scenario=scenario,capabilities=caps,owner={n:c.identity.owner for n,c in clients.items()},socket_root=str(socket_root),product_sockets={n:str(socket_root/socket_names[n]) for n in clients},registry_sha256=hashlib.sha256((root/'formal-registry.json').read_bytes()).hexdigest()),indent=2)+'\n')
         observations.event('故障控制已就绪',profile=profile,ranks=[0,1],available=len(caps))
         print('故障控制已就绪；profile='+profile+'；已响应rank=0,1；可用机制='+str(len(caps)),flush=True)
@@ -188,5 +194,6 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                 unpublish(published)
             for server in servers:server.shutdown();server.server_close()
             for thread in threads:thread.join(5)
+            if inference_identity is not None:release_inference(inference_identity)
             for client in clients.values():
                 if client.control is not None:client.control.store.suspend()

@@ -126,6 +126,7 @@ def _run(argv=None):
             allowed={'FORMAL_PASS'} if info['mode']=='PRODUCT_REGISTERED' else {'FORMAL_PASS','CPU_PASSED','DEV_VERIFIED'}
             if (record or {}).get('live_projection_only') is True:allowed={'UNVERIFIED_ENVIRONMENT'}
             if not record or record['implementation_status'] not in allowed or record.get('applicability') not in ('AVAILABLE','ACCEPTANCE_REQUIRED') or meta['mechanism'] not in available:raise Refusal('PRODUCT_NOT_REGISTERED_OR_NOT_APPLICABLE')
+            if _DISPLAY.get():_DISPLAY.get().context['target_record']={'resolved_targets':record.get('resolved_targets')}
         if a.action=='disable' and meta:
             # Never close an unrelated active mechanism by passing a display-only name.
             active=sessions.invoke(a.product_cli,info['socket_path'],'status')
