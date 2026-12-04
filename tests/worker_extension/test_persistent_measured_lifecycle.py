@@ -74,21 +74,41 @@ class MeasuredPersistentTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'RANK_MISMATCH'):c.enable()
         c.run_canary.assert_not_called();self.assertEqual(self.providers,{})
 
-    def test_worker_restoration_still_releases_runtime_on_first_clean(self):
-        for query_first in (False,True):
-            c=self.client();c.run_canary=Mock(side_effect=AssertionError('No automatic requests'))
+    failure_client=PersistentHostTests.failure_client
+
+    def test_host_measured_failure_restores_both_ranks_without_canary(self):
+        for broken in (False,True):
+            c=self.failure_client();c.run_canary=Mock(side_effect=AssertionError('No automatic requests'))
             c.capabilities=Mock(return_value=[dict(recovery_protocol=MEASURED) for _ in range(2)])
-            with patch('demoncat.runtime.vllm_ascend.worker_extension.persistent_cli_capabilities.NAMES',{'external.scale'}), \
-                 patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
+            with patch('demoncat.runtime.vllm_ascend.worker_extension.persistent_cli_capabilities.NAMES',{'external.scale'}), patch.object(v2,'create_persistent_provider',side_effect=self.resolve):
                 c.enable()
-                for worker in self.workers:
-                    lease=worker._demoncat_worker_fault_runtime._leases[c.config.mechanism]
-                    lease.provider.dispatch('clean',{},owner=lease.native_owner,generation=lease.generation)
-                with patch('demoncat.runtime.vllm_ascend.worker_extension.persistent_worker_status.settlement',
-                           return_value=dict(item_status='FAILED',classification='B',recovery_required=False)):
-                    if query_first:c.status()
-                    result=c.disable();c.detach()
-                self.assertTrue(result['recovery']['restored'])
-                self.assertEqual(result['model_failure']['classification'],'B')
-                self.assertTrue(all(not w._demoncat_worker_fault_runtime._leases for w in self.workers))
+                self.providers[self.workers[1]].broken_restore=broken
+                with c.request({'tokens':4}):
+                    state=self.fail_states[1];state.begin_write('real-write');state.complete_write('real-write')
+                    state.fail(ValueError('proof missing after consumer'),'operator_post',resumable=True)
+                result=c.status()
+                self.assertEqual([r['classification'] for r in result['model_failure']['ranks']],['C','C'] if broken else ['B','B'])
+                self.assertEqual(c.readiness()['ready'],not broken)
                 c.run_canary.assert_not_called()
+                if broken:
+                    with self.assertRaisesRegex(RuntimeError,'INFERENCE_REFUSED'):
+                        with c.request({'tokens':4}):self.fail('blocked before submit')
+                else:
+                    self.assertTrue(c.recovery['restored']);self.assertIsNone(c.recovery['canary_exact'])
+                    self.assertTrue(c.recovery['measurement_required_for_registration'])
+                    with c.request({'tokens':4}):pass
+
+    def test_measured_settlement_cannot_accept_missing_or_mismatched_rank(self):
+        from fault_injection.failure_boundary import BoundaryState
+        from demoncat.runtime.vllm_ascend.worker_extension.persistent_failure import settle_measured
+        for kind in ('missing','owner','bytes','resources'):
+            states=[BoundaryState('owner',1,r,writes_accounted=True) for r in range(2)]
+            states[1].begin_write('w');states[1].complete_write('w')
+            states[1].fail(ValueError('after consumer'),'post',resumable=True)
+            proof=[dict(rank=r,owner='owner',generation=1,drained=True,bytes_restored=True,resources_zero=True,canary_exact=None) for r in range(2)]
+            if kind=='missing':proof.pop()
+            elif kind=='owner':proof[1]['owner']='other'
+            elif kind=='bytes':proof[1]['bytes_restored']=False
+            else:proof[1]['resources_zero']=False
+            result=settle_measured(states,lambda _:proof,expected_identities={r:('owner',1) for r in range(2)})
+            self.assertEqual([r['classification'] for r in result],['C','C'])

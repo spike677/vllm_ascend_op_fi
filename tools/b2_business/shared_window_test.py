@@ -92,6 +92,7 @@ def run(entry,python,row,output,mechanism,profile):
         baseline=infer('baseline');repeat=infer('repeat1')
         expected=[projection(r['phase'],batch) for r in baseline]
         assert expected==[projection(r['phase'],batch) for r in repeat],'BASELINE_UNSTABLE'
+        if batch:assert expected==[projection(r['phase'],True) for r in infer('repeat2')],'B8_THIRD_BASELINE_UNSTABLE'
         command('inject');active=True
         fault=infer('fault');view=command('query')['result']
         assert sorted(r['rank'] for r in view['ranks'])==[0,1]

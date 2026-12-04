@@ -1,4 +1,4 @@
-"""Actual direct HTTP + installed dcat; force one rank after its real consumer."""
+"""Actual host serial ingress + installed dcat; force one rank after its real consumer."""
 import argparse,hashlib,json,os,subprocess,time,traceback
 from pathlib import Path
 from dcatpfi_tools.serving_start import HTTPExecutor
@@ -30,7 +30,13 @@ def run(entry,python,row,output,mechanism,profile):
     def command(action,expected=0):
         nonlocal seq
         seq+=1;label=f'{seq:03d}-{action}';started=time.monotonic()
-        p=subprocess.run([entry,action+' '+mechanism],env=env,capture_output=True,timeout=240)
+        noauto=action in ('inject','clean')
+        if noauto:rpc(label+'-no-auto-start','b2_trace','trace_start')
+        try:p=subprocess.run([entry,action+' '+mechanism],env=env,capture_output=True,timeout=240)
+        finally:
+            if noauto:
+                traced=rpc(label+'-no-auto-stop','b2_trace','trace_stop')
+                assert all(not r['hidden'] and not r['logits'] for r in traced),'AUTOMATIC_REQUEST_OBSERVED'
         (root/(label+'.stdout')).write_bytes(p.stdout);(root/(label+'.stderr')).write_bytes(p.stderr)
         record['commands'].append(dict(label=label,returncode=p.returncode,seconds=time.monotonic()-started));save()
         body=read_saved_output(p.stdout.decode());original(label,body)
@@ -39,8 +45,10 @@ def run(entry,python,row,output,mechanism,profile):
     def infer(label,trace=False):
         if trace:rpc(label+'-trace-start','b2_trace','trace_start')
         try:
-            reply=ex.post('/v1/completions',dict(model='acceptance',prompt='What is 2 + 2? Reply only with the number.',
-                temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True,logprobs=None))
+            payload=dict(model='acceptance',prompt='What is 2 + 2? Reply only with the number.',temperature=0,seed=42,max_tokens=4)
+            response=subprocess.run(['curl','--silent','--show-error','--fail','--unix-socket','/run/dcatpfi/current/inference.sock','-H','Content-Type: application/json','--data-binary',json.dumps(payload),'http://localhost/v1/completions'],capture_output=True,timeout=180)
+            assert response.returncode==0,(response.returncode,response.stdout,response.stderr)
+            reply=json.loads(response.stdout)
             original(label+'-http',reply)
             assert reply['usage']['completion_tokens']==4
         finally:
@@ -58,6 +66,9 @@ def run(entry,python,row,output,mechanism,profile):
         ids=rpc('installed','b2_installed_identity')
         job=json.loads((root.parent/'source/job.json').read_bytes())
         assert all(r['implementation_runtime_sha256']==job['runtime_sha256'] for r in ids)
+        ready=json.loads((root.parent/'service/ready.json').read_bytes())
+        assert ready['business_routes'][mechanism]['transport']=='HOST_UNIX_PROXY'
+        original('business-route',ready['business_routes'])
         suite('select','select',dict(mechanism=mechanism))
         # No permit: rejection leaves no binding and no request is sent.
         command('inject',4);suite('negative-audit','audit')
@@ -69,13 +80,22 @@ def run(entry,python,row,output,mechanism,profile):
         fired=rpc('forced-proof','b2_forced_failure','query',{})
         assert fired[1]['fired'] and fired[1]['real_consumer_completed'] and not fired[0]['fired']
         queried=command('query')
-        def find_failures(value):
+        def objects(value):
             if isinstance(value,dict):
-                if value.get('classification')=='B' and value.get('recovery_required') is False:yield value
-                for v in value.values():yield from find_failures(v)
+                yield value
+                for v in value.values():yield from objects(v)
             elif isinstance(value,list):
-                for v in value:yield from find_failures(v)
-        proofs=list(find_failures(queried));assert proofs and any(p.get('affected_request_ids') for p in proofs),'WORKER_RECOVERY_B_UNPROVEN'
+                for v in value:yield from objects(v)
+        failures=[v for v in objects(queried) if v.get('item_status')=='FAILED' and v.get('recovery_required')is False]
+        assert any([r.get('classification') for r in f.get('ranks',[])]==['B','B'] for f in failures),'HOST_RECOVERY_B_UNPROVEN'
+        actual_id=json.loads((root/'forced-request-http.json').read_bytes())['id']
+        assert any(f.get('affected_request_ids')==[actual_id] for f in failures),'HOST_REQUEST_FAILURE_JOIN_UNPROVEN'
+        archives=[v['archive'] for v in objects(queried) if isinstance(v.get('archive'),dict) and 'sha256' in v['archive']]
+        assert archives,'SETTLEMENT_ARCHIVE_REQUIRED'
+        archive=Path(archives[0]['path']);raw=archive.read_bytes()
+        assert hashlib.sha256(raw).hexdigest()==archives[0]['sha256']
+        (root/'forced-settlement.tar.gz').write_bytes(raw)
+        original('forced-settlement-archive',archives[0])
         rpc('forced-remove','b2_forced_failure','remove',{});armed=False
         command('clean');active=False
         same(baseline,infer('forced-off',True));same(baseline,infer('forced-health',True))

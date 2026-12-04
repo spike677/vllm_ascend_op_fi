@@ -84,6 +84,9 @@ class ReferenceMixin:
         if self.control is not None and self.control.store.metadata['active']:
             require(not self.bound and not self.enabled and self.recovery and self.recovery.get('restored')is True,
                     'REFERENCE_ARCHIVE_RECOVERY_REQUIRED')
+            if self.model_failure:
+                for rank in self.control.ranks:
+                    self.control.store.append(rank,dict(host_failure_settlement=deepcopy(self.model_failure)))
             receipt=self.status();receipt['rank_recovery']=[dict(row,resources_zero=self.recovery.get('resources_zero'),
                 canary_exact=self.recovery.get('canary_exact')) for row in self.control.recovery_rows()]
             self.control.archive=self.control.store.close(receipt)
@@ -152,14 +155,8 @@ class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
             limitation='Worker-to-host temporary full snapshot grows with requests; cursor pagination is planned for v1.1')
     def status(self):
         result=super().status();result['persistent_snapshot']=self.snapshot_budget()
-        from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import MEASURED
-        if self.recovery_protocol==MEASURED:
-            counts=getattr(self,'worker_request_counts',{})
-            # Sharded LM-head legitimately has a non-owning rank. Distinct
-            # counts are retained; do not fabricate a joined request union.
-            result['injected_requests']=(next(iter(counts.values())) if len(counts)==len(self.members)
-                and len(set(counts.values()))==1 else None)
-            result['worker_injected_request_counts']=dict(counts)
+        result['request_count_basis']='HOST_SERIAL_COMPLETED_WHILE_ENABLED'
+        result['injected_requests']=self.control.injected if self.control else 0
         return result
     def query_view(self):
         result=self.status()
@@ -180,11 +177,20 @@ class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
     def request(self,request):
         self.poll()
         active=self.enabled
-        with super().request(request):yield
+        before={r:row['counters']['consumed'] for r,row in self.control.ranks.items() if row['known']}
+        response_note={}
+        self._current_response_request_id=None
+        with super().request(request):yield response_note
+        request_id=response_note.get('request_id')
+        if isinstance(request_id,str) and request_id:self._current_response_request_id=request_id
         if active:
             self.request_count+=1;self.control.completed=self.request_count
             self.poll()
-            with self.control.lock:self.control.recent.append(dict(request_number=self.request_count,snapshot_bytes=dict(self.snapshot_bytes)))
+            with self.control.lock:
+                if (len(before)==len(self.members) and all(row['known'] for row in self.control.ranks.values())
+                    and any(row['counters']['consumed']>before[r] for r,row in self.control.ranks.items())):
+                    self.control.injected+=1
+                self.control.recent.append(dict(request_number=self.request_count,snapshot_bytes=dict(self.snapshot_bytes)))
     def disable(self):
         """No query precondition. The original restore sequence and gates remain."""
         with self._lock:
@@ -201,7 +207,7 @@ class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
             same=self.recovery['canary_exact'];zero=self.recovery['resources_zero']
             require(self.recovery['restored'],'PRODUCT_RECOVERY_NOT_PROVEN')
             from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import AUTO
-            if not self._settling_model_failure and self.recovery_protocol==AUTO:
+            if not self._settling_model_failure:
                 # A fault can arrive after the last poll. Classify the actual
                 # disable replies against the just-completed recovery proof,
                 # without querying or replaying restoration.
@@ -215,6 +221,8 @@ class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
                         boundary.writes=deepcopy(s['writes']);boundary.first_failure=deepcopy(s['failure']);boundary.classification=s['classification'];boundaries.append(boundary)
                     def proof(unused):return [dict(rank=s['rank'],owner=s['owner'],generation=s['generation'],drained=True,
                         bytes_restored=True,resources_zero=zero,canary_exact=same) for s in snapshots]
-                    settled=settle_group(boundaries,proof,expected_identities=self._failure_identities)
+                    from demoncat.runtime.vllm_ascend.worker_extension.persistent_failure import settle_measured
+                    classify=settle_group if self.recovery_protocol==AUTO else settle_measured
+                    settled=classify(boundaries,proof,expected_identities=self._failure_identities)
                     self.model_failure=dict(item_status='FAILED',ranks=settled,recovery_required=any(s['classification']=='C' for s in settled))
             return self.status()

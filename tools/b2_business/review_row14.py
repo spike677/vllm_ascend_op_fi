@@ -1,5 +1,5 @@
 """Recheck closed-window row14 originals; no PASS-summary substitution."""
-import argparse,hashlib,json
+import argparse,hashlib,json,tarfile
 from pathlib import Path
 
 def review(root,output):
@@ -30,6 +30,11 @@ def review(root,output):
     commands=run['commands'];assert len([r for r in commands if r['label'].endswith('-inject')])==5
     negative=commands[0];assert negative['label'].endswith('-inject') and negative['returncode']==4
     assert all(r['returncode']==0 for r in commands[1:])
+    for cmd in commands:
+        if cmd['label'].endswith(('-inject','-clean')):
+            traced=load(row/(cmd['label']+'-no-auto-stop.json'))
+            assert sorted(r['rank'] for r in traced)==[0,1]
+            assert all(not r['hidden'] and not r['logits'] for r in traced)
     def objects(value):
         if isinstance(value,dict):
             yield value
@@ -37,14 +42,27 @@ def review(root,output):
         elif isinstance(value,list):
             for v in value:yield from objects(v)
     queries=[load(row/(r['label']+'.json')) for r in commands if r['label'].endswith('-query')]
-    proofs=[o for q in queries for o in objects(q) if o.get('classification')=='B' and o.get('recovery_required') is False]
-    assert proofs and all(p.get('affected_request_ids') for p in proofs)
+    proof_archive=row/'forced-settlement.tar.gz'
+    archive_ref=load(row/'forced-settlement-archive.json')
+    assert hashlib.sha256(proof_archive.read_bytes()).hexdigest()==archive_ref['sha256']
+    proofs=[]
+    with tarfile.open(proof_archive) as tf:
+        for rank in (0,1):
+            names=sorted(m.name for m in tf.getmembers() if m.name.startswith(f'rank-{rank}/') and m.name.endswith('.jsonl.part'))
+            raw=b''.join(tf.extractfile(name).read() for name in names)
+            for line in raw.splitlines():
+                value=json.loads(line)
+                if 'host_failure_settlement' in value:proofs.append(value['host_failure_settlement'])
+    assert len(proofs)==2
     for p in proofs:
+        assert p['item_status']=='FAILED' and p['recovery_required']is False
+        assert p['affected_request_ids']==[load(row/'forced-request-http.json')['id']]
         assert sorted(r['rank'] for r in p['ranks'])==[0,1]
         for r in p['ranks']:
-            assert r['stopped'] and not r['recovery_required'] and r['recovery']['group_restored']
-            evidence=r['recovery']['ranks'];assert sorted(x['rank'] for x in evidence)==[0,1]
-            assert all(x.get('reason') is None and all(x['proof'].get(k) is True for k in ('drained','bytes_restored','resources_zero')) for x in evidence)
+            assert r['classification']=='B' and not r['recovery_required']
+            evidence=r['recovery']['proofs'];assert sorted(x['rank'] for x in evidence)==[0,1]
+            assert all(all(x.get(k)is True for k in ('drained','bytes_restored','resources_zero')) and x['canary_exact']is None for x in evidence)
+    assert load(row/'business-route.json')[run['mechanism']]['transport']=='HOST_UNIX_PROXY'
     assert len(list(row.glob('cycle0-fault*-http.json')))==31
     counts=[o['injected_requests'] for q in queries for o in objects(q) if type(o.get('injected_requests'))is int]
     assert 31 in counts,('CONTINUOUS_REQUEST_COUNT_UNPROVEN',counts)
@@ -52,7 +70,7 @@ def review(root,output):
         audit=load(row/(name+'.json'));assert sorted(r['rank'] for r in audit)==[0,1]
         assert all(all(r.get(k)==0 for k in ('leases','owners','bindings','wrappers')) for r in audit),name
     result=dict(status='PASSED',source_commit=window['job']['source_commit'],implementation_sha256=window['job']['implementation_sha256'],
-        runtime_sha256=window['job']['runtime_sha256'],forced_failure='RANK1_REAL_CONSUMER_B_BOTH_RANKS',
+        runtime_sha256=window['job']['runtime_sha256'],forced_failure='HOST_INGRESS_RANK1_REAL_CONSUMER_B_BOTH_RANKS',
         continuous_requests=31,normal_cycles=3,missing_permit_exit=4,full_hidden_logits_restored=True,
         qualification_granted=False,isolated_cards_released=True,originals=sums)
     Path(output).write_text(json.dumps(result,indent=2)+'\n')

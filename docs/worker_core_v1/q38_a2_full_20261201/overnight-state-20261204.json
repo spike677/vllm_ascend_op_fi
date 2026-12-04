@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T14:56:25.230427+00:00",
+  "updated_at": "2026-12-04T15:16:32.404713+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -61,37 +61,37 @@
     "live_query_receipt_gap": true
   },
   "stage3": {
-    "status": "REPAIR2_CPU_PASSED",
-    "targeted_cpu_tests": 33,
+    "status": "FALLBACK_FULL_CPU_PASSED",
+    "targeted_cpu_tests": 62,
     "targeted_cpu_passed": true,
     "full_cpu": {
       "status": "PASSED",
-      "tests": 920,
+      "tests": 922,
       "skipped": 2,
-      "path": "experiments/q38_a2_full_20261201/cpu-1796396139029607300.json",
-      "sha256": "ef608bd358e9fc2006fbfe81fcc576b788edb48bc42b610ae332ed1f53ac03ab",
+      "path": "experiments/q38_a2_full_20261201/cpu-1796397355985422500.json",
+      "sha256": "b208000b231a855d87580f4948382b6ec33beddcb44ea205bbb5d326d66f48d0",
       "current_product_matches": true
     },
     "complete": false,
-    "persistent_guard_cpu": "Actual CPU region restore and all-rank boundary tests passed; A2 pending",
+    "persistent_guard_cpu": "HOST_FALLBACK; single-rank B and C CPU passed; A2 pending",
     "previous_full_cpu": {
       "tests": 916,
       "skipped": 2,
       "result": "PASSED_BEFORE_HOST_CLEAN_FIX"
     },
     "review_document": "b2-worker-boundary-review-20261204.md",
-    "source_commit": "6bf3f3eb8963809025ff55f7418d07ee681b8a7e",
-    "implementation_sha256": "236a0146669b190043df0cc26d8b3ca896a5e52a0153ac4552d01eecb5498545",
-    "runtime_sha256": "b9eb904ef617dd76c53efe9be2889eb0460d3f7f372546b27aa5bbf44093368b",
+    "source_commit": "023cc5a3f6247fb20dead660543d9eacd92a0d17",
+    "implementation_sha256": "b5812705b1f4f11c4aed2424e61906a6d898ed74fe3f4eaee38def32cccab8d2",
+    "runtime_sha256": "f8f56532ac74ee99ac60c481ec7dc3e23e644204c4badd64d5a50e571fb2c1fa",
     "install": {
-      "path": ".codex-tmp/b2/install-6bf3f3eb.json",
-      "sha256": "cb87a20dc21cc23cf09a00564a935b5a48a157c4803168789a28d763e831e7f3",
+      "path": ".codex-tmp/b2/install-repair2.json",
+      "sha256": "a9ca8fb66702b2c349c49a3bd465625e63a97b1143a633b29f4bf46904afb1c9",
       "passed": true
     }
   },
   "stage4": {
-    "status": "REPAIRING_FIRST_WORKER_BOUNDARY",
-    "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796395575709676262",
+    "status": "WAIT_FALLBACK_INSTALL",
+    "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796396357788472860",
     "a2_product_repairs": 2,
     "failures": [
       {
@@ -113,6 +113,16 @@
         "originals_sha256": "30b2671f362f56175214efedc74b3f24c2c86d65523af5335ef6dc8a77ebab45",
         "repair": "Pin all-rank cohort at first fixed before boundary before provider query; no drain-proof relaxation",
         "product_repair_number": 2
+      },
+      {
+        "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796396357788472860",
+        "classification": "C_SHARED_WORKER",
+        "code": "KV_STEP_ACTUAL_REQUEST_NOTICE_REQUIRED",
+        "originals_sha256": "23ffe4280f3409713df54aa796404760b0dd5befe7d04b4a0f8dab740f4f9441",
+        "isolation_removed": true,
+        "engine_exited": true,
+        "recovery_proven": false,
+        "decision": "AUTHORIZED_TWO_REPAIR_FALLBACK; owner notified; no third Worker repair"
       }
     ]
   },
@@ -148,17 +158,17 @@
     "unresolved_shared_product_defect_blocks_freeze": true
   },
   "current_npu_window": {
-    "status": "FAILED_CLOSED",
+    "status": "CLOSED_FAILED",
     "kind": "b2row14",
-    "source_commit": "6bf3f3eb8963809025ff55f7418d07ee681b8a7e",
-    "implementation_sha256": "236a0146669b190043df0cc26d8b3ca896a5e52a0153ac4552d01eecb5498545",
-    "runtime_sha256": "b9eb904ef617dd76c53efe9be2889eb0460d3f7f372546b27aa5bbf44093368b",
-    "archive_sha256": "9f38bb678d7ca15b1dc6cf9c4eff58a7062083c9697b38af75bd517775b44756",
+    "source_commit": "023cc5a3f6247fb20dead660543d9eacd92a0d17",
+    "implementation_sha256": "b5812705b1f4f11c4aed2424e61906a6d898ed74fe3f4eaee38def32cccab8d2",
+    "runtime_sha256": "f8f56532ac74ee99ac60c481ec7dc3e23e644204c4badd64d5a50e571fb2c1fa",
+    "archive_sha256": "9e37e85aecc0d436f71fac14edaa0452a19053686de64a4c1deba5c804b6d342",
     "max_window_seconds": 6900,
     "home_min_gib": 10,
     "qualification_granted": false,
-    "root": "/home/dcat-q38-full-20261201/r4-b2row14-1796395575709676262",
-    "pid": 3362208,
+    "root": "/home/dcat-q38-full-20261201/r4-b2row14-1796396357788472860",
+    "pid": 3409744,
     "isolation_removed": true
   }
 }

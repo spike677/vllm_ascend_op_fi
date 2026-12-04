@@ -43,3 +43,8 @@ MEASUREMENT_RECOVERY_V2 不声称自动金丝雀已通过。登记必须关联�
 窗口二首次执行前，provider.query 要求已锁定 TP 组身份，但协调器原先在 query 之后才做首次组核对，导致无写入停止。第二次修复在第一次 before 边界先完成全 rank 身份核对，再读取 provider 状态；所有恢复、字节和资源门禁保留。实机恢复验证仍待重跑，不能用无写入 clean 成功代替强制写后恢复。
 
 两次修复后若持久 Worker 实机路径仍失败，按负责人已批准的宿主入口退路处理。两轮原件和 SHA 分别见 b2-row14-window1-review-20261204.json、b2-row14-window2-review-20261204.json。
+
+
+## 23时后修订：触发已批准回退
+
+本文件前文的 Worker 迁移方案经两次修复仍未通过 A2，不作为 B.2 放行方案。实际交付路径以 `b2-host-fallback-20261204.md` 为准。原候选 023cc5a3 的 CPU 通过不能替代其 A2 失败。

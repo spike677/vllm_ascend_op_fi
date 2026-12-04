@@ -59,3 +59,19 @@ class InstalledServing(unittest.TestCase):
         for row in rows:
             with self.subTest(row=row['row']):
                 self.assertIn(row['mechanism'],descriptors_for([row['mechanism']],row['profile']))
+
+    def test_measured_mixed_deployment_routes_persistent_only_through_host(self):
+        from dcatpfi_tools.business_routing import routes,allow_host_request
+        from dcatpfi_tools.serving_config import persistent_names
+        names=list(persistent_names())+['18.api_half','quant.batch_shared_scale','26.fia_destination']
+        mapping=routes(names,measured=True)
+        for name in names:
+            expected='HOST_UNIX_PROXY' if name in persistent_names() else 'DIRECT_VLLM_HTTP'
+            self.assertEqual(mapping[name],expected)
+            if expected=='HOST_UNIX_PROXY':allow_host_request(mapping,name)
+            else:
+                with self.assertRaisesRegex(ValueError,'USES_VLLM'):allow_host_request(mapping,name)
+        allow_host_request(mapping,None)
+        with self.assertRaisesRegex(ValueError,'USE_VLLM'):
+            allow_host_request(routes(['18.api_half'],measured=True),None)
+        self.assertEqual(set(routes(names,measured=False).values()),{'HOST_UNIX_PROXY'})

@@ -44,6 +44,9 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     from .observations import Observations
     observations=state.get('observations') or Observations(root)
     direct_api=state.get('direct_api') is True
+    from .business_routing import routes,allow_host_request
+    business_routes=routes(names,measured=direct_api)
+    host_ingress='HOST_UNIX_PROXY' in business_routes.values()
     scheduler_control=state.get('scheduler_control')
     if direct_api and scheduler_control is None:raise ValueError('DIRECT_API_REAL_SCHEDULER_CONTROL_REQUIRED')
     def canary_send(prompt,sampling=None):
@@ -100,7 +103,9 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     def request(client,q,sampling):
         scope=client.request({'tokens':sampling['max_tokens']}) if isinstance(client,PersistentProductClient) else client.request()
         with observations.scope(mechanism=client.config.mechanism,origin='measurement'):
-            with scope:response=send(q['prompt'],sampling)
+            with scope as note:
+                response=send(q['prompt'],sampling)
+                if isinstance(note,dict):note['request_id']=response.get('id')
         choice=dict(response['choices'][0]);choice['prompt_token_ids']=response.get('prompt_token_ids') or choice.get('prompt_token_ids')
         return choice
     measurement=MeasurementSession(clients=clients,rpc=lambda **kw:ex.collective_rpc('dcatpfi_effect_control',kwargs=kw),send=request,
@@ -124,7 +129,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                         def dispatch_control():
                             if value.get('action')=='enable' and session.active is None and value.get('mechanism')==name:suite('select',mechanism=name)
                             return session.dispatch(value,principal=0)
-                        if direct_api:
+                        if business_routes[name]=='DIRECT_VLLM_HTTP':
                             result=scheduler_control.dispatch(action,dispatch_control,
                                 safe_refusal=lambda:not clients[name].bound and not clients[name].enabled
                                 and not clients[name].readiness().get('recovery_required'))
@@ -132,7 +137,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                     if action=='enable' and result.get('exit_code')==0 and (result.get('result') or {}).get('enabled') is True:
                         observations.enabled(name,clients[name].identity.owner)
                     result['presentation']=observations.view(name,clients[name])
-                    if direct_api:
+                    if business_routes[name]=='DIRECT_VLLM_HTTP':
                         view=clients[name].status()
                         result['presentation'].update(request_counts={'business':view.get('injected_requests')},
                             request_count_basis='WORKER_ACTUAL_INJECTION_REQUESTS; ALL_RANK_COUNT_AGREEMENT')
@@ -173,7 +178,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                 except Exception as error:self.send_json(503,{'error':repr(error)})
         def do_POST(self):
             if peer(self.connection)!=0:return self.send_json(403,{'error':'OPERATOR_REQUIRED'})
-            if direct_api:return self.send_json(404,{'error':'USE_VLLM_BUSINESS_API','api_base':state['api_base']})
+            if not host_ingress:return self.send_json(404,{'error':'USE_VLLM_BUSINESS_API','api_base':state['api_base']})
             if self.path!='/v1/completions':return self.send_json(404,{'error':'NOT_FOUND'})
             try:
                 length=int(self.headers.get('Content-Length','0'))
@@ -184,10 +189,13 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                 if type(tokens)is not int or not 1<=tokens<=64:raise ValueError('DEMO_TOKENS')
                 with lock:
                     client=active_client()
+                    allow_host_request(business_routes,client.config.mechanism if client else None)
                     if any(c.readiness().get('recovery_required') for c in clients.values()):raise ValueError('SERVICE_RECOVERY_REQUIRED')
                     scope=(client.request({'tokens':tokens}) if isinstance(client,PersistentProductClient) else client.request()) if client else contextlib.nullcontext()
                     with observations.scope(mechanism=client.config.mechanism if client else None,origin='business'):
-                        with scope:response=send(prompt,payload)
+                        with scope as note:
+                            response=send(prompt,payload)
+                            if isinstance(note,dict):note['request_id']=response.get('id')
                 if self.headers.get('Accept')=='text/plain':
                     raw='\n'.join(choice['text'] for choice in response['choices']).encode('utf8')
                     self.send_response(200);self.send_header('Content-Type','text/plain; charset=utf-8')
@@ -197,9 +205,9 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     from .fixed_inference import prepare as prepare_inference, release as release_inference
     from .service_index import private_path
     servers=[];threads=[];published=None;inference_identity=None
-    inference_path=None if direct_api else prepare_inference()
+    inference_path=prepare_inference() if host_ingress else None
     try:
-        http_name='control-status.sock' if direct_api else 'inference.sock'
+        http_name='inference.sock' if host_ingress else 'control-status.sock'
         for name,handler in [(socket_names[n],product_handler(n)) for n in sessions]+[('effect.sock',EffectHandler),(http_name,HTTPHandler)]:
             path=inference_path if name=='inference.sock' else socket_root/name
             server=socketserver.ThreadingUnixStreamServer(str(path),handler);server.daemon_threads=True;os.chmod(path,0o600)
@@ -208,10 +216,12 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
         from .service_index import publish
         published=publish({n:socket_root/socket_names[n] for n in sessions},root/'frontend-l3.json',
                           endpoints={'effect':socket_root/'effect.sock',**(
-                              {'control_status':socket_root/http_name} if direct_api else {'inference':inference_path})})
+                              {'inference':inference_path} if host_ingress else {'control_status':socket_root/http_name})})
         (root/'ready.json').write_text(json.dumps(dict(scenario=scenario,capabilities=caps,unavailable=unavailable,
             business_api=state.get('api_base') if direct_api else str(inference_path),
-            inference_transport='DIRECT_VLLM_HTTP' if direct_api else 'HOST_UNIX_PROXY',
+            inference_transport='PER_MECHANISM' if direct_api and host_ingress else 'DIRECT_VLLM_HTTP' if direct_api else 'HOST_UNIX_PROXY',
+            business_routes={n:dict(transport=t,endpoint=state.get('api_base') if t=='DIRECT_VLLM_HTTP' else str(inference_path))
+                             for n,t in business_routes.items()},
             owner={n:c.identity.owner for n,c in clients.items()},socket_root=str(socket_root),
             product_sockets={n:str(socket_root/socket_names[n]) for n in sessions},
             registry_sha256=hashlib.sha256((root/'formal-registry.json').read_bytes()).hexdigest()),indent=2)+'\n')
@@ -233,7 +243,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                 if session.active is not None:
                     callback=lambda:session.dispatch(dict(schema='demoncat.product.cli.v1',action='disable'),principal=0)
                     result=(scheduler_control.dispatch('disable',callback,safe_refusal=lambda:False)
-                            if direct_api else callback())
+                            if business_routes[name]=='DIRECT_VLLM_HTTP' else callback())
                     (root/('emergency-clean-'+name+'.json')).write_text(json.dumps(result,indent=2)+'\n')
             if published is not None:
                 from .service_index import unpublish

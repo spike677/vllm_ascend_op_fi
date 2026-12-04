@@ -88,6 +88,7 @@ class ControlState:
                     (self.first_failure or {}).get('classification','NORMAL')),
                 recovery_required=(model_failure or {}).get('recovery_required',False),
                 model_failure=(dict(item_status=model_failure.get('item_status'),recovery_required=model_failure.get('recovery_required'),
+                    affected_request_ids=[short(x,256) for x in model_failure.get('affected_request_ids',[])[:32]],
                     error=short(model_failure.get('error',''),1024),ranks=[dict(rank=r.get('rank'),classification=r.get('classification')) for r in model_failure.get('ranks',[])[:64]]) if model_failure else None),
                 readiness=dict(ready=not (model_failure or {}).get('recovery_required',False),http_status=503 if (model_failure or {}).get('recovery_required') else 200),
                 evidence=dict(session=str(self.store.path),records=self.store.records,archive=self.archive),

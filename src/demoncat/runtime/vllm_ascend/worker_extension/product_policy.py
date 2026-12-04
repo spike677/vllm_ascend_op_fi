@@ -1,5 +1,5 @@
 """Validated-scope descriptions are warnings, never runtime authorization."""
-SERIAL_WARNING='该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。'
+SERIAL_WARNING='该机制只验证过串行请求；请按当前部署的机制入口调用。未验证的并发请求可能被跳过或触发守卫，恢复未证实时需隔离服务。'
 
 
 def notices(mechanism):

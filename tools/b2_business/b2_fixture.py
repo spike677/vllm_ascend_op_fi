@@ -21,6 +21,18 @@ def initialize(worker):
 class B2FixtureExtension(DemonCATWorkerExtension):
     def b2_measurement(self,owner,action,options):
         from dcatpfi_effect.worker import control,ATTRIBUTE
+        if action=='begin' and options==dict(phase='repeat2',teacher_forcing=False):
+            # B8's existing review requires a third independent baseline.
+            # Keep the extension out of the optional/public RPC; authenticate
+            # the installed observer and begin a genuine separate phase.
+            from dcatpfi_effect.worker import _authorize,State
+            authority=_authorize(self,'product-acceptance')
+            state=getattr(self,ATTRIBUTE,None)
+            if (type(state)is not State or state.authority is not authority or state.owner!=owner
+                or state.runner is not self.model_runner or state.model is not self.model_runner.model):
+                raise ValueError('TEST_REPEAT2_OBSERVER_IDENTITY_REQUIRED')
+            state.observer.begin('repeat2',teacher_forcing=False)
+            return dict(rank=self.rank,owner=owner,status='MEASUREMENT_PHASE_STARTED',phase='repeat2')
         result=control(self,operator='product-acceptance',owner=owner,action=action,options=options)
         if action=='install':
             # Test-only request slices reuse the existing B8 observer. No
