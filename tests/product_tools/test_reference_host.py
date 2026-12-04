@@ -1,14 +1,26 @@
 import gc,hashlib,json,tempfile,tracemalloc,unittest
 from pathlib import Path
 from unittest.mock import patch,Mock
-from dcatpfi_reference_host.evidence import EvidenceStore,encoded,page,rotate,export_archive,sha_file
-from dcatpfi_reference_host.control import ControlState,EvidenceRequests,COUNTERS,LIMIT
-from dcatpfi_reference_host.clients import ReferenceProductClient,ReferencePersistentClient,SnapshotLimit
-from dcatpfi_reference_host.session import ReferenceSession
+from dcatpfi_tools.reference_host.evidence import EvidenceStore,encoded,page,rotate,export_archive,sha_file
+from dcatpfi_tools.reference_host.control import ControlState,EvidenceRequests,COUNTERS,LIMIT
+from dcatpfi_tools.reference_host.clients import ReferenceProductClient,ReferencePersistentClient,SnapshotLimit
+from dcatpfi_tools.reference_host.session import ReferenceSession
 import test_persistent_product_host as host_fixture
 from demoncat.runtime.vllm_ascend.worker_extension import external_persistent_runtime as v2
 
 class ReferenceStoreTests(unittest.TestCase):
+    def test_proven_frame_skip_is_recorded_without_failed_injection(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=ControlState(EvidenceStore(root,owner='owner',mechanism='18.api_half',rank_count=2))
+            rows=[dict(rank=r,coverage={k:0 for k in COUNTERS},bytes_restored=True,
+                       status='NOT_INJECTED',injection_complete=False,reasons=['MULTI_REQUEST_FRAME_OUTSIDE_SINGLE_REQUEST_SITE']) for r in range(2)]
+            state.append(dict(request_id='actual-request',ranks=rows))
+            self.assertIsNone(state.first_failure)
+            self.assertEqual(state.recent[-1]['skipped_reasons'],rows[0]['reasons'])
+            rows[1]['bytes_restored']=False
+            state.append(dict(request_id='unproven-request',ranks=rows))
+            self.assertIsNotNone(state.first_failure)
+            state.store.suspend()
     def test_empty_complete_cursor_is_zero_but_missing_rank_is_unknown(self):
         from demoncat.runtime.vllm_ascend.worker_extension.config import FaultConfig
         with tempfile.TemporaryDirectory() as root:

@@ -39,13 +39,14 @@ class InstalledServing(unittest.TestCase):
             with self.subTest(base=base),self.assertRaisesRegex(ValueError,'PRIVATE_LOCAL'):
                 HTTPExecutor(base)
 
-    def test_reference_host_migration_is_byte_identical(self):
+    def test_b2_host_changes_are_limited_to_lifecycle_and_query_modules(self):
         root=Path(__file__).resolve().parents[2]
         before=root/'reference_host/dcatpfi_reference_host'
         after=root/'dcatpfi_tools/reference_host'
         old={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in before.glob('*.py')}
         new={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in after.glob('*.py')}
-        self.assertEqual(new,old)
+        self.assertEqual(set(new),set(old))
+        self.assertEqual({n for n in new if new[n]!=old[n]}, {'clients.py','session.py','control.py'})
 
     def test_typical_plan_has_explicit_product_routes_for_every_profile(self):
         from dcatpfi_tools.serving_config import descriptors_for

@@ -65,8 +65,11 @@ def configure(worker, options, *, operator):
     action = 'configure'
     if action!='configure' or worker._suite_configured:
         raise ValueError('SUITE_CONFIGURE_EXACTLY_ONCE')
-    if set(options)!={'mechanisms','censuses','canary_tokens','native_library','native_sha256'}:
+    fields={'mechanisms','censuses','canary_tokens','native_library','native_sha256'}
+    if set(options) not in (fields,fields|{'recovery_protocol'}):
         raise ValueError('SUITE_CONFIGURE_FIELDS')
+    from ..recovery_policy import policy,AUTO
+    recovery_protocol=policy(options.get('recovery_protocol',AUTO))
     idle(worker)
     names=options['mechanisms']
     if type(names) is not list or not names or len(names)!=len(set(names)):
@@ -76,9 +79,13 @@ def configure(worker, options, *, operator):
     actual=observe_deployment(worker,worker.model_runner.model)
     from ..formal_registration import state as formal_state
     formal=formal_state(worker) is not None
-    if actual['tp']!=2 or actual['eager'] is not True or (not formal and actual['max_num_seqs']!=1):
-        raise ValueError('SUITE_SERIAL_TP2_DEPLOYMENT_REQUIRED')
     persistent=persistent_factories()
+    from .catalog import resolve
+    for name in names:resolve(name,persistent)
+    from .admission import partition
+    from ..formal_registration import environment_assessment
+    names,unavailable=partition(names,actual,lambda n:environment_assessment(worker,n) if formal else None)
+    worker._suite_unavailable=unavailable
     selected_persistent=set(names)&persistent.keys()
     if selected_persistent:
         census=next((r for r in options['censuses'] if r['rank']==worker.rank),None)
@@ -91,6 +98,7 @@ def configure(worker, options, *, operator):
     # All names/factories are resolved before any site/profile is installed.
     from .catalog import resolve
     descriptors=[(name,resolve(name,persistent)) for name in names]
+    worker._suite_recovery_protocol=recovery_protocol
     profiles={};registrations=[]
     for name,(kind,factory,stage) in descriptors:
         if kind=='persistent':
@@ -105,13 +113,14 @@ def configure(worker, options, *, operator):
         if name.startswith('31.'):
             from .quant31_config import configure
             configure(worker,dict(mechanism=name))
-        profiles[name]=dict(mechanism=name,mode='PRODUCT_REGISTERED' if formal else 'PRODUCT_ACCEPTANCE_ONLY',canary_prompts=prompts)
+        profiles[name]=dict(mechanism=name,mode='PRODUCT_REGISTERED' if formal else 'PRODUCT_ACCEPTANCE_ONLY',
+            canary_prompts=prompts,recovery_protocol=recovery_protocol)
         if kind=='native':
             profiles[name].update(native_library=(options['native_library'],options['native_sha256']),native_source=state.authority.source)
     if profiles:configure_product_profiles(worker,profiles=profiles,authority=authority,operator=state.product_operator)
     worker._suite_mechanisms=tuple(names);worker._suite_persistent=selected_persistent;worker._suite_configured=True
     return dict(rank=worker.rank,pid=os.getpid(),deployment=actual,registrations=registrations,
-        mechanisms=names,status='CONFIGURED_NOT_QUALIFIED')
+        mechanisms=names,unavailable=unavailable,status='CONFIGURED_NOT_QUALIFIED')
 
 
 def idle(worker):
@@ -138,6 +147,10 @@ def control(worker, action, payload, *, operator):
     state = authorized(worker, operator, action)
     if type(payload) is not dict:
         raise ValueError('QWEN38_CONTROL_PAYLOAD_REQUIRED')
+    if action == 'availability':
+        if payload:raise ValueError('QWEN38_AVAILABILITY_NO_OPTIONS')
+        return dict(rank=worker.rank,configured=list(getattr(worker,'_suite_mechanisms',())),
+            unavailable=getattr(worker,'_suite_unavailable',{}),qualification_granted=False)
     if action == 'select':
         if set(payload) != {'mechanism'} or payload['mechanism'] not in getattr(worker, '_suite_mechanisms', ()):
             raise ValueError('SUITE_MECHANISM_NOT_CONFIGURED')

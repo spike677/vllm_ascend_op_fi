@@ -74,6 +74,8 @@ class PersistentProductClient(ProductClient):
             # The generic v2 lifecycle also serves unqualified research providers.
             # Only the explicit product catalog advertises formal admission.
             capabilities=self.capabilities() if self.config.mechanism in NAMES else []
+            from .recovery_policy import from_ranks,AUTO
+            self.recovery_protocol=from_ranks(capabilities) if capabilities else AUTO
             self.registration=None
             if any(r.get('mode')=='PRODUCT_REGISTERED' for r in capabilities):
                 ids={r.get('admission_record_sha256') for r in capabilities}
@@ -87,17 +89,19 @@ class PersistentProductClient(ProductClient):
             self._environment_admission=all_rank_environment(capabilities)
             self.bound=True
             try:
-                self._pause();previous=None
-                for unused in range(6):
-                    current=self._canary()
-                    if current==previous:break
-                    previous=current
-                else:raise RuntimeError('PRODUCT_CANARY_UNSTABLE_IN_SIX')
-                self.baseline=current;self.canary_evidence=dict(before=current,after=None)
+                self._pause()
+                if self.recovery_protocol==AUTO:
+                    previous=None
+                    for unused in range(6):
+                        current=self._canary()
+                        if current==previous:break
+                        previous=current
+                    else:raise RuntimeError('PRODUCT_CANARY_UNSTABLE_IN_SIX')
+                    self.baseline=current;self.canary_evidence=dict(before=current,after=None)
                 for action in ('prepare','register','check','enable'):self._all(action)
                 # Reopen only after every rank committed. No conditional hit
                 # invokes a collective; this is the common host control boundary.
-                self._failure_identities=None;self.model_failure=None
+                self._failure_identities=None;self.model_failure=None;self.worker_stop=None
                 self.enabled=True;self.ingress.resume(self.identity.owner)
                 return self.status()
             except Exception:
@@ -140,7 +144,21 @@ class PersistentProductClient(ProductClient):
     def _model_status(self):
         from .persistent_failure import observed_states,settle
         rows=self._all('query') if self.enabled else []
-        if rows and not self._settling_model_failure and not (self.model_failure or {}).get('recovery_required'):
+        from .recovery_policy import MEASURED
+        if rows and self.recovery_protocol==MEASURED:
+            from .persistent_worker_status import settlement
+            stopped=settlement(rows,self.members)
+            for unused in range(2):
+                if stopped is None or stopped.get('classification')!='PENDING':break
+                rows=self._all('query');stopped=settlement(rows,self.members)
+            if stopped is not None:
+                self.worker_stop=stopped
+                if stopped['item_status']=='FAILED':self.model_failure=stopped
+                if stopped['recovery_required'] is False:self.enabled=False
+                elif stopped['recovery_required'] is True:
+                    self.model_failure=stopped
+                    self._pause()
+        if rows and self.recovery_protocol!=MEASURED and not self._settling_model_failure and not (self.model_failure or {}).get('recovery_required'):
             states=observed_states(rows,self.members)
             if states:
                 identities={s['rank']:(s['owner'],s['generation']) for s in states}
@@ -216,7 +234,13 @@ class PersistentProductClient(ProductClient):
         with self._lock:
             if self.enabled and not self._settling_model_failure:
                 self.status()
-                if self.model_failure is not None:return self.status()
+                if self.model_failure is not None:
+                    from .recovery_policy import MEASURED
+                    # Worker byte restoration does not release the host's
+                    # Runtime attachment. Complete the existing disable /
+                    # unregister / detach sequence after proven step recovery.
+                    if self.recovery_protocol!=MEASURED or self.model_failure.get('recovery_required') is not False:
+                        return self.status()
             if self._enable_failure_pending:
                 self._rollback_enable();return self.status()
             require(self.bound,'PRODUCT_NEW_ATTACHMENT_REQUIRED')
@@ -227,11 +251,20 @@ class PersistentProductClient(ProductClient):
             require(all(s.get('recovery',{}).get('bytes_restored') is True for s in states),
                     'EXTERNAL_V2_BYTES_NOT_RESTORED')
             self.cleanup_evidence=dict(disable=stopped,unregister=self._all('unregister'),detach=self._all('detach'))
-            actual=self._canary();self.canary_evidence['after']=actual
-            same=actual==self.baseline;zero=released_resources(self.cleanup_evidence)
-            self.recovery=dict(bytes_restored=True,resources_zero=zero,canary_exact=same,restored=same and zero)
+            self._finish_recovery()
             require(self.recovery['restored'],'PRODUCT_RECOVERY_NOT_PROVEN')
             return self.status()
+
+    def _finish_recovery(self):
+        from .recovery_policy import AUTO,MEASURED
+        same=None
+        if self.recovery_protocol==AUTO:
+            actual=self._canary();self.canary_evidence['after']=actual
+            same=actual==self.baseline
+        zero=released_resources(self.cleanup_evidence)
+        self.recovery=dict(bytes_restored=True,resources_zero=zero,canary_exact=same,
+            restored=zero and (self.recovery_protocol==MEASURED or same is True),
+            recovery_protocol=self.recovery_protocol,measurement_required_for_registration=self.recovery_protocol==MEASURED)
 
     def detach(self):
         with self._lock:

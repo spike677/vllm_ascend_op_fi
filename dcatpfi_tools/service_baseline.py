@@ -151,9 +151,15 @@ def verify_item_closing(record, closing, base=None):
         if not scope.get('detached'):
             raise ValueError('ITEM_CLOSING_DETACH_REQUIRED')
         ranks = scope.get('evidence', {}).get('ranks', [])
+        from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import policy,AUTO,MEASURED
+        protocol=policy(record.get('recovery_protocol',AUTO))
+        if protocol==MEASURED:
+            from .measured_registration import verify as verify_measurement
+            verify_measurement(dict(record,expected_ranks=[0,1]),cycle,scope,base=base)
+        fields=('consumer','bytes_restored','resources_zero')+(('canary_exact',) if protocol==AUTO else ())
         if (sorted(r.get('rank', -1) for r in ranks) != [0, 1]
                 or any(r.get('owner') != scope['owner'] or any(r.get(k) is not True
-                    for k in ('consumer', 'bytes_restored', 'resources_zero', 'canary_exact')) for r in ranks)):
+                    for k in fields) or protocol==MEASURED and r.get('canary_exact') is not None for r in ranks)):
             raise ValueError('ITEM_CLOSING_RANK_RECOVERY_UNPROVEN')
         cycles.append(cycle)
     if not any(canonical(cycle) == canonical(record) for cycle in cycles):

@@ -6,7 +6,7 @@ from dcatpfi_effect.host import MeasurementSession,MeasurementFailure
 
 
 class HostCleanup(unittest.TestCase):
-    def fixture(self,fail_action=None,fail_phase='fault'):
+    def fixture(self,fail_action=None,fail_phase='fault',expected_mode='PRODUCT_REGISTERED'):
         events=[];state={'phase':None,'enabled':False}
         client=SimpleNamespace(identity=SimpleNamespace(owner='owner'))
         client.capabilities=lambda:[dict(mechanism='18.api_half',mode='PRODUCT_REGISTERED',product_qualified=True,registration_sha256='a'*64) for _ in (0,1)]
@@ -24,8 +24,20 @@ class HostCleanup(unittest.TestCase):
                 if action==fail_action and state['phase']==fail_phase and rank==1:value.update(status='MEASUREMENT_FAILED',failure={'reason':'BUDGET'})
                 rows.append(dict(ok=True,result=value))
             return rows
-        session=MeasurementSession(clients={'18.api_half':client},rpc=rpc,send=lambda *args:dict(text='4',prompt_token_ids=[1]),exclusive=contextlib.nullcontext,authorize_operator=lambda p,a:p=='trusted',implementation_sha256='b'*64,operator='trusted')
+        session=MeasurementSession(clients={'18.api_half':client},rpc=rpc,send=lambda *args:dict(text='4',prompt_token_ids=[1]),exclusive=contextlib.nullcontext,authorize_operator=lambda p,a:p=='trusted',implementation_sha256='b'*64,operator='trusted',expected_mode=expected_mode)
         return session,state,events
+
+    def test_acceptance_measurement_requires_explicit_mode_and_grants_nothing(self):
+        caps=lambda:[dict(mechanism='18.api_half',mode='PRODUCT_ACCEPTANCE_ONLY',product_qualified=False,registration_sha256=None) for _ in (0,1)]
+        session,_,events=self.fixture()
+        session.clients['18.api_half'].capabilities=caps
+        with self.assertRaises(MeasurementFailure):session.command('baseline','18.api_half',principal='trusted')
+        self.assertNotIn('install',events)
+        session,_,events=self.fixture(expected_mode='PRODUCT_ACCEPTANCE_ONLY')
+        session.clients['18.api_half'].capabilities=caps
+        result=session.command('baseline','18.api_half',principal='trusted')
+        self.assertFalse(result['qualification_granted'])
+        self.assertEqual(result['status'],'BASELINE_COMPLETE')
 
     def test_phases_only_observe_external_lifecycle(self):
         session,state,events=self.fixture()

@@ -67,7 +67,7 @@ def verify(record,base):
     if 'service_baseline' in final and final_raw.get('service_closing')!=chain.get('final_service_closing'):
         raise Refusal('RELEASE_CHAIN_FINAL_CLOSING_MISMATCH')
     final_identity=dict(record,mechanism=source['mechanism'])
-    verify_scopes(final_identity,[final],final_raw,[chain['final_cycle']])
+    verify_scopes(final_identity,[final],final_raw,[chain['final_cycle']],base=base)
     semantics=original(chain.get('semantic_review'))
     if (semantics.get('mechanism')!=source['mechanism'] or semantics.get('status')!='UNCHANGED'
             or semantics.get('before_implementation_sha256')!=source['implementation_sha256']

@@ -36,11 +36,11 @@ def serial_canaries(send, prompts):
     return [send(prompt) for prompt in prompts]
 
 
-def batch_canary_tokens(captured, expected):
-    if type(captured)is not list or len(captured)!=2 or any(type(rows)is not list or len(rows)!=expected for rows in captured):
+def batch_canary_tokens(captured, expected, *, ranks=2):
+    if type(ranks)is not int or ranks<1 or type(captured)is not list or len(captured)!=ranks or any(type(rows)is not list or len(rows)!=expected for rows in captured):
         raise ValueError('HOST_BATCH_CANARY_RANK_OR_COUNT_MISMATCH')
     groups=[[r['tokens'] for r in rows] for rows in captured]
-    if groups[0]!=groups[1]:raise ValueError('HOST_CANARY_RANK_MISMATCH')
+    if any(group!=groups[0] for group in groups):raise ValueError('HOST_CANARY_RANK_MISMATCH')
     if any(type(t)is not list or len(t)<2 or any(type(x)is not int or x<0 for x in t) for t in groups[0]):
         raise ValueError('HOST_BATCH_ACTUAL_TOKEN_GROUP_REQUIRED')
     if len({tuple(t) for t in groups[0]})!=expected:raise ValueError('HOST_BATCH_DISTINCT_CANARIES_REQUIRED')
@@ -53,6 +53,8 @@ class HTTPExecutor:
         if parsed.scheme!='http' or parsed.hostname not in ('127.0.0.1','localhost','::1'):
             raise ValueError('PRIVATE_LOCAL_WORKER_CONTROL_REQUIRED')
         self.base=base.rstrip('/')
+    def get(self,path,timeout=120):
+        with urllib.request.urlopen(self.base+path,timeout=timeout) as response:return json.load(response)
     def post(self,path,payload,timeout=900):
         request=urllib.request.Request(self.base+path,data=json.dumps(payload).encode(),
                                        headers={'Content-Type':'application/json'})
@@ -88,9 +90,11 @@ def run(config, root):
         image_bytes=Path(config['image_path']).read_bytes()
         if hashlib.sha256(image_bytes).hexdigest()!=config['image_sha256']:raise ValueError('HOST_IMAGE_SHA_MISMATCH')
         image='data:image/png;base64,'+base64.b64encode(image_bytes).decode('ascii')
+    tp=config.get('tensor_parallel_size',2)
+    if type(tp)is not int or tp<1:raise ValueError('HOST_TP_SIZE_INVALID')
     def control(action,payload,principal):
         rows=ex.collective_rpc('demoncat_deployment_control',args=(action,payload,principal))
-        if type(rows) is not list or len(rows)!=2:raise ValueError('HOST_TP2_CONTROL_REQUIRED')
+        if type(rows) is not list or len(rows)!=tp:raise ValueError('HOST_ALL_RANK_CONTROL_REQUIRED')
         if any(isinstance(r,dict) and r.get('status')=='REFUSED' for r in rows):
             raise ValueError('DEPLOYMENT_CONTROL_REFUSED:'+json.dumps(rows))
         return rows
@@ -100,7 +104,13 @@ def run(config, root):
     observations=Observations(root);observations.event('vLLM API 已就绪',profile=config['profile'])
     print('vLLM API 已就绪；profile='+config['profile'],flush=True)
     ex.observations=observations
-    state=dict(pending=0,uncertain=0,observations=observations)
+    from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import MEASURED,policy
+    recovery_protocol=policy(config.get('recovery_protocol',MEASURED))
+    state=dict(pending=0,uncertain=0,observations=observations,direct_api=recovery_protocol==MEASURED,
+               api_base=config['api_base'],served_model_name=config['served_model_name'],tp=tp)
+    if state['direct_api']:
+        from .scheduler_control import SchedulerControl
+        state['scheduler_control']=SchedulerControl(ex)
     def send(prompt,sampling=None):
         if batch and type(prompt)is tuple:
             if sampling is not None:raise ValueError('HOST_BATCH_CANARY_SAMPLING_FIXED')
@@ -126,9 +136,9 @@ def run(config, root):
     suite('capture_start')
     try:send(canary)
     finally:captured=suite('capture_stop')
-    if batch:tokens=batch_canary_tokens(captured,len(canary))
+    if batch:tokens=batch_canary_tokens(captured,len(canary),ranks=tp)
     else:
-        if [r['tokens'] for r in captured[0]]!=[r['tokens'] for r in captured[1]]:
+        if not captured[0] or any([r['tokens'] for r in rank]!=[r['tokens'] for r in captured[0]] for rank in captured):
             raise ValueError('HOST_CANARY_RANK_MISMATCH')
         tokens=captured[0][0]['tokens']
     if batch:(root/'batch-canary-capture.json').write_text(json.dumps(dict(prompts=canary,ranks=captured,protocol='SERIAL_B1_IN_FIXED_ORDER'),indent=2)+'\n')
@@ -137,11 +147,21 @@ def run(config, root):
     finally:census=ex.collective_rpc('demoncat_persistent_census',args=('stop',))
     (root/'census.json').write_text(json.dumps(census,indent=2)+'\n')
     configured=suite('configure',mechanisms=names,censuses=census,canary_tokens=tokens,
-        native_library=config.get('native_library'),native_sha256=config.get('native_sha256'))
-    if sorted(r.get('rank',-1) for r in configured)!=[0,1]:raise ValueError('HOST_CONFIGURE_RANKS_MISMATCH')
+        native_library=config.get('native_library'),native_sha256=config.get('native_sha256'),
+        recovery_protocol=recovery_protocol)
+    if sorted(r.get('rank',-1) for r in configured)!=list(range(tp)):raise ValueError('HOST_CONFIGURE_RANKS_MISMATCH')
+    from .availability_projection import project
+    availability=project([dict(r,configured=r['mechanisms']) for r in configured],mechanisms=names,tp=tp,model_ready=True)
+    state['unavailable']={x['mechanism']:x for x in availability['items'] if x['status']=='MECHANISM_NOT_APPLICABLE'}
+    from .records import digest
+    state['availability_deployment_sha256']=digest([r['deployment'] for r in sorted(configured,key=lambda x:x['rank'])])
+    (root/'availability.json').write_text(json.dumps(availability,ensure_ascii=False,indent=2)+'\n')
+    names=[n for n in names if n not in state['unavailable']]
     (root/'configured.json').write_text(json.dumps(configured,indent=2)+'\n')
+    mode=config.get('mode','PRODUCT_REGISTERED')
+    if mode not in ('PRODUCT_REGISTERED','PRODUCT_ACCEPTANCE_ONLY'):raise ValueError('HOST_MODE_UNKNOWN')
     return serve(ex=ex,suite=suite,persistent=persistent,send=send,canary=canary,state=state,root=root,
-        socket_root=socket_root,scenario='normal',document=document,implementation=document['implementation_sha256'],
+        socket_root=socket_root,scenario='acceptance' if mode=='PRODUCT_ACCEPTANCE_ONLY' else 'normal',document=document,implementation=document['implementation_sha256'],
         names=names,profile=config['profile'],product_operator=operator,persistent_operator=persistent_operator)
 
 

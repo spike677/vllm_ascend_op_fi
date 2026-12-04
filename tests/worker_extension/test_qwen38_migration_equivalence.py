@@ -47,4 +47,18 @@ class RelocationEquivalence(unittest.TestCase):
                 # Its new behavior is exercised by HeadWeight.test_formal_unknown_attribution.
                 if symbol=='LMHeadProvider':
                     expected='0858f335edb5bb378eec22223b39321fdcabe9fbff7129678c3b51eab8b20fc6'
+                if symbol=='KVProductExtension':
+                    # B.2 intentionally adds a per-request notice index. Remove
+                    # only those exact statements to retain the old-protocol
+                    # comparison; live page ownership is separately exercised
+                    # by test_persistent_worker_boundary.
+                    additions=[ast.parse(s).body[0] for s in (
+                        "if not hasattr(self,'_v2_page_notices'):self._v2_page_notices={}",
+                        "self._v2_page_notices[payload['request_id']]=dict(self._v2_kv_notice)",
+                        "if action=='before_free':self._v2_page_notices.pop(payload['request_id'],None)")]
+                    method=next(n for n in node.body if isinstance(n,ast.FunctionDef) and n.name=='demoncat_kv_page_evidence')
+                    for addition in additions:
+                        matches=[n for n in method.body if ast.dump(n,include_attributes=False)==ast.dump(addition,include_attributes=False)]
+                        self.assertEqual(len(matches),1,'Only the reviewed notice-index addition may differ')
+                        method.body.remove(matches[0])
                 self.assertEqual(hashlib.sha256(ast.dump(node,include_attributes=False).encode()).hexdigest(),expected)

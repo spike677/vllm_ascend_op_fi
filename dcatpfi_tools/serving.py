@@ -11,6 +11,16 @@ def frontend_entries(document,caps,scenario):
     if scenario=='unverified':return []
     entries=[]
     for name,rows in caps.items():
+        if scenario=='acceptance':
+            metadata=json.loads(Path(__file__).with_name('metadata.json').read_bytes())['mechanisms']
+            meta=next(m for m in metadata if m['mechanism']==name)
+            if not rows or any(r.get('mode')!='PRODUCT_ACCEPTANCE_ONLY' or r.get('product_qualified') is not False for r in rows):
+                raise ValueError('HOST_ACCEPTANCE_CAPABILITY_REQUIRED')
+            entry=dict(mechanism=name,class_id=meta['class_id'],implementation_status='CPU_PASSED',
+                mode='PRODUCT_ACCEPTANCE_ONLY',applicability='ACCEPTANCE_REQUIRED',
+                deployment_identity='LIVE_ACCEPTANCE_ONLY',deployment_sha256=rows[0]['registration_sha256'],
+                implementation_sha256=document['implementation_sha256'],range=deepcopy(rows[0]['range']))
+            entry['registration_sha256']=digest(entry);entries.append(entry);continue
         if rows[0].get('environment_status')=='UNVERIFIED_ENVIRONMENT':continue
         record=next(r for r in document['records'] if r['l3']['mechanism']==name)
         entry=deepcopy(record['l3']);entry.pop('registration_sha256')
@@ -29,9 +39,13 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     from dcatpfi_effect.host import MeasurementSession
     from dcatpfi_effect.transport import serve_connection
     from .serving_config import config_for,descriptors_for,persistent_names
-    descriptors=descriptors_for(names,profile)
+    descriptors=descriptors_for(names,profile) if names else {}
+    tp=state.get('tp',2);unavailable=state.get('unavailable',{})
     from .observations import Observations
     observations=state.get('observations') or Observations(root)
+    direct_api=state.get('direct_api') is True
+    scheduler_control=state.get('scheduler_control')
+    if direct_api and scheduler_control is None:raise ValueError('DIRECT_API_REAL_SCHEDULER_CONTROL_REQUIRED')
     def canary_send(prompt,sampling=None):
         with observations.scope(origin='canary'):
             observations.event('金丝雀校验请求')
@@ -55,14 +69,22 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     # A frontend session has exactly one deployment identity. Persistent and
     # ordinary deployments retain distinct identities; never merge them.
     sessions={n:TrustedProductSession({n:c},authorize_operator=lambda uid,action:uid==0) for n,c in clients.items()}
-    socket_names={n:'product-'+str(i)+'.sock' for i,n in enumerate(names)}
+    from .unavailable_session import UnavailableSession
+    mode='PRODUCT_ACCEPTANCE_ONLY' if scenario=='acceptance' else 'PRODUCT_REGISTERED'
+    sessions.update({n:UnavailableSession(item,deployment_sha256=state['availability_deployment_sha256'],mode=mode)
+                     for n,item in unavailable.items()})
+    socket_names={n:'product-'+str(i)+'.sock' for i,n in enumerate(sessions)}
     def active_client():
         values=[s.active for s in sessions.values() if s.active is not None]
         if len(values)>1:raise ValueError('DEMO_MULTIPLE_ACTIVE_SESSIONS')
         return values[0] if values else None
     caps={name:client.capabilities() for name,client in clients.items()}
     for name,rows in caps.items():
-        if (len(rows)!=2 or len({r.get('environment_status') for r in rows})!=1
+        if scenario=='acceptance':
+            if len(rows)!=tp or any(r.get('mode')!='PRODUCT_ACCEPTANCE_ONLY' or r.get('product_qualified') is not False for r in rows):
+                raise ValueError('HOST_ACCEPTANCE_CAPABILITY_REQUIRED:'+name)
+            continue
+        if (len(rows)!=tp or len({r.get('environment_status') for r in rows})!=1
                 or any(r.get('mode')!='PRODUCT_REGISTERED' or r.get('environment_status') not in ('VERIFIED_ENVIRONMENT','UNVERIFIED_ENVIRONMENT')
                        or r.get('product_qualified')!=(r.get('environment_status')=='VERIFIED_ENVIRONMENT')
                        or not r.get('admission_record_sha256') for r in rows)):
@@ -71,10 +93,10 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     (root/'frontend-l3.json').write_text(json.dumps(dict(records=entries,deployment_profile=profile),indent=2)+'\n')
     # CFE is syntax only; unverified test uses the real reference name set, while
     # live session projection makes the qualification decision.
-    source_entries=[r['l3'] for r in document['records']]
+    source_entries=entries if scenario=='acceptance' else [r['l3'] for r in document['records']]
     import dcatpfi_tools.registry
     metadata=json.loads(Path(dcatpfi_tools.registry.__file__).with_name('metadata.json').read_bytes())['mechanisms']
-    cfe,_=export_cfe(metadata,source_entries,'PRODUCT_REGISTERED');(root/'cfe.cnf').write_text(cfe)
+    cfe,_=export_cfe(metadata,source_entries,mode);(root/'cfe.cnf').write_text(cfe)
     def request(client,q,sampling):
         scope=client.request({'tokens':sampling['max_tokens']}) if isinstance(client,PersistentProductClient) else client.request()
         with observations.scope(mechanism=client.config.mechanism,origin='measurement'):
@@ -82,7 +104,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
         choice=dict(response['choices'][0]);choice['prompt_token_ids']=response.get('prompt_token_ids') or choice.get('prompt_token_ids')
         return choice
     measurement=MeasurementSession(clients=clients,rpc=lambda **kw:ex.collective_rpc('dcatpfi_effect_control',kwargs=kw),send=request,
-        exclusive=lambda:lock,authorize_operator=lambda peer,action:peer.get('uid')==0,implementation_sha256=implementation,operator=product_operator)
+        exclusive=lambda:lock,authorize_operator=lambda peer,action:peer.get('uid')==0,implementation_sha256=implementation,operator=product_operator,expected_mode=mode)
     def peer(sock):return struct.unpack('3i',sock.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,struct.calcsize('3i')))[1]
     def product_handler(name):
         session=sessions[name]
@@ -90,17 +112,30 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
             def handle(self):
                 if peer(self.request)!=0:return
                 value=json.loads(self.rfile.readline(65537))
+                if name in unavailable:
+                    self.wfile.write((json.dumps(session.dispatch(value,principal=0),ensure_ascii=False)+'\n').encode())
+                    return
                 with observations.scope(mechanism=name), (contextlib.nullcontext() if value.get('action')=='status' else lock):
                     action=value.get('action');observations.event('控制开始:'+str(action))
                     if action=='enable' and active_client() is None:observations.reset(name)
                     if value.get('action')=='enable' and active_client() is not None and session.active is None:
                         result=dict(schema='demoncat.product.cli.v1',exit_code=4,error='DEPLOYMENT_OTHER_SESSION_ACTIVE')
                     else:
-                        if value.get('action')=='enable' and session.active is None and value.get('mechanism')==name:suite('select',mechanism=name)
-                        result=session.dispatch(value,principal=0)
+                        def dispatch_control():
+                            if value.get('action')=='enable' and session.active is None and value.get('mechanism')==name:suite('select',mechanism=name)
+                            return session.dispatch(value,principal=0)
+                        if direct_api:
+                            result=scheduler_control.dispatch(action,dispatch_control,
+                                safe_refusal=lambda:not clients[name].bound and not clients[name].enabled
+                                and not clients[name].readiness().get('recovery_required'))
+                        else:result=dispatch_control()
                     if action=='enable' and result.get('exit_code')==0 and (result.get('result') or {}).get('enabled') is True:
                         observations.enabled(name,clients[name].identity.owner)
                     result['presentation']=observations.view(name,clients[name])
+                    if direct_api:
+                        view=clients[name].status()
+                        result['presentation'].update(request_counts={'business':view.get('injected_requests')},
+                            request_count_basis='WORKER_ACTUAL_INJECTION_REQUESTS; ALL_RANK_COUNT_AGREEMENT')
                     if action=='disable' and result.get('exit_code')==0:
                         try:result['audit']=observations.archive_audit(dict(ranks=suite('audit'),formal=suite('formal_audit')))
                         except Exception as error:result['audit_error']=str(error)
@@ -138,6 +173,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                 except Exception as error:self.send_json(503,{'error':repr(error)})
         def do_POST(self):
             if peer(self.connection)!=0:return self.send_json(403,{'error':'OPERATOR_REQUIRED'})
+            if direct_api:return self.send_json(404,{'error':'USE_VLLM_BUSINESS_API','api_base':state['api_base']})
             if self.path!='/v1/completions':return self.send_json(404,{'error':'NOT_FOUND'})
             try:
                 length=int(self.headers.get('Content-Length','0'))
@@ -161,19 +197,26 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     from .fixed_inference import prepare as prepare_inference, release as release_inference
     from .service_index import private_path
     servers=[];threads=[];published=None;inference_identity=None
-    inference_path=prepare_inference()
+    inference_path=None if direct_api else prepare_inference()
     try:
-        for name,handler in [(socket_names[n],product_handler(n)) for n in clients]+[('effect.sock',EffectHandler),('inference.sock',HTTPHandler)]:
+        http_name='control-status.sock' if direct_api else 'inference.sock'
+        for name,handler in [(socket_names[n],product_handler(n)) for n in sessions]+[('effect.sock',EffectHandler),(http_name,HTTPHandler)]:
             path=inference_path if name=='inference.sock' else socket_root/name
             server=socketserver.ThreadingUnixStreamServer(str(path),handler);server.daemon_threads=True;os.chmod(path,0o600)
             if name=='inference.sock':inference_identity=private_path(path,socket=True)
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();servers.append(server);threads.append(thread)
         from .service_index import publish
-        published=publish({n:socket_root/socket_names[n] for n in clients},root/'frontend-l3.json',
-                          endpoints={'effect':socket_root/'effect.sock','inference':inference_path})
-        (root/'ready.json').write_text(json.dumps(dict(scenario=scenario,capabilities=caps,owner={n:c.identity.owner for n,c in clients.items()},socket_root=str(socket_root),product_sockets={n:str(socket_root/socket_names[n]) for n in clients},registry_sha256=hashlib.sha256((root/'formal-registry.json').read_bytes()).hexdigest()),indent=2)+'\n')
-        observations.event('故障控制已就绪',profile=profile,ranks=[0,1],available=len(caps))
-        print('故障控制已就绪；profile='+profile+'；已响应rank=0,1；可用机制='+str(len(caps)),flush=True)
+        published=publish({n:socket_root/socket_names[n] for n in sessions},root/'frontend-l3.json',
+                          endpoints={'effect':socket_root/'effect.sock',**(
+                              {'control_status':socket_root/http_name} if direct_api else {'inference':inference_path})})
+        (root/'ready.json').write_text(json.dumps(dict(scenario=scenario,capabilities=caps,unavailable=unavailable,
+            business_api=state.get('api_base') if direct_api else str(inference_path),
+            inference_transport='DIRECT_VLLM_HTTP' if direct_api else 'HOST_UNIX_PROXY',
+            owner={n:c.identity.owner for n,c in clients.items()},socket_root=str(socket_root),
+            product_sockets={n:str(socket_root/socket_names[n]) for n in sessions},
+            registry_sha256=hashlib.sha256((root/'formal-registry.json').read_bytes()).hexdigest()),indent=2)+'\n')
+        observations.event('故障控制已就绪',profile=profile,ranks=list(range(tp)),available=len(caps),unavailable=len(unavailable))
+        print('故障控制已就绪；profile='+profile+'；已响应rank='+','.join(map(str,range(tp)))+'；可用机制='+str(len(caps)),flush=True)
         print('日志：'+str(observations.path)+'；完整就绪原件：'+str(root/'ready.json'),flush=True)
         while not (root/'host-complete.json').exists():
             time.sleep(1)
@@ -188,7 +231,10 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
         finally:
             for name,session in sessions.items():
                 if session.active is not None:
-                    (root/('emergency-clean-'+name+'.json')).write_text(json.dumps(session.dispatch(dict(schema='demoncat.product.cli.v1',action='disable'),principal=0),indent=2)+'\n')
+                    callback=lambda:session.dispatch(dict(schema='demoncat.product.cli.v1',action='disable'),principal=0)
+                    result=(scheduler_control.dispatch('disable',callback,safe_refusal=lambda:False)
+                            if direct_api else callback())
+                    (root/('emergency-clean-'+name+'.json')).write_text(json.dumps(result,indent=2)+'\n')
             if published is not None:
                 from .service_index import unpublish
                 unpublish(published)

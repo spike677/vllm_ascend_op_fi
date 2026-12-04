@@ -31,6 +31,12 @@ class Policy(unittest.TestCase):
     def test_actions_are_explicit_not_wildcard(self):
         self.policy['operators']['p']=['*'];sha=self.write()
         with self.assertRaisesRegex(ValueError,'EXPLICIT_OPERATOR'):startup.read_policy(self.path,sha)
+    def test_explicit_four_cards_is_inventory_not_tp_qualification(self):
+        self.policy['physical_cards']=[0,1,2,3]
+        self.assertEqual(startup.read_policy(self.path,self.write())['physical_cards'],[0,1,2,3])
+        for bad in ([],[0,0],[True,1],[-1,0]):
+            self.policy['physical_cards']=bad
+            with self.assertRaisesRegex(ValueError,'DISTINCT_PHYSICAL'):startup.read_policy(self.path,self.write())
     def test_recheck_after_policy_drift_and_preserve_callback(self):
         callback=startup.policy_initializer(self.path,self.write())
         worker=object()

@@ -26,6 +26,9 @@ def configure_product_profiles(worker, *, profiles, authority, operator):
         external = external_site(worker, profile.get('mechanism'), validate=True)
         native = profile.get('mechanism') in NATIVE_TRIALS
         fields = {'mechanism', 'canary_prompts', 'mode'} | ({'native_library', 'native_source'} if native else set())
+        if 'recovery_protocol' in profile:
+            from .recovery_policy import policy
+            policy(profile['recovery_protocol']);fields.add('recovery_protocol')
         require(type(name) is str and name and set(profile) == fields
             and (profile['mechanism'] in PRODUCT_CANDIDATES + NATIVE_TRIALS or external is not None)
             and profile['mode'] in ('PRODUCT_ACCEPTANCE_ONLY','PRODUCT_REGISTERED'), 'PRODUCT_PROFILE_NOT_REVIEWED')
@@ -119,10 +122,12 @@ def product_binding_rpc(worker, action, payload):
         if mechanism in NATIVE_TRIALS:b.native_runtime_identity=native_identity
         b.product = dict(mode=profile['mode'], scope=dict(mode=scope.mode),
                          profile=payload['profile'])
+        from .recovery_policy import AUTO
+        b.product['recovery_protocol']=profile.get('recovery_protocol',AUTO)
         if registration:b.product['registration_sha256']=registration['record_sha256']
         external=external_site(worker,mechanism)
         result = dict(result, product_mode=True, mode=profile['mode'], registration_sha256=registration['record_sha256'] if registration else None,
-                    external_source_sha256=external.source_sha256 if external else None)
+                    external_source_sha256=external.source_sha256 if external else None,recovery_protocol=b.product['recovery_protocol'])
         if registration and 'environment_admission' in registration:
             result['environment_admission']=deepcopy(registration['environment_admission'])
         return result

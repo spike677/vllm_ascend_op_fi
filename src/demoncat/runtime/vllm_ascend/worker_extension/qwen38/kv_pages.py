@@ -53,11 +53,17 @@ class KVProductExtension(KVPageExtension):
             require(getattr(self,'_v2_page_tickets',{}).get(payload['request_id'])==payload['request_generation'],
                     'KV_FREE_GENERATION_MISMATCH')
         self._v2_kv_notice=dict(payload,before_free=action=='before_free')
+        # Preserve the actual engine notice per live request. A multi-request
+        # frame must not replace the held request's page ownership with the
+        # last notice in that frame. No synthetic page/free event is created.
+        if not hasattr(self,'_v2_page_notices'):self._v2_page_notices={}
+        self._v2_page_notices[payload['request_id']]=dict(self._v2_kv_notice)
         provider=getattr(self,'_v2_active_kv_provider',None)
         proof=None
         if provider is not None and action=='before_free':
             torch.npu.current_stream().synchronize();proof=provider.before_free()
         result=super().demoncat_kv_page_evidence(action,payload)
+        if action=='before_free':self._v2_page_notices.pop(payload['request_id'],None)
         if proof is not None:
             result.update(proof,read_only_no_injection=False)
             if not hasattr(self,'_v2_free_proofs'):self._v2_free_proofs=[]

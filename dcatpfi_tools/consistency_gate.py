@@ -32,7 +32,7 @@ def verify(record, base, *, acceptance_only=False):
     if any('service_baseline' in cycle for cycle in cycles):
         if raw.get('service_closing') != bundle.get('service_closing'):
             raise Refusal('CONSISTENCY_CLOSING_REFERENCE_MISMATCH')
-    verify_scopes(record,cycles,raw,bundle['cycles'])
+    verify_scopes(record,cycles,raw,bundle['cycles'],base=base)
     if acceptance_only:
         return dict(status='PASSED',same_process=checked,qualification_granted=False)
     cross=[original(x) for x in bundle.get('cross_process',[])]
@@ -50,7 +50,7 @@ def verify(record, base, *, acceptance_only=False):
     return dict(status='PASSED',same_process=checked,cross_process=cross_check,qualification_granted=False)
 
 
-def verify_scopes(record,cycles,raw,refs):
+def verify_scopes(record,cycles,raw,refs,*,base=None):
     scopes=raw.get('scopes',[])+([raw['reopen_scope']] if raw.get('reopen_scope') else [])
     if not cycles or len(scopes)!=len(cycles):raise Refusal('CONSISTENCY_RECOVERY_CYCLE_COUNT_MISMATCH')
     for i,(scope,cycle) in enumerate(zip(scopes,cycles)):
@@ -59,9 +59,17 @@ def verify_scopes(record,cycles,raw,refs):
             raise Refusal('CONSISTENCY_SCOPE_ASSOCIATION_MISMATCH')
         ranks=scope.get('evidence',{}).get('ranks',[])
         if sorted(r.get('rank',-1) for r in ranks)!=[0,1]:raise Refusal('CONSISTENCY_RECOVERY_RANKS')
+        from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import policy,AUTO,MEASURED
+        protocol=policy(record.get('recovery_protocol',AUTO))
+        if protocol==MEASURED:
+            from .measured_registration import verify as verify_measurement
+            verify_measurement(record,cycle,scope,base=base)
         for r in ranks:
-            if r.get('owner')!=scope['owner'] or any(r.get(k) is not True for k in ('consumer','bytes_restored','resources_zero','canary_exact')):
+            fields=('consumer','bytes_restored','resources_zero')+(('canary_exact',) if protocol==AUTO else ())
+            if r.get('owner')!=scope['owner'] or any(r.get(k) is not True for k in fields):
                 raise Refusal('CONSISTENCY_CYCLE_RECOVERY_UNPROVEN')
+            if protocol==MEASURED and r.get('canary_exact') is not None:
+                raise Refusal('MEASURED_RECOVERY_MUST_NOT_CLAIM_AUTOMATIC_CANARY')
             c=r.get('counts',{})
             if any(type(c.get(k)) is not int or c[k]<0 for k in COUNTS):
                 raise Refusal('CONSISTENCY_CYCLE_COVERAGE_UNPROVEN')

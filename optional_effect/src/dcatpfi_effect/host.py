@@ -43,12 +43,14 @@ class MeasurementSession:
     reserved and calls abort() on shutdown/disconnect expiry to release memory.
     """
     def __init__(self, *, clients, rpc, send, exclusive, authorize_operator,
-                 implementation_sha256, operator, expected_ranks=(0,1)):
+                 implementation_sha256, operator, expected_ranks=(0,1),expected_mode='PRODUCT_REGISTERED'):
         self.clients=dict(clients)
         self.rpc,self.send,self.exclusive=rpc,send,exclusive
         self.authorize_operator,self.operator=authorize_operator,operator
         self.implementation=implementation_sha256
         self.ranks=list(expected_ranks)
+        if expected_mode not in ('PRODUCT_REGISTERED','PRODUCT_ACCEPTANCE_ONLY'):raise ValueError('EFFECT_DEPLOYMENT_MODE_REQUIRED')
+        self.expected_mode=expected_mode
         if self.ranks!=[0,1] or any(not callable(f) for f in (rpc,send,exclusive,authorize_operator)):
             raise ValueError('EFFECT_TRUSTED_TP2_DEPLOYMENT_REQUIRED')
         self.lock=threading.Lock()
@@ -133,8 +135,8 @@ class MeasurementSession:
                 raise ValueError('EFFECT_PHASE_ORDER_INVALID')
         try:
             caps=client.capabilities()
-            if (len(caps)!=len(self.ranks) or any(r.get('mode')!='PRODUCT_REGISTERED'
-                    or r.get('product_qualified') is not True or r.get('mechanism')!=mechanism for r in caps)
+            if (len(caps)!=len(self.ranks) or any(r.get('mode')!=self.expected_mode
+                    or r.get('product_qualified') is not (self.expected_mode=='PRODUCT_REGISTERED') or r.get('mechanism')!=mechanism for r in caps)
                     or len({r.get('registration_sha256') for r in caps})!=1):
                 raise ValueError('EFFECT_FORMAL_REGISTERED_COMBINATION_REQUIRED')
             if 'product_capabilities' in trace and trace['product_capabilities']!=caps:

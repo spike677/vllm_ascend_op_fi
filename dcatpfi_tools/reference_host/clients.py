@@ -55,7 +55,7 @@ class ReferenceMixin:
         if failure.get('failure'):self.control.failure('UNCLASSIFIED',str(failure['failure']))
         # Keep exactly the fields used by the existing host recovery gates.
         fields=('owner','generation','registered','enabled','leases','owned_hooks','inflight',
-                'replay_pending','recovery','coverage','model_failure')
+                'replay_pending','recovery','coverage','model_failure','worker_boundary','affected_request_ids')
         projection={key:deepcopy(state[key]) for key in fields if key in state}
         result={key:deepcopy(value) for key,value in reply.items() if key not in ('provider_state','provider')}
         result['provider_state']=projection;result['evidence_ref']=ref
@@ -67,11 +67,13 @@ class ReferenceMixin:
         env=getattr(self,'_environment_admission',None) or {}
         if self.model_failure:
             classifications=[r.get('classification') for r in self.model_failure.get('ranks',[])]
-            level='C' if self.model_failure.get('recovery_required') else ('B' if 'B' in classifications else 'A')
+            level='C' if self.model_failure.get('recovery_required') else ('B' if 'B' in classifications or self.model_failure.get('classification')=='B' else 'A')
             self.control.failure(level,self.model_failure.get('error','MODEL_FAILURE'))
-        return self.control.view(enabled=self.enabled,mode='PRODUCT_REGISTERED' if self.registration else 'PRODUCT_ACCEPTANCE_ONLY',
+        result=self.control.view(enabled=self.enabled,mode='PRODUCT_REGISTERED' if self.registration else 'PRODUCT_ACCEPTANCE_ONLY',
             environment_status=env.get('environment_status','UNKNOWN'),qualified=bool(self.registration and env.get('qualification_granted')),
             recovery=self.recovery,model_failure=self.model_failure)
+        if getattr(self,'worker_stop',None) is not None:result['worker_stop']=deepcopy(self.worker_stop)
+        return result
     def detach(self):
         result=super().detach()
         if not getattr(self,'_settling_model_failure',False):self._finish_archive()
@@ -94,11 +96,12 @@ class ReferenceProductClient(ReferenceMixin,ProductClient):
         # immediately after enable, before the first user request.
         if self.cursor==0:self.control.known_empty(self.control.ranks)
     def poll(self):
-        if self.enabled and self.model_failure is None:
-            try:self._collect_status()
-            except Exception as error:
-                self._quarantine(error,'reference_incremental_status');self.control.unknown(self.control.ranks,error);raise
-        return self.status()
+        with self._lock:
+            if self.enabled and self.model_failure is None:
+                try:self._collect_status()
+                except Exception as error:
+                    self._quarantine(error,'reference_incremental_status');self.control.unknown(self.control.ranks,error);raise
+            return self.status()
     @contextmanager
     def request(self):
         # B8 callers invoke poll once after the concurrent request group drains.
@@ -115,10 +118,12 @@ class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
         self.snapshot_limit=snapshot_limit;self.snapshot_bytes={};self.snapshot_baseline={};self.max_growth={};self.request_count=0
         super().__init__(*args,**kwargs)
     def _new_store(self):
-        super()._new_store();self.snapshot_bytes={};self.snapshot_baseline={};self.max_growth={};self.request_count=0
+        super()._new_store();self.snapshot_bytes={};self.snapshot_baseline={};self.max_growth={};self.request_count=0;self.worker_request_counts={}
     def _observe_snapshot(self,rank,action,reply,ref):
         if action not in ('query','disable'):return
         size=byte_size(reply);old=self.snapshot_bytes.get(rank)
+        actual_count=reply.get('provider_state',{}).get('injected_request_count')
+        if type(actual_count)is int and actual_count>=0:self.worker_request_counts[rank]=actual_count
         self.snapshot_bytes[rank]=size
         if rank not in self.snapshot_baseline:self.snapshot_baseline[rank]=dict(bytes=size,requests=self.request_count)
         # disable adds restoration evidence; it is not another user request.
@@ -144,7 +149,16 @@ class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
             exceeded=largest>=self.snapshot_limit,ranks=rows,action='clean then inject again',
             limitation='Worker-to-host temporary full snapshot grows with requests; cursor pagination is planned for v1.1')
     def status(self):
-        result=super().status();result['persistent_snapshot']=self.snapshot_budget();return result
+        result=super().status();result['persistent_snapshot']=self.snapshot_budget()
+        from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import MEASURED
+        if self.recovery_protocol==MEASURED:
+            counts=getattr(self,'worker_request_counts',{})
+            # Sharded LM-head legitimately has a non-owning rank. Distinct
+            # counts are retained; do not fabricate a joined request union.
+            result['injected_requests']=(next(iter(counts.values())) if len(counts)==len(self.members)
+                and len(set(counts.values()))==1 else None)
+            result['worker_injected_request_counts']=dict(counts)
+        return result
     def query_view(self):
         result=self.status()
         if result['persistent_snapshot']['exceeded']:raise SnapshotLimit('PERSISTENT_SNAPSHOT_LIMIT_EXCEEDED: clean then inject again; clean does not query')
@@ -181,11 +195,11 @@ class ReferencePersistentClient(ReferenceMixin,PersistentProductClient):
             states=[r['response']['provider_state'] for r in stopped]
             require(all(s.get('recovery',{}).get('bytes_restored') is True for s in states),'EXTERNAL_V2_BYTES_NOT_RESTORED')
             self.cleanup_evidence=dict(disable=stopped,unregister=self._all('unregister'),detach=self._all('detach'))
-            actual=self._canary();self.canary_evidence['after']=actual
-            same=actual==self.baseline;zero=released_resources(self.cleanup_evidence)
-            self.recovery=dict(bytes_restored=True,resources_zero=zero,canary_exact=same,restored=same and zero)
+            self._finish_recovery()
+            same=self.recovery['canary_exact'];zero=self.recovery['resources_zero']
             require(self.recovery['restored'],'PRODUCT_RECOVERY_NOT_PROVEN')
-            if not self._settling_model_failure:
+            from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import AUTO
+            if not self._settling_model_failure and self.recovery_protocol==AUTO:
                 # A fault can arrive after the last poll. Classify the actual
                 # disable replies against the just-completed recovery proof,
                 # without querying or replaying restoration.

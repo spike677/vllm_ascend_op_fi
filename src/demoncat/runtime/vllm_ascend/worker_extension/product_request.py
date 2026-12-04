@@ -118,6 +118,10 @@ class ProductRequest(ContinuousRequest):
                         if is_external_name(self.binding.mechanism) else None),
                     max_generation_tokens=self.max_generation_tokens,formal=self.formal)
                 self.skip.extend(policy['reasons']);self.policy_warnings.extend(policy.get('warnings',[]))
+                from .recovery_policy import MEASURED
+                if (getattr(self.binding,'product',None) or {}).get('recovery_protocol')==MEASURED:
+                    from .product_skipped_requests import unsupported_frame
+                    self.skip.extend(unsupported_frame(facts,visual=self.visual))
                 if self.formal and self.binding.mechanism=='28.fia.query_partition_proxy' and not facts['fresh_cache']:
                     self.skip.append('DECODE_OR_CACHED_PREFIX_OUTSIDE_PREFILL_VARIANT')
                 if self.binding.mechanism=='33.paged_decode' and (facts['prompt_length']!=2304 or facts['max_tokens']!=4):
@@ -249,7 +253,10 @@ class ProductRequest(ContinuousRequest):
                 self.site.install()
 
     def collect(self):
-        require(self.inside == 0 and self.finished and self.error is None and self.samples > 0,
+        from .recovery_policy import MEASURED
+        unwritten_skip=(bool(self.skip) and self.site is None and self.samples==0
+            and (getattr(self.binding,'product',None) or {}).get('recovery_protocol')==MEASURED)
+        require(self.inside == 0 and self.finished and self.error is None and (self.samples > 0 or unwritten_skip),
                 'PRODUCT_REQUEST_COMPLETION_REQUIRED')
         if self.visual and not self.skip:
             require(self.encoder_calls == 1 and self.embedding_calls >= 1, 'PRODUCT_VISUAL_CONSUMER_UNPROVEN')

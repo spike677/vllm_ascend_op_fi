@@ -2,7 +2,7 @@ import json,os,re,stat,tempfile,subprocess
 from pathlib import Path
 from .records import Refusal,load,hexsha
 from .product import LIMIT
-FIELDS=('mechanism','mode','registration_sha256','admission_record_sha256','product_qualified','range','named_variant','registration_issue','external_provider','environment_status','environment_admission')
+FIELDS=('mechanism','mode','registration_sha256','admission_record_sha256','product_qualified','range','named_variant','registration_issue','external_provider','environment_status','environment_admission','status','reasons')
 def directory():return Path(os.environ.get('DEMONCAT_RUNTIME_DIR','/run/demoncat'))/'sessions'
 def socket_stat(path):
     p=Path(path)
@@ -47,6 +47,15 @@ def handshake(cli,path):
 def match_records(records, info):
     matched=[]
     for candidate in info.get('candidates',[]):
+        if candidate.get('status')=='MECHANISM_NOT_APPLICABLE':
+            if candidate.get('product_qualified') is not False or not candidate.get('reasons'):
+                raise Refusal('UNAVAILABLE_ITEM_PROOF_REQUIRED',5)
+            matched.append(dict(mechanism=candidate['mechanism'],mode=info['mode'],
+                implementation_status='UNAVAILABLE',applicability='NOT_APPLICABLE',
+                qualification_granted=False,live_projection_only=True,
+                deployment_sha256=info['deployment_sha256'],reasons=candidate['reasons'],
+                message=candidate.get('message')))
+            continue
         environment=candidate.get('environment_admission')
         if candidate.get('environment_status')=='UNVERIFIED_ENVIRONMENT':
             if (type(environment) is not dict or environment.get('environment_status')!='UNVERIFIED_ENVIRONMENT'

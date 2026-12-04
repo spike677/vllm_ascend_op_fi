@@ -1,0 +1,76 @@
+{
+  "status": "REVIEWED",
+  "combination": "A2 / 0.26 / Qwen3.8 / TP2",
+  "source_commit": "a6ddef39c48972b27d230ca0912f18d078f951c5",
+  "originals_sha256": "7b330899c27240b9d588e01b75f3ba67c0f2db48777fe22426f0caf2550ddbf4",
+  "replies": [
+    {
+      "id": "cmpl-r4-concurrent-0",
+      "completion_tokens": 4
+    },
+    {
+      "id": "cmpl-r4-concurrent-1",
+      "completion_tokens": 3
+    }
+  ],
+  "rank_counters": [
+    {
+      "rank": 0,
+      "state": "KNOWN",
+      "counters": {
+        "observed": 1127,
+        "eligible": 1127,
+        "attempted": 1127,
+        "applied": 1127,
+        "changed": 1126,
+        "consumed": 1127,
+        "restored": 1127,
+        "failed": 0
+      }
+    },
+    {
+      "rank": 1,
+      "state": "KNOWN",
+      "counters": {
+        "observed": 1127,
+        "eligible": 1127,
+        "attempted": 1127,
+        "applied": 1127,
+        "changed": 1126,
+        "consumed": 1127,
+        "restored": 1127,
+        "failed": 0
+      }
+    }
+  ],
+  "clean": {
+    "bytes_restored": true,
+    "resources_zero": true,
+    "canary_exact": true,
+    "restored": true
+  },
+  "audit": [
+    {
+      "rank": 0,
+      "leases": 0,
+      "owners": 0,
+      "bindings": 0,
+      "wrappers": 0
+    },
+    {
+      "rank": 1,
+      "leases": 0,
+      "owners": 0,
+      "bindings": 0,
+      "wrappers": 0
+    }
+  ],
+  "client_overlap": true,
+  "worker_multi_request_frame_proven": false,
+  "limitation": "max_num_seqs=1; overlapping HTTP clients can be queued by vLLM",
+  "live_query_counts_complete": false,
+  "live_query_gap": "Direct HTTP requests appear in clean evidence, but live query has not pulled Worker receipts",
+  "isolation_removed": true,
+  "container_removed": true,
+  "qualification_changed": false
+}

@@ -19,6 +19,10 @@ class AutomaticRequests:
         self.inside = 0
         self.error = None
         self.completed_canary = False
+        from .recovery_policy import MEASURED
+        self.business_frames = not canary and (getattr(binding,'product',None) or {}).get('recovery_protocol')==MEASURED
+        from .product_skipped_requests import SkippedRequests
+        self.skipped = SkippedRequests(getattr(binding,'identity',{}).get('rank'))
 
     def install(self):
         self.binding.check()
@@ -54,11 +58,33 @@ class AutomaticRequests:
         self.binding.check()
         require(self.error is None, 'PRODUCT_AUTOMATIC_OBSERVER_FAILED')
         finished = getattr(scheduler, 'finished_req_ids', set())
+        if self.business_frames:
+            self.records.extend(self.skipped.finish(finished,'SCHEDULER_FINISHED_REQUEST'))
         if self.session is not None and self.session.ids[0] in finished:
             self.finish_request('SCHEDULER_FINISHED_REQUEST')
         ids = list(scheduler.num_scheduled_tokens)
         if not ids or self.completed_canary:
             return original(scheduler, intermediate_tensors)
+        if self.business_frames:
+            # A single-request site may own hooks until the next sample. Close
+            # its fully consumed prefix before executing a different/mixed frame.
+            if self.session is not None and (len(ids)!=1 or self.session.ids!=ids):
+                s=self.session
+                require(s.inside==0 and (s.samples>0 or bool(s.skip) and s.site is None),
+                        'PRODUCT_FRAME_PREFIX_COMPLETION_UNPROVEN')
+                s.finished=True
+                prefix=s.collect()  # existing strict consumption/restore checks
+                self.skipped.add(s.ids[0],'REQUEST_FRAME_CHANGED_REMAINDER_SKIPPED',prefix=prefix)
+                self.session=None
+            if len(ids)>1:
+                new={r.req_id:r for r in scheduler.scheduled_new_reqs}
+                for rid in ids:
+                    self.seen.add(rid)
+                    self.skipped.add(rid,'MULTI_REQUEST_FRAME_OUTSIDE_SINGLE_REQUEST_SITE',
+                        new.get(rid) or getattr(self.runner,'requests',{}).get(rid))
+                return original(scheduler, intermediate_tensors)
+            if ids[0] in self.skipped.pending:
+                return original(scheduler, intermediate_tensors)
         require(len(ids) == 1, 'PRODUCT_SERIAL_SCHEDULER_CONTRACT_CHANGED')
         rid = ids[0]
         if self.session is None:
@@ -82,7 +108,9 @@ class AutomaticRequests:
     def sample(self, original, *args, **kwargs):
         s = self.session
         if s is None:
-            return original(*args, **kwargs)
+            result=original(*args, **kwargs)
+            if self.business_frames:self.records.extend(self.skipped.sampled(getattr(result,'req_ids',None)))
+            return result
         s.inside += 1
         try:
             result = s.managed_sample(original, *args, **kwargs)
@@ -107,6 +135,9 @@ class AutomaticRequests:
             row.update(completed=False, completion_source='OBSERVER_DISABLED_AT_CONTROL_BOUNDARY')
             self.records.append(row)
             self.session = None
+        if self.business_frames:
+            self.records.extend(self.skipped.finish(list(self.skipped.pending),
+                'OBSERVER_DISABLED_AT_CONTROL_BOUNDARY',completed=False))
         require(all(vars(self.runner).get(n) is w for n,w in self.patches), 'PRODUCT_AUTOMATIC_WRAPPER_OWNER_CHANGED')
         for n,w in reversed(self.patches):
             delattr(self.runner, n)
@@ -116,6 +147,7 @@ class AutomaticRequests:
         s = self.session
         pending = getattr(getattr(s, 'site', None), 'pending', 0)
         return dict(requests=deepcopy(self.records), request_count=len(self.seen),
+            skipped_active_request_ids=sorted(self.skipped.pending),
             active_request_id=s.ids[0] if s else None,
             leases=len(pending) if isinstance(pending, dict) else pending,
             owned_hooks=len(self.patches) + (len(s.patches) + len(s.hooks) if s else 0),

@@ -35,6 +35,13 @@ class BatchServing(unittest.TestCase):
         self.assertEqual(tokens,[r['tokens'] for r in captured[0]])
         self.assertEqual(captured,before)
 
+    def test_tp4_inventory_checks_every_rank_without_granting_qualification(self):
+        captured=self.capture()+self.capture()
+        self.assertEqual(batch_canary_tokens(captured,8,ranks=4),[r['tokens'] for r in captured[0]])
+        captured[3].reverse()
+        with self.assertRaisesRegex(ValueError,'RANK_MISMATCH'):
+            batch_canary_tokens(captured,8,ranks=4)
+
     def test_missing_rank_order_drift_and_invalid_tokens_refused(self):
         cases=[self.capture()[:1],self.capture()]
         cases[1][1].reverse()
@@ -61,6 +68,7 @@ class BatchServing(unittest.TestCase):
              patch.object(bootstrap,'persistent_factories',return_value={}), \
              patch('demoncat.runtime.vllm_ascend.worker_extension.deployment_acceptance.observe_deployment',return_value=dict(tp=2,eager=True,max_num_seqs=8)), \
              patch('demoncat.runtime.vllm_ascend.worker_extension.formal_registration.state',return_value=object()), \
+             patch('demoncat.runtime.vllm_ascend.worker_extension.formal_registration.environment_assessment',return_value={'technical':{'applicable':True,'reasons':[]}}), \
              patch('demoncat.runtime.vllm_ascend.worker_extension.qwen38.catalog.resolve',return_value=('public',None,None)), \
              patch('demoncat.runtime.vllm_ascend.worker_extension.product_binding.configure_product_profiles') as configure:
             bootstrap.configure(worker,dict(mechanisms=['quant.batch_shared_scale'],censuses=[],canary_tokens=tokens,native_library=None,native_sha256=None),operator='trusted')

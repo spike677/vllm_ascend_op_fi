@@ -19,6 +19,8 @@ class ReferenceSession(TrustedProductSession):
             if request.get('mechanism',client.config.mechanism)!=client.config.mechanism:
                 raise ValueError('ACTIVE_MECHANISM_UNPROVEN_OR_MISMATCH')
             if action=='status':
+                from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import AUTO, MEASURED
+                if getattr(client,'recovery_protocol',AUTO)==MEASURED:client.poll()
                 value=client.query_view() if hasattr(client,'query_view') else client.status()
                 result.update(exit_code=0,mechanism=client.config.mechanism,result=value)
             else:

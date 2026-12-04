@@ -34,7 +34,9 @@ class ProductProvider(Scope):
         reject_unknown(settings)
         try:
             if action == 'prepare':
-                require(self.binding.warmup_valid and not self.binding.leases, 'PRODUCT_STABLE_CANARY_REQUIRED')
+                from ..recovery_policy import policy,AUTO,MEASURED
+                protocol=policy(self.binding.product.get('recovery_protocol',AUTO))
+                require(not self.binding.leases and (protocol==MEASURED or self.binding.warmup_valid), 'PRODUCT_STABLE_CANARY_REQUIRED')
             elif action == 'register':
                 require(not self.binding.leases, 'PRODUCT_ALREADY_OWNED')
                 self.binding.leases.add(self._ticket)

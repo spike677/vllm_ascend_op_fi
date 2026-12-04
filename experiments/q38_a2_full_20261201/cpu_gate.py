@@ -12,6 +12,7 @@ files={p.relative_to(REPO).as_posix():p.read_bytes() for p in paths}
 files['dcatpfi_tools/metadata.json']=(REPO/'dcatpfi_tools/metadata.json').read_bytes()
 files['tools/legacy-cfe-bin/demo.sh']=(REPO/'tools/legacy-cfe-bin/demo.sh').read_bytes()
 files['releases/yellow-handoff/p5-b1/demo/typical-rows.json']=(REPO/'releases/yellow-handoff/p5-b1/demo/typical-rows.json').read_bytes()
+files['releases/blue-q38-a2-v1-p5-b1-20261203/registration/formal-registry.json']=(REPO/'releases/blue-q38-a2-v1-p5-b1-20261203/registration/formal-registry.json').read_bytes()
 files['experiments/q38_a2_full_20261201/execution-scope-migrated-20261202.json']=(HERE/'execution-scope-migrated-20261202.json').read_bytes()
 buf=io.BytesIO()
 with tarfile.open(fileobj=buf,mode='w:gz') as tf:
@@ -65,6 +66,14 @@ modules+=['test_service_index','test_deployment_extension','test_deployment_poli
           'test_b1_r2_legacy_duplicates','test_b1_r2_visual_template','test_installed_serving','test_indexed_dcat']
 modules+=['test_batch_serving','test_r3_display']
 modules+=['test_r4_display']
+modules+=['test_recovery_policy','test_measured_lifecycle','test_qwen38_tp_candidate','test_availability_projection']
+modules+=['test_persistent_step_guard']
+modules+=['test_persistent_step_recovery','test_request_kv_regions','test_persistent_kv_example']
+modules+=['test_persistent_worker_boundary']
+modules+=['test_scheduler_control','test_persistent_measured_lifecycle']
+modules+=['test_product_business_frames']
+modules+=['test_measured_registration']
+modules+=['test_unavailable_session']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

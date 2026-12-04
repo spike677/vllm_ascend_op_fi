@@ -16,7 +16,7 @@ class ControlState:
         self.store=store;self.lock=threading.RLock();self.recent=deque(maxlen=32)
         self.ranks={rank:dict(rank=rank,known=False,counters={k:0 for k in COUNTERS},bytes_restored=True)
                     for rank in range(store.metadata['rank_count'])}
-        self.completed=0;self.first_failure=None;self.archive=None
+        self.completed=0;self.injected=0;self.first_failure=None;self.archive=None
     def known_empty(self,ranks):
         with self.lock:
             for rank in ranks:self.ranks[rank]['known']=True
@@ -45,10 +45,16 @@ class ControlState:
                 for key in COUNTERS:
                     state['counters'][key]+=item['coverage'][key];totals[key]+=item['coverage'][key]
                 state['bytes_restored']=state['bytes_restored'] and item.get('bytes_restored') is True
-                if item['coverage']['failed'] or item.get('reasons'):
+                safe_skip=(item.get('injection_complete') is False
+                    and item.get('status') in ('NOT_INJECTED','PARTIALLY_INJECTED')
+                    and item.get('bytes_restored') is True
+                    and item['coverage']['applied']==item['coverage']['consumed']==item['coverage']['restored'])
+                if item['coverage']['failed'] or item.get('reasons') and not safe_skip:
                     self.failure('UNCLASSIFIED',dict(rank=item['rank'],reasons=item.get('reasons'),failed=item['coverage']['failed']))
             self.completed+=1
-            self.recent.append(dict(request_id=short(request['request_id'],128),coverage=totals))
+            if any(item['coverage']['applied']>0 for item in entries):self.injected+=1
+            self.recent.append(dict(request_id=short(request['request_id'],128),coverage=totals,
+                skipped_reasons=sorted({short(reason) for item in entries for reason in item.get('reasons',[])})))
     def recovery_rows(self):
         with self.lock:
             return [dict(rank=rank,coverage=deepcopy(row['counters']),
@@ -73,7 +79,7 @@ class ControlState:
                 mode=mode,environment_status=environment_status,product_qualified=qualified,enabled=enabled,
                 counts=dict(known_rank_total=total,complete=len(known)==len(rows),minimum=minima,maximum=maxima),
                 ranks=rows,anomalous_ranks=anomalies[:64],additional_anomalous_ranks=max(0,len(anomalies)-64),
-                completed_requests=self.completed,recent_requests=list(self.recent),
+                completed_requests=self.completed,injected_requests=self.injected,recent_requests=list(self.recent),
                 first_failure=deepcopy(self.first_failure),recovery=deepcopy(recovery),
                 recovery_state=(model_failure or {}).get('classification') or (
                     'C' if (model_failure or {}).get('recovery_required') else

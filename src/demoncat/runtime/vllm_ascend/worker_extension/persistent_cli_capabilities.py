@@ -42,10 +42,12 @@ def capability(worker, spec):
         deployment=common, source=authority.source, specs=specs,
         implementation_sha256=implementation_identity(), mode=mode))
     from .product_policy import service_range,notices
+    from .recovery_policy import policy,AUTO
     result = dict(status='PRODUCT_REGISTERED' if registration else 'PRODUCT_REGISTRATION_REFUSED' if issue else 'PRODUCT_CANDIDATE', mechanism=spec.mechanism,
         mode=mode, product_qualified=registration is not None,
         registration_sha256=sha, admission_record_sha256=registration['record_sha256'] if registration else None, registration_issue=issue,
         warnings=notices(spec.mechanism),
+        recovery_protocol=policy(getattr(worker,'_suite_recovery_protocol',AUTO)),
         range=service_range(worker) if formal else dict(max_context=1024,max_tokens=4,max_num_seqs=1,single_chunk=True,image_grid=None),
         named_variant=spec.mechanism, user_prompt_registry=False,
         external_provider=dict(source_sha256=spec.source_sha256,

@@ -43,8 +43,8 @@ def read_policy(path, expected_sha256):
             or any(value[k] not in operators for k in ('product_operator','persistent_operator'))):
         raise ValueError('DEPLOYMENT_EXPLICIT_OPERATOR_ACTIONS_REQUIRED')
     cards=value['physical_cards']
-    if type(cards) is not list or len(cards)!=2 or len(set(cards))!=2 or any(type(c) is not int or c<0 for c in cards):
-        raise ValueError('DEPLOYMENT_PHYSICAL_TP2_CARDS_REQUIRED')
+    if type(cards) is not list or not cards or len(set(cards))!=len(cards) or any(type(c) is not int or c<0 for c in cards):
+        raise ValueError('DEPLOYMENT_EXPLICIT_DISTINCT_PHYSICAL_CARDS_REQUIRED')
     registry=value['registry']
     if type(registry) is not dict or set(registry)!={'path','expected_sha256','native_paths'}:
         raise ValueError('DEPLOYMENT_PINNED_REGISTRY_REQUIRED')

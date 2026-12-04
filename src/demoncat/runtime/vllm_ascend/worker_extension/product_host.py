@@ -67,6 +67,8 @@ class ProductClient(ProductQuarantine):
         self.cursor = 0
         self.recovery = None
         self.canary_evidence = None
+        from .recovery_policy import AUTO
+        self.recovery_protocol=AUTO
         self.cleanup_evidence = None
         self.deployment = None
         self.registration = None
@@ -169,9 +171,9 @@ class ProductClient(ProductQuarantine):
         retain the group identity; Runtime continues issuing fresh generations.
         Previously returned disable receipts are independent deep copies.
         """
+        from .recovery_policy import core_recovered
         if (self.enabled or self.bound or self._enable_failure_pending
-                or any(self.recovery.get(k) is not True for k in
-                       ('bytes_restored', 'resources_zero', 'canary_exact', 'restored'))
+                or not core_recovered(self.recovery,self.recovery_protocol)
                 or not released_resources(self.cleanup_evidence or {})):
             raise ValueError('PRODUCT_PREVIOUS_CYCLE_RECOVERY_REQUIRED')
         for client in self.clients:
@@ -246,16 +248,19 @@ class ProductClient(ProductQuarantine):
                 self.registration=ids.pop()
             from .environment_admission import all_rank_environment
             self._environment_admission=all_rank_environment(attached)
-            for unused in range(6):
-                observations = self._canary()
-                from .batch_canary import stable
-                batch=self.config.mechanism=='quant.batch_shared_scale'
-                if all(stable(row['observations'],3) if batch else row['warmup_valid'] for row in observations):
-                    break
-            else:
-                raise RuntimeError('PRODUCT_CANARY_UNSTABLE_IN_SIX')
-            self.baseline = [deepcopy(row['observations'][-1]['output']) for row in observations]
-            self.canary_evidence = dict(before=deepcopy(observations), after=None)
+            from .recovery_policy import from_ranks,AUTO
+            self.recovery_protocol=from_ranks(attached)
+            if self.recovery_protocol==AUTO:
+                for unused in range(6):
+                    observations = self._canary()
+                    from .batch_canary import stable
+                    batch=self.config.mechanism=='quant.batch_shared_scale'
+                    if all(stable(row['observations'],3) if batch else row['warmup_valid'] for row in observations):
+                        break
+                else:
+                    raise RuntimeError('PRODUCT_CANARY_UNSTABLE_IN_SIX')
+                self.baseline = [deepcopy(row['observations'][-1]['output']) for row in observations]
+                self.canary_evidence = dict(before=deepcopy(observations), after=None)
             for action in ('prepare', 'register', 'check', 'enable'):
                 self._all(action)
             self.enabled = True
@@ -268,7 +273,7 @@ class ProductClient(ProductQuarantine):
                 self._quarantine(error, 'status_without_complete_rank_proof')
                 raise
         result = dict(enabled=self.enabled, requests=deepcopy(self.requests),
-                    recovery=deepcopy(self.recovery), canary=deepcopy(self.canary_evidence),
+                    recovery=deepcopy(self.recovery), canary=deepcopy(self.canary_evidence),recovery_protocol=self.recovery_protocol,
                     cleanup=deepcopy(self.cleanup_evidence), product_qualified=self.registration is not None,
                     registration_sha256=self.registration, model_failure=deepcopy(self.model_failure),
                     recovery_required=self.model_failure is not None, readiness=self.readiness())
@@ -316,21 +321,25 @@ class ProductClient(ProductQuarantine):
             stopped=self._all('disable')
             self._collect_status()
             self.cleanup_evidence = dict(disable=stopped,unregister=self._all('unregister'),detach=self._all('detach'))
-            self._binding('reset_canary_observer')
-            actual = self._canary()
-            if self.config.mechanism=='quant.batch_shared_scale':
+            from .recovery_policy import AUTO,MEASURED
+            same=None
+            if self.recovery_protocol==AUTO:
+                self._binding('reset_canary_observer')
                 actual = self._canary()
-            self.canary_evidence['after'] = deepcopy(actual)
-            same = all(r['observations'][-1]['output'] == reference and r['observations'][-1]['all_finite']
-                       for r, reference in zip(actual, self.baseline))
-            if self.config.mechanism=='quant.batch_shared_scale':
-                from .batch_canary import stable
-                same=all(stable(r['observations'],2,b['observations'][-1]) for r,b in zip(actual,self.canary_evidence['before']))
+                if self.config.mechanism=='quant.batch_shared_scale':
+                    actual = self._canary()
+                self.canary_evidence['after'] = deepcopy(actual)
+                same = all(r['observations'][-1]['output'] == reference and r['observations'][-1]['all_finite']
+                           for r, reference in zip(actual, self.baseline))
+                if self.config.mechanism=='quant.batch_shared_scale':
+                    from .batch_canary import stable
+                    same=all(stable(r['observations'],2,b['observations'][-1]) for r,b in zip(actual,self.canary_evidence['before']))
             bytes_ok = all(r['bytes_restored'] and r['coverage']['failed'] == 0
                            for req in self.requests for r in req['ranks'])
             zero = released_resources(self.cleanup_evidence)
             self.recovery = dict(bytes_restored=bytes_ok, resources_zero=zero, canary_exact=same,
-                                 restored=bytes_ok and zero and same)
+                                 restored=bytes_ok and zero and (self.recovery_protocol==MEASURED or same is True),
+                                 recovery_protocol=self.recovery_protocol,measurement_required_for_registration=self.recovery_protocol==MEASURED)
             if not self.recovery['restored']:
                 raise RuntimeError('PRODUCT_RECOVERY_NOT_PROVEN')
             return self.status()

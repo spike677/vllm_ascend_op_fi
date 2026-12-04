@@ -58,21 +58,46 @@ class RequestKVRegions:
         self.leases.consumed(e['token']);e['event']['consumed']=1;e['event']['readers']+=1;self.reads+=1
 
     def restore_before_free(self):
+        self._restore(ending=True)
+
+    def restore_after_step(self, *, owner, generation, requests):
+        """Trusted Worker-only completed-step boundary; never a fake page free.
+
+        The caller is outside execute_model, after its device fence and the
+        fixed all-rank boundary. Current page tickets must still prove every
+        held request generation. Existing byte/identity checks and restoration
+        are shared with the scheduler's before_free path below.
+        """
+        require((owner, generation) == (self.leases.owner, self.leases.generation),
+                'KV_STEP_SCOPE_CHANGED_NO_WRITEBACK')
+        require(type(requests) is dict and all(type(k) is str and k and
+                (type(v) is str and bool(v) or type(v) is int and v>0)
+                for k,v in requests.items()), 'KV_STEP_REQUEST_TICKETS_REQUIRED')
+        for entry in self.entries.values():
+            require(requests.get(entry['request_id']) == entry['request_generation'],
+                    'KV_STEP_PAGE_TICKET_CHANGED_NO_WRITEBACK')
+            lease=self.current(entry,ending=False)
+            self.leases.complete(lease['stream'])
+        self._restore(ending=False, completed_step=True)
+
+    def _restore(self, *, ending, completed_step=False):
         for name in tuple(self.entries):
-            e=self.entries[name];lease=self.current(e,ending=True)
+            e=self.entries[name];lease=self.current(e,ending=ending)
             require(exact(e['tensor'],lease['expected']),'KV_END_UNEXPECTED_LEGAL_UPDATE')
             if e['event']['consumed']!=1:
-                require(self.owner_observation().get('request_status')=='FINISHED_ABORTED','KV_CONSUMER_NOT_OBSERVED')
-                # Actual scheduler abort before page free, same stream complete.
+                require(completed_step or self.owner_observation().get('request_status')=='FINISHED_ABORTED','KV_CONSUMER_NOT_OBSERVED')
+                # Actual scheduler abort or completed model step, stream fenced.
                 # Restore without inventing a consumer or a successful hit.
                 self.leases.complete(lease['stream'])
                 with torch.no_grad():e['tensor'].copy_(lease['backup'])
                 self.leases.complete(lease['stream'])
                 require(exact(e['tensor'],lease['backup']),'KV_ABORT_BYTES_NOT_RESTORED')
                 del self.leases.active[e['token']]
-                e['event'].update(restored=1,restore_kind='ABORT_BEFORE_CONSUMER_BYTE_ROLLBACK')
+                e['event'].update(restored=1,restore_kind=('COMPLETED_STEP_UNPROVEN_CONSUMER_BYTE_ROLLBACK'
+                    if completed_step else 'ABORT_BEFORE_CONSUMER_BYTE_ROLLBACK'))
                 del self.entries[name];continue
             # Other rows may have been written since the last observed reader.
             lease['version']=version(e['tensor'])
             with torch.no_grad():self.leases.restore(e['token'])
-            e['event'].update(restored=1,restore_kind='BYTE_EXACT_SAME_REQUEST_GENERATION_BEFORE_PAGE_FREE');del self.entries[name]
+            e['event'].update(restored=1,restore_kind=('BYTE_EXACT_SAME_REQUEST_GENERATION_AFTER_STEP'
+                if completed_step else 'BYTE_EXACT_SAME_REQUEST_GENERATION_BEFORE_PAGE_FREE'));del self.entries[name]
