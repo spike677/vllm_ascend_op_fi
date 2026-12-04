@@ -4,6 +4,18 @@ from pathlib import Path
 
 
 def fixture_images():
+    # The test pack may carry these exact deterministic fixtures so the
+    # lightweight host collector needs no Pillow or device dependencies.
+    packed=Path(__file__).with_name('visual-fixtures.json')
+    if packed.exists():
+        import json
+        data=json.loads(packed.read_bytes());images=data['images'];identities=data['identities']
+        if len(images)!=3 or len(identities)!=3:raise ValueError('VISUAL_FIXTURE_COUNT')
+        for image,identity in zip(images,identities):
+            raw=base64.b64decode(image.split(',',1)[1],validate=True)
+            if not image.startswith('data:image/png;base64,') or hashlib.sha256(raw).hexdigest()!=identity['encoded_sha256']:
+                raise ValueError('VISUAL_FIXTURE_SHA')
+        return images,identities
     from PIL import Image
     from fault_injection.vision_input import deterministic_image
     images=[];identities=[]

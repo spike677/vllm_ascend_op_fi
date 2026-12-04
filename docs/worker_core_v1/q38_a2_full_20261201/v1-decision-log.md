@@ -1013,3 +1013,10 @@ B8 两处接线修复已在源码 8d8a378b81395a0d82e7151fc2a1cfe0f90be634 下�
 回退后的工具补跑分别暴露：trace观测器跨越dcat select；测试启动只在Worker导入页通知插件、EngineCore未加载；HTTP health空body被错误解析为JSON。均保留原件并修工具，产品wheel身份不变。页通知复用已安装kv_engine.register，通过测试包general plugin声明加载，未改第三方源码。主动失败窗口的rank1真实消费者、双rank B类恢复、受影响请求ID、字节/资源证明和OFF/health完整hidden/logits已独立复核；31请求和三循环仍须补完，不将局部证明登记为整项通过。逐窗口SHA、隔离撤销状态见overnight-state-20261204.json。
 
 49项历史输入已逐项重验原件及完整release chain，均通过输入检查；它们只作为源证据对照，不是本候选通过结果。段5按实际登记profile部署参数运行，不用段4的8192大配置替代1024登记环境。工具将MEASUREMENT_RECOVERY_V2写入当前scope和cycle，日常clean不伪造canary_exact；登记继续用安装包现有measured_registration门禁复核独立恢复测量。
+
+
+### 2026-12-05 B.2 工具许可修正与登记预检
+
+- row14 宿主退路窗口已独立复审通过，原件 SHA256 `56b03ee8ff882efd0295411e7765f82b6c89287a78e52c64f2435f4664aa67d5`。证明包括仅 rank1 主动失败、两 rank 动态归 B、31 请求及后续三循环、完整 hidden/logits 恢复、审计归零；不授予登记资格。
+- 共享文本首轮在装许可前被测试脚本误用的持久类辅助入口拒绝：`_v2_example_mechanism` 不存在。故障未开启，A 类工具错误；原件 SHA256 `3461f624529b73810cd907f9276571219752829ab4b69ef138139ec300108781`。测试 authority 改为调用现有 `install_deployment_acceptance_permit`，只允许已配置且已选择的明确机制；普通、持久与错误名称 CPU 检查通过。产品文件和 wheel 未改。
+- 五种登记 profile 的打包及独立无设备导入预检通过。B8 沿用 8 个实际引擎请求和三轮基线；8K 仅复用已核对原件中的题目，不复用结果；视觉随工具打包确定性图片；通信预加载固定 SHA 的已有 Native 库。完整记录在 `b2-registration-profile-preflight-20261205.json`。五种实机共享路径未全通过前不得启动登记。

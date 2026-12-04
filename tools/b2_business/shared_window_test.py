@@ -87,7 +87,7 @@ def run(entry,python,row,output,mechanism,profile):
         assert all(r['implementation_runtime_sha256']==job['runtime_sha256'] for r in ids)
         suite('select','select',dict(mechanism=mechanism));command('show')
         command('inject',4);suite('negative-audit','audit')
-        suite('permit','permit',dict(attempt=owner,source_sha=job['implementation_sha256']))
+        rpc('permit','b2_acceptance_permit',mechanism,owner,job['implementation_sha256'])
         rpc('measurement-mode','b2_measurement_mode',batch)
         measure('measurement-install','install');installed=True
         baseline=infer('baseline');repeat=infer('repeat1')

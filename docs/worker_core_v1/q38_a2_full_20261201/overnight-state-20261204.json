@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T15:50:56.359711+00:00",
+  "updated_at": "2026-12-04T16:06:18.566699+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -90,8 +90,8 @@
     }
   },
   "stage4": {
-    "status": "RUNNING_ROW14_NORMAL_CYCLES_RERUN",
-    "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796398937487873992",
+    "status": "B8_RUNNING",
+    "window": "/home/dcat-q38-full-20261201/r4-batch-1796400401878375011",
     "a2_product_repairs": 2,
     "failures": [
       {
@@ -158,8 +158,36 @@
         "remaining": "31 requests and three normal cycles",
         "qualification_granted": false,
         "originals_sha256": "d8228b18b2bbc2d057f6fc9597fcb55a3ae268106ff022f7b936add9da85c0d5"
+      },
+      {
+        "window": "/home/dcat-q38-full-20261201/r4-text-1796399637547731252",
+        "classification": "A_TOOL",
+        "code": "PERSISTENT_ONLY_PERMIT_HELPER_FOR_ORDINARY",
+        "fault_enabled": false,
+        "product_identity_unchanged": true,
+        "isolation_removed": true,
+        "originals_sha256": "3461f624529b73810cd907f9276571219752829ab4b69ef138139ec300108781",
+        "repair": "Test authority calls existing install_deployment_acceptance_permit for exact configured selected mechanism"
       }
-    ]
+    ],
+    "row14": {
+      "status": "PASSED",
+      "review": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-row14-host-review-20261204.json",
+      "review_sha256": "22efc7ff6aaa65a1a9fb6947aea4ef7a8652001a93a88fcd0945ed4339376be1",
+      "originals_sha256": "56b03ee8ff882efd0295411e7765f82b6c89287a78e52c64f2435f4664aa67d5",
+      "continuous_requests": 31,
+      "cycles": 3,
+      "qualification_granted": false
+    },
+    "text": {
+      "status": "PASSED",
+      "review": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-shared-text-review-20261205.json",
+      "review_sha256": "65d123dae97a481337653dae9590562d1d809e50982bace8568e2061afa0ca62",
+      "originals_sha256": "b282deaf0df079239eabc14496c19450a66e0c0e4b2ed3b0bef430648d5c84b2",
+      "window": "/home/dcat-q38-full-20261201/r4-text-1796400012607812227",
+      "isolation_removed": true,
+      "qualification_granted": false
+    }
   },
   "stage5": "WAIT_STAGE4",
   "stage6": "WAIT_49_AND_L3",
@@ -193,17 +221,21 @@
     "unresolved_shared_product_defect_blocks_freeze": true
   },
   "current_npu_window": {
-    "status": "LAUNCHED",
-    "kind": "b2row14",
+    "status": "RUNNING",
+    "kind": "batch",
     "source_commit": "e91dd95e276f6552d6baf9499576d37b639b2407",
     "implementation_sha256": "742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2",
     "runtime_sha256": "2a29475bf1940b6bd9694d3d618d6867947137daac9d278182c77d1c304c845d",
-    "archive_sha256": "00a74ae25dce368ede9ec357cc19eff3571841d9f366d86480a73fe1f8b06468",
+    "archive_sha256": "4a0f169ee7add8c7a170c90505d5fd9faf58cbd6dc1b3493b8a92c5b76a56433",
     "max_window_seconds": 6900,
     "home_min_gib": 10,
     "qualification_granted": false,
-    "root": "/home/dcat-q38-full-20261201/r4-b2row14-1796398937487873992",
-    "pid": 3567308
+    "profile": "text_1024_batch8_tokens4",
+    "source_input_sha256": "00a74ae25dce368ede9ec357cc19eff3571841d9f366d86480a73fe1f8b06468",
+    "wheels_unchanged": true,
+    "root": "/home/dcat-q38-full-20261201/r4-batch-1796400401878375011",
+    "pid": 3663960,
+    "isolation_removed": false
   },
   "stage5_preparation": {
     "status": "PREPARED_NOT_STARTED",
@@ -213,8 +245,13 @@
     "host_import_preflight": "PASSED_ISOLATED_INSTALLED_ONLY_NO_TORCH",
     "pending": [
       "stage4 all paths",
-      "B8/8K profile-specific final collector",
       "full registration originals and L3"
-    ]
+    ],
+    "profile_preflight": {
+      "status": "PASSED",
+      "profiles": 5,
+      "path": "b2-registration-profile-preflight-20261205.json",
+      "device_work": false
+    }
   }
 }

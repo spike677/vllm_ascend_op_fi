@@ -19,6 +19,14 @@ def initialize(worker):
     return result
 
 class B2FixtureExtension(DemonCATWorkerExtension):
+    def b2_acceptance_permit(self,mechanism,attempt,source_sha):
+        from demoncat.runtime.vllm_ascend.worker_extension.deployment_authorization import install_deployment_acceptance_permit
+        if mechanism not in getattr(self,'_suite_mechanisms',()) or mechanism!=getattr(self,'_suite_active',None):
+            raise ValueError('TEST_SELECTED_CONFIGURED_MECHANISM_REQUIRED')
+        result=install_deployment_acceptance_permit(self,authority=authority_for(self),operator='product-acceptance',
+            mechanisms=[mechanism],attempt=attempt,source_manifest_sha256=source_sha)
+        return dict(result,rank=self.rank,mechanism=mechanism)
+
     def b2_measurement(self,owner,action,options):
         from dcatpfi_effect.worker import control,ATTRIBUTE
         if action=='begin' and options==dict(phase='repeat2',teacher_forcing=False):

@@ -4,6 +4,22 @@ from tools.effect_recovery_protocol import automatic_canary,protocol,AUTO,MEASUR
 
 
 class RecoveryEvidenceTests(unittest.TestCase):
+    def test_measured_persistent_traffic_uses_host_failure_boundary(self):
+        from contextlib import contextmanager
+        from tools.effect_persistent_adapter import PersistentAdapter
+        events=[]
+        @contextmanager
+        def request(value):
+            events.append(('before',value))
+            try:yield
+            finally:events.append(('after',value))
+        gate=NS(snapshot=lambda:dict(accepting=True),request=lambda value:self.fail('raw gate bypasses host boundary'))
+        client=NS(ingress=gate,recovery_protocol=MEASURED,request=request,canary_request={'tokens':4})
+        adapter=object.__new__(PersistentAdapter);adapter.active_session=NS(client=client)
+        adapter.sender=lambda p,s:events.append(('send',p)) or {'ok':True}
+        self.assertEqual(adapter.infer(['real request'],{}),{'ok':True})
+        self.assertEqual([e[0] for e in events],['before','send','after'])
+
     def test_measured_tool_reviewer_rechecks_actual_cycle_files(self):
         import copy,json,hashlib,tempfile
         from pathlib import Path

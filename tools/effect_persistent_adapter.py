@@ -67,4 +67,9 @@ class PersistentAdapter(ProductAdapter):
                 reply=self.sender(prompts,sampling)
             client._pause()
             return reply
-        with gate.request(client.canary_request):return self.sender(prompts,sampling)
+        from tools.effect_recovery_protocol import protocol,MEASURED
+        # B.2 normal traffic must use the existing all-rank host control
+        # boundary as well as its ingress token. The acceptance-only OFF
+        # observations above retain the paused-entry recovery protocol.
+        boundary=client.request if protocol(self.active_session)==MEASURED else gate.request
+        with boundary(client.canary_request):return self.sender(prompts,sampling)

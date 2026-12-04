@@ -62,15 +62,29 @@ def run(entry,python,row,output,mechanism,profile):
         negative=create();report['negative_attach']=negative.attach();report['negative']=product_control_reply(negative.enable)
         if report['negative']['exit_code']!=4:raise ValueError('MISSING_PERMIT_NOT_REJECTED')
         report['negative_audit']=suite('audit')
-        report['permit']=suite('permit',attempt='b2-final-'+mechanism,source_sha=job['implementation_sha256']);permit=True
+        report['permit']=rpc('b2_acceptance_permit',mechanism,'b2-final-'+mechanism,job['implementation_sha256']);permit=True
+        if profile=='text_1024_batch8_tokens4':
+            from batch_service import validate_single
+            prompt='What is seven plus six?';normal=send(prompt);single=create();single.attach();single.enable()
+            try:fault=send(prompt);observed=single.status()
+            finally:disabled=single.disable();single.detach()
+            exclusion=dict(normal=normal,fault=fault,status=observed,disable=disabled,audit=suite('audit'))
+            validate_single(exclusion)
+            (root/'product_batch_canary_negative.json').write_text(json.dumps(exclusion,indent=2)+'\n')
+            report['batch_single_negative']=exclusion
         identities=dict(implementation_sha256=job['implementation_sha256'],tool_manifest_sha256=job['tool_manifest_sha256'])
         capture=ServiceCapture(boot,root=root,identities=identities,worker_identity=members,profile=profile,cross_process_only=True)
         # Exact accepted fixed workloads; profile-specific B8/8K plans are
         # supplied by the preparer, not inferred from shortened smoke prompts.
+        special=None
         if profile in ('text_1024_batch8_tokens4','text_8192_tokens4'):
-            raise ValueError('PROFILE_SPECIFIC_REGISTRATION_COLLECTOR_NOT_PREPARED')
-        report['baseline']=capture.prepare(plans(ex,profile,[mechanism]));save()
-        if mechanism in persistent_names():
+            from tools.b2_business.registration_profiles import plan
+            special=plan(ex,profile,root.parent/'source')
+        report['baseline']=capture.prepare([special] if special else plans(ex,profile,[mechanism]));save()
+        if profile=='text_1024_batch8_tokens4':
+            from tools.b2_business.registration_profiles import collect_batch
+            report['effect']=collect_batch(ex,create,boot,actual=actual,source_sha=job['implementation_sha256'],root=root,questions=special['questions'])
+        elif mechanism in persistent_names():
             from tools.effect_persistent_runner import collect
             report['effect']=collect(create=create,rpc=persistent,send=send,actual=actual,source_sha=job['implementation_sha256'],root=root,
                 variant=mechanism.removeprefix('external.'),trace=lambda action,**options:rpc('rows_control',action,options))
@@ -84,7 +98,9 @@ def run(entry,python,row,output,mechanism,profile):
             from tools.effect_text_runner import run as collect
             from tools.effect_long_questions import query_prefill
             report['effect']=collect(ex,create,boot,mechanism=mechanism,actual=actual,source_sha=job['implementation_sha256'],root=root,
-                sampler=mechanism=='external.row24_exponential_noise',questions=query_prefill() if mechanism=='28.fia.query_partition_proxy' else None)
+                sampler=mechanism=='external.row24_exponential_noise',
+                questions=special['questions'] if special else query_prefill() if mechanism=='28.fia.query_partition_proxy' else None,
+                api_prompt_policy=special.get('api_prompt_scoring') if special else None)
         report['closing']=capture.close();capture=None
         if any(r['status']!='PENDING_CROSS_PROCESS_COMPARISON' for r in report['closing']['results']):raise ValueError('FINAL_MEASUREMENT_REVIEW_FAILED')
         report['final_audit']=suite('audit');report['remove_permit']=suite('cleanup');permit=False
