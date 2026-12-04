@@ -1,0 +1,671 @@
+{
+  "schema": "demoncat.product.cli.v1",
+  "exit_code": 0,
+  "recovery": {
+    "owner": "worker-group-5e90e0a80af74c0b80df187b7797bc2f",
+    "mechanism": "external.row6_rope_clip4096",
+    "mode": "PRODUCT_REGISTERED",
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "product_qualified": true,
+    "enabled": false,
+    "counts": {
+      "known_rank_total": {
+        "observed": 128,
+        "eligible": 128,
+        "attempted": 128,
+        "applied": 128,
+        "changed": 128,
+        "consumed": 128,
+        "restored": 128,
+        "failed": 0
+      },
+      "complete": true,
+      "minimum": {
+        "observed": 64,
+        "eligible": 64,
+        "attempted": 64,
+        "applied": 64,
+        "changed": 64,
+        "consumed": 64,
+        "restored": 64,
+        "failed": 0
+      },
+      "maximum": {
+        "observed": 64,
+        "eligible": 64,
+        "attempted": 64,
+        "applied": 64,
+        "changed": 64,
+        "consumed": 64,
+        "restored": 64,
+        "failed": 0
+      }
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 64,
+          "eligible": 64,
+          "attempted": 64,
+          "applied": 64,
+          "changed": 64,
+          "consumed": 64,
+          "restored": 64,
+          "failed": 0
+        }
+      },
+      {
+        "rank": 1,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 64,
+          "eligible": 64,
+          "attempted": 64,
+          "applied": 64,
+          "changed": 64,
+          "consumed": 64,
+          "restored": 64,
+          "failed": 0
+        }
+      }
+    ],
+    "anomalous_ranks": [],
+    "additional_anomalous_ranks": 0,
+    "completed_requests": 1,
+    "recent_requests": [
+      {
+        "request_id": "cmpl-88786b578e0c5658-0-ab3aad6d",
+        "coverage": {
+          "observed": 128,
+          "eligible": 128,
+          "attempted": 128,
+          "applied": 128,
+          "changed": 128,
+          "consumed": 128,
+          "restored": 128,
+          "failed": 0
+        }
+      }
+    ],
+    "first_failure": null,
+    "recovery": {
+      "bytes_restored": true,
+      "resources_zero": true,
+      "canary_exact": true,
+      "restored": true
+    },
+    "recovery_state": "NORMAL",
+    "recovery_required": false,
+    "model_failure": null,
+    "readiness": {
+      "ready": true,
+      "http_status": 200
+    },
+    "evidence": {
+      "session": "/home/dcat-q38-full-20261201/r2-8k-1796368646914891333/service/reference-evidence/session-190e93aa61774456b4bd7af07350c9ef",
+      "records": 18,
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/r2-8k-1796368646914891333/service/reference-evidence/session-190e93aa61774456b4bd7af07350c9ef.tar.gz",
+        "sha256": "509ddaf9d6f5c445c2b0455f40df1083c2629ca0fcaa5ac87018c6a582c4378b",
+        "bytes": 8127,
+        "records": 18
+      }
+    },
+    "control_limit_bytes": 262144
+  },
+  "detach": {
+    "status": "PRODUCT_DETACHED",
+    "recovery": {
+      "bytes_restored": true,
+      "resources_zero": true,
+      "canary_exact": true,
+      "restored": true
+    },
+    "evidence_archive": {
+      "path": "/home/dcat-q38-full-20261201/r2-8k-1796368646914891333/service/reference-evidence/session-190e93aa61774456b4bd7af07350c9ef.tar.gz",
+      "sha256": "509ddaf9d6f5c445c2b0455f40df1083c2629ca0fcaa5ac87018c6a582c4378b",
+      "bytes": 8127,
+      "records": 18
+    }
+  },
+  "audit": {
+    "ranks": [
+      {
+        "rank": 0,
+        "pid": 208,
+        "leases": 0,
+        "owners": 0,
+        "bindings": 0,
+        "wrappers": 0,
+        "environment_admission": {
+          "rank": 0,
+          "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+          "schema": "dcat.environment.admission.audit.v1",
+          "observations": {
+            "external.row6_rope_clip4096": {
+              "environment_status": "VERIFIED_ENVIRONMENT",
+              "environment_message": "已验证环境",
+              "environment_differences": {},
+              "missing_identity_fields": [],
+              "chip_model": "Ascend910B4",
+              "qualification_granted": true,
+              "technical": {
+                "mechanism": "external.row6_rope_clip4096",
+                "applicable": true,
+                "reasons": [],
+                "observations": [
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.11.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.15.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.19.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.23.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.27.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.3.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.31.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.35.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.39.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.43.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.47.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.51.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.55.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.59.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.63.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.7.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  }
+                ]
+              },
+              "applicability": "AVAILABLE",
+              "applicability_message": "当前环境可运行",
+              "reference_source": "BLUE_COMBINATION",
+              "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+              "reference_l3_sha256": "62ec04f5319981391265838c3bec22a0016dd166baa66cbb17ff82455cf9c95e"
+            }
+          },
+          "note": "Read-only admission observations; not new formal qualification"
+        }
+      },
+      {
+        "rank": 1,
+        "pid": 209,
+        "leases": 0,
+        "owners": 0,
+        "bindings": 0,
+        "wrappers": 0,
+        "environment_admission": {
+          "rank": 1,
+          "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+          "schema": "dcat.environment.admission.audit.v1",
+          "observations": {
+            "external.row6_rope_clip4096": {
+              "environment_status": "VERIFIED_ENVIRONMENT",
+              "environment_message": "已验证环境",
+              "environment_differences": {},
+              "missing_identity_fields": [],
+              "chip_model": "Ascend910B4",
+              "qualification_granted": true,
+              "technical": {
+                "mechanism": "external.row6_rope_clip4096",
+                "applicable": true,
+                "reasons": [],
+                "observations": [
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.11.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.15.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.19.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.23.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.27.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.3.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.31.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.35.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.39.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.43.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.47.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.51.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.55.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.59.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.63.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  },
+                  {
+                    "target": {
+                      "root": "model",
+                      "module_path": "language_model.model.layers.7.self_attn",
+                      "attribute": "forward"
+                    },
+                    "observed": {
+                      "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                      "qualname": "AscendQwen3NextAttention.forward",
+                      "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                      "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                    },
+                    "differences": []
+                  }
+                ]
+              },
+              "applicability": "AVAILABLE",
+              "applicability_message": "当前环境可运行",
+              "reference_source": "BLUE_COMBINATION",
+              "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+              "reference_l3_sha256": "62ec04f5319981391265838c3bec22a0016dd166baa66cbb17ff82455cf9c95e"
+            }
+          },
+          "note": "Read-only admission observations; not new formal qualification"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "rank": 0,
+        "permit_present": false,
+        "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+        "mode": "PRODUCT_REGISTERED"
+      },
+      {
+        "rank": 1,
+        "permit_present": false,
+        "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+        "mode": "PRODUCT_REGISTERED"
+      }
+    ]
+  }
+}

@@ -1,3 +1,5 @@
+> 行号勘误：variance_under4 归库行 30；原件目录 row-18 不重命名。api_half 归库行 18，尚未完成本轮截图。
+
 # 报告 2.2：时延、边界与退出资源
 
 历史 r2：list fault约108秒，逐个机制查询能力；inject约60秒、clean约27秒，主要是金丝雀基线和恢复逐位校验。r3只缩短回显，不宣称这些等待缩短。进度显示的秒数来自实际等待，阶段来自宿主实际控制事件，不预测未发生的阶段。v1.1再做能力缓存和单控制socket。
@@ -10,4 +12,4 @@ resource_tracker：实际镜像vLLM源码有分配入口：distributed/device_co
 
 实机补证（profile显示修正前的完整窗口，最终窗口另列）：`ipc-evidence/` 两次快照都为62个sem、4个psm，名字与大小完全相同。4个psm被vLLM EngineCore/TP0/TP1映射；信号量映射也出现在Worker及multiprocessing forkserver子进程。四项clean与审计全部归零后，容器正常退出（exit0）；vLLM自身关闭路径记录`force killing remaining processes count=1`和`start mode=abort timeout=0s`，随后Python resource_tracker打印62/4。可定位到框架多进程IPC的退出清理路径；不能把该告警当成注入租约/张量恢复失败，也不能声称r3已经消除它。没有逐对象创建栈，不扩大为所有资源创建者的证明。详见ipc-review.json原始行号和SHA。
 
-最终候选 ae94099a 的三项窗口（7/14/18）同样在全部clean和宿主final-audit完成后出现62/4提示；vllm.log第638、640、662–665行记录框架关闭与警告，日志SHA为`b48ec4321acd8a50f5eeaf7224d30a522c3e6eeaa5d1433743e29ea910ba2a1a`。本次窗口正常关闭、隔离已撤销。告警仍存在，不宣称已修复框架IPC关闭。
+最终候选 ae94099a 的三项窗口（7/14/30）同样在全部clean和宿主final-audit完成后出现62/4提示；vllm.log第638、640、662–665行记录框架关闭与警告，日志SHA为`b48ec4321acd8a50f5eeaf7224d30a522c3e6eeaa5d1433743e29ea910ba2a1a`。本次窗口正常关闭、隔离已撤销。告警仍存在，不宣称已修复框架IPC关闭。

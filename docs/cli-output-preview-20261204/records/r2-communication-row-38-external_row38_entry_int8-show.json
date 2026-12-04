@@ -1,0 +1,167 @@
+{
+  "mechanism": "external.row38_entry_int8",
+  "class_id": "C.comm",
+  "coverage": [
+    {
+      "row": 38,
+      "type": "reuse"
+    }
+  ],
+  "aliases": [],
+  "parameters": {},
+  "fidelity": "独立HCCL通道；引用黄区结论",
+  "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+  "expected_effect": "三层效果按实际证据记录",
+  "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+  "implementation_status": "PENDING_REVIEW",
+  "semantic_role": "TP通信入口",
+  "transform": "独立HCCL通道；引用黄区结论",
+  "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+  "parameter_units": {},
+  "session": {
+    "session_name": "explicit",
+    "socket_path": "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/sockets/product-0.sock",
+    "deployment_identity": "05bc23e21b4c4e5d2e12569c5b3d36e161cebbb8425198de106c1cf1ba4405f6",
+    "mode": "PRODUCT_REGISTERED",
+    "deployment_sha256": "05bc23e21b4c4e5d2e12569c5b3d36e161cebbb8425198de106c1cf1ba4405f6",
+    "candidates": [
+      {
+        "profile": "external.row38_entry_int8",
+        "status": "PRODUCT_REGISTERED",
+        "mechanism": "external.row38_entry_int8",
+        "mode": "PRODUCT_REGISTERED",
+        "product_qualified": true,
+        "range": {
+          "max_context": 8192,
+          "max_tokens": 8190,
+          "max_num_seqs": 1,
+          "single_chunk": false,
+          "image_grid": null
+        },
+        "named_variant": "external.row38_entry_int8",
+        "registration_sha256": "05bc23e21b4c4e5d2e12569c5b3d36e161cebbb8425198de106c1cf1ba4405f6",
+        "admission_record_sha256": "fbe3da46f7f1c797281833a01c7a49e4f9e62cc33b2ff3532b75e414c8340dcc",
+        "registration_issue": null,
+        "external_provider": {
+          "source_sha256": "94a195e1b2535860def4cedf9fec8f7f307362006471783c7f24a7f5fd598b4b",
+          "qualification_granted": false
+        },
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_admission": {
+          "environment_status": "VERIFIED_ENVIRONMENT",
+          "environment_message": "已验证环境",
+          "environment_differences": {},
+          "missing_identity_fields": [],
+          "chip_model": "Ascend910B4",
+          "qualification_granted": true,
+          "technical": {
+            "mechanism": "external.row38_entry_int8",
+            "applicable": true,
+            "reasons": [],
+            "observations": [
+              {
+                "target": {
+                  "root": "python_module",
+                  "module_path": "vllm.distributed.communication_op",
+                  "attribute": "tensor_model_parallel_all_reduce"
+                },
+                "observed": {
+                  "module": "vllm.distributed.communication_op",
+                  "qualname": "tensor_model_parallel_all_reduce",
+                  "signature": "(input_: torch.Tensor) -> torch.Tensor",
+                  "source_sha256": "3c3f8ac60db38ece891d39dc1e2f6f1947ad438685893d2e5777d072320bd1b8"
+                },
+                "differences": []
+              }
+            ]
+          },
+          "applicability": "AVAILABLE",
+          "applicability_message": "当前环境可运行",
+          "reference_source": "BLUE_COMBINATION",
+          "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+          "reference_l3_sha256": "80065d87b03592ba8ebb06179cf069d96d046c9af8886fbcf9752ed5fec2bddc"
+        }
+      }
+    ]
+  },
+  "registration": {
+    "mechanism": "external.row38_entry_int8",
+    "implementation_sha256": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
+    "deployment_sha256": "05bc23e21b4c4e5d2e12569c5b3d36e161cebbb8425198de106c1cf1ba4405f6",
+    "mode": "PRODUCT_REGISTERED",
+    "class_id": "C.comm",
+    "implementation_status": "FORMAL_PASS",
+    "applicability": "AVAILABLE",
+    "effect_status": "OBSERVED",
+    "expected_ranks": [
+      0,
+      1
+    ],
+    "resolved_targets": [
+      "tensor_model_parallel_all_reduce"
+    ],
+    "result": {
+      "path": "originals/cf1012accec31db536e011824eef9a84a2e21ca1de8ad84cee93af38adf4d417",
+      "sha256": "cf1012accec31db536e011824eef9a84a2e21ca1de8ad84cee93af38adf4d417"
+    },
+    "effect": {
+      "path": "originals/59a4a00d15ed81b82787ecdf30f1ff2a7dc85c140b8dc0889ac893085e914712",
+      "sha256": "59a4a00d15ed81b82787ecdf30f1ff2a7dc85c140b8dc0889ac893085e914712"
+    },
+    "review": {
+      "path": "originals/bb7132a55d36e5fa58d08d345e9c00a02682049c304b4b5d27ceeaf051321e12",
+      "sha256": "bb7132a55d36e5fa58d08d345e9c00a02682049c304b4b5d27ceeaf051321e12"
+    },
+    "admission": {
+      "path": "originals/92bcb3b3532f3f7f87078dee20c66693fa6b632f63ddc1bdf628f563ab4e73e8",
+      "sha256": "92bcb3b3532f3f7f87078dee20c66693fa6b632f63ddc1bdf628f563ab4e73e8"
+    },
+    "census": {
+      "path": "originals/2bb8755d1587f59cb14beffc65b87b48b84eebc9f325776ec74a24b340cadedc",
+      "sha256": "2bb8755d1587f59cb14beffc65b87b48b84eebc9f325776ec74a24b340cadedc"
+    },
+    "consistency": {
+      "path": "originals/e0539ebc35197dbac5cab4d45104a276f1fe4f9fae1025a7767a19f64a108211",
+      "sha256": "e0539ebc35197dbac5cab4d45104a276f1fe4f9fae1025a7767a19f64a108211"
+    },
+    "qualification_granted": true,
+    "release_source": "1dcadf472e1dc7b8424eda7f8a16aa008c9b3a0d",
+    "release_tag": "blue-q38-a2-v1-candidate-20261202-r6",
+    "release_chain": {
+      "path": "originals/f8cda8e18e705cd5f4aa45445b5b9514073d973af4846e2aed33849ffbb89a44",
+      "sha256": "f8cda8e18e705cd5f4aa45445b5b9514073d973af4846e2aed33849ffbb89a44"
+    },
+    "deployment_id": "05bc23e21b4c4e5d2e12569c5b3d36e161cebbb8425198de106c1cf1ba4405f6",
+    "deployment_identity": "Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens16 / TP2",
+    "admission_record_sha256": "fbe3da46f7f1c797281833a01c7a49e4f9e62cc33b2ff3532b75e414c8340dcc",
+    "validated_range": {
+      "image_grid": null,
+      "max_context": 1024,
+      "max_num_seqs": 1,
+      "max_tokens": 16,
+      "single_chunk": true
+    },
+    "range": {
+      "max_context": 8192,
+      "max_tokens": 8190,
+      "max_num_seqs": 1,
+      "single_chunk": false,
+      "image_grid": null
+    },
+    "registration_sha256": "7ea65303ad93bc988b886121ec8155917708e14b6afae5b4fcc58e9cfbadfa6f"
+  },
+  "warnings": [
+    "该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。",
+    "已验证范围：上下文 1024、生成 16 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。"
+  ],
+  "applicability": "AVAILABLE",
+  "applicability_label": "可用",
+  "resolved_targets": [
+    "tensor_model_parallel_all_reduce"
+  ],
+  "resolved_target_count": 1,
+  "census": {
+    "path": "originals/2bb8755d1587f59cb14beffc65b87b48b84eebc9f325776ec74a24b340cadedc",
+    "sha256": "2bb8755d1587f59cb14beffc65b87b48b84eebc9f325776ec74a24b340cadedc"
+  }
+}

@@ -26,18 +26,23 @@ def write(p, value):
 def store(p, value): write(p, json.dumps(value, ensure_ascii=False, indent=2)+'\n')
 def width(s): return sum(0 if unicodedata.combining(c) else 2 if unicodedata.east_asian_width(c) in 'WF' else 1 for c in s)
 def clip(s, n):
-    s = re.sub(r'[\x00-\x1f\x7f]', ' ', str(s))
+    s = spaced(re.sub(r'[\x00-\x1f\x7f]', ' ', str(s)))
     if width(s) <= n: return s
     out = ''
     for c in s:
         if width(out+c) > n-3: break
         out += c
     return out+'...'
-def field(k, v): return ('  '+k+':'+' '*(13-width(k)) if k else ' '*16)+str(v)
+def spaced(s):
+    s=re.sub(r'([\u4e00-\u9fff])([A-Za-z0-9])',r'\1 \2',str(s))
+    return re.sub(r'([A-Za-z0-9])([\u4e00-\u9fff])',r'\1 \2',s)
+def field(k, v):
+    k=spaced(k)
+    return ('  '+k+'：'+' '*max(0,16-width(k)) if k else ' '*20)+spaced(v)
 def number(v): return f'{v:,}' if type(v) is int else '未提供'
-def decimal(v): return f'{v:.6g}' if type(v) in (int,float) else '未提供'
+def decimal(v): return f'{v:,.6g}' if type(v) in (int,float) else ''
 def body(v): return v.get('result') or v.get('recovery') or v
-def counters(c): return '施加 '+number(c.get('applied'))+' / 改变 '+number(c.get('changed'))+' / 失败 '+number(c.get('failed'))
+def counters(c): return '施加 '+number(c.get('applied'))+'；改变 '+number(c.get('changed'))+'；失败 '+number(c.get('failed'))
 def coverage(v): return '、'.join(str(x['row']) for x in v.get('coverage',[])) or '未提供'
 
 def targets(v):
@@ -55,12 +60,12 @@ def layer_span(ns):
     if len(ns)==1:return str(ns[0])
     steps={b-a for a,b in zip(ns,ns[1:])}
     if len(steps)==1:
-        step=steps.pop();return f'{ns[0]}–{ns[-1]}'+(f'，间隔{step}' if step!=1 else '')
+        step=steps.pop();return f'{ns[0]}–{ns[-1]}'+(f'，间隔 {step}' if step!=1 else '')
     return '、'.join(map(str,ns))
 
 def range_text(r):
-    if not r:return '未提供'
-    return '上下文 '+str(r.get('max_context','未提供'))+' / 生成 '+str(r.get('max_tokens','未提供'))+' token / '+str(r.get('max_num_seqs','未提供'))+' 序列'
+    if not r:return ''
+    return '；'.join(t for k,t in [('max_context','上下文 '+number(r.get('max_context'))),('max_tokens','生成 '+number(r.get('max_tokens'))+' token'),('max_num_seqs',number(r.get('max_num_seqs'))+' 序列')] if k in r)
 
 def total_state(s):
     rows=s.get('ranks',[]);cs=s.get('counts',{});total=cs.get('known_rank_total',{})
@@ -95,15 +100,16 @@ def render(action, v, *, name=None, seconds=None, marker=None, context=None):
             elif line in stage_map and stage_map[line]!=last:
                 last=stage_map[line];result.append('[阶段] '+last)
         return '\n'.join(result)+'\n'
-    time_text=f'{seconds:.1f} 秒' if seconds is not None else '耗时未提供'
+    time_text=f'  {seconds:.1f} 秒' if seconds is not None else ''
     lines=[]
-    def head(status,obj=name):lines.append(f'[{"FAIL" if status in ("被拒绝","恢复未证实") else "UNKNOWN" if status=="状态未知" else "OK"}] {status}  {obj}  {time_text}')
-    def f(k,value):lines.append(field(k,value))
+    def head(status,obj=name):lines.append(f'[{"FAIL" if status in ("被拒绝","恢复未证实") else "UNKNOWN" if status=="状态未知" else "OK"}] {status}  {obj}{time_text}')
+    def f(k,value):
+        if value and ('未提供' not in str(value) or k=='元素级统计'):lines.append(field(k,value))
     next_command=f'dcat "query {name}"'
     if v.get('exit_code',0):
         head('被拒绝' if v['exit_code']==4 else '状态未知')
         f('原因',str(v.get('error','错误码未提供')))
-        f('影响','状态改动/服务可用性未提供，不能推断无写入')
+        f('影响','状态改动和服务可用性待核对')
         f('处理','保留原件；核对服务状态和审计，勿自动重试注入')
         next_command='dcat "query fault"'
     elif 'sessions' in v:
@@ -111,7 +117,7 @@ def render(action, v, *, name=None, seconds=None, marker=None, context=None):
         head('状态未知' if unknown else '可用','全会话')
         for r in unknown:f('状态未知',r['mechanism']+' / '+str(r.get('reason','原因未提供')))
         for r in v['sessions']:
-            if r.get('state')=='ACTIVE':f('已开启',r['mechanism']+' / owner '+clip(r.get('owner'),12)+' / 代际 '+str(r.get('generation','未提供')))
+            if r.get('state')=='ACTIVE':f('已开启',r['mechanism']+' / owner '+clip(r.get('owner'),12)+'；代际 '+str(r.get('generation','未提供')))
         if not unknown and not any(r.get('state')=='ACTIVE' for r in v['sessions']):f('活动会话','无（索引内会话均已确认关闭）')
         next_command='dcat "list fault"'
     elif action=='list':
@@ -128,30 +134,38 @@ def render(action, v, *, name=None, seconds=None, marker=None, context=None):
         head('可用' if v.get('applicability')=='AVAILABLE' else '不可用')
         desc=(w[1] if w else str(v.get('semantic_role','说明未提供')))
         kind=(w[2] if w else '覆盖类型未提供')
-        f('作用',clip(desc+' '+kind,84))
+        f('作用',clip(desc+' '+kind,80))
         t=targets(v);ns=t['layers'];gs=list(t['groups'].items());gtext=' · '.join(k+' '+str(n) for k,n in gs[:5])
         if len(gs)>5:gtext+=' · 其他 '+str(sum(n for k,n in gs[5:]))
-        f('登记目标',f'{number(t["total"])} 个（非命中）/ {len(ns)} 层（{layer_span(ns)}）/ 库行 {coverage(v)}' if t['total'] is not None else '未提供（非实际命中）')
+        f('登记目标',f'{number(t["total"])} 个；{len(ns)} 层（{layer_span(ns)}）；库行 {coverage(v)}' if t['total'] is not None else '')
         # Each group and its number remains intact. Fold into up to two rows.
         chunks=[];current=''
         for group in gtext.split(' · '):
-            if current and width(current+' · '+group)>84:chunks.append(current);current=group
+            if current and width(current+' · '+group)>80:chunks.append(current);current=group
             else:current=(current+' · '+group).strip(' · ')
         if current:chunks.append(current)
         for j,chunk in enumerate(chunks[:2]):f('模块' if j==0 else '',chunk)
-        if t['outside']:f('非层目标',clip(' · '.join(t['outside']),84))
-        deployment=reg.get('deployment_identity','部署身份未提供')
-        f('本部署',clip(('正式登记' if reg.get('implementation_status')=='FORMAL_PASS' else '资格未提供')+' / '+deployment,84))
+        if t['outside']:f('非层目标',clip(' · '.join(t['outside']),80))
+        deployment=reg.get('deployment_identity','')
+        parts=deployment.split(' / ')
+        if len(parts)==5:
+            hardware,version,cann,profile,tp=parts
+            hardware=hardware.replace('Ascend','Ascend ')
+            version='.'.join(version.split('+')[0].split('.')[:2])
+            deployment=f'{hardware} · vLLM-Ascend {version} · CANN {cann}'
+            deployment+=' · '+context['model_label'] if context.get('model_label') else ''
+            deployment+=' · '+tp
+        f('部署',deployment)
         f('已验证范围',range_text(reg.get('validated_range')))
-        f('服务容量',range_text(reg.get('range'))+'；当前请求是否超范围未提供')
-        f('效果/限制',clip('NLL/PPL或回答；以实际证据为准；'+(w[3] if w else '未提供'),84))
+        f('服务容量',range_text(reg.get('range')))
+        f('效果展示',context.get('display') or 'NLL/PPL 与回答对比')
         next_command=f'dcat "inject {name}"'
     elif action=='inject':
         head('已开启' if s.get('enabled') is True else '状态未知')
-        f('会话','owner '+clip(s.get('owner','未提供'),24)+' / 代际 '+str(v.get('presentation',{}).get('generation','未提供')))
-        f('请求','等待符合条件的请求；尚无业务命中证据')
-        f('范围','已验证范围见show；服务容量不代表已验收范围')
-        f('提示','先发送推理请求，再查询调用；用完clean')
+        f('会话','owner '+clip(s.get('owner','未提供'),24)+'；代际 '+str(v.get('presentation',{}).get('generation','未提供')))
+        f('请求','等待符合条件的推理请求')
+        canary=v.get('presentation',{}).get('request_counts',{}).get('canary')
+        if type(canary) is int:f('金丝雀基线',f'{canary:,} 次')
     elif action in ('query','clean'):
         known,total=total_state(s);proof=s.get('recovery') or {};ar=v.get('audit',{}).get('ranks',[])
         zero=len(ar)==2 and {r.get('rank') for r in ar}=={0,1} and all(r.get(k)==0 for r in ar for k in ('leases','owners','bindings','wrappers'))
@@ -159,44 +173,44 @@ def render(action, v, *, name=None, seconds=None, marker=None, context=None):
         bad=s.get('anomalous_ranks') or s.get('first_failure') or not known
         head(('已关闭' if restored else '恢复未证实') if action=='clean' else ('状态未知' if bad else '已开启' if s.get('enabled') else '已关闭'))
         if action=='clean':
-            f('恢复','字节 '+('已恢复' if proof.get('bytes_restored') else '未证实')+' / 金丝雀 '+('一致' if proof.get('canary_exact') else '未证实'))
-            f('审计','rank0、rank1资源为0；可以继续服务' if restored else '恢复证明不完整；暂停新流量，保留审计原件')
+            f('恢复','字节 '+('已恢复' if proof.get('bytes_restored') else '未证实')+'；金丝雀 '+('一致' if proof.get('canary_exact') else '未证实'))
+            f('审计','rank 0、rank 1 资源为 0' if restored else '恢复证明不完整；暂停新流量，保留审计原件')
         else:
-            f('原因' if bad else '会话',reason_text(s) if bad else 'owner '+clip(s.get('owner','未提供'),24)+' / 代际 '+str(v.get('presentation',{}).get('generation','未提供')))
+            f('原因' if bad else '会话',reason_text(s) if bad else 'owner '+clip(s.get('owner','未提供'),24)+'；代际 '+str(v.get('presentation',{}).get('generation','未提供')))
             c=v.get('presentation',{}).get('request_counts')
-            f('请求来源',f'业务 {number(c.get("business"))} / 测量 {number(c.get("measurement"))} / 金丝雀 {number(c.get("canary"))}（分别计数）' if c else '未提供；历史请求总数不能拆成三类')
-        for r in s.get('ranks',[]):f('rank'+str(r.get('rank'))+' 调用',counters(r.get('counters',{})) if r.get('state')=='KNOWN' else '状态未知；不按0次计')
-        f('合计调用',counters(total)+'（跨rank，非请求数）' if known else '状态未知；不以已知rank代替全组')
+            f('请求来源',f'业务 {number(c.get("business"))}；测量 {number(c.get("measurement"))}；金丝雀 {number(c.get("canary"))}' if c else '')
+        for r in s.get('ranks',[]):f('rank '+str(r.get('rank'))+' 调用',counters(r.get('counters',{})) if r.get('state')=='KNOWN' else '状态未知')
+        f('合计调用',counters(total)+'（调用次数，非请求数）' if known else '状态未知')
         if action=='query':
             recent=(s.get('recent_requests') or [{}])[-1]
-            f('最近请求',str(recent['request_id'])+' / 施加 '+number(recent.get('coverage',{}).get('applied'))+' 次' if recent.get('request_id') else 'ID/调用数未提供'+('；仅有序号 '+str(recent['request_number']) if 'request_number' in recent else ''))
+            f('最近请求',str(recent['request_id'])+'；施加 '+number(recent.get('coverage',{}).get('applied'))+' 次' if recent.get('request_id') else '#'+str(recent['request_number']) if 'request_number' in recent else '')
             snap=s.get('persistent_snapshot') or {}
             for r in snap.get('ranks',[]):
                 b=r.get('bytes');limit=snap.get('limit_bytes')
-                text=f'rank{r["rank"]} {b/1048576:.2f} MiB / {limit/1048576:g} MiB ({100*b/limit:.2f}%)' if type(b) is int and type(limit) is int and limit>0 else '大小或上限未提供'
-                f('警告快照' if snap.get('warning') or snap.get('exceeded') else '快照',text+('；先clean' if snap.get('warning') or snap.get('exceeded') else ''))
-            f('元素级统计','本版未提供；数值效果见dcatpfi-effect report')
-        next_command=f'dcat "show {name}"' if action=='clean' and restored else f'dcat "clean {name}"' if action=='query' and not bad else f'dcat "query {name}"'
+                text=f'rank {r["rank"]}：{b/1048576:.2f} MiB / {limit/1048576:g} MiB（{100*b/limit:.2f}%）' if type(b) is int and type(limit) is int and limit>0 else ''
+                f('警告快照' if snap.get('warning') or snap.get('exceeded') else '快照',text+('；先 clean' if snap.get('warning') or snap.get('exceeded') else ''))
+            f('元素级统计','本版未提供')
+        next_command='可继续服务' if action=='clean' and restored else f'dcat "clean {name}"' if action=='query' and not bad else f'dcat "query {name}"'
     elif action=='report':
-        res=v.get('result',v);m=res.get('summary',{});head('可用',m.get('mechanism',name))
-        f('ΔNLL / PPL',decimal(m.get('delta_nll_mean'))+' / '+decimal(m.get('ppl_ratio'))+'（6位有效数字）')
-        f('非有限logits',number(m.get('nonfinite_count'))+' 个（rank局部logits合计，非注入元素数）')
+        res=v.get('result',v);m=res.get('summary',{});head('效果报告',m.get('mechanism',name))
+        f('ΔNLL / PPL 比值',decimal(m.get('delta_nll_mean'))+' / '+decimal(m.get('ppl_ratio')))
+        f('非有限 logits',number(m.get('nonfinite_count'))+' 个')
         questions=res.get('record',{}).get('questions',{})
         items=questions.get('questions') if isinstance(questions,dict) else questions
-        f('测量题数',(str(len(items))+' 题' if isinstance(items,list) else '未提供')+' / 与故障请求总数分开统计')
-        f('回答',('有变化' if m.get('text_changed') else '文本相同')+'；短输出有截断，不能判定完整回答正确性')
-        f('解释','负ΔNLL仅称变化，不称退化；本报告不新增资格')
-        ce=res.get('control_evidence',{});f('证据',clip(ce.get('path','未提供'),84));f('证据SHA256',ce.get('sha256','未提供'))
-        next_command=f'dcat "query {name}"'
+        f('测量题数',str(len(items))+' 题' if isinstance(items,list) else '')
+        if isinstance(items,list) and type(m.get('text_changed')) is bool:f(f'原 {len(items)} 题测量回答','有变化' if m['text_changed'] else '无变化')
+        if type(m.get('delta_nll_mean')) in (int,float) and m['delta_nll_mean']<0:f('说明','变化不等于退化')
+        ce=res.get('control_evidence',{});f('证据',clip(ce.get('path','未提供'),80));f('证据SHA256',ce.get('sha256','未提供'))
+        next_command=None
     elif action=='startup':
         head('可用','服务就绪（历史原件）');f('API',context.get('api_ready','未提供'));f('故障控制',context.get('control_ready','未提供'))
         f('profile',context.get('profile','未提供'))
         caps=v.get('capabilities',{});ranks=sorted({c['rank'] for rs in caps.values() for c in rs if 'rank' in c});f('已响应rank','、'.join(map(str,ranks)) or '未提供')
         f('可用机制',str(len(caps))+' 个（各机制rank原件见详情）')
-        f('日志',clip(context.get('log','未提供'),84));next_command='dcat "list fault"'
+        f('日志',clip(context.get('log','未提供'),80));next_command='dcat "list fault"'
     else:raise ValueError(action)
-    f('下一步',next_command)
-    lines.append('JSON_FILE='+marker if marker else '  详情:       原件未提供机器路径；见样张来源索引')
+    if next_command:f('下一步',next_command)
+    if marker:lines.append('JSON_FILE='+marker)
     return '\n'.join(lines)+'\n'
 
 def decode_embedded(path):
@@ -214,7 +228,7 @@ def main():
     metadata=read(ROOT/'dcatpfi_tools/metadata.json')['mechanisms'];meta={m['mechanism']:m for m in metadata}
     names=[r['mechanism'] for r in read(ROOT/'docs/worker_core_v1/q38_a2_full_20261201/environment-applicability-49.json')['rows']]
     assert len(names)==49 and set(names)==set(WORDS),(len(names),set(names)^set(WORDS))
-    typical={r['row']:r for r in read(R3/'demo/typical-rows.json')['rows']}
+    typical={r['row']:r for r in read(OUT/'corrected-demo/typical-rows.json')['rows']}
     descriptions=[]
     for name in names:
         title,description,kind,limits=WORDS[name];m=meta[name];cov=m['coverage'];row=cov[0]['row'];demo=typical.get(row,{})
@@ -226,6 +240,8 @@ def main():
     for d in descriptions:md.append('|'+ '|'.join([d['mechanism'],'、'.join(str(x['row']) for x in d['coverage']),d['title']+'：'+d['description'],d['location'],d['kind'],d['display'],d['limits']])+'|')
     write(OUT/'descriptions.md','\n'.join(md)+'\n')
     def sample(label,action,v,source,*,name=None,seconds=None,marker=None,context=None,kind='REAL_ORIGINAL',join=None):
+        if not marker and action!='progress':
+            record=OUT/'records'/(label+'.json');store(record,v);marker=str(record.resolve())
         before=json.dumps(v,sort_keys=True);text=render(action,v,name=name,seconds=seconds,marker=marker,context=context)
         assert before==json.dumps(v,sort_keys=True),'SOURCE_MUTATED'
         path=OUT/'samples'/(label+'.txt');write(path,text)
@@ -235,13 +251,16 @@ def main():
             max_body_columns=max(width(x) for x in text.splitlines() if not x.startswith('JSON_FILE=')),machine_path_columns=max([width(x) for x in text.splitlines() if x.startswith('JSON_FILE=')]+[0])))
     def ref(p):return dict(path=Path(p).relative_to(ROOT).as_posix(),sha256=sha(p))
     for d in sorted((R3/'evidence/window1').glob('row-*')):
-        run=read(d/'run.json');row=run['row'];name=run['mechanism']
+        run=read(d/'run.json');name=run['mechanism'];row=30 if name in ('18.variance_under4','18.variance_over4') else run['row']
         for action in ['show','inject','query','clean','measurement-report']:
             v=read(d/(action+'.json'));timing=next((x['seconds'] for x in run['commands'] if x['label']==action),None)
             marker=next((x[10:] for x in (d/(action+'.stdout')).read_text(encoding='utf8').splitlines() if x.startswith('JSON_FILE=')),None)
-            sample(f'r3-row{row}-{action}','report' if action=='measurement-report' else action,v,ref(d/(action+'.json')),name=name,seconds=timing,marker=marker,join=ref(d/'run.json'))
+            if action=='measurement-report':
+                args=next(x['args'] for x in run['commands'] if x['label']==action)
+                marker=args[args.index('--output')+1]
+            sample(f'r3-row{row}-{action}','report' if action=='measurement-report' else action,v,ref(d/(action+'.json')),name=name,seconds=timing,marker=marker,join=ref(d/'run.json'),context={'model_label':'Qwen3.8-27B W8A8','model_label_source':'负责人确认的本组合名称（2026-12-04补充）'} if action=='show' else None)
         show=read(d/'show.json');query=read(d/'query.json');clean=read(d/'clean.json')
-        facts.append(dict(row=row,mechanism=name,targets=targets(show),ranks=query['result']['ranks'],total=query['result']['counts'],recent=query['result']['recent_requests'][-1],query_snapshot=query['result'].get('persistent_snapshot'),clean_snapshot=clean['recovery'].get('persistent_snapshot'),source=[ref(d/(n+'.json')) for n in ('show','query','clean')]))
+        facts.append(dict(row=row,original_artifact_row=run['row'],mechanism=name,targets=targets(show),ranks=query['result']['ranks'],total=query['result']['counts'],recent=query['result']['recent_requests'][-1],query_snapshot=query['result'].get('persistent_snapshot'),clean_snapshot=clean['recovery'].get('persistent_snapshot'),source=[ref(d/(n+'.json')) for n in ('show','query','clean')]))
     archive=R3/'evidence/window1/final-originals.tar.gz'
     with tarfile.open(archive) as t:
         listing=json.load(t.extractfile('reader-list.json'));ready=json.load(t.extractfile('service/ready.json'))
@@ -274,7 +293,7 @@ def main():
     store(OUT/'facts.json',facts);store(OUT/'sample-index.json',dict(status='PREVIEW_AWAIT_OWNER_APPROVAL',r2_cases=r2cases,samples=entries))
     violations=[dict(sample=e['sample'],lines=e['line_count'],columns=e['max_body_columns']) for e in entries if e['max_body_columns']>100 or e['action'] not in ('list','startup','progress') and e['line_count']>12]
     store(OUT/'layout-check.json',dict(status='PASSED' if not violations else 'REVIEW_REQUIRED',samples=len(entries),r2_cases=r2cases,violations=violations,long_machine_paths=[e['sample'] for e in entries if e['machine_path_columns']>100],production_files_changed=False))
-    preview=['# r4离线样张（待确认）','','这不是已安装的r4输出。所有数字由原件直接派生；合成失败场景单独标注，不算NPU证据。JSON_FILE沿用原运行路径，当前副本位置和SHA见sample-index.json。','','[规范](../cli-output-style.md) · [49项说明表](descriptions.md) · [逐项统计事实](facts.json) · [来源与SHA](sample-index.json)','','## 需要一起确认的口径','','- 保留JSON_FILE机器尾行；长绝对路径不截断，单独豁免100列。','- row7说明改为投影输入幅值扰动，不把增益说成token贡献置零。','- row14的query快照为1.79MiB，不能拿clean的3.57MiB替换。','- 公共18的方差档对应库行30；reuse不称为原机理。','','## 样张']
+    preview=['# r4 离线样张修订版（待确认）','','样张总数 88，其中 4 份为标明来源的合成失败夹具。其余来自 r2/r3 原件或真实日志；这不是已安装的 r4 输出。JSON_FILE 指向原运行 JSON 路径；旧输出或夹具没有该路径时，指向本地生成的 JSON 副本。来源和 SHA 见 sample-index.json。','','[规范](../cli-output-style.md) · [49 项说明表](descriptions.md) · [逐项统计事实](facts.json) · [来源与 SHA](sample-index.json) · [行号勘误](row-number-errata.md)','','## 本轮修改','','- 库行 18 为 18.api_half；方差两档归库行 30。原件路径不改名，样张按正确库行命名。','- 报告标明“原 4 题测量回答”，不与截图排序题混用；报告在 clean 后执行。','- 去掉重复口径和缺失值占位；保留状态未知和恢复未证实等必要结论。','- query 保留逐 rank 调用、合计、快照；元素级统计仍写“本版未提供”。','- 绝对路径保持完整，JSON_FILE 机器尾行可超 100 列，正文仍限 100 列。','','## 样张']
     for e in entries:
         if e['kind']=='REAL_R2_ORIGINAL_REPLAY':continue
         preview+=['',f'### {e["sample"]} — {e["kind"]}','','```text',(OUT/e['sample']).read_text(encoding='utf8').rstrip(),'```']

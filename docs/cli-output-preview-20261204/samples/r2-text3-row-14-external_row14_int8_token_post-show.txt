@@ -1,10 +1,10 @@
-[OK] 可用  external.row14_int8_token_post  耗时未提供
-  作用:         以逐token尺度对写入K缓存的值做INT8量化变换。 复用能力；KV量化变体
-  登记目标:     16 个（非命中）/ 16 层（3–63，间隔4）/ 库行 14
-  模块:         self_attn.attn 16
-  本部署:       正式登记 / Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
-  已验证范围:   上下文 1024 / 生成 4 token / 1 序列
-  服务容量:     上下文 8192 / 生成 8190 token / 1 序列；当前请求是否超范围未提供
-  效果/限制:    NLL/PPL或回答；以实际证据为准；使用旋转后尺度；仅全注意力层、按页代际恢复
-  下一步:       dcat "inject external.row14_int8_token_post"
-  详情:       原件未提供机器路径；见样张来源索引
+[OK] 可用  external.row14_int8_token_post
+  作用：            以逐 token 尺度对写入 K 缓存的值做 INT8 量化变换。 复用能力；KV 量化变体
+  登记目标：        16 个；16 层（3–63，间隔 4）；库行 14
+  模块：            self_attn.attn 16
+  部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · TP2
+  已验证范围：      上下文 1,024；生成 4 token；1 序列
+  服务容量：        上下文 8,192；生成 8,190 token；1 序列
+  效果展示：        NLL/PPL 与回答对比
+  下一步：          dcat "inject external.row14_int8_token_post"
+JSON_FILE=D:\DemonCATPFI\worktrees\fault28-native-fa-publish\demoncatpfi\.publish\blue-p5-b1-r3-20261204\docs\cli-output-preview-20261204\records\r2-text3-row-14-external_row14_int8_token_post-show.json

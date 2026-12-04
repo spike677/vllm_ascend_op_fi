@@ -1,11 +1,11 @@
-[OK] 可用  external.module_input_gain  耗时未提供
-  作用:         改变投影模块输入幅值，观察下游量化与推理变化。 现象代理
-  登记目标:     304 个（非命中）/ 64 层（0–63）/ 库行 7
-  模块:         mlp.down_proj 64 · mlp.gate_up_proj 64 · linear_attn.in_proj_ba 48
-                linear_attn.in_proj_qkvz 48 · linear_attn.out_proj 48 · 其他 32
-  本部署:       正式登记 / Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
-  已验证范围:   上下文 1024 / 生成 4 token / 1 序列
-  服务容量:     上下文 8192 / 生成 8190 token / 1 序列；当前请求是否超范围未提供
-  效果/限制:    NLL/PPL或回答；以实际证据为准；不是token贡献置零，也不复现MoE超容量根因
-  下一步:       dcat "inject external.module_input_gain"
-  详情:       原件未提供机器路径；见样张来源索引
+[OK] 可用  external.module_input_gain
+  作用：            改变投影模块输入幅值，观察下游量化与推理变化。 现象代理
+  登记目标：        304 个；64 层（0–63）；库行 7
+  模块：            mlp.down_proj 64 · mlp.gate_up_proj 64 · linear_attn.in_proj_ba 48
+                    linear_attn.in_proj_qkvz 48 · linear_attn.out_proj 48 · 其他 32
+  部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · TP2
+  已验证范围：      上下文 1,024；生成 4 token；1 序列
+  服务容量：        上下文 8,192；生成 8,190 token；1 序列
+  效果展示：        NLL/PPL 与回答对比
+  下一步：          dcat "inject external.module_input_gain"
+JSON_FILE=D:\DemonCATPFI\worktrees\fault28-native-fa-publish\demoncatpfi\.publish\blue-p5-b1-r3-20261204\docs\cli-output-preview-20261204\records\r2-text3-row-7-external_module_input_gain-show.json

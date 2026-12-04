@@ -1,4 +1,6 @@
-# 库行 18：18.variance_under4
+# 库行 18：18.api_half
+
+本项尚未在 r3 截图版本演示；请先确认当前部署已配置 `18.api_half`，不可借用方差档 socket 或原件。
 
 profile：`text_1024_tokens4`。手动截图命令；当前实跑结果单独记录，不把既有证据写成此次截图完成。
 
@@ -13,7 +15,7 @@ cat > "$OUT/request.json" <<'JSON'
   "prompt": "Sort 3, 1, 2 in ascending order. Reply with only the numbers.",
   "temperature": 0,
   "seed": 42,
-  "max_tokens": 32
+  "max_tokens": 4
 }
 JSON
 sha256sum "$OUT/request.json"
@@ -40,7 +42,7 @@ verify_row_restoration() {
 **故障模式**
 
 ```sh
-dcat "show 18.variance_under4"
+dcat "show 18.api_half"
 ```
 
 **基线回答**
@@ -54,13 +56,13 @@ curl --silent --show-error --unix-socket /opt/dcatpfi-r3/evidence/text-current/s
 **测量基线**
 
 ```sh
-dcatpfi-effect baseline 18.variance_under4 --output "$OUT/measurement-baseline.json"
+dcatpfi-effect baseline 18.api_half --output "$OUT/measurement-baseline.json"
 ```
 
 **注入命令**
 
 ```sh
-dcat "inject 18.variance_under4"
+dcat "inject 18.api_half"
 ```
 
 **故障回答**
@@ -80,19 +82,19 @@ npu-smi info
 **测量故障**
 
 ```sh
-dcatpfi-effect measure 18.variance_under4 --output "$OUT/measurement-measure.json"
+dcatpfi-effect measure 18.api_half --output "$OUT/measurement-measure.json"
 ```
 
 **查询**
 
 ```sh
-dcat "query 18.variance_under4"
+dcat "query 18.api_half"
 ```
 
 **清除**
 
 ```sh
-dcat "clean 18.variance_under4"
+dcat "clean 18.api_half"
 ```
 
 **健康回答**
@@ -106,7 +108,7 @@ curl --silent --show-error --unix-socket /opt/dcatpfi-r3/evidence/text-current/s
 **NLL / PPL 七项摘要**
 
 ```sh
-dcatpfi-effect report 18.variance_under4 --output "$OUT/measurement-report.json"
+dcatpfi-effect report 18.api_half --output "$OUT/measurement-report.json"
 ```
 
 **恢复证明**
@@ -115,6 +117,6 @@ dcatpfi-effect report 18.variance_under4 --output "$OUT/measurement-report.json"
 
 截图：故障模式、inject、npu-smi、基线/故障/恢复三张回答、NLL/PPL 和 clean。命令失败时保留原件，已注入的按标准 clean；恢复未证明时停止新流量，不继续下一行。
 
-32-token 回答属于沿用 r1 的研究演示；原 4 题测量每题 4 token，不扩大登记资格。
+本项每题生成 4 token；P5-B 正式通过与本轮截图实跑分别记录。
 
 截图以标准 JSON 响应为原件；请求参数和 dcat 命令不变。自动演练的 text/plain 原件另行保留，不能把响应投影格式差异写成推理行为变化。使用约束见 ../r2-use-constraints.md。

@@ -1,0 +1,742 @@
+{
+  "schema": "dcat.demo.row_plan.v1",
+  "rows": [
+    {
+      "row": 1,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "不执行",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 2,
+      "mechanism": "external.row2_faulty_requant",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 3,
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 4,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "不执行",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 5,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "不执行",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 6,
+      "mechanism": "external.row6_rope_clip4096",
+      "profile": "text_8192_tokens4",
+      "display": "回答对比及命中/恢复证据",
+      "reason": "本 profile 当前没有 NLL/PPL 测量；短回答是否变化见 answer_changed，不以命中计数代替效果。",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "answer_changed": true,
+      "measurement": null,
+      "evidence_review": "reports/",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED"
+    },
+    {
+      "row": 7,
+      "mechanism": "external.module_input_gain",
+      "profile": "text_1024_tokens4",
+      "display": "NLL/PPL 与回答对比",
+      "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
+      "status": "R3_A2_DISPLAY_AND_R2_NUMERICAL_EXACT",
+      "answer_changed": false,
+      "measurement": {
+        "mechanism": "external.module_input_gain",
+        "owner": "worker-group-6bf9d8a59426445eb7eb51d995810162",
+        "delta_nll_mean": 0.02862421145233061,
+        "ppl_ratio": 1.029037821178877,
+        "nll_reason": null,
+        "forced_decode_positions": 24,
+        "kl": {
+          "mean": 0.018428483636059857,
+          "maximum": 0.14042836243990012,
+          "positions": 32
+        },
+        "js": {
+          "mean": 0.004351499106632606,
+          "maximum": 0.031352155760864385,
+          "positions": 32
+        },
+        "top1_agreement": 0.9375,
+        "reference_token_fault_rank_median": 1.0,
+        "relative_l2": {
+          "mean": 0.1264597854030477,
+          "maximum": 0.2401914151870709,
+          "positions": 32
+        },
+        "nonfinite_count": 0,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": null,
+        "first_divergent_token": 3,
+        "text_changed": true,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 3,
+          "MATCHES_FIXED_ANSWER": 1
+        },
+        "api_prompt_nll": {
+          "baseline_mean": null,
+          "fault_mean": null,
+          "delta_mean": null,
+          "positions": 0,
+          "reason": "API_PROMPT_NOT_COLLECTED"
+        },
+        "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "evidence_review": "reports/",
+      "case_name": "MLP 贡献变化（现象代理）",
+      "qualification_boundary": "现象代理，不宣称原机理复现",
+      "result_annotation": "现象代理；本次原件已审查，具体效果见报告",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED",
+      "evidence": "docs/a2-review.json"
+    },
+    {
+      "row": 8,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "转V4",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 9,
+      "mechanism": "external.quant_result_saturation",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 10,
+      "mechanism": "quant.batch_shared_scale",
+      "profile": "text_1024_batch8_tokens4",
+      "display": "回答对比及命中/恢复证据",
+      "reason": "本 profile 当前没有 NLL/PPL 测量；短回答是否变化见 answer_changed，不以命中计数代替效果。",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "answer_changed": true,
+      "measurement": null,
+      "evidence_review": "reports/",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED"
+    },
+    {
+      "row": 11,
+      "mechanism": "11.faulty_requant_half",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 12,
+      "mechanism": "external.row12_lm_head_weight",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 13,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "转V4",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 14,
+      "mechanism": "external.row14_int8_token_post",
+      "profile": "text_1024_tokens4",
+      "display": "NLL/PPL 与回答对比",
+      "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
+      "status": "R3_A2_DISPLAY_AND_R2_NUMERICAL_EXACT",
+      "answer_changed": false,
+      "measurement": {
+        "mechanism": "external.row14_int8_token_post",
+        "owner": "worker-group-6dbf28a73071400ab91dde187bdcfc0f",
+        "delta_nll_mean": -0.08012249440808956,
+        "ppl_ratio": 0.9230032767215296,
+        "nll_reason": null,
+        "forced_decode_positions": 24,
+        "kl": {
+          "mean": 0.029407803901232557,
+          "maximum": 0.2144827093137959,
+          "positions": 32
+        },
+        "js": {
+          "mean": 0.006558308036830505,
+          "maximum": 0.048949273418030056,
+          "positions": 32
+        },
+        "top1_agreement": 1,
+        "reference_token_fault_rank_median": 1.0,
+        "relative_l2": {
+          "mean": 0.15944918545487613,
+          "maximum": 0.5577974619192628,
+          "positions": 32
+        },
+        "nonfinite_count": 0,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": null,
+        "first_divergent_token": null,
+        "text_changed": false,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 3,
+          "MATCHES_FIXED_ANSWER": 1
+        },
+        "api_prompt_nll": {
+          "baseline_mean": null,
+          "fault_mean": null,
+          "delta_mean": null,
+          "positions": 0,
+          "reason": "API_PROMPT_NOT_COLLECTED"
+        },
+        "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "evidence_review": "reports/",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED",
+      "evidence": "docs/a2-review.json"
+    },
+    {
+      "row": 15,
+      "mechanism": "15.alias_detach",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "别名断开有不确定性，保留真实命中与恢复；不要求fault数值重复",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 16,
+      "mechanism": "external.conv3d_compute_downcast",
+      "profile": "vision_deterministic_64_tokens4",
+      "display": "NLL/PPL 与回答对比",
+      "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "answer_changed": false,
+      "measurement": {
+        "mechanism": "external.conv3d_compute_downcast",
+        "owner": "worker-group-5c83ecaeb08f4011b271cfe480718751",
+        "delta_nll_mean": 0.04248735382765702,
+        "ppl_ratio": 1.0434028612378379,
+        "nll_reason": null,
+        "forced_decode_positions": 24,
+        "kl": {
+          "mean": 0.06378519324117607,
+          "maximum": 0.455679973786565,
+          "positions": 32
+        },
+        "js": {
+          "mean": 0.014101821562100277,
+          "maximum": 0.1368704819287764,
+          "positions": 32
+        },
+        "top1_agreement": 1,
+        "reference_token_fault_rank_median": 1.0,
+        "relative_l2": {
+          "mean": 0.35687865482356973,
+          "maximum": 0.7367586920688929,
+          "positions": 32
+        },
+        "nonfinite_count": 0,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": null,
+        "first_divergent_token": null,
+        "text_changed": false,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 4
+        },
+        "api_prompt_nll": {
+          "baseline_mean": null,
+          "fault_mean": null,
+          "delta_mean": null,
+          "positions": 0,
+          "reason": "API_PROMPT_NOT_COLLECTED"
+        },
+        "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "evidence_review": "reports/",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED"
+    },
+    {
+      "row": 17,
+      "mechanism": "17.spatial_padding",
+      "profile": "vision_deterministic_64_tokens4",
+      "display": "NLL/PPL 与回答对比",
+      "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "answer_changed": false,
+      "measurement": {
+        "mechanism": "17.spatial_padding",
+        "owner": "worker-group-d75fa46bb0f641aea46891136d6988e0",
+        "delta_nll_mean": 0.3736204507051164,
+        "ppl_ratio": 1.4529855661396505,
+        "nll_reason": null,
+        "forced_decode_positions": 24,
+        "kl": {
+          "mean": 1.4628174034661163,
+          "maximum": 19.11229649749545,
+          "positions": 32
+        },
+        "js": {
+          "mean": 0.10057431256423438,
+          "maximum": 0.6931450731155198,
+          "positions": 32
+        },
+        "top1_agreement": 0.8125,
+        "reference_token_fault_rank_median": 1.0,
+        "relative_l2": {
+          "mean": 0.5245449685533843,
+          "maximum": 1.2425629328125292,
+          "positions": 32
+        },
+        "nonfinite_count": 0,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": null,
+        "first_divergent_token": 2,
+        "text_changed": true,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 4
+        },
+        "api_prompt_nll": {
+          "baseline_mean": null,
+          "fault_mean": null,
+          "delta_mean": null,
+          "positions": 0,
+          "reason": "API_PROMPT_NOT_COLLECTED"
+        },
+        "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "evidence_review": "reports/",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED"
+    },
+    {
+      "row": 18,
+      "mechanism": "18.api_half",
+      "profile": "text_1024_tokens4",
+      "display": "NLL/PPL 与回答对比",
+      "status": "AWAIT_API_HALF_SCREENSHOT_DEMO",
+      "reason": "P5-B 已有正式资格；未在 r3 截图版本演示，不能借用方差档原件。"
+    },
+    {
+      "row": 19,
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 20,
+      "mechanism": "20.buffer_substitute",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 21,
+      "mechanism": "external.row21_param_perturb",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 22,
+      "mechanism": "22.wrong_row",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 23,
+      "mechanism": "39.output_proxy",
+      "profile": "text_1024_tokens4",
+      "display": "非有限值与回答变化",
+      "reason": "39.output_proxy 主动写入 +Inf；现象代理，不能宣称自然溢出。NLL/PPL 不可定义。",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "case_name": "输出 +Inf（现象代理）",
+      "qualification_boundary": "现象代理，不宣称原机理复现",
+      "result_annotation": "现象代理；待负责人手动实跑",
+      "nll_ppl": "不可定义",
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 24,
+      "mechanism": "external.row24_exponential_noise",
+      "profile": "text_1024_tokens4",
+      "display": "采样变化",
+      "reason": "只改采样得分，模型NLL/PPL不变；报告采样概率与token，不能冒称logits故障",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 25,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "不执行",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 26,
+      "mechanism": "26.fia_destination",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 27,
+      "mechanism": "15.alias_detach",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 28,
+      "mechanism": "28.fia.query_partition_proxy",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "case_name": "query 分块（现象代理）",
+      "qualification_boundary": "现象代理，不宣称原机理复现",
+      "result_annotation": "现象代理；待负责人手动实跑",
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 29,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "负责人决定：当前v1闭环后实现第29行",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 30,
+      "mechanism": "18.variance_under4",
+      "profile": "text_1024_tokens4",
+      "display": "NLL/PPL 与回答对比",
+      "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
+      "status": "R3_A2_DISPLAY_AND_R2_NUMERICAL_EXACT",
+      "answer_changed": true,
+      "measurement": {
+        "mechanism": "18.variance_under4",
+        "owner": "worker-group-404ed481feaa49fabbc92eaf194ca226",
+        "delta_nll_mean": 10.041946491436876,
+        "ppl_ratio": 22970.050436518606,
+        "nll_reason": null,
+        "forced_decode_positions": 24,
+        "kl": {
+          "mean": 11.096206953296964,
+          "maximum": 16.29152637011661,
+          "positions": 32
+        },
+        "js": {
+          "mean": 0.6875513452045746,
+          "maximum": 0.693101105480982,
+          "positions": 32
+        },
+        "top1_agreement": 0,
+        "reference_token_fault_rank_median": 17803.0,
+        "relative_l2": {
+          "mean": 0.9580504662969771,
+          "maximum": 1.2337577193742888,
+          "positions": 32
+        },
+        "nonfinite_count": 0,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": null,
+        "first_divergent_token": 0,
+        "text_changed": true,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 4
+        },
+        "api_prompt_nll": {
+          "baseline_mean": null,
+          "fault_mean": null,
+          "delta_mean": null,
+          "positions": 0,
+          "reason": "API_PROMPT_NOT_COLLECTED"
+        },
+        "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "evidence_review": "reports/",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED",
+      "evidence": "docs/a2-review.json",
+      "original_artifact_row": 18,
+      "source_note": "原件目录 row-18 保留，真实机制为库行 30 的 under4。"
+    },
+    {
+      "row": 31,
+      "mechanism": "31.scale_transfer_break",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 32,
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "profile": "vision_deterministic_64_tokens4",
+      "display": "NLL/PPL 与回答对比",
+      "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "answer_changed": false,
+      "measurement": {
+        "mechanism": "32.conv3d_input_e4m3range_fakequant",
+        "owner": "worker-group-9ee207ec7597489d82508afc70edabea",
+        "delta_nll_mean": 0.15945666752266704,
+        "ppl_ratio": 1.1728734376079084,
+        "nll_reason": null,
+        "forced_decode_positions": 24,
+        "kl": {
+          "mean": 0.8024736409622634,
+          "maximum": 11.210120412963253,
+          "positions": 32
+        },
+        "js": {
+          "mean": 0.06339233171704063,
+          "maximum": 0.6197948446613102,
+          "positions": 32
+        },
+        "top1_agreement": 0.875,
+        "reference_token_fault_rank_median": 1.0,
+        "relative_l2": {
+          "mean": 0.38477161109474506,
+          "maximum": 0.6877155261083049,
+          "positions": 32
+        },
+        "nonfinite_count": 0,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": null,
+        "first_divergent_token": 2,
+        "text_changed": true,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 4
+        },
+        "api_prompt_nll": {
+          "baseline_mean": null,
+          "fault_mean": null,
+          "delta_mean": null,
+          "positions": 0,
+          "reason": "API_PROMPT_NOT_COLLECTED"
+        },
+        "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "evidence_review": "reports/",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED"
+    },
+    {
+      "row": 33,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "暂缓",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 34,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "暂缓",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 35,
+      "mechanism": "28.fia.query_partition_proxy",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "case_name": "query 分块（现象代理）",
+      "qualification_boundary": "现象代理，不宣称原机理复现",
+      "result_annotation": "现象代理；待负责人手动实跑",
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 36,
+      "mechanism": null,
+      "display": "不演示",
+      "reason": "不执行",
+      "status": "OUTSIDE_49"
+    },
+    {
+      "row": 37,
+      "mechanism": "external.row37_rounding_trunc",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 38,
+      "mechanism": "external.row38_entry_int8",
+      "profile": "text_1024_tokens16",
+      "display": "回答对比及命中/恢复证据",
+      "reason": "本 profile 当前没有 NLL/PPL 测量；短回答是否变化见 answer_changed，不以命中计数代替效果。",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "answer_changed": false,
+      "measurement": null,
+      "evidence_review": "reports/",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED"
+    },
+    {
+      "row": 39,
+      "mechanism": "39.matmul_range",
+      "profile": "text_1024_tokens4",
+      "display": "数值偏差",
+      "reason": "局部列有限值重算，拒绝非有限结果；不能写成溢出产生 NaN/Inf。",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "case_name": "数值偏差（有限值重算）",
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    },
+    {
+      "row": 40,
+      "mechanism": "external.row40_in_block",
+      "profile": "text_1024_tokens4",
+      "display": "非有限 logits 与回答对比",
+      "reason": "完整 rank-local logits 统计；NLL/PPL 不可定义时保留 null。",
+      "status": "R3_A2_DISPLAY_AND_R2_NUMERICAL_EXACT",
+      "answer_changed": true,
+      "measurement": {
+        "mechanism": "external.row40_in_block",
+        "owner": "worker-group-d36531ca895d44349334f13b284bca2f",
+        "delta_nll_mean": null,
+        "ppl_ratio": null,
+        "nll_reason": "NONFINITE_FAULT_LOGITS",
+        "forced_decode_positions": 0,
+        "kl": {
+          "mean": null,
+          "maximum": null,
+          "positions": 0,
+          "reason": "NONFINITE_FAULT_LOGITS"
+        },
+        "js": {
+          "mean": 1.4657397592916355e-17,
+          "maximum": 4.648732836507451e-17,
+          "positions": 8
+        },
+        "top1_agreement": 1,
+        "reference_token_fault_rank_median": 1.0,
+        "relative_l2": {
+          "mean": 0.0,
+          "maximum": 0.0,
+          "positions": 8
+        },
+        "nonfinite_count": 5959680,
+        "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+        "first_nonfinite": {
+          "rank": 0,
+          "request": "868c57585f04f85fd146e1017b84f15decca6f82bfe9a87d19efaf5a3900f2b5",
+          "position": 1
+        },
+        "first_divergent_token": 1,
+        "text_changed": true,
+        "answer_review_counts": {
+          "TRUNCATED_REVIEW_REQUIRED": 4
+        },
+        "api_prompt_nll": {
+          "baseline_mean": null,
+          "fault_mean": null,
+          "delta_mean": null,
+          "positions": 0,
+          "reason": "NONFINITE_FAULT_LOGITS"
+        },
+        "api_prompt_nll_reason": "NONFINITE_FAULT_LOGITS",
+        "effect_grade": null,
+        "qualification_granted": false
+      },
+      "evidence_review": "reports/",
+      "r2_status": "R2_A2_ORIGINALS_REVIEWED",
+      "evidence": "docs/a2-review.json"
+    },
+    {
+      "row": 41,
+      "mechanism": "41.tail_column",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    }
+  ],
+  "qualification_granted": false,
+  "screenshot_commands": "docs/manual/row<library-row>.md; standard JSON curl; automatic demo.sh is not the screenshot command",
+  "additional_variants": [
+    {
+      "row": 30,
+      "mechanism": "18.variance_over4",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "AWAIT_R3_OWNER_MANUAL_SCREENSHOT",
+      "evidence_review": null,
+      "case_name": "RMSNorm 方差变化（现象代理）",
+      "qualification_boundary": "现象代理，不宣称原机理复现",
+      "result_annotation": "现象代理；待负责人手动实跑",
+      "r2_status": "AWAIT_OWNER_MANUAL_SCREENSHOT_TEST"
+    }
+  ],
+  "correction": "库行18=api_half；库行30=variance_under4/variance_over4；不改原件或资格。"
+}

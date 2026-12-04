@@ -1,0 +1,196 @@
+{
+  "mechanism": "17.spatial_padding",
+  "class_id": "O.param",
+  "coverage": [
+    {
+      "row": 17,
+      "type": "phenomenon"
+    }
+  ],
+  "aliases": [],
+  "parameters": {},
+  "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+  "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+  "expected_effect": "三层效果按实际证据记录",
+  "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+  "implementation_status": "PENDING_REVIEW",
+  "semantic_role": "视觉真实Conv3d输入/输出",
+  "transform": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+  "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+  "parameter_units": {},
+  "session": {
+    "session_name": "explicit",
+    "socket_path": "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/product-0.sock",
+    "deployment_identity": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+    "mode": "PRODUCT_REGISTERED",
+    "deployment_sha256": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+    "candidates": [
+      {
+        "profile": "17.spatial_padding",
+        "status": "PRODUCT_REGISTERED",
+        "mechanism": "17.spatial_padding",
+        "mode": "PRODUCT_REGISTERED",
+        "product_qualified": true,
+        "range": {
+          "max_context": 8192,
+          "max_tokens": 8190,
+          "max_num_seqs": 1,
+          "single_chunk": false,
+          "image_grid": null
+        },
+        "named_variant": "17.spatial_padding",
+        "registration_sha256": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+        "admission_record_sha256": "9cdaf30f4876f140dd44007d2db0d0765d2cc456ee393e67f422e9a993fff4ae",
+        "registration_issue": null,
+        "external_provider": null,
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_admission": {
+          "environment_status": "VERIFIED_ENVIRONMENT",
+          "environment_message": "已验证环境",
+          "environment_differences": {},
+          "missing_identity_fields": [],
+          "chip_model": "Ascend910B4",
+          "qualification_granted": true,
+          "technical": {
+            "mechanism": "17.spatial_padding",
+            "applicable": true,
+            "reasons": [],
+            "observations": [
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "visual.patch_embed.proj",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "visual.patch_embed.proj",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.conv",
+                  "qualname": "AscendConv3dLayer.forward_oot",
+                  "signature": "(self, x: torch.Tensor) -> torch.Tensor",
+                  "source_sha256": "a68d3a61e13880cb94988c29cf2702b19dc08c09f3fa89aeb1c82da7f0af9365"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "visual.patch_embed.proj",
+                  "attribute": "_forward_conv"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.layers.conv",
+                  "qualname": "Conv3dLayer._forward_conv",
+                  "signature": "(self, x: torch.Tensor) -> torch.Tensor",
+                  "source_sha256": "d6264c05c69aeffb2451d39f5f1b09924dde1b006cf4674f0e7060e35c9ad971"
+                },
+                "differences": []
+              }
+            ]
+          },
+          "applicability": "AVAILABLE",
+          "applicability_message": "当前环境可运行",
+          "reference_source": "BLUE_COMBINATION",
+          "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+          "reference_l3_sha256": "5a091ca857408e9a599f76f9614592d85a9bd6d44f35446984709d623fde2d66"
+        }
+      }
+    ]
+  },
+  "registration": {
+    "mechanism": "17.spatial_padding",
+    "implementation_sha256": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
+    "deployment_sha256": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+    "mode": "PRODUCT_REGISTERED",
+    "class_id": "O.param",
+    "implementation_status": "FORMAL_PASS",
+    "applicability": "AVAILABLE",
+    "effect_status": "OBSERVED",
+    "expected_ranks": [
+      0,
+      1
+    ],
+    "resolved_targets": [
+      "patch_embed.proj"
+    ],
+    "result": {
+      "path": "originals/b4f34e97bd4fbe4090b20f61b57722289330c67795f5fefc5a79d8834d289418",
+      "sha256": "b4f34e97bd4fbe4090b20f61b57722289330c67795f5fefc5a79d8834d289418"
+    },
+    "effect": {
+      "path": "originals/1c28abf4728c8b8aa14bbc003377551b3641053e97c2cd80084a72bbaee7e179",
+      "sha256": "1c28abf4728c8b8aa14bbc003377551b3641053e97c2cd80084a72bbaee7e179"
+    },
+    "review": {
+      "path": "originals/b27fade4f2d3260cb2eb86fc7137902448d8b8fd4fb96f5298ae1ec2d96b4501",
+      "sha256": "b27fade4f2d3260cb2eb86fc7137902448d8b8fd4fb96f5298ae1ec2d96b4501"
+    },
+    "admission": {
+      "path": "originals/7866bde68d6b9638bb47f1d8323f5c5fa4606fc6f3a8e6b02b1f3bb122a99006",
+      "sha256": "7866bde68d6b9638bb47f1d8323f5c5fa4606fc6f3a8e6b02b1f3bb122a99006"
+    },
+    "census": {
+      "path": "originals/c4287d54de09bc4da4194861e71caff38da112c001fc97fdb415a65d4b19448f",
+      "sha256": "c4287d54de09bc4da4194861e71caff38da112c001fc97fdb415a65d4b19448f"
+    },
+    "consistency": {
+      "path": "originals/68fe0a8cae786d8b6166faef2eb7b013d7edc71210b00a04421c07036803ecc9",
+      "sha256": "68fe0a8cae786d8b6166faef2eb7b013d7edc71210b00a04421c07036803ecc9"
+    },
+    "qualification_granted": true,
+    "release_source": "1dcadf472e1dc7b8424eda7f8a16aa008c9b3a0d",
+    "release_tag": "blue-q38-a2-v1-candidate-20261202-r6",
+    "release_chain": {
+      "path": "originals/f59caa70a508779cb8fc08429d91085bd7154856661af19735e8c0a1cce46b69",
+      "sha256": "f59caa70a508779cb8fc08429d91085bd7154856661af19735e8c0a1cce46b69"
+    },
+    "deployment_id": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+    "deployment_identity": "Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2",
+    "admission_record_sha256": "9cdaf30f4876f140dd44007d2db0d0765d2cc456ee393e67f422e9a993fff4ae",
+    "validated_range": {
+      "image_grid": [
+        1,
+        4,
+        4
+      ],
+      "max_context": 1024,
+      "max_num_seqs": 1,
+      "max_tokens": 4,
+      "single_chunk": true
+    },
+    "range": {
+      "max_context": 8192,
+      "max_tokens": 8190,
+      "max_num_seqs": 1,
+      "single_chunk": false,
+      "image_grid": null
+    },
+    "registration_sha256": "9c85ac6755873281041dba2d7774c6a734a5cd255392f8fdac44e6dfb1b1c116"
+  },
+  "warnings": [
+    "该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。",
+    "已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。"
+  ],
+  "applicability": "AVAILABLE",
+  "applicability_label": "可用",
+  "resolved_targets": [
+    "patch_embed.proj"
+  ],
+  "resolved_target_count": 1,
+  "census": {
+    "path": "originals/c4287d54de09bc4da4194861e71caff38da112c001fc97fdb415a65d4b19448f",
+    "sha256": "c4287d54de09bc4da4194861e71caff38da112c001fc97fdb415a65d4b19448f"
+  }
+}

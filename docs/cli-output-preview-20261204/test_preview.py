@@ -50,7 +50,7 @@ class PreviewTests(unittest.TestCase):
 
     def test_real_statistics_not_attachment_guesses(self):
         facts={r['row']:r for r in p.read(p.OUT/'facts.json')}
-        expected={7:(304,64,12464),14:(16,16,656),18:(161,64,9177)}
+        expected={7:(304,64,12464),14:(16,16,656),30:(161,64,9177)}
         for row,(targets,layers,calls) in expected.items():
             f=facts[row]
             self.assertEqual(f['targets']['total'],targets)
@@ -60,34 +60,37 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(f['total']['known_rank_total']['applied'],calls*2)
             text=(p.OUT/f'samples/r3-row{row}-query.txt').read_text(encoding='utf8')
             self.assertIn(f'{calls:,}',text);self.assertIn(f'{calls*2:,}',text)
-            self.assertIn('业务 1 / 测量 8 / 金丝雀 2',text)
-        self.assertEqual(facts[18]['targets']['outside'],['language_model.model.norm'])
+            self.assertIn('业务 1；测量 8；金丝雀 2',text)
+        self.assertEqual(facts[30]['targets']['outside'],['language_model.model.norm'])
         self.assertEqual(facts[14]['query_snapshot']['ranks'][0]['bytes'],1873651)
         self.assertEqual(facts[14]['clean_snapshot']['ranks'][0]['bytes'],3746387)
         self.assertIn('1.79 MiB',(p.OUT/'samples/r3-row14-query.txt').read_text(encoding='utf8'))
-        self.assertIn('ID/调用数未提供',(p.OUT/'samples/r3-row14-query.txt').read_text(encoding='utf8'))
+        self.assertIn('#9',(p.OUT/'samples/r3-row14-query.txt').read_text(encoding='utf8'))
 
     def test_report_question_count_and_values(self):
-        for row in (7,14,18):
+        for row in (7,14,30):
             text=(p.OUT/f'samples/r3-row{row}-measurement-report.txt').read_text(encoding='utf8')
             self.assertIn('4 题',text)
             self.assertNotIn('10 题',text)
-            d=next((p.R3/'evidence/window1').glob(f'row-{row}-*'))
+            d=next((p.R3/'evidence/window1').glob(f'row-{18 if row==30 else row}-*'))
             summary=p.read(d/'measurement-report.json')['result']['summary']
-            self.assertIn(f'{summary["delta_nll_mean"]:.6g}',text)
-            self.assertIn(f'{summary["ppl_ratio"]:.6g}',text)
-            self.assertIn('非注入元素数',text)
+            self.assertIn(f'{summary["delta_nll_mean"]:,.6g}',text)
+            self.assertIn(f'{summary["ppl_ratio"]:,.6g}',text)
+            self.assertIn('原 4 题测量回答',text)
+            self.assertNotIn('非注入元素数',text)
+            self.assertTrue(text.splitlines()[-1].startswith('JSON_FILE='))
+            self.assertEqual('变化不等于退化' in text,summary['delta_nll_mean']<0)
 
     def test_unknown_and_missing_recovery_never_claim_success(self):
         unknown=(p.OUT/'samples/fixture-missing-rank.txt').read_text(encoding='utf8')
         self.assertTrue(unknown.startswith('[UNKNOWN]'))
-        self.assertIn('不按0次计',unknown)
-        self.assertIn('不以已知rank代替全组',unknown)
+        self.assertIn('rank 1 调用',unknown)
+        self.assertIn('状态未知',unknown)
         recovery=(p.OUT/'samples/fixture-recovery-unproven.txt').read_text(encoding='utf8')
         self.assertNotIn('可以继续服务',recovery)
         self.assertIn('暂停新流量',recovery)
         warning=(p.OUT/'samples/fixture-snapshot-warning.txt').read_text(encoding='utf8')
-        self.assertIn('警告快照',warning);self.assertIn('(75.00%)',warning)
+        self.assertIn('警告快照',warning);self.assertIn('（75.00%）',warning)
 
     def test_reuse_is_not_original_and_all49_described(self):
         ds=p.read(p.OUT/'descriptions.json')['rows']
@@ -107,6 +110,42 @@ class PreviewTests(unittest.TestCase):
             self.assertNotIn('2/6',text)
             self.assertNotIn('完成',text)
             self.assertNotIn('恢复成功',text)
+
+    def test_revision_wording_spacing_and_paths(self):
+        for e in p.read(p.OUT/'sample-index.json')['samples']:
+            text=(p.OUT/e['sample']).read_text(encoding='utf8')
+            for line in text.splitlines():
+                if line.startswith('JSON_FILE='):continue
+                if '未提供' in line:self.assertIn('元素级统计',line)
+                self.assertNotRegex(line,r'[\u4e00-\u9fff][A-Za-z0-9]|[A-Za-z0-9][\u4e00-\u9fff]')
+            if e['action']!='progress':self.assertTrue(text.splitlines()[-1].startswith('JSON_FILE='))
+            if e['action']=='report':
+                self.assertIn('效果报告',text)
+                self.assertNotIn('下一步',text)
+                self.assertNotIn('6 位有效数字',text)
+            if e['action']=='inject':
+                self.assertNotIn('  范围：',text);self.assertNotIn('  提示：',text)
+            if e['action']=='clean' and text.startswith('[OK]'):self.assertIn('可继续服务',text)
+        inject=(p.OUT/'samples/r3-row14-inject.txt').read_text(encoding='utf8')
+        self.assertIn('2 次',inject)
+        report=(p.OUT/'samples/r3-row7-measurement-report.txt').read_text(encoding='utf8')
+        self.assertIn('原 4 题测量回答',report)
+        self.assertNotIn('变化不等于退化',report)
+
+    def test_corrected_rows_do_not_borrow_api_half_evidence(self):
+        plan=p.read(p.OUT/'corrected-demo/typical-rows.json')
+        api=next(r for r in plan['rows'] if r['row']==18)
+        under=next(r for r in plan['rows'] if r['row']==30)
+        self.assertEqual(api['mechanism'],'18.api_half')
+        self.assertEqual(api['status'],'AWAIT_API_HALF_SCREENSHOT_DEMO')
+        self.assertNotIn('measurement',api)
+        self.assertEqual(under['mechanism'],'18.variance_under4')
+        self.assertEqual(under['original_artifact_row'],18)
+        self.assertEqual(plan['additional_variants'][0]['mechanism'],'18.variance_over4')
+        manual=(p.OUT/'corrected-demo/manual/row18.md').read_text(encoding='utf8')
+        for action in ('show','inject','query','clean'):self.assertIn(f'dcat "{action} 18.api_half"',manual)
+        self.assertNotIn('18.variance_under4',manual)
+        self.assertEqual(len(p.read(p.OUT/'corrected-demo/row-mapping.json')['ledgers']),3)
 
 
 if __name__=='__main__':unittest.main()

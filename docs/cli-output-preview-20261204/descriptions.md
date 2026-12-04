@@ -37,8 +37,8 @@
 |external.row24_exponential_noise|24|采样指数噪声扰动：改变真实采样除法使用的指数噪声，随后恢复。|采样器指数噪声除法|复用能力；采样变换|采样变化|需要真实采样路径；确定性采样不能冒充随机路径命中|
 |26.fia_destination|26|FIA目标缓冲扰动：在FIA的真实目标缓冲处施加输出扰动。|FIA真实residual目的缓冲|现象代理|NLL / PPL|仅fia_destination；不包含residual_stomp|
 |28.fia.query_partition_proxy|28、35|Attention查询分块：用合法query32分区产生累加或舍入差异。|full-attention query分区|现象代理|NLL / PPL|不复刻原内部分块根因；库行28/35共用|
-|18.variance_over4|30|归一化方差偏大代理：按方差偏大4倍对应的固定增益缩小归一化输出。|真实RMSNorm返回|现象代理|NLL / PPL|不实现训练方差错误；对应故障库行30|
-|18.variance_under4|30|归一化方差偏小代理：按方差偏小4倍对应的固定增益放大归一化输出。|真实RMSNorm返回|现象代理|NLL / PPL|不实现训练方差错误；对应故障库行30|
+|18.variance_over4|30|归一化方差偏大代理：按方差偏大4倍对应的固定增益缩小归一化输出。|真实RMSNorm返回|现象代理|NLL/PPL 与回答对比|不实现训练方差错误；对应故障库行30|
+|18.variance_under4|30|归一化方差偏小代理：按方差偏小4倍对应的固定增益放大归一化输出。|真实RMSNorm返回|现象代理|NLL/PPL 与回答对比|不实现训练方差错误；对应故障库行30|
 |31.scale_transfer_break|31|量化尺度传递断裂：在真实量化投影边界扰动尺度传递，造成反量化不一致。|量化投影scale或反量化重算边界|复用能力；命名尺度变体|NLL / PPL|只使用登记的命名配置，不外推到所有scale路径|
 |31.dequant_requant_path|31|反量化再量化路径：改变真实投影的反量化再量化计算路径。|量化投影scale或反量化重算边界|复用能力；命名计算变体|NLL / PPL|仅登记的W8A8路径适用|
 |32.conv3d_input_e4m3range_fakequant|32|Conv3d输入伪量化：按E4M3数值范围对Conv3d输入做逐张量对称均匀伪量化。|视觉真实Conv3d输入/输出|复用能力；数值代理|NLL/PPL 与回答对比|不是FP8 dtype或原生FP8算子|

@@ -1,6 +1,8 @@
+> 行号勘误（2026-12-04）：原“18 / variance_under4”演示归库行 30；库行 18 为 api_half。原件路径和 SHA 不变，已发布副本见勘误索引。
+
 # 推理计算故障测试报告（B.1-r2 草稿）
 
-本报告环境统称“测试验收环境”。第 7、14、18、16、17、32 行已由 r2 原件审查确认，另有 6 个视觉变体验证通过；其余库行待本次实测。不沿用 r1 结果作 r2 验收结论。
+本报告环境统称“测试验收环境”。第 7、14、30、16、17、32 行已由 r2 原件审查确认，另有 6 个视觉变体验证通过；其余库行待本次实测。不沿用 r1 结果作 r2 验收结论。
 
 ## 1.1 测试目的
 
@@ -406,13 +408,13 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 
 审查：[visual-a2-review.json](visual-a2-review.json)。ΔNLL=0.3736204507051164，PPL 比值=1.4529855661396505，非有限值=0。本次短回答未改变；两 rank 的 hidden/logits 恢复精确，资源审计为零。
 
-### R18 / 18.variance_under4
+### R30-under4 / 18.variance_under4
 
 | 字段 | 内容 |
 |---|---|
 | 用例名称 | 真实RMSNorm返回 |
-| 用例编号 | Q38-R18-R2 |
-| 故障码 | R18 / 18.variance_under4（无硬件故障码） |
+| 用例编号 | Q38-R30-UNDER4-R2 |
+| 故障码 | R30-under4 / 18.variance_under4（无硬件故障码） |
 | 所属模块 | A.perturb |
 | 注入侧 | Host 侧 dcat，作用于 NPU 推理 Worker |
 | 验收目的 | 固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现 |
@@ -891,5 +893,9 @@ uC>|�rary8
 3. 持久类快照增长：历史 row14 256-token 场景每 rank 8079642 / 8078948 字节，recommended_additional_requests_before_clean=0；当时 clean、恢复通过。宿主回包有界与 Worker→Host 快照增长是两个边界。及时 clean，不宣称内存固定；分页和容量管理放 v1.1。
 4. 一次完整 dcat "list fault" 曾超过 60 秒；这是查询开销，不是故障效果。v1.1 单列测量与优化。
 5. max_tokens=1–3 时仍带 min_tokens=4，可能被底层拒绝；此为源码确认的冲突，具体退出表现本轮未增测。r2 只写明建议4–64及机制范围，不改行为。
-6. B8 曾因只传一条金丝雀在两个 rank attach 时 exit4。仅修改 serving_start.py 与 qwen38/bootstrap.py，传完整真实 token 组并串行 B1 金丝雀；业务八题仍一次提交，Worker 门禁不变。修复后正式 dcat 入口 B8 已通过；7/14/18/40、视觉九项及8K/通信均按新 wheel 身份复测，最终结果以发行回执为准。
+6. B8 曾因只传一条金丝雀在两个 rank attach 时 exit4。仅修改 serving_start.py 与 qwen38/bootstrap.py，传完整真实 token 组并串行 B1 金丝雀；业务八题仍一次提交，Worker 门禁不变。修复后正式 dcat 入口 B8 已通过；7/14/30/40、视觉九项及8K/通信均按新 wheel 身份复测，最终结果以发行回执为准。
 7. 绕过宿主向普通机制发送两个并发请求，可能触发 Worker require 导致请求失败或引擎退出（源码推断，待专门实测）。截图全部完成后在独立实例测，不在截图服务测试；失败按真实恢复证据处理，不能先标记可软跳过。
+
+## 库行 18 补充：18.api_half
+
+已有 P5-B 正式通过记录；r3 截图实跑待完成。不得把库行 30 的乱码或 NLL/PPL 数值写入本项。手动命令见 manual/row18.md。

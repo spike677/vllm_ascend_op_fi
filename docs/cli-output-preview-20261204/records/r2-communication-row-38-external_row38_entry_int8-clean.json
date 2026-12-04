@@ -1,0 +1,264 @@
+{
+  "schema": "demoncat.product.cli.v1",
+  "exit_code": 0,
+  "recovery": {
+    "owner": "worker-group-ed453a869524474ebf696639cc09f6ac",
+    "mechanism": "external.row38_entry_int8",
+    "mode": "PRODUCT_REGISTERED",
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "product_qualified": true,
+    "enabled": false,
+    "counts": {
+      "known_rank_total": {
+        "observed": 2322,
+        "eligible": 2322,
+        "attempted": 2322,
+        "applied": 2322,
+        "changed": 2313,
+        "consumed": 2322,
+        "restored": 2322,
+        "failed": 0
+      },
+      "complete": true,
+      "minimum": {
+        "observed": 1161,
+        "eligible": 1161,
+        "attempted": 1161,
+        "applied": 1161,
+        "changed": 1152,
+        "consumed": 1161,
+        "restored": 1161,
+        "failed": 0
+      },
+      "maximum": {
+        "observed": 1161,
+        "eligible": 1161,
+        "attempted": 1161,
+        "applied": 1161,
+        "changed": 1161,
+        "consumed": 1161,
+        "restored": 1161,
+        "failed": 0
+      }
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 1161,
+          "eligible": 1161,
+          "attempted": 1161,
+          "applied": 1161,
+          "changed": 1161,
+          "consumed": 1161,
+          "restored": 1161,
+          "failed": 0
+        }
+      },
+      {
+        "rank": 1,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 1161,
+          "eligible": 1161,
+          "attempted": 1161,
+          "applied": 1161,
+          "changed": 1152,
+          "consumed": 1161,
+          "restored": 1161,
+          "failed": 0
+        }
+      }
+    ],
+    "anomalous_ranks": [
+      {
+        "rank": 0,
+        "reasons": [
+          "COUNTERS_DIFFER"
+        ]
+      },
+      {
+        "rank": 1,
+        "reasons": [
+          "COUNTERS_DIFFER"
+        ]
+      }
+    ],
+    "additional_anomalous_ranks": 0,
+    "completed_requests": 1,
+    "recent_requests": [
+      {
+        "request_id": "cmpl-81067e4042b2c053-0-ab208c63",
+        "coverage": {
+          "observed": 2322,
+          "eligible": 2322,
+          "attempted": 2322,
+          "applied": 2322,
+          "changed": 2313,
+          "consumed": 2322,
+          "restored": 2322,
+          "failed": 0
+        }
+      }
+    ],
+    "first_failure": null,
+    "recovery": {
+      "bytes_restored": true,
+      "resources_zero": true,
+      "canary_exact": true,
+      "restored": true
+    },
+    "recovery_state": "NORMAL",
+    "recovery_required": false,
+    "model_failure": null,
+    "readiness": {
+      "ready": true,
+      "http_status": 200
+    },
+    "evidence": {
+      "session": "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/reference-evidence/session-4a31c2ec7f3a45b9bb91530d77d4d014",
+      "records": 18,
+      "archive": {
+        "path": "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/reference-evidence/session-4a31c2ec7f3a45b9bb91530d77d4d014.tar.gz",
+        "sha256": "cc508edc9874edabf5ce2118b1357dea6d253855ecfa873165770d835858d511",
+        "bytes": 124891,
+        "records": 18
+      }
+    },
+    "control_limit_bytes": 262144
+  },
+  "detach": {
+    "status": "PRODUCT_DETACHED",
+    "recovery": {
+      "bytes_restored": true,
+      "resources_zero": true,
+      "canary_exact": true,
+      "restored": true
+    },
+    "evidence_archive": {
+      "path": "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/reference-evidence/session-4a31c2ec7f3a45b9bb91530d77d4d014.tar.gz",
+      "sha256": "cc508edc9874edabf5ce2118b1357dea6d253855ecfa873165770d835858d511",
+      "bytes": 124891,
+      "records": 18
+    }
+  },
+  "audit": {
+    "ranks": [
+      {
+        "rank": 0,
+        "pid": 207,
+        "leases": 0,
+        "owners": 0,
+        "bindings": 0,
+        "wrappers": 0,
+        "environment_admission": {
+          "rank": 0,
+          "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+          "schema": "dcat.environment.admission.audit.v1",
+          "observations": {
+            "external.row38_entry_int8": {
+              "environment_status": "VERIFIED_ENVIRONMENT",
+              "environment_message": "已验证环境",
+              "environment_differences": {},
+              "missing_identity_fields": [],
+              "chip_model": "Ascend910B4",
+              "qualification_granted": true,
+              "technical": {
+                "mechanism": "external.row38_entry_int8",
+                "applicable": true,
+                "reasons": [],
+                "observations": [
+                  {
+                    "target": {
+                      "root": "python_module",
+                      "module_path": "vllm.distributed.communication_op",
+                      "attribute": "tensor_model_parallel_all_reduce"
+                    },
+                    "observed": {
+                      "module": "vllm.distributed.communication_op",
+                      "qualname": "tensor_model_parallel_all_reduce",
+                      "signature": "(input_: torch.Tensor) -> torch.Tensor",
+                      "source_sha256": "3c3f8ac60db38ece891d39dc1e2f6f1947ad438685893d2e5777d072320bd1b8"
+                    },
+                    "differences": []
+                  }
+                ]
+              },
+              "applicability": "AVAILABLE",
+              "applicability_message": "当前环境可运行",
+              "reference_source": "BLUE_COMBINATION",
+              "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+              "reference_l3_sha256": "80065d87b03592ba8ebb06179cf069d96d046c9af8886fbcf9752ed5fec2bddc"
+            }
+          },
+          "note": "Read-only admission observations; not new formal qualification"
+        }
+      },
+      {
+        "rank": 1,
+        "pid": 208,
+        "leases": 0,
+        "owners": 0,
+        "bindings": 0,
+        "wrappers": 0,
+        "environment_admission": {
+          "rank": 1,
+          "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+          "schema": "dcat.environment.admission.audit.v1",
+          "observations": {
+            "external.row38_entry_int8": {
+              "environment_status": "VERIFIED_ENVIRONMENT",
+              "environment_message": "已验证环境",
+              "environment_differences": {},
+              "missing_identity_fields": [],
+              "chip_model": "Ascend910B4",
+              "qualification_granted": true,
+              "technical": {
+                "mechanism": "external.row38_entry_int8",
+                "applicable": true,
+                "reasons": [],
+                "observations": [
+                  {
+                    "target": {
+                      "root": "python_module",
+                      "module_path": "vllm.distributed.communication_op",
+                      "attribute": "tensor_model_parallel_all_reduce"
+                    },
+                    "observed": {
+                      "module": "vllm.distributed.communication_op",
+                      "qualname": "tensor_model_parallel_all_reduce",
+                      "signature": "(input_: torch.Tensor) -> torch.Tensor",
+                      "source_sha256": "3c3f8ac60db38ece891d39dc1e2f6f1947ad438685893d2e5777d072320bd1b8"
+                    },
+                    "differences": []
+                  }
+                ]
+              },
+              "applicability": "AVAILABLE",
+              "applicability_message": "当前环境可运行",
+              "reference_source": "BLUE_COMBINATION",
+              "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+              "reference_l3_sha256": "80065d87b03592ba8ebb06179cf069d96d046c9af8886fbcf9752ed5fec2bddc"
+            }
+          },
+          "note": "Read-only admission observations; not new formal qualification"
+        }
+      }
+    ],
+    "formal": [
+      {
+        "rank": 0,
+        "permit_present": false,
+        "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+        "mode": "PRODUCT_REGISTERED"
+      },
+      {
+        "rank": 1,
+        "permit_present": false,
+        "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+        "mode": "PRODUCT_REGISTERED"
+      }
+    ]
+  }
+}
