@@ -1,0 +1,77 @@
+{
+  "status": "PASSED_AWAIT_INDEPENDENT_REVIEW",
+  "started_utc": "2026-12-04T07:31:02.742628+00:00",
+  "job": {
+    "kind": "text3",
+    "profile": "text_1024_tokens4",
+    "mechanisms": [
+      "external.module_input_gain",
+      "external.row14_int8_token_post",
+      "18.variance_under4",
+      "external.row40_in_block"
+    ],
+    "demos": [
+      {
+        "row": 7,
+        "mechanism": "external.module_input_gain",
+        "profile": "text_1024_tokens4",
+        "display": "NLL / PPL",
+        "reason": "最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。",
+        "status": "B1_NUMERICAL_DEMO_VERIFIED"
+      },
+      {
+        "row": 14,
+        "mechanism": "external.row14_int8_token_post",
+        "profile": "text_1024_tokens4",
+        "display": "NLL / PPL",
+        "reason": "最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。",
+        "status": "B1_NUMERICAL_DEMO_VERIFIED"
+      },
+      {
+        "row": 18,
+        "mechanism": "18.variance_under4",
+        "profile": "text_1024_tokens4",
+        "display": "推理异常与 NLL / PPL",
+        "reason": "最终B.1排序演示出现乱码，clean后回答精确恢复；原4题数值一致。",
+        "status": "B1_ABNORMAL_TEXT_DEMO_VERIFIED"
+      },
+      {
+        "row": 40,
+        "mechanism": "external.row40_in_block",
+        "profile": "text_1024_tokens4",
+        "display": "非有限值与回答变化",
+        "reason": "保留非有限值数量及位置；NLL/PPL不可定义时写null，不造有限指标",
+        "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+      }
+    ],
+    "source_commit": "8d8a378b81395a0d82e7151fc2a1cfe0f90be634",
+    "implementation_sha256": "0b88960b748d0ff377f24476ac7e816a6fe23f63ab9d61718cbb9d28e6502b69",
+    "optional_wheel_sha256": "a9b8a5e87ca63dd9bd99f4eed25334d30cdf6f61d522fe518b97d2d083e387df"
+  },
+  "phase": "WINDOW_CLOSED",
+  "updated_utc": "2026-12-04T07:52:24.100128+00:00",
+  "demos": [
+    {
+      "row": 7,
+      "mechanism": "external.module_input_gain",
+      "exit_code": 0
+    },
+    {
+      "row": 14,
+      "mechanism": "external.row14_int8_token_post",
+      "exit_code": 0
+    },
+    {
+      "row": 18,
+      "mechanism": "18.variance_under4",
+      "exit_code": 0
+    },
+    {
+      "row": 40,
+      "mechanism": "external.row40_in_block",
+      "exit_code": 0
+    }
+  ],
+  "isolation_removed": true,
+  "ended_utc": "2026-12-04T07:52:24.100066+00:00"
+}

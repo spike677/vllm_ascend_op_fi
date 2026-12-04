@@ -1,0 +1,264 @@
+会话=explicit 部署=532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194 模式=PRODUCT_REGISTERED
+{
+  "mechanism": "20.operator_input_precision_transform.bits2",
+  "environment": {
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "environment_message": "已验证环境",
+    "environment_differences": {},
+    "missing_identity_fields": [],
+    "chip_model": "Ascend910B4",
+    "qualification_granted": true,
+    "technical": {
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "applicable": true,
+      "reasons": [],
+      "observations": [
+        {
+          "target": {
+            "root": "model",
+            "module_path": "visual.patch_embed.proj",
+            "attribute": "forward"
+          },
+          "observed": {
+            "module": "vllm.model_executor.custom_op",
+            "qualname": "CustomOp.forward",
+            "signature": "(self, *args, **kwargs)",
+            "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+          },
+          "differences": []
+        },
+        {
+          "target": {
+            "root": "model",
+            "module_path": "visual.patch_embed.proj",
+            "attribute": "forward_oot"
+          },
+          "observed": {
+            "module": "vllm_ascend.ops.conv",
+            "qualname": "AscendConv3dLayer.forward_oot",
+            "signature": "(self, x: torch.Tensor) -> torch.Tensor",
+            "source_sha256": "a68d3a61e13880cb94988c29cf2702b19dc08c09f3fa89aeb1c82da7f0af9365"
+          },
+          "differences": []
+        },
+        {
+          "target": {
+            "root": "model",
+            "module_path": "visual.patch_embed.proj",
+            "attribute": "_forward_conv"
+          },
+          "observed": {
+            "module": "vllm.model_executor.layers.conv",
+            "qualname": "Conv3dLayer._forward_conv",
+            "signature": "(self, x: torch.Tensor) -> torch.Tensor",
+            "source_sha256": "d6264c05c69aeffb2451d39f5f1b09924dde1b006cf4674f0e7060e35c9ad971"
+          },
+          "differences": []
+        }
+      ]
+    },
+    "applicability": "AVAILABLE",
+    "applicability_message": "当前环境可运行",
+    "reference_source": "BLUE_COMBINATION",
+    "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+    "reference_l3_sha256": "7147edcd1b4ba228deb11a6fb82ccb8ba42076ab798daf809e489091b6604311"
+  },
+  "message": "已验证环境",
+  "qualification_granted": true
+}
+{
+  "mechanism": "20.operator_input_precision_transform.bits2",
+  "class_id": "A.precision",
+  "coverage": [
+    {
+      "row": 20,
+      "type": "reuse"
+    }
+  ],
+  "aliases": [],
+  "parameters": {},
+  "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+  "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；须由用户真实图片进入视觉 Conv3d；文本请求不触发；验收使用固定 64x64 图，输出 4 token",
+  "expected_effect": "三层效果按实际证据记录",
+  "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+  "implementation_status": "CPU_PASSED_NPU_PENDING",
+  "semantic_role": "视觉真实Conv3d输入/输出",
+  "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+  "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+  "parameter_units": {},
+  "session": {
+    "session_name": "explicit",
+    "socket_path": "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/product-2.sock",
+    "deployment_identity": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+    "mode": "PRODUCT_REGISTERED",
+    "deployment_sha256": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+    "candidates": [
+      {
+        "profile": "20.operator_input_precision_transform.bits2",
+        "status": "PRODUCT_REGISTERED",
+        "mechanism": "20.operator_input_precision_transform.bits2",
+        "mode": "PRODUCT_REGISTERED",
+        "product_qualified": true,
+        "range": {
+          "max_context": 8192,
+          "max_tokens": 8190,
+          "max_num_seqs": 1,
+          "single_chunk": false,
+          "image_grid": null
+        },
+        "named_variant": "20.operator_input_precision_transform.bits2",
+        "registration_sha256": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+        "admission_record_sha256": "c91638cf7f299b52e2d1ec907f030e53bc68277805875a9246eb77881abf1b51",
+        "registration_issue": null,
+        "external_provider": null,
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_admission": {
+          "environment_status": "VERIFIED_ENVIRONMENT",
+          "environment_message": "已验证环境",
+          "environment_differences": {},
+          "missing_identity_fields": [],
+          "chip_model": "Ascend910B4",
+          "qualification_granted": true,
+          "technical": {
+            "mechanism": "20.operator_input_precision_transform.bits2",
+            "applicable": true,
+            "reasons": [],
+            "observations": [
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "visual.patch_embed.proj",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "visual.patch_embed.proj",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.conv",
+                  "qualname": "AscendConv3dLayer.forward_oot",
+                  "signature": "(self, x: torch.Tensor) -> torch.Tensor",
+                  "source_sha256": "a68d3a61e13880cb94988c29cf2702b19dc08c09f3fa89aeb1c82da7f0af9365"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "visual.patch_embed.proj",
+                  "attribute": "_forward_conv"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.layers.conv",
+                  "qualname": "Conv3dLayer._forward_conv",
+                  "signature": "(self, x: torch.Tensor) -> torch.Tensor",
+                  "source_sha256": "d6264c05c69aeffb2451d39f5f1b09924dde1b006cf4674f0e7060e35c9ad971"
+                },
+                "differences": []
+              }
+            ]
+          },
+          "applicability": "AVAILABLE",
+          "applicability_message": "当前环境可运行",
+          "reference_source": "BLUE_COMBINATION",
+          "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+          "reference_l3_sha256": "7147edcd1b4ba228deb11a6fb82ccb8ba42076ab798daf809e489091b6604311"
+        }
+      }
+    ]
+  },
+  "registration": {
+    "mechanism": "20.operator_input_precision_transform.bits2",
+    "implementation_sha256": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
+    "deployment_sha256": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+    "mode": "PRODUCT_REGISTERED",
+    "class_id": "A.precision",
+    "implementation_status": "FORMAL_PASS",
+    "applicability": "AVAILABLE",
+    "effect_status": "OBSERVED",
+    "expected_ranks": [
+      0,
+      1
+    ],
+    "resolved_targets": [
+      "visual.patch_embed.proj"
+    ],
+    "result": {
+      "path": "originals/18748649235f3806e877a0b6e32cea2e760b4f70646742e2bbb09c58f2afb02f",
+      "sha256": "18748649235f3806e877a0b6e32cea2e760b4f70646742e2bbb09c58f2afb02f"
+    },
+    "effect": {
+      "path": "originals/c6ce9c2609315d4852b6be9ab53b8d809d887ac0a393295f1c483ff71facc53b",
+      "sha256": "c6ce9c2609315d4852b6be9ab53b8d809d887ac0a393295f1c483ff71facc53b"
+    },
+    "review": {
+      "path": "originals/6515e766bf8e3f64076b4fdc11d1f8e61994fe8b09760ae58ed35c2ea60a5180",
+      "sha256": "6515e766bf8e3f64076b4fdc11d1f8e61994fe8b09760ae58ed35c2ea60a5180"
+    },
+    "admission": {
+      "path": "originals/3d88c722cc8d6d1c0322a17a2d49c5c32706ad931ee9edf790326f8598b71849",
+      "sha256": "3d88c722cc8d6d1c0322a17a2d49c5c32706ad931ee9edf790326f8598b71849"
+    },
+    "census": {
+      "path": "originals/27657aca001b73d2f42cbd6b33179302e9d451a89acf851abcf2c5bd26f1f226",
+      "sha256": "27657aca001b73d2f42cbd6b33179302e9d451a89acf851abcf2c5bd26f1f226"
+    },
+    "consistency": {
+      "path": "originals/e0225f19a3612f5863f01a74adf3e9176cab9e8b33c516c56acc2d8b8b7689d9",
+      "sha256": "e0225f19a3612f5863f01a74adf3e9176cab9e8b33c516c56acc2d8b8b7689d9"
+    },
+    "qualification_granted": true,
+    "release_source": "1dcadf472e1dc7b8424eda7f8a16aa008c9b3a0d",
+    "release_tag": "blue-q38-a2-v1-candidate-20261202-r6",
+    "release_chain": {
+      "path": "originals/d3fdbc6f382453d6015a1f73b95b7e1914d143d094d684d4951bc0648ed03c73",
+      "sha256": "d3fdbc6f382453d6015a1f73b95b7e1914d143d094d684d4951bc0648ed03c73"
+    },
+    "deployment_id": "532ad6c9e756abd684786c1992f569ac5693661a18ba4ff37cfceb54cbaaf194",
+    "deployment_identity": "Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2",
+    "admission_record_sha256": "c91638cf7f299b52e2d1ec907f030e53bc68277805875a9246eb77881abf1b51",
+    "validated_range": {
+      "image_grid": [
+        1,
+        4,
+        4
+      ],
+      "max_context": 1024,
+      "max_num_seqs": 1,
+      "max_tokens": 4,
+      "single_chunk": true
+    },
+    "range": {
+      "max_context": 8192,
+      "max_tokens": 8190,
+      "max_num_seqs": 1,
+      "single_chunk": false,
+      "image_grid": null
+    },
+    "registration_sha256": "89f7e41c4481357d6ad1ad7b616e06449db9874c4dc097c3f7c86b317ff5c973"
+  },
+  "warnings": [
+    "该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。",
+    "已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。"
+  ],
+  "applicability": "AVAILABLE",
+  "applicability_label": "可用",
+  "resolved_targets": [
+    "visual.patch_embed.proj"
+  ],
+  "resolved_target_count": 1,
+  "census": {
+    "path": "originals/27657aca001b73d2f42cbd6b33179302e9d451a89acf851abcf2c5bd26f1f226",
+    "sha256": "27657aca001b73d2f42cbd6b33179302e9d451a89acf851abcf2c5bd26f1f226"
+  }
+}

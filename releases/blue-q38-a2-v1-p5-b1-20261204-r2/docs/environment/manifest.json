@@ -1,0 +1,105 @@
+{
+  "captured_at": "2026-12-04T03:31:45.875439+00:00",
+  "records": [
+    {
+      "name": "lscpu",
+      "argv": [
+        "lscpu"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ec6b2f2d09c95314ff1c3e25755b03698e41af10f6f6a989d2432f70bd2757b2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "free",
+      "argv": [
+        "free",
+        "-b"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "0aa16b01627adc5e340dfe1542be718468ce526e3a32598b57e3d74422740e5e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lsblk",
+      "argv": [
+        "lsblk",
+        "-J",
+        "-b",
+        "-o",
+        "NAME,TYPE,SIZE,MODEL,MOUNTPOINT"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "144d42161adcb463c2636b9d13a6841eb289d92cb3d61e681620bcce09c7fc28",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "dmidecode",
+      "argv": [
+        "dmidecode",
+        "-t",
+        "system",
+        "-t",
+        "bios",
+        "-t",
+        "memory"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "0f169b3e6cbe1da9b8062e1364f61bb87c3fd97201a71b339ea7364e8e35b8e6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "npu-smi",
+      "argv": [
+        "npu-smi",
+        "info"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "05bcbb7710f1a386a323c9fd1ff981ad188af6d294f1b6722a426a70c5e79471",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "npu-topology",
+      "argv": [
+        "npu-smi",
+        "info",
+        "-t",
+        "topo"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "0bbe2c8ef6cde98fd53a53fe8819204617230d06071ebc667fba403db720ec03",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "os-release",
+      "argv": [
+        "cat",
+        "/etc/os-release"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "bf30673076371505128d5a3080731615140f44ab8fc0676ef98c4a73eeb0362a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "uname",
+      "argv": [
+        "uname",
+        "-a"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "6ed06151d3937862e9cf4a89402c24f3461bbdb17ca3b2dea372358807a3a95c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "interfaces",
+      "argv": [
+        "ip",
+        "-j",
+        "link"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "5d5479bbfed793efee2570d8e461747473861c04ec5cc9a4a06ab3a964ecd109",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

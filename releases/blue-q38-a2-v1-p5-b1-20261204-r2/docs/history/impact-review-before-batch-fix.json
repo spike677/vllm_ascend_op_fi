@@ -1,0 +1,53 @@
+{
+  "status": "REVIEWED_SOURCE_TRANSITION_AWAIT_A2",
+  "approved": true,
+  "mechanisms_unchanged": true,
+  "native_unchanged": true,
+  "routes": [
+    {
+      "files": [
+        "dcatpfi_tools/registry.py",
+        "dcatpfi_tools/sessions.py",
+        "dcatpfi_tools/service_index.py"
+      ],
+      "impact": "All CLI mechanisms resolve the trusted index; live capability and registration checks retained; clean does not fetch a snapshot."
+    },
+    {
+      "files": [
+        "dcatpfi_tools/serving.py",
+        "dcatpfi_tools/serving_start.py",
+        "dcatpfi_tools/serving_config.py"
+      ],
+      "impact": "All host-served mechanisms; packaged copies of bounded reference clients are byte-identical; fresh host has no experiment imports."
+    },
+    {
+      "files": [
+        "deployment_extension.py",
+        "deployment_startup.py",
+        "deployment_capture.py"
+      ],
+      "impact": "All stable-Worker deployments; local pinned initializer retains explicit authorization; existing Qwen product lifecycle and sites unchanged."
+    },
+    {
+      "files": [
+        "optional_effect/src/dcatpfi_effect/cli.py"
+      ],
+      "impact": "Output and endpoint lookup only; four-question measurement and summarizer unchanged."
+    },
+    {
+      "files": [
+        "tools/merge_cfe.py",
+        "dcatpfi_tools/dcat_compat.py"
+      ],
+      "impact": "Legacy duplicates warn; selected mechanism remains strict. Simulator is not in the Yellow ELF path."
+    }
+  ],
+  "required_validation": [
+    "full CPU",
+    "wheel-only no-device host and Worker import",
+    "7/14/18 exact r1 comparison",
+    "9 real visual variants",
+    "31-row grouped demonstration"
+  ],
+  "qualification": "No new A3 qualification; preserve existing records and exact technical admission"
+}

@@ -1,0 +1,1 @@
+启动工具首次失败发生在加载模型之前，未注入。原因是设置 PYTHONPATH=/opt/dcat-r2 覆盖了 CANN set_env.sh 导出的 acl 路径。修正为先清空环境旧路径、执行 CANN set_env.sh，再把产品安装目录前置；没有把 experiments/build-tools 加回。三个产品 wheel 和测量 wheel 均未改变。无设备检查已确认 acl 来自 /usr/local/Ascend/cann-9.1.0/python/site-packages/acl.so。直接导入框架 NPUWorker 在不映射 NPU/npu-smi 的容器中终止，此项不计作无设备成功；硬件相关框架加载在后续 A2 窗口验证。

@@ -1,0 +1,200 @@
+会话=explicit 部署=05bc23e21b4c4e5d2e12569c5b3d36e161cebbb8425198de106c1cf1ba4405f6 模式=PRODUCT_REGISTERED
+{
+  "mechanism": "external.row38_entry_int8",
+  "environment": {
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "environment_message": "已验证环境",
+    "environment_differences": {},
+    "missing_identity_fields": [],
+    "chip_model": "Ascend910B4",
+    "qualification_granted": true,
+    "technical": {
+      "mechanism": "external.row38_entry_int8",
+      "applicable": true,
+      "reasons": [],
+      "observations": [
+        {
+          "target": {
+            "root": "python_module",
+            "module_path": "vllm.distributed.communication_op",
+            "attribute": "tensor_model_parallel_all_reduce"
+          },
+          "observed": {
+            "module": "vllm.distributed.communication_op",
+            "qualname": "tensor_model_parallel_all_reduce",
+            "signature": "(input_: torch.Tensor) -> torch.Tensor",
+            "source_sha256": "3c3f8ac60db38ece891d39dc1e2f6f1947ad438685893d2e5777d072320bd1b8"
+          },
+          "differences": []
+        }
+      ]
+    },
+    "applicability": "AVAILABLE",
+    "applicability_message": "当前环境可运行",
+    "reference_source": "BLUE_COMBINATION",
+    "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+    "reference_l3_sha256": "80065d87b03592ba8ebb06179cf069d96d046c9af8886fbcf9752ed5fec2bddc"
+  },
+  "message": "已验证环境",
+  "qualification_granted": true
+}
+{
+  "schema": "demoncat.product.cli.v1",
+  "exit_code": 0,
+  "result": {
+    "owner": "worker-group-ed453a869524474ebf696639cc09f6ac",
+    "mechanism": "external.row38_entry_int8",
+    "mode": "PRODUCT_REGISTERED",
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "product_qualified": true,
+    "enabled": true,
+    "counts": {
+      "known_rank_total": {
+        "observed": 0,
+        "eligible": 0,
+        "attempted": 0,
+        "applied": 0,
+        "changed": 0,
+        "consumed": 0,
+        "restored": 0,
+        "failed": 0
+      },
+      "complete": false,
+      "minimum": {
+        "observed": null,
+        "eligible": null,
+        "attempted": null,
+        "applied": null,
+        "changed": null,
+        "consumed": null,
+        "restored": null,
+        "failed": null
+      },
+      "maximum": {
+        "observed": null,
+        "eligible": null,
+        "attempted": null,
+        "applied": null,
+        "changed": null,
+        "consumed": null,
+        "restored": null,
+        "failed": null
+      }
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "state": "UNKNOWN",
+        "counters": null
+      },
+      {
+        "rank": 1,
+        "state": "UNKNOWN",
+        "counters": null
+      }
+    ],
+    "anomalous_ranks": [
+      {
+        "rank": 0,
+        "reasons": [
+          "UNREACHABLE_OR_UNOBSERVED"
+        ]
+      },
+      {
+        "rank": 1,
+        "reasons": [
+          "UNREACHABLE_OR_UNOBSERVED"
+        ]
+      }
+    ],
+    "additional_anomalous_ranks": 0,
+    "completed_requests": 0,
+    "recent_requests": [],
+    "first_failure": null,
+    "recovery": null,
+    "recovery_state": "NORMAL",
+    "recovery_required": false,
+    "model_failure": null,
+    "readiness": {
+      "ready": true,
+      "http_status": 200
+    },
+    "evidence": {
+      "session": "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/reference-evidence/session-4a31c2ec7f3a45b9bb91530d77d4d014",
+      "records": 10,
+      "archive": null
+    },
+    "control_limit_bytes": 262144
+  },
+  "session": {
+    "session_name": "explicit",
+    "socket_path": "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/sockets/product-0.sock",
+    "deployment_identity": "05bc23e21b4c4e5d2e12569c5b3d36e161cebbb8425198de106c1cf1ba4405f6",
+    "mode": "PRODUCT_REGISTERED",
+    "deployment_sha256": "05bc23e21b4c4e5d2e12569c5b3d36e161cebbb8425198de106c1cf1ba4405f6",
+    "candidates": [
+      {
+        "profile": "external.row38_entry_int8",
+        "status": "PRODUCT_REGISTERED",
+        "mechanism": "external.row38_entry_int8",
+        "mode": "PRODUCT_REGISTERED",
+        "product_qualified": true,
+        "range": {
+          "max_context": 8192,
+          "max_tokens": 8190,
+          "max_num_seqs": 1,
+          "single_chunk": false,
+          "image_grid": null
+        },
+        "named_variant": "external.row38_entry_int8",
+        "registration_sha256": "05bc23e21b4c4e5d2e12569c5b3d36e161cebbb8425198de106c1cf1ba4405f6",
+        "admission_record_sha256": "fbe3da46f7f1c797281833a01c7a49e4f9e62cc33b2ff3532b75e414c8340dcc",
+        "registration_issue": null,
+        "external_provider": {
+          "source_sha256": "94a195e1b2535860def4cedf9fec8f7f307362006471783c7f24a7f5fd598b4b",
+          "qualification_granted": false
+        },
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_admission": {
+          "environment_status": "VERIFIED_ENVIRONMENT",
+          "environment_message": "已验证环境",
+          "environment_differences": {},
+          "missing_identity_fields": [],
+          "chip_model": "Ascend910B4",
+          "qualification_granted": true,
+          "technical": {
+            "mechanism": "external.row38_entry_int8",
+            "applicable": true,
+            "reasons": [],
+            "observations": [
+              {
+                "target": {
+                  "root": "python_module",
+                  "module_path": "vllm.distributed.communication_op",
+                  "attribute": "tensor_model_parallel_all_reduce"
+                },
+                "observed": {
+                  "module": "vllm.distributed.communication_op",
+                  "qualname": "tensor_model_parallel_all_reduce",
+                  "signature": "(input_: torch.Tensor) -> torch.Tensor",
+                  "source_sha256": "3c3f8ac60db38ece891d39dc1e2f6f1947ad438685893d2e5777d072320bd1b8"
+                },
+                "differences": []
+              }
+            ]
+          },
+          "applicability": "AVAILABLE",
+          "applicability_message": "当前环境可运行",
+          "reference_source": "BLUE_COMBINATION",
+          "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+          "reference_l3_sha256": "80065d87b03592ba8ebb06179cf069d96d046c9af8886fbcf9752ed5fec2bddc"
+        }
+      }
+    ]
+  },
+  "mechanism": "external.row38_entry_int8",
+  "warnings": [
+    "该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。",
+    "已验证范围：上下文 1024、生成 16 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。"
+  ]
+}

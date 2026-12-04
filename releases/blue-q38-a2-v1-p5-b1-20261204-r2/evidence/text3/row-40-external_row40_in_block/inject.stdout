@@ -1,0 +1,658 @@
+会话=explicit 部署=e502a09f582db53a73eb0e985400d917ebb9b8e195738cfff1d577d866c6acf6 模式=PRODUCT_REGISTERED
+{
+  "mechanism": "external.row40_in_block",
+  "environment": {
+    "applicability": "AVAILABLE",
+    "applicability_message": "当前环境可运行",
+    "chip_model": "Ascend910B4",
+    "environment_differences": {},
+    "environment_message": "已验证环境",
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "missing_identity_fields": [],
+    "qualification_granted": true,
+    "reference_l3_sha256": "335648f92fa52ba1b4abbb52f72e4db7223b6dd528f4dfbc3ab644b82a6953c8",
+    "reference_source": "BLUE_COMBINATION",
+    "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+    "technical": {
+      "applicable": true,
+      "mechanism": "external.row40_in_block",
+      "observations": [
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.11.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.15.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.19.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.23.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.27.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.3.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.31.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.35.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.39.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.43.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.47.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.51.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.55.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.59.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.63.self_attn.attn",
+            "root": "model"
+          }
+        },
+        {
+          "differences": [],
+          "observed": {
+            "module": "vllm_ascend.attention.attention_v1",
+            "qualname": "AscendAttentionBackendImpl.forward",
+            "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+            "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+          },
+          "target": {
+            "attribute": "impl.forward",
+            "module_path": "language_model.model.layers.7.self_attn.attn",
+            "root": "model"
+          }
+        }
+      ],
+      "reasons": []
+    }
+  },
+  "message": "已验证环境",
+  "qualification_granted": true
+}
+{
+  "schema": "demoncat.product.cli.v1",
+  "exit_code": 0,
+  "result": {
+    "owner": "worker-group-f597212a48db41bfb734750cac1fc32d",
+    "mechanism": "external.row40_in_block",
+    "mode": "PRODUCT_REGISTERED",
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "product_qualified": true,
+    "enabled": true,
+    "counts": {
+      "known_rank_total": {
+        "observed": 0,
+        "eligible": 0,
+        "attempted": 0,
+        "applied": 0,
+        "changed": 0,
+        "consumed": 0,
+        "restored": 0,
+        "failed": 0
+      },
+      "complete": true,
+      "minimum": {
+        "observed": 0,
+        "eligible": 0,
+        "attempted": 0,
+        "applied": 0,
+        "changed": 0,
+        "consumed": 0,
+        "restored": 0,
+        "failed": 0
+      },
+      "maximum": {
+        "observed": 0,
+        "eligible": 0,
+        "attempted": 0,
+        "applied": 0,
+        "changed": 0,
+        "consumed": 0,
+        "restored": 0,
+        "failed": 0
+      }
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 0,
+          "eligible": 0,
+          "attempted": 0,
+          "applied": 0,
+          "changed": 0,
+          "consumed": 0,
+          "restored": 0,
+          "failed": 0
+        }
+      },
+      {
+        "rank": 1,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 0,
+          "eligible": 0,
+          "attempted": 0,
+          "applied": 0,
+          "changed": 0,
+          "consumed": 0,
+          "restored": 0,
+          "failed": 0
+        }
+      }
+    ],
+    "anomalous_ranks": [],
+    "additional_anomalous_ranks": 0,
+    "completed_requests": 0,
+    "recent_requests": [],
+    "first_failure": null,
+    "recovery": null,
+    "recovery_state": "NORMAL",
+    "recovery_required": false,
+    "model_failure": null,
+    "readiness": {
+      "ready": true,
+      "http_status": 200
+    },
+    "evidence": {
+      "session": "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/service/reference-evidence/session-a2f9387b0a274a4e8123626a7eb9ebe9",
+      "records": 12,
+      "archive": null
+    },
+    "control_limit_bytes": 262144,
+    "persistent_snapshot": {
+      "limit_bytes": 16777216,
+      "warning_fraction": 0.7,
+      "warning": false,
+      "exceeded": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "bytes": 3936,
+          "base": {
+            "bytes": 3936,
+            "requests": 0
+          },
+          "max_observed_growth_bytes": 0,
+          "estimated_additional_requests": null,
+          "recommended_additional_requests_before_clean": null
+        },
+        {
+          "rank": 1,
+          "bytes": 3936,
+          "base": {
+            "bytes": 3936,
+            "requests": 0
+          },
+          "max_observed_growth_bytes": 0,
+          "estimated_additional_requests": null,
+          "recommended_additional_requests_before_clean": null
+        }
+      ],
+      "action": "clean then inject again",
+      "limitation": "Worker-to-host temporary full snapshot grows with requests; cursor pagination is planned for v1.1"
+    }
+  },
+  "session": {
+    "session_name": "explicit",
+    "socket_path": "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/service/sockets/product-3.sock",
+    "deployment_identity": "e502a09f582db53a73eb0e985400d917ebb9b8e195738cfff1d577d866c6acf6",
+    "mode": "PRODUCT_REGISTERED",
+    "deployment_sha256": "e502a09f582db53a73eb0e985400d917ebb9b8e195738cfff1d577d866c6acf6",
+    "candidates": [
+      {
+        "profile": "external.row40_in_block",
+        "status": "PRODUCT_REGISTERED",
+        "mechanism": "external.row40_in_block",
+        "mode": "PRODUCT_REGISTERED",
+        "product_qualified": true,
+        "range": {
+          "image_grid": null,
+          "max_context": 8192,
+          "max_num_seqs": 1,
+          "max_tokens": 8190,
+          "single_chunk": false
+        },
+        "named_variant": "external.row40_in_block",
+        "registration_sha256": "e502a09f582db53a73eb0e985400d917ebb9b8e195738cfff1d577d866c6acf6",
+        "admission_record_sha256": "721aaabff630835821946fe15accd18489511b063ff5d3beba236676c3ce2aaa",
+        "registration_issue": null,
+        "external_provider": {
+          "qualification_granted": false,
+          "region_kind": "persistent_kv",
+          "source_sha256": "766be1fad12784ba63717c583a1683f17f0a4e2c4cb2560a7680d5edcdb17be0"
+        },
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_admission": {
+          "applicability": "AVAILABLE",
+          "applicability_message": "当前环境可运行",
+          "chip_model": "Ascend910B4",
+          "environment_differences": {},
+          "environment_message": "已验证环境",
+          "environment_status": "VERIFIED_ENVIRONMENT",
+          "missing_identity_fields": [],
+          "qualification_granted": true,
+          "reference_l3_sha256": "335648f92fa52ba1b4abbb52f72e4db7223b6dd528f4dfbc3ab644b82a6953c8",
+          "reference_source": "BLUE_COMBINATION",
+          "registry_sha256": "4c1c7eadebab71bec1d8bcc728780129ab7d3afc31ea5f52e28702ab4d80280e",
+          "technical": {
+            "applicable": true,
+            "mechanism": "external.row40_in_block",
+            "observations": [
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.11.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.15.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.19.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.23.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.27.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.3.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.31.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.35.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.39.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.43.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.47.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.51.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.55.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.59.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.63.self_attn.attn",
+                  "root": "model"
+                }
+              },
+              {
+                "differences": [],
+                "observed": {
+                  "module": "vllm_ascend.attention.attention_v1",
+                  "qualname": "AscendAttentionBackendImpl.forward",
+                  "signature": "(self, layer: vllm.v1.attention.backend.AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: vllm_ascend.attention.attention_v1.AscendMetadata, output: torch.Tensor | None = None, output_scale: torch.Tensor | None = None, output_block_scale: torch.Tensor | None = None) -> torch.Tensor",
+                  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076"
+                },
+                "target": {
+                  "attribute": "impl.forward",
+                  "module_path": "language_model.model.layers.7.self_attn.attn",
+                  "root": "model"
+                }
+              }
+            ],
+            "reasons": []
+          }
+        }
+      }
+    ]
+  },
+  "mechanism": "external.row40_in_block",
+  "warnings": [
+    "该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。",
+    "已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。"
+  ]
+}

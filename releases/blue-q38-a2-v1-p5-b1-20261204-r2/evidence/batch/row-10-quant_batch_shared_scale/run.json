@@ -1,0 +1,161 @@
+{
+  "status": "PASSED_AWAIT_ORIGINAL_REVIEW",
+  "row": 10,
+  "mechanism": "quant.batch_shared_scale",
+  "profile": "text_1024_batch8_tokens4",
+  "commands": [
+    {
+      "label": "show",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/dcat/dcat",
+        "show quant.batch_shared_scale"
+      ],
+      "exit_code": 0,
+      "seconds": 2.955890592187643,
+      "stdout_sha256": "55b3bb39bda24782a476a44bdfb4f3de6da25be70f0476e76e35420823bb6215",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "baseline",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/row-10-quant_batch_shared_scale/baseline.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/row-10-quant_batch_shared_scale/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 7.4414617801085114,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "inject",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/dcat/dcat",
+        "inject quant.batch_shared_scale"
+      ],
+      "exit_code": 0,
+      "seconds": 92.54371882416308,
+      "stdout_sha256": "18b4bb4f64381feef7bbc1d7c7e9bf6a3cafd151bf1eadab97b57dee543542d9",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "fault",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/row-10-quant_batch_shared_scale/fault.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/row-10-quant_batch_shared_scale/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 8.696814146824181,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "npu-smi",
+      "args": [
+        "npu-smi",
+        "info"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7920833239331841,
+      "stdout_sha256": "b9efbe3f048a3d4c42336522dd417ca73e410b12fb8504b936b1b6df65099a1e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "query",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/dcat/dcat",
+        "query quant.batch_shared_scale"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13318080082535744,
+      "stdout_sha256": "216e2a7ef5a1ed8972d7f2a9a66c011e81dc364a89a8b75ca3633d456e548945",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "clean",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/dcat/dcat",
+        "clean quant.batch_shared_scale"
+      ],
+      "exit_code": 0,
+      "seconds": 44.54484188486822,
+      "stdout_sha256": "8f89dcd807127bdf23775b9313f2260d431a19e50607c8710dd98c31d0ec931f",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "health",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/row-10-quant_batch_shared_scale/health.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/row-10-quant_batch_shared_scale/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 1.7330888900905848,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "audit",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--fail",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-batch-1796368155448182609/service/sockets/inference.sock",
+        "http://localhost/audit"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06469248002395034,
+      "stdout_sha256": "5ed93a4d892d34903441856ba6b68f2c0d625f55ab5502ae15bb59b8c53146be",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "started_utc": "2026-12-04T07:14:00.355317+00:00",
+  "audit_zero": true,
+  "health_text_exact": true,
+  "answer_changed": true,
+  "measurement": false,
+  "ended_utc": "2026-12-04T07:16:39.277711+00:00",
+  "active_at_end": false
+}
