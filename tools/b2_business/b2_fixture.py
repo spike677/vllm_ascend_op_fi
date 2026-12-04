@@ -19,6 +19,20 @@ def initialize(worker):
     return result
 
 class B2FixtureExtension(DemonCATWorkerExtension):
+    def b2_measurement(self,owner,action,options):
+        from dcatpfi_effect.worker import control,ATTRIBUTE
+        result=control(self,operator='product-acceptance',owner=owner,action=action,options=options)
+        if action=='install':
+            # Test-only request slices reuse the existing B8 observer. No
+            # product qualification or mechanism behavior is changed.
+            getattr(self,ATTRIBUTE).observer.request_hidden=getattr(self,'_b2_request_hidden',False)
+        return result
+
+    def b2_measurement_mode(self,request_hidden):
+        assert type(request_hidden)is bool
+        self._b2_request_hidden=request_hidden
+        return dict(rank=self.rank,request_hidden=request_hidden)
+
     def b2_forced_failure(self,action,options):
         from forced_model_failure import control
         try:return control(self,action,options)

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T14:24:45.976170+00:00",
+  "updated_at": "2026-12-04T14:43:47.028623+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -61,15 +61,15 @@
     "live_query_receipt_gap": true
   },
   "stage3": {
-    "status": "CPU_PASSED_BUILDING_INSTALL_CANDIDATE",
+    "status": "REPAIR1_CPU_PASSED",
     "targeted_cpu_tests": 33,
     "targeted_cpu_passed": true,
     "full_cpu": {
       "status": "PASSED",
-      "tests": 917,
+      "tests": 919,
       "skipped": 2,
-      "path": "experiments/q38_a2_full_20261201/cpu-1796394256645446100.json",
-      "sha256": "43e5bcd7c8a30fd2e538e6c908aa16947fde64873140970f99ee2893e1472c08",
+      "path": "experiments/q38_a2_full_20261201/cpu-1796395391255464300.json",
+      "sha256": "35bb918371db972c5801bd3767a438e02c3b6a0fc22e0ba7e3443911f3a1f9d4",
       "current_product_matches": true
     },
     "complete": false,
@@ -79,9 +79,33 @@
       "skipped": 2,
       "result": "PASSED_BEFORE_HOST_CLEAN_FIX"
     },
-    "review_document": "b2-worker-boundary-review-20261204.md"
+    "review_document": "b2-worker-boundary-review-20261204.md",
+    "source_commit": "213b51c7c03873a34b0b4ab0158fac7310ad596b",
+    "implementation_sha256": "4ba9025bc6a80acdc25231ff3f3d835ed9eb4a85c33560954c9f0dcea4e4833c",
+    "runtime_sha256": "77692da2e94726505c82e8eec52f5466a66b0ce5c7d88f5b9675523e118e6a73",
+    "install": {
+      "path": ".codex-tmp/b2/install-213b51c7.json",
+      "sha256": "af143f785c621f64358f47ae7252e8523759b1bcff819b588ffb63494e81fe0a",
+      "passed": true
+    }
   },
-  "stage4": "WAIT_FINAL_CPU_AND_INSTALL; ROW14_FORCED_FAILURE_TOOL_READY",
+  "stage4": {
+    "status": "WINDOW_CLOSED_PRODUCT_HOST_RETRY_DEFECT",
+    "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796394530937144367",
+    "a2_product_repairs": 1,
+    "failures": [
+      {
+        "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796394530937144367",
+        "classification": "C_SHARED_HOST",
+        "code": "NEW_CLIENT_REQUIRED_AFTER_PREPARE_ATTEMPT",
+        "writes_started": false,
+        "forced_failure_started": false,
+        "originals_sha256": "6351cacd58b1de3797135f89b4886d5d88820a342f66fa6dd83469162a7ca190",
+        "repair": "Rebuild one-shot persistent clients only after verified all-rank rollback, retain owner and evidence sink",
+        "product_repair_number": 1
+      }
+    ]
+  },
   "stage5": "WAIT_STAGE4",
   "stage6": "WAIT_49_AND_L3",
   "stage7": {
@@ -100,7 +124,7 @@
     "pause_registration_only_on_explicit_owner_request": true
   },
   "risk_policy": {
-    "persistent_a2_product_repairs": 0,
+    "persistent_a2_product_repairs": 1,
     "fallback_after_unsuccessful_repairs": 2,
     "first_a2": "row14_with_forced_failure",
     "profiles": [
@@ -113,5 +137,18 @@
     "maximum_legacy_unavailable_at_freeze": 3,
     "unresolved_shared_product_defect_blocks_freeze": true
   },
-  "current_npu_window": null
+  "current_npu_window": {
+    "status": "FAILED_CLOSED",
+    "kind": "b2row14",
+    "source_commit": "213b51c7c03873a34b0b4ab0158fac7310ad596b",
+    "implementation_sha256": "4ba9025bc6a80acdc25231ff3f3d835ed9eb4a85c33560954c9f0dcea4e4833c",
+    "runtime_sha256": "77692da2e94726505c82e8eec52f5466a66b0ce5c7d88f5b9675523e118e6a73",
+    "archive_sha256": "460c123723f9cebceb8e476ec99bc90c83508b2526704c7d3649938e0c4d3646",
+    "max_window_seconds": 6900,
+    "home_min_gib": 10,
+    "qualification_granted": false,
+    "root": "/home/dcat-q38-full-20261201/r4-b2row14-1796394530937144367",
+    "pid": 3303099,
+    "isolation_removed": true
+  }
 }

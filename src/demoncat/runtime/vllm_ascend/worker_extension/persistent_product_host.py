@@ -70,6 +70,8 @@ class PersistentProductClient(ProductClient):
             require(self.clients and not self.bound,'PRODUCT_NEW_ATTACHMENT_REQUIRED')
             if self.recovery and not self.recovery.get('enable_rollback'):
                 self._renew_restored_cycle()
+            if self.recovery and self.recovery.get('enable_rollback'):
+                self._renew_rolled_back_prepare()
             from .persistent_cli_capabilities import NAMES
             # The generic v2 lifecycle also serves unqualified research providers.
             # Only the explicit product catalog advertises formal admission.
@@ -108,6 +110,27 @@ class PersistentProductClient(ProductClient):
                 self._enable_failure_pending=True
                 self._rollback_enable()
                 raise
+
+    def _renew_rolled_back_prepare(self):
+        """A rejected prepare is one-shot; reuse only the proven released owner."""
+        from .host import HostAdapter, WorkerFaultClient
+        require(not self.enabled and not self.bound and not self._enable_failure_pending
+                and self.recovery.get('resources_zero') is True,
+                'PRODUCT_PREVIOUS_CYCLE_RECOVERY_REQUIRED')
+        rows=(self.cleanup_evidence or {}).get('enable_rollback',[])
+        require(len(rows)==len(self.members) and all(
+            r.get('status') in ('DETACHED','NOT_ATTACHED') and r.get('ownership_retained') is False
+            for r in rows),'PRODUCT_PREVIOUS_CYCLE_RECOVERY_REQUIRED')
+        for client in self.clients:
+            state=client.snapshot()
+            require(state.get('attachment') is None and state.get('ownership_retained') is False,
+                    'PRODUCT_PREVIOUS_CYCLE_OWNERSHIP_RETAINED')
+        members=sorted([r['worker'] for r in self.host.discover_workers()],key=lambda r:r['rank'])
+        require(members==self.members,'PRODUCT_REOPEN_WORKER_IDENTITY_CHANGED')
+        self.clients=[WorkerFaultClient(HostAdapter(self.executor,
+            select_worker=lambda c,rows,m=member:m,timeout=self.timeout),self.config,
+            _group_identity=self.identity,receipt_mode='latest') for member in self.members]
+        self.recovery=None
 
     def _rollback_enable(self):
         self._pause();rows=[]

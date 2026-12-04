@@ -42,6 +42,8 @@ class ReferenceMixin:
         self.requests=EvidenceRequests(self.control)
     def _renew_restored_cycle(self):
         super()._renew_restored_cycle();self._receipts();self._new_store()
+    def _renew_rolled_back_prepare(self):
+        super()._renew_rolled_back_prepare();self._receipts()
     def _receipt(self,rank,action,reply):
         if self.control is None:return reply
         if rank not in self.control.ranks:raise ValueError('REFERENCE_RECEIPT_RANK_UNPROVEN')
