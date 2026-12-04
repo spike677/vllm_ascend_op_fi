@@ -1,0 +1,31 @@
+"""Host-only observations; does not authorize, write tensors, or restore state."""
+import contextlib,contextvars,json,threading,time
+from pathlib import Path
+
+class Observations:
+    def __init__(self,root):
+        self.root=Path(root);self.path=self.root/'vllm-host.log';self.lock=threading.RLock()
+        self.mechanism=contextvars.ContextVar('display_mechanism',default=None)
+        self.origin=contextvars.ContextVar('display_origin',default='business');self.counts={}
+    def event(self,stage,**fields):
+        row=dict(time=time.time(),stage=stage,mechanism=self.mechanism.get(),**fields)
+        with self.lock:
+            with self.path.open('a',encoding='utf8') as f:f.write(json.dumps(row,ensure_ascii=False)+'\n')
+    @contextlib.contextmanager
+    def scope(self,*,mechanism=None,origin=None):
+        tokens=[]
+        if mechanism is not None:tokens.append((self.mechanism,self.mechanism.set(mechanism)))
+        if origin is not None:tokens.append((self.origin,self.origin.set(origin)))
+        try:yield
+        finally:
+            for var,token in reversed(tokens):var.reset(token)
+    def reset(self,name):
+        with self.lock:self.counts[name]=dict(business=0,measurement=0,canary=0)
+    def completed(self,response):
+        name=self.mechanism.get();kind=self.origin.get()
+        with self.lock:
+            if name in self.counts:self.counts[name][kind]+=len(response.get('choices',[]))
+    def view(self,name,client):
+        with self.lock:counts=dict(self.counts[name]) if name in self.counts else None
+        return dict(request_counts=counts,request_count_basis='completed choices by host origin in current enable cycle',
+                    owner=client.identity.owner,generation=getattr(client.identity,'generation',None))

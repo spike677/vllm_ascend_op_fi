@@ -19,7 +19,7 @@ class ReportDisplay(unittest.TestCase):
                      'PPL 比值 : '+repr(math.exp(2)), '非有限值数量 : 0'):
             self.assertIn(line,text)
         self.assertEqual(result,before)
-        self.assertEqual(len(text.splitlines()),7)
+        self.assertEqual(len(text.splitlines()),8)
 
     def test_nonfinite_does_not_print_finite_pair_subset_as_valid(self):
         record=self.fixture()

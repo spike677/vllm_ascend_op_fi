@@ -30,6 +30,12 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     from dcatpfi_effect.transport import serve_connection
     from .serving_config import config_for,descriptors_for,persistent_names
     descriptors=descriptors_for(names,profile)
+    from .observations import Observations
+    observations=state.get('observations') or Observations(root)
+    def canary_send(prompt,sampling=None):
+        with observations.scope(origin='canary'):
+            observations.event('金丝雀校验请求')
+            return send(prompt,sampling)
     clients={}
     # Serialize frontend control, HTTP inference and measurement commands.
     lock=threading.RLock()
@@ -37,13 +43,13 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
         suite('select',mechanism=name);config=config_for(name,descriptors[name])
         if name in persistent_names():
             def canary_run():
-                persistent('canary_start');send(canary);return persistent('canary_end')
+                persistent('canary_start');canary_send(canary);return persistent('canary_end')
             ingress=PersistentIngress(validate_request=lambda r:None if set(r)=={'tokens'} and type(r['tokens']) is int and 0<r['tokens']<8192 else 'REQUEST_OUTSIDE_SERVICE',
                 drain_backend=lambda **kw:dict(inflight=state['pending']+state['uncertain'],pending_submissions=state['pending'],aborts_completed=state['uncertain']==0))
             client=PersistentProductClient(ex,config,operator=persistent_operator,ingress=ingress,run_canary=canary_run,canary_request={'tokens':4},
                 control_boundary=lambda owner,snapshot:persistent('boundary',dict(owner=owner,snapshot=snapshot)),timeout=120,evidence_root=root/'reference-evidence')
         else:
-            canary_call=(lambda:send(canary,dict(temperature=.8))) if name=='external.row24_exponential_noise' else (lambda:send(canary))
+            canary_call=(lambda:canary_send(canary,dict(temperature=.8))) if name=='external.row24_exponential_noise' else (lambda:canary_send(canary))
             client=ProductClient(ex,config,profile=name,operator=product_operator,run_canary=canary_call,drain=lambda:None,timeout=120,evidence_root=root/'reference-evidence')
         clients[name]=client
     # A frontend session has exactly one deployment identity. Persistent and
@@ -71,7 +77,8 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
     cfe,_=export_cfe(metadata,source_entries,'PRODUCT_REGISTERED');(root/'cfe.cnf').write_text(cfe)
     def request(client,q,sampling):
         scope=client.request({'tokens':sampling['max_tokens']}) if isinstance(client,PersistentProductClient) else client.request()
-        with scope:response=send(q['prompt'],sampling)
+        with observations.scope(mechanism=client.config.mechanism,origin='measurement'):
+            with scope:response=send(q['prompt'],sampling)
         choice=dict(response['choices'][0]);choice['prompt_token_ids']=response.get('prompt_token_ids') or choice.get('prompt_token_ids')
         return choice
     measurement=MeasurementSession(clients=clients,rpc=lambda **kw:ex.collective_rpc('dcatpfi_effect_control',kwargs=kw),send=request,
@@ -83,12 +90,19 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
             def handle(self):
                 if peer(self.request)!=0:return
                 value=json.loads(self.rfile.readline(65537))
-                with (contextlib.nullcontext() if value.get('action')=='status' else lock):
+                with observations.scope(mechanism=name), (contextlib.nullcontext() if value.get('action')=='status' else lock):
+                    action=value.get('action');observations.event('控制开始:'+str(action))
+                    if action=='enable' and active_client() is None:observations.reset(name)
                     if value.get('action')=='enable' and active_client() is not None and session.active is None:
                         result=dict(schema='demoncat.product.cli.v1',exit_code=4,error='DEPLOYMENT_OTHER_SESSION_ACTIVE')
                     else:
                         if value.get('action')=='enable' and session.active is None and value.get('mechanism')==name:suite('select',mechanism=name)
                         result=session.dispatch(value,principal=0)
+                    result['presentation']=observations.view(name,clients[name])
+                    if action=='disable' and result.get('exit_code')==0:
+                        try:result['audit']=dict(ranks=suite('audit'),formal=suite('formal_audit'))
+                        except Exception as error:result['audit_error']=str(error)
+                    observations.event('控制结束:'+str(action),exit_code=result.get('exit_code'))
                     raw=(json.dumps(dict(session=name,request=value,response=result),ensure_ascii=False)+'\n').encode()
                     path=root/'product-calls.jsonl'
                     with path.open('ab') as log:
@@ -98,7 +112,14 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
         return ProductHandler
     class EffectHandler(socketserver.BaseRequestHandler):
         def handle(self):serve_connection(self.request,measurement_endpoint)
-    measurement_endpoint=ArchivedMeasurement(measurement,root)
+    class ObservedMeasurement(ArchivedMeasurement):
+        def command(self,action,name,**kwargs):
+            with observations.scope(mechanism=name,origin='measurement'):
+                observations.event('测量开始:'+action)
+                result=super().command(action,name,**kwargs)
+                observations.event('测量结束:'+action)
+                return result
+    measurement_endpoint=ObservedMeasurement(measurement,root)
     class HTTPHandler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
         def send_json(self,code,value):
@@ -127,7 +148,8 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                     client=active_client()
                     if any(c.readiness().get('recovery_required') for c in clients.values()):raise ValueError('SERVICE_RECOVERY_REQUIRED')
                     scope=(client.request({'tokens':tokens}) if isinstance(client,PersistentProductClient) else client.request()) if client else contextlib.nullcontext()
-                    with scope:response=send(prompt,payload)
+                    with observations.scope(mechanism=client.config.mechanism if client else None,origin='business'):
+                        with scope:response=send(prompt,payload)
                 if self.headers.get('Accept')=='text/plain':
                     raw='\n'.join(choice['text'] for choice in response['choices']).encode('utf8')
                     self.send_response(200);self.send_header('Content-Type','text/plain; charset=utf-8')
@@ -144,6 +166,9 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
         published=publish({n:socket_root/socket_names[n] for n in clients},root/'frontend-l3.json',
                           endpoints={'effect':socket_root/'effect.sock','inference':socket_root/'inference.sock'})
         (root/'ready.json').write_text(json.dumps(dict(scenario=scenario,capabilities=caps,owner={n:c.identity.owner for n,c in clients.items()},socket_root=str(socket_root),product_sockets={n:str(socket_root/socket_names[n]) for n in clients},registry_sha256=hashlib.sha256((root/'formal-registry.json').read_bytes()).hexdigest()),indent=2)+'\n')
+        observations.event('故障控制已就绪',profile=profile,ranks=[0,1],available=len(caps))
+        print('故障控制已就绪；profile='+profile+'；已响应rank=0,1；可用机制='+str(len(caps)),flush=True)
+        print('日志：'+str(observations.path)+'；完整就绪原件：'+str(root/'ready.json'),flush=True)
         while not (root/'host-complete.json').exists():
             time.sleep(1)
         result=json.loads((root/'host-complete.json').read_bytes())

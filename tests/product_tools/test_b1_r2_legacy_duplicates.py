@@ -13,7 +13,7 @@ class LegacyDuplicates(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'cfe.cnf';raw=(old+addition).encode();p.write_bytes(raw)
             stdout,stderr=io.StringIO(),io.StringIO()
-            with contextlib.redirect_stdout(stdout),contextlib.redirect_stderr(stderr),patch('subprocess.run',return_value=SimpleNamespace(returncode=0)) as run:
+            with patch.dict('os.environ',{'XDG_STATE_HOME':d}),contextlib.redirect_stdout(stdout),contextlib.redirect_stderr(stderr),patch('subprocess.run',return_value=SimpleNamespace(returncode=0)) as run:
                 code=main([command,'--cfe',str(p)])
             self.assertEqual(p.read_bytes(),raw)
             return code,stdout.getvalue(),stderr.getvalue(),run.call_args_list

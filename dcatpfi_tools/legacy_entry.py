@@ -14,8 +14,10 @@ def main(argv=None):
         message=str(error)
         if message.startswith('CFE_NAME_UNKNOWN:'):message='dcat: command template mismatch'
         elif message=='PARAMETERS_NOT_SUPPORTED_V1':message='dcat: unsupported parameter'
-        print(message);return error.code
+        from .presentation import frontend_failure
+        return frontend_failure(command,message,error.code)
     except (OSError,ValueError,KeyError) as error:
-        print(str(error));return 5
+        from .presentation import frontend_failure
+        return frontend_failure(command,error,5)
 
 if __name__=='__main__':raise SystemExit(main())

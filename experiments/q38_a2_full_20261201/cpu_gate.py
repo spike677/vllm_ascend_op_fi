@@ -63,7 +63,7 @@ modules+=['test_b1_measurement_archive']
 modules+=['test_reference_host']
 modules+=['test_service_index','test_deployment_extension','test_deployment_policy','test_report_display','test_image_join','test_host_cleanup',
           'test_b1_r2_legacy_duplicates','test_b1_r2_visual_template','test_installed_serving','test_indexed_dcat']
-modules+=['test_batch_serving']
+modules+=['test_batch_serving','test_r3_display']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

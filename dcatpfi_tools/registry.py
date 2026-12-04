@@ -5,7 +5,12 @@ from .records import Refusal,load,validate_metadata,verify_l3,resolve,generate,e
 from . import sessions
 from .deployment_metadata import effect_absent,deployment_view
 
-def output(value):print(json.dumps(value,ensure_ascii=False,indent=2))
+from contextvars import ContextVar
+_DISPLAY=ContextVar("registry_display",default=None)
+def output(value):
+    display=_DISPLAY.get()
+    if display:display.emit(value)
+    else:print(json.dumps(value,ensure_ascii=False,indent=2))
 def session_line(s):return '会话='+str(s.get('session_name','无'))+' 部署='+str(s.get('deployment_identity','未连接'))+' 模式='+str(s.get('mode','STATIC'))
 def environment_lines(info,mechanism=None):
     for row in info.get('candidates',[]):
@@ -30,7 +35,7 @@ def parser():
     commands.add_parser('validate')
     return p
 
-def main(argv=None):
+def _run(argv=None):
     a=parser().parse_args(argv)
     try:
         if a.action=='enable' and a.param:
@@ -40,7 +45,12 @@ def main(argv=None):
         if a.action in ('list','show','enable','status','disable') and not (a.socket or a.session or a.l3_registry):
             from .service_index import resolve as index_resolve
             name=resolve(a.mechanism,metadata)['mechanism'] if getattr(a,'mechanism',None) else None
+            if a.action=='status' and name is None:
+                value=query_all();output(value);return value['exit_code']
             indexed=index_resolve(name)
+            if _DISPLAY.get():
+                _DISPLAY.get().mechanism=name
+                _DISPLAY.get().log_path=Path(indexed['socket']).parent.parent/'vllm-host.log'
             a.socket=indexed['socket'];a.l3_registry=indexed['l3_registry'];a.product_cli=None
             # Bounded control transport: routing does not query provider state.
             # The authenticated host checks the exact active mechanism itself.
@@ -100,20 +110,14 @@ def main(argv=None):
                 if a.class_id and m['class_id']!=a.class_id:continue
                 if a.row and a.row not in [r['row'] for r in m['coverage']]:continue
                 groups.setdefault(m['class_id'],[]).append(dict(m,record=record,**deployment_view(record)))
-            if a.json:output(dict(session=s,groups=groups))
-            else:
-                print(session_line(info));environment_lines(info)
-                for group,rows in groups.items():
-                    print(group)
-                    for r in rows:print('  '+r['mechanism']+'  '+r['applicability'])
+            output(dict(session=s,groups=groups,exit_code=0))
             return 0
         meta=resolve(a.mechanism,metadata,available if s else None) if a.mechanism else None
         if a.action=='show':
             record=by.get(meta['mechanism'])
             from demoncat.runtime.vllm_ascend.worker_extension.product_policy import notices
             data=dict(meta,session=s,registration=record,warnings=notices(meta['mechanism']),**deployment_view(record))
-            if a.json:output(data)
-            else:print(session_line(info));environment_lines(info,meta['mechanism']);output(data)
+            output(data)
             return 0
         if a.action=='enable':
             if a.check:raise Refusal('CHECK_REQUIRES_PHASE_B')
@@ -127,11 +131,49 @@ def main(argv=None):
             active=sessions.invoke(a.product_cli,info['socket_path'],'status')
             name=active.get('mechanism')
             if name!=meta['mechanism']:raise Refusal('ACTIVE_MECHANISM_UNPROVEN_OR_MISMATCH')
-        response=sessions.invoke(a.product_cli,info['socket_path'],a.action,meta['mechanism'] if a.action=='enable' else None)
-        if not a.json:print(session_line(info));environment_lines(info,meta['mechanism'] if meta else None)
+        if a.product_cli is None:
+            from .product import invoke as direct
+            response=direct(info['socket_path'],a.action,meta['mechanism'] if a.action=='enable' else None)
+        else:response=sessions.invoke(a.product_cli,info['socket_path'],a.action,meta['mechanism'] if a.action=='enable' else None)
         from demoncat.runtime.vllm_ascend.worker_extension.product_policy import notices
         output(dict(response,session=s,mechanism=meta['mechanism'] if meta else None,
-            warnings=notices(meta['mechanism']) if meta and a.action=='enable' else []));return 0
+            warnings=notices(meta['mechanism']) if meta and a.action=='enable' else []));return response.get('exit_code',0)
     except Refusal as e:output(dict(error=str(e),exit_code=e.code));return e.code
     except (OSError,ValueError,KeyError,TypeError,RuntimeError) as e:output(dict(error=str(e),exit_code=5));return 5
+def query_all():
+    from .service_index import read,resolve as route
+    from .product import invoke
+    service=read(); rows=[]
+    for name in service['mechanisms']:
+        try:
+            resolved=route(name)
+            if resolved['service']['service_id']!=service['service_id']:raise Refusal('SERVICE_INDEX_GENERATION_CHANGED',5)
+            reply=invoke(resolved['socket'],'status',name)
+            value=reply.get('result') or {}
+            if reply.get('exit_code')==4 and reply.get('error')=='PRODUCT_SESSION_NOT_ACTIVE':state='INACTIVE';reason=None
+            elif reply.get('exit_code') or not value.get('counts',{}).get('complete'):
+                state='UNKNOWN';reason=reply.get('error') or 'RANK_UNREACHABLE_OR_UNOBSERVED'
+            else:state='ACTIVE' if value.get('enabled') is True else 'INACTIVE';reason=None
+            rows.append(dict(mechanism=name,state=state,reason=reason,owner=value.get('owner'),
+                             generation=(reply.get('presentation') or {}).get('generation'),response=reply))
+        except (OSError,ValueError,RuntimeError,Refusal) as error:
+            rows.append(dict(mechanism=name,state='UNKNOWN',reason=str(error)))
+    return dict(schema='dcat.sessions.query.v1',exit_code=5 if any(r['state']=='UNKNOWN' for r in rows) else 0,sessions=rows)
+
+def main(argv=None):
+    a=parser().parse_args(argv)
+    if a.action not in ('list','show','enable','status','disable'):return _run(argv)
+    from .presentation import Presentation
+    try:display=Presentation(a.action,as_json=a.json)
+    except (OSError,ValueError) as error:
+        print('操作未执行：无法保留完整原件 '+str(error));return 5
+    token=_DISPLAY.set(display);display.mechanism=getattr(a,'mechanism',None);display.progress()
+    try:
+        code=_run(argv)
+        if not display.finished:display.emit(dict(exit_code=code,error='OPERATION_RESULT_MISSING'))
+        return code
+    finally:
+        _DISPLAY.reset(token);display.stop.set()
+        if not display.stream.closed:display.stream.close()
+
 if __name__=='__main__':raise SystemExit(main())

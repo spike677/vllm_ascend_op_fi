@@ -54,6 +54,10 @@ class HTTPExecutor:
             raise RuntimeError('HTTP_REQUEST_FAILED:'+json.dumps(dict(path=path,status=error.code,
                 body=body[:65536].decode('utf8',errors='replace'),body_truncated=len(body)>65536))) from error
     def collective_rpc(self,method,*,args=(),kwargs=None,timeout=120):
+        observation=getattr(self,'observations',None)
+        if observation:
+            stage=str(method)+':'+str(args[0] if args else (kwargs or {}).get('action',''))
+            observation.event(stage)
         reply=self.post('/collective_rpc',dict(method=method,args=args,kwargs=kwargs or {},timeout=timeout),timeout=timeout+30)
         return reply['results'] if isinstance(reply,dict) and 'results' in reply else reply
 
@@ -83,7 +87,11 @@ def run(config, root):
         return rows
     def suite(action,**options):return control(action,options,operator)
     def persistent(action,options=None):return control(action,options or {},persistent_operator)
-    state=dict(pending=0,uncertain=0)
+    from .observations import Observations
+    observations=Observations(root);observations.event('vLLM API 已就绪',profile=config['profile'])
+    print('vLLM API 已就绪；profile='+config['profile'],flush=True)
+    ex.observations=observations
+    state=dict(pending=0,uncertain=0,observations=observations)
     def send(prompt,sampling=None):
         if batch and type(prompt)is tuple:
             if sampling is not None:raise ValueError('HOST_BATCH_CANARY_SAMPLING_FIXED')
@@ -102,8 +110,9 @@ def run(config, root):
                 # Preserve all original fields while projecting the common text
                 # field needed by the existing measurement interface.
                 for choice in response['choices']:choice['text']=choice['message']['content']
-                return response
-            return ex.post('/v1/completions',dict(model=config['served_model_name'],prompt=prompt,**settings))
+                observations.completed(response);return response
+            response=ex.post('/v1/completions',dict(model=config['served_model_name'],prompt=prompt,**settings))
+            observations.completed(response);return response
         except BaseException:state['uncertain']+=1;raise
         finally:state['pending']-=1
     canary='Describe this image briefly.' if visual else 'Explain briefly why the sky appears blue.'

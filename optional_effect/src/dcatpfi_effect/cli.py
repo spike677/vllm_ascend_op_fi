@@ -53,9 +53,9 @@ def render(result):
     def exp(value):
         try:return math.exp(value) if value is not None else None
         except OverflowError:return None
-    values=(('基线 NLL',base),('故障 NLL',fault),('ΔNLL',summary['delta_nll_mean']),
-            ('基线 PPL',exp(base)),('故障 PPL',exp(fault)),('PPL 比值',summary['ppl_ratio']),
-            ('非有限值数量',summary['nonfinite_count']))
+    values=(('ΔNLL',summary['delta_nll_mean']),('PPL 比值',summary['ppl_ratio']),
+            ('非有限值数量',summary['nonfinite_count']),('测量题数',len(result['record'].get('answers',[]))),
+            ('基线 NLL',base),('故障 NLL',fault),('基线 PPL',exp(base)),('故障 PPL',exp(fault)))
     lines=[label+' : '+(repr(value) if value is not None else 'N/A') for label,value in values]
     if summary['nll_reason']:lines.append('原因 : '+summary['nll_reason'])
     elif any(v is not None and exp(v) is None for v in (base,fault)):lines.append('原因 : PPL_DISPLAY_OVERFLOW')
@@ -83,10 +83,10 @@ def main(argv=None):
                 result=dict(schema=SCHEMA,exit_code=5,error=dict(type=type(error).__name__,reason=str(error)))
             raw=json.dumps(result,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode()+b'\n'
             stream.write(raw)
-        print(json.dumps(dict(path=str(args.output.resolve()),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())))
         code=result.get('exit_code',5)
         if code==0:
             print(render(result['result']) if args.action=='report' else json.dumps(result['result'],ensure_ascii=False,sort_keys=True))
+        print(json.dumps(dict(path=str(args.output.resolve()),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())))
         return code if code in (0,4,5) else 5
     except (ValueError,OSError) as error:
         print(str(error));return getattr(error,'code',4)

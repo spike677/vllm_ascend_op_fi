@@ -1,0 +1,808 @@
+{
+  "status": "PASSED",
+  "cases": [
+    {
+      "row": 6,
+      "mechanism": "external.row6_rope_clip4096",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\8k\\row-6-external_row6_rope_clip4096\\show.stdout",
+          "sha256": "d715091d1578dc422f51f4a49608aad8fad0e81bc1efbc97b294ed59961e448c",
+          "lines": [
+            "机制：external.row6_rope_clip4096",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\8k\\row-6-external_row6_rope_clip4096\\inject.stdout",
+          "sha256": "d8497fe8b045f6d7531977335bb35960241f3295dc1bf3411bb18fdb0d66e927",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：external.row6_rope_clip4096",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\8k\\row-6-external_row6_rope_clip4096\\query.stdout",
+          "sha256": "543113ff72b9c1afd8b94109f92f4afc226e477ef845dba19523231945e0da54",
+          "lines": [
+            "机制：external.row6_rope_clip4096；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=128 数值改变=128 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\8k\\row-6-external_row6_rope_clip4096\\clean.stdout",
+          "sha256": "792416456ac1bebc63b51f46624d14c39bf8c5d25b9d1b7b32ced450b764f974",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：external.row6_rope_clip4096",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\8k\\row-6-external_row6_rope_clip4096\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 10,
+      "mechanism": "quant.batch_shared_scale",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\batch\\row-10-quant_batch_shared_scale\\show.stdout",
+          "sha256": "55b3bb39bda24782a476a44bdfb4f3de6da25be70f0476e76e35420823bb6215",
+          "lines": [
+            "机制：quant.batch_shared_scale",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":8,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\batch\\row-10-quant_batch_shared_scale\\inject.stdout",
+          "sha256": "18b4bb4f64381feef7bbc1d7c7e9bf6a3cafd151bf1eadab97b57dee543542d9",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：quant.batch_shared_scale",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\batch\\row-10-quant_batch_shared_scale\\query.stdout",
+          "sha256": "216e2a7ef5a1ed8972d7f2a9a66c011e81dc364a89a8b75ca3633d456e548945",
+          "lines": [
+            "异常/未观测 rank：[{\"rank\":0,\"reasons\":[\"UNREACHABLE_OR_UNOBSERVED\"]},{\"rank\":1,\"reasons\":[\"UNREACHABLE_OR_UNOBSERVED\"]}]",
+            "机制：quant.batch_shared_scale；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：UNKNOWN，rank 尚未全部观测"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\batch\\row-10-quant_batch_shared_scale\\clean.stdout",
+          "sha256": "8f89dcd807127bdf23775b9313f2260d431a19e50607c8710dd98c31d0ec931f",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：quant.batch_shared_scale",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\batch\\row-10-quant_batch_shared_scale\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 38,
+      "mechanism": "external.row38_entry_int8",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\communication\\row-38-external_row38_entry_int8\\show.stdout",
+          "sha256": "d1bb80130fdbcd36ed785e7c54865f9e847d91bd39604df4147d04f3743b5eae",
+          "lines": [
+            "机制：external.row38_entry_int8",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\communication\\row-38-external_row38_entry_int8\\inject.stdout",
+          "sha256": "8a93f36da255feac2e25e7b447f7b3387441033256a47a3558b25491853aed50",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：external.row38_entry_int8",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\communication\\row-38-external_row38_entry_int8\\query.stdout",
+          "sha256": "09a38963b5daeb0342a9eabc3c2af4ad518028b142b467f32ff6aa8eb5014db1",
+          "lines": [
+            "异常/未观测 rank：[{\"rank\":0,\"reasons\":[\"COUNTERS_DIFFER\"]},{\"rank\":1,\"reasons\":[\"COUNTERS_DIFFER\"]}]",
+            "机制：external.row38_entry_int8；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=2322 数值改变=2313 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\communication\\row-38-external_row38_entry_int8\\clean.stdout",
+          "sha256": "f1320c74a4011771ef1f2821d4e74ad6858c7295fb1b0d2b294f7c0abc27b25e",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：external.row38_entry_int8",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\communication\\row-38-external_row38_entry_int8\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 14,
+      "mechanism": "external.row14_int8_token_post",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\show.stdout",
+          "sha256": "8e60714267ba6351088af52e22f9de7594b4e124b51d4074509f9806bed6b13e",
+          "lines": [
+            "机制：external.row14_int8_token_post",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"image_grid\":null,\"max_context\":8192,\"max_num_seqs\":1,\"max_tokens\":8190,\"single_chunk\":false}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\inject.stdout",
+          "sha256": "d6349d740f272dcb2b6b2d0f21bfbf0e7fdb6be5f85a3997c73d329187b10e6b",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：external.row14_int8_token_post",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\query.stdout",
+          "sha256": "6119b03422f9c9171129c94ca56cacaba0a0e5b873eded2d9627c8d28c28a4a3",
+          "lines": [
+            "机制：external.row14_int8_token_post；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=1312 数值改变=1312 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\clean.stdout",
+          "sha256": "2562991e9d13d36230737c495af6617827cc3b1003dd491f525a4b58144c8278",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：external.row14_int8_token_post",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-14-external_row14_int8_token_post\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 18,
+      "mechanism": "18.variance_under4",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\show.stdout",
+          "sha256": "04173d5024543fef64418a544221c295dcab0251090067c63373a854a0a4f313",
+          "lines": [
+            "机制：18.variance_under4",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\inject.stdout",
+          "sha256": "db962e2a21880eff057f2ba6387430b6537b908909a499c315a6c7426934a32c",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：18.variance_under4",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\query.stdout",
+          "sha256": "0d5f67a8d57ae10459a264be35e8761662cebe85c1d5ea19aaa2649d80f5e797",
+          "lines": [
+            "机制：18.variance_under4；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18354 数值改变=18354 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\clean.stdout",
+          "sha256": "faf8b47db86645c7f94360f438f46881ba876db59e9f05d62f25f119e480a907",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：18.variance_under4",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-18-18_variance_under4\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 40,
+      "mechanism": "external.row40_in_block",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\show.stdout",
+          "sha256": "caaaef85272366a83d2986e926b1b6866c20534763fa59e3b85924f77c8e95e4",
+          "lines": [
+            "机制：external.row40_in_block",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"image_grid\":null,\"max_context\":8192,\"max_num_seqs\":1,\"max_tokens\":8190,\"single_chunk\":false}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\inject.stdout",
+          "sha256": "c3f7c57b65ba23512297d12b51fb6eee88aa67a276f221d0486dc911030dcce9",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：external.row40_in_block",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\query.stdout",
+          "sha256": "28f04a976198d714f444a342527a1bbd14e9a4adbd73fc0ac95ca7889dce82be",
+          "lines": [
+            "机制：external.row40_in_block；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=1152 数值改变=1152 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\clean.stdout",
+          "sha256": "05b8aa4242c8a32a426c2ec3f7e0bd04602fb9662db863a495cf4ce6b924a980",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：external.row40_in_block",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-40-external_row40_in_block\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 7,
+      "mechanism": "external.module_input_gain",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\show.stdout",
+          "sha256": "8be45ca002b31daefc07de97cf040b605099dfd25dc87044f3515b00101a9789",
+          "lines": [
+            "机制：external.module_input_gain",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\inject.stdout",
+          "sha256": "12db12c54a7a6f7d4d09d35042d758b824c150cf82c741dda4109faad24ce050",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：external.module_input_gain",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\query.stdout",
+          "sha256": "1d616d7ff51bd631d0be915bf0ca9ecaff36336be3db22a4463fad4b83c2604c",
+          "lines": [
+            "机制：external.module_input_gain；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=24928 数值改变=24928 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\clean.stdout",
+          "sha256": "7bf13dd0eff71178514eb772d71b57922d8a42d426b847eecae269f55ca93590",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：external.module_input_gain",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\text3\\row-7-external_module_input_gain\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 0,
+      "mechanism": "20.operator_input_precision_transform",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\show.stdout",
+          "sha256": "0981f9ee1a82e48a4f861c51026bbb817ba0308e093ceabcaf27e2fe0e847074",
+          "lines": [
+            "机制：20.operator_input_precision_transform",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\inject.stdout",
+          "sha256": "babb66f527d7c2aafd078eb8857f7447ee6bc8502726251154bda174b93bcae9",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：20.operator_input_precision_transform",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\query.stdout",
+          "sha256": "a55c0829b2343a02697ef2998ac9d95f3e0a67a0f0b571e00968c457be7cc029",
+          "lines": [
+            "机制：20.operator_input_precision_transform；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18 数值改变=18 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\clean.stdout",
+          "sha256": "dad07fb545d86aae31ae6e52c6a87f37e15e963c1095b5eb48c82d55d1d96c44",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：20.operator_input_precision_transform",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 0,
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\show.stdout",
+          "sha256": "9701b13dc860ed89f5961cfac7f74a14aeff98e2bbc83a9c834c221b3048a355",
+          "lines": [
+            "机制：20.operator_input_precision_transform.bits2",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\inject.stdout",
+          "sha256": "65c9b4565cfca4815935e4643289b68e876acd3afd9710fe04b949900d333cee",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：20.operator_input_precision_transform.bits2",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\query.stdout",
+          "sha256": "285506b16ba88fc3e48cce0c2a821563a915efc0bd4b0cdc599bde49bc75f42d",
+          "lines": [
+            "机制：20.operator_input_precision_transform.bits2；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18 数值改变=18 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\clean.stdout",
+          "sha256": "3fb1624ca06e4fd1d7481edafb8687100e16d607f320560a955faf33a007a258",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：20.operator_input_precision_transform.bits2",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits2\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 0,
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\show.stdout",
+          "sha256": "fa34cce6e3c65abe9a82f33737f9e454a8a5c48fdf9fd1d866587fb7effb3f35",
+          "lines": [
+            "机制：20.operator_input_precision_transform.bits4",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\inject.stdout",
+          "sha256": "13aeeb1bc3c0eae1742c5228ec140118d73b0163731599d623417eac6faf9990",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：20.operator_input_precision_transform.bits4",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\query.stdout",
+          "sha256": "192fa311ddc8a329de22469fcf8a9b03f2f7e7ceaddad2206f16f79a5b23781b",
+          "lines": [
+            "机制：20.operator_input_precision_transform.bits4；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18 数值改变=18 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\clean.stdout",
+          "sha256": "71fa1a38fcc71349dd50a0e7845f47d60100d3bbcfdc7d51ba3d46e5e9419f57",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：20.operator_input_precision_transform.bits4",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_bits4\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 0,
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\show.stdout",
+          "sha256": "ddaac0b32d72c1cf7d11b454e8e7e040b7b2cdccef652c44099776848a22cefe",
+          "lines": [
+            "机制：20.operator_input_precision_transform.to_fp16",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\inject.stdout",
+          "sha256": "1ad378267558b4ea00a1f37543437f4443d50de2a37d450ffecf591f1f4fc211",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：20.operator_input_precision_transform.to_fp16",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\query.stdout",
+          "sha256": "cd7e1010dab3a5ea224e6a22dfb34da7b31cc2fac29b04f4d24a73c433df2a20",
+          "lines": [
+            "机制：20.operator_input_precision_transform.to_fp16；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18 数值改变=18 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\clean.stdout",
+          "sha256": "9005bd3340998eea606a410a26c3490453f425c32b8cb35da9babf08aa3acd82",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：20.operator_input_precision_transform.to_fp16",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-20_operator_input_precision_transform_to_fp16\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 0,
+      "mechanism": "external.conv3d_internal_recompute",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\show.stdout",
+          "sha256": "7ceef3a9a8f30ace43b03bcc9074403bef0de6d8ee841bf601d5379185617803",
+          "lines": [
+            "机制：external.conv3d_internal_recompute",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\inject.stdout",
+          "sha256": "144c6c650aabe4f624c2c44d134dc945c81439a30a6af883b94de1454ac43c41",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：external.conv3d_internal_recompute",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\query.stdout",
+          "sha256": "43bf89e8766aef5c00cf91b5ff878c90016cbad9f32e98ed2f71e4ed640924ad",
+          "lines": [
+            "机制：external.conv3d_internal_recompute；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18 数值改变=18 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\clean.stdout",
+          "sha256": "56d1bddf2dce78587c05e44b77639e14aed7dfd3b9a801101e1f99f65fd4e2f8",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：external.conv3d_internal_recompute",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_internal_recompute\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 0,
+      "mechanism": "external.conv3d_output_gain",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\show.stdout",
+          "sha256": "44e2bb925111132a5191f9d35aa769d8f6e921dbc04cc127ddb8fe9d0c6be498",
+          "lines": [
+            "机制：external.conv3d_output_gain",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\inject.stdout",
+          "sha256": "ceec73fa01121082c2ca5ea10ab697b06b51d2a782fd4c68d98752d7355ced6e",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：external.conv3d_output_gain",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\query.stdout",
+          "sha256": "b2163f99887142544dee80b00c2137b1e5b3c1acc8c92a9d81c564b6b6b430b5",
+          "lines": [
+            "机制：external.conv3d_output_gain；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18 数值改变=18 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\clean.stdout",
+          "sha256": "518ad7a962a2f955b7c8d8062c48e143811479842b95f198a8c06f1b8613f90e",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：external.conv3d_output_gain",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-0-external_conv3d_output_gain\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 16,
+      "mechanism": "external.conv3d_compute_downcast",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\show.stdout",
+          "sha256": "3269c4ea3bfdfc635d61b4bb42d116e921b2fbe0ec7fe990900acae105805f4c",
+          "lines": [
+            "机制：external.conv3d_compute_downcast",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\inject.stdout",
+          "sha256": "1692db475ff9a45f45c849222ea1504211c5502063ff8f93625d9f9a3eb4697a",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：external.conv3d_compute_downcast",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\query.stdout",
+          "sha256": "d9f468ff13a40639214caf3f1205776b3b08847efb252623a8b6958968f63861",
+          "lines": [
+            "机制：external.conv3d_compute_downcast；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18 数值改变=18 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\clean.stdout",
+          "sha256": "6e1cefae9d5b2d1842ef287892eaf1f29ada1a186091e976bc4fbabafa6af6fd",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：external.conv3d_compute_downcast",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-16-external_conv3d_compute_downcast\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 17,
+      "mechanism": "17.spatial_padding",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\show.stdout",
+          "sha256": "e00e229e260fb74331f19a186a8e3ac026ac63d17b9dae69e9ea4100ab51ec36",
+          "lines": [
+            "机制：17.spatial_padding",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\inject.stdout",
+          "sha256": "4eae6a61567f18f84bd0413b7cebe2abd510f6632cd9ad0305e9bb010b4502f6",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：17.spatial_padding",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\query.stdout",
+          "sha256": "de7c599b1c43563e10acc5dbcbf36b2bda939b788998522837f50c3ee792c5f8",
+          "lines": [
+            "机制：17.spatial_padding；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18 数值改变=18 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\clean.stdout",
+          "sha256": "9e2dc86e438e836f41e5f21b30435db1ca05842544cfab76a4262186d7987539",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：17.spatial_padding",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-17-17_spatial_padding\\audit.json"
+        }
+      ]
+    },
+    {
+      "row": 32,
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "operations": [
+        {
+          "action": "show",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\show.stdout",
+          "sha256": "e8df15ac87b530af177688766946553bbcc1669d96f134a41f3f037f2af40dba",
+          "lines": [
+            "机制：32.conv3d_input_e4m3range_fakequant",
+            "本部署：FORMAL_PASS / AVAILABLE",
+            "模式：PRODUCT_REGISTERED；范围：{\"max_context\":8192,\"max_tokens\":8190,\"max_num_seqs\":1,\"single_chunk\":false,\"image_grid\":null}"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "inject",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\inject.stdout",
+          "sha256": "82ae8170e839317a4d941303a3c3e4aa79a434b2cae5b5fd49f8299e2a47679d",
+          "lines": [
+            "已开启，等待符合条件的请求",
+            "机制：32.conv3d_input_e4m3range_fakequant",
+            "调用计数：尚未观测；不按 0 次命中解释。"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "query",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\query.stdout",
+          "sha256": "e805c3087068c51b7b5186f647e7b9a80bb4471959692e2437c8b2d1c5dc259f",
+          "lines": [
+            "机制：32.conv3d_input_e4m3range_fakequant；已开启",
+            "请求来源（本次开启周期，宿主已完成）：未知，历史原件无来源字段",
+            "调用次数（跨 rank 合计，非请求数）：已施加=18 数值改变=18 失败=0"
+          ],
+          "audit_join": null
+        },
+        {
+          "action": "clean",
+          "original": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\clean.stdout",
+          "sha256": "b7e0f0c037c4af5069733ca9962385b9ebea1c26368fd0df6f90b80bdea5ce03",
+          "lines": [
+            "字节已恢复；金丝雀一致；两 rank 资源为 0；可以继续服务",
+            "机制：32.conv3d_input_e4m3range_fakequant",
+            "证明：字节=True 金丝雀=True 资源=True"
+          ],
+          "audit_join": "releases\\blue-q38-a2-v1-p5-b1-20261204-r2\\evidence\\visual\\row-32-32_conv3d_input_e4m3range_fakequant\\audit.json"
+        }
+      ]
+    }
+  ],
+  "limitation": "Historical request origins absent: report UNKNOWN, never infer from totals"
+}

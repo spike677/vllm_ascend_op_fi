@@ -27,9 +27,16 @@ def selected_cfe(path, target, mechanism):
                 field=re.match(r'^\s*mechanism\s*=\s*(.*?)\s*$',line)
                 if field and field[1]==mechanism:
                     raise Refusal('CFE_MECHANISM_CONFLICT:'+mechanism,5)
-    for name,count in sorted(counts.items()):
-        if count>1:
-            print('CFE_LEGACY_DUPLICATE_SECTION_IGNORED:'+name, file=sys.stderr)
+    duplicates={n:c for n,c in counts.items() if c>1}
+    if duplicates:
+        import hashlib,os
+        cache=Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'dcatpfi/cfe-warnings'
+        cache.mkdir(parents=True,exist_ok=True,mode=0o700)
+        marker=cache/hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        try:
+            with marker.open('x') as stream:stream.write(str(duplicates))
+        except FileExistsError:pass
+        else:print('CFE_LEGACY_DUPLICATE_SECTION_IGNORED: '+str(len(duplicates))+' section / '+str(sum(c-1 for c in duplicates.values()))+' duplicate entries; unrelated only (once per CFE SHA)',file=sys.stderr)
     cfg=configparser.ConfigParser(interpolation=None,strict=True);cfg.optionxform=str
     try:cfg.read_string(''.join(selected[0]['lines']))
     except configparser.Error as error:raise Refusal('CFE_TARGET_PARSE_ERROR:'+type(error).__name__,5) from error
