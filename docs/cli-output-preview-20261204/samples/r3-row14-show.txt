@@ -1,12 +1,4 @@
-[OK] 可用  K 缓存 INT8 逐 token 旋转后 — external.row14_int8_token_post  3.0 秒
-  覆盖：            故障库第 14 行 · 原机理复现
-  环境：            已验证 · 正式登记
-  作用：            以逐 token 尺度对写入 K 缓存的值做 INT8 量化变换。
-  登记目标：        16 个；16 层（3–63，间隔 4）
-  模块：            self_attn.attn 16
-  部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · Qwen3.8-27B W8A8 · TP2
-  已验证范围：      上下文 1,024；生成 4 token；1 序列
-  服务容量：        上下文 8,192；生成 8,190 token；1 序列
-  效果展示：        NLL/PPL 与回答对比
-  下一步：          dcat "inject external.row14_int8_token_post"
-JSON_FILE=/root/.local/state/dcatpfi/operations/20261204-103106-show-zfcljr_g.json
+[可用] K 缓存 INT8 逐 token 旋转后 — external.row14_int8_token_post
+作用：以逐 token 尺度对写入 K 缓存的值做 INT8 量化变换。
+位置：16 层 · self_attn.attn · 16 个目标
+详情：/root/.local/state/dcatpfi/operations/20261204-103106-show-zfcljr_g.json

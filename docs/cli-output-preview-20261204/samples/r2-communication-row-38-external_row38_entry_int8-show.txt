@@ -1,9 +1,4 @@
-[OK] 可用  通信入口 INT8 误差 — external.row38_entry_int8（故障库第 38 行 · 原机理复现）
-  环境：            已验证 · 正式登记
-  作用：            在 TP 通信入口进行 INT8 量化变换，观察归约误差。
-  部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · TP2
-  已验证范围：      上下文 1,024；生成 16 token；1 序列
-  服务容量：        上下文 8,192；生成 8,190 token；1 序列
-  效果展示：        NLL/PPL 与回答对比
-  下一步：          dcat "inject external.row38_entry_int8"
-JSON_FILE=D:\DemonCATPFI\worktrees\fault28-native-fa-publish\demoncatpfi\.publish\blue-p5-b1-r3-20261204\docs\cli-output-preview-20261204\records\r2-communication-row-38-external_row38_entry_int8-show.json
+[可用] 通信入口 INT8 误差 — external.row38_entry_int8
+作用：在 TP 通信入口进行 INT8 量化变换，观察归约误差。
+位置：0 层 · tensor_model_parallel_all_reduce · 1 个目标
+详情：D:\DemonCATPFI\worktrees\fault28-native-fa-publish\demoncatpfi\.publish\blue-p5-b1-r3-20261204\docs\cli-output-preview-20261204\records\r2-communication-row-38-external_row38_entry_int8-show.json

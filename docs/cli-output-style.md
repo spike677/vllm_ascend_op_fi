@@ -1,51 +1,50 @@
-# B.1-r4 回显规范（待确认）
+# r4 与 v1.1 回显约定
 
-屏幕说明作用、结果和下一步；身份、SHA、完整统计留在 JSON。命令和退出码沿用现有契约。
+回显回答三件事：成功没有、注入了什么、要不要处理。详细身份、范围、来源、覆盖性质和证据写进 JSON、文档和测试报告。
 
-## 开源参考与取舍
-
-- [systemd 的 systemctl-show.c](https://github.com/systemd/systemd/blob/main/src/systemctl/systemctl-show.c)：状态先行，属性对齐，终端能力决定符号。采用结构，不复制其 C 实现。
-- [kubectl HumanReadablePrinter](https://github.com/kubernetes/cli-runtime/blob/master/pkg/printers/tableprinter.go)：列表按固定列输出，类型决定列，机器数据与人读显示分开。采用 list 表格，不增加本产品的参数。
-- [Terraform 1.5.7 UiHook](https://github.com/hashicorp/terraform/blob/v1.5.7/internal/command/views/hook_ui.go)：记录真实开始时间并周期提示，结束后独立汇总。参考 MPL-2.0 历史实现的设计，不复制源码、不引入依赖。
-- [CLI Guidelines](https://clig.dev/#output)：结果 stdout、进度 stderr、解释失败并给下一步；无终端时避免装饰性输出。
-
-统一采用轻量字段表，避免嵌套边框、动画和颜色承载唯一含义。中文按终端显示宽度对齐，不以字符串长度代替列宽。
-
-## 回显内容
-
-|命令|内容|
+|命令|字段顺序|
 |---|---|
-|show|人读名称 — 机制名（故障库行 · 覆盖性质）；环境/资格；作用、目标、模块、部署、范围；inject 命令|
-|inject|是否开启、会话、金丝雀次数；query 命令|
-|query|会话、请求来源、逐 rank 调用及合计、最近请求、快照；clean 命令|
-|clean|字节恢复、金丝雀、资源审计、逐 rank 调用及合计；成功后“可继续服务”|
-|效果报告|基线／故障／变化三列，列 NLL、PPL、非有限值；题数和回答变化|
-|list|部署及能力列表；类别等扩展列放在后续实现|
-|启动|API 和控制就绪、profile、响应 rank、日志|
+|show|状态、人读名称与机制名 → 作用 → 位置（层数、模块、目标数） → 详情|
+|inject|结果、机制名、耗时 → 位置 → 下一步 → 详情|
+|query|运行状态、机制名 → 已开启时长 → 业务请求数、业务算子调用数、失败数 → 详情|
+|clean|结果、机制名、耗时 → “已恢复，可以继续服务”或“恢复未证实” → 详情|
+|失败|结果 → 中文原因及是否改动 → 处理 → 详情|
+|效果报告|基线／故障／变化三列（NLL、PPL、非有限值） → 原 4 题回答变化 → 详情|
 
-show 始终显示环境和资格。正式登记由当前登记证明决定；证据缺失显示“未验证环境 · 未登记”。覆盖性质只使用原机理复现、机理模拟、现象代理三类，内部 coverage.type 保留。
+成功的具名控制命令最多五行；效果报告为六行小表；list 按能力逐行列出。缺少时长或调用来源时省略相应字段。未验证环境增加警告；rank 异常才分行；快照接近或超过上限才提示 clean。异常详情可以超过五行。
 
-失败的前三行依次是结论、中文原因、影响。影响分为“未改动状态，服务可继续”和“状态未知，暂停新流量”；前者需要无写入与服务健康两项证明，不能只凭 exit 4。随后显示完整错误码、处理办法和只读 query 命令。对照表见 [错误说明](cli-output-preview-20261204/error-codes.md)。
+状态用词固定：已开启、运行中、已关闭、已恢复，可以继续服务、恢复未证实、无法开启、不适用。无法确认时显示“状态未知”。后续版本沿用字段顺序和用词。
 
-## 版式
+## 终端与脚本
 
-- 对齐中文字段，使用全角标点，中英文和数字之间留空格。整数加千分位，单位为秒、MiB。
-- 具名操作不超过 12 行，正文不超过 100 列；过长标题在覆盖字段处分行。list 单独成表。
-- 末行保留完整 `JSON_FILE=/绝对路径`，路径不折断。原件 SHA 放进 JSON。
-- 结果写 stdout，真实阶段及等待时长写 stderr。没有开启时间原件时省略持续时长。
+负责人已确认：终端末行为 `详情：<JSON 路径>`；非终端、管道及脚本末行为 `JSON_FILE=<JSON 路径>`。依据 stdout 是否为终端选择，命令和退出码不变。两种模式引用同一份 JSON，路径完整保留。
 
-## 数据口径
+命令继续使用 `dcat "list fault"`、`dcat "show/inject/query/clean <名字>"`；测评继续使用 `dcatpfi-effect baseline/measure/report`。B.2 的黄区套件捕获脚本输出并解析 JSON_FILE。
 
-目标来自去重后的 resolved_targets；实际命中来自本次 rank 计数。请求来源分别统计业务、测量和金丝雀。调用数与元素数分别记录；元素级统计当前显示“本版未提供”。缺 rank 或计数冲突显示状态未知。
+## 计数与恢复
 
-快照按每 rank 的 bytes/limit 计算 MiB 和百分比，达到警告阈值提示先 clean。持久 Worker 到宿主的临时快照仍随请求增长。
+业务请求数取 `presentation.request_counts.business`。只有全部业务请求、全部 rank 与调用证据关联完整时才显示算子调用数；当前原件无法直接完成这一关联，样张省略调用数。失败总数为零且全部 rank 已知时，业务失败可显示零；有失败而来源不明时进入异常展示。见 [计数核查](cli-output-preview-20261204/business-count-review.md)。
 
-NLL 使用同前缀 teacher-forcing 参考位置，PPL 为 NLL 的指数；变化列分别显示差值、比值。基线与故障数值从原件计算，并与已有摘要核对。“原 4 题测量回答”只描述测量题，截图题单独记录。缺值为“—”；NLL 下降表示该组参考位置的损失降低。
+开启时长取同一进程、同一 enable 周期的单调时钟；进程启动时间不能代替开启时间。历史回执缺该字段，排版夹具展示时长样式，实机取值在 r4 接线时验证。
 
-恢复成功需要字节、金丝雀、全 rank 资源三项证明。缺少任一项时显示恢复未证实并暂停新流量。
+r4 的“已恢复”仍要求字节恢复、资源清零和现有恢复校验全部通过。恢复未证实时暂停新流量。回显隐藏内部校验名称，运行和证据保持原样。
 
-## 当前评审与实施
+## 日志与使用说明
 
-[样张](cli-output-preview-20261204/README.md)、[49 项归类](cli-output-preview-20261204/descriptions.md)、[映射勘误](cli-output-preview-20261204/coverage-review.md)。第 7 行以 MLP 行置零为主变体，投影增益保留为第二变体；第 28 行分母重复贡献未实现，query32 归第 35 行。
+r4 接线时在现有 vllm-host.log 事件上增加显示标签：业务请求为“业务请求”，canary/measurement 为“内部检查”，原来源字段保留。只加日志标签，不重发请求、不改请求参数。CPU 核对标签与来源，A2 核对实际日志。
 
-本轮先确认归类与样张，再接入 r4，完成 CPU、原件回放和 A2 第 7／14／30 行验证。当前发布包及黄区 LATEST 保持原版本。
+当前 inject/clean 的耗时包含内部恢复校验；持久类开关期间，用户请求可能排队、首 token 延迟增加。内部请求也会进入服务日志和指标。v1.1 包 A 将恢复校验迁入测评工具，日常和验收策略分别定义。
+
+## 排版与测量
+
+中文使用全角标点，中英文、数字之间留空格；整数加千分位，单位为秒、MiB。正文目标 100 列，详情路径保留完整。结果写 stdout，进度写 stderr；进度仅显示真实操作和等待时间。
+
+NLL/PPL 使用原 4 题、相同前缀的参考位置。NLL 变化为差值，PPL 变化为比值；数值下降按原值展示。来源 SHA、题目和计算位置保留在 JSON。
+
+## 实施顺序
+
+先确认 [样张](cli-output-preview-20261204/README.md)，再接入 r4：CPU 与原件回放 → A2 第 7（MLP）、14、30、40 行 → 发布与截图。此次只改样张和计划。
+
+B.2 在截图完成后发布：TP 准入候选、r4 回显、黄区套件 JSON_FILE 读取；内部恢复校验的行为调整放进 v1.1 包 A。
+
+参考：[systemctl](https://github.com/systemd/systemd/blob/main/src/systemctl/systemctl-show.c)、[kubectl](https://github.com/kubernetes/cli-runtime/blob/master/pkg/printers/tableprinter.go)、[CLI Guidelines](https://clig.dev/#output)。

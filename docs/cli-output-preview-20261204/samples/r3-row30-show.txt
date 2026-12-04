@@ -1,12 +1,4 @@
-[OK] 可用  归一化方差偏小代理 — 18.variance_under4（故障库第 30 行 · 现象代理）  2.8 秒
-  环境：            已验证 · 正式登记
-  作用：            按方差偏小 4 倍对应的固定增益放大归一化输出。
-  登记目标：        161 个；64 层（0–63）；层外 language_model.model.norm
-  模块：            input_layernorm 64 · post_attention_layernorm 64 · self_attn.fused.k_norm 16
-                    self_attn.fused.q_norm 16
-  部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · Qwen3.8-27B W8A8 · TP2
-  已验证范围：      上下文 1,024；生成 4 token；1 序列
-  服务容量：        上下文 8,192；生成 8,190 token；1 序列
-  效果展示：        NLL/PPL 与回答对比
-  下一步：          dcat "inject 18.variance_under4"
-JSON_FILE=/root/.local/state/dcatpfi/operations/20261204-103459-show-ou0x9cav.json
+[可用] 归一化方差偏小代理 — 18.variance_under4
+作用：按方差偏小 4 倍对应的固定增益放大归一化输出。
+位置：64 层 · input_layernorm、post_attention_layernorm 等 · 161 个目标
+详情：/root/.local/state/dcatpfi/operations/20261204-103459-show-ou0x9cav.json

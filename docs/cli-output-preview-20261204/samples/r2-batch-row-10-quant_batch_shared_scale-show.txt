@@ -1,12 +1,4 @@
-[OK] 可用  批内共享量化尺度 — quant.batch_shared_scale（故障库第 10 行 · 机理模拟）
-  环境：            已验证 · 正式登记
-  作用：            让实际 decode 批次共享尺度，降低部分 token 的量化分辨率。
-  登记目标：        304 个；64 层（0–63）
-  模块：            mlp.down_proj 64 · mlp.gate_up_proj 64 · linear_attn.in_proj_ba 48
-                    linear_attn.in_proj_qkvz 48 · linear_attn.out_proj 48 · 其他 32
-  部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · TP2
-  已验证范围：      上下文 1,024；生成 4 token；8 序列
-  服务容量：        上下文 8,192；生成 8,190 token；8 序列
-  效果展示：        NLL/PPL 与回答对比
-  下一步：          dcat "inject quant.batch_shared_scale"
-JSON_FILE=D:\DemonCATPFI\worktrees\fault28-native-fa-publish\demoncatpfi\.publish\blue-p5-b1-r3-20261204\docs\cli-output-preview-20261204\records\r2-batch-row-10-quant_batch_shared_scale-show.json
+[可用] 批内共享量化尺度 — quant.batch_shared_scale
+作用：让实际 decode 批次共享尺度，降低部分 token 的量化分辨率。
+位置：64 层 · mlp.down_proj、mlp.gate_up_proj 等 · 304 个目标
+详情：D:\DemonCATPFI\worktrees\fault28-native-fa-publish\demoncatpfi\.publish\blue-p5-b1-r3-20261204\docs\cli-output-preview-20261204\records\r2-batch-row-10-quant_batch_shared_scale-show.json

@@ -1,12 +1,4 @@
-[OK] 可用  投影输入增益 — external.module_input_gain（故障库第 7 行 · 现象代理）  2.8 秒
-  环境：            已验证 · 正式登记
-  作用：            改变投影模块输入幅值，观察下游量化与推理变化。
-  登记目标：        304 个；64 层（0–63）
-  模块：            mlp.down_proj 64 · mlp.gate_up_proj 64 · linear_attn.in_proj_ba 48
-                    linear_attn.in_proj_qkvz 48 · linear_attn.out_proj 48 · 其他 32
-  部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · Qwen3.8-27B W8A8 · TP2
-  已验证范围：      上下文 1,024；生成 4 token；1 序列
-  服务容量：        上下文 8,192；生成 8,190 token；1 序列
-  效果展示：        NLL/PPL 与回答对比
-  下一步：          dcat "inject external.module_input_gain"
-JSON_FILE=/root/.local/state/dcatpfi/operations/20261204-102653-show-352xnoqx.json
+[可用] 投影输入增益 — external.module_input_gain
+作用：改变投影模块输入幅值，观察下游量化与推理变化。
+位置：64 层 · mlp.down_proj、mlp.gate_up_proj 等 · 304 个目标
+详情：/root/.local/state/dcatpfi/operations/20261204-102653-show-352xnoqx.json

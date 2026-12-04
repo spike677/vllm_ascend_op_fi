@@ -1,11 +1,4 @@
-[OK] 可用  KV 块内错写 — external.row40_in_block（故障库第 40 行 · 原机理复现）
-  环境：            已验证 · 正式登记
-  作用：            将 KV 写入错向同块目标槽，保留源槽旧内容。
-  登记目标：        16 个；16 层（3–63，间隔 4）
-  模块：            self_attn.attn 16
-  部署：            Ascend 910B4 · vLLM-Ascend 0.26 · CANN 9.1.0 · TP2
-  已验证范围：      上下文 1,024；生成 4 token；1 序列
-  服务容量：        上下文 8,192；生成 8,190 token；1 序列
-  效果展示：        NLL/PPL 与回答对比
-  下一步：          dcat "inject external.row40_in_block"
-JSON_FILE=D:\DemonCATPFI\worktrees\fault28-native-fa-publish\demoncatpfi\.publish\blue-p5-b1-r3-20261204\docs\cli-output-preview-20261204\records\r2-text3-row-40-external_row40_in_block-show.json
+[可用] KV 块内错写 — external.row40_in_block
+作用：将 KV 写入错向同块目标槽，保留源槽旧内容。
+位置：16 层 · self_attn.attn · 16 个目标
+详情：D:\DemonCATPFI\worktrees\fault28-native-fa-publish\demoncatpfi\.publish\blue-p5-b1-r3-20261204\docs\cli-output-preview-20261204\records\r2-text3-row-40-external_row40_in_block-show.json
