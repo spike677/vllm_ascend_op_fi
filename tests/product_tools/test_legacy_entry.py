@@ -11,7 +11,9 @@ class LegacyEntry(unittest.TestCase):
             with contextlib.redirect_stdout(stdout),contextlib.redirect_stderr(stderr),patch('dcatpfi_tools.dcat_compat._run',side_effect=Refusal(original,code)) as call:
                 self.assertEqual(main(['/approved/cfe.cnf','inject 99.unknown']),code)
             call.assert_called_once_with(['inject 99.unknown','--cfe','/approved/cfe.cnf'])
-            self.assertEqual(stdout.getvalue(),wanted+'\n');self.assertEqual(stderr.getvalue(),'')
+            self.assertIn(wanted,stdout.getvalue());self.assertEqual(stderr.getvalue(),'')
+            from dcatpfi_tools.presentation import read_saved_output
+            self.assertEqual(read_saved_output(stdout.getvalue())['error'],wanted)
 
     def test_registry_outputs_are_not_rewritten_or_prefixed(self):
         def run(*args):print('会话=无 部署=未连接 模式=STATIC');return 0

@@ -56,8 +56,8 @@ class HTTPExecutor:
     def collective_rpc(self,method,*,args=(),kwargs=None,timeout=120):
         observation=getattr(self,'observations',None)
         if observation:
-            stage=str(method)+':'+str(args[0] if args else (kwargs or {}).get('action',''))
-            observation.event(stage)
+            action=args[0] if args and isinstance(args[0],str) else (kwargs or {}).get('action','')
+            observation.event('Worker RPC:'+str(method)+':'+str(action)[:160])
         reply=self.post('/collective_rpc',dict(method=method,args=args,kwargs=kwargs or {},timeout=timeout),timeout=timeout+30)
         return reply['results'] if isinstance(reply,dict) and 'results' in reply else reply
 

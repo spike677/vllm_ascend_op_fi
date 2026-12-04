@@ -8,7 +8,7 @@ def state_of(value):
     return body if isinstance(body,dict) else {}
 
 
-def summary(action,value):
+def _summary(action,value):
     s=state_of(value); code=value.get('exit_code',0); name=value.get('mechanism') or s.get('mechanism') or '当前部署'
     if 'sessions' in value:
         lines=['状态未知：'+r['mechanism']+' '+str(r.get('reason')) for r in value['sessions'] if r['state']=='UNKNOWN']
@@ -48,6 +48,19 @@ def summary(action,value):
     return lines
 
 
+def summary(action,value):
+    lines=_summary(action,value)
+    candidates=(value.get('session') or {}).get('candidates',[]) if isinstance(value.get('session'),dict) else []
+    environments=[r.get('environment_admission') for r in candidates]
+    environments += [state_of(value).get('environment_admission')]
+    warnings=[]
+    for env in environments:
+        if isinstance(env,dict) and env.get('environment_status')=='UNVERIFIED_ENVIRONMENT':
+            msg='未验证环境：'+json.dumps(env.get('environment_differences',{}),ensure_ascii=False,separators=(',',':'))[:250]
+            if msg not in warnings:warnings.append(msg)
+    return warnings[:1]+lines
+
+
 class Presentation:
     def __init__(self,action,*,as_json=False,directory=None):
         self.action=action;self.as_json=as_json;self.stop=threading.Event();self.thread=None;self.started=time.time();self.log_path=None
@@ -59,6 +72,7 @@ class Presentation:
     def progress(self):
         if self.as_json:return
         import sys
+        print({'enable':'开启中','disable':'清除中','list':'查询能力中'}.get(self.action,'查询中')+'，已等待 0 秒',file=sys.stderr,flush=True)
         def run():
             seen=set()
             while not self.stop.wait(5):

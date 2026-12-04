@@ -11,7 +11,7 @@ class SessionContract(unittest.TestCase):
         with patch.object(registry,'load',side_effect=AssertionError('read')),patch.object(sessions,'select',side_effect=AssertionError('request')):
             out=io.StringIO()
             with contextlib.redirect_stdout(out):code=registry.main(['enable','18.api_half','--param','gain=2'])
-            self.assertEqual(code,2);body=json.loads(out.getvalue())
+            self.assertEqual(code,2);body=__import__('dcatpfi_tools.presentation',fromlist=['read_saved_output']).read_saved_output(out.getvalue())
             self.assertEqual(body['error'],'PARAMETERS_NOT_SUPPORTED_V1');self.assertEqual(body['hint'],'请使用命名变体')
 
     def test_common_digest_rank_neutral_profile_and_identity_sensitive(self):
