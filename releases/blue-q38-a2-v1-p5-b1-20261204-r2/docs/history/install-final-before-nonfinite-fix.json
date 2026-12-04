@@ -1,0 +1,179 @@
+{
+  "schema": "dcat.q38.install_candidate.check.v1",
+  "passed": true,
+  "issues": [],
+  "source_commit": "ee95b4f0b8255f7b2e8d10517f80788f5bc95cb6",
+  "versions": {
+    "demoncatpfi": "0.4.0rc8",
+    "demoncat-worker-extension": "0.3.0rc8",
+    "demoncat-fault39-core": "0.3.0rc8"
+  },
+  "installed_files_checked": 494,
+  "entries": {
+    "dcat-compat": [
+      "dcatpfi_tools.dcat_compat:main"
+    ],
+    "dcatpfi-host": [
+      "dcatpfi_tools.serving_start:main"
+    ],
+    "dcatpfi-product": [
+      "dcatpfi_tools.product:main"
+    ],
+    "dcatpfi-registry": [
+      "dcatpfi_tools.registry:main"
+    ]
+  },
+  "imports": {
+    "dcatpfi_tools.registry": "/opt/dcat-r2/dcatpfi_tools/registry.py",
+    "dcatpfi_tools.product": "/opt/dcat-r2/dcatpfi_tools/product.py",
+    "dcatpfi_tools.dcat_compat": "/opt/dcat-r2/dcatpfi_tools/dcat_compat.py",
+    "fault_injection.product_contract": "/opt/dcat-r2/fault_injection/product_contract.py",
+    "demoncat.runtime.vllm_ascend.worker_extension.product_cli_entry": "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/product_cli_entry.py"
+  },
+  "persistent_implementations": {
+    "external.row21_param_perturb": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.parameter_provider.Row21Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py"
+      ]
+    },
+    "external.row2_faulty_requant": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_body_provider.WeightBodyProvider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py"
+      ]
+    },
+    "external.row2_param_perturb": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_body_provider.WeightBodyProvider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py"
+      ]
+    },
+    "external.row12_lm_head_weight": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_provider.LMHeadProvider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py"
+      ]
+    },
+    "external.row14_int8_token_post": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    },
+    "external.row14_int8_head_post": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    },
+    "external.row14_fp8_token_post": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    },
+    "external.row14_fp8_head_post": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    },
+    "external.row14_int8_token_pre_saturating": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    },
+    "external.row14_int8_head_pre_saturating": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    },
+    "external.row14_fp8_token_pre_saturating": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    },
+    "external.row14_fp8_head_pre_saturating": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    },
+    "external.row40_in_block": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_misdirect_provider.Row40Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    },
+    "external.row40_cross_block": {
+      "factory": "demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_misdirect_provider.Row40Provider",
+      "files": [
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py",
+        "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py"
+      ]
+    }
+  },
+  "worker_created": false,
+  "qualification_granted": false,
+  "final_identity_verified": false,
+  "device_mapped": false,
+  "runtime_sha256": "a509c45522f23be2a6bf6eff5cb97eb78afb5e8202c619645dfb9ad4f7bff6b8",
+  "stable_entry_origins": {
+    "dcatpfi_tools.serving": "/opt/dcat-r2/dcatpfi_tools/serving.py",
+    "dcatpfi_tools.serving_start": "/opt/dcat-r2/dcatpfi_tools/serving_start.py",
+    "dcatpfi_tools.service_index": "/opt/dcat-r2/dcatpfi_tools/service_index.py",
+    "dcatpfi_effect.cli": "/opt/dcat-r2/dcatpfi_effect/cli.py",
+    "demoncat.runtime.vllm_ascend.worker_extension.deployment_extension": "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/deployment_extension.py",
+    "demoncat.runtime.vllm_ascend.worker_extension.deployment_startup": "/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/deployment_startup.py"
+  },
+  "host_without_torch": true,
+  "exit_code": 0,
+  "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+  "stdout": "Processing /tmp/r2-install/wheels/demoncatpfi-0.4.0rc8-py3-none-any.whl\nProcessing /tmp/r2-install/wheels/demoncat_worker_extension-0.3.0rc8-py3-none-any.whl\nProcessing /tmp/r2-install/wheels/demoncat_fault39_core-0.3.0rc8-py3-none-any.whl\nProcessing /tmp/r2-install/optional/dcatpfi_effect-0.1.0rc1-py3-none-any.whl\nInstalling collected packages: demoncatpfi, demoncat-worker-extension, demoncat-fault39-core, dcatpfi-effect\n\nSuccessfully installed dcatpfi-effect-0.1.0rc1 demoncat-fault39-core-0.3.0rc8 demoncat-worker-extension-0.3.0rc8 demoncatpfi-0.4.0rc8\nHOST_NO_TORCH_REQUIRED\n{\"passed\": true, \"issues\": [], \"installed_files_checked\": 494}\nR2_INSTALL={\"schema\": \"dcat.q38.install_candidate.check.v1\", \"passed\": true, \"issues\": [], \"source_commit\": \"ee95b4f0b8255f7b2e8d10517f80788f5bc95cb6\", \"versions\": {\"demoncatpfi\": \"0.4.0rc8\", \"demoncat-worker-extension\": \"0.3.0rc8\", \"demoncat-fault39-core\": \"0.3.0rc8\"}, \"installed_files_checked\": 494, \"entries\": {\"dcat-compat\": [\"dcatpfi_tools.dcat_compat:main\"], \"dcatpfi-host\": [\"dcatpfi_tools.serving_start:main\"], \"dcatpfi-product\": [\"dcatpfi_tools.product:main\"], \"dcatpfi-registry\": [\"dcatpfi_tools.registry:main\"]}, \"imports\": {\"dcatpfi_tools.registry\": \"/opt/dcat-r2/dcatpfi_tools/registry.py\", \"dcatpfi_tools.product\": \"/opt/dcat-r2/dcatpfi_tools/product.py\", \"dcatpfi_tools.dcat_compat\": \"/opt/dcat-r2/dcatpfi_tools/dcat_compat.py\", \"fault_injection.product_contract\": \"/opt/dcat-r2/fault_injection/product_contract.py\", \"demoncat.runtime.vllm_ascend.worker_extension.product_cli_entry\": \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/product_cli_entry.py\"}, \"persistent_implementations\": {\"external.row21_param_perturb\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.parameter_provider.Row21Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py\"]}, \"external.row2_faulty_requant\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_body_provider.WeightBodyProvider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py\"]}, \"external.row2_param_perturb\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.weight_body_provider.WeightBodyProvider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py\"]}, \"external.row12_lm_head_weight\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_provider.LMHeadProvider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py\"]}, \"external.row14_int8_token_post\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}, \"external.row14_int8_head_post\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}, \"external.row14_fp8_token_post\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}, \"external.row14_fp8_head_post\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}, \"external.row14_int8_token_pre_saturating\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}, \"external.row14_int8_head_pre_saturating\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}, \"external.row14_fp8_token_pre_saturating\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}, \"external.row14_fp8_head_pre_saturating\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_rows_provider.Row14Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}, \"external.row40_in_block\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_misdirect_provider.Row40Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}, \"external.row40_cross_block\": {\"factory\": \"demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_misdirect_provider.Row40Provider\", \"files\": [\"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/providers/_scope.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_base.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py\", \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py\"]}}, \"worker_created\": false, \"qualification_granted\": false, \"final_identity_verified\": false, \"device_mapped\": false, \"runtime_sha256\": \"a509c45522f23be2a6bf6eff5cb97eb78afb5e8202c619645dfb9ad4f7bff6b8\", \"stable_entry_origins\": {\"dcatpfi_tools.serving\": \"/opt/dcat-r2/dcatpfi_tools/serving.py\", \"dcatpfi_tools.serving_start\": \"/opt/dcat-r2/dcatpfi_tools/serving_start.py\", \"dcatpfi_tools.service_index\": \"/opt/dcat-r2/dcatpfi_tools/service_index.py\", \"dcatpfi_effect.cli\": \"/opt/dcat-r2/dcatpfi_effect/cli.py\", \"demoncat.runtime.vllm_ascend.worker_extension.deployment_extension\": \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/deployment_extension.py\", \"demoncat.runtime.vllm_ascend.worker_extension.deployment_startup\": \"/opt/dcat-r2/demoncat/runtime/vllm_ascend/worker_extension/deployment_startup.py\"}, \"host_without_torch\": true}\n",
+  "stderr": "\r\nAuthorized users only. All activities may be monitored and reported.\r\n<stdin>:3: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\nWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n",
+  "inputs": {
+    "candidate-manifest.json": "a6448e220bcdb261a69a6b82a8740e8992041c1e3c6e7908265d7c0b2c6ee1fd",
+    "SHA256SUMS": "42ad4e6281aafdc2ddbeea37e774aee61151a645ef6d6359a721c6840666acbf",
+    "source-manifest.json": "d542c131f96b980bab68609a16ea550a00440d94b77e688b3b56a0bd66cf2d2b",
+    "source.zip": "f2924eb59e3c9a168c974f1aae7a0699886683a1f8d6348fc76c835b48e301dd",
+    "wheels/demoncatpfi-0.4.0rc8-py3-none-any.whl": "9695db226fe24187dd0c9d31254e955a8955280e8cf7e010e06b1aa5294860e3",
+    "wheels/demoncat_fault39_core-0.3.0rc8-py3-none-any.whl": "ee126c338b345d8fd5cff6f908f09f208662737693f1fdeab4b1eabf4cc08e63",
+    "wheels/demoncat_worker_extension-0.3.0rc8-py3-none-any.whl": "442ef559098891fc3329d5f811ea60b6b7975f376f5d78e2e2b1caf7a9dbd0c4",
+    "optional/dcatpfi_effect-0.1.0rc1-py3-none-any.whl": "a452a6fcbb8f03ce775300ceb2362b6f021163981b07293150f88c4b04e15981",
+    "check_install.py": "260cf11de94f32861e8d8d299525cd668194d3f4347fff88270c8fb9935da6fb",
+    "typical-rows.json": "da08d54f2537c15514d3b4518e7c7fb544bdb89b031f93148ad3f7127fbd8bb8"
+  }
+}

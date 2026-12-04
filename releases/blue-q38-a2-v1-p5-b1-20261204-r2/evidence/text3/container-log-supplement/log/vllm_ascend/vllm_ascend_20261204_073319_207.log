@@ -1,0 +1,23 @@
+INFO 12-04 07:33:21 [parallel_state.py:1615] world_size=2 rank=0 local_rank=0 distributed_init_method=tcp://127.0.0.1:55111 backend=hccl
+INFO 12-04 07:33:21 [parallel_state.py:1946] rank 0 in world size 2 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+INFO 12-04 07:33:22 [model_runner_v1.py:3614] [vllm-ascend] [worker] - Starting to load model /model...
+INFO 12-04 07:33:22 [modelslim_config.py:584] [vllm-ascend] [quantization] - Applied hf_to_vllm_mapper to quant_description keys
+INFO 12-04 07:33:22 [modelslim_config.py:486] [vllm-ascend] [quantization] - Using the vLLM Ascend modelslim Quantization now!
+INFO 12-04 07:33:22 [interface.py:414] Using default backend AttentionBackendEnum.TORCH_SDPA for vit attention
+INFO 12-04 07:33:22 [mm_encoder_attention.py:373] Using AttentionBackendEnum.TORCH_SDPA for MMEncoderAttention.
+INFO 12-04 07:33:22 [qwen_gdn_linear_attn.py:150] Using Triton/FLA GDN prefill kernel (requested=auto, head_k_dim=128).
+INFO 12-04 07:33:23 [weight_utils.py:869] Filesystem type for checkpoints: EXT4. Checkpoint size: 28.28 GiB. Available RAM: 357.19 GiB.
+INFO 12-04 07:33:23 [weight_utils.py:892] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+INFO 12-04 07:33:25 [default_loader.py:430] Loading weights took 1.80 seconds
+INFO 12-04 07:33:49 [model_runner_v1.py:3710] [vllm-ascend] [worker] - Loading model weights took 13.8568 GB
+INFO 12-04 07:33:49 [model_runner_v1.py:3742] [vllm-ascend] [worker] - Model runner load_model total time: 27.54 seconds
+INFO 12-04 07:34:08 [worker.py:598] [vllm-ascend] - Available KV cache memory: 8.43 GiB
+INFO 12-04 07:34:09 [kernel_warmup.py:41] [vllm-ascend] [model_executor] - Starting Triton kernel warmup.
+INFO 12-04 07:34:09 [kernel_warmup.py:33] [vllm-ascend] [model_executor] - rejection_sampler Triton warmup complete in 0.000s.
+INFO 12-04 07:34:17 [kernel_warmup.py:33] [vllm-ascend] [model_executor] - penalties Triton warmup complete in 8.324s.
+INFO 12-04 07:34:17 [kernel_warmup.py:33] [vllm-ascend] [model_executor] - rms Triton warmup complete in 0.000s.
+INFO 12-04 07:34:17 [kernel_warmup.py:49] [vllm-ascend] [model_executor] - Triton kernel warmup finished in 8.324s.
+INFO 12-04 07:34:17 [worker.py:819] [vllm-ascend] - Free memory on device (29.09/29.49 GiB) on startup. Desired GPU memory utilization is (0.8, 23.59 GiB). Actual usage: 13.86 GiB for weights, 0.88 GiB for peak activation, 0.43 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=8895182028` (8.28 GiB) to fit into requested memory, or `--kv-cache-memory=14802483200` (13.79 GiB) to fully utilize NPU free memory. Current KV cache memory: 8.43 GiB. After warmup: torch reserved memory 22.38 GiB, torch allocated memory 22.36 GiB.
+INFO 12-04 07:34:19 [cpu_binding.py:543] [vllm-ascend] - [cpu_bind_mode] mode=topo_affinity rank=0 visible_npus=[0, 1]
+WARNING 12-04 07:34:19 [worker.py:834] [vllm-ascend] - Bind cpus failed in rank0: CPUs available in 'Cpus_allowed_list' conflict with NUMA affinity. Skip binding cpu.
+INFO 12-04 07:52:18 [multiproc_executor.py:793] Parent process exited, terminating worker queues

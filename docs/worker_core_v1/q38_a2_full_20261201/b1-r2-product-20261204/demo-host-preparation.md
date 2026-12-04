@@ -16,3 +16,6 @@ install -m 644 /dev/null /opt/tool_0113_r2/dcat/cfe.cnf
 后续按 `startup-and-operation.md` 与五种 profile 的完整启动命令执行。所有 dcat 命令都可以使用绝对路径 `/opt/tool_0113_r2/dcat/dcat`，无需为每行 source 文件。效果工具使用 `/opt/dcatpfi-r2/venv/bin/dcatpfi-effect`；CFE 查找包装入口所需的 PATH 只在宿主安装/启动环境设置一次，不承载 socket、身份或准入。
 
 每个 profile 先核对实际 census、ready.json 与固定索引，再逐行执行。结束时 clean、两 rank 审计归零、停止宿主和 API server，并核对冻结文件 SHA。出现 recovery_required 时隔离该服务，保留原件，按失败恢复说明处理；不能因准备截图而强行清状态。
+
+
+负责人最新口径：截图只用 manual/ 中标准 JSON curl；不要调用仍使用 text/plain 的自动演练 demo.sh 作为截图流程。详见 r2-use-constraints.md、r2-report-boundaries.md。产品代码及已运行原件保持不变。

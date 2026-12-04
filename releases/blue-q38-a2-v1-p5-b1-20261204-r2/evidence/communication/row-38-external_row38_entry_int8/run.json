@@ -1,0 +1,161 @@
+{
+  "status": "PASSED_AWAIT_ORIGINAL_REVIEW",
+  "row": 38,
+  "mechanism": "external.row38_entry_int8",
+  "profile": "text_1024_tokens16",
+  "commands": [
+    {
+      "label": "show",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/dcat/dcat",
+        "show external.row38_entry_int8"
+      ],
+      "exit_code": 0,
+      "seconds": 2.3123218938708305,
+      "stdout_sha256": "d1bb80130fdbcd36ed785e7c54865f9e847d91bd39604df4147d04f3743b5eae",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "baseline",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/row-38-external_row38_entry_int8/baseline.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/row-38-external_row38_entry_int8/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 2.3099097290541977,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "inject",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/dcat/dcat",
+        "inject external.row38_entry_int8"
+      ],
+      "exit_code": 0,
+      "seconds": 39.806403308873996,
+      "stdout_sha256": "8a93f36da255feac2e25e7b447f7b3387441033256a47a3558b25491853aed50",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "fault",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/row-38-external_row38_entry_int8/fault.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/row-38-external_row38_entry_int8/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 7.31132084899582,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "npu-smi",
+      "args": [
+        "npu-smi",
+        "info"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7749739419668913,
+      "stdout_sha256": "98cffbc6b90059cab10edf04148547bc4691b51449b8e063bd28dea9bd71def4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "query",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/dcat/dcat",
+        "query external.row38_entry_int8"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1349716850090772,
+      "stdout_sha256": "09a38963b5daeb0342a9eabc3c2af4ad518028b142b467f32ff6aa8eb5014db1",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "clean",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/dcat/dcat",
+        "clean external.row38_entry_int8"
+      ],
+      "exit_code": 0,
+      "seconds": 15.298503010999411,
+      "stdout_sha256": "f1320c74a4011771ef1f2821d4e74ad6858c7295fb1b0d2b294f7c0abc27b25e",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "health",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/row-38-external_row38_entry_int8/health.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/row-38-external_row38_entry_int8/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 2.224486293969676,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "audit",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--fail",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-communication-1796369015145734628/service/sockets/inference.sock",
+        "http://localhost/audit"
+      ],
+      "exit_code": 0,
+      "seconds": 0.013497871113941073,
+      "stdout_sha256": "c12b38581eb13e297a4d7e7dcac88e8be6de8f29301c88ea4a87b66039d2f2cc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "started_utc": "2026-12-04T07:28:05.795017+00:00",
+  "audit_zero": true,
+  "health_text_exact": true,
+  "answer_changed": false,
+  "measurement": false,
+  "ended_utc": "2026-12-04T07:29:15.988010+00:00",
+  "active_at_end": false
+}

@@ -1,0 +1,209 @@
+{
+  "status": "PASSED_AWAIT_ORIGINAL_REVIEW",
+  "row": 17,
+  "mechanism": "17.spatial_padding",
+  "profile": "vision_deterministic_64_tokens4",
+  "commands": [
+    {
+      "label": "show",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/dcat/dcat",
+        "show 17.spatial_padding"
+      ],
+      "exit_code": 0,
+      "seconds": 2.2200776119716465,
+      "stdout_sha256": "e00e229e260fb74331f19a186a8e3ac026ac63d17b9dae69e9ea4100ab51ec36",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "baseline",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-17-17_spatial_padding/baseline.txt",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: text/plain",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-17-17_spatial_padding/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 1.2198056608904153,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-baseline",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "baseline",
+        "17.spatial_padding",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-17-17_spatial_padding/measurement-baseline.json"
+      ],
+      "exit_code": 0,
+      "seconds": 13.376241884892806,
+      "stdout_sha256": "3d3e66d2ea8b4663d44141701d2acfc69adc0189954389dfe4b1164276b64121",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "inject",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/dcat/dcat",
+        "inject 17.spatial_padding"
+      ],
+      "exit_code": 0,
+      "seconds": 44.86445047799498,
+      "stdout_sha256": "4eae6a61567f18f84bd0413b7cebe2abd510f6632cd9ad0305e9bb010b4502f6",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "fault",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-17-17_spatial_padding/fault.txt",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: text/plain",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-17-17_spatial_padding/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 1.3382623561192304,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "npu-smi",
+      "args": [
+        "npu-smi",
+        "info"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7575653928797692,
+      "stdout_sha256": "fc8acd6eed14efed30bd35b5eaa4836a6152e00a9543553dff629e3b83745954",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-measure",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "measure",
+        "17.spatial_padding",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-17-17_spatial_padding/measurement-measure.json"
+      ],
+      "exit_code": 0,
+      "seconds": 15.303124971920624,
+      "stdout_sha256": "668cc26999e5ba896d45acca16b6b4fd41a6459538af15dc864e8eeaee98eda9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "query",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/dcat/dcat",
+        "query 17.spatial_padding"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13706137100234628,
+      "stdout_sha256": "de7c599b1c43563e10acc5dbcbf36b2bda939b788998522837f50c3ee792c5f8",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "clean",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/dcat/dcat",
+        "clean 17.spatial_padding"
+      ],
+      "exit_code": 0,
+      "seconds": 14.829014464979991,
+      "stdout_sha256": "9e2dc86e438e836f41e5f21b30435db1ca05842544cfab76a4262186d7987539",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "health",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-17-17_spatial_padding/health.txt",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: text/plain",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-17-17_spatial_padding/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 1.205398463876918,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-report",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "report",
+        "17.spatial_padding",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-17-17_spatial_padding/measurement-report.json"
+      ],
+      "exit_code": 0,
+      "seconds": 14.66949392692186,
+      "stdout_sha256": "7958b09d998cde9952a6138802ebc7c412a9a452fed6df2a53bf88fdfddb6fc0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "audit",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--fail",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/inference.sock",
+        "http://localhost/audit"
+      ],
+      "exit_code": 0,
+      "seconds": 0.021673891926184297,
+      "stdout_sha256": "af0ad27e366efa8ee480d0e49c4b06da91337fd6194b363b260a918f3cfa3af4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "started_utc": "2026-12-04T07:59:58.731112+00:00",
+  "audit_zero": true,
+  "health_text_exact": true,
+  "answer_changed": false,
+  "measurement": true,
+  "ended_utc": "2026-12-04T08:01:48.681025+00:00",
+  "active_at_end": false
+}

@@ -1,0 +1,209 @@
+{
+  "status": "PASSED_AWAIT_ORIGINAL_REVIEW",
+  "row": 16,
+  "mechanism": "external.conv3d_compute_downcast",
+  "profile": "vision_deterministic_64_tokens4",
+  "commands": [
+    {
+      "label": "show",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/dcat/dcat",
+        "show external.conv3d_compute_downcast"
+      ],
+      "exit_code": 0,
+      "seconds": 2.475960920099169,
+      "stdout_sha256": "3269c4ea3bfdfc635d61b4bb42d116e921b2fbe0ec7fe990900acae105805f4c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "baseline",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-16-external_conv3d_compute_downcast/baseline.txt",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: text/plain",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-16-external_conv3d_compute_downcast/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 1.2084287421312183,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-baseline",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "baseline",
+        "external.conv3d_compute_downcast",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-16-external_conv3d_compute_downcast/measurement-baseline.json"
+      ],
+      "exit_code": 0,
+      "seconds": 13.380526436958462,
+      "stdout_sha256": "4bfa0cfaa6f8bc4928ecc219392c83647c422fa5d234daa555186e0d7752eee0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "inject",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/dcat/dcat",
+        "inject external.conv3d_compute_downcast"
+      ],
+      "exit_code": 0,
+      "seconds": 40.76802448905073,
+      "stdout_sha256": "1692db475ff9a45f45c849222ea1504211c5502063ff8f93625d9f9a3eb4697a",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "fault",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-16-external_conv3d_compute_downcast/fault.txt",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: text/plain",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-16-external_conv3d_compute_downcast/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 1.3397116670385003,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "npu-smi",
+      "args": [
+        "npu-smi",
+        "info"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7723286079708487,
+      "stdout_sha256": "7fa460dfe6205eeed37547dfd57bd208304da35844073fac60551eca7edf34ec",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-measure",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "measure",
+        "external.conv3d_compute_downcast",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-16-external_conv3d_compute_downcast/measurement-measure.json"
+      ],
+      "exit_code": 0,
+      "seconds": 15.42993335914798,
+      "stdout_sha256": "f626d782871f9a81570cac8967831d97a4d93b25471e460add730df919d8bfe2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "query",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/dcat/dcat",
+        "query external.conv3d_compute_downcast"
+      ],
+      "exit_code": 0,
+      "seconds": 0.1373863280750811,
+      "stdout_sha256": "d9f468ff13a40639214caf3f1205776b3b08847efb252623a8b6958968f63861",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "clean",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/dcat/dcat",
+        "clean external.conv3d_compute_downcast"
+      ],
+      "exit_code": 0,
+      "seconds": 14.84636679594405,
+      "stdout_sha256": "6e1cefae9d5b2d1842ef287892eaf1f29ada1a186091e976bc4fbabafa6af6fd",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "health",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-16-external_conv3d_compute_downcast/health.txt",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: text/plain",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-16-external_conv3d_compute_downcast/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 1.1944612408988178,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-report",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "report",
+        "external.conv3d_compute_downcast",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/row-16-external_conv3d_compute_downcast/measurement-report.json"
+      ],
+      "exit_code": 0,
+      "seconds": 14.516722952015698,
+      "stdout_sha256": "b8a7b4675599edb733b3f2e942fbb066c95a939e6d62279889b0cfebed8df31f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "audit",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--fail",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-visual-1796370796150963083/service/sockets/inference.sock",
+        "http://localhost/audit"
+      ],
+      "exit_code": 0,
+      "seconds": 0.021848287200555205,
+      "stdout_sha256": "af0ad27e366efa8ee480d0e49c4b06da91337fd6194b363b260a918f3cfa3af4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "started_utc": "2026-12-04T08:11:07.877924+00:00",
+  "audit_zero": true,
+  "health_text_exact": true,
+  "answer_changed": false,
+  "measurement": true,
+  "ended_utc": "2026-12-04T08:12:53.984777+00:00",
+  "active_at_end": false
+}

@@ -1,0 +1,191 @@
+{
+  "schema": "demoncat.product.cli.v1",
+  "exit_code": 0,
+  "mechanism": "external.row40_in_block",
+  "result": {
+    "owner": "worker-group-f597212a48db41bfb734750cac1fc32d",
+    "mechanism": "external.row40_in_block",
+    "mode": "PRODUCT_REGISTERED",
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "product_qualified": true,
+    "enabled": true,
+    "counts": {
+      "known_rank_total": {
+        "observed": 1152,
+        "eligible": 1152,
+        "attempted": 1152,
+        "applied": 1152,
+        "changed": 1152,
+        "consumed": 1152,
+        "restored": 1152,
+        "failed": 0
+      },
+      "complete": true,
+      "minimum": {
+        "observed": 576,
+        "eligible": 576,
+        "attempted": 576,
+        "applied": 576,
+        "changed": 576,
+        "consumed": 576,
+        "restored": 576,
+        "failed": 0
+      },
+      "maximum": {
+        "observed": 576,
+        "eligible": 576,
+        "attempted": 576,
+        "applied": 576,
+        "changed": 576,
+        "consumed": 576,
+        "restored": 576,
+        "failed": 0
+      }
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 576,
+          "eligible": 576,
+          "attempted": 576,
+          "applied": 576,
+          "changed": 576,
+          "consumed": 576,
+          "restored": 576,
+          "failed": 0
+        }
+      },
+      {
+        "rank": 1,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 576,
+          "eligible": 576,
+          "attempted": 576,
+          "applied": 576,
+          "changed": 576,
+          "consumed": 576,
+          "restored": 576,
+          "failed": 0
+        }
+      }
+    ],
+    "anomalous_ranks": [],
+    "additional_anomalous_ranks": 0,
+    "completed_requests": 9,
+    "recent_requests": [
+      {
+        "request_number": 1,
+        "snapshot_bytes": {
+          "0": 325587,
+          "1": 325587
+        }
+      },
+      {
+        "request_number": 2,
+        "snapshot_bytes": {
+          "0": 647592,
+          "1": 647592
+        }
+      },
+      {
+        "request_number": 3,
+        "snapshot_bytes": {
+          "0": 970406,
+          "1": 970406
+        }
+      },
+      {
+        "request_number": 4,
+        "snapshot_bytes": {
+          "0": 1292993,
+          "1": 1292993
+        }
+      },
+      {
+        "request_number": 5,
+        "snapshot_bytes": {
+          "0": 1615621,
+          "1": 1615621
+        }
+      },
+      {
+        "request_number": 6,
+        "snapshot_bytes": {
+          "0": 1938329,
+          "1": 1938329
+        }
+      },
+      {
+        "request_number": 7,
+        "snapshot_bytes": {
+          "0": 2261403,
+          "1": 2261403
+        }
+      },
+      {
+        "request_number": 8,
+        "snapshot_bytes": {
+          "0": 2584221,
+          "1": 2584221
+        }
+      },
+      {
+        "request_number": 9,
+        "snapshot_bytes": {
+          "0": 2906849,
+          "1": 2906849
+        }
+      }
+    ],
+    "first_failure": null,
+    "recovery": null,
+    "recovery_state": "NORMAL",
+    "recovery_required": false,
+    "model_failure": null,
+    "readiness": {
+      "ready": true,
+      "http_status": 200
+    },
+    "evidence": {
+      "session": "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/service/reference-evidence/session-a2f9387b0a274a4e8123626a7eb9ebe9",
+      "records": 48,
+      "archive": null
+    },
+    "control_limit_bytes": 262144,
+    "persistent_snapshot": {
+      "limit_bytes": 16777216,
+      "warning_fraction": 0.7,
+      "warning": false,
+      "exceeded": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "bytes": 2906849,
+          "base": {
+            "bytes": 3936,
+            "requests": 0
+          },
+          "max_observed_growth_bytes": 323074,
+          "estimated_additional_requests": 42,
+          "recommended_additional_requests_before_clean": 21
+        },
+        {
+          "rank": 1,
+          "bytes": 2906849,
+          "base": {
+            "bytes": 3936,
+            "requests": 0
+          },
+          "max_observed_growth_bytes": 323074,
+          "estimated_additional_requests": 42,
+          "recommended_additional_requests_before_clean": 21
+        }
+      ],
+      "action": "clean then inject again",
+      "limitation": "Worker-to-host temporary full snapshot grows with requests; cursor pagination is planned for v1.1"
+    }
+  }
+}

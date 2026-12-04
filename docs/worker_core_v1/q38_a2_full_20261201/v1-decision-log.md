@@ -985,3 +985,16 @@ P5-B 已独立解压核验并推送标签 blue-q38-a2-v1-p5-b-20261203-r1（发�
 最终reference-r5窗口已退出，isolation_removed=true。源码清单29ca269319a02498f38cb3494fb4595098a62737ef864f30ffb9c578d9eaeaa2，完整原件归档SHA d1b913770007e493724fe4820cba0be97e9c6dcd502c8e51b6aeabcf16beb03c（75,856,073字节）。独立复审正常13次关闭、未验证2次关闭；18/row14各31请求、四种持久类各5请求均通过。三个原4题测量各64位置精确一致，18乱码；row14和module_input_gain只作为NLL/PPL数值展示。没有负责人截图。
 
 按新附件035e8c07：P5-B.1打包前只补金丝雀和msprobe使用文档，不改产品代码；发行后合并回codex/blue-q38-a2-full-20261201并保留unverified历史分支。建立yellow-handoff/LATEST，先NOT_READY；交接套件在蓝区无设备检查和A2实跑T0至T7、回滚通过后才READY。截图服务今晚不启动，明早等负责人确认。P5-B.2排在截图之后，不能提前改动本包。附件未含其引用的T0至T10具体测试表，已请求表的存档路径；套件其他部分继续。
+
+
+### B.1-r2 范围固定与业务调整分流（12-04，附件 8d6f3053）
+
+B8 两处接线修复已在源码 8d8a378b81395a0d82e7151fc2a1cfe0f90be634 下冻结；本轮不再修改产品、Native、测量和演练代码。产品候选 implementation SHA 为 0b88960b748d0ff377f24476ac7e816a6fe23f63ab9d61718cbb9d28e6502b69，可选测量 wheel SHA 为 a9b8a5e87ca63dd9bd99f4eed25334d30cdf6f61d522fe518b97d2d083e387df。CPU 817 项，0 失败/错误、2 平台跳过；安装检查 494 文件通过。
+
+同一候选的 B8、8K、通信以及 7/14/18/40 已审查通过，视觉九项继续；最终发布必须等待视觉与独立包检查完成。7/14/18 的原四题测量、hidden 及三阶段演示回答与 r1 原件精确一致。B8 真正调度帧大小 1、8、8、8、7；完整 token 组两 rank 同序一致，八题按 choice index 对齐，四题回答变化，八题恢复精确。通信 16-token 配置的本次短回答不变，只报告实际数值改动及恢复证据。
+
+本次只改文档、报告和新版本清单：39 有限值数值偏差；23 +Inf 现象代理、NLL/PPL 不可定义；7/23/28/35/30 的用例名称和结果标明现象代理。截图使用 manual/ 的标准 JSON curl，不使用自动演练工具的 text/plain；已有实测原件不改写。31 个典型行中剩余 21 行由负责人手动实跑，不恢复自动文本队列。截图服务仍等待负责人确认。
+
+实际宿主入口串行、四参数、max_tokens=1–64、默认 temperature=0/seed=42、<=4 的 min_tokens=4/ignore_eos=True、固定图片和 B8 单 HTTP 八 prompt 都写进使用约束；1–3 冲突不在 r2 修复。历史长输入/分段 prefill 守卫、通信引擎退出、持久快照容量、生成与 list 开销以 boundary-evidence 原件和审查副本说明。
+
+直接业务 API 并发、参数透传、用户图片、零命中原因、能力准入、B9/B10、其他容量、TP/KV 层数及性能分页均进入 v1.1-business-adaptation-plan.md，本轮只给计划。截图全部结束后才在独立实例按 post-screenshot-concurrency-plan.md 验证并发后果；不得在截图服务试验。

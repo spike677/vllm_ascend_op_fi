@@ -1,5 +1,5 @@
 """Record special-profile evidence and gaps without turning failure into qualification."""
-import hashlib,json
+import argparse,hashlib,json,tarfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 DOC=ROOT/'docs/worker_core_v1/q38_a2_full_20261201/b1-r2-product-20261204'
@@ -7,9 +7,68 @@ DOC=ROOT/'docs/worker_core_v1/q38_a2_full_20261201/b1-r2-product-20261204'
 def load(p):return json.loads(Path(p).read_bytes())
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
-def build():
+def archived_requests(root,review):
+    archive=review['closures'][0]['archive']
+    path=root/'service'/archive['path'].split('/service/',1)[1]
+    assert sha(path)==archive['sha256']
+    result={0:[],1:[]}
+    with tarfile.open(path) as tf:
+        for rank in result:
+            parts=sorted((m for m in tf.getmembers() if m.name.endswith('.jsonl.part') and m.name.startswith(f'rank-{rank}/')),key=lambda m:m.name)
+            pending=b''
+            for part in parts:
+                lines=(pending+tf.extractfile(part).read()).split(b'\n');pending=lines.pop()
+                for line in lines:
+                    if not line:continue
+                    row=json.loads(line)
+                    if 'evidence' in row:result[rank].append(row['evidence'])
+            assert not pending,'TRUNCATED_RANK_EVIDENCE_RECORD'
+    return result
+
+def batch_proof(root,review,response,request):
+    capture=load(root/'service/batch-canary-capture.json')
+    assert capture['protocol']=='SERIAL_B1_IN_FIXED_ORDER'
+    tokens=[[r['tokens'] for r in rank] for rank in capture['ranks']]
+    assert len(tokens)==2 and len(tokens[0])==8 and tokens[0]==tokens[1]
+    assert capture['prompts']==request['prompt'],'BUSINESS_PROMPTS_DIFFER_FROM_ACTUAL_TOKEN_CAPTURE'
+    digests=[hashlib.sha256(json.dumps(t,sort_keys=True,separators=(',',':')).encode()).hexdigest() for t in tokens[0]]
+    calls=[json.loads(line) for line in (root/'service/product-calls.jsonl').read_text().splitlines()]
+    closed=next(c['response']['recovery'] for c in calls if c['request'].get('action')=='disable')
+    # The bounded host intentionally exports the verified recovery result, not
+    # its full transient warmup observations. Do not invent a per-round trace.
+    assert closed['recovery']['canary_exact'] is True
+    assert sorted(r['rank'] for r in closed['ranks'])==[0,1]
+    canary=dict(captured_prompt_sha256_in_order=digests,ranks_identical=True,
+        serial_b1_contract='product_batch.py rejects non-B1 or wrong prompt order before injection',
+        recovery_canary_exact=True,raw_warmup_schedule_retained=False,
+        proof_boundary='Actual captured tokens plus successful strict Worker canary gate and exact recovery; no raw per-round schedule claim')
+    records=archived_requests(root,review);ranks=[]
+    for rank,rows in records.items():
+        assert len(rows)==8 and all(r['completed'] and r['bytes_restored'] and r['coverage']['failed']==0 for r in rows)
+        unique={};mapping=[]
+        for row in rows:
+            choice_index=digests.index(row['prompt_sha256'])
+            assert row['request_id'].startswith(response['id']+'-'+str(choice_index)+'-'),'RESPONSE_TO_SCHEDULER_ID_MISMATCH'
+            assert row['coverage_unit']=='REQUEST_PARTICIPATION_IN_ACTUAL_BATCH_CALLS'
+            for frame in row['frames']:
+                previous=unique.setdefault(frame['index'],frame);assert previous==frame
+                assert row['request_id'] in frame['request_ids']
+                assert set(frame['request_ids'])==set(frame['scheduled_counts'])
+            mapping.append(dict(choice_index=choice_index,request_id=row['request_id'],external_request_id=row.get('external_request_id'),prompt_sha256=row['prompt_sha256'],frames=[f['index'] for f in row['frames']],coverage=row['coverage'],changed_elements=row['changed_elements']))
+        assert sorted(r['choice_index'] for r in mapping)==list(range(8))
+        eligible=[f for f in unique.values() if f['eligible']]
+        assert eligible and any(len(f['request_ids'])>=2 for f in eligible)
+        assert all(f['coverage']['applied']==f['coverage']['consumed']==f['coverage']['restored']>0 and f['coverage']['failed']==0 for f in eligible)
+        ranks.append(dict(rank=rank,requests=mapping,unique_frames=sorted(unique.values(),key=lambda f:f['index']),unique_eligible_frames=len(eligible),
+            unique_frame_counts={k:sum(f['coverage'][k] for f in unique.values()) for k in rows[0]['coverage']},
+            unique_frame_changed_elements=sum(f['changed_elements'] for f in unique.values()),
+            request_participation_counts={k:sum(r['coverage'][k] for r in rows) for k in rows[0]['coverage']}))
+    assert [{k:r[k] for k in ('request_id','external_request_id','prompt_sha256','frames')} for r in ranks[0]['requests']]==[{k:r[k] for k in ('request_id','external_request_id','prompt_sha256','frames')} for r in ranks[1]['requests']]
+    return dict(canary_capture_sha256=sha(root/'service/batch-canary-capture.json'),canary=canary,ranks=ranks,response_id=response['id'])
+
+def build(names=None):
     windows=[]
-    for name,row in [('batch-special-final',10),('8k-special-final',6),('communication-special-final',38)]:
+    for name,row in zip(names or ['batch-fixed-final','8k-batchfixed-final','comm-bf'],(10,6,38)):
         folder=ROOT/'.codex-tmp/b1-r2'/(name+'-originals');root=folder/'replay'
         if not (folder/'collection.json').exists():continue
         collection=load(folder/'collection.json');assert sha(folder/'originals.tar.gz')==collection['archive_sha256']
@@ -47,7 +106,7 @@ def build():
             item['submission']='one HTTP request with eight prompts; not eight sequential calls'
             item['counting_unit']='REQUEST_PARTICIPATION_IN_ACTUAL_BATCH_CALLS; unique batch frames are a separate quantity'
             if review['status']!='PASSED':item['gaps'].append('FAULT_BATCH_FRAME_NOT_OBSERVED_BECAUSE_ATTACH_REFUSED')
-            else:item['gaps'].append('BATCH_FRAME_REVIEW_REQUIRED')
+            else:item['batch_proof']=batch_proof(root,review,phases['fault'],request)
         if row==6:
             assert len(request['prompt'])==4608 and all(type(x)is int for x in request['prompt'])
             item['input_token_id_count']=4608
@@ -67,13 +126,16 @@ def build():
         if row==38:
             assert request['max_tokens']==16 and isinstance(request['prompt'],str)
             item['requested_generation_tokens']=16
+            if review['status']=='PASSED':
+                item['changed_elements_by_rank']={str(rank):sum(r['changed_elements'] for r in rows) for rank,rows in archived_requests(root,review).items()}
         if review['status']=='PASSED':
             item['rank_counts']=review['closures'][0]['ranks'];item['audit_zero']=review['rows'][0]['audit_zero'];item['health_text_exact']=review['rows'][0]['health_text_exact']
         item['status']='PASSED' if review['status']=='PASSED' and not item['gaps'] else 'FAILED_OR_EVIDENCE_INCOMPLETE'
         windows.append(item)
-    result=dict(windows=windows,scope='A2 final r2 special windows; failures explicitly allowed by owner release gate; no qualification granted')
+    result=dict(windows=windows,scope='A2 final r2 special windows; B8 must pass after approved wiring fix; no new qualification granted')
     (DOC/'special-profiles-evidence.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8',newline='\n')
     print(json.dumps([dict(row=w['row'],status=w.get('status','FAILED_OR_EVIDENCE_INCOMPLETE'),gaps=w['gaps']) for w in windows]))
     return result
 
-if __name__=='__main__':build()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--windows',nargs=3);build(parser.parse_args().windows)

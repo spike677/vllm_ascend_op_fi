@@ -2,7 +2,7 @@
 
 原 `impact-review.json` 的字节保持不变，仍作为候选登记迁移的审查引用。本补充解释最终可选测量包的差异，不改变登记键或技术准入。
 
-三个产品 wheel 来自 `ee95b4f0b8255f7b2e8d10517f80788f5bc95cb6`；可选测量 wheel 来自 `78cc352de54c1276678532fc87b356e87c9ea088` 的 `optional_effect` 子树。两种源码身份分别记录，不将后者伪写成产品 wheel 的构建提交。
+三个产品 wheel 来自 `8d8a378b81395a0d82e7151fc2a1cfe0f90be634`；可选测量 wheel 来自 `78cc352de54c1276678532fc87b356e87c9ea088` 的 `optional_effect` 子树。两种源码身份分别记录，不将后者伪写成产品 wheel 的构建提交。
 
 | 路径 | 影响和验证边界 |
 |---|---|
@@ -18,4 +18,6 @@
 
 现场升级重新执行 `host_setup.sh`；保留自己的 dcat ELF，重点做 T1/T2 的旧重复 CFE 列表及按名调用。已有 r1 同名条目先按已知备份回滚自有追加部分，不能覆盖或删除无关条目。截图服务仍需负责人在最终冻结后确认启动。
 
-B8 特殊窗口在 attach 阶段被拒绝：当前 `serving_start.py` 捕获单份金丝雀 token，`qwen38/bootstrap.py` 配为 `[tokens]`；Batch 的既有绑定要求 2–8 份 prompt，因此两 rank 返回 `CONTINUOUS_BOUNDED_TOKEN_PROMPTS_REQUIRED`。这次没有放宽条件或修改产品，保留失败并按负责人允许失败原件的发布条件处理。
+B8 修复前特殊窗口在 attach 阶段被拒绝：当时 `serving_start.py` 捕获单份金丝雀 token，`qwen38/bootstrap.py` 配为 `[tokens]`；Batch 的既有绑定要求 2–8 份 prompt，因此两 rank 返回 `CONTINUOUS_BOUNDED_TOKEN_PROMPTS_REQUIRED`。失败原件完整保留。负责人随后批准两处 B8 接线修复：宿主捕获并传递八份真实金丝雀 token，bootstrap 保留完整组；金丝雀串行 B1，业务八题一次提交，Worker 门禁不变。CPU 共 817 项，0 失败/错误，2 个既有平台跳过，无设备安装核对 494 文件。最终产品身份下重测 B8、7/14/18/40、视觉九项、8K 和通信；实机结论由最终回执提供。
+
+最终同包原件复审已完成：B8、8K、通信三窗口及7/14/18/40、视觉九项全部通过。最终16个变体用例对应31行典型清单中的10行，另外21行仍待负责人手动实跑。精确来源见 final-evidence-index.json；视觉归档 SHA256 为 96315a92bff159b8b56052a0ff8532b9ce014b3b3e19e9e133a6ab1372334e1e。所有窗口均已关闭并撤销隔离。

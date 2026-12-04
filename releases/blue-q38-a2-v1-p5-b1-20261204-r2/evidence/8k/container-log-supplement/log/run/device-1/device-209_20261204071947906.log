@@ -1,0 +1,75 @@
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.953.315 [main.cpp:331][main][tid:20302] Start parameter. deviceId=0, hostPid=1321847, pidSign=000000000000000000000000000000000000000000000000, profilingMode=0, vfId=0, logLevel=3, ccecpulogLevel=-1, aicpulogLevel=-1, deviceMode=0, aicpuSchedMode=0, hostProcName=, grpNameNum=0, grpNameList=[]
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.171 [aicpusd_resource_limit.cpp:52][AddToCgroup][tid:20302] Add to cgroup successfully, cmd:[cd /var/ && sudo ./tsdaemon_add_to_usermemory.sh memory 20302 0 0].
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.255 [aicpusd_interface_process.cpp:610][GetCurrentRunMode][tid:20302] Current aicpu mode is online (call from host).
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.299 [aicpusd_drv_manager.cpp:349][InitSocType][tid:20302] Soc type is 0
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.325 [aicpusd_drv_manager.cpp:202][GetNormalAicpuInfo][tid:20302] aicpuBitMap[252], aicpuNum[6].
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.338 [aicpusd_drv_manager.cpp:236][GetCcpuInfo][tid:20302] ccpuBitMap[1].
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.388 [aicpusd_drv_manager.cpp:122][GetNormalAicpuDCpuInfo][tid:20302] GetNormalAicpuDCpuInfo, deviceId[0], aicpu_num[6], aicpu_os_sched[1], ccpu_num[1], ccpu_os_sched[1], dcpu_num[1], dcpu_os_sched[1], tscpu_num[0], tscpu_os_sched[0].
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.397 [aicpusd_drv_manager.cpp:319][InitDrvMgrCaluniqueVfId][tid:20302] InitDrvMgr uniqueVfId=0, deviceId=0
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.404 [aicpusd_drv_manager.cpp:401][InitDrvMgr][tid:20302] host pid[1321847], host proc name[], vf id[0], first aicpu index[0], aicpu num[6], dcpu base index[1], dcpu num[1].
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.413 [aicpusd_drv_manager.cpp:597][CheckBindHostPid][tid:20302] Start query process host pid
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.430 [aicpusd_drv_manager.cpp:610][CheckBindHostPid][tid:20302] Query process host pid end, ret=0, hostpid=1321847, expect=1321847, cpType=0
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.996.437 [aicpusd_drv_manager.cpp:625][CheckBindHostPid][tid:20302] call drvQueryProcessHostPid successfully, hostpid[1321847], cpType[0].
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.997.006 [aicpusd_resource_manager.cpp:263][InitBufManager][tid:20302] Aicpu schedule SetBuffCfg successfully!
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.997.947 [aicpusd_drv_manager.cpp:470][InitDrvSchedModule][tid:20302] Enable process drv queue msg on ccpu, ret is 0.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.997.975 [aicpusd_monitor.cpp:238][SetModelTimeoutFlag][tid:20302] Not set aicpu model timeout. Env is not set.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.998.821 [aicpusd_monitor.cpp:159][InitMonitor][tid:20302] Init aicpu monitor successfully, taskTimeout=28s, tickFreq=50000000.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:43.999.040 [prof_so_manager.cpp:44][tid:246289694037384]:dlopen libprofapi.so not success. reason: libprofapi.so: cannot open shared object file: No such file or directory
+[INFO] DRV(20302,aicpu_scheduler):2026-12-04-07:19:44.005.919 [grp_mng.c:81][bufmng] [halGrpCreate] Create grp. (grp_name=svm_share_grp_20302; grp_id=6561; max_size=0; cache_flag=0)
+[INFO] DRV(20302,aicpu_scheduler):2026-12-04-07:19:44.005.954 [grp_mng.c:144][bufmng] [halGrpAddProc] add grp succ, name:svm_share_grp_20302, pid:20302, grp_id:6561, admin:1 alloc:0 read:1 write:1 
+[INFO] DRV(20302,aicpu_scheduler):2026-12-04-07:19:44.006.136 [drv_buff_mbuf.c:65][bufmng] [mbufSetPrivFlag] Set mbuf priv flag success. (flag=0, g_mbuf_priv_flag=0)
+[INFO] DRV(20302,aicpu_scheduler):2026-12-04-07:19:44.006.147 [grp_mng.c:212][bufmng] [halGrpAttach] grp attach, grp_name:svm_share_grp_20302, grp_id:6561, timeout:0ms
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.006.163 [aicpusd_worker.cpp:72][ThreadPool][tid:20302] ThreadPool
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.006.178 [aicpusd_worker.cpp:180][WaitForStop][tid:20302] Wait for stop begin.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.006.184 [aicpusd_worker.cpp:187][WaitForStop][tid:20302] Wait for stop end.
+[INFO] TDT(20302,aicpu_scheduler):2026-12-04-07:19:44.007.614 [tsd_event_client.cpp:643][SetSubProcScheduleMode][tid:20302] [TsdEventClient] Enter Set ScheduleMode deviceid[0],hostPid[1321847],vfId[0].
+[INFO] TDT(20302,aicpu_scheduler):2026-12-04-07:19:44.007.663 [tsd_event_client.cpp:664][SetSubProcScheduleMode][tid:20302] [TsdEventClient] Submit event Set ScheduleMode to tsd successfully.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.007.673 [aicpusd_threads_process.cpp:81][LoadExtendKernelSo][tid:20302] Start to preload extend kernel so.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.010.995 [aicpusd_threads_process.cpp:85][LoadExtendKernelSo][tid:20302] End to preload extend kernel so.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.011.677 [aicpusd_period_statistic.cpp:132][SetThreadAffinity][tid:20320] aicpu bind by self success
+[WARNING] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.014.099 [aicpusd_cust_so_manager.cpp:807][InitFileLocker][tid:20302] Open file locker may not exist, path=/home/CustAiCpuUser/lib_locker, reason=No such file or directory
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.014.125 [aicpusd_cust_so_manager.cpp:82][InitAicpuCustSoManager][tid:20302] Cust so manager init successfully, dir=/home/CustAiCpuUser/cust_aicpu_0_0_1321847/, runMode=0, schedMode=0.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.014.139 [main.cpp:361][main][tid:20302] Aicpu schedule start successfully, LD_LIBRARY_PATH=/usr/lib64/aicpu_kernels/0/aicpu_kernels_device/:/usr/lib64/aicpu_kernels/0/aicpu_kernels_device/sand_box/:/home/HwHiAiUser/hs/0/runtime/lib64/:/usr/lib64/device-compat-plugin/0/:/usr/lib64/device-sw-plugin/0/device-sw-plugin/:
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.014.147 [main.cpp:372][main][tid:20302] Aicpu schedule attach and init successfully.
+[INFO] TDT(20302,aicpu_scheduler):2026-12-04-07:19:44.014.156 [tsd_event_client.cpp:383][ReportMsgToTsd][tid:20302] [TsdEventClient] Enter ReportMsgToTsd deviceid[0],hostPid[1321847],vfId[0].
+[INFO] TDT(20302,aicpu_scheduler):2026-12-04-07:19:44.014.165 [tsd_event_client.cpp:399][ReportMsgToTsd][tid:20302] [TsdEventClient] subCapabilityType[8], value[1]
+[INFO] TDT(20302,aicpu_scheduler):2026-12-04-07:19:44.014.741 [tsd_event_client.cpp:406][ReportMsgToTsd][tid:20302] [TsdEventClient] Submit event ReportMsgToTsd to tsd successfully.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.016.481 [main.cpp:204][RegQueueScheduleModuleCallBack][tid:20302] Register queue schedule module callback successfully.
+[INFO] TDT(20302,aicpu_scheduler):2026-12-04-07:19:44.016.506 [tsd_event_client.cpp:266][TsdStartupResponse][tid:20302] [TsdEventClient] TsdStartupResponseProc to dev[0] pid[4490] hostpid[1321847] vfId[0] is running.
+[INFO] TDT(20302,aicpu_scheduler):2026-12-04-07:19:44.016.914 [tsd_event_client.cpp:285][TsdStartupResponse][tid:20302] [TsdEventClient] Submit event TSD_EVENT_START_RSP to tsd successfully.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.016.928 [main.cpp:389][main][tid:20302] Aicpu startup response return successfully.
+[INFO] TDT(20302,aicpu_scheduler):2026-12-04-07:19:44.016.938 [tsd_event_client.cpp:230][DoLoopProcessEvent][tid:20302] [TsdEventClient] Start waiting  event, deviceId=0.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.279.681 [aicpusd_event_process.cpp:382][ProcessSetTimeoutEvent][tid:20313] Get opTimeoutEnable[1] value[547] waitTimeoutEnable[0] value[0] from ts success.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.279.714 [aicpusd_monitor.cpp:447][SetOpExecuteTimeOut][tid:20313] Get enable op execute timeout config from ts. timeout[547]s tickFrequency[27350000000]
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.975.469 [aicpusd_event_process.cpp:382][ProcessSetTimeoutEvent][tid:20314] Get opTimeoutEnable[0] value[0] waitTimeoutEnable[1] value[150] from ts success.
+[INFO] CCECPU(20302,aicpu_scheduler):2026-12-04-07:19:44.975.524 [aicpusd_event_process.cpp:402][ProcessSetTimeoutEvent][tid:20314] Close aicpu op timer, waitTimeVal[150s], curTimeVal[547s].
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.382.669 [ra_adp.c:2224]tid:21042,HccpSetAffinity : chip_id:0 ccpu_num:1, dcpuNum:1, acpuNum:6, cpuId:0
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.383.010 [ra_adp.c:1962]tid:21045,RaPthread : pthread[ra_thread] is alive!
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.385.017 [rs_tls.c:1530]tid:21042,rs_ssl_init: TLS SWITCH (0)
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.385.572 [rs.c:514]tid:21042,RsInit : rs init success, chipId[0]
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.385.713 [rs_epoll.c:658]tid:21047,RsConnectHandle : pthread[connect_pthread] is alive!
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.395.743 [main.c:143]tid:21042,main : hccp init ok cost [13.727000] ms logic_id[0], tgid[1321847]
+[INFO] TDT(21042,hccp_service.bin):2026-12-04-07:20:15.395.826 [tsd_event_client.cpp:266][TsdStartupResponse][tid:21042] [TsdEventClient] TsdStartupResponseProc to dev[0] pid[4490] hostpid[1321847] vfId[0] is running.
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.395.807 [rs_ping.c:97]tid:21048,RsPingHandle : pthread[ping_pthread] is alive!
+[INFO] TDT(21042,hccp_service.bin):2026-12-04-07:20:15.396.630 [tsd_event_client.cpp:285][TsdStartupResponse][tid:21042] [TsdEventClient] Submit event TSD_EVENT_START_RSP to tsd successfully.
+[INFO] TDT(21042,hccp_service.bin):2026-12-04-07:20:15.396.674 [tsd_event_client.cpp:230][DoLoopProcessEvent][tid:21042] [TsdEventClient] Start waiting  event, deviceId=0.
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.402.339 [rs_epoll.c:528]tid:21046,RsEpollHandle : pthread[epoll_pthread] is alive!
+[INFO] TDT(21042,hccp_service.bin):2026-12-04-07:20:15.633.190 [tsd_event_client.cpp:61][TsdEventShutdown][tid:21042] [TsdEvent] Do shutdown event proc dev[0] hostPid[1321847] procType[0].
+[INFO] TDT(21042,hccp_service.bin):2026-12-04-07:20:15.633.324 [tsd_event_client.cpp:75][TsdEventShutdown][tid:21042] [TsdEventClient] Submit event TSD_EVENT_SHUTDOWN_RSP to tsd success.
+[INFO] TDT(21042,hccp_service.bin):2026-12-04-07:20:15.633.337 [tsd_event_client.cpp:242][DoLoopProcessEvent][tid:21042] [TsdEventClient] Start detaching the event schedule module, devId[0].
+[INFO] TDT(21042,hccp_service.bin):2026-12-04-07:20:15.633.434 [tsd_event_client.cpp:246][DoLoopProcessEvent][tid:21042] [TsdEventClient] Wait exit.
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.803.952 [rs.c:1934]tid:21042,RsDeinit : rs_deinit chip_id[0] ok
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.824.060 [main.c:156]tid:21042,main : hccp deinit ok! logic_id=0
+[INFO] HCCP(21042,hccp_service.bin):2026-12-04-07:20:15.824.087 [dl_ibverbs_function.c:326]tid:21042,RsCloseRoceUserSo : dlclose roce_user_api, gRoceUserApiRefcnt:0
+[INFO] HCCP(21063,hccp_service.bin):2026-12-04-07:20:15.867.577 [ra_adp.c:2224]tid:21063,HccpSetAffinity : chip_id:0 ccpu_num:1, dcpuNum:1, acpuNum:6, cpuId:0
+[INFO] HCCP(21063,hccp_service.bin):2026-12-04-07:20:15.867.897 [ra_adp.c:1962]tid:21066,RaPthread : pthread[ra_thread] is alive!
+[INFO] HCCP(21063,hccp_service.bin):2026-12-04-07:20:15.869.904 [rs_tls.c:1530]tid:21063,rs_ssl_init: TLS SWITCH (0)
+[INFO] HCCP(21063,hccp_service.bin):2026-12-04-07:20:15.870.600 [rs_epoll.c:658]tid:21068,RsConnectHandle : pthread[connect_pthread] is alive!
+[INFO] HCCP(21063,hccp_service.bin):2026-12-04-07:20:15.870.927 [rs.c:514]tid:21063,RsInit : rs init success, chipId[0]
+[INFO] HCCP(21063,hccp_service.bin):2026-12-04-07:20:15.881.103 [main.c:143]tid:21063,main : hccp init ok cost [14.099000] ms logic_id[0], tgid[1321847]
+[INFO] TDT(21063,hccp_service.bin):2026-12-04-07:20:15.881.141 [tsd_event_client.cpp:266][TsdStartupResponse][tid:21063] [TsdEventClient] TsdStartupResponseProc to dev[0] pid[4490] hostpid[1321847] vfId[0] is running.
+[INFO] TDT(21063,hccp_service.bin):2026-12-04-07:20:15.881.360 [tsd_event_client.cpp:285][TsdStartupResponse][tid:21063] [TsdEventClient] Submit event TSD_EVENT_START_RSP to tsd successfully.
+[INFO] TDT(21063,hccp_service.bin):2026-12-04-07:20:15.881.373 [tsd_event_client.cpp:230][DoLoopProcessEvent][tid:21063] [TsdEventClient] Start waiting  event, deviceId=0.
+[INFO] HCCP(21063,hccp_service.bin):2026-12-04-07:20:15.881.413 [rs_ping.c:97]tid:21069,RsPingHandle : pthread[ping_pthread] is alive!
+[INFO] HCCP(21063,hccp_service.bin):2026-12-04-07:20:15.886.771 [rs_epoll.c:528]tid:21067,RsEpollHandle : pthread[epoll_pthread] is alive!
+[INFO] HCCP(21063,hccp_service.bin):2026-12-04-07:20:15.889.885 [rs_socket.c:571]tid:21066,RsSocketListenBindListen : socket bind: family 2, addr 192.168.2.194, port 16666

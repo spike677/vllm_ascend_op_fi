@@ -29,8 +29,8 @@ dcat "show external.row40_in_block"
 
 ```sh
 curl --silent --show-error --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" \
-  -H 'Content-Type: application/json' -H 'Accept: text/plain' \
-  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/baseline.txt"
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/baseline.response.json"
 ```
 
 **测量基线**
@@ -49,8 +49,8 @@ dcat "inject external.row40_in_block"
 
 ```sh
 curl --silent --show-error --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" \
-  -H 'Content-Type: application/json' -H 'Accept: text/plain' \
-  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/fault.txt"
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/fault.response.json"
 ```
 
 **设备状态**
@@ -81,8 +81,8 @@ dcat "clean external.row40_in_block"
 
 ```sh
 curl --silent --show-error --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" \
-  -H 'Content-Type: application/json' -H 'Accept: text/plain' \
-  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/health.txt"
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/health.response.json"
 ```
 
 **NLL / PPL 七项摘要**
@@ -96,9 +96,13 @@ dcatpfi-effect report external.row40_in_block --output "$OUT/measurement-report.
 ```sh
 curl --silent --show-error --fail --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" http://localhost/audit > "$OUT/audit.json"
 jq '.ranks | map({rank,leases,owners,bindings,wrappers})' "$OUT/audit.json"
-cmp "$OUT/baseline.txt" "$OUT/health.txt"
+jq -e -S '.choices | sort_by(.index) | map({index,text})' "$OUT/baseline.response.json" > "$OUT/baseline.answers.json"
+jq -e -S '.choices | sort_by(.index) | map({index,text})' "$OUT/health.response.json" > "$OUT/health.answers.json"
+cmp "$OUT/baseline.answers.json" "$OUT/health.answers.json"
 ```
 
 截图：故障模式、inject、npu-smi、回答对比、NLL/PPL、clean 和审计。命令失败时保留原件，已注入的按标准 clean；恢复未证明时停止新流量，不继续下一行。
 
 非有限 logits 可能导致 HTTP/JSON 失败。按原始响应与真实消费者证据判定；不能把 HTTP 错误本身当成注入成功，不能将缺失数值填成 0。
+
+截图以标准 JSON 响应为原件；请求参数和 dcat 命令不变。自动演练的 text/plain 原件另行保留，不能把响应投影格式差异写成推理行为变化。见 ../r2-use-constraints.md。

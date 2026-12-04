@@ -1,4 +1,6 @@
-# 库行 7：external.module_input_gain
+# 库行 7：external.module_input_gain — MLP 贡献变化（现象代理）
+
+展示口径：MLP 贡献变化（现象代理）。结果也按此资格边界记录；未实跑不填写通过。不能写成原机理复现。
 
 profile：`text_1024_tokens4`。候选演练命令；通过状态以 r2 证据清单为准。
 
@@ -29,8 +31,8 @@ dcat "show external.module_input_gain"
 
 ```sh
 curl --silent --show-error --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" \
-  -H 'Content-Type: application/json' -H 'Accept: text/plain' \
-  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/baseline.txt"
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/baseline.response.json"
 ```
 
 **测量基线**
@@ -49,8 +51,8 @@ dcat "inject external.module_input_gain"
 
 ```sh
 curl --silent --show-error --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" \
-  -H 'Content-Type: application/json' -H 'Accept: text/plain' \
-  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/fault.txt"
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/fault.response.json"
 ```
 
 **设备状态**
@@ -81,8 +83,8 @@ dcat "clean external.module_input_gain"
 
 ```sh
 curl --silent --show-error --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" \
-  -H 'Content-Type: application/json' -H 'Accept: text/plain' \
-  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/health.txt"
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/health.response.json"
 ```
 
 **NLL / PPL 七项摘要**
@@ -96,9 +98,13 @@ dcatpfi-effect report external.module_input_gain --output "$OUT/measurement-repo
 ```sh
 curl --silent --show-error --fail --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" http://localhost/audit > "$OUT/audit.json"
 jq '.ranks | map({rank,leases,owners,bindings,wrappers})' "$OUT/audit.json"
-cmp "$OUT/baseline.txt" "$OUT/health.txt"
+jq -e -S '.choices | sort_by(.index) | map({index,text})' "$OUT/baseline.response.json" > "$OUT/baseline.answers.json"
+jq -e -S '.choices | sort_by(.index) | map({index,text})' "$OUT/health.response.json" > "$OUT/health.answers.json"
+cmp "$OUT/baseline.answers.json" "$OUT/health.answers.json"
 ```
 
 截图：故障模式、inject、npu-smi、回答对比、NLL/PPL、clean 和审计。命令失败时保留原件，已注入的按标准 clean；恢复未证明时停止新流量，不继续下一行。
 
 32-token 回答属于沿用 r1 的研究演示；原 4 题测量每题 4 token，不扩大登记资格。
+
+截图以标准 JSON 响应为原件；请求参数和 dcat 命令不变。自动演练的 text/plain 原件另行保留，不能把响应投影格式差异写成推理行为变化。见 ../r2-use-constraints.md。

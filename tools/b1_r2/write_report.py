@@ -17,7 +17,7 @@ def build(entries,output):
     pre=re.sub(r'本报告环境统称.*?\n\n','本报告环境统称“测试验收环境”。仅使用本次最终测量 wheel 的实机原件填写，未完成项保留未验证。截图尚未开始。\n\n',pre,count=1)
     pre=pre.replace('（B.1-r2 草稿）','（B.1-r2 实测记录）')
     pre=pre.replace('工具：r2 候选安装包','工具：B.1-r2 被测安装包').replace('源码、wheel、Native、登记及报告原件 SHA 在冻结前填入，当前不宣称已经发布。','具体制品 SHA 见下表；发行标签和提交以最终交付索引为准。')
-    candidate=load(ROOT/'experiments/q38_a2_full_20261201/evidence/b1-r2-final-candidate/candidate-manifest.json')
+    candidate=load(ROOT/'experiments/q38_a2_full_20261201/evidence/b1-r2-batchfixed/candidate-manifest.json')
     optional=load(ROOT/'.codex-tmp/r2opt2/build.json')
     identity=['| 制品 | 实际 SHA / 提交 |','|---|---|',f'| 三个产品 wheel 源码 | `{candidate["source_commit"]}` |',f'| 可选测量包源码 | `{optional["source_commit"]}` |']
     identity += ['| '+r['path']+' | `'+r['sha256']+'` |' for r in candidate['files'] if r['path'].startswith('wheels/')]
@@ -85,7 +85,29 @@ def build(entries,output):
                 measured=load(directory/'measurement-report.json')['result']
                 details+='\n\n同前缀、原四题的测量摘要：\n\n```text\n'+render(measured)+'\n```\n\nNLL 降低不称为退化；数值偏差与最终答错分别判断。'
             else:details+='\n\n本 profile 当前不支持 NLL/PPL 测量，不借用文本 profile 的指标。'
-            index.append(dict(row=n,mechanism=name,profile=row['profile'],classification=result,review=review_name,files=item['files']))
+            if n in (6,10,38):
+                special=next(w for w in load(DOC/'special-profiles-evidence.json')['windows'] if w['row']==n)
+                details+='\n\n逐请求对齐（choice index，JSON 转义保留原文换行）：\n\n| index | 基线 | 故障 | 恢复 | 恢复精确 |\n|---|---|---|---|---|\n'
+                for request in special['requests']:
+                    cells=[json.dumps(request['answers'].get(phase),ensure_ascii=False).replace('|','\\|') for phase in ('baseline','fault','health')]
+                    details+='| '+str(request['index'])+' | '+' | '.join(cells)+' | '+str(request['health_exact'])+' |\n'
+                if n==10:
+                    details+='\n实际调度、token SHA 与 choice index 关联见 special-profiles-evidence.json；不要求所有调度帧均为 B8。\n'
+                    for rank in special['batch_proof']['ranks']:
+                        details+='\nrank '+str(rank['rank'])+'：实际帧大小 '+str([len(f['request_ids']) for f in rank['unique_frames']])+'；去重帧计数 '+json.dumps(rank['unique_frame_counts'])+'；去重 changed_elements='+str(rank['unique_frame_changed_elements'])+'。逐请求参与计数另列，不能作为独立算子调用总数。\n'
+                    details+='\n原宿主有界回包不保留逐轮完整金丝雀 schedule；本次保留真实 token 组、严格串行 B1/顺序门禁通过和 canary_exact 恢复证明，不虚构逐轮调度原件。\n'
+                if n==6:details+='\n4608 个输入 token，tokenizer 原件、服务端 usage、实际位置阈值及逐 rank 恢复事件见 special-profiles-evidence.json。\n'
+            entry=dict(row=n,mechanism=name,profile=row['profile'],classification=result,review=review_name,files=item['files'])
+            if n in (7,14,18):
+                original=next((ROOT/'.codex-tmp/b1-r2/r1-demo-replay/evidence').glob(f'owner-row{n}-*'))
+                answer_proofs={}
+                for phase in ('baseline','fault','health'):
+                    old_answer=load(original/(phase+'.json'))['choices'][0]['text'].encode('utf8')
+                    assert (directory/(phase+'.txt')).read_bytes()==old_answer,('R1_DEMO_ANSWER_DIFFERENT',n,phase)
+                    answer_proofs[phase]=dict(r1_response_sha256=sha(original/(phase+'.json')),answer_sha256=hashlib.sha256(old_answer).hexdigest())
+                entry.update(r1_answer_exact=True,r1_answers=answer_proofs)
+                details+='\n\n三阶段演示回答也与 r1 原件逐字节一致；此项之外另有原四题 hidden/logits 与测量精确对照。\n'
+            index.append(entry)
         elif key in failures:
             failed,root=failures[key];result='未通过（独立窗口原件已保留）'
             failed_dir=next(root.glob(f'row-{n}-*'),None)

@@ -59,6 +59,11 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 | 通信 | 38 | 1 |
 | 合计 | 每行仅计一次 | 31 |
 
+### 实际推理入口及截图约束
+
+请求经测试宿主持锁转发，一次只处理一个。只接受 temperature/seed/max_tokens/logprobs，HTTP max_tokens 范围 1–64，默认 temperature=0、seed=42；max_tokens≤4 时保留 ignore_eos=True 和 min_tokens=4。视觉请求固定附带经过 SHA 核对的一张图片。B8 是一次请求带八个 prompt，不是独立客户端并发。截图命令使用标准 JSON，现有 text/plain 自动演练原件不改写。
+
+
 ## 2.1 分类结果
 
 当前 6 个库行完成 r2 原件审查，其他库行为“未验证”；视觉技术模板覆盖的 9 个变体均已通过。结果使用“业务连续，推理结果异常”“业务连续，数值偏差”“业务中断”“未验证”。按类别由逐行结果汇总，不把历史通过自动计入。
@@ -136,7 +141,7 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 
 | 字段 | 内容 |
 |---|---|
-| 用例名称 | 投影模块输入 |
+| 用例名称 | MLP 贡献变化（现象代理） |
 | 用例编号 | Q38-R07-R2 |
 | 故障码 | R07 / external.module_input_gain（无硬件故障码） |
 | 所属模块 | A.perturb |
@@ -547,12 +552,12 @@ uC>|�rary8
 
 | 字段 | 内容 |
 |---|---|
-| 用例名称 | 投影BF16 ND输出 |
+| 用例名称 | 输出 +Inf（现象代理） |
 | 用例编号 | Q38-R23-R2 |
 | 故障码 | R23 / 39.output_proxy（无硬件故障码） |
 | 所属模块 | O.perturb |
 | 注入侧 | Host 侧 dcat，作用于 NPU 推理 Worker |
-| 验收目的 | 有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出 |
+| 验收目的 | 有限值进入消费者前变 +Inf；现象代理，不复现 baddbmm 内部 FP16 溢出。NLL/PPL 不可定义 |
 | 预置条件 | profile=text_1024_tokens4；安装与身份核对通过；无遗留 owner |
 | 测试过程 | show → 基线推理 → baseline → inject → 故障推理 → npu-smi → measure → query → clean → 健康推理 → report → audit |
 | 详细记录 | 见下列七项；待真实原件补入 |
@@ -564,7 +569,7 @@ uC>|�rary8
 4. 【NPU slog】待按本项起止时间核对；不预填“无相关错误”。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
-7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；用原4题完整logits逐位置比较，避免把短回答差异等同答错。
+7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：非有限值与回答变化；+Inf 现象代理，NLL/PPL 不可定义。
 
 ### R24 / external.row24_exponential_noise
 
@@ -639,7 +644,7 @@ uC>|�rary8
 
 | 字段 | 内容 |
 |---|---|
-| 用例名称 | full-attention query分区 |
+| 用例名称 | query 分块（现象代理） |
 | 用例编号 | Q38-R28-R2 |
 | 故障码 | R28 / 28.fia.query_partition_proxy（无硬件故障码） |
 | 所属模块 | O.accumulate |
@@ -662,7 +667,7 @@ uC>|�rary8
 
 | 字段 | 内容 |
 |---|---|
-| 用例名称 | 真实RMSNorm返回 |
+| 用例名称 | RMSNorm 方差变化（现象代理） |
 | 用例编号 | Q38-R30-R2 |
 | 故障码 | R30 / 18.variance_over4（无硬件故障码） |
 | 所属模块 | A.perturb |
@@ -733,7 +738,7 @@ uC>|�rary8
 
 | 字段 | 内容 |
 |---|---|
-| 用例名称 | full-attention query分区 |
+| 用例名称 | query 分块（现象代理） |
 | 用例编号 | Q38-R35-R2 |
 | 故障码 | R35 / 28.fia.query_partition_proxy（无硬件故障码） |
 | 所属模块 | O.accumulate |
@@ -802,12 +807,12 @@ uC>|�rary8
 
 | 字段 | 内容 |
 |---|---|
-| 用例名称 | 投影累加输出 |
+| 用例名称 | 数值偏差（有限值重算） |
 | 用例编号 | Q38-R39-R2 |
 | 故障码 | R39 / 39.matmul_range（无硬件故障码） |
 | 所属模块 | O.accumulate |
 | 注入侧 | Host 侧 dcat，作用于 NPU 推理 Worker |
-| 验收目的 | 需真实非有限结果才覆盖溢出；有限误差只能说明精度损失 |
+| 验收目的 | 局部列有限值重算产生数值偏差，拒绝非有限结果；不复现溢出产生 NaN/Inf |
 | 预置条件 | profile=text_1024_tokens4；安装与身份核对通过；无遗留 owner |
 | 测试过程 | show → 基线推理 → baseline → inject → 故障推理 → npu-smi → measure → query → clean → 健康推理 → report → audit |
 | 详细记录 | 见下列七项；待真实原件补入 |
@@ -819,7 +824,7 @@ uC>|�rary8
 4. 【NPU slog】待按本项起止时间核对；不预填“无相关错误”。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
-7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：非有限值与回答变化；保留非有限值数量及位置；NLL/PPL不可定义时写null，不造有限指标。
+7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：数值偏差；比较有限值重算的 NLL/PPL 与完整 logits，不要求 NaN/Inf。
 
 ### R40 / external.row40_in_block
 
@@ -877,4 +882,14 @@ uC>|�rary8
 | 生成速度 | 历史注入窗口约 0.3–0.4 token/s，属于注入及采集工具开销，不能当成故障效果；本轮附实际时间。 |
 | 特殊 profile | B8、8K、通信当前无 NLL/PPL 测量，明确记“不支持”，不得套用文本结果。 |
 | 设备监控 | 数值故障可能不出现设备硬件告警；必须以每项注入时段的 npu-smi/slog 证明，不能由预期代替观察。 |
-| curl 显示 | OpenAI 默认响应仍是 JSON；演示宿主提供 Accept: text/plain 内容协商，只显示回答文本，采样与原始 JSON 保存不变。 |
+| curl 显示 | 截图使用标准 JSON，请按 manual/ 执行；不发送 Accept: text/plain。自动演练历史原件和脚本保持不变，不作为截图命令。 |
+
+### 当前使用约束与待补验证
+
+1. 注入时已观察到约 0.3–0.4 token/秒，属于工具开销；不同机制和请求不保证相同速度，不作为故障效果或门禁。v1.1 单列性能测量与优化，保留消费者及恢复检查。
+2. 长输入/分段 prefill：夜间普通路径与通信出现 PRODUCT_ACTIVE_REQUEST_MAPPING_CHANGED，EngineCore 退出，恢复未证明。第四窗口归档 SHA `d4f7238781897e7c1d2e3279f74aaf6c0a000fafc8bad6a228bf9a87f4bd92ae`；通信第22窗口 SHA `70a5d3e7b72b85a6909a95fe06d5abe84577c277896fc0b0325da69666855d38`。原日志、审查副本及 SHA 在 boundary-evidence/index.json。属于历史扩大范围观察，不计入 r2 新资格。
+3. 持久类快照增长：历史 row14 256-token 场景每 rank 8079642 / 8078948 字节，recommended_additional_requests_before_clean=0；当时 clean、恢复通过。宿主回包有界与 Worker→Host 快照增长是两个边界。及时 clean，不宣称内存固定；分页和容量管理放 v1.1。
+4. 一次完整 dcat "list fault" 曾超过 60 秒；这是查询开销，不是故障效果。v1.1 单列测量与优化。
+5. max_tokens=1–3 时仍带 min_tokens=4，可能被底层拒绝；此为源码确认的冲突，具体退出表现本轮未增测。r2 只写明建议4–64及机制范围，不改行为。
+6. B8 曾因只传一条金丝雀在两个 rank attach 时 exit4。仅修改 serving_start.py 与 qwen38/bootstrap.py，传完整真实 token 组并串行 B1 金丝雀；业务八题仍一次提交，Worker 门禁不变。修复后正式 dcat 入口 B8 已通过；7/14/18/40、视觉九项及8K/通信均按新 wheel 身份复测，最终结果以发行回执为准。
+7. 绕过宿主向普通机制发送两个并发请求，可能触发 Worker require 导致请求失败或引擎退出（源码推断，待专门实测）。截图全部完成后在独立实例测，不在截图服务测试；失败按真实恢复证据处理，不能先标记可软跳过。

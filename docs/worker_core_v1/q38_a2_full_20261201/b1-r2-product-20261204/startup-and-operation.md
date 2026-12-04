@@ -144,4 +144,7 @@ B8、8K、通信的手动命令分别见 `manual/row10.md`、`manual/row6.md`、
 
 8K 容器还需一个独立、可写的 `/row6-evidence` 挂载和启动变量 `BLUE_ROW6_EVIDENCE=/row6-evidence`，用于导出已有的真实位置与恢复事件；不修改算子或输入。主请求固定为 4608 个 token id，实际 tokenizer 与服务端计数、阈值证据见特殊窗口审查。
 
-当前 B8 在 attach 阶段明确拒绝，原因是默认宿主只配置一份金丝雀 prompt，Batch 要求 2–8 份。该行不标为已通过，不能将基线的八个回答当作故障批次证明。负责人本轮允许三个独立窗口以失败原件发布；截图时仍须按实际结果记录。
+此前 B8 因宿主只配置一份金丝雀而在 attach 被两 rank 拒绝，原件保留。本次修复仅涉及宿主和 bootstrap：内部八条金丝雀逐条发送并等待完成，真实 token 组按内容和顺序核对两 rank，再传给既有 Worker 门禁；业务八题仍一次提交。B8 必须通过修复后的正式入口实测才能发布，详见 batch-routing-fix.md 和 special-profiles-evidence.json。用户 dcat 命令不变。
+
+
+负责人最新口径：截图只用 manual/ 中标准 JSON curl；不要调用仍使用 text/plain 的自动演练 demo.sh 作为截图流程。详见 r2-use-constraints.md、r2-report-boundaries.md。产品代码及已运行原件保持不变。

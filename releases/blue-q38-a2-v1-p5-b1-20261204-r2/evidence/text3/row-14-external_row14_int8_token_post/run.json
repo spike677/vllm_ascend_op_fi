@@ -1,0 +1,209 @@
+{
+  "status": "PASSED_AWAIT_ORIGINAL_REVIEW",
+  "row": 14,
+  "mechanism": "external.row14_int8_token_post",
+  "profile": "text_1024_tokens4",
+  "commands": [
+    {
+      "label": "show",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/dcat/dcat",
+        "show external.row14_int8_token_post"
+      ],
+      "exit_code": 0,
+      "seconds": 5.146740242140368,
+      "stdout_sha256": "8e60714267ba6351088af52e22f9de7594b4e124b51d4074509f9806bed6b13e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "baseline",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/row-14-external_row14_int8_token_post/baseline.txt",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: text/plain",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/row-14-external_row14_int8_token_post/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 2.2960735550150275,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-baseline",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "baseline",
+        "external.row14_int8_token_post",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/row-14-external_row14_int8_token_post/measurement-baseline.json"
+      ],
+      "exit_code": 0,
+      "seconds": 15.61715793912299,
+      "stdout_sha256": "a9d4e1803e3b4994ddaa591699dcad49729f9caeb5d42307a928617fc4139494",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "inject",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/dcat/dcat",
+        "inject external.row14_int8_token_post"
+      ],
+      "exit_code": 0,
+      "seconds": 61.69841271801852,
+      "stdout_sha256": "d6349d740f272dcb2b6b2d0f21bfbf0e7fdb6be5f85a3997c73d329187b10e6b",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "fault",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/row-14-external_row14_int8_token_post/fault.txt",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: text/plain",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/row-14-external_row14_int8_token_post/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 11.186890491982922,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "npu-smi",
+      "args": [
+        "npu-smi",
+        "info"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7702788729220629,
+      "stdout_sha256": "19a7cfce0a4085369ca5521b9db95c83b44ca727c17649222a5f890e6951fd58",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-measure",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "measure",
+        "external.row14_int8_token_post",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/row-14-external_row14_int8_token_post/measurement-measure.json"
+      ],
+      "exit_code": 0,
+      "seconds": 108.04871105705388,
+      "stdout_sha256": "5ecab7f6a873e1d3d6526bfcd198fac28ded40c64f92218b5c5c24c03b32e1a0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "query",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/dcat/dcat",
+        "query external.row14_int8_token_post"
+      ],
+      "exit_code": 0,
+      "seconds": 0.13384638796560466,
+      "stdout_sha256": "6119b03422f9c9171129c94ca56cacaba0a0e5b873eded2d9627c8d28c28a4a3",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "clean",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/dcat/dcat",
+        "clean external.row14_int8_token_post"
+      ],
+      "exit_code": 0,
+      "seconds": 28.775778002804145,
+      "stdout_sha256": "2562991e9d13d36230737c495af6617827cc3b1003dd491f525a4b58144c8278",
+      "stderr_sha256": "8ce5baed43dc28f16f3a8c1fb3630818ed13f7e869f1f94d297f48d19f010d7d"
+    },
+    {
+      "label": "health",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/service/sockets/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/row-14-external_row14_int8_token_post/health.txt",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: text/plain",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/row-14-external_row14_int8_token_post/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 2.3077637169044465,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-report",
+      "args": [
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "report",
+        "external.row14_int8_token_post",
+        "--output",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/row-14-external_row14_int8_token_post/measurement-report.json"
+      ],
+      "exit_code": 0,
+      "seconds": 16.86622339603491,
+      "stdout_sha256": "a91e078992e4fb9c1cad981f91fd064af18671638fe0e789d91a8bb429a528a4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "audit",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--fail",
+        "--unix-socket",
+        "/home/dcat-q38-full-20261201/r2-text3-1796369462617520703/service/sockets/inference.sock",
+        "http://localhost/audit"
+      ],
+      "exit_code": 0,
+      "seconds": 0.11881538294255733,
+      "stdout_sha256": "5d0479916c102124857c1f23f928be19a5db19d6b439142d99c8fab9914934d4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "started_utc": "2026-12-04T07:40:20.840542+00:00",
+  "audit_zero": true,
+  "health_text_exact": true,
+  "answer_changed": false,
+  "measurement": true,
+  "ended_utc": "2026-12-04T07:44:33.822865+00:00",
+  "active_at_end": false
+}

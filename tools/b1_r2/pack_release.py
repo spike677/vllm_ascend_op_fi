@@ -44,12 +44,14 @@ def build(review_paths,output):
     report= json.loads((DOC/'inference-report-final.json').read_bytes())
     assert report['expected']==31 and report['optional_wheel_sha256']==effect_sha,'REPORT_IDENTITY_OR_PLAN_MISMATCH'
     assert required.issubset({r['row'] for r in report['rows'] if not r.get('failed')}),'REPORT_PILOTS_MISSING'
+    assert all(next(r for r in report['rows'] if r['row']==n).get('r1_answer_exact') for n in (7,14,18)),'R1_DEMO_ANSWER_COMPARISON_REQUIRED'
     special_review=json.loads((DOC/'special-profiles-evidence.json').read_bytes())
     assert {r['profile'] for r in special_review['windows']}==special_profiles
+    assert all(r['status']=='PASSED' for r in special_review['windows'] if r['row']==10),'B8_FIX_AND_FORMAL_RETEST_REQUIRED'
     preserved=json.loads((DOC/'r1-freeze-preserved.json').read_bytes());assert len(preserved['files'])==12 and all(r['match'] for r in preserved['files'])
     for item in preserved['files']:assert sha(ROOT/'releases/yellow-handoff/p5-b1'/item['path'])==item['expected'],'R1_FROZEN_FILE_CHANGED'
     out=Path(output);out.mkdir(parents=True,exist_ok=False)
-    candidate=ROOT/'experiments/q38_a2_full_20261201/evidence/b1-r2-final-candidate'
+    candidate=ROOT/'experiments/q38_a2_full_20261201/evidence/b1-r2-batchfixed'
     candidate_manifest=json.loads((candidate/'candidate-manifest.json').read_bytes());assert candidate_manifest['source_commit']==source
     for name,digest in install['inputs'].items():
         candidate_file=candidate/name
@@ -58,7 +60,7 @@ def build(review_paths,output):
     shutil.copytree(ROOT/'.codex-tmp/r2opt2',out/'optional')
     optional_wheels=list((out/'optional').glob('*.whl'));assert len(optional_wheels)==1 and sha(optional_wheels[0])==effect_sha
     shutil.copytree(ROOT/'releases/blue-q38-a2-v1-p5-b1-20261203/native',out/'native')
-    (out/'registration').mkdir();shutil.copyfile(ROOT/'.codex-tmp/b1-r2/visual-final-v2/formal-registry.json',out/'registration/formal-registry.json')
+    (out/'registration').mkdir();shutil.copyfile(ROOT/'.codex-tmp/b1-r2/visual-bf/formal-registry.json',out/'registration/formal-registry.json')
     registry=json.loads((out/'registration/formal-registry.json').read_bytes());assert registry['implementation_sha256']==implementation
     for k,n in dict(postwrite='libdcat_postwrite.so',hccl_quant='libblue_hccl_quant.so',hccl_observe='libhccl_observe.so').items():assert sha(out/'native'/n)==registry['native_sha256'][k]
     shutil.copytree(DOC,out/'docs');(out/'reports').mkdir()
@@ -66,7 +68,7 @@ def build(review_paths,output):
     history=out/'docs/history';history.mkdir()
     for p in list((out/'docs').iterdir()):
         if p.is_file() and (p.name.startswith('inference-report-') and p.stem!='inference-report-final'
-                           or '-before-nonfinite-fix' in p.name
+                           or '-before-nonfinite-fix' in p.name or '-before-batch-fix' in p.name
                            or p.name in ('text3-a2-review.json','visual-a2-review.json','visual-summary.md','text3-final-02-container-logs.json','visual-final-02-container-logs.json','state.json')):
             p.rename(history/p.name)
     evidence_index=[]
@@ -75,12 +77,16 @@ def build(review_paths,output):
         tested_manifest=json.loads((original/'source/manifest.json').read_bytes())
         assert sha(ROOT/'tools/b1_r2/demo.py')==tested_manifest['demo.py']['sha256'],'DEMO_CHANGED_AFTER_A2'
         if 'special_demo.py' in tested_manifest:assert sha(ROOT/'tools/b1_r2/special_demo.py')==tested_manifest['special_demo.py']['sha256']
-        target=out/'evidence'/Path(collection['root']).name;target.mkdir(parents=True)
+        kind=json.loads((original/'source/job.json').read_bytes())['kind']
+        assert kind in ('batch','8k','communication','text3','visual')
+        # Short package paths also work with the default Windows path limit.
+        # The exact remote window identity remains in the archive index.
+        target=out/'evidence'/kind;target.mkdir(parents=True)
         for directory in original.glob('row-*'):
             if directory.is_dir():shutil.copytree(directory,target/directory.name)
         for name in ('summary.json','state.json','launch.json','vllm-command.sh'):
             if (original/name).is_file():shutil.copyfile(original/name,target/name)
-        for name in ('measurement-control','census.json','configured.json','frontend-l3.json'):
+        for name in ('measurement-control','batch-canary-capture.json','census.json','configured.json','frontend-l3.json'):
             source_file=original/'service'/name;dest=target/'service'/name;dest.parent.mkdir(exist_ok=True)
             if source_file.is_dir():shutil.copytree(source_file,dest)
             elif source_file.is_file():shutil.copyfile(source_file,dest)
@@ -92,7 +98,7 @@ def build(review_paths,output):
         (target/'source').mkdir()
         for name in ('job.json','manifest.json','demo.py','special_demo.py','window.py','long-prompt.json'):
             if (original/'source'/name).is_file():shutil.copyfile(original/'source'/name,target/'source'/name)
-        evidence_index.append(dict(directory=target.relative_to(out).as_posix(),full_originals=collection['root']+'/originals.tar.gz',full_originals_sha256=collection['archive_sha256'],review=source_info['review'],note='Package contains row outputs, measurement control traces, census and container logs. Full product control archives remain in the preserved originals archive.'))
+        evidence_index.append(dict(directory=target.relative_to(out).as_posix(),window=Path(collection['root']).name,full_originals=collection['root']+'/originals.tar.gz',full_originals_sha256=collection['archive_sha256'],review=source_info['review'],note='Package contains row outputs, measurement control traces, census and container logs. Full product control archives remain in the preserved originals archive.'))
     (out/'evidence/index.json').write_text(json.dumps(evidence_index,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     (out/'docs/README.md').write_text('# r2 交付文档\n\n先读 `startup-and-operation.md` 和五种 profile 的 `manual/`，实测报告为 `inference-report-final.md`。`reports/` 为最终同包回执，逐行原件及完整归档索引在发行目录的 `evidence/`。`history/` 保留修正前和中途状态，不作为最终包验收结论。截图仍等待负责人确认。\n',encoding='utf8')
     (out/'tools').mkdir()
@@ -131,7 +137,7 @@ def build(review_paths,output):
                 assert json.loads(request.read_bytes())==json.loads((out/f'demo/requests/row{row}.json').read_bytes()),'SPECIAL_REQUEST_CHANGED'
                 shutil.copyfile(request,out/f'demo/requests/row{row}.json')
     shutil.copyfile(ROOT/'.codex-tmp/r2-cpu/long-prompt.json',out/'demo/long-prompt.json')
-    shutil.copyfile(ROOT/'.codex-tmp/b1-r2/text3-final-02-originals/replay/service/cfe.cnf',out/'demo/registered.cfe')
+    shutil.copyfile(ROOT/'.codex-tmp/b1-r2/batch-fixed-final-originals/replay/service/cfe.cnf',out/'demo/registered.cfe')
     (out/'host-entry').mkdir()
     wrapper='#!/bin/sh\nexec /opt/dcatpfi-r2/venv/bin/python -m dcatpfi_tools.registry "$@"\n'
     (out/'host-entry/dcatpfi-registry').write_text(wrapper,newline='\n')
@@ -169,7 +175,7 @@ fi
     for p in out.rglob('*'):
         if p.is_file() and p.suffix in ('.sh',):p.chmod(0o755)
     files=[dict(path=p.relative_to(out).as_posix(),bytes=p.stat().st_size,sha256=sha(p)) for p in sorted(out.rglob('*')) if p.is_file()]
-    manifest=dict(status='P5_B1_R2_VERIFIED',tag=TAG,source_commit=source,implementation_sha256=implementation,runtime_sha256=registry['runtime_sha256'],optional_wheel_sha256=effect_sha,optional_source_commit=json.loads((out/'optional/build.json').read_bytes())['source_commit'],planned_rows=31,reviewed_rows=report['covered'],pending_manual_rows=report['pending_manual'],visual_variants=9,files=files,qualification='A2 only; no new A3 registration',release_gate='owner revision 2026-12-04: mandatory pilots + visual9 + row40 + three special-window originals; remaining text manual',notes=['Screenshots require owner confirmation.','Restart host_setup.sh; validate Yellow ELF T1/T2 with legacy duplicate CFE.'])
+    manifest=dict(status='P5_B1_R2_VERIFIED',tag=TAG,source_commit=source,implementation_sha256=implementation,runtime_sha256=registry['runtime_sha256'],optional_wheel_sha256=effect_sha,optional_source_commit=json.loads((out/'optional/build.json').read_bytes())['source_commit'],planned_rows=31,reviewed_rows=report['covered'],pending_manual_rows=report['pending_manual'],visual_variants=9,files=files,qualification='A2 only; no new A3 registration',release_gate='owner revision 2026-12-04: mandatory pilots + visual9 + row40 + three special-window originals including repaired B8 passed; remaining text manual',notes=['Screenshots require owner confirmation.','Restart host_setup.sh; validate Yellow ELF T1/T2 with legacy duplicate CFE.'])
     (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     (out/'SHA256SUMS').write_text(''.join(x['sha256']+'  '+x['path']+'\n' for x in files)+sha(out/'manifest.json')+'  manifest.json\n')
     archive=out.with_suffix('.zip')

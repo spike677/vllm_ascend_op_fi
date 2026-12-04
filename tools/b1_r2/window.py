@@ -88,6 +88,22 @@ def run(root):
                 with urllib.request.urlopen('http://127.0.0.1:'+str(port)+'/health',timeout=2):break
             except Exception:time.sleep(2)
         else:raise TimeoutError('VLLM_HEALTH_TIMEOUT')
+        if job['kind']=='8k':
+            # Read-only tokenizer identity/count proof from the installed instance.
+            code="""import hashlib,json,pathlib
+from transformers import AutoTokenizer
+ids=json.loads(pathlib.Path('/release/long-prompt.json').read_bytes())
+t=AutoTokenizer.from_pretrained('/model',trust_remote_code=True)
+text=t.decode(ids);again=t.encode(text,add_special_tokens=False)
+assert len(ids)==4608 and again==ids,'TOKENIZER_ROUNDTRIP_FAILED'
+files={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path('/model').glob('*token*') if p.is_file()}
+print(json.dumps(dict(tokenizer_class=type(t).__module__+'.'+type(t).__qualname__,tokenizer_files=files,input_tokens=len(ids),roundtrip_exact=again==ids,decoded_text_sha256=hashlib.sha256(text.encode()).hexdigest())))
+"""
+            checked=subprocess.run(['docker','exec',container_name,'python','-c',code],capture_output=True,text=True,timeout=120)
+            (root/'tokenizer-proof.stderr').write_text(checked.stderr)
+            if checked.returncode:raise ValueError('TOKENIZER_PROOF_FAILED:'+checked.stderr[-2000:])
+            proof=json.loads(checked.stdout.strip().splitlines()[-1])
+            (root/'tokenizer-proof.json').write_text(json.dumps(proof,indent=2)+'\n')
         config=dict(mechanisms=job['mechanisms'],profile=job['profile'],registry_path=str(source/'formal-registry.json'),registry_sha256=registry_sha,
             api_base='http://127.0.0.1:'+str(port),served_model_name='acceptance',operator='product-acceptance',persistent_operator='v2-example',
             native_library=native['postwrite'],native_sha256=policy['registry'] and json.loads((source/'formal-registry.json').read_bytes())['native_sha256']['postwrite'])
