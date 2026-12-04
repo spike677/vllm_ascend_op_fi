@@ -17,6 +17,18 @@ class Bootstrap:
 ATTRIBUTE = '_demoncat_qwen38_bootstrap'
 
 
+def canary_group(names, tokens):
+    if names==['quant.batch_shared_scale']:
+        if (type(tokens)is not list or not 2<=len(tokens)<=8
+                or any(type(p)is not list or len(p)<2 or any(type(x)is not int or x<0 for x in p) for p in tokens)
+                or len({tuple(p) for p in tokens})!=len(tokens)):
+            raise ValueError('SUITE_BATCH_PROCESSED_CANARY_GROUP_REQUIRED')
+        return tokens
+    if type(tokens) is not list or len(tokens)<2 or any(type(x) is not int or x<0 for x in tokens):
+        raise ValueError('SUITE_ACTUAL_PROCESSED_CANARY_REQUIRED')
+    return [tokens]
+
+
 def bind(worker, *, authority, product_operator, persistent_operator):
     from ..external_persistent_runtime import install_persistent_runtime
     if hasattr(worker, ATTRIBUTE) or hasattr(worker, '_suite_configured'):
@@ -60,8 +72,7 @@ def configure(worker, options, *, operator):
     if type(names) is not list or not names or len(names)!=len(set(names)):
         raise ValueError('SUITE_EXPLICIT_DISTINCT_MECHANISMS_REQUIRED')
     tokens=options['canary_tokens']
-    if type(tokens) is not list or len(tokens)<2 or any(type(x) is not int or x<0 for x in tokens):
-        raise ValueError('SUITE_ACTUAL_PROCESSED_CANARY_REQUIRED')
+    prompts=canary_group(names,tokens)
     actual=observe_deployment(worker,worker.model_runner.model)
     from ..formal_registration import state as formal_state
     formal=formal_state(worker) is not None
@@ -94,7 +105,7 @@ def configure(worker, options, *, operator):
         if name.startswith('31.'):
             from .quant31_config import configure
             configure(worker,dict(mechanism=name))
-        profiles[name]=dict(mechanism=name,mode='PRODUCT_REGISTERED' if formal else 'PRODUCT_ACCEPTANCE_ONLY',canary_prompts=[tokens])
+        profiles[name]=dict(mechanism=name,mode='PRODUCT_REGISTERED' if formal else 'PRODUCT_ACCEPTANCE_ONLY',canary_prompts=prompts)
         if kind=='native':
             profiles[name].update(native_library=(options['native_library'],options['native_sha256']),native_source=state.authority.source)
     if profiles:configure_product_profiles(worker,profiles=profiles,authority=authority,operator=state.product_operator)

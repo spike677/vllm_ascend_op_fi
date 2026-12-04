@@ -31,7 +31,8 @@ def prepare(candidate,optional,install,cpu,kind,output,only_rows=None):
         demos=[dict(row=next((r['row'] for r in demos if r['mechanism']==n),0),mechanism=n) for n in sorted(VISUAL_NAMES)]
     if only_rows is not None:
         wanted={int(v) for v in only_rows.split(',')}
-        demos=[r for r in demos if r['row'] in wanted]
+        pool=[r for r in plan['rows'] if r.get('profile')==profile] if kind=='text3' else demos
+        demos=[r for r in pool if r['row'] in wanted]
         if {r['row'] for r in demos}!=wanted:raise ValueError('EXPLICIT_DEMO_ROWS_NOT_IN_PROFILE')
     # Two library rows may intentionally share one variant and one test.
     names=list(dict.fromkeys(r['mechanism'] for r in demos))
@@ -45,6 +46,8 @@ def prepare(candidate,optional,install,cpu,kind,output,only_rows=None):
     for p in (RELEASE/'native').iterdir():
         if p.is_file():files['native/'+p.name]=p.read_bytes()
     for name in ('window.py','demo.py'):files[name]=(Path(__file__).parent/name).read_bytes()
+    if kind in ('batch','8k','communication'):
+        files['special_demo.py']=(Path(__file__).parent/'special_demo.py').read_bytes()
     monitor=(ROOT/'experiments/historical_three_qwen38_20261130/exclusive_window.py').read_text()
     monitor=monitor.replace("c['Config'].get('Labels',{}).get", "(c['Config'].get('Labels') or {}).get").replace("=='historical-three'", "in ('historical-three','q38-full')")
     files['exclusive_window.py']=monitor.encode()

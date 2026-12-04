@@ -63,6 +63,8 @@ def run(root):
         for dev in ('davinci2','davinci5','davinci_manager','devmm_svm','hisi_hdc'):args+=['--device','/dev/'+dev]
         mounts=[(source,'/release','ro'),('/home/models/Eco-Tech/Qwen3.8-27B-w8a8','/model','ro'),(root/'vllm-command.sh','/launch.sh','ro'),(policy_path,'/startup-policy.json','ro'),
                 ('/usr/local/Ascend/driver','/usr/local/Ascend/driver','ro'),('/usr/local/dcmi','/usr/local/dcmi','ro'),('/dev/null','/etc/ld.so.preload','ro'),('/usr/local/sbin/npu-smi','/usr/local/bin/npu-smi','ro')]
+        if job['kind']=='8k':
+            (root/'row6-evidence').mkdir();mounts.append((root/'row6-evidence','/row6-evidence','rw'))
         for lib,sha in [('libascendcl.so','123d67c313f743e5d6f2e856f40c24d5edac376975cf0a7a1019e079b4171480'),('libruntime.so','7bc2b610dff552df2f114c95701156b4aba43ffcba24e06e3c249e1cf57bbc21')]:
             p=Path('/home/dcat-q38-full-20261201/manual-mapped-runtime')/lib
             assert hashlib.sha256(p.read_bytes()).hexdigest()==sha
@@ -71,6 +73,7 @@ def run(root):
         env=dict(PYTHONDONTWRITEBYTECODE='1',VLLM_WORKER_MULTIPROC_METHOD='spawn',VLLM_ALLOW_INSECURE_SERIALIZATION='1',VLLM_HOST_IP='127.0.0.1',GLOO_SOCKET_IFNAME='lo',
             HCCL_CONNECT_TIMEOUT='120',HCCL_EXEC_TIMEOUT='120',OMP_NUM_THREADS='4',TASK_QUEUE_ENABLE='0',VLLM_SERVER_DEV_MODE='1',HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',TOKENIZERS_PARALLELISM='false',
             DCAT_DEPLOYMENT_POLICY='/startup-policy.json',DCAT_DEPLOYMENT_POLICY_SHA256=policy_sha,DCAT_V2_KV_PAGE_PROBE='1',DCAT_V2_KV_PRODUCT='1')
+        if job['kind']=='8k':env['BLUE_ROW6_EVIDENCE']='/row6-evidence'
         for k,v in env.items():args+=['-e',k+'='+v]
         args+=['--entrypoint','bash',IMAGE,'/launch.sh']
         (root/'launch.json').write_text(json.dumps(dict(container=args,vllm=command,env=env),indent=2)+'\n')
@@ -106,7 +109,8 @@ def run(root):
         for item in job['demos']:
             remain=int(deadline-time.monotonic())
             if remain<300:raise TimeoutError('WINDOW_NO_TIME_FOR_NEXT_ITEM')
-            args=[str(venv/'bin/python'),str(source/'demo.py'),str(item['row']),'--entry',str(entry/'dcat'),'--python',str(venv/'bin/python'),
+            demo_path=source/('special_demo.py' if job['kind'] in ('batch','8k','communication') else 'demo.py')
+            args=[str(venv/'bin/python'),str(demo_path),str(item['row']),'--entry',str(entry/'dcat'),'--python',str(venv/'bin/python'),
                 '--output',str(root/('row-'+str(item['row'])+'-'+item['mechanism'].replace('.','_'))),'--mechanism',item['mechanism'],'--profile',job['profile']]
             if item.get('no_measure'):args+=['--no-measure']
             save('RUNNING:'+item['mechanism'])

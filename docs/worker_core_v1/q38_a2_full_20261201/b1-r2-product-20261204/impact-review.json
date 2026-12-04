@@ -40,6 +40,13 @@
         "dcatpfi_tools/dcat_compat.py"
       ],
       "impact": "Legacy duplicates warn; selected mechanism remains strict. Simulator is not in the Yellow ELF path."
+    },
+    {
+      "files": [
+        "dcatpfi_tools/serving_start.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py"
+      ],
+      "impact": "Owner-approved B8-only grouped canary capture and serial-B1 send; non-Batch single-canary route preserved; Worker gate and mechanisms unchanged."
     }
   ],
   "required_validation": [
@@ -47,7 +54,10 @@
     "wheel-only no-device host and Worker import",
     "7/14/18 exact r1 comparison",
     "9 real visual variants",
-    "31-row grouped demonstration"
+    "row40 regression",
+    "B8 fixed formal entry with serial canary and actual eight-request batch proof",
+    "8K and communication originals; failures recorded",
+    "remaining 21 text rows deferred to owner manual screenshots"
   ],
   "qualification": "No new A3 qualification; preserve existing records and exact technical admission"
 }

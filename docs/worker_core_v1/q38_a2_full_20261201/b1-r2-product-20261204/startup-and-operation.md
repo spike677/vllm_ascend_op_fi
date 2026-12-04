@@ -90,8 +90,8 @@ vllm serve /model --served-model-name acceptance --host 127.0.0.1 --port 18947 \
 ```sh
 curl --fail --silent http://127.0.0.1:18947/health
 /opt/dcatpfi-r2/venv/bin/dcatpfi-host \
-  --config /opt/dcatpfi-r2/host-config.json \
-  --config-sha256 "$(sha256sum /opt/dcatpfi-r2/host-config.json | cut -d ' ' -f 1)" \
+  --config /opt/dcatpfi-r2/config/text/host-config.json \
+  --config-sha256 "$(sha256sum /opt/dcatpfi-r2/config/text/host-config.json | cut -d ' ' -f 1)" \
   --evidence-root /opt/dcatpfi-r2/evidence/session-001
 ```
 
@@ -136,4 +136,12 @@ msprobe 等工具独立开关：inject 完成后再开采集；采集先停，�
 
 正常顺序为 clean → audit 两 rank 的 leases/owners/bindings/wrappers 全零 → 结束宿主 → 关闭 API server。宿主正常退出仅移除自己代际的索引；CFE、报告、原件保留。`recovery_required` 时停止新流量和新的 inject，保留原件，不把 engine 仍存活当作恢复证明。
 
-npu-smi 和 slog 记录对应注入时间段。设备状态正常只代表该时段观察结果；未读取 slog 时不能写“无相关告警”。DP log/BMC 标注“不涉及”。最终报告仅在 r2 原件审查完成后填写通过项，当前草稿均保留“未验证”。
+npu-smi 和 slog 记录对应注入时间段。设备状态正常只代表该时段观察结果；未读取 slog 时不能写“无相关告警”。DP log/BMC 标注“不涉及”。最终报告逐项区分通过、失败及待负责人手动实跑。新的发布范围见 release-scope-revision.md，不宣称所有 31 行已自动测试通过。
+
+## 6. 三个特殊窗口的证据与发布边界
+
+B8、8K、通信的手动命令分别见 `manual/row10.md`、`manual/row6.md`、`manual/row38.md`。这三个 profile 不提供 NLL/PPL 测量。它们从发行目录复制本次实际请求文件；终端只打印回答，JSON 响应保存在文件中以保留 choice index、token 数和三阶段逐请求关联。八个 prompt 一次提交，不能改成八次串行 curl。
+
+8K 容器还需一个独立、可写的 `/row6-evidence` 挂载和启动变量 `BLUE_ROW6_EVIDENCE=/row6-evidence`，用于导出已有的真实位置与恢复事件；不修改算子或输入。主请求固定为 4608 个 token id，实际 tokenizer 与服务端计数、阈值证据见特殊窗口审查。
+
+当前 B8 在 attach 阶段明确拒绝，原因是默认宿主只配置一份金丝雀 prompt，Batch 要求 2–8 份。该行不标为已通过，不能将基线的八个回答当作故障批次证明。负责人本轮允许三个独立窗口以失败原件发布；截图时仍须按实际结果记录。

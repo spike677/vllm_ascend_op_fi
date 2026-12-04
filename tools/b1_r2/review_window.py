@@ -7,7 +7,12 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 def review(root,r1=None):
     root=Path(root);summary=load(root/'summary.json')
-    assert summary['status']=='PASSED_AWAIT_INDEPENDENT_REVIEW' and summary['isolation_removed'] is True,'WINDOW_NOT_CLOSED'
+    partial=summary['status']=='USER_STOPPED_AFTER_CURRENT_ITEM'
+    assert (summary['status']=='PASSED_AWAIT_INDEPENDENT_REVIEW' or partial) and summary['isolation_removed'] is True,'WINDOW_NOT_CLOSED'
+    expected=summary['completed_rows'] if partial else summary['job']['demos']
+    if partial:
+        assert summary['final_audit_zero'] and summary['controller_stopped_after_child_cleanup']
+        assert all(any(x['row']==r['row'] and x['mechanism']==r['mechanism'] for x in summary['job']['demos']) for r in expected)
     manifest=load(root/'source/manifest.json')
     optional=[v['sha256'] for n,v in manifest.items() if n.startswith('wheels/dcatpfi_effect-') and n.endswith('.whl')];assert len(optional)==1
     from dcatpfi_effect.comparison import exact_validation
@@ -31,7 +36,7 @@ def review(root,r1=None):
         assert archive_path.resolve().is_relative_to((root/'service').resolve())
         assert archive_path.stat().st_size==archive['bytes'] and sha(archive_path)==archive['sha256'],'CLOSURE_ARCHIVE_BYTES_CHANGED'
         closed.append(dict(mechanism=call['session'],ranks=status['ranks'],archive=reply['detach']['evidence_archive']))
-    assert len(closed)==len(summary['job']['demos']),'CLOSURE_COUNT_MISMATCH'
+    assert len(closed)==len(expected),'CLOSURE_COUNT_MISMATCH'
     results=[]
     for directory in sorted(root.glob('row-*')):
         if not directory.is_dir():continue
@@ -70,10 +75,10 @@ def review(root,r1=None):
                 assert hidden(record)==hidden(old),'R1_HIDDEN_BYTES_DIFFERENT'
                 value.update(r1_comparison=comparison,r1_original_sha256=sha(matches[0]),r1_hidden_exact=True)
         results.append(value)
-    assert len(results)==len(summary['job']['demos'])
+    assert {(r['row'],r['mechanism']) for r in results}=={(r['row'],r['mechanism']) for r in expected}
     return dict(status='PASSED',optional_wheel_sha256=optional[0],source_commit=summary['job']['source_commit'],implementation_sha256=summary['job']['implementation_sha256'],
                 summary_sha256=sha(root/'summary.json'),rows=results,closures=closed,qualification_granted=False,
-                scope='A2_QWEN38_TP2_R2_DEMONSTRATION')
+                partial_owner_stop=partial,scope='A2_QWEN38_TP2_R2_DEMONSTRATION')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--root',required=True);p.add_argument('--r1');p.add_argument('--output',required=True);a=p.parse_args()

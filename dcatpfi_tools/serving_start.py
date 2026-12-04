@@ -9,6 +9,35 @@ import urllib.parse
 import base64
 
 
+BATCH_CANARY_PROMPTS=(
+    'What is 2 + 2? Reply with only the number.',
+    'Sort 3, 1, 2 in ascending order. Reply with only the numbers.',
+    'What is 8 + 10? Reply with only the number.',
+    'Reverse the letters in cat. Reply with only the reversed word.',
+    'How many even integers are there from 1 through 16 inclusive? Reply with only the number.',
+    'How many even integers are there from 1 through 18 inclusive? Reply with only the number.',
+    'How many even integers are there from 1 through 20 inclusive? Reply with only the number.',
+    'How many even integers are there from 1 through 22 inclusive? Reply with only the number.')
+
+
+def serial_canaries(send, prompts):
+    """Trusted internal tuple only; user prompt lists remain one real batch."""
+    if type(prompts) is not tuple or not 2<=len(prompts)<=8 or any(type(p)is not str or not p for p in prompts):
+        raise ValueError('HOST_BATCH_SERIAL_CANARY_GROUP_REQUIRED')
+    return [send(prompt) for prompt in prompts]
+
+
+def batch_canary_tokens(captured, expected):
+    if type(captured)is not list or len(captured)!=2 or any(type(rows)is not list or len(rows)!=expected for rows in captured):
+        raise ValueError('HOST_BATCH_CANARY_RANK_OR_COUNT_MISMATCH')
+    groups=[[r['tokens'] for r in rows] for rows in captured]
+    if groups[0]!=groups[1]:raise ValueError('HOST_CANARY_RANK_MISMATCH')
+    if any(type(t)is not list or len(t)<2 or any(type(x)is not int or x<0 for x in t) for t in groups[0]):
+        raise ValueError('HOST_BATCH_ACTUAL_TOKEN_GROUP_REQUIRED')
+    if len({tuple(t) for t in groups[0]})!=expected:raise ValueError('HOST_BATCH_DISTINCT_CANARIES_REQUIRED')
+    return groups[0]
+
+
 class HTTPExecutor:
     def __init__(self,base):
         parsed=urllib.parse.urlsplit(base)
@@ -40,6 +69,7 @@ def run(config, root):
     document=json.loads(raw);(root/'formal-registry.json').write_bytes(raw)
     ex=HTTPExecutor(config['api_base']);operator=config['operator'];persistent_operator=config['persistent_operator']
     visual=config['profile']=='vision_deterministic_64_tokens4'
+    batch=config['profile']=='text_1024_batch8_tokens4'
     image=None
     if visual:
         image_bytes=Path(config['image_path']).read_bytes()
@@ -55,6 +85,9 @@ def run(config, root):
     def persistent(action,options=None):return control(action,options or {},persistent_operator)
     state=dict(pending=0,uncertain=0)
     def send(prompt,sampling=None):
+        if batch and type(prompt)is tuple:
+            if sampling is not None:raise ValueError('HOST_BATCH_CANARY_SAMPLING_FIXED')
+            return serial_canaries(send,prompt)
         settings=dict(temperature=0,seed=42,max_tokens=4,min_tokens=4,ignore_eos=True)
         if sampling is not None:
             settings.update(sampling,return_token_ids=True,return_tokens_as_token_ids=True)
@@ -74,16 +107,21 @@ def run(config, root):
         except BaseException:state['uncertain']+=1;raise
         finally:state['pending']-=1
     canary='Describe this image briefly.' if visual else 'Explain briefly why the sky appears blue.'
+    if batch:canary=BATCH_CANARY_PROMPTS
     suite('capture_start')
     try:send(canary)
     finally:captured=suite('capture_stop')
-    if [r['tokens'] for r in captured[0]]!=[r['tokens'] for r in captured[1]]:
-        raise ValueError('HOST_CANARY_RANK_MISMATCH')
+    if batch:tokens=batch_canary_tokens(captured,len(canary))
+    else:
+        if [r['tokens'] for r in captured[0]]!=[r['tokens'] for r in captured[1]]:
+            raise ValueError('HOST_CANARY_RANK_MISMATCH')
+        tokens=captured[0][0]['tokens']
+    if batch:(root/'batch-canary-capture.json').write_text(json.dumps(dict(prompts=canary,ranks=captured,protocol='SERIAL_B1_IN_FIXED_ORDER'),indent=2)+'\n')
     ex.collective_rpc('demoncat_persistent_census',args=('start',))
-    try:send(canary)
+    try:send(canary[0] if batch else canary)
     finally:census=ex.collective_rpc('demoncat_persistent_census',args=('stop',))
     (root/'census.json').write_text(json.dumps(census,indent=2)+'\n')
-    configured=suite('configure',mechanisms=names,censuses=census,canary_tokens=captured[0][0]['tokens'],
+    configured=suite('configure',mechanisms=names,censuses=census,canary_tokens=tokens,
         native_library=config.get('native_library'),native_sha256=config.get('native_sha256'))
     if sorted(r.get('rank',-1) for r in configured)!=[0,1]:raise ValueError('HOST_CONFIGURE_RANKS_MISMATCH')
     (root/'configured.json').write_text(json.dumps(configured,indent=2)+'\n')

@@ -7,24 +7,7 @@ profile：`text_1024_batch8_tokens4`。候选演练命令；通过状态以 r2 �
 ```sh
 OUT=/opt/dcatpfi-r2/evidence/manual-row10-$(date +%s)
 mkdir -p "$OUT"
-cat > "$OUT/request.json" <<'JSON'
-{
-  "model": "acceptance",
-  "prompt": [
-    "What is 2 + 2? Reply with only the number.",
-    "Sort 3, 1, 2 in ascending order. Reply with only the numbers.",
-    "What is 8 + 10? Reply with only the number.",
-    "Reverse the letters in cat. Reply with only the reversed word.",
-    "How many even integers are there from 1 through 16 inclusive? Reply with only the number.",
-    "How many even integers are there from 1 through 18 inclusive? Reply with only the number.",
-    "How many even integers are there from 1 through 20 inclusive? Reply with only the number.",
-    "How many even integers are there from 1 through 22 inclusive? Reply with only the number."
-  ],
-  "temperature": 0,
-  "seed": 42,
-  "max_tokens": 4
-}
-JSON
+cp /opt/dcatpfi-r2/release/demo/requests/row10.json "$OUT/request.json"
 sha256sum "$OUT/request.json"
 ```
 
@@ -38,8 +21,9 @@ dcat "show quant.batch_shared_scale"
 
 ```sh
 curl --silent --show-error --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" \
-  -H 'Content-Type: application/json' -H 'Accept: text/plain' \
-  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/baseline.txt"
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data-binary @"$OUT/request.json" http://localhost/v1/completions --output "$OUT/baseline.response.json"
+jq -r '.choices | sort_by(.index) | .[].text' "$OUT/baseline.response.json" | tee "$OUT/baseline.txt"
 ```
 
 **注入命令**
@@ -52,8 +36,9 @@ dcat "inject quant.batch_shared_scale"
 
 ```sh
 curl --silent --show-error --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" \
-  -H 'Content-Type: application/json' -H 'Accept: text/plain' \
-  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/fault.txt"
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data-binary @"$OUT/request.json" http://localhost/v1/completions --output "$OUT/fault.response.json"
+jq -r '.choices | sort_by(.index) | .[].text' "$OUT/fault.response.json" | tee "$OUT/fault.txt"
 ```
 
 **设备状态**
@@ -78,8 +63,9 @@ dcat "clean quant.batch_shared_scale"
 
 ```sh
 curl --silent --show-error --unix-socket "$(jq -r '.services[0].endpoints.inference.path' /run/dcatpfi/current/index.json)" \
-  -H 'Content-Type: application/json' -H 'Accept: text/plain' \
-  --data-binary @"$OUT/request.json" http://localhost/v1/completions | tee "$OUT/health.txt"
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data-binary @"$OUT/request.json" http://localhost/v1/completions --output "$OUT/health.response.json"
+jq -r '.choices | sort_by(.index) | .[].text' "$OUT/health.response.json" | tee "$OUT/health.txt"
 ```
 
 **最终审计**
@@ -93,3 +79,7 @@ cmp "$OUT/baseline.txt" "$OUT/health.txt"
 截图：故障模式、inject、npu-smi、回答对比、clean 和审计。命令失败时保留原件，已注入的按标准 clean；恢复未证明时停止新流量，不继续下一行。
 
 此项没有 NLL/PPL 测量；不以短文本或 4-token 测量冒充本 profile 的效果。采样项另核对采样证据。
+
+本 profile 不提供 NLL/PPL 测量。三阶段保留同一次请求的 JSON 响应，终端只打印按 choice index 排序的回答；不发额外请求来补 JSON。请求文件与独立窗口原件逐字节相同，来源和 SHA 见特殊窗口审查。
+
+request.json 的 prompt 数组一次提交八个请求。必须用各 rank 的实际 batch frame 证明八个请求同批，不能顺序请求八次替代；按 index 0–7 分别比较回答。query 八项计数的口径为请求参与实际批次调用，不能当成去重后的批次调用数。

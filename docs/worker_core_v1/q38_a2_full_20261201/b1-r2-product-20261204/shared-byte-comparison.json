@@ -1,6 +1,6 @@
 {
   "baseline_tag": "blue-q38-a2-v1-p5-b1-20261203-r1",
-  "status": "ALL_PROTECTED_FILES_BYTE_IDENTICAL",
+  "status": "ALL_PROTECTED_FILES_IDENTICAL_EXCEPT_APPROVED_B8_BOOTSTRAP",
   "files": [
     {
       "path": "engineering_closure/CANN_COMPATIBILITY.md",
@@ -2235,12 +2235,6 @@
       "identical": true
     },
     {
-      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py",
-      "baseline_sha256": "9d749ad4b0b4f155f72f5b4b430236f8b04c19fcd250c46ae9093e3f714dc09b",
-      "candidate_sha256": "9d749ad4b0b4f155f72f5b4b430236f8b04c19fcd250c46ae9093e3f714dc09b",
-      "identical": true
-    },
-    {
       "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/canary.py",
       "baseline_sha256": "968603744b7a113e0b321ccec0a545807cfad9a6f366efecea377f9d5c49b34a",
       "candidate_sha256": "968603744b7a113e0b321ccec0a545807cfad9a6f366efecea377f9d5c49b34a",
@@ -2353,6 +2347,15 @@
       "baseline_sha256": "372042855bb6cdba4ee84d0312ee6fb7e9a2ab907752d0bad2d86cb487d91bb1",
       "candidate_sha256": "372042855bb6cdba4ee84d0312ee6fb7e9a2ab907752d0bad2d86cb487d91bb1",
       "identical": true
+    }
+  ],
+  "approved_byte_changes": [
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/bootstrap.py",
+      "baseline_sha256": "9d749ad4b0b4f155f72f5b4b430236f8b04c19fcd250c46ae9093e3f714dc09b",
+      "candidate_sha256": "3d5fd1a865ffe067dcdc3d641366b9bdac2aa30e6371b31185affa999d5d2327",
+      "identical": false,
+      "approval": "owner explicit B8 canary routing repair 2026-12-04"
     }
   ]
 }

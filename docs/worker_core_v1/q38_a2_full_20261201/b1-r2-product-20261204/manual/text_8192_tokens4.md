@@ -15,6 +15,7 @@ export VLLM_HOST_IP=127.0.0.1 GLOO_SOCKET_IFNAME=lo
 export HCCL_CONNECT_TIMEOUT=120 HCCL_EXEC_TIMEOUT=120 OMP_NUM_THREADS=4
 export TASK_QUEUE_ENABLE=0 VLLM_SERVER_DEV_MODE=1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export BLUE_ROW6_EVIDENCE=/row6-evidence
 vllm serve /model --served-model-name acceptance --host 127.0.0.1 --port 18947 \
   --dtype bfloat16 --quantization ascend --tensor-parallel-size 2 \
   --distributed-executor-backend mp --enforce-eager --no-enable-prefix-caching \
