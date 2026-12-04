@@ -5,7 +5,7 @@ from pathlib import Path
 def fetch(remote,output):
     if not remote.startswith('/home/dcat-q38-full-20261201/r4-') or any(p=='..' for p in Path(remote).parts):
         raise ValueError('OWNED_R2_WINDOW_REQUIRED')
-    output=Path(output);output.mkdir(parents=True,exist_ok=False)
+    output=Path(output).resolve();output.mkdir(parents=True,exist_ok=False)
     code='''import hashlib,json,pathlib,tarfile
 root=pathlib.Path(ROOT).resolve();summary=json.loads((root/'summary.json').read_bytes())
 assert summary['isolation_removed'] is True,'WINDOW_STILL_ACTIVE'

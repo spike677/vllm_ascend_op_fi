@@ -101,6 +101,25 @@ class FinalBundle(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'NEW_FINAL_BUNDLE'):
             build(**args)
 
+    def test_measured_final_cycle_keeps_old_automatic_acceptance(self):
+        from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import MEASURED
+        args=self.prepare();collected=args['final_directory']
+        old_hashes={p:sha_file(p) for p in args['acceptance'].rglob('*') if p.is_file()}
+        scalar=load(collected/'scalar.json');scalar['recovery_protocol']=MEASURED
+        for worker in scalar['workers']:
+            for phase in worker['phases']:
+                for row in phase['logits']:row['request_id']=phase['phase']+'-'+str(row['logical_request'])
+        scalar_ref=self.save(collected/'scalar.json',scalar)
+        raw=load(collected/'effect.json');scope=raw['scopes'][0]
+        scope.update(recovery_protocol=MEASURED,effect_raw=scalar_ref)
+        for rank in scope['evidence']['ranks']:rank['canary_exact']=None
+        product_ref=self.save(collected/'effect.json',raw)
+        self.save(collected/'sources.json',dict(files={r['path']:dict(local=r['path'],sha256=r['sha256']) for r in (scalar_ref,product_ref)}))
+        result=build(**args)
+        self.assertEqual(result['status'],'FINAL_RELEASE_CHAIN_VERIFIED')
+        self.assertEqual(load(args['output']/'final-record.json')['recovery_protocol'],MEASURED)
+        for p,digest in old_hashes.items():self.assertEqual(sha_file(p),digest)
+
     def test_same_process_refuses(self):
         with self.assertRaisesRegex(Refusal, 'FRESH_PROCESS'):
             build(**self.prepare('same_process'))

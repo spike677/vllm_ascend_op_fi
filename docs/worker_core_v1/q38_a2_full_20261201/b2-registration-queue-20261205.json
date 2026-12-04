@@ -1,0 +1,140 @@
+{
+  "status": "PREPARED_NOT_RUN",
+  "groups": [
+    {
+      "group": "persistent",
+      "profile": "text_1024_tokens4",
+      "mechanisms": [
+        "external.row12_lm_head_weight",
+        "external.row21_param_perturb",
+        "external.row2_faulty_requant",
+        "external.row2_param_perturb"
+      ],
+      "package": ".codex-tmp/b2/registration-final-tools-0",
+      "status": "WAIT_ALL_STAGE4",
+      "archive_sha256": "961f665f5acec268500bf14620abe6f2a14f44aa6031068bd21e190489fd4b5f"
+    },
+    {
+      "group": "persistent",
+      "profile": "text_1024_tokens4",
+      "mechanisms": [
+        "external.row14_fp8_head_post",
+        "external.row14_fp8_head_pre_saturating",
+        "external.row14_fp8_token_post",
+        "external.row14_fp8_token_pre_saturating",
+        "external.row14_int8_head_post",
+        "external.row14_int8_head_pre_saturating",
+        "external.row14_int8_token_post",
+        "external.row14_int8_token_pre_saturating",
+        "external.row40_cross_block",
+        "external.row40_in_block"
+      ],
+      "package": ".codex-tmp/b2/registration-final-tools-1",
+      "status": "WAIT_ALL_STAGE4",
+      "archive_sha256": "e3be8beab7836160c7c7c424c1aee6d66202178df585144b6e611c6e0bdb1ec5"
+    },
+    {
+      "group": "native",
+      "profile": "text_1024_tokens16",
+      "mechanisms": [
+        "external.row38_hccl_int8"
+      ],
+      "package": ".codex-tmp/b2/registration-final-tools-2",
+      "status": "WAIT_ALL_STAGE4",
+      "archive_sha256": "f62b529f65ef82ee10495b2bf8fbc4c905d6b14369f30159a476ea24a9c818fe"
+    },
+    {
+      "group": "native",
+      "profile": "text_1024_tokens4",
+      "mechanisms": [
+        "20.buffer_substitute",
+        "26.fia_destination",
+        "41.tail_column"
+      ],
+      "package": ".codex-tmp/b2/registration-final-tools-3",
+      "status": "WAIT_ALL_STAGE4",
+      "archive_sha256": "b61977c9491dd4bad96a8e95606f31c53e354433675b8da0372f59131a20929c"
+    },
+    {
+      "group": "B8",
+      "profile": "text_1024_batch8_tokens4",
+      "mechanisms": [
+        "quant.batch_shared_scale"
+      ],
+      "package": ".codex-tmp/b2/registration-final-tools-4",
+      "status": "WAIT_ALL_STAGE4",
+      "archive_sha256": "a1146f5e2c8c2106710f43383879a1f53fb291ed78ffd1c0e1c4035cd1365b52"
+    },
+    {
+      "group": "8K",
+      "profile": "text_8192_tokens4",
+      "mechanisms": [
+        "external.row6_rope_clip4096"
+      ],
+      "package": ".codex-tmp/b2/registration-final-tools-5",
+      "status": "WAIT_ALL_STAGE4",
+      "archive_sha256": "73d640ec6178ad3bfb9c3c9cd0416831f49623744f46b285b7f186d7ab24e1ce"
+    },
+    {
+      "group": "visual",
+      "profile": "vision_deterministic_64_tokens4",
+      "mechanisms": [
+        "17.spatial_padding",
+        "20.operator_input_precision_transform",
+        "20.operator_input_precision_transform.bits2",
+        "20.operator_input_precision_transform.bits4",
+        "20.operator_input_precision_transform.to_fp16",
+        "32.conv3d_input_e4m3range_fakequant",
+        "external.conv3d_compute_downcast",
+        "external.conv3d_internal_recompute",
+        "external.conv3d_output_gain"
+      ],
+      "package": ".codex-tmp/b2/registration-final-tools-6",
+      "status": "WAIT_ALL_STAGE4",
+      "archive_sha256": "f2c137a14286654465d15665fc2d30e73fadf0196e1e3a280f8a39371fb52da5"
+    },
+    {
+      "group": "communication",
+      "profile": "text_1024_tokens16",
+      "mechanisms": [
+        "external.row38_entry_int8"
+      ],
+      "package": ".codex-tmp/b2/registration-final-tools-7",
+      "status": "WAIT_ALL_STAGE4",
+      "archive_sha256": "548a8ec2ca63d5f4e2debeb5221f9c7961ad8f470070ed850c3fe420fb7d137a"
+    },
+    {
+      "group": "ordinary",
+      "profile": "text_1024_tokens4",
+      "mechanisms": [
+        "10.qmm_pertoken_scale_gain",
+        "11.faulty_requant_half",
+        "15.alias_detach",
+        "18.api_half",
+        "18.variance_over4",
+        "18.variance_under4",
+        "22.wrong_row",
+        "28.fia.query_partition_proxy",
+        "3.act_fn_output_mantissa3_round",
+        "31.dequant_requant_path",
+        "31.scale_transfer_break",
+        "39.matmul_range",
+        "39.output_proxy",
+        "external.mlp_output_rows",
+        "external.module_input_gain",
+        "external.quant_result_saturation",
+        "external.row19_bf16_reverse_splitk",
+        "external.row24_exponential_noise",
+        "external.row37_rounding_trunc"
+      ],
+      "package": ".codex-tmp/b2/registration-final-tools-8",
+      "status": "WAIT_ALL_STAGE4",
+      "archive_sha256": "17b1fe9764c683e95708051fa4c0a574e6c40c2ff5372ec5d67a38a9549ce941"
+    }
+  ],
+  "tool_revision": "protocol_recorded_after_enable",
+  "preflight": {
+    "status": "PASSED",
+    "profiles": 9
+  }
+}

@@ -4,6 +4,21 @@ from tools.effect_recovery_protocol import automatic_canary,protocol,AUTO,MEASUR
 
 
 class RecoveryEvidenceTests(unittest.TestCase):
+    def test_cycle_policy_is_read_after_enable_negotiates_it(self):
+        from tests.worker_extension.test_product_effect_probe import Adapter,Session
+        from tools.product_effect_probe import run
+        class S(Session):
+            def __init__(self,adapter,owner):
+                super().__init__(adapter,owner);self.client=NS(recovery_protocol=AUTO)
+            def enable(self):
+                self.client.recovery_protocol=MEASURED
+                return super().enable()
+        class A(Adapter):
+            def new_session(self):
+                self.n+=1;return S(self,'owner-'+str(self.n))
+        result=run(A(),['prompt'])
+        self.assertTrue(all(s['recovery_protocol']==MEASURED for s in result['scopes']))
+
     def test_measured_persistent_traffic_uses_host_failure_boundary(self):
         from contextlib import contextmanager
         from tools.effect_persistent_adapter import PersistentAdapter

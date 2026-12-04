@@ -103,6 +103,9 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
             raw['control_sequence'].append(row); scope['controls'].append(sequence)
             try:
                 row['result'] = getattr(session, name)()
+                if name in ('enable','disable'):
+                    from tools.effect_recovery_protocol import protocol
+                    scope['recovery_protocol']=protocol(session)
             except Exception as error:
                 row['error'] = dict(type=type(error).__name__, reason=str(error))
                 raise

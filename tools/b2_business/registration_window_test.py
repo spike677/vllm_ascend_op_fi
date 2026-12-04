@@ -19,6 +19,11 @@ def run(entry,python,row,output,mechanism,profile):
         if any(r.get('status')=='REFUSED' for r in result):raise ValueError('REGISTRATION_RPC_REFUSED:'+str(result))
         return result
     def suite(action,**payload):return rpc('demoncat_deployment_control',action,payload,'v2-example')
+    def audit():
+        rows=suite('audit')
+        if sorted(r.get('rank',-1) for r in rows)!=[0,1] or any(any(r.get(k)!=0 for k in ('leases','owners','bindings','wrappers')) for r in rows):
+            raise ValueError('REGISTRATION_ALL_RANK_AUDIT_NOT_ZERO')
+        return rows
     def boot(action,**options):return rpc('b2_effect',action,options)
     def persistent(action,payload=None):
         if action.startswith('effect_raw_'):return boot(action,**(payload or {}))
@@ -61,14 +66,21 @@ def run(entry,python,row,output,mechanism,profile):
         from demoncat.runtime.vllm_ascend.worker_extension.product_errors import product_control_reply
         negative=create();report['negative_attach']=negative.attach();report['negative']=product_control_reply(negative.enable)
         if report['negative']['exit_code']!=4:raise ValueError('MISSING_PERMIT_NOT_REJECTED')
-        report['negative_audit']=suite('audit')
+        refusals=report['negative'].get('refusals',[])
+        codes={r.get('code') for r in refusals}
+        if (sorted(r.get('rank',-1) for r in refusals)!=[0,1] or len(codes)!=1
+            or not codes<={'ORDINARY_ROUTE_NOT_ACCEPTED_FOR_DEPLOYMENT','EXTERNAL_CURRENT_ACCEPTANCE_PERMIT_REQUIRED','EXTERNAL_V2_CURRENT_ACCEPTANCE_PERMIT_REQUIRED'}):
+            raise ValueError('MISSING_PERMIT_REFUSAL_MASKED')
+        if negative.bound or negative.enabled or not (negative.recovery or {}).get('resources_zero'):
+            raise ValueError('MISSING_PERMIT_ROLLBACK_NOT_PROVEN')
+        report['negative_audit']=audit()
         report['permit']=rpc('b2_acceptance_permit',mechanism,'b2-final-'+mechanism,job['implementation_sha256']);permit=True
         if profile=='text_1024_batch8_tokens4':
             from batch_service import validate_single
             prompt='What is seven plus six?';normal=send(prompt);single=create();single.attach();single.enable()
             try:fault=send(prompt);observed=single.status()
             finally:disabled=single.disable();single.detach()
-            exclusion=dict(normal=normal,fault=fault,status=observed,disable=disabled,audit=suite('audit'))
+            exclusion=dict(normal=normal,fault=fault,status=observed,disable=disabled,audit=audit())
             validate_single(exclusion)
             (root/'product_batch_canary_negative.json').write_text(json.dumps(exclusion,indent=2)+'\n')
             report['batch_single_negative']=exclusion
@@ -103,7 +115,9 @@ def run(entry,python,row,output,mechanism,profile):
                 api_prompt_policy=special.get('api_prompt_scoring') if special else None)
         report['closing']=capture.close();capture=None
         if any(r['status']!='PENDING_CROSS_PROCESS_COMPARISON' for r in report['closing']['results']):raise ValueError('FINAL_MEASUREMENT_REVIEW_FAILED')
-        report['final_audit']=suite('audit');report['remove_permit']=suite('cleanup');permit=False
+        report['final_audit']=audit();report['remove_permit']=suite('cleanup');permit=False
+        from control_observation import health
+        report['final_health']=health(ex.base)
         report['status']='COLLECTED_AWAIT_FINAL_CHAIN_REVIEW';save()
     except Exception:report.update(status='FAILED',error=traceback.format_exc())
     finally:

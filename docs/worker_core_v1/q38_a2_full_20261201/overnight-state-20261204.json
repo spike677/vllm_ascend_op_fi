@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T16:06:18.566699+00:00",
+  "updated_at": "2026-12-04T16:28:18.598252+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -90,8 +90,8 @@
     }
   },
   "stage4": {
-    "status": "B8_RUNNING",
-    "window": "/home/dcat-q38-full-20261201/r4-batch-1796400401878375011",
+    "status": "VISUAL_RUNNING",
+    "window": "/home/dcat-q38-full-20261201/r4-visual-1796401153935822468",
     "a2_product_repairs": 2,
     "failures": [
       {
@@ -187,6 +187,33 @@
       "window": "/home/dcat-q38-full-20261201/r4-text-1796400012607812227",
       "isolation_removed": true,
       "qualification_granted": false
+    },
+    "batch": {
+      "status": "PASSED",
+      "review": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-shared-batch-review-20261205.json",
+      "review_sha256": "97ed515d4958e951e703297bb2c83eb61e689ad66eec9079ebf4a78c4e3d77f5",
+      "originals_sha256": "6d9f2c719b81ee794e2cc0b26eed9e9f35663438f929f1fcf15ddc39366bf9ad",
+      "window": "/home/dcat-q38-full-20261201/r4-batch-1796400401878375011",
+      "isolation_removed": true,
+      "qualification_granted": false
+    },
+    "8k": {
+      "status": "PASSED",
+      "review": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-shared-8k-review-20261205.json",
+      "review_sha256": "2f62cb80ec41c08133e32cb14c9e6c17b1fdcdda60b1d985739404b13ec44270",
+      "originals_sha256": "11420aef81c69290c52da14db9fc5ee358eb5becb21b1738073557a842243cc8",
+      "window": "/home/dcat-q38-full-20261201/r4-8k-1796400777301221352",
+      "isolation_removed": true,
+      "qualification_granted": false
+    },
+    "visual": {
+      "status": "PASSED",
+      "review": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-shared-visual-review-20261205.json",
+      "review_sha256": "0cd82654a77393f312578738e832f6cf1f8cf1ae2c68fc1dc5634df0ce4dd391",
+      "originals_sha256": "41043c3de34a6dd472285fc79a3b49c43c737f50c77c47020174da08397b12d4",
+      "window": "/home/dcat-q38-full-20261201/r4-visual-1796401153935822468",
+      "isolation_removed": true,
+      "qualification_granted": false
     }
   },
   "stage5": "WAIT_STAGE4",
@@ -222,26 +249,26 @@
   },
   "current_npu_window": {
     "status": "RUNNING",
-    "kind": "batch",
+    "kind": "communication",
     "source_commit": "e91dd95e276f6552d6baf9499576d37b639b2407",
     "implementation_sha256": "742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2",
     "runtime_sha256": "2a29475bf1940b6bd9694d3d618d6867947137daac9d278182c77d1c304c845d",
-    "archive_sha256": "4a0f169ee7add8c7a170c90505d5fd9faf58cbd6dc1b3493b8a92c5b76a56433",
+    "archive_sha256": "0b017bb618621a0b46ff764151e430b2df47eab183b4edfe6daba5eb1a9d71e2",
     "max_window_seconds": 6900,
     "home_min_gib": 10,
     "qualification_granted": false,
-    "profile": "text_1024_batch8_tokens4",
+    "profile": "text_1024_tokens16",
     "source_input_sha256": "00a74ae25dce368ede9ec357cc19eff3571841d9f366d86480a73fe1f8b06468",
     "wheels_unchanged": true,
-    "root": "/home/dcat-q38-full-20261201/r4-batch-1796400401878375011",
-    "pid": 3663960,
+    "root": "/home/dcat-q38-full-20261201/r4-communication-1796401642017527926",
+    "pid": 3748459,
     "isolation_removed": false
   },
   "stage5_preparation": {
     "status": "PREPARED_NOT_STARTED",
     "historical_inputs_verified": 49,
     "current_identity_passes": 0,
-    "tool_cpu_tests": 46,
+    "tool_cpu_tests": 49,
     "host_import_preflight": "PASSED_ISOLATED_INSTALLED_ONLY_NO_TORCH",
     "pending": [
       "stage4 all paths",
@@ -252,6 +279,12 @@
       "profiles": 5,
       "path": "b2-registration-profile-preflight-20261205.json",
       "device_work": false
-    }
+    },
+    "queue": "b2-registration-queue-20261205.json",
+    "queue_preflight": "b2-registration-queue-preflight-20261205.json",
+    "queued_windows": 9,
+    "queued_items": 49,
+    "final_bundle_cpu_tests": 11,
+    "tool_revision": "protocol_recorded_after_enable"
   }
 }
