@@ -1,0 +1,217 @@
+{
+  "status": "CPU_PREPARED_NOT_LAUNCHED",
+  "rows": [
+    {
+      "row": 2,
+      "mechanism": "external.row2_faulty_requant",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 3,
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 7,
+      "mechanism": "external.module_input_gain",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。",
+      "status": "B1_NUMERICAL_DEMO_VERIFIED"
+    },
+    {
+      "row": 9,
+      "mechanism": "external.quant_result_saturation",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 11,
+      "mechanism": "11.faulty_requant_half",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 12,
+      "mechanism": "external.row12_lm_head_weight",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 14,
+      "mechanism": "external.row14_int8_token_post",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。",
+      "status": "B1_NUMERICAL_DEMO_VERIFIED"
+    },
+    {
+      "row": 15,
+      "mechanism": "15.alias_detach",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "别名断开有不确定性，保留真实命中与恢复；不要求fault数值重复",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 18,
+      "mechanism": "18.variance_under4",
+      "profile": "text_1024_tokens4",
+      "display": "推理异常与 NLL / PPL",
+      "reason": "最终B.1排序演示出现乱码，clean后回答精确恢复；原4题数值一致。",
+      "status": "B1_ABNORMAL_TEXT_DEMO_VERIFIED"
+    },
+    {
+      "row": 19,
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 20,
+      "mechanism": "20.buffer_substitute",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 21,
+      "mechanism": "external.row21_param_perturb",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 22,
+      "mechanism": "22.wrong_row",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 23,
+      "mechanism": "39.output_proxy",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 24,
+      "mechanism": "external.row24_exponential_noise",
+      "profile": "text_1024_tokens4",
+      "display": "采样变化",
+      "reason": "只改采样得分，模型NLL/PPL不变；报告采样概率与token，不能冒称logits故障",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 26,
+      "mechanism": "26.fia_destination",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 27,
+      "mechanism": "15.alias_detach",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 28,
+      "mechanism": "28.fia.query_partition_proxy",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 30,
+      "mechanism": "18.variance_over4",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 31,
+      "mechanism": "31.scale_transfer_break",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 35,
+      "mechanism": "28.fia.query_partition_proxy",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 37,
+      "mechanism": "external.row37_rounding_trunc",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 39,
+      "mechanism": "39.matmul_range",
+      "profile": "text_1024_tokens4",
+      "display": "非有限值与回答变化",
+      "reason": "保留非有限值数量及位置；NLL/PPL不可定义时写null，不造有限指标",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 40,
+      "mechanism": "external.row40_in_block",
+      "profile": "text_1024_tokens4",
+      "display": "非有限值与回答变化",
+      "reason": "保留非有限值数量及位置；NLL/PPL不可定义时写null，不造有限指标",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    },
+    {
+      "row": 41,
+      "mechanism": "41.tail_column",
+      "profile": "text_1024_tokens4",
+      "display": "NLL / PPL",
+      "reason": "用原4题完整logits逐位置比较，避免把短回答差异等同答错",
+      "status": "FUTURE_DEMO_PLAN_NOT_EXECUTED"
+    }
+  ],
+  "changed_tool_files": [
+    "experiments/q38_a2_full_20261201/b1_controller.py",
+    "experiments/q38_a2_full_20261201/b1_demo_controller.py",
+    "experiments/q38_a2_full_20261201/b1_probe.py",
+    "experiments/q38_a2_full_20261201/b1_reference_plan.py",
+    "experiments/q38_a2_full_20261201/b1_service.py"
+  ],
+  "product_and_native_changed": false,
+  "unchanged_files": 2000,
+  "frozen_r1_archive_sha256": "d7b8b6f6fa8d00158ff7d04d44cf2418d6c666657f568a86e584c78834b039eb",
+  "archive_sha256": "bab27a82effdc942e82bbd032d07810b39bfec75ea2d563edebe5e99d90beda5",
+  "source_manifest_sha256": "42a435ddac06f13c8e4113623bc8c62efb2f5e3107e9694bceab61679c4e4a6e"
+}
