@@ -1,0 +1,220 @@
+{
+  "status": "PASSED_AWAIT_ORIGINAL_REVIEW",
+  "row": 7,
+  "mechanism": "external.mlp_output_rows",
+  "profile": "text_1024_tokens4",
+  "commands": [
+    {
+      "label": "show",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "show external.mlp_output_rows"
+      ],
+      "exit_code": 0,
+      "seconds": 2.6337181380949914,
+      "stdout_sha256": "82b35259f12abd6fdd6142b0b5c0b100781dd59ccf353339b059f3fec6c679c1",
+      "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+    },
+    {
+      "label": "baseline",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/run/dcatpfi/current/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-7-external_mlp_output_rows/baseline.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-7-external_mlp_output_rows/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 2.23898207093589,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-baseline",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "baseline",
+        "external.mlp_output_rows",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-7-external_mlp_output_rows/measurement-baseline.json"
+      ],
+      "exit_code": 0,
+      "seconds": 12.607980858068913,
+      "stdout_sha256": "265b90ee5075a05899d4a936f50d572953fa911bdbbea60f41ea71063228d4c3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "inject",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "inject external.mlp_output_rows"
+      ],
+      "exit_code": 0,
+      "seconds": 50.59239208488725,
+      "stdout_sha256": "c0f5004f4a17fe94c55d740314714d9d9d0299c7382a78335a6340e9c4a04bca",
+      "stderr_sha256": "3fc510ba4a292dda9055053f4b1c67d4aaa14d2636665a229dfdc1abd430e673"
+    },
+    {
+      "label": "fault",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/run/dcatpfi/current/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-7-external_mlp_output_rows/fault.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-7-external_mlp_output_rows/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 5.7496107229962945,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "npu-smi",
+      "args": [
+        "npu-smi",
+        "info"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7833338889759034,
+      "stdout_sha256": "df027d6e05fe34d7378e34884581c3ea1ab1ee89870fc773274cef5999b46bed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-measure",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "measure",
+        "external.mlp_output_rows",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-7-external_mlp_output_rows/measurement-measure.json"
+      ],
+      "exit_code": 0,
+      "seconds": 28.51395239518024,
+      "stdout_sha256": "cfc7c788de18dc0c147dd507d931e59ced08b20921a9964feb48f433a5c2db84",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "query",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "query external.mlp_output_rows"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16800535703077912,
+      "stdout_sha256": "e67f4590f1970e500435d0ce1cd1500b7e1ef9656384eacc1bd936e2ac3143d8",
+      "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+    },
+    {
+      "label": "query-all",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "query fault"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16963285789825022,
+      "stdout_sha256": "e185f3f3452ab6d9da9d14a407720942ac84b42737334f0ae0a39761dcfeb29f",
+      "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+    },
+    {
+      "label": "clean",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "clean external.mlp_output_rows"
+      ],
+      "exit_code": 0,
+      "seconds": 16.961973716970533,
+      "stdout_sha256": "54785173a34bb512d2969b2b5f53fd7429b503de74fc986a57f81b17d0d37bb5",
+      "stderr_sha256": "f4aab9b1bba2e54410738aafa06562955df97b7b9640172ce8f19f8342d4b032"
+    },
+    {
+      "label": "health",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/run/dcatpfi/current/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-7-external_mlp_output_rows/health.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-7-external_mlp_output_rows/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 2.2533246828243136,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-report",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "report",
+        "external.mlp_output_rows",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-7-external_mlp_output_rows/measurement-report.json"
+      ],
+      "exit_code": 0,
+      "seconds": 14.052212942857295,
+      "stdout_sha256": "6d74825304ab9c2bc496b444ff9985babd6393cce8955b7aeb775be70a8c2612",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "audit",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--fail",
+        "--unix-socket",
+        "/run/dcatpfi/current/inference.sock",
+        "http://localhost/audit"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07772596389986575,
+      "stdout_sha256": "6bd14f43240df70cdc7310ec51610bea76d1afc916e8b52ea8f5078a56a8d789",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "started_utc": "2026-12-04T12:55:12.150679+00:00",
+  "audit_zero": true,
+  "health_text_exact": true,
+  "answer_changed": true,
+  "measurement": true,
+  "ended_utc": "2026-12-04T12:57:28.975040+00:00",
+  "active_at_end": false
+}

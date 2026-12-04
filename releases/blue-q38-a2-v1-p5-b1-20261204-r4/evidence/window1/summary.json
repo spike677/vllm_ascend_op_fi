@@ -1,0 +1,227 @@
+{
+  "status": "PASSED_AWAIT_INDEPENDENT_REVIEW",
+  "started_utc": "2026-12-04T12:49:58.596031+00:00",
+  "job": {
+    "kind": "text3",
+    "profile": "text_1024_tokens4",
+    "mechanisms": [
+      "external.mlp_output_rows",
+      "external.row14_int8_token_post",
+      "18.variance_under4",
+      "external.row40_in_block"
+    ],
+    "demos": [
+      {
+        "row": 7,
+        "mechanism": "external.mlp_output_rows",
+        "profile": "text_1024_tokens4",
+        "display": "NLL/PPL 与回答对比",
+        "reason": "选中 token 的 MLP 输出行置零，复现贡献丢失",
+        "status": "AWAIT_MLP_SCREENSHOT_DEMO",
+        "coverage_kind": "现象代理"
+      },
+      {
+        "row": 14,
+        "mechanism": "external.row14_int8_token_post",
+        "profile": "text_1024_tokens4",
+        "display": "NLL/PPL 与回答对比",
+        "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
+        "status": "R3_A2_DISPLAY_AND_R2_NUMERICAL_EXACT",
+        "answer_changed": false,
+        "measurement": {
+          "mechanism": "external.row14_int8_token_post",
+          "owner": "worker-group-6dbf28a73071400ab91dde187bdcfc0f",
+          "delta_nll_mean": -0.08012249440808956,
+          "ppl_ratio": 0.9230032767215296,
+          "nll_reason": null,
+          "forced_decode_positions": 24,
+          "kl": {
+            "mean": 0.029407803901232557,
+            "maximum": 0.2144827093137959,
+            "positions": 32
+          },
+          "js": {
+            "mean": 0.006558308036830505,
+            "maximum": 0.048949273418030056,
+            "positions": 32
+          },
+          "top1_agreement": 1,
+          "reference_token_fault_rank_median": 1.0,
+          "relative_l2": {
+            "mean": 0.15944918545487613,
+            "maximum": 0.5577974619192628,
+            "positions": 32
+          },
+          "nonfinite_count": 0,
+          "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+          "first_nonfinite": null,
+          "first_divergent_token": null,
+          "text_changed": false,
+          "answer_review_counts": {
+            "TRUNCATED_REVIEW_REQUIRED": 3,
+            "MATCHES_FIXED_ANSWER": 1
+          },
+          "api_prompt_nll": {
+            "baseline_mean": null,
+            "fault_mean": null,
+            "delta_mean": null,
+            "positions": 0,
+            "reason": "API_PROMPT_NOT_COLLECTED"
+          },
+          "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
+          "effect_grade": null,
+          "qualification_granted": false
+        },
+        "evidence_review": "reports/",
+        "r2_status": "R2_A2_ORIGINALS_REVIEWED",
+        "evidence": "docs/a2-review.json"
+      },
+      {
+        "row": 30,
+        "mechanism": "18.variance_under4",
+        "profile": "text_1024_tokens4",
+        "display": "NLL/PPL 与回答对比",
+        "reason": "原四题、相同前缀逐位置测量；NLL 下降不称为退化，回答是否错误另作审阅。",
+        "status": "R3_A2_DISPLAY_AND_R2_NUMERICAL_EXACT",
+        "answer_changed": true,
+        "measurement": {
+          "mechanism": "18.variance_under4",
+          "owner": "worker-group-404ed481feaa49fabbc92eaf194ca226",
+          "delta_nll_mean": 10.041946491436876,
+          "ppl_ratio": 22970.050436518606,
+          "nll_reason": null,
+          "forced_decode_positions": 24,
+          "kl": {
+            "mean": 11.096206953296964,
+            "maximum": 16.29152637011661,
+            "positions": 32
+          },
+          "js": {
+            "mean": 0.6875513452045746,
+            "maximum": 0.693101105480982,
+            "positions": 32
+          },
+          "top1_agreement": 0,
+          "reference_token_fault_rank_median": 17803.0,
+          "relative_l2": {
+            "mean": 0.9580504662969771,
+            "maximum": 1.2337577193742888,
+            "positions": 32
+          },
+          "nonfinite_count": 0,
+          "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+          "first_nonfinite": null,
+          "first_divergent_token": 0,
+          "text_changed": true,
+          "answer_review_counts": {
+            "TRUNCATED_REVIEW_REQUIRED": 4
+          },
+          "api_prompt_nll": {
+            "baseline_mean": null,
+            "fault_mean": null,
+            "delta_mean": null,
+            "positions": 0,
+            "reason": "API_PROMPT_NOT_COLLECTED"
+          },
+          "api_prompt_nll_reason": "API_PROMPT_NOT_COLLECTED",
+          "effect_grade": null,
+          "qualification_granted": false
+        },
+        "evidence_review": "reports/",
+        "r2_status": "R2_A2_ORIGINALS_REVIEWED",
+        "evidence": "docs/a2-review.json",
+        "original_artifact_row": 18,
+        "source_note": "原件目录 row-18 保留，真实机制为库行 30 的 under4。"
+      },
+      {
+        "row": 40,
+        "mechanism": "external.row40_in_block",
+        "profile": "text_1024_tokens4",
+        "display": "非有限 logits 与回答对比",
+        "reason": "完整 rank-local logits 统计；NLL/PPL 不可定义时保留 null。",
+        "status": "R3_A2_DISPLAY_AND_R2_NUMERICAL_EXACT",
+        "answer_changed": true,
+        "measurement": {
+          "mechanism": "external.row40_in_block",
+          "owner": "worker-group-d36531ca895d44349334f13b284bca2f",
+          "delta_nll_mean": null,
+          "ppl_ratio": null,
+          "nll_reason": "NONFINITE_FAULT_LOGITS",
+          "forced_decode_positions": 0,
+          "kl": {
+            "mean": null,
+            "maximum": null,
+            "positions": 0,
+            "reason": "NONFINITE_FAULT_LOGITS"
+          },
+          "js": {
+            "mean": 1.4657397592916355e-17,
+            "maximum": 4.648732836507451e-17,
+            "positions": 8
+          },
+          "top1_agreement": 1,
+          "reference_token_fault_rank_median": 1.0,
+          "relative_l2": {
+            "mean": 0.0,
+            "maximum": 0.0,
+            "positions": 8
+          },
+          "nonfinite_count": 5959680,
+          "nonfinite_count_basis": "sum_of_rank_local_fault_logits",
+          "first_nonfinite": {
+            "rank": 0,
+            "request": "868c57585f04f85fd146e1017b84f15decca6f82bfe9a87d19efaf5a3900f2b5",
+            "position": 1
+          },
+          "first_divergent_token": 1,
+          "text_changed": true,
+          "answer_review_counts": {
+            "TRUNCATED_REVIEW_REQUIRED": 4
+          },
+          "api_prompt_nll": {
+            "baseline_mean": null,
+            "fault_mean": null,
+            "delta_mean": null,
+            "positions": 0,
+            "reason": "NONFINITE_FAULT_LOGITS"
+          },
+          "api_prompt_nll_reason": "NONFINITE_FAULT_LOGITS",
+          "effect_grade": null,
+          "qualification_granted": false
+        },
+        "evidence_review": "reports/",
+        "r2_status": "R2_A2_ORIGINALS_REVIEWED",
+        "evidence": "docs/a2-review.json"
+      }
+    ],
+    "source_commit": "a6ddef39c48972b27d230ca0912f18d078f951c5",
+    "implementation_sha256": "93ea06118b77ff04586006106ce804de2b8a7b410c2888dfbdaface210ada799",
+    "optional_wheel_sha256": "649f27dfee84fecfa2c8384ff8e357fcd9e75ae550e617bfa9f120a4c7190ac2"
+  },
+  "phase": "WINDOW_CLOSED",
+  "updated_utc": "2026-12-04T13:09:27.029858+00:00",
+  "demos": [
+    {
+      "row": 7,
+      "mechanism": "external.mlp_output_rows",
+      "exit_code": 0
+    },
+    {
+      "row": 14,
+      "mechanism": "external.row14_int8_token_post",
+      "exit_code": 0
+    },
+    {
+      "row": 30,
+      "mechanism": "18.variance_under4",
+      "exit_code": 0
+    },
+    {
+      "row": 40,
+      "mechanism": "external.row40_in_block",
+      "exit_code": 0
+    }
+  ],
+  "isolation_removed": true,
+  "ended_utc": "2026-12-04T13:09:27.029831+00:00"
+}

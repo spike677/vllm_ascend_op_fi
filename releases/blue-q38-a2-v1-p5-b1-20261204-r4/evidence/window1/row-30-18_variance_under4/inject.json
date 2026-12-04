@@ -1,0 +1,3991 @@
+{
+  "schema": "demoncat.product.cli.v1",
+  "exit_code": 0,
+  "result": {
+    "owner": "worker-group-f017a50107c34f71b33f1e843594a1c7",
+    "mechanism": "18.variance_under4",
+    "mode": "PRODUCT_REGISTERED",
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "product_qualified": true,
+    "enabled": true,
+    "counts": {
+      "known_rank_total": {
+        "observed": 0,
+        "eligible": 0,
+        "attempted": 0,
+        "applied": 0,
+        "changed": 0,
+        "consumed": 0,
+        "restored": 0,
+        "failed": 0
+      },
+      "complete": false,
+      "minimum": {
+        "observed": null,
+        "eligible": null,
+        "attempted": null,
+        "applied": null,
+        "changed": null,
+        "consumed": null,
+        "restored": null,
+        "failed": null
+      },
+      "maximum": {
+        "observed": null,
+        "eligible": null,
+        "attempted": null,
+        "applied": null,
+        "changed": null,
+        "consumed": null,
+        "restored": null,
+        "failed": null
+      }
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "state": "UNKNOWN",
+        "counters": null
+      },
+      {
+        "rank": 1,
+        "state": "UNKNOWN",
+        "counters": null
+      }
+    ],
+    "anomalous_ranks": [
+      {
+        "rank": 0,
+        "reasons": [
+          "UNREACHABLE_OR_UNOBSERVED"
+        ]
+      },
+      {
+        "rank": 1,
+        "reasons": [
+          "UNREACHABLE_OR_UNOBSERVED"
+        ]
+      }
+    ],
+    "additional_anomalous_ranks": 0,
+    "completed_requests": 0,
+    "recent_requests": [],
+    "first_failure": null,
+    "recovery": null,
+    "recovery_state": "NORMAL",
+    "recovery_required": false,
+    "model_failure": null,
+    "readiness": {
+      "ready": true,
+      "http_status": 200
+    },
+    "evidence": {
+      "session": "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/service/reference-evidence/session-82ef46019e0642bfbf95a8c0f9491943",
+      "records": 10,
+      "archive": null
+    },
+    "control_limit_bytes": 262144
+  },
+  "presentation": {
+    "request_counts": {
+      "business": 0,
+      "measurement": 0,
+      "canary": 2
+    },
+    "request_count_basis": "completed choices by host origin in current enable cycle",
+    "owner": "worker-group-f017a50107c34f71b33f1e843594a1c7",
+    "generation": 1,
+    "enabled_elapsed_seconds": 5.920184776186943e-06,
+    "elapsed_basis": "SAME_ENABLE_CYCLE_MONOTONIC"
+  },
+  "session": {
+    "session_name": "explicit",
+    "socket_path": "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/service/sockets/product-2.sock",
+    "deployment_identity": "32d343e345f8a07fa87c4b5cf1e3e98bd2848df0511c095d3faf24fffec8b198",
+    "mode": "PRODUCT_REGISTERED",
+    "deployment_sha256": "32d343e345f8a07fa87c4b5cf1e3e98bd2848df0511c095d3faf24fffec8b198",
+    "candidates": [
+      {
+        "profile": "18.variance_under4",
+        "status": "PRODUCT_REGISTERED",
+        "mechanism": "18.variance_under4",
+        "mode": "PRODUCT_REGISTERED",
+        "product_qualified": true,
+        "range": {
+          "max_context": 8192,
+          "max_tokens": 8190,
+          "max_num_seqs": 1,
+          "single_chunk": false,
+          "image_grid": null
+        },
+        "named_variant": "18.variance_under4",
+        "registration_sha256": "32d343e345f8a07fa87c4b5cf1e3e98bd2848df0511c095d3faf24fffec8b198",
+        "admission_record_sha256": "8b7002e3b3e0105c8f4bac2c30f9a75443688836cfc56e12306414abc30a30a6",
+        "registration_issue": null,
+        "external_provider": null,
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_admission": {
+          "environment_status": "VERIFIED_ENVIRONMENT",
+          "environment_message": "已验证环境",
+          "environment_differences": {},
+          "missing_identity_fields": [],
+          "chip_model": "Ascend910B4",
+          "qualification_granted": true,
+          "technical": {
+            "mechanism": "18.variance_under4",
+            "applicable": true,
+            "reasons": [],
+            "observations": [
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.0.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.0.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.0.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.0.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.1.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.1.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.1.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.1.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.10.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.10.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.10.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.10.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.11.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.11.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.11.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.11.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.11.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.12.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.12.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.12.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.12.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.13.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.13.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.13.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.13.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.14.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.14.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.14.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.14.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.15.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.15.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.15.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.15.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.15.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.16.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.16.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.16.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.16.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.17.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.17.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.17.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.17.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.18.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.18.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.18.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.18.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.19.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.19.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.19.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.19.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.19.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.2.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.2.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.2.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.2.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.20.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.20.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.20.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.20.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.21.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.21.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.21.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.21.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.22.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.22.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.22.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.22.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.23.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.23.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.23.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.23.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.23.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.24.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.24.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.24.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.24.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.25.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.25.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.25.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.25.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.26.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.26.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.26.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.26.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.27.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.27.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.27.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.27.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.27.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.28.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.28.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.28.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.28.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.29.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.29.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.29.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.29.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.3.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.3.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.3.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.3.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.3.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.30.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.30.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.30.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.30.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.31.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.31.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.31.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.31.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.31.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.32.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.32.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.32.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.32.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.33.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.33.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.33.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.33.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.34.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.34.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.34.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.34.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.35.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.35.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.35.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.35.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.35.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.36.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.36.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.36.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.36.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.37.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.37.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.37.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.37.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.38.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.38.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.38.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.38.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.39.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.39.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.39.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.39.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.39.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.4.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.4.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.4.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.4.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.40.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.40.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.40.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.40.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.41.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.41.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.41.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.41.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.42.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.42.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.42.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.42.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.43.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.43.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.43.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.43.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.43.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.44.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.44.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.44.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.44.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.45.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.45.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.45.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.45.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.46.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.46.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.46.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.46.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.47.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.47.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.47.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.47.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.47.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.48.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.48.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.48.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.48.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.49.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.49.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.49.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.49.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.5.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.5.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.5.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.5.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.50.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.50.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.50.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.50.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.51.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.51.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.51.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.51.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.51.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.52.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.52.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.52.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.52.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.53.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.53.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.53.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.53.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.54.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.54.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.54.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.54.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.55.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.55.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.55.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.55.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.55.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.56.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.56.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.56.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.56.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.57.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.57.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.57.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.57.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.58.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.58.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.58.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.58.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.59.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.59.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.59.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.59.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.59.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.6.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.6.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.6.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.6.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.60.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.60.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.60.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.60.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.61.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.61.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.61.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.61.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.62.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.62.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.62.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.62.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.63.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.63.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.63.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.63.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.63.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.7.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.7.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.7.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.7.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.7.self_attn",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm_ascend.patch.worker.patch_qwen3_5",
+                  "qualname": "AscendQwen3NextAttention.forward",
+                  "signature": "(self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor = None)",
+                  "source_sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.8.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.8.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.8.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.8.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.9.input_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.9.input_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.9.post_attention_layernorm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.9.post_attention_layernorm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.norm",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.custom_op",
+                  "qualname": "CustomOp.forward",
+                  "signature": "(self, *args, **kwargs)",
+                  "source_sha256": "4b4ba01623005d6a93698eaec007a934dd512bf9ec7241090927de819621de2e"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.norm",
+                  "attribute": "forward_oot"
+                },
+                "observed": {
+                  "module": "vllm_ascend.ops.layernorm",
+                  "qualname": "AscendGemmaRMSNorm.forward_oot",
+                  "signature": "(self, x: torch.Tensor, residual: torch.Tensor | None = None) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]",
+                  "source_sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755"
+                },
+                "differences": []
+              }
+            ]
+          },
+          "applicability": "AVAILABLE",
+          "applicability_message": "当前环境可运行",
+          "reference_source": "BLUE_COMBINATION",
+          "registry_sha256": "a16209198dbcdf3396780cfd7434c29a0b29ed41187bfdff4417952357f64ca3",
+          "reference_l3_sha256": "0b952be1522da7c7710c8c00f714307c1e67f2fa71b20a410bdcd9d4895ed13d"
+        }
+      }
+    ]
+  },
+  "mechanism": "18.variance_under4",
+  "warnings": [
+    "该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。",
+    "已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。"
+  ]
+}

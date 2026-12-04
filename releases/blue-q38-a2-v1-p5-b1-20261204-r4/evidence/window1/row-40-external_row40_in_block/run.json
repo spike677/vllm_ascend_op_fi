@@ -1,0 +1,220 @@
+{
+  "status": "PASSED_AWAIT_ORIGINAL_REVIEW",
+  "row": 40,
+  "mechanism": "external.row40_in_block",
+  "profile": "text_1024_tokens4",
+  "commands": [
+    {
+      "label": "show",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "show external.row40_in_block"
+      ],
+      "exit_code": 0,
+      "seconds": 5.076587846968323,
+      "stdout_sha256": "07c8ab68ce7726d872e49cb86c832400d7d0805d8ce5846fdd2fc0d5036df269",
+      "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+    },
+    {
+      "label": "baseline",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/run/dcatpfi/current/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-40-external_row40_in_block/baseline.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-40-external_row40_in_block/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 1.138468125835061,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-baseline",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "baseline",
+        "external.row40_in_block",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-40-external_row40_in_block/measurement-baseline.json"
+      ],
+      "exit_code": 0,
+      "seconds": 15.191151657840237,
+      "stdout_sha256": "f6932aec40c4a86e54b321c295fd9cd00c0004dce472513656071e960d370ffc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "inject",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "inject external.row40_in_block"
+      ],
+      "exit_code": 0,
+      "seconds": 60.575235296972096,
+      "stdout_sha256": "ccd6135fb053f254bf72a3ee27648cc63a70edebaca2a33193edebec09c9331d",
+      "stderr_sha256": "63e474b53813d935214d05f4c4b14e988a62065e97eb334317ce70495c8d1305"
+    },
+    {
+      "label": "fault",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/run/dcatpfi/current/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-40-external_row40_in_block/fault.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-40-external_row40_in_block/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 9.704342049080878,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "npu-smi",
+      "args": [
+        "npu-smi",
+        "info"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7706981690134853,
+      "stdout_sha256": "e941a044475187c62d82449192a2448adad0e80bb8cdf3cec31a6ece3f17defc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-measure",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "measure",
+        "external.row40_in_block",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-40-external_row40_in_block/measurement-measure.json"
+      ],
+      "exit_code": 0,
+      "seconds": 116.48914077598602,
+      "stdout_sha256": "26f62f7c1ae0a2bf2a8f4d05086f5c9e6415dee6ba728cf6d4c3f6aacc5dccc4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "query",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "query external.row40_in_block"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16520531405694783,
+      "stdout_sha256": "24f11cc144c8f21fb90fb88fdcb8b7623cc874445c309c19eab29ecb849d6b37",
+      "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+    },
+    {
+      "label": "query-all",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "query fault"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15314929489977658,
+      "stdout_sha256": "4f699900445205bee09cd0efedc001f5311c3b8f94f1dad4e243f1826a0f1fa4",
+      "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+    },
+    {
+      "label": "clean",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/dcat/dcat",
+        "clean external.row40_in_block"
+      ],
+      "exit_code": 0,
+      "seconds": 31.693936315132305,
+      "stdout_sha256": "168b287c60a2b8c5735e9608b1293dad7ea3294ab07863c5cc97b83a5a2947ed",
+      "stderr_sha256": "253dc3d940c51ac3060049b06ef7c86963109a1382134273a4bb6700114425d1"
+    },
+    {
+      "label": "health",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--unix-socket",
+        "/run/dcatpfi/current/inference.sock",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-40-external_row40_in_block/health.response.json",
+        "--write-out",
+        "%{http_code}",
+        "-H",
+        "Content-Type: application/json",
+        "-H",
+        "Accept: application/json",
+        "--data-binary",
+        "@/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-40-external_row40_in_block/request.json",
+        "http://localhost/v1/completions"
+      ],
+      "exit_code": 0,
+      "seconds": 1.1035805130377412,
+      "stdout_sha256": "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "measurement-report",
+      "args": [
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/venv/bin/python",
+        "-m",
+        "dcatpfi_effect.cli",
+        "report",
+        "external.row40_in_block",
+        "--output",
+        "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/row-40-external_row40_in_block/measurement-report.json"
+      ],
+      "exit_code": 0,
+      "seconds": 16.59692066302523,
+      "stdout_sha256": "80c5c983b64eb6b679e0703e81d3541a1489da2ea377d6329b525d2cf1b3b09c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "audit",
+      "args": [
+        "curl",
+        "--silent",
+        "--show-error",
+        "--fail",
+        "--unix-socket",
+        "/run/dcatpfi/current/inference.sock",
+        "http://localhost/audit"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08224881999194622,
+      "stdout_sha256": "6bd14f43240df70cdc7310ec51610bea76d1afc916e8b52ea8f5078a56a8d789",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "started_utc": "2026-12-04T13:05:03.285704+00:00",
+  "audit_zero": true,
+  "health_text_exact": true,
+  "answer_changed": true,
+  "measurement": true,
+  "ended_utc": "2026-12-04T13:09:22.044862+00:00",
+  "active_at_end": false
+}

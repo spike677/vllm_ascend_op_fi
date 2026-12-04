@@ -20,7 +20,7 @@ def create(release,release_commit,validation):
         shutil.copyfile(release/'docs'/name,kit/name)
     readme='''# r4 交接：黄区当前 r2 测试继续
 
-固定 LATEST 保留 r2，本目录是下一次切换材料。决定切换 r4 后，从新的独立目录运行 host_setup.sh；不要覆盖仍在运行的 r2。保留黄区 ELF 和已修正的现场启动配置，不恢复旧 r1 启动器。
+固定 LATEST 保留 r2，本目录用于蓝区r4冻结和截图准备，黄区继续当前r2任务，后续等待负责人确认B.2交付。今晚不启动截图服务。若负责人另行指定使用r4，应从独立目录运行host_setup.sh，不覆盖仍在运行的r2。保留黄区ELF和已修正的现场启动配置，不恢复旧r1启动器。
 
 命令格式不变。默认 stdout 是简要文字，最后一行为 JSON_FILE=/绝对路径。T1–T7 从该原件读取结果，不再对屏幕文字 json.loads；同次操作的 JSON 无需重发 RPC。yellow-compat/read_operation.py 可直接读取保存的 stdout 并核对退出码，kit_tests.py 是原 T 表的读取迁移参考。ELF 语法错误未进入 registry 时仍按原返回码判断。
 
@@ -47,7 +47,7 @@ def create(release,release_commit,validation):
     index=dict(status='READY_NOT_CURRENT_YELLOW',version='P5-B.1-r4',tag=m['tag'],commit=commit,source_commit=m['source_commit'],zip_path=archive.relative_to(ROOT).as_posix(),
        zip_sha256=sha(archive),manifest_sha256=sha(release/'manifest.json'),kit_path=kz.relative_to(ROOT).as_posix(),kit_sha256=sha(kz),demo_freeze_sha256=sha(freeze),
        release_validation_sha256=sha(out/'release-install-check.json'),updated_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
-       notes=['黄区本轮继续 r2；固定 LATEST 未切换。','切换时同步 T1–T7 的 JSON_FILE 读取；dcat 命令不变。','截图使用 r4；文本清单各行后再B8/8K/通信/视觉。'])
+       notes=['黄区本轮继续 r2；固定 LATEST 未切换。','后续B.2交付时同步 T1–T7 的 JSON_FILE 读取；dcat 命令不变。','今晚不启动截图；由负责人决定使用r4或B.2。'])
     store(out/'HANDOFF-INDEX.json',index)
     (out/'HANDOFF.md').write_text(readme+'\n标签：`'+m['tag']+'`\n\n发行提交：`'+commit+'`\n\nZIP SHA256：`'+sha(archive)+'`\n\nmanifest SHA256：`'+index['manifest_sha256']+'`\n\n套件 SHA256：`'+sha(kz)+'`\n',encoding='utf8',newline='\n')
     assert sha(latest)==before,'FIXED_LATEST_CHANGED'

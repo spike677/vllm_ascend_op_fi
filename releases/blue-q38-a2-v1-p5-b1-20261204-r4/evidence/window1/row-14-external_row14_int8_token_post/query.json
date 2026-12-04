@@ -1,0 +1,203 @@
+{
+  "schema": "demoncat.product.cli.v1",
+  "exit_code": 0,
+  "mechanism": "external.row14_int8_token_post",
+  "result": {
+    "owner": "worker-group-9f5d572f743340afb8ef693b82a526c1",
+    "mechanism": "external.row14_int8_token_post",
+    "mode": "PRODUCT_REGISTERED",
+    "environment_status": "VERIFIED_ENVIRONMENT",
+    "product_qualified": true,
+    "enabled": true,
+    "counts": {
+      "known_rank_total": {
+        "observed": 1312,
+        "eligible": 1312,
+        "attempted": 1312,
+        "applied": 1312,
+        "changed": 1312,
+        "consumed": 1312,
+        "restored": 1312,
+        "failed": 0
+      },
+      "complete": true,
+      "minimum": {
+        "observed": 656,
+        "eligible": 656,
+        "attempted": 656,
+        "applied": 656,
+        "changed": 656,
+        "consumed": 656,
+        "restored": 656,
+        "failed": 0
+      },
+      "maximum": {
+        "observed": 656,
+        "eligible": 656,
+        "attempted": 656,
+        "applied": 656,
+        "changed": 656,
+        "consumed": 656,
+        "restored": 656,
+        "failed": 0
+      }
+    },
+    "ranks": [
+      {
+        "rank": 0,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 656,
+          "eligible": 656,
+          "attempted": 656,
+          "applied": 656,
+          "changed": 656,
+          "consumed": 656,
+          "restored": 656,
+          "failed": 0
+        }
+      },
+      {
+        "rank": 1,
+        "state": "KNOWN",
+        "counters": {
+          "observed": 656,
+          "eligible": 656,
+          "attempted": 656,
+          "applied": 656,
+          "changed": 656,
+          "consumed": 656,
+          "restored": 656,
+          "failed": 0
+        }
+      }
+    ],
+    "anomalous_ranks": [],
+    "additional_anomalous_ranks": 0,
+    "completed_requests": 9,
+    "recent_requests": [
+      {
+        "request_number": 1,
+        "snapshot_bytes": {
+          "0": 287647,
+          "1": 287662
+        }
+      },
+      {
+        "request_number": 2,
+        "snapshot_bytes": {
+          "0": 485801,
+          "1": 485809
+        }
+      },
+      {
+        "request_number": 3,
+        "snapshot_bytes": {
+          "0": 684357,
+          "1": 684368
+        }
+      },
+      {
+        "request_number": 4,
+        "snapshot_bytes": {
+          "0": 882573,
+          "1": 882602
+        }
+      },
+      {
+        "request_number": 5,
+        "snapshot_bytes": {
+          "0": 1080650,
+          "1": 1080650
+        }
+      },
+      {
+        "request_number": 6,
+        "snapshot_bytes": {
+          "0": 1278803,
+          "1": 1278796
+        }
+      },
+      {
+        "request_number": 7,
+        "snapshot_bytes": {
+          "0": 1477358,
+          "1": 1477354
+        }
+      },
+      {
+        "request_number": 8,
+        "snapshot_bytes": {
+          "0": 1675574,
+          "1": 1675588
+        }
+      },
+      {
+        "request_number": 9,
+        "snapshot_bytes": {
+          "0": 1873651,
+          "1": 1873636
+        }
+      }
+    ],
+    "first_failure": null,
+    "recovery": null,
+    "recovery_state": "NORMAL",
+    "recovery_required": false,
+    "model_failure": null,
+    "readiness": {
+      "ready": true,
+      "http_status": 200
+    },
+    "evidence": {
+      "session": "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/service/reference-evidence/session-a1e6487afdb945ddaaeec08a543b5cb6",
+      "records": 48,
+      "archive": null
+    },
+    "control_limit_bytes": 262144,
+    "persistent_snapshot": {
+      "limit_bytes": 16777216,
+      "warning_fraction": 0.7,
+      "warning": false,
+      "exceeded": false,
+      "ranks": [
+        {
+          "rank": 0,
+          "bytes": 1873651,
+          "base": {
+            "bytes": 3943,
+            "requests": 0
+          },
+          "max_observed_growth_bytes": 283704,
+          "estimated_additional_requests": 52,
+          "recommended_additional_requests_before_clean": 27
+        },
+        {
+          "rank": 1,
+          "bytes": 1873636,
+          "base": {
+            "bytes": 3943,
+            "requests": 0
+          },
+          "max_observed_growth_bytes": 283719,
+          "estimated_additional_requests": 52,
+          "recommended_additional_requests_before_clean": 27
+        }
+      ],
+      "action": "clean then inject again",
+      "limitation": "Worker-to-host temporary full snapshot grows with requests; cursor pagination is planned for v1.1"
+    }
+  },
+  "presentation": {
+    "request_counts": {
+      "business": 1,
+      "measurement": 8,
+      "canary": 2
+    },
+    "request_count_basis": "completed choices by host origin in current enable cycle",
+    "owner": "worker-group-9f5d572f743340afb8ef693b82a526c1",
+    "generation": 1,
+    "enabled_elapsed_seconds": 119.79048852808774,
+    "elapsed_basis": "SAME_ENABLE_CYCLE_MONOTONIC"
+  }
+}

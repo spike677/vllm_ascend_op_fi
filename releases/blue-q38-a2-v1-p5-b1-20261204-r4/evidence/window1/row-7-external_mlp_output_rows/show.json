@@ -1,0 +1,1175 @@
+{
+  "mechanism": "external.mlp_output_rows",
+  "class_id": "O.perturb",
+  "coverage": [
+    {
+      "row": 7,
+      "type": "phenomenon"
+    }
+  ],
+  "aliases": [],
+  "parameters": {},
+  "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
+  "trigger": "开启期间新进入、满足当前 L3 部署范围的真实请求；全 rank 每次合格调用持续触发；实际目标及精确参数范围以当前部署 L3/census 为准；未登记或越界请求不注入",
+  "expected_effect": "三层效果按实际证据记录",
+  "recovery": "区域字节、资源审计、OFF/health完整hidden/logits恢复",
+  "implementation_status": "PENDING_REVIEW",
+  "semantic_role": "MLP输出行",
+  "transform": "现象：贡献丢失；dense模型无MoE超容量",
+  "selection_rule": "在已登记部署中选择该语义角色的合格真实调用；仅使用 L3 已解析目标，不合成缺失调用",
+  "parameter_units": {},
+  "session": {
+    "session_name": "explicit",
+    "socket_path": "/home/dcat-q38-full-20261201/r4-text3-1796388598469099916/service/sockets/product-0.sock",
+    "deployment_identity": "32d343e345f8a07fa87c4b5cf1e3e98bd2848df0511c095d3faf24fffec8b198",
+    "mode": "PRODUCT_REGISTERED",
+    "deployment_sha256": "32d343e345f8a07fa87c4b5cf1e3e98bd2848df0511c095d3faf24fffec8b198",
+    "candidates": [
+      {
+        "profile": "external.mlp_output_rows",
+        "status": "PRODUCT_REGISTERED",
+        "mechanism": "external.mlp_output_rows",
+        "mode": "PRODUCT_REGISTERED",
+        "product_qualified": true,
+        "range": {
+          "max_context": 8192,
+          "max_tokens": 8190,
+          "max_num_seqs": 1,
+          "single_chunk": false,
+          "image_grid": null
+        },
+        "named_variant": "external.mlp_output_rows",
+        "registration_sha256": "32d343e345f8a07fa87c4b5cf1e3e98bd2848df0511c095d3faf24fffec8b198",
+        "admission_record_sha256": "c0e3f79e8ec44d385e65888776b5da2da23e06fd31c389cba8fe93cdb3e7c29c",
+        "registration_issue": null,
+        "external_provider": {
+          "source_sha256": "74fd699cdee65da69b961046e31c52d117ea03948a8a63aa860c3ffe8fa1c0df",
+          "qualification_granted": false
+        },
+        "environment_status": "VERIFIED_ENVIRONMENT",
+        "environment_admission": {
+          "environment_status": "VERIFIED_ENVIRONMENT",
+          "environment_message": "已验证环境",
+          "environment_differences": {},
+          "missing_identity_fields": [],
+          "chip_model": "Ascend910B4",
+          "qualification_granted": true,
+          "technical": {
+            "mechanism": "external.mlp_output_rows",
+            "applicable": true,
+            "reasons": [],
+            "observations": [
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.0.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.1.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.10.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.11.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.12.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.13.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.14.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.15.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.16.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.17.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.18.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.19.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.2.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.20.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.21.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.22.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.23.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.24.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.25.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.26.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.27.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.28.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.29.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.3.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.30.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.31.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.32.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.33.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.34.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.35.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.36.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.37.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.38.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.39.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.4.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.40.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.41.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.42.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.43.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.44.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.45.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.46.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.47.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.48.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.49.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.5.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.50.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.51.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.52.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.53.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.54.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.55.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.56.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.57.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.58.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.59.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.6.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.60.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.61.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.62.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.63.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.7.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.8.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              },
+              {
+                "target": {
+                  "root": "model",
+                  "module_path": "language_model.model.layers.9.mlp",
+                  "attribute": "forward"
+                },
+                "observed": {
+                  "module": "vllm.model_executor.models.qwen2_moe",
+                  "qualname": "Qwen2MoeMLP.forward",
+                  "signature": "(self, x)",
+                  "source_sha256": "cf7728290db52979c82367a302adc630ead2ac215068504072ac98ac256553fd"
+                },
+                "differences": []
+              }
+            ]
+          },
+          "applicability": "AVAILABLE",
+          "applicability_message": "当前环境可运行",
+          "reference_source": "BLUE_COMBINATION",
+          "registry_sha256": "a16209198dbcdf3396780cfd7434c29a0b29ed41187bfdff4417952357f64ca3",
+          "reference_l3_sha256": "2f00f8916388db607a10019c51ab1edfa950166a506e002fa30f3e9d5ee09b06"
+        }
+      }
+    ]
+  },
+  "registration": {
+    "mechanism": "external.mlp_output_rows",
+    "implementation_sha256": "2c4d0c83720e37a4cef7413f8558185289685c7eda871a12fe95edaa7ec36755",
+    "deployment_sha256": "32d343e345f8a07fa87c4b5cf1e3e98bd2848df0511c095d3faf24fffec8b198",
+    "mode": "PRODUCT_REGISTERED",
+    "class_id": "O.perturb",
+    "implementation_status": "FORMAL_PASS",
+    "applicability": "AVAILABLE",
+    "effect_status": "OBSERVED",
+    "expected_ranks": [
+      0,
+      1
+    ],
+    "resolved_targets": [
+      "language_model.model.layers.0.mlp",
+      "language_model.model.layers.1.mlp",
+      "language_model.model.layers.10.mlp",
+      "language_model.model.layers.11.mlp",
+      "language_model.model.layers.12.mlp",
+      "language_model.model.layers.13.mlp",
+      "language_model.model.layers.14.mlp",
+      "language_model.model.layers.15.mlp",
+      "language_model.model.layers.16.mlp",
+      "language_model.model.layers.17.mlp",
+      "language_model.model.layers.18.mlp",
+      "language_model.model.layers.19.mlp",
+      "language_model.model.layers.2.mlp",
+      "language_model.model.layers.20.mlp",
+      "language_model.model.layers.21.mlp",
+      "language_model.model.layers.22.mlp",
+      "language_model.model.layers.23.mlp",
+      "language_model.model.layers.24.mlp",
+      "language_model.model.layers.25.mlp",
+      "language_model.model.layers.26.mlp",
+      "language_model.model.layers.27.mlp",
+      "language_model.model.layers.28.mlp",
+      "language_model.model.layers.29.mlp",
+      "language_model.model.layers.3.mlp",
+      "language_model.model.layers.30.mlp",
+      "language_model.model.layers.31.mlp",
+      "language_model.model.layers.32.mlp",
+      "language_model.model.layers.33.mlp",
+      "language_model.model.layers.34.mlp",
+      "language_model.model.layers.35.mlp",
+      "language_model.model.layers.36.mlp",
+      "language_model.model.layers.37.mlp",
+      "language_model.model.layers.38.mlp",
+      "language_model.model.layers.39.mlp",
+      "language_model.model.layers.4.mlp",
+      "language_model.model.layers.40.mlp",
+      "language_model.model.layers.41.mlp",
+      "language_model.model.layers.42.mlp",
+      "language_model.model.layers.43.mlp",
+      "language_model.model.layers.44.mlp",
+      "language_model.model.layers.45.mlp",
+      "language_model.model.layers.46.mlp",
+      "language_model.model.layers.47.mlp",
+      "language_model.model.layers.48.mlp",
+      "language_model.model.layers.49.mlp",
+      "language_model.model.layers.5.mlp",
+      "language_model.model.layers.50.mlp",
+      "language_model.model.layers.51.mlp",
+      "language_model.model.layers.52.mlp",
+      "language_model.model.layers.53.mlp",
+      "language_model.model.layers.54.mlp",
+      "language_model.model.layers.55.mlp",
+      "language_model.model.layers.56.mlp",
+      "language_model.model.layers.57.mlp",
+      "language_model.model.layers.58.mlp",
+      "language_model.model.layers.59.mlp",
+      "language_model.model.layers.6.mlp",
+      "language_model.model.layers.60.mlp",
+      "language_model.model.layers.61.mlp",
+      "language_model.model.layers.62.mlp",
+      "language_model.model.layers.63.mlp",
+      "language_model.model.layers.7.mlp",
+      "language_model.model.layers.8.mlp",
+      "language_model.model.layers.9.mlp"
+    ],
+    "result": {
+      "path": "originals/054b17e7bbde680c7ee639f889a032bb07130fa280c862af04f9d39d17ad373f",
+      "sha256": "054b17e7bbde680c7ee639f889a032bb07130fa280c862af04f9d39d17ad373f"
+    },
+    "effect": {
+      "path": "originals/bdcff5129f0732c6f4dabb222e66978c7699aecb0a2eb8af3ea92193e0c5f64e",
+      "sha256": "bdcff5129f0732c6f4dabb222e66978c7699aecb0a2eb8af3ea92193e0c5f64e"
+    },
+    "review": {
+      "path": "originals/5faa42b744e115d2439bef0c87cf50f51023c592f3943ef6ad9da9ad1ecac12f",
+      "sha256": "5faa42b744e115d2439bef0c87cf50f51023c592f3943ef6ad9da9ad1ecac12f"
+    },
+    "admission": {
+      "path": "originals/7eff72c43b91e4f6e5d08c355ac861a528c72bafb6757887267b36d5672eef31",
+      "sha256": "7eff72c43b91e4f6e5d08c355ac861a528c72bafb6757887267b36d5672eef31"
+    },
+    "census": {
+      "path": "originals/b39ed0d4b038e32dbdbc4407eb6538e67a84be1d48fdb73f98bb0554d79e08ab",
+      "sha256": "b39ed0d4b038e32dbdbc4407eb6538e67a84be1d48fdb73f98bb0554d79e08ab"
+    },
+    "consistency": {
+      "path": "originals/e9186cc412aa56757f35e97bf87a5eaa09e9beda63127414e6bcad0e08cef784",
+      "sha256": "e9186cc412aa56757f35e97bf87a5eaa09e9beda63127414e6bcad0e08cef784"
+    },
+    "qualification_granted": true,
+    "release_source": "b62c2e075f2666dc0db94b784da812069d3d3838",
+    "release_tag": "blue-q38-a2-v1-candidate-20261202-r1",
+    "release_chain": {
+      "path": "originals/5fd54548ab02bf0e4ec7e3cde168a56768cfaa4dfdc23877e6da4f5b01406235",
+      "sha256": "5fd54548ab02bf0e4ec7e3cde168a56768cfaa4dfdc23877e6da4f5b01406235"
+    },
+    "deployment_id": "32d343e345f8a07fa87c4b5cf1e3e98bd2848df0511c095d3faf24fffec8b198",
+    "deployment_identity": "Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2",
+    "admission_record_sha256": "c0e3f79e8ec44d385e65888776b5da2da23e06fd31c389cba8fe93cdb3e7c29c",
+    "validated_range": {
+      "image_grid": null,
+      "max_context": 1024,
+      "max_num_seqs": 1,
+      "max_tokens": 4,
+      "single_chunk": true
+    },
+    "range": {
+      "max_context": 8192,
+      "max_tokens": 8190,
+      "max_num_seqs": 1,
+      "single_chunk": false,
+      "image_grid": null
+    },
+    "registration_sha256": "9c7f1fefa5d50acc1be31a283572bdb246e1e0b24dff5b70c7fe6a9034445d5e"
+  },
+  "warnings": [
+    "该机制只验证过串行请求；开启期间宿主会把并发请求排队逐个执行。绕过宿主入口的并发请求可能触发守卫，使服务进入 C 隔离，需要重建服务。",
+    "已验证范围：上下文 1024、生成 4 个 token、1 个序列；超出部分的故障行为预期相同，但没有实测。"
+  ],
+  "applicability": "AVAILABLE",
+  "applicability_label": "可用",
+  "resolved_targets": [
+    "language_model.model.layers.0.mlp",
+    "language_model.model.layers.1.mlp",
+    "language_model.model.layers.10.mlp",
+    "language_model.model.layers.11.mlp",
+    "language_model.model.layers.12.mlp",
+    "language_model.model.layers.13.mlp",
+    "language_model.model.layers.14.mlp",
+    "language_model.model.layers.15.mlp",
+    "language_model.model.layers.16.mlp",
+    "language_model.model.layers.17.mlp",
+    "language_model.model.layers.18.mlp",
+    "language_model.model.layers.19.mlp",
+    "language_model.model.layers.2.mlp",
+    "language_model.model.layers.20.mlp",
+    "language_model.model.layers.21.mlp",
+    "language_model.model.layers.22.mlp",
+    "language_model.model.layers.23.mlp",
+    "language_model.model.layers.24.mlp",
+    "language_model.model.layers.25.mlp",
+    "language_model.model.layers.26.mlp",
+    "language_model.model.layers.27.mlp",
+    "language_model.model.layers.28.mlp",
+    "language_model.model.layers.29.mlp",
+    "language_model.model.layers.3.mlp",
+    "language_model.model.layers.30.mlp",
+    "language_model.model.layers.31.mlp",
+    "language_model.model.layers.32.mlp",
+    "language_model.model.layers.33.mlp",
+    "language_model.model.layers.34.mlp",
+    "language_model.model.layers.35.mlp",
+    "language_model.model.layers.36.mlp",
+    "language_model.model.layers.37.mlp",
+    "language_model.model.layers.38.mlp",
+    "language_model.model.layers.39.mlp",
+    "language_model.model.layers.4.mlp",
+    "language_model.model.layers.40.mlp",
+    "language_model.model.layers.41.mlp",
+    "language_model.model.layers.42.mlp",
+    "language_model.model.layers.43.mlp",
+    "language_model.model.layers.44.mlp",
+    "language_model.model.layers.45.mlp",
+    "language_model.model.layers.46.mlp",
+    "language_model.model.layers.47.mlp",
+    "language_model.model.layers.48.mlp",
+    "language_model.model.layers.49.mlp",
+    "language_model.model.layers.5.mlp",
+    "language_model.model.layers.50.mlp",
+    "language_model.model.layers.51.mlp",
+    "language_model.model.layers.52.mlp",
+    "language_model.model.layers.53.mlp",
+    "language_model.model.layers.54.mlp",
+    "language_model.model.layers.55.mlp",
+    "language_model.model.layers.56.mlp",
+    "language_model.model.layers.57.mlp",
+    "language_model.model.layers.58.mlp",
+    "language_model.model.layers.59.mlp",
+    "language_model.model.layers.6.mlp",
+    "language_model.model.layers.60.mlp",
+    "language_model.model.layers.61.mlp",
+    "language_model.model.layers.62.mlp",
+    "language_model.model.layers.63.mlp",
+    "language_model.model.layers.7.mlp",
+    "language_model.model.layers.8.mlp",
+    "language_model.model.layers.9.mlp"
+  ],
+  "resolved_target_count": 64,
+  "census": {
+    "path": "originals/b39ed0d4b038e32dbdbc4407eb6538e67a84be1d48fdb73f98bb0554d79e08ab",
+    "sha256": "b39ed0d4b038e32dbdbc4407eb6538e67a84be1d48fdb73f98bb0554d79e08ab"
+  }
+}
