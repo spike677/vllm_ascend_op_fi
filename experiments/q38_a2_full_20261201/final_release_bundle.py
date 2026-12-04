@@ -123,6 +123,11 @@ def build(*, acceptance, final_directory, final_effect, before_environment,
     final = copy.deepcopy(old)
     final.update(implementation_sha256=after['implementation_sha256'],
                  deployment_sha256=after['deployment_sha256'], qualification_granted=False)
+    from demoncat.runtime.vllm_ascend.worker_extension.recovery_policy import AUTO,policy
+    protocol=policy(scalar.get('recovery_protocol',AUTO))
+    if policy(scopes[0].get('recovery_protocol',AUTO))!=protocol:
+        raise ValueError('FINAL_BUNDLE_RECOVERY_PROTOCOL_MISMATCH')
+    final['recovery_protocol']=protocol
     final['census'] = save('rf-census.json', dict(schema='dcat.auto_target_census.frozen.v1',
         mechanism=old['mechanism'], implementation_sha256=final['implementation_sha256'],
         deployment_sha256=final['deployment_sha256'], mode=final['mode'],

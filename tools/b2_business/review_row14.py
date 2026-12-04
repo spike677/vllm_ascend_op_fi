@@ -32,9 +32,9 @@ def review(root,output):
     assert all(r['returncode']==0 for r in commands[1:])
     for cmd in commands:
         if cmd['label'].endswith(('-inject','-clean')):
-            traced=load(row/(cmd['label']+'-no-auto-stop.json'))
-            assert sorted(r['rank'] for r in traced)==[0,1]
-            assert all(not r['hidden'] and not r['logits'] for r in traced)
+            trace=load(row/(cmd['label']+'-no-auto.json'))
+            assert trace['status']=='PASSED' and len(trace['after'])==6
+            assert all(x['counters']==trace['before']['counters'] for x in trace['after'])
     def objects(value):
         if isinstance(value,dict):
             yield value

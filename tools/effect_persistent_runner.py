@@ -9,7 +9,7 @@ from tools.extract_registration_record import DEPLOYMENT
 
 
 def collect(*,create,rpc,send,actual,source_sha,root,variant='row21_param_perturb',trace=None):
-    from experiments.blue_rows14_40_38_20261201.kv_rows_product import ROW14_VARIANTS,ROW40_VARIANTS
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.catalog import ROW14_VARIANTS,ROW40_VARIANTS
     if variant not in ('row21_param_perturb','row2_faulty_requant','row2_param_perturb','row12_lm_head_weight',*ROW14_VARIANTS,*ROW40_VARIANTS):
         raise ValueError('PERSISTENT_EFFECT_VARIANT_NOT_ADAPTED')
     mechanism='external.'+variant;questions=manifest(True)

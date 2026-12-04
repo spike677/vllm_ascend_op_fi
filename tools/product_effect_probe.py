@@ -112,6 +112,8 @@ def run(adapter, prompts, *, temperature=0, max_tokens=4, checkpoint=lambda raw:
 
         if index!=2:control('attach')
         else:scope['reuse_existing_client']=True
+        from tools.effect_recovery_protocol import protocol
+        scope['recovery_protocol']=protocol(session)
         factory=getattr(adapter,'scalar_collector_factory',None)
         if service is not None:require(consistency and callable(factory),'SERVICE_BASELINE_SCALAR_COLLECTOR_REQUIRED')
         collector=None;enable_attempted=False

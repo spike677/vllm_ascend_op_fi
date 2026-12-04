@@ -37,14 +37,18 @@ def review(root,output):
             requests={phase:{r['request_id'] for r in rows[rank]['phase']['logits']} for phase,rows in phases.items()}
             assert not requests['fault']&requests['off'] and not requests['off']&requests['health']
             if batch:assert any(len(call['requests'])>1 for call in phases['fault'][rank]['phase']['hidden_calls']),'REAL_BATCH_FRAME_REQUIRED'
+        if item['mechanism']=='18.api_half':
+            concurrent=load(directory/'concurrent-http.json')
+            assert len(concurrent)==2 and len({r['response']['id'] for r in concurrent})==2
+            assert max(r['started'] for r in concurrent)<min(r['ended'] for r in concurrent)
         commands=run['commands'];negative=[r for r in commands if r['exit_code']==4]
         assert len(negative)==1 and negative[0]['label'].endswith('-inject')
         for row in commands:
             assert row['exit_code']==0 or row is negative[0]
             if row['label'].endswith(('-inject','-clean')):
-                traces=load(directory/(row['label']+'-no-auto-stop.json'))
-                assert sorted(r['rank'] for r in traces)==[0,1]
-                assert all(not r['hidden'] and not r['logits'] for r in traces),'AUTOMATIC_REQUEST_OBSERVED'
+                trace=load(directory/(row['label']+'-no-auto.json'))
+                assert trace['status']=='PASSED' and len(trace['after'])==6
+                assert all(x['counters']==trace['before']['counters'] for x in trace['after'])
             if row['label'].endswith('-query'):
                 view=load(directory/(row['label']+'.json'))['result']
                 assert sorted(r['rank'] for r in view['ranks'])==[0,1]

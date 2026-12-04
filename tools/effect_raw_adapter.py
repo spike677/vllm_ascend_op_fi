@@ -123,6 +123,8 @@ class ScalarCollector:
                 phases=self.prompt_scores,decode_method='WORKER_REFERENCE_FORCED_DECODE',
                 limitation='Prompt-logprob scoring uses prefill; decode-only effects require the separate real decode statistics'))
         record['cycle_index']=getattr(self.session,'effect_cycle',None)
+        from tools.effect_recovery_protocol import protocol
+        record['recovery_protocol']=protocol(self.session)
         # Preserve the exact read-only replies, not a range reconstructed from
         # a later source revision. This adds evidence without another RPC.
         record['product_capabilities']=deepcopy(self.product_capabilities)

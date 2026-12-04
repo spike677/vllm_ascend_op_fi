@@ -26,8 +26,14 @@ def prepare(candidate,optional,install,cpu,output):
     for p in native.iterdir():
         if p.is_file():files['native/'+p.name]=p.read_bytes()
     files['validation/b2_fixture.py']=Path(__file__).with_name('b2_fixture.py').read_bytes()
+    # Worker-extension imports do not run in EngineCore. Reuse the existing
+    # opt-in general plugin so actual scheduler page notices reach both ranks.
+    metadata='validation/dcat_page_probe-0.0.0.dist-info/'
+    files[metadata+'METADATA']=b'Metadata-Version: 2.1\nName: dcat-page-probe\nVersion: 0.0.0\n'
+    files[metadata+'entry_points.txt']=b'[vllm.general_plugins]\ndcat_page_probe = demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_engine:register\n'
     files['validation/forced_model_failure.py']=(ROOT/'experiments/q38_a2_full_20261201/forced_model_failure.py').read_bytes()
     files['demo.py']=Path(__file__).with_name('row14_window_test.py').read_bytes()
+    files['control_observation.py']=Path(__file__).with_name('control_observation.py').read_bytes()
     controller=(ROOT/'tools/b1_r4/window.py').read_text()
     def replace(old,new):
         nonlocal controller

@@ -26,7 +26,9 @@ class ProductSession:
     def detach(self): return self.client.detach()
 
     def evidence(self):
-        d = self.stopped; before, after = d['canary']['before'], d['canary']['after']
+        from tools.effect_recovery_protocol import automatic_canary
+        d = self.stopped; canary=automatic_canary(self,d)
+        if canary is True:before,after=d['canary']['before'],d['canary']['after']
         require(released_resources(d['cleanup']), 'RUNTIME_RESOURCE_PROOF_MISSING')
         states = {r['worker']['rank']: r['response']['provider_state'] for r in d['cleanup']['unregister']}
         result = []
@@ -62,17 +64,18 @@ class ProductSession:
                     for k in COUNTERS: counts[k] += frame['coverage'][k]
                     require(type(frame.get('changed_elements')) is int, 'BATCH_FRAME_CHANGED_ELEMENTS_MISSING')
                     elements += frame['changed_elements']
-            b = next(x for x in before if x['rank']==rank)['observations']
-            a = next(x for x in after if x['rank']==rank)['observations']
-            require(len(b)>=2 and a and all(x['all_finite'] for x in b[-2:]+a[-1:])
-                    and b[-2]['output']==b[-1]['output']==a[-1]['output'], 'FULL_CANARY_NOT_EXACT')
+            if canary is True:
+                b = next(x for x in before if x['rank']==rank)['observations']
+                a = next(x for x in after if x['rank']==rank)['observations']
+                require(len(b)>=2 and a and all(x['all_finite'] for x in b[-2:]+a[-1:])
+                        and b[-2]['output']==b[-1]['output']==a[-1]['output'], 'FULL_CANARY_NOT_EXACT')
             receipt=next(r for r in d['cleanup']['unregister'] if r['worker']['rank']==rank)
             require(receipt['attachment']['tenant_id']==self.client.identity.tenant_id, 'RANK_TENANT_MISMATCH')
             result.append(dict(rank=rank,owner=self.owner,counts=counts,changed_elements=elements,
                 provider_owner=states[rank]['owner'],
                 request_ids=[r['request_id'] for r in rows], evidence_paths=[
                     'disabled.requests.*.ranks', 'disabled.cleanup.unregister', 'disabled.canary'],
-                consumer=True,bytes_restored=True,resources_zero=True,canary_exact=True))
+                consumer=True,bytes_restored=True,resources_zero=True,canary_exact=canary))
         return dict(ranks=result,logits_changed=None)
 
 

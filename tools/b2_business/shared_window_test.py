@@ -48,15 +48,16 @@ def run(entry,python,row,output,mechanism,profile):
     def command(action,expected=0):
         label=f'{len(record["commands"])+1:03d}-{action}';start=time.monotonic()
         observe=action in ('inject','clean')
-        if observe:rpc(label+'-no-auto-start','b2_trace','trace_start')
+        from control_observation import snapshot,unchanged
+        if observe:before=snapshot()
         try:p=subprocess.run([entry,action+' '+mechanism],env=env,capture_output=True,timeout=300)
         finally:
-            if observe:traces=rpc(label+'-no-auto-stop','b2_trace','trace_stop')
+            if observe:checked=unchanged(before);original(label+'-no-auto',checked)
         (root/(label+'.stdout')).write_bytes(p.stdout);(root/(label+'.stderr')).write_bytes(p.stderr)
         record['commands'].append(dict(label=label,exit_code=p.returncode,seconds=time.monotonic()-start));save()
         body=read_saved_output(p.stdout.decode());original(label,body)
         assert p.returncode==expected,(label,body)
-        if observe:assert all(not r['hidden'] and not r['logits'] for r in traces),'UNEXPECTED_AUTOMATIC_INFERENCE'
+        if observe:assert checked['status']=='PASSED','UNEXPECTED_AUTOMATIC_INFERENCE'
         return body
     prompt=list(BATCH_CANARY_PROMPTS) if batch else 'Sort 3, 1, 2 in ascending order. Reply with only the numbers.'
     if profile=='text_8192_tokens4':prompt=json.loads((root.parent/'source/long-prompt.json').read_bytes())
@@ -99,6 +100,22 @@ def run(entry,python,row,output,mechanism,profile):
         for rank in view['ranks']:
             counts=rank['counters']
             assert rank['state']=='KNOWN' and counts['applied']>0 and counts['consumed']>0 and counts['failed']==0,rank
+        if mechanism=='18.api_half':
+            from concurrent.futures import ThreadPoolExecutor
+            import threading
+            barrier=threading.Barrier(2)
+            def simultaneous(index):
+                barrier.wait(timeout=10);started=time.monotonic()
+                response=ex.post(path,payload)
+                return dict(index=index,started=started,ended=time.monotonic(),response=response)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures=[pool.submit(simultaneous,i) for i in range(2)]
+                requests=[f.result(timeout=180) for f in futures]
+            original('concurrent-http',requests)
+            assert max(r['started'] for r in requests)<min(r['ended'] for r in requests),'HTTP_REQUESTS_DID_NOT_OVERLAP'
+            assert len({r['response']['id'] for r in requests})==2
+            assert all(r['response']['usage']['completion_tokens']==tokens for r in requests)
+            command('query')
         command('clean');active=False
         for phase in ('off','health'):
             assert expected==[projection(r['phase'],batch) for r in infer(phase)],('FULL_RESTORATION_NOT_EXACT',phase)
@@ -107,7 +124,8 @@ def run(entry,python,row,output,mechanism,profile):
         assert all(r['retained_tensor_bytes']==0 and r['cleanup_complete'] for r in closed)
         suite('remove-permit','cleanup');audit=suite('final-audit','audit')
         assert all(all(r[k]==0 for k in ('leases','owners','bindings','wrappers')) for r in audit)
-        ex.get('/health');record['status']='PASSED_AWAIT_REVIEW'
+        from control_observation import health
+        original('final-health-http',health(ex.base));record['status']='PASSED_AWAIT_REVIEW'
     except Exception:record.update(status='FAILED',error=traceback.format_exc())
     finally:
         if installed:

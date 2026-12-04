@@ -9,17 +9,19 @@ class PersistentSession(ProductSession):
         d=self.stopped
         require(d['recovery'].get('restored') is True and released_resources(d['cleanup']),
             'PERSISTENT_RECOVERY_UNPROVEN')
-        require(d['canary']['before']==d['canary']['after'],'PERSISTENT_CANARY_NOT_EXACT')
+        from tools.effect_recovery_protocol import automatic_canary
+        canary=automatic_canary(self,d)
+        if canary is True:require(d['canary']['before']==d['canary']['after'],'PERSISTENT_CANARY_NOT_EXACT')
         rows=[]
         for receipt in d['cleanup']['unregister']:
             rank=receipt['worker']['rank'];s=receipt['response']['provider_state']
             require(receipt['attachment']['tenant_id']==self.client.identity.tenant_id,'PERSISTENT_TENANT_MISMATCH')
             if s.get('region_events') is not None:
                 from tools.effect_kv import row_evidence
-                rows.append(row_evidence(s,rank,self.owner));continue
+                row=row_evidence(s,rank,self.owner);row['canary_exact']=canary;rows.append(row);continue
             if s.get('derived_copy')=='SOURCE_AUDITED_NO_DERIVED_COPIES':
                 from tools.effect_vocab_guard import row_evidence
-                rows.append(row_evidence(s,rank,self.owner));continue
+                row=row_evidence(s,rank,self.owner);row['canary_exact']=canary;rows.append(row);continue
             body=s.get('derived_copy')=='SOURCE_AUDITED_SINGLE_NZ_BODY_AUXILIARIES_UNCHANGED'
             require(s.get('failure') is None and (s.get('derived_copy')=='original_object' or body),
                 'PERSISTENT_DERIVED_COPY_NOT_RESTORED')
@@ -45,7 +47,7 @@ class PersistentSession(ProductSession):
                 changed_elements=sum(e['changed_elements'] for e in events),reader_observations=len(readers),
                 count_basis='PERSISTENT_REGION_WRITES; reader locations reported separately',
                 request_ids=sorted({r['request_id'] for r in readers}),consumer=True,bytes_restored=True,
-                resources_zero=True,canary_exact=True,
+                resources_zero=True,canary_exact=canary,
                 evidence_paths=['disabled.cleanup.unregister.*.response.provider_state','disabled.canary']))
         require(sorted(r['rank'] for r in rows)==list(range(len(self.worker_identity))),'PERSISTENT_RANKS_INCOMPLETE')
         return dict(ranks=rows,logits_changed=None)

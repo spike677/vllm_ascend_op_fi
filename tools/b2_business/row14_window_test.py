@@ -31,12 +31,13 @@ def run(entry,python,row,output,mechanism,profile):
         nonlocal seq
         seq+=1;label=f'{seq:03d}-{action}';started=time.monotonic()
         noauto=action in ('inject','clean')
-        if noauto:rpc(label+'-no-auto-start','b2_trace','trace_start')
+        from control_observation import snapshot,unchanged
+        if noauto:before=snapshot()
         try:p=subprocess.run([entry,action+' '+mechanism],env=env,capture_output=True,timeout=240)
         finally:
             if noauto:
-                traced=rpc(label+'-no-auto-stop','b2_trace','trace_stop')
-                assert all(not r['hidden'] and not r['logits'] for r in traced),'AUTOMATIC_REQUEST_OBSERVED'
+                checked=unchanged(before);original(label+'-no-auto',checked)
+                assert checked['status']=='PASSED',checked['status']
         (root/(label+'.stdout')).write_bytes(p.stdout);(root/(label+'.stderr')).write_bytes(p.stderr)
         record['commands'].append(dict(label=label,returncode=p.returncode,seconds=time.monotonic()-started));save()
         body=read_saved_output(p.stdout.decode());original(label,body)
@@ -99,7 +100,9 @@ def run(entry,python,row,output,mechanism,profile):
         rpc('forced-remove','b2_forced_failure','remove',{});armed=False
         command('clean');active=False
         same(baseline,infer('forced-off',True));same(baseline,infer('forced-health',True))
-        suite('forced-audit','audit');ex.get('/health')
+        suite('forced-audit','audit')
+        from control_observation import health
+        original('forced-health-http',health(ex.base))
         for cycle,count in enumerate((31,1,1)):
             command('inject');active=True
             fault=None

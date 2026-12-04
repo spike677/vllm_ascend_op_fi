@@ -1005,3 +1005,11 @@ B8 两处接线修复已在源码 8d8a378b81395a0d82e7151fc2a1cfe0f90be634 下�
 最终发行提交118b9c01200a50d334a87f016599b9c2d0019c42，源码8d8a378b81395a0d82e7151fc2a1cfe0f90be634，标签blue-q38-a2-v1-p5-b1-20261204-r2。主包SHA256为643cf3cb1ed6cca9e083d33d612ecfcbf6db2383988a4c9b97ec8b0555d2d7c5。五个同包窗口均已关闭、撤销隔离并复审通过，合计16个变体用例；典型清单10行有当前原件，21行待负责人手动实跑。最终ZIP无设备实际安装通过，887文件SHA、404个shell语法块、旧重复CFE的解析/合并和回滚通过；模拟器证据不冒充现场ELF。
 
 新的交接目录p5-b1-r2及LATEST状态READY。50个新截图文件冻结，原r1的12个文件未变；当前未启动截图服务。黄区从本版host_setup.sh重新开始，重点检查T1/T2。标准JSON手动命令、代理/数值口径、使用约束、v1.1计划随包提供；截图后独立并发测试仍等待全部截图完成。
+
+### B.2 风险退路和工具补跑（12-04 夜间）
+
+按照附件26da3ed3，在持久类Worker迁移完成两次实机修复后，第三个窗口仍失败，已通知负责人并执行约定退路：2/12/14/21/40继续走宿主入口，其他能力直连vLLM。停止本轮Worker迁移，不做第三次迁移修复。候选源码e91dd95e，implementation SHA 742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2；完整CPU 922项、2项平台跳过，无设备安装511文件核对通过。以上不是B.2发布通过。
+
+回退后的工具补跑分别暴露：trace观测器跨越dcat select；测试启动只在Worker导入页通知插件、EngineCore未加载；HTTP health空body被错误解析为JSON。均保留原件并修工具，产品wheel身份不变。页通知复用已安装kv_engine.register，通过测试包general plugin声明加载，未改第三方源码。主动失败窗口的rank1真实消费者、双rank B类恢复、受影响请求ID、字节/资源证明和OFF/health完整hidden/logits已独立复核；31请求和三循环仍须补完，不将局部证明登记为整项通过。逐窗口SHA、隔离撤销状态见overnight-state-20261204.json。
+
+49项历史输入已逐项重验原件及完整release chain，均通过输入检查；它们只作为源证据对照，不是本候选通过结果。段5按实际登记profile部署参数运行，不用段4的8192大配置替代1024登记环境。工具将MEASUREMENT_RECOVERY_V2写入当前scope和cycle，日常clean不伪造canary_exact；登记继续用安装包现有measured_registration门禁复核独立恢复测量。
