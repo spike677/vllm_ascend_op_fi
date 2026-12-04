@@ -1,0 +1,11 @@
+[OK] 可用  external.module_input_gain  2.8 秒
+  作用:         改变投影模块输入幅值，观察下游量化与推理变化。 现象代理
+  登记目标:     304 个（非命中）/ 64 层（0–63）/ 库行 7
+  模块:         mlp.down_proj 64 · mlp.gate_up_proj 64 · linear_attn.in_proj_ba 48
+                linear_attn.in_proj_qkvz 48 · linear_attn.out_proj 48 · 其他 32
+  本部署:       正式登记 / Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+  已验证范围:   上下文 1024 / 生成 4 token / 1 序列
+  服务容量:     上下文 8192 / 生成 8190 token / 1 序列；当前请求是否超范围未提供
+  效果/限制:    NLL/PPL或回答；以实际证据为准；不是token贡献置零，也不复现MoE超容量根因
+  下一步:       dcat "inject external.module_input_gain"
+JSON_FILE=/root/.local/state/dcatpfi/operations/20261204-102653-show-352xnoqx.json

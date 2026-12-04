@@ -1,0 +1,1442 @@
+{
+  "status": "REVIEW_DRAFT_NOT_PRODUCT_METADATA",
+  "rows": [
+    {
+      "mechanism": "external.row2_faulty_requant",
+      "title": "INT8权重加一",
+      "description": "将量化权重整数加一并裁剪，改变后续投影计算。",
+      "location": "量化投影int8权重主体",
+      "coverage": [
+        {
+          "row": 2,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；量化故障模拟",
+      "limits": "不是重跑原重量化内核",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "量化投影int8权重主体",
+        "transform": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
+        "fidelity": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
+        "coverage": [
+          {
+            "row": 2,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/0",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "title": "INT8权重位扰动",
+      "description": "翻转量化权重的最低位，保留辅助scale。",
+      "location": "量化投影int8权重主体",
+      "coverage": [
+        {
+          "row": 2,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；位扰动",
+      "limits": "只作用于已登记的真实权重区域",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "量化投影int8权重主体",
+        "transform": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
+        "fidelity": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
+        "coverage": [
+          {
+            "row": 2,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/1",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "title": "SwiGLU尾数降精度",
+      "description": "将SwiGLU输出保留3位显式尾数，使用最近偶数舍入。",
+      "location": "融合SwiGLU输出",
+      "coverage": [
+        {
+          "row": 3,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；命名机理代理",
+      "limits": "保留BF16指数；不是融合gate内部或原生FP8故障",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "融合SwiGLU输出",
+        "transform": "机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障",
+        "fidelity": "机理模拟：SwiGLU 的 BF16 输出固定保留 3 位显式尾数，最近偶数舍入；指数范围仍为 BF16，不是 E4M3 指数裁剪，也不是融合 gate 内部故障",
+        "coverage": [
+          {
+            "row": 3,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/3",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row6_rope_clip4096",
+      "title": "RoPE位置截断",
+      "description": "把不小于4096的位置索引截为4095，改变旋转位置编码。",
+      "location": "RoPE实际position输入",
+      "coverage": [
+        {
+          "row": 6,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；真实索引变换",
+      "limits": "仅8K部署；没有到达阈值就不能证明效果",
+      "display": "回答对比及命中/恢复证据",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "RoPE实际position输入",
+        "transform": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
+        "fidelity": "真实融合RoPE位置>=4096截断读4095；8K专用部署；非旧22代理。",
+        "coverage": [
+          {
+            "row": 6,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/4",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.module_input_gain",
+      "title": "投影输入增益",
+      "description": "改变投影模块输入幅值，观察下游量化与推理变化。",
+      "location": "投影模块输入",
+      "coverage": [
+        {
+          "row": 7,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "不是token贡献置零，也不复现MoE超容量根因",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "投影模块输入",
+        "transform": "现象：贡献丢失；dense模型无MoE超容量",
+        "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
+        "coverage": [
+          {
+            "row": 7,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/5",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.mlp_output_rows",
+      "title": "MLP行贡献丢失",
+      "description": "将选中token的MLP输出行置零，模拟贡献丢失。",
+      "location": "MLP输出行",
+      "coverage": [
+        {
+          "row": 7,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "dense路径不复现MoE路由超容量",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "MLP输出行",
+        "transform": "现象：贡献丢失；dense模型无MoE超容量",
+        "fidelity": "现象：贡献丢失；dense模型无MoE超容量",
+        "coverage": [
+          {
+            "row": 7,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/6",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.quant_result_saturation",
+      "title": "激活量化饱和",
+      "description": "缩小激活量化尺度，使大值在量化时被裁剪。",
+      "location": "W8A8投影DynamicQuant/QMM输入",
+      "coverage": [
+        {
+          "row": 9,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；量化变换",
+      "limits": "须有真实scale除法和clip消费者",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+        "transform": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
+        "fidelity": "须证明真实scale除法及clip；仅改变反量化乘数不等价",
+        "coverage": [
+          {
+            "row": 9,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/7",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "title": "批内共享量化尺度",
+      "description": "让实际decode批次共享尺度，降低部分token的量化分辨率。",
+      "location": "同decode批次DynamicQuant共享scale",
+      "coverage": [
+        {
+          "row": 10,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；批内共享scale",
+      "limits": "B8业务并发；金丝雀串行；单请求批不注入",
+      "display": "回答对比及命中/恢复证据",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "同decode批次DynamicQuant共享scale",
+        "transform": "须观测共享/增大scale造成的量化分辨率降低",
+        "fidelity": "须观测共享/增大scale造成的量化分辨率降低",
+        "coverage": [
+          {
+            "row": 10,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/8",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "10.qmm_pertoken_scale_gain",
+      "title": "逐token尺度增益",
+      "description": "将QMM的逐token尺度乘2，改变反量化结果。",
+      "location": "W8A8投影DynamicQuant/QMM输入",
+      "coverage": [
+        {
+          "row": 10,
+          "type": "reuse"
+        }
+      ],
+      "kind": "现象代理（原归属为复用）",
+      "limits": "不是批内共享scale，库行10主覆盖仍为Batch",
+      "display": "回答对比及命中/恢复证据",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+        "transform": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
+        "fidelity": "现象代理：量化尺度异常。参数名和倍率由负责人定义，黄区原件未保存。主覆盖仍为公共 Batch",
+        "coverage": [
+          {
+            "row": 10,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/9",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "11.faulty_requant_half",
+      "title": "减半后重量化",
+      "description": "按固定变体将输入减半，再执行量化变换。",
+      "location": "W8A8投影DynamicQuant/QMM输入",
+      "coverage": [
+        {
+          "row": 11,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；机理模拟",
+      "limits": "步骤由命名变体定义，不声称恢复黄区遗失的原实现",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+        "transform": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
+        "fidelity": "机理模拟，步骤顺序由负责人指定，黄区原件未保存",
+        "coverage": [
+          {
+            "row": 11,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/10",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row12_lm_head_weight",
+      "title": "词表权重行改写",
+      "description": "改写指定token的lm_head权重行，改变其输出分数。",
+      "location": "lm_head词表权重行",
+      "coverage": [
+        {
+          "row": 12,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "只在词表所属rank写入；不复刻完整映射坍塌根因",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "lm_head词表权重行",
+        "transform": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
+        "fidelity": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
+        "coverage": [
+          {
+            "row": 12,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/11",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row14_int8_token_post",
+      "title": "K缓存INT8 逐token旋转后",
+      "description": "以逐token尺度对写入K缓存的值做INT8量化变换。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV量化变体",
+      "limits": "使用旋转后尺度；仅全注意力层、按页代际恢复",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "KV持久性按请求/页代际恢复",
+        "fidelity": "KV持久性按请求/页代际恢复",
+        "coverage": [
+          {
+            "row": 14,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/12",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row14_int8_head_post",
+      "title": "K缓存INT8 逐head旋转后",
+      "description": "以逐head尺度对写入K缓存的值做INT8量化变换。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV量化变体",
+      "limits": "使用旋转后尺度；仅全注意力层、按页代际恢复",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "KV持久性按请求/页代际恢复",
+        "fidelity": "KV持久性按请求/页代际恢复",
+        "coverage": [
+          {
+            "row": 14,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/13",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row14_fp8_token_post",
+      "title": "K缓存FP8 逐token旋转后",
+      "description": "以逐token尺度对写入K缓存的值做FP8量化变换。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV量化变体",
+      "limits": "使用旋转后尺度；仅全注意力层、按页代际恢复",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "KV持久性按请求/页代际恢复",
+        "fidelity": "KV持久性按请求/页代际恢复",
+        "coverage": [
+          {
+            "row": 14,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/14",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row14_fp8_head_post",
+      "title": "K缓存FP8 逐head旋转后",
+      "description": "以逐head尺度对写入K缓存的值做FP8量化变换。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV量化变体",
+      "limits": "使用旋转后尺度；仅全注意力层、按页代际恢复",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "KV持久性按请求/页代际恢复",
+        "fidelity": "KV持久性按请求/页代际恢复",
+        "coverage": [
+          {
+            "row": 14,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/15",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row14_int8_token_pre_saturating",
+      "title": "K缓存INT8 逐token旋转前尺度饱和",
+      "description": "以逐token尺度对写入K缓存的值做INT8量化变换。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV量化变体",
+      "limits": "尺度取自旋转前；旋转后允许饱和误差；仅全注意力层、按页代际恢复",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "KV持久性按请求/页代际恢复",
+        "fidelity": "KV持久性按请求/页代际恢复",
+        "coverage": [
+          {
+            "row": 14,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/16",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row14_int8_head_pre_saturating",
+      "title": "K缓存INT8 逐head旋转前尺度饱和",
+      "description": "以逐head尺度对写入K缓存的值做INT8量化变换。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV量化变体",
+      "limits": "尺度取自旋转前；旋转后允许饱和误差；仅全注意力层、按页代际恢复",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "KV持久性按请求/页代际恢复",
+        "fidelity": "KV持久性按请求/页代际恢复",
+        "coverage": [
+          {
+            "row": 14,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/17",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row14_fp8_token_pre_saturating",
+      "title": "K缓存FP8 逐token旋转前尺度饱和",
+      "description": "以逐token尺度对写入K缓存的值做FP8量化变换。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV量化变体",
+      "limits": "尺度取自旋转前；旋转后允许饱和误差；仅全注意力层、按页代际恢复",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "KV持久性按请求/页代际恢复",
+        "fidelity": "KV持久性按请求/页代际恢复",
+        "coverage": [
+          {
+            "row": 14,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/18",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row14_fp8_head_pre_saturating",
+      "title": "K缓存FP8 逐head旋转前尺度饱和",
+      "description": "以逐head尺度对写入K缓存的值做FP8量化变换。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV量化变体",
+      "limits": "尺度取自旋转前；旋转后允许饱和误差；仅全注意力层、按页代际恢复",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "KV持久性按请求/页代际恢复",
+        "fidelity": "KV持久性按请求/页代际恢复",
+        "coverage": [
+          {
+            "row": 14,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/19",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "15.alias_detach",
+      "title": "ND视图别名断开",
+      "description": "使Attention输出视图的写入不再更新原base。",
+      "location": "Attention预分配output视图",
+      "coverage": [
+        {
+          "row": 15,
+          "type": "phenomenon"
+        },
+        {
+          "row": 27,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "B档ND语义；不含私有格式触发条件",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "Attention预分配output视图",
+        "transform": "ND别名断开现象；无私有格式触发条件",
+        "fidelity": "ND别名断开现象；无私有格式触发条件",
+        "coverage": [
+          {
+            "row": 15,
+            "type": "phenomenon"
+          },
+          {
+            "row": 27,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/20",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.conv3d_compute_downcast",
+      "title": "Conv3d低精度重算",
+      "description": "使用低精度副本重算真实视觉Conv3d，改变卷积结果。",
+      "location": "视觉真实Conv3d输入/输出",
+      "coverage": [
+        {
+          "row": 16,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；低精度计算",
+      "limits": "必须有真实视觉塔和图片输入；原权重不写入",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "视觉真实Conv3d输入/输出",
+        "transform": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
+        "fidelity": "低精度卷积重算需只读真实输入和权重；Conv2d原语不能直接套3D",
+        "coverage": [
+          {
+            "row": 16,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/21",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "17.spatial_padding",
+      "title": "Conv3d空间padding",
+      "description": "改变视觉Conv3d空间padding，制造边界或位置差异。",
+      "location": "视觉真实Conv3d输入/输出",
+      "coverage": [
+        {
+          "row": 17,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "不等价于ConvTranspose输出高度减2",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "视觉真实Conv3d输入/输出",
+        "transform": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+        "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+        "coverage": [
+          {
+            "row": 17,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/22",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.conv3d_output_gain",
+      "title": "Conv3d输出增益",
+      "description": "将视觉Conv3d输出乘0.75，改变下游视觉特征。",
+      "location": "视觉真实Conv3d输入/输出",
+      "coverage": [
+        {
+          "row": 17,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "只模拟输出误差，不是padding配置根因",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "视觉真实Conv3d输入/输出",
+        "transform": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+        "fidelity": "仅空间位置/边界误差同类现象；不等价于ConvTranspose输出高度减2",
+        "coverage": [
+          {
+            "row": 17,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/23",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "18.api_half",
+      "title": "RMSNorm单元素缩放",
+      "description": "缩放RMSNorm返回值中的单个元素。",
+      "location": "真实RMSNorm返回",
+      "coverage": [
+        {
+          "row": 18,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "不是整体FP16强转，也不是方差档",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "真实RMSNorm返回",
+        "transform": "当前api_half只缩放单元素，非FP16强转原机理",
+        "fidelity": "当前api_half只缩放单元素，非FP16强转原机理",
+        "coverage": [
+          {
+            "row": 18,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/24",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "title": "投影逆序分块累加",
+      "description": "在非量化词表投影上改变分块累加顺序，观察精度差。",
+      "location": "非量化词表投影",
+      "coverage": [
+        {
+          "row": 19,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；命名累加变体",
+      "limits": "有限误差不能证明溢出或原编译融合根因",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "非量化词表投影",
+        "transform": "有限微扰不证明累加顺序改变；实测变体单列",
+        "fidelity": "有限微扰不证明累加顺序改变；实测变体单列",
+        "coverage": [
+          {
+            "row": 19,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/25",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "20.buffer_substitute",
+      "title": "量化输入缓冲替换",
+      "description": "替换真实DynamicQuant输入缓冲内容，改变后续计算。",
+      "location": "DynamicQuant真实输入缓冲",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；内容替换",
+      "limits": "不声称复现内核地址槽错误",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "DynamicQuant真实输入缓冲",
+        "transform": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
+        "fidelity": "输入内容替换；不声称原kernel地址槽错误。降精度为另一能力",
+        "coverage": [
+          {
+            "row": 20,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/26",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform",
+      "title": "Conv3d参数副本默认精度",
+      "description": "将真实Conv3d计算参数副本按默认精度变换后参与计算。",
+      "location": "视觉真实Conv3d输入/输出",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；精度变体",
+      "limits": "原始权重不写入；视觉部署；与输入缓冲替换不同",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "视觉真实Conv3d输入/输出",
+        "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+        "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+        "coverage": [
+          {
+            "row": 20,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/27",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row21_param_perturb",
+      "title": "持久权重量化尺度扰动",
+      "description": "改变投影权重的量化尺度，影响开启期间的读取。",
+      "location": "量化投影持久weight_scale",
+      "coverage": [
+        {
+          "row": 21,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；持久参数变换",
+      "limits": "须走持久区恢复，不能以临时输入恢复代替",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "量化投影持久weight_scale",
+        "transform": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
+        "fidelity": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
+        "coverage": [
+          {
+            "row": 21,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/28",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "22.wrong_row",
+      "title": "旋转编码错行",
+      "description": "让融合旋转编码读取错误的Q/K位置行。",
+      "location": "融合mRoPE的Q/K行",
+      "coverage": [
+        {
+          "row": 22,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；错行代理",
+      "limits": "实际rotary消费者必须存在",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "融合mRoPE的Q/K行",
+        "transform": "错位置行代理；核对真实rotary消费者",
+        "fidelity": "错位置行代理；核对真实rotary消费者",
+        "coverage": [
+          {
+            "row": 22,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/29",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "39.output_proxy",
+      "title": "投影输出非有限值",
+      "description": "把投影输出的有限值改为正无穷，让消费者读取异常值。",
+      "location": "投影BF16 ND输出",
+      "coverage": [
+        {
+          "row": 23,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "不复现baddbmm内部FP16溢出根因",
+      "display": "非有限值与回答变化",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "投影BF16 ND输出",
+        "transform": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
+        "fidelity": "有限值进入消费者前变Inf；不复现baddbmm内部FP16溢出",
+        "coverage": [
+          {
+            "row": 23,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/30",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row24_exponential_noise",
+      "title": "采样指数噪声扰动",
+      "description": "改变真实采样除法使用的指数噪声，随后恢复。",
+      "location": "采样器指数噪声除法",
+      "coverage": [
+        {
+          "row": 24,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；采样变换",
+      "limits": "需要真实采样路径；确定性采样不能冒充随机路径命中",
+      "display": "采样变化",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "采样器指数噪声除法",
+        "transform": "修改真实采样噪声，采样除法读取后恢复",
+        "fidelity": "修改真实采样噪声，采样除法读取后恢复",
+        "coverage": [
+          {
+            "row": 24,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/31",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "26.fia_destination",
+      "title": "FIA目标缓冲扰动",
+      "description": "在FIA的真实目标缓冲处施加输出扰动。",
+      "location": "FIA真实residual目的缓冲",
+      "coverage": [
+        {
+          "row": 26,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "仅fia_destination；不包含residual_stomp",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "FIA真实residual目的缓冲",
+        "transform": "仅fia_destination；residual_stomp保持排除。",
+        "fidelity": "仅fia_destination；residual_stomp保持排除。",
+        "coverage": [
+          {
+            "row": 26,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/32",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "28.fia.query_partition_proxy",
+      "title": "Attention查询分块",
+      "description": "用合法query32分区产生累加或舍入差异。",
+      "location": "full-attention query分区",
+      "coverage": [
+        {
+          "row": 28,
+          "type": "phenomenon"
+        },
+        {
+          "row": 35,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "不复刻原内部分块根因；库行28/35共用",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention query分区",
+        "transform": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+        "fidelity": "合法query32分块引起累加/舍入差异的效果代理；不复刻B8内部切分、不宣称原根因。两行共用一机制。",
+        "coverage": [
+          {
+            "row": 28,
+            "type": "phenomenon"
+          },
+          {
+            "row": 35,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/33",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "18.variance_over4",
+      "title": "归一化方差偏大代理",
+      "description": "按方差偏大4倍对应的固定增益缩小归一化输出。",
+      "location": "真实RMSNorm返回",
+      "coverage": [
+        {
+          "row": 30,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "不实现训练方差错误；对应故障库行30",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "真实RMSNorm返回",
+        "transform": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+        "fidelity": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+        "coverage": [
+          {
+            "row": 30,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/34",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "18.variance_under4",
+      "title": "归一化方差偏小代理",
+      "description": "按方差偏小4倍对应的固定增益放大归一化输出。",
+      "location": "真实RMSNorm返回",
+      "coverage": [
+        {
+          "row": 30,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "不实现训练方差错误；对应故障库行30",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "真实RMSNorm返回",
+        "transform": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+        "fidelity": "固定增益1/sqrt(k)的归一化输出代理；非INTraining训练方差实现",
+        "coverage": [
+          {
+            "row": 30,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/35",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "31.scale_transfer_break",
+      "title": "量化尺度传递断裂",
+      "description": "在真实量化投影边界扰动尺度传递，造成反量化不一致。",
+      "location": "量化投影scale或反量化重算边界",
+      "coverage": [
+        {
+          "row": 31,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；命名尺度变体",
+      "limits": "只使用登记的命名配置，不外推到所有scale路径",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "量化投影scale或反量化重算边界",
+        "transform": "与黄区重量化能力合并，按命名变体登记",
+        "fidelity": "与黄区重量化能力合并，按命名变体登记",
+        "coverage": [
+          {
+            "row": 31,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/36",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "31.dequant_requant_path",
+      "title": "反量化再量化路径",
+      "description": "改变真实投影的反量化再量化计算路径。",
+      "location": "量化投影scale或反量化重算边界",
+      "coverage": [
+        {
+          "row": 31,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；命名计算变体",
+      "limits": "仅登记的W8A8路径适用",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "量化投影scale或反量化重算边界",
+        "transform": "与黄区重量化能力合并，按命名变体登记",
+        "fidelity": "与黄区重量化能力合并，按命名变体登记",
+        "coverage": [
+          {
+            "row": 31,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/37",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "title": "Conv3d输入伪量化",
+      "description": "按E4M3数值范围对Conv3d输入做逐张量对称均匀伪量化。",
+      "location": "视觉真实Conv3d输入/输出",
+      "coverage": [
+        {
+          "row": 32,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；数值代理",
+      "limits": "不是FP8 dtype或原生FP8算子",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "视觉真实Conv3d输入/输出",
+        "transform": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
+        "fidelity": "FP8 E4M3 数值范围的 per-tensor 对称均匀伪量化，不是 FP8 dtype，也不是原生 FP8 算子",
+        "coverage": [
+          {
+            "row": 32,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/38",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.conv3d_internal_recompute",
+      "title": "Conv3d内部低精度重算",
+      "description": "以低精度副本重算视觉卷积输出。",
+      "location": "视觉真实Conv3d输入/输出",
+      "coverage": [
+        {
+          "row": 32,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；计算精度变体",
+      "limits": "与输入cast变体分别记录，不宣称内部硬件故障",
+      "display": "NLL/PPL 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "视觉真实Conv3d输入/输出",
+        "transform": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
+        "fidelity": "输入cast与内部低精度重算须分别记变体；3D/图片待验收",
+        "coverage": [
+          {
+            "row": 32,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/39",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row37_rounding_trunc",
+      "title": "量化舍入截断",
+      "description": "固定输入和尺度，将局部量化舍入改为向零截断。",
+      "location": "W8A8投影DynamicQuant/QMM输入",
+      "coverage": [
+        {
+          "row": 37,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；舍入变体",
+      "limits": "不全局替换torch.round",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "W8A8投影DynamicQuant/QMM输入",
+        "transform": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
+        "fidelity": "固定输入与scale，仅改变局部舍入，不全局替换torch.round",
+        "coverage": [
+          {
+            "row": 37,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/40",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row38_entry_int8",
+      "title": "通信入口INT8误差",
+      "description": "在TP通信入口进行INT8量化变换，观察归约误差。",
+      "location": "TP通信入口",
+      "coverage": [
+        {
+          "row": 38,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；通信入口变体",
+      "limits": "TP2、16token专用部署；与原生HCCL变体分列",
+      "display": "回答对比及命中/恢复证据",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "TP通信入口",
+        "transform": "独立HCCL通道；引用黄区结论",
+        "fidelity": "独立HCCL通道；引用黄区结论",
+        "coverage": [
+          {
+            "row": 38,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/41",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row38_hccl_int8",
+      "title": "原生HCCL INT8归约",
+      "description": "在原生HCCL边界使用INT8归约变体，改变通信数值。",
+      "location": "原生HCCL归约边界",
+      "coverage": [
+        {
+          "row": 38,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；原生通信变体",
+      "limits": "独立通道、全rank一致；16token专用部署",
+      "display": "回答对比及命中/恢复证据",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "原生HCCL归约边界",
+        "transform": "独立HCCL通道；引用黄区结论",
+        "fidelity": "独立HCCL通道；引用黄区结论",
+        "coverage": [
+          {
+            "row": 38,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/42",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "39.matmul_range",
+      "title": "矩阵乘数值范围扰动",
+      "description": "扰动投影计算的数值范围，观察有限误差或非有限结果。",
+      "location": "投影累加输出",
+      "coverage": [
+        {
+          "row": 39,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；范围变体",
+      "limits": "仅非有限实测可支持溢出结论，有限差异只说明精度变化",
+      "display": "数值偏差",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "投影累加输出",
+        "transform": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
+        "fidelity": "需真实非有限结果才覆盖溢出；有限误差只能说明精度损失",
+        "coverage": [
+          {
+            "row": 39,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/43",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row40_in_block",
+      "title": "KV块内错写",
+      "description": "将KV写入错向同块目标槽，保留源槽旧内容。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 40,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV错槽写入",
+      "limits": "后续token可能读到污染；按请求/页代际恢复",
+      "display": "非有限 logits 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "污染在请求后续token生效，释放/重建边界恢复",
+        "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
+        "coverage": [
+          {
+            "row": 40,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/44",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "external.row40_cross_block",
+      "title": "KV跨块错写",
+      "description": "将KV写入错向另一块目标槽，保留源槽旧内容。",
+      "location": "full-attention的真实K/V cache",
+      "coverage": [
+        {
+          "row": 40,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；KV错槽写入",
+      "limits": "不得覆盖已复用页面或后续合法写入",
+      "display": "非有限 logits 与回答对比",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "full-attention的真实K/V cache",
+        "transform": "污染在请求后续token生效，释放/重建边界恢复",
+        "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
+        "coverage": [
+          {
+            "row": 40,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/45",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "41.tail_column",
+      "title": "KV尾列扰动",
+      "description": "改变真实KV写入区域的尾部列，影响后续读取。",
+      "location": "真实KV写入区域",
+      "coverage": [
+        {
+          "row": 41,
+          "type": "phenomenon"
+        }
+      ],
+      "kind": "现象代理",
+      "limits": "依赖已审核Native库、部署和真实消费者",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "真实KV写入区域",
+        "transform": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
+        "fidelity": "负责人本轮明确映射41.tail_column；旧台账41→20作废。",
+        "coverage": [
+          {
+            "row": 41,
+            "type": "phenomenon"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/46",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "title": "Conv3d参数副本4bit",
+      "description": "将真实Conv3d计算参数副本按4bit变换后参与计算。",
+      "location": "视觉真实Conv3d输入/输出",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；精度变体",
+      "limits": "原始权重不写入；视觉部署；与输入缓冲替换不同",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "视觉真实Conv3d输入/输出",
+        "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+        "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+        "coverage": [
+          {
+            "row": 20,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/47",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "title": "Conv3d参数副本2bit",
+      "description": "将真实Conv3d计算参数副本按2bit变换后参与计算。",
+      "location": "视觉真实Conv3d输入/输出",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；精度变体",
+      "limits": "原始权重不写入；视觉部署；与输入缓冲替换不同",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "视觉真实Conv3d输入/输出",
+        "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+        "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+        "coverage": [
+          {
+            "row": 20,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/48",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "title": "Conv3d参数副本FP16",
+      "description": "将真实Conv3d计算参数副本按FP16变换后参与计算。",
+      "location": "视觉真实Conv3d输入/输出",
+      "coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "kind": "复用能力；精度变体",
+      "limits": "原始权重不写入；视觉部署；与输入缓冲替换不同",
+      "display": "NLL / PPL",
+      "display_basis": "库行典型方案；不表示该行全部变体已截图或已复测",
+      "original": {
+        "semantic_role": "视觉真实Conv3d输入/输出",
+        "transform": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+        "fidelity": "真实Conv3d参数副本精度变换，原始权重不写入；独立于20.buffer_substitute",
+        "coverage": [
+          {
+            "row": 20,
+            "type": "reuse"
+          }
+        ]
+      },
+      "source_pointer": "/mechanisms/49",
+      "source_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e"
+    }
+  ]
+}

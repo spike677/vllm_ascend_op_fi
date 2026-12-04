@@ -1,0 +1,11 @@
+[OK] 可用  quant.batch_shared_scale  耗时未提供
+  作用:         让实际decode批次共享尺度，降低部分token的量化分辨率。 复用能力；批内共享scale
+  登记目标:     304 个（非命中）/ 64 层（0–63）/ 库行 10
+  模块:         mlp.down_proj 64 · mlp.gate_up_proj 64 · linear_attn.in_proj_ba 48
+                linear_attn.in_proj_qkvz 48 · linear_attn.out_proj 48 · 其他 32
+  本部署:       正式登记 / Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_batch8_tokens4 / TP2
+  已验证范围:   上下文 1024 / 生成 4 token / 8 序列
+  服务容量:     上下文 8192 / 生成 8190 token / 8 序列；当前请求是否超范围未提供
+  效果/限制:    NLL/PPL或回答；以实际证据为准；B8业务并发；金丝雀串行；单请求批不注入
+  下一步:       dcat "inject quant.batch_shared_scale"
+  详情:       原件未提供机器路径；见样张来源索引
