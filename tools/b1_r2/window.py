@@ -52,7 +52,7 @@ def run(root):
         visual=job['profile']=='vision_deterministic_64_tokens4'
         command+=['--limit-mm-per-prompt',json.dumps(dict(image=int(visual),video=0))]
         if visual:command+=['--mm-processor-cache-gb','0','--mm-encoder-tp-mode','weights','--mm-processor-kwargs','{"min_pixels":4096,"max_pixels":16384}']
-        launch='set -eu\nsource /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\npython -m pip install --no-index --no-deps --no-compile --target /opt/dcat-r2 /release/wheels/*.whl\nexport PYTHONPATH=/opt/dcat-r2\n'
+        launch='set -eu\nunset PYTHONPATH\nsource /usr/local/Ascend/cann/set_env.sh\nunset ASCEND_RT_VISIBLE_DEVICES\npython -m pip install --no-index --no-deps --no-compile --target /opt/dcat-r2 /release/wheels/*.whl\nexport PYTHONPATH=/opt/dcat-r2:${PYTHONPATH:-}\n'
         launch+='python -c '+shlex.quote("import importlib.metadata,json; print('INSTALLED_SOFTWARE='+json.dumps({n:importlib.metadata.version(n) for n in ('vllm','vllm-ascend','torch','torch-npu','demoncatpfi','demoncat-worker-extension')}))")+'\n'
         # The container's vllm console script retains the framework interpreter;
         # PYTHONPATH contains installed product files only.
@@ -97,6 +97,10 @@ def run(root):
         # Deliberately preserve and exercise unrelated legacy duplicate sections.
         old=b'[ai_model_inj]\npath=old-one.sh\n[ai_model_inj]\npath=old-two.sh\n'
         (entry/'cfe.cnf').write_bytes(old+(service/'cfe.cnf').read_bytes());save('READY_RUNNING_DEMOS')
+        listenv=dict(hostenv);listenv['PATH']=str(entry)+':'+str(venv/'bin')+':'+listenv.get('PATH','')
+        listed=subprocess.run([str(entry/'dcat'),'list fault'],env=listenv,capture_output=True,timeout=60)
+        (root/'duplicate-cfe-list.stdout').write_bytes(listed.stdout);(root/'duplicate-cfe-list.stderr').write_bytes(listed.stderr)
+        if listed.returncode:raise ValueError('DUPLICATE_CFE_LIST_FAILED:'+str(listed.returncode))
         results=[]
         for item in job['demos']:
             remain=int(deadline-time.monotonic())

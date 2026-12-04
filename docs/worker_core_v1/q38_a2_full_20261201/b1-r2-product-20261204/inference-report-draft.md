@@ -1,6 +1,6 @@
 # 推理计算故障测试报告（B.1-r2 草稿）
 
-本报告环境统称“测试验收环境”。结果尚未由 r2 实测填充，不沿用 r1 结果作 r2 验收结论。
+本报告环境统称“测试验收环境”。第 7、14、18 行已由 r2 原件审查确认；其余行待本次实测。不沿用 r1 结果作 r2 验收结论。
 
 ## 1.1 测试目的
 
@@ -25,7 +25,7 @@
 | NPU | 物理卡 2、5，Ascend 910B4，各 32768 MiB HBM |
 | 驱动 | npu-smi 25.5.0.b060 |
 | 启动前设备状态 | 两卡 Health=OK，无运行进程；不是注入期间状态证明 |
-| 容器软件 | 待 r2 候选安装后的版本原件补入 |
+| 容器软件 | 当前 r2 启动原件：vLLM 0.26.0、vllm-ascend 0.26.0rc1、torch 2.10.0+cpu、torch-npu 2.10.0.post4、CANN 9.1.0 |
 
 ```mermaid
 flowchart LR
@@ -67,7 +67,7 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 
 ## 2.1 分类结果
 
-所有 r2 用例当前为“未验证”。结果使用“业务连续，推理结果异常”“业务连续，数值偏差”“业务中断”“未验证”。按类别由逐行结果汇总，不把历史通过自动计入。
+当前 3 项完成 r2 原件审查，其他项为“未验证”。结果使用“业务连续，推理结果异常”“业务连续，数值偏差”“业务中断”“未验证”。按类别由逐行结果汇总，不把历史通过自动计入。
 
 ### R02 / external.row2_faulty_requant
 
@@ -151,15 +151,43 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 | 预置条件 | profile=text_1024_tokens4；安装与身份核对通过；无遗留 owner |
 | 测试过程 | show → 基线推理 → baseline → inject → 故障推理 → npu-smi → measure → query → clean → 健康推理 → report → audit |
 | 详细记录 | 见下列七项；待真实原件补入 |
-| 测试结果 | 未验证 |
+| 测试结果 | 业务连续，数值偏差；r2 实测审查通过，截图尚未开始 |
 
 1. 【故障模式】保存 `dcat "show external.module_input_gain"`，待截图。
 2. 【注入命令】保存 `dcat "inject external.module_input_gain"`，待截图。
-3. 【npu-smi info 校验】待注入期间实测，不能以启动前 Health=OK 代替。
-4. 【NPU slog】待按本项起止时间核对；不预填“无相关错误”。
+3. 【npu-smi info 校验】注入期间原件 SHA `9a9da3b967a2bc643487412fc591347485ef7e2669ae986d5a5f5735020fead8`；该时刻两卡 Health=OK，仅代表该瞬间的设备观察。
+4. 【NPU slog】本轮未完成系统 slog 时段检索，不能声称“无相关告警”。API/Worker 日志已随原件保存。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。。
+
+原件审查：[text3-a2-review.json](text3-a2-review.json)。ΔNLL=0.02862421145233061；PPL 比值=1.029037821178877；非有限值=0。原 4 题与 r1 精确比较通过（容差 0）；两 rank hidden/logits 恢复精确，审计四项全零。
+
+回答原件：
+
+**baseline**
+
+```text
+
+
+1, 2, 3
+```
+
+**fault**
+
+```text
+
+
+1, 2, 3
+```
+
+**health**
+
+```text
+
+
+1, 2, 3
+```
 
 ### R09 / external.quant_result_saturation
 
@@ -266,15 +294,45 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 | 预置条件 | profile=text_1024_tokens4；安装与身份核对通过；无遗留 owner |
 | 测试过程 | show → 基线推理 → baseline → inject → 故障推理 → npu-smi → measure → query → clean → 健康推理 → report → audit |
 | 详细记录 | 见下列七项；待真实原件补入 |
-| 测试结果 | 未验证 |
+| 测试结果 | 业务连续，数值偏差；r2 实测审查通过，截图尚未开始 |
 
 1. 【故障模式】保存 `dcat "show external.row14_int8_token_post"`，待截图。
 2. 【注入命令】保存 `dcat "inject external.row14_int8_token_post"`，待截图。
-3. 【npu-smi info 校验】待注入期间实测，不能以启动前 Health=OK 代替。
-4. 【NPU slog】待按本项起止时间核对；不预填“无相关错误”。
+3. 【npu-smi info 校验】注入期间原件 SHA `5ed5e38da6fc54fb6c37cfca12770dafa908a512d343787f6574605dcd646b8e`；该时刻两卡 Health=OK，仅代表该瞬间的设备观察。
+4. 【NPU slog】本轮未完成系统 slog 时段检索，不能声称“无相关告警”。API/Worker 日志已随原件保存。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：NLL / PPL；最终B.1实测本排序题回答未变；原4题NLL/PPL精确匹配历史。不得冒称本题回答异常。。
+
+原件审查：[text3-a2-review.json](text3-a2-review.json)。ΔNLL=-0.08012249440808956；PPL 比值=0.9230032767215296；非有限值=0。原 4 题与 r1 精确比较通过（容差 0）；两 rank hidden/logits 恢复精确，审计四项全零。
+
+回答原件：
+
+**baseline**
+
+```text
+
+
+1, 2, 3
+```
+
+**fault**
+
+```text
+
+
+1, 2, 3
+```
+
+**health**
+
+```text
+
+
+1, 2, 3
+```
+
+本项 NLL 下降，记录为数值偏差，不称为回答退化。
 
 ### R15 / 15.alias_detach
 
@@ -358,15 +416,42 @@ Qwen3.8-27B W8A8，vLLM-Ascend 0.26，TP2。注入侧：Host 侧 dcat 命令，�
 | 预置条件 | profile=text_1024_tokens4；安装与身份核对通过；无遗留 owner |
 | 测试过程 | show → 基线推理 → baseline → inject → 故障推理 → npu-smi → measure → query → clean → 健康推理 → report → audit |
 | 详细记录 | 见下列七项；待真实原件补入 |
-| 测试结果 | 未验证 |
+| 测试结果 | 业务连续，推理结果异常；r2 实测审查通过，截图尚未开始 |
 
 1. 【故障模式】保存 `dcat "show 18.variance_under4"`，待截图。
 2. 【注入命令】保存 `dcat "inject 18.variance_under4"`，待截图。
-3. 【npu-smi info 校验】待注入期间实测，不能以启动前 Health=OK 代替。
-4. 【NPU slog】待按本项起止时间核对；不预填“无相关错误”。
+3. 【npu-smi info 校验】注入期间原件 SHA `df18fb3d1dcb7de0e71a5badfef5be3fd568d8b1d4a7ea88f7f8f1038575dc85`；该时刻两卡 Health=OK，仅代表该瞬间的设备观察。
+4. 【NPU slog】本轮未完成系统 slog 时段检索，不能声称“无相关告警”。API/Worker 日志已随原件保存。
 5. 【DP log】不涉及。
 6. 【BMC 告警】不涉及。
 7. 【业务影响记录】待基线/故障/健康回答、测量 JSON、NLL/PPL 摘要和 clean/audit 原件。展示依据：推理异常与 NLL / PPL；最终B.1排序演示出现乱码，clean后回答精确恢复；原4题数值一致。。
+
+原件审查：[text3-a2-review.json](text3-a2-review.json)。ΔNLL=10.041946491436876；PPL 比值=22970.050436518606；非有限值=0。原 4 题与 r1 精确比较通过（容差 0）；两 rank hidden/logits 恢复精确，审计四项全零。
+
+回答原件：
+
+**baseline**
+
+```text
+
+
+1, 2, 3
+```
+
+**fault**
+
+```text
+ …i�0</IYbr%/>\n} ?_8� a
+uC>|�rary8
+```
+
+**health**
+
+```text
+
+
+1, 2, 3
+```
 
 ### R19 / external.row19_bf16_reverse_splitk
 
