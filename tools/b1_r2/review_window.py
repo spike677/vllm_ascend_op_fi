@@ -8,6 +8,8 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def review(root,r1=None):
     root=Path(root);summary=load(root/'summary.json')
     assert summary['status']=='PASSED_AWAIT_INDEPENDENT_REVIEW' and summary['isolation_removed'] is True,'WINDOW_NOT_CLOSED'
+    manifest=load(root/'source/manifest.json')
+    optional=[v['sha256'] for n,v in manifest.items() if n.startswith('wheels/dcatpfi_effect-') and n.endswith('.whl')];assert len(optional)==1
     from dcatpfi_effect.comparison import exact_validation
     from dcatpfi_effect._vendor.effect_offline_summary import summarize
     closed=[]
@@ -23,7 +25,11 @@ def review(root,r1=None):
             assert counts['observed']>=counts['eligible'] and counts['eligible']==counts['attempted']==counts['applied']==counts['consumed']==counts['restored']
             assert counts['failed']==0 and counts['changed']<=counts['applied']
             assert counts['eligible']>0 or call['session']=='external.row12_lm_head_weight'
-        assert reply['detach']['evidence_archive']['sha256']
+        archive=reply['detach']['evidence_archive']
+        relative=archive['path'].split('/service/',1)[1]
+        archive_path=root/'service'/relative
+        assert archive_path.resolve().is_relative_to((root/'service').resolve())
+        assert archive_path.stat().st_size==archive['bytes'] and sha(archive_path)==archive['sha256'],'CLOSURE_ARCHIVE_BYTES_CHANGED'
         closed.append(dict(mechanism=call['session'],ranks=status['ranks'],archive=reply['detach']['evidence_archive']))
     assert len(closed)==len(summary['job']['demos']),'CLOSURE_COUNT_MISMATCH'
     results=[]
@@ -65,7 +71,7 @@ def review(root,r1=None):
                 value.update(r1_comparison=comparison,r1_original_sha256=sha(matches[0]),r1_hidden_exact=True)
         results.append(value)
     assert len(results)==len(summary['job']['demos'])
-    return dict(status='PASSED',source_commit=summary['job']['source_commit'],implementation_sha256=summary['job']['implementation_sha256'],
+    return dict(status='PASSED',optional_wheel_sha256=optional[0],source_commit=summary['job']['source_commit'],implementation_sha256=summary['job']['implementation_sha256'],
                 summary_sha256=sha(root/'summary.json'),rows=results,closures=closed,qualification_granted=False,
                 scope='A2_QWEN38_TP2_R2_DEMONSTRATION')
 

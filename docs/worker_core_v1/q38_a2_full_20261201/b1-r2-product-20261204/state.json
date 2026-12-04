@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T05:21:39.879010+00:00",
+  "updated_at": "2026-12-04T05:40:07.832201+00:00",
   "status": "A2_RUNNING",
   "base": "22cfe896",
   "approved_changes": [
@@ -28,7 +28,7 @@
   "r1_manual_service": "STOPPED_AUDIT_ZERO_ISOLATION_REMOVED",
   "screenshots": "PAUSED_UNTIL_R2",
   "cpu": {
-    "tests": 804,
+    "tests": 810,
     "skipped": 2,
     "failures": 0
   },
@@ -37,10 +37,10 @@
     "kind": "text",
     "implementation_sha256": "68dd508f70592947145a103f0ab13ecb4a1b88082f1578a368a86b3e189f2c3d",
     "runtime_sha256": "a509c45522f23be2a6bf6eff5cb97eb78afb5e8202c619645dfb9ad4f7bff6b8",
-    "archive_sha256": "04c0a77ce0b858e1f157152ccdcdef35c6393b2ad1770c0358926e3b2c62b90f",
+    "archive_sha256": "b765a11f7732c8a0f6645ca99d66a0f06e45f77c99d0db9b77ff27fc038d80b5",
     "source_commit": "ee95b4f0b8255f7b2e8d10517f80788f5bc95cb6",
-    "root": "/home/dcat-q38-full-20261201/r2-text-1796361708426028539",
-    "pid": 496148
+    "root": "/home/dcat-q38-full-20261201/r2-text-1796362797589852893",
+    "pid": 618735
   },
   "source_commit": "ee95b4f0b8255f7b2e8d10517f80788f5bc95cb6",
   "no_device_install": "PASSED_494_FILES",
@@ -88,9 +88,23 @@
       "pid": 431370,
       "cause": "Full dcat list exceeded the tool 60-second wait budget",
       "isolation_removed": true
+    },
+    {
+      "status": "FAILED_MEASUREMENT_API_SERIALIZATION",
+      "kind": "text",
+      "implementation_sha256": "68dd508f70592947145a103f0ab13ecb4a1b88082f1578a368a86b3e189f2c3d",
+      "runtime_sha256": "a509c45522f23be2a6bf6eff5cb97eb78afb5e8202c619645dfb9ad4f7bff6b8",
+      "archive_sha256": "04c0a77ce0b858e1f157152ccdcdef35c6393b2ad1770c0358926e3b2c62b90f",
+      "source_commit": "ee95b4f0b8255f7b2e8d10517f80788f5bc95cb6",
+      "root": "/home/dcat-q38-full-20261201/r2-text-1796361708426028539",
+      "pid": 496148,
+      "isolation_removed": true,
+      "service_stopped": true,
+      "cause": "Unused API logprobs contained NaN and HTTP serialization returned 400; standard clean refused recovery_required, service isolated and stopped",
+      "original_archive_sha256": "a021108db8b540c65359b9ae51527b40049541d0d46623360cd367bce4eb538f"
     }
   ],
-  "remote_phase": "TEXT_RETRY_STARTING",
+  "remote_phase": "ROW40_FINAL_OPTIONAL_VALIDATION",
   "remote_updated_utc": "2026-12-04T04:27:22.642801+00:00",
   "actual_demos": [
     {
@@ -110,5 +124,8 @@
     "shell_blocks_syntax_passed": 396
   },
   "text3_review": "PASSED_EXACT_R1_ZERO_TOLERANCE",
-  "visual_review": "PASSED_NINE_VARIANTS"
+  "visual_review": "PASSED_NINE_VARIANTS",
+  "optional_source_commit": "78cc352de54c1276678532fc87b356e87c9ea088",
+  "optional_wheel_sha256": "a9b8a5e87ca63dd9bd99f4eed25334d30cdf6f61d522fe518b97d2d083e387df",
+  "final_evidence_rule": "All final measurement reviews must use the same optional wheel; old successful product evidence retained but repeated for the final optional wheel."
 }

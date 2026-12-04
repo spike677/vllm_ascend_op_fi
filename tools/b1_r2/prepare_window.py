@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 RELEASE=ROOT/'releases/blue-q38-a2-v1-p5-b1-20261203'
 DOC=ROOT/'docs/worker_core_v1/q38_a2_full_20261201/b1-r2-product-20261204'
 
-def prepare(candidate,optional,install,cpu,kind,output):
+def prepare(candidate,optional,install,cpu,kind,output,only_rows=None):
     candidate,optional,install,cpu,output=map(Path,(candidate,optional,install,cpu,output))
     sys.path[:0]=[str(ROOT),str(ROOT/'experiments/q38_a2_full_20261201')]
     from freeze_candidate import build
@@ -29,9 +29,13 @@ def prepare(candidate,optional,install,cpu,kind,output):
     if kind=='visual':
         from tools.b1_r2.visual_template import VISUAL_NAMES
         demos=[dict(row=next((r['row'] for r in demos if r['mechanism']==n),0),mechanism=n) for n in sorted(VISUAL_NAMES)]
+    if only_rows is not None:
+        wanted={int(v) for v in only_rows.split(',')}
+        demos=[r for r in demos if r['row'] in wanted]
+        if {r['row'] for r in demos}!=wanted:raise ValueError('EXPLICIT_DEMO_ROWS_NOT_IN_PROFILE')
     # Two library rows may intentionally share one variant and one test.
     names=list(dict.fromkeys(r['mechanism'] for r in demos))
-    job=dict(kind=kind,profile=profile,mechanisms=names,demos=demos,source_commit=proof['source_commit'],implementation_sha256=proof['implementation_sha256'])
+    job=dict(kind=kind,profile=profile,mechanisms=names,demos=demos,source_commit=proof['source_commit'],implementation_sha256=proof['implementation_sha256'],optional_wheel_sha256=hashlib.sha256(optional.read_bytes()).hexdigest())
     files={'formal-registry.json':(json.dumps(reference,indent=2)+'\n').encode(),
            'provenance.json':(json.dumps(proof,indent=2)+'\n').encode(),
            'job.json':(json.dumps(job,indent=2)+'\n').encode(),
@@ -90,5 +94,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--output',required=True);p.add_argument('--launch',action='store_true')
     for n in ('candidate','optional','install','cpu'):p.add_argument('--'+n)
     p.add_argument('--kind',choices=('text3','text','visual','batch','8k','communication'))
+    p.add_argument('--only-rows')
     a=vars(p.parse_args());go=a.pop('launch')
     print(json.dumps(launch(a['output']) if go else prepare(**a)))

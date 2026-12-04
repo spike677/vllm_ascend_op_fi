@@ -10,6 +10,8 @@ def build(review_paths,output):
     assert reviews and all(r['status']=='PASSED' for r in reviews),'ALL_ORIGINAL_REVIEWS_MUST_PASS'
     identities={(r['source_commit'],r['implementation_sha256']) for r in reviews};assert len(identities)==1,'MIXED_PRODUCT_IDENTITIES'
     source,implementation=identities.pop()
+    effects={r.get('optional_wheel_sha256') for r in reviews};assert len(effects)==1 and None not in effects,'FINAL_MEASUREMENT_WHEEL_IDENTITY_MUST_MATCH'
+    effect_sha=effects.pop()
     expected=[r for r in json.loads((ROOT/'releases/yellow-handoff/p5-b1/demo/typical-rows.json').read_bytes())['rows'] if r.get('mechanism')]
     actual={(r['row'],r['mechanism']):r for review in reviews for r in review['rows']}
     missing=[(r['row'],r['mechanism']) for r in expected if (r['row'],r['mechanism']) not in actual]
@@ -32,7 +34,8 @@ def build(review_paths,output):
         candidate_file=candidate/name
         if candidate_file.is_file():assert sha(candidate_file)==digest,('INSTALLED_CANDIDATE_CHANGED',name)
     shutil.copytree(candidate,out/'candidate');shutil.copytree(candidate/'wheels',out/'wheels')
-    shutil.copytree(ROOT/'experiments/q38_a2_full_20261201/evidence/b1-r2-optional-final',out/'optional')
+    shutil.copytree(ROOT/'.codex-tmp/r2opt2',out/'optional')
+    optional_wheels=list((out/'optional').glob('*.whl'));assert len(optional_wheels)==1 and sha(optional_wheels[0])==effect_sha
     shutil.copytree(ROOT/'releases/blue-q38-a2-v1-p5-b1-20261203/native',out/'native')
     (out/'registration').mkdir();shutil.copyfile(ROOT/'.codex-tmp/b1-r2/visual-final-02/formal-registry.json',out/'registration/formal-registry.json')
     registry=json.loads((out/'registration/formal-registry.json').read_bytes());assert registry['implementation_sha256']==implementation
@@ -58,7 +61,18 @@ def build(review_paths,output):
     (out/'host-entry').mkdir()
     wrapper='#!/bin/sh\nexec /opt/dcatpfi-r2/venv/bin/python -m dcatpfi_tools.registry "$@"\n'
     (out/'host-entry/dcatpfi-registry').write_text(wrapper,newline='\n')
-    (out/'demo/demo.sh').write_text('#!/bin/sh\nset -eu\nHERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec /opt/dcatpfi-r2/venv/bin/python "$HERE/demo.py" "$@"\n',newline='\n')
+    simulator='#!/opt/dcatpfi-r2/venv/bin/python\nimport sys\nfrom pathlib import Path\nfrom dcatpfi_tools.legacy_entry import main\nraise SystemExit(main([str(Path(__file__).with_name("cfe.cnf")), *sys.argv[1:]]))\n'
+    (out/'host-entry/dcat').write_text(simulator,newline='\n')
+    shutil.copyfile(out/'demo/registered.cfe',out/'host-entry/cfe.cnf')
+    demo_script="""#!/bin/sh
+set -eu
+[ "$#" -eq 1 ] || { echo 'usage: demo.sh <library-row>' >&2; exit 2; }
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec /opt/dcatpfi-r2/venv/bin/python "$HERE/demo.py" "$1" \
+  --entry /opt/tool_0113_r2/dcat/dcat --python /opt/dcatpfi-r2/venv/bin/python \
+  --output "/opt/dcatpfi-r2/evidence/demo-row$1-$(date +%s)"
+"""
+    (out/'demo/demo.sh').write_text(demo_script,newline='\n')
     for action in ('host_setup','rollback'):
         header="""#!/bin/sh
 set -eu
@@ -80,7 +94,7 @@ fi
     for p in out.rglob('*'):
         if p.is_file() and p.suffix in ('.sh',):p.chmod(0o755)
     files=[dict(path=p.relative_to(out).as_posix(),bytes=p.stat().st_size,sha256=sha(p)) for p in sorted(out.rglob('*')) if p.is_file()]
-    manifest=dict(status='P5_B1_R2_VERIFIED',tag=TAG,source_commit=source,implementation_sha256=implementation,runtime_sha256=registry['runtime_sha256'],rows=31,visual_variants=9,files=files,qualification='A2 only; no new A3 registration',notes=['Screenshots require owner confirmation.','Restart host_setup.sh; validate Yellow ELF T1/T2 with legacy duplicate CFE.'])
+    manifest=dict(status='P5_B1_R2_VERIFIED',tag=TAG,source_commit=source,implementation_sha256=implementation,runtime_sha256=registry['runtime_sha256'],optional_wheel_sha256=effect_sha,optional_source_commit=json.loads((out/'optional/build.json').read_bytes())['source_commit'],rows=31,visual_variants=9,files=files,qualification='A2 only; no new A3 registration',notes=['Screenshots require owner confirmation.','Restart host_setup.sh; validate Yellow ELF T1/T2 with legacy duplicate CFE.'])
     (out/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     (out/'SHA256SUMS').write_text(''.join(x['sha256']+'  '+x['path']+'\n' for x in files)+sha(out/'manifest.json')+'  manifest.json\n')
     archive=out.with_suffix('.zip')
