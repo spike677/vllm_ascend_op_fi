@@ -14,6 +14,27 @@ class MeasurementFailure(RuntimeError):
         super().__init__('EFFECT_MEASUREMENT_FAILED')
 
 
+def observed_logical_request(workers, prompt):
+    """Join to actual processed inputs, including image content identities.
+
+    Equal text with multiple images is ambiguous and is rejected. The current
+    deployment uses one pinned image; never fabricate an empty image identity.
+    """
+    if sorted(w.get('rank') for w in workers)!=[0,1]:
+        raise ValueError('EFFECT_API_PROMPT_TWO_RANKS_REQUIRED')
+    selected=[]
+    for worker in workers:
+        matches=[(key,value) for key,value in worker.get('references',{}).items()
+                 if value.get('prompt_token_ids')==prompt]
+        if len(matches)!=1:raise ValueError('EFFECT_API_PROMPT_IMAGE_JOIN_AMBIGUOUS')
+        key,value=matches[0]
+        expected=hashlib.sha256(canonical(dict(prompt=prompt,images=value['image_identifiers']))).hexdigest()
+        if key!=expected:raise ValueError('EFFECT_API_PROMPT_IMAGE_SHA_MISMATCH')
+        selected.append(key)
+    if len(set(selected))!=1:raise ValueError('EFFECT_API_PROMPT_IMAGE_RANK_MISMATCH')
+    return selected[0]
+
+
 class MeasurementSession:
     """Deployment callbacks only; no enable/disable/detach/permit operations.
 
@@ -150,7 +171,7 @@ class MeasurementSession:
         for q,a,b in zip(trace['questions']['questions'],trace['replies']['baseline'],trace['replies']['fault']):
             prompt=a.get('prompt_token_ids')
             if not prompt or prompt!=b.get('prompt_token_ids'):raise ValueError('EFFECT_API_PROMPT_TOKEN_JOIN_REQUIRED')
-            logical=hashlib.sha256(canonical(dict(prompt=prompt,images=[]))).hexdigest()
+            logical=observed_logical_request(trace['workers'],prompt)
             answers.append(dict(question_id=q['id'],logical_request=logical,base_text=a['text'],fault_text=b['text'],
                                 answer_review=answer_review(b['text'],q['expected_answer'],b.get('finish_reason'))))
         record=assemble(mechanism=trace['mechanism'],owner=trace['owner'],implementation_sha256=self.implementation,

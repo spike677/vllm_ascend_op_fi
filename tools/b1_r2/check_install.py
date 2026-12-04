@@ -7,7 +7,7 @@ REPO=Path(__file__).resolve().parents[2]
 
 def run(candidate,optional,output):
     candidate,optional,output=map(Path,(candidate,optional,output))
-    files={p.relative_to(candidate).as_posix():p.read_bytes() for p in candidate.rglob('*') if p.is_file() and p.name!='source.zip'}
+    files={p.relative_to(candidate).as_posix():p.read_bytes() for p in candidate.rglob('*') if p.is_file()}
     files['optional/'+optional.name]=optional.read_bytes()
     files['check_install.py']=(REPO/'tools/check_q38_candidate_install.py').read_bytes()
     files['typical-rows.json']=(REPO/'releases/yellow-handoff/p5-b1/demo/typical-rows.json').read_bytes()

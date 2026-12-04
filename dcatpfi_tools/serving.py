@@ -129,7 +129,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                     scope=(client.request({'tokens':tokens}) if isinstance(client,PersistentProductClient) else client.request()) if client else contextlib.nullcontext()
                     with scope:response=send(prompt,payload)
                 if self.headers.get('Accept')=='text/plain':
-                    raw=response['choices'][0]['text'].encode('utf8')
+                    raw='\n'.join(choice['text'] for choice in response['choices']).encode('utf8')
                     self.send_response(200);self.send_header('Content-Type','text/plain; charset=utf-8')
                     self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
                 else:self.send_json(200,response)
