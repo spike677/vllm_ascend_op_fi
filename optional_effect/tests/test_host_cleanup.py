@@ -65,5 +65,28 @@ class HostCleanup(unittest.TestCase):
         self.assertEqual(events,previous)
         self.assertEqual(session.abort(principal='trusted')['status'],'MEASUREMENT_CLOSED')
 
+    def test_nan_api_logprobs_are_not_requested_or_used_for_measurement(self):
+        import json
+        session,state,events=self.fixture()
+        calls=[]
+        def send(client,question,sampling):
+            calls.append((state['phase'],dict(sampling)))
+            if sampling.get('logprobs') is not None:
+                # Exact failure at the HTTP response serialization boundary.
+                json.dumps({'logprobs':[float('nan')]},allow_nan=False)
+            return dict(text='!',prompt_token_ids=[1])
+        session.send=send
+        session.command('baseline','18.api_half',principal='trusted')
+        state['enabled']=True
+        self.assertEqual(session.command('measure','18.api_half',principal='trusted')['status'],'FAULT_COMPLETE')
+        self.assertTrue(state['enabled'])
+        state['enabled']=False
+        with patch.object(session,'_assemble',return_value={'status':'MEASURED'}):
+            session.command('report','18.api_half',principal='trusted')
+        self.assertEqual(len(calls),24)
+        self.assertEqual({phase for phase,_ in calls},{'baseline','repeat1','fault','fault_tf','off','health'})
+        self.assertTrue(all(sampling==dict(temperature=0,seed=42,max_tokens=4,logprobs=None) for _,sampling in calls))
+        self.assertIsNone(session.pending)
+
     def test_old_run_command_is_absent(self):
         self.assertFalse(hasattr(MeasurementSession,'run'))

@@ -81,7 +81,10 @@ class MeasurementSession:
 
     def _phase(self,trace,client,name):
         self._rpc(trace,'begin',dict(phase=name,teacher_forcing=name=='fault_tf'))
-        sampling=dict(temperature=0,seed=42,max_tokens=4,logprobs=None if name=='fault_tf' else 5)
+        # NLL/PPL and nonfinite evidence come from full Worker logits. API
+        # logprobs are unused and NaN there makes an otherwise completed
+        # inference response impossible to serialize as JSON.
+        sampling=dict(temperature=0,seed=42,max_tokens=4,logprobs=None)
         replies=[self.send(client,q,dict(sampling)) for q in trace['questions']['questions']]
         trace['replies'][name]=replies
         rows=self._rpc(trace,'end')
