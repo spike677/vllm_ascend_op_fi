@@ -19,3 +19,7 @@
 详细索引：[HANDOFF-INDEX.json](p5-b1-r2/HANDOFF-INDEX.json)。截图启动仍需负责人确认。
 
 截图命令以 manual/ 的标准 JSON curl 为准；不使用自动 demo.sh 的 text/plain。先读 r2-use-constraints.md；第23/39行效果及代理口径见 r2-report-boundaries.md。v1.1 仅为计划；并发后果验证须等全部截图完成，另开实例。
+
+## 手动启动勘误与实跑
+
+[r2启动补充](p5-b1-r2-startup-20261204/README.md)：完整手动链已验证，23机制AVAILABLE、两rank初始审计归零，服务留给负责人截图。已发布ZIP不变；启动文档以本补充为准，黄区从r2 host_setup.sh重新开始。

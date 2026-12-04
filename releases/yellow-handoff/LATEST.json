@@ -8,12 +8,14 @@
   "kit_path": "releases/yellow-handoff/p5-b1-r2/yellow-kit.zip",
   "kit_sha256": "23d177ac43b7cefdf22a15e58704dbd93287742688008bee5663576a437b56ec",
   "plan_path": "releases/yellow-handoff/p5-b1-r2/yellow-plan.md",
-  "updated_at": "2026-12-04T16:20:05.826202+08:00",
+  "updated_at": "2026-12-04T16:51:32.770433+08:00",
   "notes": [
     "黄区从本版 tools/host_setup.sh 重新开始；重点检查 T1、T2 在旧重复 CFE 下的现场 ELF list/按名调用。",
     "使用安装包中的固定 DemonCATWorkerExtension 和显式 vLLM 命令；不要复用 r1 的实验扩展启动脚本。",
     "7/14/18 与 r1 精确一致、视觉九项和第40行通过；B8 两处接线已修复并经正式 dcat 入口通过，8K/通信含独立窗口原件，逐项结果见报告。其余文本项待负责人手动实跑，不宣称31行全部通过；A2证据不等同A3资格。",
-    "截图版本已冻结但尚未启动，等待负责人确认；机制和Native字节不变。",
-    "截图使用 manual/ 标准 JSON curl；第39行为数值偏差，第23行非有限值且NLL/PPL不可定义，代理类用例显式标注。v1.1与截图后的并发验证未执行。"
-  ]
+    "负责人已确认并在蓝区按手动命令启动文本截图服务；机制和Native字节不变。",
+    "截图使用 manual/ 标准 JSON curl；第39行为数值偏差，第23行非有限值且NLL/PPL不可定义，代理类用例显式标注。v1.1与截图后的并发验证未执行。",
+    "启动步骤勘误与手动命令以p5-b1-r2-startup-20261204为准：完整docker run、实际manifest SHA、标准JSON和实际socket。已发布ZIP/标签/截图冻结文件不变；黄区仍从r2 host_setup.sh重新开始。"
+  ],
+  "documentation_supplement_path": "releases/yellow-handoff/p5-b1-r2-startup-20261204"
 }
