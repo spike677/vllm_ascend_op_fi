@@ -46,3 +46,10 @@ class DisplayTests(unittest.TestCase):
   self.assertIn('UNKNOWN',' '.join(summary('status',v)));self.assertIn('历史原件无来源字段',' '.join(summary('status',v)))
  def test_marker_missing_refused(self):
   with self.assertRaises(ValueError):read_saved_output('{"exit_code":0}')
+
+ def test_full_audit_is_on_disk_not_in_control_reply(self):
+  import hashlib
+  with tempfile.TemporaryDirectory() as d:
+   o=Observations(d);value={'ranks':[dict(rank=r,leases=0,owners=0,bindings=0,wrappers=0,details='x'*300000) for r in (0,1)],'formal':[]}
+   view=o.archive_audit(value);raw=Path(view['original']['path']).read_bytes()
+   self.assertEqual(json.loads(raw),value);self.assertEqual(hashlib.sha256(raw).hexdigest(),view['original']['sha256']);self.assertLess(len(json.dumps(view)),2048)

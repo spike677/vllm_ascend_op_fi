@@ -100,7 +100,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                         result=session.dispatch(value,principal=0)
                     result['presentation']=observations.view(name,clients[name])
                     if action=='disable' and result.get('exit_code')==0:
-                        try:result['audit']=dict(ranks=suite('audit'),formal=suite('formal_audit'))
+                        try:result['audit']=observations.archive_audit(dict(ranks=suite('audit'),formal=suite('formal_audit')))
                         except Exception as error:result['audit_error']=str(error)
                     observations.event('控制结束:'+str(action),exit_code=result.get('exit_code'))
                     raw=(json.dumps(dict(session=name,request=value,response=result),ensure_ascii=False)+'\n').encode()

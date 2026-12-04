@@ -29,3 +29,11 @@ class Observations:
         with self.lock:counts=dict(self.counts[name]) if name in self.counts else None
         return dict(request_counts=counts,request_count_basis='completed choices by host origin in current enable cycle',
                     owner=client.identity.owner,generation=getattr(client.identity,'generation',None))
+
+    def archive_audit(self,value):
+        import hashlib,uuid,os
+        path=self.root/('audit-'+uuid.uuid4().hex+'.json')
+        raw=(json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False)+'\n').encode()
+        with path.open('xb') as f:f.write(raw);f.flush();os.fsync(f.fileno())
+        ranks=[{k:r.get(k) for k in ('rank','leases','owners','bindings','wrappers')} for r in value.get('ranks',[])]
+        return dict(ranks=ranks,original=dict(path=str(path),sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw)))
