@@ -46,6 +46,11 @@ class DisplayTests(unittest.TestCase):
   self.assertIn('UNKNOWN',' '.join(summary('status',v)));self.assertIn('历史原件无来源字段',' '.join(summary('status',v)))
  def test_marker_missing_refused(self):
   with self.assertRaises(ValueError):read_saved_output('{"exit_code":0}')
+ def test_list_uses_deployment_profile_not_named_candidate_profile(self):
+  value={'session':{'candidates':[{'profile':'18.variance_under4'}]},'groups':{},'deployment_profile':'text_1024_tokens4'}
+  self.assertIn('profile=text_1024_tokens4',summary('list',value)[0])
+  del value['deployment_profile']
+  self.assertIn('未知',summary('list',value)[0]);self.assertNotIn('18.variance_under4',summary('list',value)[0])
 
  def test_full_audit_is_on_disk_not_in_control_reply(self):
   import hashlib

@@ -20,8 +20,8 @@ def _summary(action,value):
     if action=='list':
         session=value.get('session') or {}; rows=[r for g in value.get('groups',{}).values() for r in g]
         ok=sum(r.get('applicability')=='AVAILABLE' for r in rows)
-        profiles=sorted({r.get('profile','未知') for r in session.get('candidates',[])})
-        return ['部署：'+str(session.get('session_name','未连接'))+' profile='+','.join(profiles),f'可用 {ok} / 受限 {len(rows)-ok}']+[r['mechanism']+' '+r.get('applicability','UNKNOWN') for r in rows]
+        profile=value.get('deployment_profile') or '未知（旧原件未记录部署 profile）'
+        return ['部署：'+str(session.get('session_name','未连接'))+' profile='+profile,f'可用 {ok} / 受限 {len(rows)-ok}']+[r['mechanism']+' '+r.get('applicability','UNKNOWN') for r in rows]
     if action=='show':
         record=value.get('registration') or {};session=value.get('session') or {}
         return ['机制：'+str(name),'本部署：'+str(record.get('implementation_status','无记录'))+' / '+str(value.get('applicability','UNKNOWN')),

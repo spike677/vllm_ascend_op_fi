@@ -68,7 +68,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                        or not r.get('admission_record_sha256') for r in rows)):
             raise ValueError('B1_CAPABILITIES_ENVIRONMENT_FAILED:'+name+':'+json.dumps(rows))
     entries=frontend_entries(document,caps,scenario)
-    (root/'frontend-l3.json').write_text(json.dumps(dict(records=entries),indent=2)+'\n')
+    (root/'frontend-l3.json').write_text(json.dumps(dict(records=entries,deployment_profile=profile),indent=2)+'\n')
     # CFE is syntax only; unverified test uses the real reference name set, while
     # live session projection makes the qualification decision.
     source_entries=[r['l3'] for r in document['records']]

@@ -110,7 +110,7 @@ def _run(argv=None):
                 if a.class_id and m['class_id']!=a.class_id:continue
                 if a.row and a.row not in [r['row'] for r in m['coverage']]:continue
                 groups.setdefault(m['class_id'],[]).append(dict(m,record=record,**deployment_view(record)))
-            output(dict(session=s,groups=groups,exit_code=0))
+            output(dict(session=s,groups=groups,deployment_profile=l3.get('deployment_profile'),exit_code=0))
             return 0
         meta=resolve(a.mechanism,metadata,available if s else None) if a.mechanism else None
         if a.action=='show':
