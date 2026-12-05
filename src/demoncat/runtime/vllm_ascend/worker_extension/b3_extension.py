@@ -45,6 +45,14 @@ class B3Extension:
             elif action=='status':value=runtime.status()
             elif action=='audit':value=runtime.audit()
             elif action=='evidence':value=runtime.evidence(payload.get('request_id'))
+            elif action=='frames':
+                if set(payload)!={'cursor','limit'} or runtime.frame_evidence is None:
+                    raise ValueError('B3_FRAME_EVIDENCE_NOT_AVAILABLE')
+                value=runtime.frame_evidence.page(**payload)
+            elif action=='acceptance_trace':
+                if set(payload)!={'cursor','limit'} or runtime.acceptance_trace is None:
+                    raise ValueError('B3_ACCEPTANCE_TRACE_NOT_AVAILABLE')
+                value=runtime.acceptance_trace.page(**payload)
             elif action=='score':
                 if set(payload)!={'request_id','position','token_id'}:raise ValueError('B3_SCORE_FIXED_FIELDS_REQUIRED')
                 value=runtime.score(**payload)

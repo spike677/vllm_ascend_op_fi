@@ -3,6 +3,7 @@ import unittest
 import torch
 from fault_injection.b3.quant import QuantMode
 from fault_injection.b3.primitives import activation_quant
+from fault_injection.b3.runtime import Consumption
 
 
 @torch.library.custom_op('b3_quanttest::npu_dynamic_quant',mutates_args=())
@@ -17,7 +18,28 @@ def qmm(x1:torch.Tensor,x2:torch.Tensor,scale:torch.Tensor,pertoken_scale:torch.
     return ((x1.float()@x2.float())*scale.reshape(1,-1)*pertoken_scale.reshape(-1,1)).to(torch.bfloat16)
 
 
+@torch.library.custom_op('b3_quanttest::gdn_core',mutates_args=('out',))
+def gdn_core(b:torch.Tensor,a:torch.Tensor,out:torch.Tensor)->None:
+    out.copy_(b+a)
+
+
 class QuantTests(unittest.TestCase):
+    def test_qmm_ba_split_copies_reach_real_mutating_consumer(self):
+        for tokens in (1,8):
+            x=torch.ones((tokens,64),dtype=torch.bfloat16)
+            w=torch.ones((64,8),dtype=torch.int8);ws=torch.ones(8)
+            r=types.SimpleNamespace(recipe={'handler':'accumulation_range'},indices={'site':0},
+                counts=torch.zeros((1,3),dtype=torch.int64),pending={},request_ids=['one'],failure=None,
+                weight_pointers={},kv_pointers={},kv_ledger=None)
+            with Consumption(r):
+                with QuantMode(r,'site',x):
+                    q,s=dynamic_quant(x);ba=qmm(q,w,ws,s)
+                b,a=ba.chunk(2,dim=-1);b=b.contiguous();a=a.contiguous()
+                out=torch.empty_like(b);gdn_core(b,a,out)
+            self.assertEqual(int(r.counts[0,1]),1)
+            self.assertFalse(r.pending)
+            self.assertIsNone(r.failure)
+
     def test_real_pair_private_parameters_and_all_modes(self):
         x=torch.tensor([[-4.,-1.,.5,7.],[2.,3.,-5.,1.]],dtype=torch.bfloat16)
         w=torch.tensor([[1,2],[3,4],[-1,2],[3,-2]],dtype=torch.int8);ws=torch.tensor([.2,.4])

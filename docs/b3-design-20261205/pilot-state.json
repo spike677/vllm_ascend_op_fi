@@ -18,10 +18,10 @@
     "phase": "READY",
     "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
     "queue_phase": "RUNNING",
-    "current_item": "generic.kv.bitflip_sign"
+    "current_item": "b3.row2.weight_bit_corruption"
   },
   "published": false,
-  "updated_utc": "2026-12-05T17:57:12.034886+00:00",
+  "updated_utc": "2026-12-05T18:35:11.391815+00:00",
   "no_device": "C04_PASSED_ACTUAL_WORKER_IMPORT_IN_A2_PREFLIGHT",
   "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
   "remote_upload_authorized": true,
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "完成通用权重、KV、logits代表；随后构建c05复测CFE启动耗时和独立测量，铺开其余文本项",
+  "next_step": "c04继续独立文本项；修复消费者取证；c05上传授权待答复；03:20前在项边界收尾w12",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -222,15 +222,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "量化scheme输入/256；CPU消费路径；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.080662332940847,
+        "clean_seconds": 8.080838426947594,
+        "inject_control_seconds": 0.014400012791156769,
+        "clean_control_seconds": 0.0105210873298347,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.6615888149417475,
+        "fault_tokens_per_second": 1.9325952440752812
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F05"
+      "id": "F05",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row7_projection_input_loss/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row7.mlp_contribution_loss",
@@ -240,15 +256,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "全部MLP输出私有置零；已接线；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.876191203016788,
+        "clean_seconds": 8.051969217136502,
+        "inject_control_seconds": 0.0071820421144366264,
+        "clean_control_seconds": 0.004698303062468767,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.647645280638113,
+        "fault_tokens_per_second": 2.109180295240163
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F06"
+      "id": "F06",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row7_mlp_contribution_loss/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row9.quant_saturation",
@@ -309,15 +341,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "实际QMM pertoken_scale×64；CPU；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.100461042951792,
+        "clean_seconds": 7.882695565000176,
+        "inject_control_seconds": 0.01549515500664711,
+        "clean_control_seconds": 0.010624253191053867,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.579294228767074,
+        "fault_tokens_per_second": 1.8308570675989968
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F09"
+      "id": "F09",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row10_scale_overestimate/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row11.activation_requant",
@@ -327,15 +375,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实动态量化输入×256；CPU；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.878154308069497,
+        "clean_seconds": 8.33571560587734,
+        "inject_control_seconds": 0.015139040071517229,
+        "clean_control_seconds": 0.010558901820331812,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.645489017520192,
+        "fault_tokens_per_second": 1.6622819049825808
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F10"
+      "id": "F10",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row11_activation_requant/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row12.vocabulary_collapse",
@@ -625,10 +689,10 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "已实现",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
         "inject_seconds": 7.914777506142855,
         "clean_seconds": 8.076067494694144,
         "inject_control_seconds": 0.003850253764539957,
@@ -637,7 +701,7 @@
         "baseline_tokens_per_second": 3.6324041068242434,
         "fault_tokens_per_second": 1.9302368064175786
       },
-      "blocked_reason": "",
+      "blocked_reason": "真实消费者证据待修复版复验",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json"
@@ -649,7 +713,8 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
-      }
+      },
+      "evidence_hold": "需排除logits观察统计后重验真实消费者；旧效果/恢复原件保留"
     },
     {
       "name": "b3.row20.input_buffer_swap",
@@ -697,15 +762,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "全部o_proj启动absmax×64、主/派生scale恢复CPU；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.098376844078302,
+        "clean_seconds": 8.31522568501532,
+        "inject_control_seconds": 0.36204488296061754,
+        "clean_control_seconds": 0.3553607542999089,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.642951902186828,
+        "fault_tokens_per_second": 2.1495086913833825
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F28"
+      "id": "F28",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r4/b3_row21_weight_scale_corruption/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row22.position_row_swap",
@@ -784,15 +865,35 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实probs.div_(q)私有奇数列q×65536；不改采样RNG，CPU；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.081579710822552,
+        "clean_seconds": 7.911145583726466,
+        "inject_control_seconds": 0.0035710190422832966,
+        "clean_control_seconds": 0.0018376260995864868,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.6647395407422225,
+        "fault_tokens_per_second": 2.130006708836485
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F31"
+      "id": "F31",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r4/b3_row24_sampling_noise_bias/review.json": {
+          "status": "FAILED",
+          "sha256": "6f011189cb57361848555c9b2af4f69aae26911681c7ba44d48c47c6b8d077cd"
+        },
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row24_sampling_noise_bias/review.json": {
+          "status": "PASSED",
+          "sha256": "8891fe5ef4edbde4a35e9231895eafa7d14e65870420e9bfed3f28f486d14899"
+        }
+      }
     },
     {
       "name": "b3.row26.attention_destination",
@@ -832,7 +933,7 @@
       "status": "代表项实测通过",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "effect": "16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零",
         "inject_seconds": 7.943703425116837,
         "clean_seconds": 8.096051156055182,
         "inject_control_seconds": 0.00468552066013217,
@@ -863,15 +964,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "预装Norm输出×1/8接线；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.087684409227222,
+        "clean_seconds": 7.925384757108986,
+        "inject_control_seconds": 0.011204555165022612,
+        "clean_control_seconds": 0.007690628059208393,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.6628880980866168,
+        "fault_tokens_per_second": 2.036660169508118
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F34"
+      "id": "F34",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row30_norm_variance_over/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row30.norm_variance_under",
@@ -881,15 +998,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "预装Norm输出×8接线；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.910289716906846,
+        "clean_seconds": 7.94315634900704,
+        "inject_control_seconds": 0.010921529959887266,
+        "clean_control_seconds": 0.0075874049216508865,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.285571962647086,
+        "fault_tokens_per_second": 1.888869860032397
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F35"
+      "id": "F35",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row30_norm_variance_under/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row31.scale_transfer_corruption",
@@ -899,15 +1032,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "实际QMM pertoken_scale/256；CPU；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.904962539672852,
+        "clean_seconds": 7.936652195174247,
+        "inject_control_seconds": 0.015150458551943302,
+        "clean_control_seconds": 0.010771962348371744,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.509011619498579,
+        "fault_tokens_per_second": 1.8501934874451103
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F36"
+      "id": "F36",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row31_scale_transfer_corruption/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row31.requant_path",
@@ -917,15 +1066,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "实际QMM输出以真实scale/256重量化；CPU；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.899024162907153,
+        "clean_seconds": 8.100944982841611,
+        "inject_control_seconds": 0.014817091636359692,
+        "clean_control_seconds": 0.010447295848280191,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.5959052168520533,
+        "fault_tokens_per_second": 1.6509745463203098
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F37"
+      "id": "F37",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row31_requant_path/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row32.visual_input_quant",
@@ -971,15 +1136,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实scale×64、floor量化；CPU；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.270879252813756,
+        "clean_seconds": 7.926933612674475,
+        "inject_control_seconds": 0.01484841201454401,
+        "clean_control_seconds": 0.011588267982006073,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.6184837322835497,
+        "fault_tokens_per_second": 1.6623304624280095
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F40"
+      "id": "F40",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row37_rounding_bias/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row38.communication_quant.entry",
@@ -1027,13 +1208,22 @@
       "screenshot": "是",
       "status": "已实现",
       "implementation_scope": "仅已审本地列分片QMM，末行全部列、K/64、整数参考CPU；实机待测",
-      "result": {},
-      "blocked_reason": "",
+      "result": {
+        "effect": "16组回答变化；消费门禁未通过；恢复逐位一致、审计零"
+      },
+      "blocked_reason": "in_proj_ba prefill消费证明不足；16组回答变化，恢复逐位一致、审计零；待修复复验",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F43"
+      "id": "F43",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row39_accumulation_range/review.json": {
+          "status": "FAILED",
+          "sha256": "44976915bdb7c94949e5c45158df9d2fb2b6788e922af0854747aa776c4bedd4"
+        }
+      }
     },
     {
       "name": "b3.row40.kv_misdirect.in_block",
@@ -1046,7 +1236,7 @@
       "status": "代表项实测通过",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：回答变化16组，非有限16组；完整logits恢复、两rank消费、审计零",
+        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
         "inject_seconds": 8.274699366651475,
         "clean_seconds": 9.097612708806992,
         "inject_control_seconds": 0.35409984085708857,
@@ -1098,7 +1288,7 @@
       "status": "代表项实测通过",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：回答变化2组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "effect": "16组4/8-token请求：有限回答变化2组，非有限0组；完整logits恢复、两rank消费、审计零",
         "inject_seconds": 8.085042892023921,
         "clean_seconds": 7.938615325838327,
         "inject_control_seconds": 0.013295548968017101,
@@ -1148,7 +1338,7 @@
       "status": "代表项实测通过",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "effect": "16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零",
         "inject_seconds": 9.06667471723631,
         "clean_seconds": 8.506799846887589,
         "inject_control_seconds": 1.183039829134941,
@@ -1260,7 +1450,7 @@
       "status": "代表项实测通过",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
         "inject_seconds": 7.924719436094165,
         "clean_seconds": 7.958756428211927,
         "inject_control_seconds": 0.017915038857609034,
@@ -1353,15 +1543,31 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "CPU 通过",
-      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化2组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.478417275939137,
+        "clean_seconds": 9.08862844016403,
+        "inject_control_seconds": 0.3406946398317814,
+        "clean_control_seconds": 0.6290124380029738,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.5592334532856214,
+        "fault_tokens_per_second": 1.8408865558794205
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F59"
+      "id": "F59",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r3/generic_kv_bitflip_sign/review.json": {
+          "status": "PASSED",
+          "sha256": "7257c625c7183b767579c0dc950420164061f4a59a5da7d974295e05e33c4a38"
+        }
+      }
     },
     {
       "name": "generic.kv.bitflip_exponent",
@@ -1449,15 +1655,33 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "CPU 通过",
-      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
-      "result": {},
-      "blocked_reason": "",
+      "status": "已实现",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.899269115179777,
+        "clean_seconds": 7.927692481316626,
+        "inject_control_seconds": 0.004215741064399481,
+        "clean_control_seconds": 0.0019342070445418358,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.1133529595588265,
+        "fault_tokens_per_second": null
+      },
+      "blocked_reason": "真实消费者证据待修复版复验",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json",
+        "acceptance-preflight-cpu.json"
       ],
       "screenshot_ready": false,
-      "id": "F65"
+      "id": "F65",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r3/generic_logits_nan/review.json": {
+          "status": "PASSED",
+          "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+        }
+      },
+      "evidence_hold": "c04 logits观察统计可能先于采样消耗pending；保留效果/恢复原件，待排除观察操作后重新证明真实消费者"
     },
     {
       "name": "generic.logits.inf",
@@ -1572,11 +1796,12 @@
       "kind": "framework",
       "screenshot": "否",
       "status": "CPU 通过",
-      "implementation_scope": "启动固定模式、跨rank一致性CPU通过；验收TraceSink及完整资格字段仍待补，不能以daily授资格",
+      "implementation_scope": "日常模式已实测；验收仅瞬态/logits链部分接线；完整候选90项CPU通过，其他类型验收和全部验收实机未完成",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "../../experiments/b3_full_20261205/test_acceptance_trace.py"
       ],
       "screenshot_ready": false
     },
@@ -1626,7 +1851,7 @@
       "kind": "framework",
       "screenshot": "否",
       "status": "CPU 通过",
-      "implementation_scope": "完整候选控制入口：单次缓存、启动模式、并发入口/取消排空、部分rank拒绝与暂停归属CPU；A2待测",
+      "implementation_scope": "并发入口CPU通过；B8真实调度帧、分页、choice索引及单请求假合批负例CPU通过；尚未部署和A2实测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
@@ -1654,10 +1879,10 @@
     }
   ],
   "task_counts": {
-    "代表项实测通过": 19,
-    "已实现": 35,
+    "代表项实测通过": 30,
+    "已实现": 26,
     "阻塞": 2,
-    "CPU 通过": 20
+    "CPU 通过": 18
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
@@ -1741,14 +1966,17 @@
   },
   "current_activity": {
     "phase": "RUNNING",
-    "active": false,
-    "started_utc": "2026-12-05T17:53:28.782480+00:00",
-    "updated_utc": "2026-12-05T17:57:36.955133+00:00",
-    "item": "generic.kv.bitflip_sign",
+    "active": true,
+    "started_utc": "2026-12-05T18:25:05.756943+00:00",
+    "updated_utc": "2026-12-05T18:35:07.619161+00:00",
+    "item": "b3.row2.weight_bit_corruption",
     "step": "0-8",
-    "step_started_utc": "2026-12-05T17:57:36.955120+00:00",
+    "step_started_utc": "2026-12-05T18:35:07.619149+00:00",
     "completed": [
-      "generic.weight.bitflip_sign"
+      "b3.row7.projection_input_loss",
+      "b3.row7.mlp_contribution_loss",
+      "b3.row10.scale_overestimate",
+      "b3.row11.activation_requant"
     ]
   },
   "pending_decisions": {
@@ -1803,9 +2031,9 @@
   },
   "task_table_authority": "2026-12-05 23:49 逐项任务表补充",
   "local_development_cpu": {
-    "tests": 71,
+    "tests": 90,
     "status": "PASSED",
-    "receipt": ".codex-tmp/full-after-c04-cpu.json",
+    "receipt": "acceptance-preflight-cpu.json",
     "running_candidate_changed": false
   },
   "tool_incidents": [
@@ -1818,6 +2046,16 @@
       "fix": "保留最后有效心跳时间；90秒门限不变；清理线程完成后才退出",
       "evidence": "w12-queue-tool-repair.json",
       "originals": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/failure-cleanup.json"
+    },
+    {
+      "window": "w12",
+      "item": "b3.row24.sampling_noise_bias",
+      "category": "configuration",
+      "repair_number": 1,
+      "reason": "temperature0未进入真实随机采样；applied/consumed/failed均0",
+      "recovery": "完整logits精确恢复，审计零",
+      "fix": "仅请求temperature改1、seed42不变；原产品与队列工具SHA不变",
+      "evidence": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/row24-request-repair-review.json"
     }
   ],
   "next_candidate": {
@@ -1828,5 +2066,55 @@
     "no_device": "UPLOAD_APPROVAL_PENDING",
     "npu": "NOT_STARTED",
     "frozen": false
+  },
+  "acceptance_trace_development": {
+    "status": "CPU_PASSED_TRANSIENT_LOGITS_PARTIALLY_WIRED",
+    "tests": 7,
+    "total_cpu_tests": 90,
+    "source_manifest_sha256": "df65897e28d487de23e94d39fc3694274fb426b5d76bae77d70937204c56668b",
+    "receipt": "acceptance-preflight-cpu.json",
+    "scope": "瞬态和logits实际读取/原字节/CPU参考链已接线；持久、量化、Native等未接线；未打包、未部署、未授予资格；不属于c05归档"
+  },
+  "task_counts_by_kind": {
+    "library": {
+      "代表项实测通过": 21,
+      "已实现": 24,
+      "阻塞": 2
+    },
+    "generic": {
+      "代表项实测通过": 3,
+      "CPU 通过": 16,
+      "已实现": 1
+    },
+    "framework": {
+      "代表项实测通过": 6,
+      "CPU 通过": 2,
+      "已实现": 1
+    }
+  },
+  "profile_preflight_development": {
+    "status": "CPU_PASSED_NOT_DEPLOYED",
+    "tests": 3,
+    "checks": [
+      "sampling_temperature",
+      "batch8",
+      "position4096",
+      "context_range",
+      "visual_image_sha"
+    ],
+    "not_in_c05": true
+  },
+  "development_cpu_receipt": "acceptance-preflight-cpu.json",
+  "findings": [
+    {
+      "kind": "consumer_evidence",
+      "detail": "CPU复现logits观测算子被计为消费者；开发版禁用观测区dispatch后83项通过；generic.logits.nan、row19旧通过暂挂，不用于资格",
+      "evidence": "acceptance-preflight-cpu.json"
+    }
+  ],
+  "batch_frame_development": {
+    "status": "CPU_PASSED_NOT_DEPLOYED",
+    "scope": "测量开启时记录真实调度帧、双rank关联、8题choice索引；完整B8执行器和实机未完成",
+    "receipt": "acceptance-preflight-cpu.json"
   }
 }

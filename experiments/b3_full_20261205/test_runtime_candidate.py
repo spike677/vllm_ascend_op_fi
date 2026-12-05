@@ -1,5 +1,6 @@
 import types
 import unittest
+from unittest import mock
 import torch
 
 from fault_injection.b3.runtime import Runtime
@@ -56,10 +57,26 @@ class RuntimeCandidateTests(unittest.TestCase):
         r.model.compute_logits=original
         r.enable('b3.row18.norm_output','one',1);r.clean('one',1)
 
-    def make(self,members=(8,10,12,14),local=0):
+    def make(self,members=(8,10,12,14),local=0,mode='daily'):
         worker=types.SimpleNamespace(rank=members[local],model_runner=Runner())
         def exchange(row):return [dict(row,rank=member) for member in members]
-        return Runtime(worker,exchange=exchange,group=Group(members,local))
+        return Runtime(worker,exchange=exchange,group=Group(members,local),mode=mode)
+
+    def test_acceptance_transient_records_real_consumer_without_changing_fault_math(self):
+        scheduler=types.SimpleNamespace(num_scheduled_tokens={'a':1,'b':1})
+        outputs=[]
+        for mode in ('daily','acceptance'):
+            r=self.make(members=(0,1),mode=mode);before=r.runner.execute_model(scheduler)
+            r.enable('b3.row18.norm_output','one',1);outputs.append(r.runner.execute_model(scheduler))
+            if mode=='acceptance':
+                summary=r.status()['acceptance_trace'];self.assertTrue(summary['complete'])
+                self.assertGreater(summary['counts']['applied'],0)
+                self.assertEqual(summary['counts']['applied'],summary['counts']['restored'])
+                self.assertEqual(r.acceptance_trace.page(0,1)['events'][0]['request_ids'],['a','b'])
+                self.assertNotIn('events',summary)
+            else:self.assertIsNone(r.status()['acceptance_trace'])
+            r.clean('one',1);self.assertTrue(torch.equal(r.runner.execute_model(scheduler),before))
+        self.assertTrue(torch.equal(outputs[0],outputs[1]))
 
     def test_four_rank_norm_daily_batch_and_recovery(self):
         for local in range(4):
@@ -74,6 +91,32 @@ class RuntimeCandidateTests(unittest.TestCase):
             runtime.clean('one',1)
             self.assertTrue(torch.equal(runtime.runner.execute_model(scheduler),baseline))
             self.assertEqual(runtime.audit()['active_hooks'],0)
+
+    def test_frame_observation_requires_measurement_and_keeps_scheduler_ids(self):
+        r=self.make(members=(0,1));scheduler=types.SimpleNamespace(num_scheduled_tokens={'second':8,'first':4})
+        r.enable('b3.row18.norm_output','one',1);r.runner.execute_model(scheduler)
+        self.assertEqual(r.frame_evidence.rows,[])
+        r.measurement=True;r.runner.execute_model(scheduler)
+        page=r.frame_evidence.page();self.assertTrue(page['complete'])
+        self.assertEqual(page['frames'][0]['scheduled'],scheduler.num_scheduled_tokens)
+        self.assertEqual(page['frames'][0]['owner'],'one')
+        self.assertTrue(all(row==[1,1,0] for row in page['frames'][0]['target_count_delta']))
+        r.clean('one',1)
+
+    def test_acceptance_refusal_returns_original_without_counting_a_write(self):
+        r=self.make(members=(0,1),mode='acceptance')
+        scheduler=types.SimpleNamespace(num_scheduled_tokens={'a':1})
+        baseline=r.runner.execute_model(scheduler)
+        r.enable('b3.row18.norm_output','one',1)
+        with mock.patch.object(r.acceptance_trace,'prepare',side_effect=ValueError('TEST_REFERENCE_MISMATCH')):
+            output=r.runner.execute_model(scheduler)
+        self.assertTrue(torch.equal(output,baseline))
+        self.assertEqual(r.failure,'TEST_REFERENCE_MISMATCH')
+        self.assertFalse(r.acceptance_trace.summary()['complete'])
+        self.assertTrue(all(t['applied']==t['consumed']==0 for t in r.status()['targets']))
+        self.assertGreater(sum(t['failed'] for t in r.status()['targets']),0)
+        self.assertFalse(r.pending);self.assertFalse(r.trace_pending)
+        r.clean('one',1);self.assertFalse(r.audit()['recovery_required'])
 
     def test_logits_join_uses_actual_batch_order_and_strict_request_prefix(self):
         r=self.make(members=(2,5));r.request_ids=['cmpl-a','cmpl-b']
@@ -169,14 +212,17 @@ class RuntimeCandidateTests(unittest.TestCase):
         runner=SamplingRunner();runner.model.config=types.SimpleNamespace(vocab_size=7)
         runner.model.lm_head=torch.nn.Linear(8,8)
         worker=types.SimpleNamespace(rank=0,model_runner=runner)
-        runtime=Runtime(worker,exchange=lambda row:[dict(row,rank=i) for i in (0,1)],group=Group((0,1),0))
+        runtime=Runtime(worker,exchange=lambda row:[dict(row,rank=i) for i in (0,1)],group=Group((0,1),0),mode='acceptance')
         runtime.enable('generic.logits.nan','one',1)
         out=runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={'r':1}))
         self.assertEqual(int(torch.isnan(out).sum()),1)
         self.assertTrue(torch.isfinite(out[:,-1]).all())
+        self.assertFalse(runtime.acceptance_trace.summary()['complete'])
         runner.sample_tokens()
         self.assertEqual(runtime.status()['targets'][0]['consumed'],1)
         self.assertIsNone(runtime.failure)
+        self.assertTrue(runtime.acceptance_trace.summary()['complete'])
+        self.assertEqual(runtime.acceptance_trace.page()['events'][0]['readers'],['aten::argmax'])
         runtime.clean('one',1)
 
 

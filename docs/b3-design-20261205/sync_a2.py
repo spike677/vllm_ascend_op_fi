@@ -49,9 +49,14 @@ print(json.dumps(result))
         if task is None:continue
         task.setdefault('candidate_runs',{})[row['path']]=dict(status=row['review']['status'],sha256=row['sha256'])
         task['evidence']=list(dict.fromkeys(task['evidence']+[path.name]))
-        if row['review']['status']=='PASSED':
+        audit=row['review'].get('audit',[])
+        audit_ok=(len(audit)==2 and {a['rank'] for a in audit}=={0,1} and
+                  all(a.get('clean') is True and a.get('recovery_required') is False for a in audit))
+        if row['review']['status']=='PASSED' and not audit_ok:
+            raise ValueError('A2_RECEIPT_AUDIT_INCOMPLETE:'+row['path'])
+        if row['review']['status']=='PASSED' and not task.get('evidence_hold'):
             checks=row['review']['checks']
-            effect=f"{len(checks)}组4/8-token请求：回答变化{sum(c['answer_changed'] for c in checks)}组，非有限{sum(c['nonfinite'] for c in checks)}组；完整logits恢复、两rank消费、审计零"
+            effect=f"{len(checks)}组4/8-token请求：有限回答变化{sum(c['answer_changed'] and not c['nonfinite'] for c in checks)}组，非有限{sum(c['nonfinite'] for c in checks)}组；完整logits恢复、两rank消费、审计零"
             task.update(status='代表项实测通过',implementation_scope=('c01 候选 CLI；' if window=='w11' else '候选 CFE 前端链；')+'日常模式、未取得验收资格',blocked_reason='',
                 result=dict(effect=effect,
                     inject_seconds=row['inject']['wall_seconds'],clean_seconds=row['clean']['wall_seconds'],

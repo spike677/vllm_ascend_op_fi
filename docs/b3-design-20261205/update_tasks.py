@@ -84,6 +84,8 @@ def update():
     now = datetime.datetime.now(datetime.timezone.utc)
     state['updated_utc'] = now.isoformat()
     state['task_counts'] = dict(collections.Counter(r['status'] for r in rows))
+    state['task_counts_by_kind'] = {kind:dict(collections.Counter(r['status'] for r in rows if r['kind']==kind))
+                                   for kind in ('library','generic','framework')}
     state['auto_freeze_allowed'] = False
     state['latest_switch_allowed'] = False
     state['morning_report_local'] = '2026-12-06T07:30:00+08:00'
@@ -93,6 +95,7 @@ def update():
         f'队列：{state.get("active_window", {}).get("queue_phase", "待同步")}；当前项：{state.get("active_window", {}).get("current_item", "待同步")}。',
         f'下一步：{state.get("next_step", "待更新").rstrip("。")}。', '',
         '47项库配方、20项通用能力、9项框架任务。状态直接来自 pilot-state.json；开发试点通过不等于最终身份登记。',
+        '分类统计：'+json.dumps(state['task_counts_by_kind'],ensure_ascii=False)+'。',
         '今晚不自动冻结、不打标签、不切LATEST。截图需要正式入口和演示资料就绪；当前 screenshot_ready 逐项记录。', '',
         '| 编号 | 新名 / B.2旧名 | 组 | 截图需要 | 状态 / 实现范围 | 实测结果 | 阻塞原因 | 证据 |',
         '|---|---|---|---|---|---|---|---|']

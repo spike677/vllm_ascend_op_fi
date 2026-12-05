@@ -89,7 +89,7 @@ class Control:
                         elapsed_seconds=time.monotonic()-started)
         async with self.gate.control():
             if action not in ('enable','clean'):
-                if action not in ('status','audit','evidence','measurement','score'):raise ValueError('B3_UNKNOWN_CONTROL')
+                if action not in ('status','audit','evidence','measurement','score','acceptance_trace','frames'):raise ValueError('B3_UNKNOWN_CONTROL')
                 rows=await self.rpc(action,payload)
                 return dict(exit_code=0 if checked(rows,self.members) else 4,ranks=rows,elapsed_seconds=time.monotonic()-started)
             if self.gate.quarantined:

@@ -70,10 +70,17 @@ class Consumption(TorchDispatchMode):
                     r.failure=r.failure or 'B3_CONSUMER_COPY_ATTRIBUTION_AMBIGUOUS'
                 else:
                     index=next(iter(indices))
+                    trace_entries=([r.trace_pending.pop(p) for p,_ in copies if p in r.trace_pending]
+                                   if getattr(r,'acceptance_trace',None) is not None else [])
                     for p,_ in copies:r.pending.pop(p,None)
-                    for output in tensors(result):r.pending[pointer(output)]=(index,output)
+                    for output in tensors(result):
+                        r.pending[pointer(output)]=(index,output)
+                        if trace_entries:
+                            if len({e[0] for e in trace_entries})==1:r.trace_pending[pointer(output)]=trace_entries[0]
+                            else:r.failure=r.failure or 'B3_TRACE_COPY_JOIN_AMBIGUOUS'
             for p, index in pending:
                 r.counts[index, 1].add_(1)
+                if getattr(r,'acceptance_trace',None) is not None:r._trace_consumed(p,func._schema.name)
                 del r.pending[p]
             name = func._schema.name
             if 'quant_matmul' in name or name in ('aten::linear', 'aten::mm', 'aten::addmm'):
@@ -124,6 +131,9 @@ class Runtime:
         self.targets = []
         self.parents = []
         self.pending = {}
+        self.acceptance_trace = None
+        self.trace_pending = {}
+        self.frame_evidence = None
         self.weight_pointers = {}
         self.kv_pointers = {}
         self.kv_ledger = None
@@ -315,12 +325,18 @@ class Runtime:
             new=[i for i in ids if i not in self.requests]
             self.request_count+=len(new);self.requests.extend(new);self.requests=self.requests[-256:]
             if self.owner is not None:self.frame_count+=1
+            frame_record=None
+            if self.owner is not None and self.measurement:
+                frame_record=self.frame_evidence.begin(rank=self.rank,sequence=self.sequence,owner=self.owner,
+                    generation=self.generation,recipe_sha256=self.recipe_sha256,scheduled=scheduler.num_scheduled_tokens,
+                    counts=self.counts,skipped=getattr(self,'skipped_batch_frames',0))
             self.in_step = True
             try:
                 with Consumption(self) if self.owner is not None else contextlib.nullcontext():
                     value = original(scheduler, *args, **kwargs)
                 if self.pending and not (self.owner is not None and self.recipe['kind'] == 'logits'):
                     self.failure = self.failure or 'B3_CONSUMER_UNPROVEN'
+                    self._trace_unconsumed()
                     self.pending.clear()
             except BaseException as exc:
                 # No legal result to return: never replay an operator or fake output.
@@ -329,6 +345,8 @@ class Runtime:
                 raise
             finally:
                 self.in_step = False
+                if frame_record is not None:
+                    self.frame_evidence.finish(frame_record,self.counts,getattr(self,'skipped_batch_frames',0),failure=self.failure)
             rows = self.exchange(dict(rank=self.rank, members=self.group.members,sequence=self.sequence,owner=self.owner,
                                       failure=self.failure, quarantined=self.quarantined))
             rows = self.group.checked_replies(rows,sequence=self.sequence,owner=self.owner)
@@ -348,6 +366,7 @@ class Runtime:
                     result = sample_original(*args, **kwargs)
                 if self.pending:
                     self.failure = self.failure or 'B3_SAMPLER_CONSUMER_UNPROVEN'
+                    self._trace_unconsumed()
                     self.pending.clear()
                 return result
             self._pin(self.runner, 'sample_tokens', sample, permanent=True)
@@ -372,33 +391,40 @@ class Runtime:
                     if vocabulary is None:
                         vocabulary = getattr(getattr(getattr(self.model, 'config', None), 'text_config', None), 'vocab_size', None)
                     require(type(vocabulary) is int and 0 < vocabulary <= out.shape[-1], 'B3_LOGITS_VOCABULARY_UNPROVEN')
+                    original_logits=out
                     out = generic.logits_transform(out, generic.RECIPES[self.recipe['name']],
                         site='model.compute_logits', valid_columns=vocabulary, call_index=self.call_ordinals[0])
+                    out=self._trace_replacement(self.targets[0],original_logits,out,
+                        lambda:generic.logits_transform(original_logits.detach().cpu(),generic.RECIPES[self.recipe['name']],
+                            site='model.compute_logits',valid_columns=vocabulary,call_index=self.call_ordinals[0]))
                     self.call_ordinals[0] += 1
-                    self.counts[0, 0].add_(1)
-                    self.pending[pointer(out)] = (0, out)
-                # Collect device evidence; copy only when queried at a control boundary.
-                if self.measurement or self.owner is not None or self.row is None:
-                    actual_ids=list(getattr(getattr(self.runner,'input_batch',None),'req_ids',[]))
-                    joined=(out.ndim==2 and out.shape[0]==len(actual_ids) and
-                            len(set(actual_ids))==len(actual_ids) and set(actual_ids)==set(self.request_ids))
-                    row_ids=actual_ids if joined else self.request_ids
-                    for offset,rid in enumerate(row_ids):
-                        selected=out[offset:offset+1] if joined else out
-                        flags = torch.stack((torch.isnan(selected).sum(), torch.isposinf(selected).sum(), torch.isneginf(selected).sum()))
-                        entry = self.logits.setdefault(rid, [])
-                        if len(entry)>=32:
-                            self.failure=self.failure or 'B3_LOGITS_EVIDENCE_STEP_BUDGET'
-                            continue
-                        retained=sum(step['full'].numel()*step['full'].element_size()
-                                     for steps in self.logits.values() for step in steps if step['full'] is not None)
-                        full=None
-                        if self.measurement:
-                            if retained+selected.numel()*selected.element_size()<=32*1024*1024:
-                                full=selected.detach().clone()
-                            else:self.failure=self.failure or 'B3_MEASUREMENT_32MIB_BUDGET'
-                        entry.append(dict(flags=flags, request_row_join=joined,full=full))
-                    while len(self.logits)>256:self.logits.pop(next(iter(self.logits)))
+                    if out is not original_logits:
+                        self.counts[0, 0].add_(1)
+                        self.pending[pointer(out)] = (0, out)
+                # Observation must not count as the sampler or downstream consumer.
+                with _disable_current_modes():
+                    # Collect device evidence; copy only when queried at a control boundary.
+                    if self.measurement or self.owner is not None or self.row is None:
+                        actual_ids=list(getattr(getattr(self.runner,'input_batch',None),'req_ids',[]))
+                        joined=(out.ndim==2 and out.shape[0]==len(actual_ids) and
+                                len(set(actual_ids))==len(actual_ids) and set(actual_ids)==set(self.request_ids))
+                        row_ids=actual_ids if joined else self.request_ids
+                        for offset,rid in enumerate(row_ids):
+                            selected=out[offset:offset+1] if joined else out
+                            flags = torch.stack((torch.isnan(selected).sum(), torch.isposinf(selected).sum(), torch.isneginf(selected).sum()))
+                            entry = self.logits.setdefault(rid, [])
+                            if len(entry)>=32:
+                                self.failure=self.failure or 'B3_LOGITS_EVIDENCE_STEP_BUDGET'
+                                continue
+                            retained=sum(step['full'].numel()*step['full'].element_size()
+                                         for steps in self.logits.values() for step in steps if step['full'] is not None)
+                            full=None
+                            if self.measurement:
+                                if retained+selected.numel()*selected.element_size()<=32*1024*1024:
+                                    full=selected.detach().clone()
+                                else:self.failure=self.failure or 'B3_MEASUREMENT_32MIB_BUDGET'
+                            entry.append(dict(flags=flags, request_row_join=joined,full=full))
+                        while len(self.logits)>256:self.logits.pop(next(iter(self.logits)))
             return out
         self._pin(self.model, 'compute_logits', logits, permanent=True)
 
@@ -477,10 +503,52 @@ class Runtime:
                 result = torch.zeros_like(value)
             else:
                 result = value * {'gain256': 256, 'gain8': 8, 'gain_eighth': .125}[handler]
+            def reference():
+                original=value.detach().cpu()
+                if handler=='generic':return generic.transform(original,generic.RECIPES[self.recipe['name']],site=name,
+                                                                call_index=self.call_ordinals[index])
+                if handler=='mantissa0':return primitives.mantissa(original,0)
+                if handler=='inf_last':return primitives.nonfinite_row(original)
+                if handler=='zero':return torch.zeros_like(original)
+                return original*{'gain256':256,'gain8':8,'gain_eighth':.125}[handler]
+            result=self._trace_replacement(name,value,result,reference)
             self.call_ordinals[index] += 1
-            self.counts[index, 0].add_(1)
-            self.pending[pointer(result)] = (index, result)
+            if result is not value:
+                self.counts[index, 0].add_(1)
+                self.pending[pointer(result)] = (index, result)
         return result
+
+    def _trace_replacement(self,site,original,replacement,reference):
+        if self.acceptance_trace is None:return replacement
+        event=None
+        try:
+            with _disable_current_modes():
+                event=self.acceptance_trace.begin(site=site,frame=self.sequence,request_ids=self.request_ids,eligible=True)
+                self.acceptance_trace.prepare(event,original,replacement,reference())
+                self.acceptance_trace.applied(event)
+            self.trace_pending[pointer(replacement)]=(event,original)
+            return replacement
+        except Exception as error:
+            if event is not None:self.acceptance_trace.fail(event,str(error))
+            self.failure=self.failure or str(error)
+            self.counts[self.indices[site],2].add_(1)
+            return original  # No shared write; preserve a legal forward value.
+
+    def _trace_consumed(self,storage,reader):
+        entry=self.trace_pending.pop(storage,None)
+        if entry is None:return
+        event,original=entry
+        try:
+            self.acceptance_trace.consumed(event,reader)
+            self.acceptance_trace.restored(event,original,boundary='ORIGINAL_UNMODIFIED_AFTER_REAL_CONSUMER')
+        except Exception as error:
+            self.acceptance_trace.fail(event,str(error));self.failure=self.failure or str(error)
+        for p,value in list(self.trace_pending.items()):
+            if value[0]==event:self.trace_pending.pop(p)
+
+    def _trace_unconsumed(self):
+        for event,_ in self.trace_pending.values():self.acceptance_trace.fail(event,'REAL_CONSUMER_NOT_OBSERVED')
+        self.trace_pending.clear()
 
     def enable(self, name, owner, generation):
         require(not self.quarantined, 'B3_RECOVERY_REQUIRED')
@@ -498,6 +566,13 @@ class Runtime:
         self.targets, self.indices = names, {n: i for i, n in enumerate(names)}
         self.call_ordinals = [0] * len(names)
         self.counts = torch.zeros((len(names), 3), dtype=torch.int64, device=self.model_device)
+        from .frame_evidence import FrameEvidence
+        self.frame_evidence=FrameEvidence(capacity=8192 if self.mode=='acceptance' else 256)
+        self.acceptance_trace=None;self.trace_pending.clear()
+        if self.mode=='acceptance' and definition['kind'] in ('transient','logits'):
+            from .acceptance_trace import AcceptanceTrace
+            self.acceptance_trace=AcceptanceTrace(mode=self.mode,rank=self.rank,owner=owner,generation=generation,
+                                                   recipe_sha256=digest)
         self.requests, self.logits, self.failure = [], {}, None
         self.native_mapping_diagnostics = {}
         self.request_count = self.frame_count = 0
@@ -693,6 +768,7 @@ class Runtime:
         self.hooks.clear()
         self.snapshots.clear()
         self.pending.clear()
+        self.trace_pending.clear()
         self.weight_pointers.clear()
         self.kv_pointers.clear()
         self.parents.clear()
@@ -720,7 +796,9 @@ class Runtime:
                     targets=[dict(name=n, applied=c[0], consumed=c[1], failed=c[2]) for n, c in zip(self.targets, counts)],
                     requests=list(self.requests), failure=self.failure, audit=self.audit(),
                     request_count=self.request_count,frame_count=self.frame_count,
-                    count_basis='request' if self.mode=='acceptance' else 'scheduled_frame',mode=self.mode,
+                    count_basis='scheduled_frame',mode=self.mode,
+                    acceptance_trace=self.acceptance_trace.summary() if self.acceptance_trace else None,
+                    acceptance_trace_scope='TRANSIENT_AND_LOGITS_ONLY',
                     vocabulary_guards=self.vocabulary_guards,
                     skipped_multi_request_frames=getattr(self, 'skipped_multi_request_frames', 0),
                     skipped_batch_frames=getattr(self, 'skipped_batch_frames', 0),
