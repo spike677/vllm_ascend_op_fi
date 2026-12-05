@@ -55,6 +55,19 @@ vLLM 公共参数：TP2、mp executor、eager、bfloat16、ascend 量化、seed 
 
 视觉实例额外保留真实视觉塔：`--limit-mm-per-prompt '{"image":1,"video":0}' --mm-processor-cache-gb 0 --mm-encoder-tp-mode weights --mm-processor-kwargs '{"min_pixels":4096,"max_pixels":16384}'`；其他 profile 的 image/video 配额为 0。通信 profile 的 Native HCCL 变体使用随包两个 HCCL 库，按 `manifest.json` 校验后设置 `BLUE_NATIVE_LIBRARY`、`BLUE_NATIVE_SHA256` 和对应 `LD_PRELOAD`；不要把 Native HCCL 库预加载到其他 profile。
 
+完成上述离线安装、CANN 原环境及只读挂载后，每个 profile 的容器内启动命令如下。脚本只在手动执行时启动服务，不负责抢卡或关闭其他进程；统一采用8192大配置，资格仍以精确登记profile为准。
+
+```sh
+bash /release/tools/launch-profile.sh text_1024_tokens4
+# 或另一个独立窗口：
+bash /release/tools/launch-profile.sh text_1024_batch8_tokens4
+bash /release/tools/launch-profile.sh text_8192_tokens4
+bash /release/tools/launch-profile.sh vision_deterministic_64_tokens4
+bash /release/tools/launch-profile.sh text_1024_tokens16
+```
+
+这些命令是互斥备选，不连续启动五个服务。宿主配置中的端口应保持18947，与此脚本一致。
+
 先独立启动 vLLM 并确认 `/health` 对应新进程，再启动宿主：
 
 ```sh

@@ -49,7 +49,7 @@ def build(candidate,authority,admission,output,tag,gates):
         if sha(output/'native'/file)!=registry['native_sha256'][role]:raise ValueError('NATIVE_CHANGED:'+role)
     (output/'optional').mkdir();optional=ROOT/'.codex-tmp/b2/optional-share/dcatpfi_effect-0.1.0rc1-py3-none-any.whl';shutil.copy2(optional,output/'optional'/optional.name)
     (output/'tools').mkdir(exist_ok=True)
-    for file in ('host_setup.py','prepare_deployment.py'):shutil.copy2(Path(__file__).with_name(file),output/'tools'/file)
+    for file in ('host_setup.py','prepare_deployment.py','launch-profile.sh'):shutil.copy2(Path(__file__).with_name(file),output/'tools'/file)
     shutil.copy2(ROOT/'tools/merge_cfe.py',output/'tools/merge_cfe.py')
     for file in ('demo.py','special_demo.py','business_endpoint.py'):shutil.copy2(Path(__file__).with_name(file),output/'demo'/file)
     shutil.copy2(authority/'registered.cfe',output/'demo/registered.cfe')
