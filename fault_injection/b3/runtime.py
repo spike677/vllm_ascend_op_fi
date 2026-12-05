@@ -57,27 +57,40 @@ class Consumption(TorchDispatchMode):
         kwargs = kwargs or {}
         used = {pointer(t) for t in tensors((args, kwargs))}
         pending = [(p, r.pending[p][0]) for p in used if p in r.pending]
-        if any(ret.alias_info is not None for ret in func._schema.returns) or func._schema.name in ('aten::clone', 'aten::_to_copy'):
+        copies = pending if func._schema.name in ('aten::clone', 'aten::_to_copy', 'aten::copy_') else []
+        if copies or any(ret.alias_info is not None for ret in func._schema.returns):
             pending = []
         result = func(*args, **kwargs)
         with _disable_current_modes():
+            if copies:
+                indices={index for _,index in copies}
+                if len(indices)!=1:
+                    r.failure=r.failure or 'B3_CONSUMER_COPY_ATTRIBUTION_AMBIGUOUS'
+                else:
+                    index=next(iter(indices))
+                    for p,_ in copies:r.pending.pop(p,None)
+                    for output in tensors(result):r.pending[pointer(output)]=(index,output)
             for p, index in pending:
                 r.counts[index, 1].add_(1)
                 del r.pending[p]
             name = func._schema.name
-            if 'quant_matmul' in name:
+            if 'quant_matmul' in name or name in ('aten::linear', 'aten::mm', 'aten::addmm'):
                 for p in used.intersection(r.weight_pointers):
                     r.counts[r.weight_pointers[p], 1].add_(1)
             if kv_read_operator(name):
                 arguments = {field.name: value for field, value in zip(func._schema.arguments, args)}
                 arguments.update(kwargs)
-                keys = {(t.data_ptr(), t.numel()) for t in tensors((arguments.get('key'), arguments.get('key_cache')))}
+                keys = {(t.data_ptr(), t.numel()) for t in tensors((arguments.get('key'), arguments.get('key_cache'),
+                                                                 arguments.get('value'), arguments.get('value_cache')))}
+                counted = set()
                 for p in keys.intersection(r.kv_pointers):
-                    index = r.kv_pointers[p]
-                    r.counts[index, 1].add_(1)
-                    if r.row == 14 and r.kv_ledger is not None:
+                    index, ledger_site = r.kv_pointers[p]
+                    if index not in counted:
+                        r.counts[index, 1].add_(1)
+                        counted.add(index)
+                    if r.kv_ledger is not None:
                         for rid in r.request_ids:
-                            r.kv_ledger.consumed(r.targets[index], rid)
+                            r.kv_ledger.consumed(ledger_site, rid)
         return result
 
 
@@ -121,24 +134,57 @@ class Runtime:
         self.sequence = 0
         self.in_step = False
         self.modules = dict(self.model.named_modules())
-        resolver = SemanticTargets(self.model, self.modules)
+        resolver = SemanticTargets(self.model, self.modules, self.runner)
         self.target_cache, self.catalogue, self.dispatch_hooks = {}, {}, []
         self.file_hash_cache = {}
+        self.weight_metadata = {}
+        self.vocabulary_guards = {}
+        self.pre_rope = {}
+        self.global_bindings = []
         # One initialization RPC resolves every pilot role. An unsupported
         # recipe cannot prevent unrelated, supported roles from bootstrapping.
         for name, definition in RECIPES.items():
             try:
                 ready_handlers = {'gain256', 'gain8', 'gain_eighth', 'zero', 'mantissa0',
-                                  'inf_last', 'weight_requant', 'weight_sign', 'generic', 'key_quant'}
+                                  'inf_last', 'weight_requant', 'weight_sign', 'generic', 'key_quant',
+                                  'saturation','requant','floor','batch','scale_over','scale_transfer','requant_output','input_gain',
+                                  'weight_scale', 'vocabulary_zero', 'position_clip', 'position_row_swap',
+                                  'accumulation_precision', 'accumulation_range', 'denominator64', 'noise_bias'}
                 require(definition['handler'] in ready_handlers, 'B3_HANDLER_IMPLEMENTATION_PENDING:' + definition['handler'])
-                require(not (definition['handler'] == 'generic' and definition['kind'] in ('kv', 'logits')),
-                        'B3_GENERIC_CONSUMER_ADAPTER_PENDING')
-                require(not (definition['kind'] == 'kv' and definition.get('scale_source') == 'pre'),
-                        'B3_PRE_ROPE_CAPTURE_PENDING')
+                if definition['kind'] == 'logits':
+                    require(callable(getattr(self.runner, 'sample_tokens', None)), 'B3_SAMPLER_BOUNDARY_REQUIRED')
+                    cfg = getattr(self.model, 'config', None)
+                    vocabulary = getattr(cfg, 'vocab_size', None) or getattr(getattr(cfg, 'text_config', None), 'vocab_size', None)
+                    require(type(vocabulary) is int and vocabulary > 0, 'B3_LOGITS_VOCABULARY_UNPROVEN')
                 applicability = self.group.applicability(definition['sharding'], self.mode)
                 require(applicability['applicable'], applicability.get('reason', 'B3_ENVIRONMENT_NOT_APPLICABLE'))
                 pairs = resolver.resolve(definition['scope'])
                 require(bool(pairs), 'B3_SEMANTIC_ROLE_EMPTY')
+                if definition['kind']=='sampling':
+                    from .sampling import validate
+                    validate(self)
+                if definition['kind']=='rope' or (definition['kind']=='kv' and definition.get('scale_source')=='pre'):
+                    from .rope import validate
+                    for site,_ in pairs:
+                        validate(self,self.modules[site.rsplit('.',1)[0]],pre=definition.get('scale_source')=='pre')
+                if definition['handler'] == 'weight_scale':
+                    from .weights import prepare_metadata
+                    metadata = prepare_metadata(self, pairs)
+                    require(len(metadata) == len(pairs), 'B3_WEIGHT_SCALE_TARGETS_INCOMPLETE')
+                    self.weight_metadata.update(metadata)
+                if definition['handler'] == 'vocabulary_zero':
+                    from .weights import vocabulary_rows
+                    if self.model_device.type != 'cpu':
+                        from demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_provider import audit_sources
+                        audit_sources()
+                    for _, module in pairs:
+                        vocabulary_rows(module, self.modules, definition['token_ids'])
+                if definition['handler']=='accumulation_precision':
+                    require(all(m.weight.dtype==torch.bfloat16 and m.weight.ndim==2 and m.weight.shape[1]>=32
+                                for _,m in pairs),'B3_REVERSE_HEAD_BF16_K32_REQUIRED')
+                if definition['kind']=='attention':
+                    from .attention import validate
+                    for _,m in pairs:validate(self,m.impl)
                 if definition['kind'] == 'kv':
                     require(all(type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl' for _, m in pairs),
                             'B3_KV_BACKEND_ADAPTER_REQUIRED')
@@ -148,6 +194,12 @@ class Runtime:
                 self.catalogue[name] = dict(name=name, supported=False, reason=str(exc))
         self._install_dispatchers()
         self._install_kv_dispatchers()
+        from .quant import install as install_quant
+        install_quant(self)
+        from .rope import install as install_rope
+        install_rope(self)
+        from .sampling import install as install_sampling
+        install_sampling(self)
         self._pin_control_boundaries()
         self.configure_seconds = time.monotonic() - started
 
@@ -169,6 +221,8 @@ class Runtime:
     def _identity_current(self):
         require(self.worker.model_runner is self.runner and self.runner.model is self.model,
                 'B3_MODEL_CHANGED_RESTART_BOOTSTRAP_REQUIRED')
+        require(all(getattr(obj,name) is wrapper for obj,name,wrapper in self.global_bindings),
+                'B3_GLOBAL_BINDING_CHANGED_RESTART_REQUIRED')
 
     def bootstrap(self):
         self._identity_current()
@@ -216,7 +270,7 @@ class Runtime:
             try:
                 with Consumption(self) if self.owner is not None else contextlib.nullcontext():
                     value = original(scheduler, *args, **kwargs)
-                if self.pending:
+                if self.pending and not (self.owner is not None and self.recipe['kind'] == 'logits'):
                     self.failure = self.failure or 'B3_CONSUMER_UNPROVEN'
                     self.pending.clear()
             except BaseException as exc:
@@ -234,10 +288,31 @@ class Runtime:
             return value
 
         self._pin(self.runner, 'execute_model', execute, permanent=True)
+        if callable(getattr(self.runner, 'sample_tokens', None)):
+            sample_original = self.runner.sample_tokens
+            def sample(*args, **kwargs):
+                if self.owner is None or self.recipe['kind'] != 'logits':
+                    return sample_original(*args, **kwargs)
+                with Consumption(self):
+                    result = sample_original(*args, **kwargs)
+                if self.pending:
+                    self.failure = self.failure or 'B3_SAMPLER_CONSUMER_UNPROVEN'
+                    self.pending.clear()
+                return result
+            self._pin(self.runner, 'sample_tokens', sample, permanent=True)
         logits_original = self.model.compute_logits
 
         def logits(*args, **kwargs):
-            out = logits_original(*args, **kwargs)
+            if self.owner is not None and self.recipe['kind']=='matmul':
+                from .matmul import HeadMode
+                site,module=self.target_cache[self.recipe['name']][0]
+                mode=HeadMode(self,site,module)
+                with mode:out=logits_original(*args,**kwargs)
+                if mode.calls!=1:
+                    self.failure=self.failure or 'B3_HEAD_REAL_LINEAR_UNPROVEN'
+                    self.counts[0,2].add_(1)
+            else:
+                out = logits_original(*args, **kwargs)
             if out is not None and self.request_ids:
                 if self.owner is not None and self.recipe['kind'] == 'logits':
                     # compute_logits returns the gathered vocabulary. An
@@ -268,8 +343,9 @@ class Runtime:
         selected = self.target_cache[name]
         # Only the selected recipe's live object bindings are checked here.
         for path, module in selected:
-            actual = self.model
-            for part in path.split('.'):
+            actual = self.runner if path.startswith('@runner.') else self.model
+            parts = path.removeprefix('@runner.').split('.')
+            for part in parts:
                 actual = getattr(actual, part)
             require(actual is module, 'B3_TARGET_BINDING_CHANGED_RESTART_BOOTSTRAP_REQUIRED')
         return selected, []
@@ -354,26 +430,15 @@ class Runtime:
         self.call_ordinals = [0] * len(names)
         self.counts = torch.zeros((len(names), 3), dtype=torch.int64, device=self.model_device)
         self.requests, self.logits, self.failure = [], {}, None
+        self.vocabulary_guards = {}
+        self.skipped_multi_request_frames = self.skipped_batch_frames = 0
         self.kv_ledger = None  # Never attribute an earlier owner's KV proofs to this cycle.
         try:
-            if definition['kind'] in ('transient', 'logits'):
+            if definition['kind'] in ('transient', 'logits', 'quant', 'input', 'rope', 'matmul', 'attention', 'sampling'):
                 pass  # Dispatchers were installed once; owner/indices activate them.
             elif definition['kind'] == 'weight':
-                budget = definition['snapshot_cap_bytes']
-                for name, module in pairs:
-                    t = module.weight
-                    require(t.dtype == torch.int8 and not t.requires_grad, 'B3_WEIGHT_LAYOUT')
-                    snapshot = Snapshot(t, budget)
-                    budget -= snapshot.size
-                    self.snapshots.append(snapshot)
-                    handler = definition['handler']
-                    replacement = (generic.transform(t, generic.RECIPES[definition['name']], site=name)
-                        if handler == 'generic' else primitives.bit_flip_sign(t)
-                        if handler == 'weight_sign' else primitives.weight_requant(t))
-                    t.copy_(replacement)
-                    index = self.indices[name]
-                    self.counts[index, 0].add_(1)
-                    self.weight_pointers[pointer(t)] = index
+                from .weights import activate
+                activate(self, pairs)
             else:
                 self._activate_kv(pairs)
             self.fence()
@@ -398,7 +463,12 @@ class Runtime:
                 import torch_npu
                 require(int(torch_npu.get_npu_format(t)) == 2, 'B3_KV_ND_STORAGE_REQUIRED')
             index = self.indices[name]
-            self.kv_pointers[(t.data_ptr(), t.numel())] = index
+            self.kv_pointers[(t.data_ptr(), t.numel())] = (index, name)
+            if self.recipe['handler'] == 'generic':
+                value = impl.value_cache
+                require(value is not None and value.shape == t.shape and value.dtype == t.dtype and value.is_contiguous(),
+                        'B3_VALUE_CACHE_LAYOUT_UNPROVEN')
+                self.kv_pointers[(value.data_ptr(), value.numel())] = (index, name + '/value')
         for obj,name,wrapper in self.kv_dispatchers:
             require(vars(obj).get(name) is wrapper,'B3_KV_DISPATCHER_CHANGED')
 
@@ -418,7 +488,8 @@ class Runtime:
                     rid=self.request_ids[0];notice=self.kv_notices.get(rid)
                     require(notice is not None,'B3_KV_ENGINE_NOTICE_MISSING')
                     require(sorted(notice['full_attention_layers'])==sorted(self.targets),'B3_KV_ENGINE_TARGETS_CHANGED')
-                    bound=_sig.bind(*args,**kwargs).arguments
+                    binding=_sig.bind(*args,**kwargs)
+                    bound=binding.arguments
                     values = list(args)
                     key = bound['key'];metadata=bound.get('attn_metadata')
                     count=notice['token_count']
@@ -431,31 +502,52 @@ class Runtime:
                     expected=[pages[pos//allocation]*allocation+pos%allocation for pos in positions]
                     expected_tensor=torch.tensor(expected,dtype=slots.dtype,device=slots.device)
                     mapping_valid=(slots.reshape(-1)==expected_tensor).all()
-                    require(self.recipe['handler'] == 'key_quant', 'B3_GENERIC_KV_WRITER_PENDING')
-                    replacement, valid = primitives.key_quant(key,
-                        granularity=self.recipe['granularity'], format=self.recipe['format'])
+                    index=self.indices[_site]
+                    if self.recipe['handler'] == 'generic':
+                        candidate = generic.RECIPES[self.recipe['name']]
+                        ordinal = self.call_ordinals[index]
+                        replacement = generic.transform(key, candidate, site=_site+'/key', call_index=ordinal)
+                        replacement_value = generic.transform(bound['value'], candidate, site=_site+'/value', call_index=ordinal)
+                        valid = mapping_valid
+                    else:
+                        pre = None
+                        if self.recipe.get('scale_source') == 'pre':
+                            pair = self.pre_rope.pop(_site,None)
+                            if pair is None or pair[0].data_ptr()!=key.data_ptr() or pair[0].numel()!=key.numel():
+                                self.failure=self.failure or 'B3_PRE_ROPE_WRITER_JOIN_UNPROVEN'
+                                self.counts[index,2].add_(1)
+                                return _original(*args,**kwargs)
+                            pre = pair[1].reshape_as(key)
+                        replacement, valid = primitives.key_quant(key,
+                            granularity=self.recipe['granularity'], format=self.recipe['format'],pre_rope=pre)
                     valid=valid & mapping_valid
                     replacement=torch.where(valid,replacement,key)
                     cache=_impl.key_cache
                     require(cache is not None,'B3_KV_CACHE_NOT_INITIALIZED')
                     self.kv_ledger.capture(_site,cache,expected,notice,valid)
-                    index=self.indices[_site]
+                    if self.recipe['handler'] == 'generic':
+                        self.kv_ledger.capture(_site+'/value', _impl.value_cache, expected, notice, valid)
+                        binding.arguments['value'] = torch.where(valid, replacement_value, bound['value'])
+                    self.call_ordinals[index] += 1
                     self.counts[index, 0].add_(valid.to(torch.int64))
                     self.counts[index, 2].add_((~valid).to(torch.int64))
-                    if 'key' in kwargs:
-                        kwargs = dict(kwargs, key=replacement)
-                    else:
-                        values[_key_pos] = replacement
-                    result=_original(*values, **kwargs)
+                    original_value = bound['value'] if self.recipe['handler'] != 'generic' else (
+                        kwargs.get('value') if 'value' in kwargs else values[2])
+                    binding.arguments['key'] = replacement
+                    result=_original(*binding.args, **binding.kwargs)
                     # Change KV writer inputs only. A direct no-cache prefill
                     # consumer retains its original K argument.
                     if _method=='reshape_and_cache':
-                        result=(result[0],key,*result[2:])
+                        result=(result[0],key,original_value,*result[3:])
                     return result
                 self._pin(impl, method, writer, permanent=True)
                 self.kv_dispatchers.append((impl,method,writer))
             original_consumer = impl.forward_impl
-            def consumer(*args, _original=original_consumer, **kwargs):
+            def consumer(*args, _original=original_consumer, _site=site, **kwargs):
+                if self.owner is not None and self.recipe['kind']=='attention' and _site in self.indices:
+                    from .attention import AttentionMode
+                    with _disable_current_modes(), Consumption(self), AttentionMode(self,_site):
+                        return _original(*args,**kwargs)
                 if self.owner is None or self.recipe['kind'] != 'kv':
                     return _original(*args, **kwargs)
                 # vLLM's outer custom attention op hides its internals from an
@@ -531,6 +623,9 @@ class Runtime:
                     recipe=self.recipe, recipe_sha256=self.recipe_sha256,
                     targets=[dict(name=n, applied=c[0], consumed=c[1], failed=c[2]) for n, c in zip(self.targets, counts)],
                     requests=list(self.requests), failure=self.failure, audit=self.audit(),
+                    vocabulary_guards=self.vocabulary_guards,
+                    skipped_multi_request_frames=getattr(self, 'skipped_multi_request_frames', 0),
+                    skipped_batch_frames=getattr(self, 'skipped_batch_frames', 0),
                     snapshot_bytes=sum(s.size for s in self.snapshots)+(self.kv_ledger.bytes if self.kv_ledger else 0),
                     kv_peak_snapshot_bytes=self.kv_ledger.peak_bytes if self.kv_ledger else 0,
                     kv_restore_proofs=self.kv_ledger.proofs if self.kv_ledger else [])

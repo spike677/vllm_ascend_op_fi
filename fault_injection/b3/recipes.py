@@ -46,8 +46,9 @@ class SemanticTargets:
     KV backend/layout support remains a separate provider admission check.
     Resolution alone never grants a new model's implementation qualification.
     """
-    def __init__(self, model, modules=None):
+    def __init__(self, model, modules=None, runner=None):
         self.model = model
+        self.runner = runner
         self.modules = modules if modules is not None else dict(model.named_modules())
         self.names = {id(module): name for name, module in self.modules.items()}
         language = getattr(model, 'language_model', model)
@@ -67,6 +68,10 @@ class SemanticTargets:
         return result
 
     def resolve(self, role):
+        if role=='sampler.exponential_noise':
+            sampler=getattr(self.runner,'sampler',None)
+            if sampler is None:raise ValueError('B3_REAL_SAMPLER_REQUIRED')
+            return [('@runner.sampler',sampler)]
         if role == 'decoder.mlp_output':
             return self.named(getattr(layer, 'mlp', None) for layer in self.layers)
         if role == 'decoder.generic_activation':
@@ -79,13 +84,15 @@ class SemanticTargets:
         if role in ('decoder.lm_head', 'decoder.logits'):
             language = getattr(self.model, 'language_model', self.model)
             return self.named([getattr(language, 'lm_head', None)])
-        if role == 'decoder.dynamic_quant_projection':
+        if role in ('decoder.dynamic_quant_projection','decoder.local_column_projection'):
             selected = []
             for _, module in self.modules.items():
                 scheme = getattr(getattr(module, 'quant_method', None), 'quant_method', None)
                 name = self.names.get(id(module), '')
-                if (type(scheme).__name__ == 'AscendW8A8DynamicLinearMethod' and
-                        name.rsplit('.', 1)[-1] in ('o_proj', 'out_proj', 'down_proj', 'gate_up_proj')):
+                selected_role = (name.rsplit('.', 1)[-1] in ('o_proj', 'out_proj', 'down_proj', 'gate_up_proj')
+                    if role=='decoder.dynamic_quant_projection' else
+                    any(c.__name__=='ColumnParallelLinear' for c in type(module).__mro__) and not module.gather_output)
+                if type(scheme).__name__ == 'AscendW8A8DynamicLinearMethod' and selected_role:
                     selected.append(module)
             return self.named(selected)
         if role in ('decoder.input_and_post_attention_norm', 'decoder.input_and_post_attention_norm.last_four_comparison'):

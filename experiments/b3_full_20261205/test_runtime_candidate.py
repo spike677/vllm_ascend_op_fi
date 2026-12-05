@@ -8,6 +8,11 @@ from fault_injection.b3.recipes import RECIPES
 from fault_injection.b3 import primitives
 
 
+@torch.library.custom_op('b3_fulltest::npu_fused_infer_attention_score',mutates_args=())
+def real_cache_read(key:torch.Tensor,value:torch.Tensor)->torch.Tensor:
+    return key+value
+
+
 class Norm(torch.nn.Module):
     def forward(self, x): return x + 0
 
@@ -94,6 +99,64 @@ class RuntimeCandidateTests(unittest.TestCase):
         result,valid=primitives.key_quant(x,granularity='token',format='floating')
         self.assertTrue(bool(valid))
         self.assertTrue(torch.equal(result,expected))
+
+    def test_generic_kv_changes_both_new_regions_and_restores_before_free(self):
+        class AscendAttentionBackendImpl:
+            def __init__(self):
+                self.key_cache=torch.arange(16).to(torch.bfloat16).reshape(4,2,1,2)
+                self.value_cache=self.key_cache.clone()+32
+            def do_kv_cache_update(self,layer,key,value,kv_cache,slot_mapping):
+                self.key_cache.view(-1,1,2).index_copy_(0,slot_mapping,key)
+                self.value_cache.view(-1,1,2).index_copy_(0,slot_mapping,value)
+            def reshape_and_cache(self,query,key,value,kv_cache,attn_metadata,output):
+                self.do_native_write(key,value,attn_metadata.slot_mapping)
+                return query,key,value,output
+            def do_native_write(self,key,value,slots):
+                self.key_cache.view(-1,1,2).index_copy_(0,slots,key)
+                self.value_cache.view(-1,1,2).index_copy_(0,slots,value)
+            def forward_impl(self):return real_cache_read(self.key_cache,self.value_cache)
+        runner=Runner();attention=torch.nn.Module();attention.o_proj=torch.nn.Linear(2,2)
+        attention.attn=torch.nn.Identity();attention.attn.impl=AscendAttentionBackendImpl()
+        runner.model.layers[0].self_attn=attention
+        worker=types.SimpleNamespace(rank=0,model_runner=runner)
+        runtime=Runtime(worker,exchange=lambda row:[dict(row,rank=i) for i in (0,1)],group=Group((0,1),0))
+        runtime.barrier_seen=True
+        runtime.enable('generic.kv.zero','one',1)
+        site='layers.0.self_attn.attn';impl=attention.attn.impl
+        notice=dict(sequence=1,request_id='r',request_generation='g',allocation_block_size=2,group_id=0,
+                    pages=[[0,1]],token_start=0,token_count=2,full_attention_layers=[site])
+        runtime.page_notice('before_execute',notice);runtime.request_ids=['r']
+        before_k,before_v=impl.key_cache.clone(),impl.value_cache.clone()
+        key=torch.ones((2,1,2),dtype=torch.bfloat16);value=key*2
+        result=impl.reshape_and_cache(key,key,value,[impl.key_cache,impl.value_cache],
+                types.SimpleNamespace(slot_mapping=torch.tensor([2,3]),num_actual_tokens=2),key)
+        self.assertIs(result[1],key);self.assertIs(result[2],value)
+        self.assertTrue(torch.equal(impl.key_cache[1],torch.zeros_like(impl.key_cache[1])))
+        self.assertTrue(torch.equal(impl.value_cache[1],torch.zeros_like(impl.value_cache[1])))
+        impl.forward_impl()
+        runtime.page_notice('before_free',dict(notice,sequence=2))
+        self.assertTrue(torch.equal(impl.key_cache,before_k));self.assertTrue(torch.equal(impl.value_cache,before_v))
+        self.assertEqual(len(runtime.kv_ledger.proofs),2)
+        runtime.clean('one',1)
+
+    def test_generic_logits_observed_by_real_sampling_and_padding_unchanged(self):
+        class SamplingRunner(Runner):
+            def execute_model(self,scheduler):
+                self.logits=super().execute_model(scheduler)
+                return self.logits
+            def sample_tokens(self):return self.logits.argmax(dim=-1)
+        runner=SamplingRunner();runner.model.config=types.SimpleNamespace(vocab_size=7)
+        runner.model.lm_head=torch.nn.Linear(8,8)
+        worker=types.SimpleNamespace(rank=0,model_runner=runner)
+        runtime=Runtime(worker,exchange=lambda row:[dict(row,rank=i) for i in (0,1)],group=Group((0,1),0))
+        runtime.enable('generic.logits.nan','one',1)
+        out=runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={'r':1}))
+        self.assertEqual(int(torch.isnan(out).sum()),1)
+        self.assertTrue(torch.isfinite(out[:,-1]).all())
+        runner.sample_tokens()
+        self.assertEqual(runtime.status()['targets'][0]['consumed'],1)
+        self.assertIsNone(runtime.failure)
+        runtime.clean('one',1)
 
 
 if __name__=='__main__':unittest.main()

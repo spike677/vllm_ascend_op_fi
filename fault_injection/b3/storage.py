@@ -94,6 +94,40 @@ class SlotLedger:
         return proofs
 
 
+class DenseRegionSnapshot:
+    """A contiguous ND subregion. Never restores the parent's unrelated bytes."""
+    def __init__(self, tensor, budget):
+        import torch
+        if not tensor.is_contiguous() or tensor.requires_grad:
+            raise ValueError('B3_DENSE_REGION_REQUIRED')
+        if tensor.device.type == 'npu':
+            import torch_npu
+            if int(torch_npu.get_npu_format(tensor)) != 2:
+                raise ValueError('B3_DENSE_REGION_ND_REQUIRED')
+        self.tensor = tensor
+        self.identity = SlotLedger.identity(tensor)
+        self.size = tensor.numel() * tensor.element_size()
+        if self.size > budget:
+            raise ValueError('B3_SNAPSHOT_BUDGET')
+        self.saved = tensor.detach().clone()
+        self.before_sha256 = self.digest()
+
+    def digest(self):
+        import torch
+        if SlotLedger.identity(self.tensor) != self.identity:
+            raise RuntimeError('B3_STORAGE_IDENTITY_CHANGED')
+        raw = self.tensor.detach().contiguous().view(torch.uint8).cpu().numpy().tobytes()
+        return hashlib.sha256(raw).hexdigest()
+
+    def restore(self):
+        self.digest()
+        self.tensor.copy_(self.saved)
+        after = self.digest()
+        if after != self.before_sha256:
+            raise RuntimeError('B3_STORAGE_BYTES_NOT_RESTORED')
+        return dict(bytes=self.size, before_sha256=self.before_sha256, restored_sha256=after)
+
+
 class Snapshot:
     def __init__(self, tensor, budget):
         import torch

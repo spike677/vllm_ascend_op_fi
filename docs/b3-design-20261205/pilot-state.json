@@ -15,7 +15,7 @@
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {},
   "published": false,
-  "updated_utc": "2026-12-05T16:07:47.325007+00:00",
+  "updated_utc": "2026-12-05T16:26:43.927777+00:00",
   "no_device": "PASSED",
   "source_manifest_sha256": "5837b1fad1f059579ee36cca9f00224744b276b072c753d7da816bceed8932a6",
   "remote_upload_authorized": true,
@@ -50,7 +50,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "完整67项接线/CPU门禁；文本代表项下一窗口；不自动冻结",
+  "next_step": "补采样、Native、KV错写、通信与视觉接线；完整CPU后开启文本候选窗口；不自动冻结",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -134,11 +134,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "INT8整矩阵符号位原语与快照接线；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F02"
     },
@@ -177,11 +179,13 @@
       "group": "8K",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实fused输入私有替换；4096阈值CPU；8K实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F04"
     },
@@ -193,11 +197,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "量化scheme输入/256；CPU消费路径；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F05"
     },
@@ -209,11 +215,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "全部MLP输出私有置零；已接线；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F06"
     },
@@ -225,11 +233,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实DynamicQuant→QMM关联CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F07"
     },
@@ -241,11 +251,13 @@
       "group": "B8",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实量化pair共享scale；B1跳过CPU；B8实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F08"
     },
@@ -257,11 +269,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "实际QMM pertoken_scale×64；CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F09"
     },
@@ -273,11 +287,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实动态量化输入×256；CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F10"
     },
@@ -289,11 +305,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "10/11/12所属词表行置零、异rank零写入、双owner恢复CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F11"
     },
@@ -332,11 +350,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F13"
     },
@@ -348,11 +368,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F14"
     },
@@ -364,11 +386,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F15"
     },
@@ -380,11 +404,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F16"
     },
@@ -396,11 +422,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F17"
     },
@@ -412,11 +440,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F18"
     },
@@ -428,11 +458,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F19"
     },
@@ -535,11 +567,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "32段逆序、0尾数、末token全本地词表列、bias一次CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F25"
     },
@@ -585,11 +619,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "全部o_proj启动absmax×64、主/派生scale恢复CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F28"
     },
@@ -601,11 +637,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实cos/sin缓存偏移4095、有效边界CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F29"
     },
@@ -644,11 +682,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实probs.div_(q)私有奇数列q×65536；不改采样RNG，CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F31"
     },
@@ -676,11 +716,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实FIA末prefill行/64效果代理、copy到消费者CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F33"
     },
@@ -692,11 +734,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "预装Norm输出×1/8接线；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F34"
     },
@@ -708,11 +752,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "预装Norm输出×8接线；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F35"
     },
@@ -724,11 +770,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "实际QMM pertoken_scale/256；CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F36"
     },
@@ -740,11 +788,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "实际QMM输出以真实scale/256重量化；CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F37"
     },
@@ -788,11 +838,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实scale×64、floor量化；CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F40"
     },
@@ -836,11 +888,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "仅已审本地列分片QMM，末行全部列、K/64、整数参考CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F43"
     },
@@ -914,13 +968,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -932,13 +984,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -950,13 +1000,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -968,13 +1016,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -986,13 +1032,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1004,13 +1048,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1022,13 +1064,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1040,13 +1080,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1058,13 +1096,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1076,13 +1112,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1094,13 +1128,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1112,13 +1144,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1130,13 +1160,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1148,13 +1176,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1166,13 +1192,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1184,13 +1208,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1202,13 +1224,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1220,13 +1240,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1238,13 +1256,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1256,13 +1272,11 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "已实现",
-      "implementation_scope": "数学原语；完整产品路由待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "../../fault_injection/b3/generic.py",
-        "../../experiments/b3_full_20261205/test_generic.py",
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
@@ -1355,12 +1369,13 @@
       "group": "框架",
       "kind": "framework",
       "screenshot": "否",
-      "status": "CPU 通过",
-      "implementation_scope": "逐rank归因/有效JSON已实现；23实机进行中",
+      "status": "代表项实测通过",
+      "implementation_scope": "23试点全部8请求结构化非有限返回、服务存活、恢复精确；完整候选待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "b3-plan.md"
+        "second-window-review.json",
+        "pilot-nll-review.json"
       ],
       "screenshot_ready": false
     },
@@ -1371,8 +1386,8 @@
       "group": "框架",
       "kind": "framework",
       "screenshot": "否",
-      "status": "已实现",
-      "implementation_scope": "N-rank身份/准入策略和四rank CPU通过；Worker接线待完成",
+      "status": "CPU 通过",
+      "implementation_scope": "实际成员集合、非连续rank、4rank模拟、缺rank拒绝；TP2新候选待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
@@ -1414,10 +1429,10 @@
     }
   ],
   "task_counts": {
-    "代表项实测通过": 6,
-    "未开始": 43,
-    "已实现": 23,
-    "CPU 通过": 4
+    "代表项实测通过": 7,
+    "已实现": 29,
+    "未开始": 16,
+    "CPU 通过": 24
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
@@ -1441,5 +1456,43 @@
     "stop_reason": "OWNER_STOP",
     "isolation_removed": true,
     "ended_utc": "2026-12-05T16:04:48.551003+00:00"
-  }
+  },
+  "candidate_cpu": {
+    "status": "PASSED",
+    "tests": 34,
+    "errors": 0,
+    "failures": 0,
+    "seconds": 2.063000000009197,
+    "files": {
+      "experiments/b3_full_20261205/queue_policy.py": "b9b9d39722fa3ae66d564e6961e76d78d5d8c3d28b9b4bd1a44a2207eb46f1bb",
+      "experiments/b3_full_20261205/run_cpu.py": "9cfdbeb6cda5df0c142865dac55e8738461434764b96fd671122a4f91c58b3f4",
+      "experiments/b3_full_20261205/test_generic.py": "755eb061f9a109d0f833face6e0848b97813ff9ff9cd98b149f4a5bc505bb4e6",
+      "experiments/b3_full_20261205/test_group.py": "5f0d08bc504395ed81016291a9c3014644f4db93d90edfb378ff82debdc42e48",
+      "experiments/b3_full_20261205/test_quant.py": "269adcc9e309a00594d3ac5823792183ffbb5f4b1af201e7c8d124edb728c6c0",
+      "experiments/b3_full_20261205/test_queue_policy.py": "a46c8886dd5a584f17e48996a67cf7716adde4d7a0c26a40f5f3615ed396bd2d",
+      "experiments/b3_full_20261205/test_reductions.py": "91160214150b2be626b67bead837da979e754ac0701c8a923b5233350dd7b770",
+      "experiments/b3_full_20261205/test_rope.py": "2b14a86d1cbd46db1469995a77428bfb57562b8ff8a033986bc9a10c064259f3",
+      "experiments/b3_full_20261205/test_runtime_candidate.py": "ba3cb6552827ed34249f8e76f4c93d98687bd1621bc3d3bb248d19cb0205f5be",
+      "experiments/b3_full_20261205/test_sampling.py": "c2fdbf7c65a888253908734ceac8aa29330b90eb5f5622210f810ae205cbfc3f",
+      "experiments/b3_full_20261205/test_weights.py": "c0dcba18c0fbd0d7f773f43c1a71d06da726c54a25670c9048ebbd2651eccbc2",
+      "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+      "fault_injection/b3/attention.py": "424070b75f8c3478d3596ade1be03faa12a4887700658e83d82940941b98206a",
+      "fault_injection/b3/catalogue.py": "0ae724c2f0fb524d0ffa31b73d2e440ca08e9f98d3fde5f633a292587efb11f2",
+      "fault_injection/b3/generic.py": "978791a829e88beea67e06e0a396505383aa844717f6cc77edb64abb57acc93b",
+      "fault_injection/b3/group.py": "1557bcb015d5a33a310cb1532625a509896bc2274768d0a92cef9ecbaf307266",
+      "fault_injection/b3/matmul.py": "e6a1dd1636a1d0f3f8e941eb0ee84ee5d7a90b8a84f9247b29d0d39e177393ac",
+      "fault_injection/b3/primitives.py": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+      "fault_injection/b3/quant.py": "035581fad4f6aa9fe83f4ec459b547e40bd0e1344b113e8d28b156de741c142e",
+      "fault_injection/b3/recipes.py": "c78574046118d57fc1d9f5fee25b39c3bc05d35343bd4681c053bf8b168ae167",
+      "fault_injection/b3/rope.py": "f2644d8445d43cac964130e23eba971b623cb9df3470d417ee6b13e053cc9ce1",
+      "fault_injection/b3/runtime.py": "35ad8eac87628a77be517faa0c89691bb1d5c35b3eadd429cdc039539b543388",
+      "fault_injection/b3/sampling.py": "dfce412138642c8c7b471939462a87122d0fc1bd5329f7dff2bca883be5655c6",
+      "fault_injection/b3/storage.py": "40e0d6edcbd5c19c1fd10553ea3c9019dbdc53cfdf7522f4343bbc7cba2fca74",
+      "fault_injection/b3/weights.py": "a76bd17c5cdfe5a1b3573b28067188ecf8b513492c3999c6381b49b3f3b78623"
+    },
+    "source_manifest_sha256": "8714a98a7849dea74213907d2111ee5964212e91a637c9ff09d2690cc04c5709",
+    "scope": "implemented candidate paths only; pending handlers refuse enable",
+    "npu_validation": false
+  },
+  "current_activity": "FULL_CANDIDATE_IMPLEMENTATION_CPU"
 }

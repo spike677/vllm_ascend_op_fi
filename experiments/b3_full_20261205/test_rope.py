@@ -1,0 +1,56 @@
+import types
+import unittest
+import torch
+from fault_injection.b3.rope import RopeMode
+
+CALLS=[]
+
+
+@torch.library.custom_op('b3_fulltest::triton_split_qkv_rmsnorm_mrope',mutates_args=())
+def fused(qkv:torch.Tensor,cos_sin:torch.Tensor)->tuple[torch.Tensor,torch.Tensor]:
+    CALLS.append(cos_sin.clone())
+    cos,sin=cos_sin[0].unsqueeze(1).chunk(2,-1)
+    x,y=qkv.chunk(2,-1)
+    key=torch.cat((x*cos-y*sin,y*cos+x*sin),-1)
+    return key.clone(),key
+
+
+class RopeTests(unittest.TestCase):
+    def make(self,handler):
+        angle=torch.arange(8192).float().unsqueeze(-1)/10
+        cache=torch.cat((torch.cos(angle).expand(-1,2),torch.sin(angle).expand(-1,2)),-1).to(torch.bfloat16)
+        module=types.SimpleNamespace(rotary_emb=types.SimpleNamespace(cos_sin_cache=cache))
+        runtime=types.SimpleNamespace(indices={'s':0},counts=torch.zeros(1,3,dtype=torch.int64),
+            recipe={'handler':handler},failure=None,pre_rope={})
+        return runtime,module
+
+    def test_clip_real_threshold_and_private_donor_one_call(self):
+        r,m=self.make('position_clip');qkv=torch.ones((2,1,4),dtype=torch.bfloat16)
+        for positions,expected_calls in ((torch.tensor([[1,4095]]*3),0),(torch.tensor([[4096,7000]]*3),1)):
+            cos=m.rotary_emb.cos_sin_cache[positions];saved=cos.clone();CALLS.clear()
+            with RopeMode(r,'s',m,positions):result=fused(qkv,cos)
+            self.assertEqual(len(CALLS),1)
+            self.assertTrue(torch.equal(CALLS[0],m.rotary_emb.cos_sin_cache[positions.clamp_max(4095)]))
+            self.assertTrue(torch.equal(cos,saved))
+            self.assertEqual(int(r.counts[0,0]),expected_calls)
+
+    def test_row_swap_exact_cache_and_unproven_lookup_no_mutation(self):
+        r,m=self.make('position_row_swap');positions=torch.tensor([[1,3]]*3)
+        qkv=torch.ones((2,1,4),dtype=torch.bfloat16);cos=m.rotary_emb.cos_sin_cache[positions]
+        with RopeMode(r,'s',m,positions):fused(qkv,cos)
+        self.assertTrue(torch.equal(CALLS[-1],m.rotary_emb.cos_sin_cache[(positions+4095)%8192]))
+        bad=cos+1
+        with RopeMode(r,'s',m,positions):fused(qkv,bad)
+        self.assertTrue(torch.equal(CALLS[-1],bad))
+        self.assertEqual(r.counts.tolist(),[[1,1,1]])
+
+    def test_pre_rope_is_private_derived_control_joined_to_actual_key(self):
+        r,m=self.make('key_quant');positions=torch.tensor([[1,3]]*3)
+        qkv=torch.arange(8).reshape(2,1,4).to(torch.bfloat16);cos=m.rotary_emb.cos_sin_cache[positions]
+        CALLS.clear()
+        with RopeMode(r,'s',m,positions,pre=True):actual=fused(qkv,cos)
+        key,pre=r.pre_rope['s']
+        self.assertEqual(len(CALLS),2)
+        self.assertIs(key,actual[1])
+        self.assertTrue(torch.equal(pre,qkv))
+        self.assertFalse(torch.equal(key,pre))
