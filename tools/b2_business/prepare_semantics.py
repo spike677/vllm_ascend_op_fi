@@ -32,9 +32,9 @@ def prepare(prior_repo,provenance,output):
         math_and_native_unchanged=True,qualification_granted=False,
         scope='Exact accepted profiles, prompts, named variants, TP2, serial requests except real B8 batch. No equivalence claim for unvalidated concurrent/large-range traffic.',
         behavior_changes=['MEASURED_RECOVERY separates automatic inference from inject/clean; final registration requires independent all-rank complete-logit/hidden restoration.',
-          'Ordinary business requests use direct vLLM HTTP; persistent requests retain serialized host ingress and existing standard recovery.',
+          'All business requests use direct vLLM HTTP; persistent standard recovery is coordinated at the fixed all-rank Worker model boundary.',
           'Prior authorization/range, trace attribution, display and CFE changes preserve these fixed-workload injection arithmetic and sites.',
-          'Worker persistent migration remains disabled by approved fallback; no claim of equivalent failure timing or concurrent persistent support.'],
+          'Worker migration passed the exact 023 plugin-enabled trial; current identity still requires its own persistent14 and remaining35 final runs. Concurrency is unqualified.'],
         required_dynamic_checks=['All 49 fresh cycles with exact deployment identity','Prior and final actual hit targets and behavior fingerprints','Core byte/resource recovery plus independent OFF/health restoration','Shared failure-boundary review'])
     transition_ref=save('transition.json',transition)
     directory=prior_repo/'experiments/q38_a2_full_20261201'
@@ -58,6 +58,16 @@ def prepare(prior_repo,provenance,output):
         s=dict(semantics);s.pop('source_comparison',None)
         s.update(after_implementation_sha256=after['implementation_sha256'],source_impact=cp,
             scope=transition['scope'],recovery_protocol_changed=True,requires_actual_rf_fingerprint=True,qualification_granted=False)
+        if semantics['mechanism']!=name:
+            own=load(p)
+            numerical={n:v for n,v in a.items() if n.startswith(('fault_injection/sites/','fault_injection/engines/'))}
+            if any(b.get(n)!=v for n,v in numerical.items()) or before['manifest']['native']!=after['manifest']['native']:
+                raise ValueError('OWN_NUMERICAL_SEMANTICS_CHANGED:'+name)
+            contract=dict(mechanism=name,class_id=own['class_id'],resolved_targets=own['resolved_targets'],mode=own['mode'],numerical_sources=numerical,native=before['manifest']['native'])
+            fingerprint=hashlib.sha256(json.dumps(contract,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            s.update(mechanism=name,before_semantics_sha256=fingerprint,after_semantics_sha256=fingerprint,
+                own_semantics_contract=contract,prior_representative_review=chain['semantic_review'],
+                correction='Own current cycle requires own semantic identity; historical representative retained only as provenance.')
         sp=save(str(len(rows))+'-semantic.json',s)
         rows.append(dict(mechanism=name,acceptance_bundle=str(p.parent),before_environment=str(prior_repo/entry['environment']),
             semantic_review=sp['path'],source_comparison=cp['path']))

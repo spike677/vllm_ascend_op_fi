@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T17:28:08.078424+00:00",
+  "updated_at": "2026-12-05T05:17:12.367520+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -116,13 +116,16 @@
       },
       {
         "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796396357788472860",
-        "classification": "C_SHARED_WORKER",
+        "classification": "A_TOOL_ENGINECORE_KV_NOTICE_PLUGIN_NOT_DECLARED",
         "code": "KV_STEP_ACTUAL_REQUEST_NOTICE_REQUIRED",
         "originals_sha256": "23ffe4280f3409713df54aa796404760b0dd5befe7d04b4a0f8dab740f4f9441",
         "isolation_removed": true,
         "engine_exited": true,
         "recovery_proven": false,
-        "decision": "AUTHORIZED_TWO_REPAIR_FALLBACK; owner notified; no third Worker repair"
+        "decision": "REVIEWED_TOOL_GAP; SAME_023_PRODUCT_ONE_TRIAL_PENDING",
+        "prior_classification": "C_SHARED_WORKER",
+        "classification_review": "b2-worker-migration-root-cause-20261205.json",
+        "prior_decision": "AUTHORIZED_TWO_REPAIR_FALLBACK; owner notified; no third Worker repair"
       },
       {
         "window": "/home/dcat-q38-full-20261201/r4-b2row14-1796397536310826059",
@@ -225,7 +228,7 @@
       "qualification_granted": false
     }
   },
-  "stage5": "RUNNING_PERSISTENT_KV",
+  "stage5": "PAUSED_OWNER_WORKER_PLUGIN_TRIAL",
   "stage6": "WAIT_49_AND_L3",
   "stage7": {
     "control_package": "CPU_ONLY_AFTER_CRITICAL_WORK; INDEPENDENT_EQUIVALENCE_RELEASE",
@@ -257,25 +260,10 @@
     "unresolved_shared_product_defect_blocks_freeze": true
   },
   "current_npu_window": {
-    "status": "RUNNING",
-    "kind": "registration",
-    "source_commit": "e91dd95e276f6552d6baf9499576d37b639b2407",
-    "implementation_sha256": "742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2",
-    "runtime_sha256": "2a29475bf1940b6bd9694d3d618d6867947137daac9d278182c77d1c304c845d",
-    "archive_sha256": "177e5b0842bc6a857ffdfdcefdf0b790abba84be09b27f5e7ee25d3e54d2ba7c",
-    "max_window_seconds": 6900,
-    "home_min_gib": 10,
-    "qualification_granted": false,
-    "profile": "text_1024_tokens4",
-    "mechanisms": [
-      "external.row40_cross_block",
-      "external.row40_in_block"
-    ],
-    "wheels_unchanged": true,
-    "root": "/home/dcat-q38-full-20261201/r4-registration-1796405035606447565",
-    "pid": 3959412,
-    "isolation_removed": false,
-    "phase": "RUNNING:external.row40_cross_block"
+    "root": "/home/dcat-q38-full-20261201/r4-registration-1796444065137264550",
+    "status": "PASSED_WORKER_TRIAL_INDEPENDENTLY_REVIEWED",
+    "isolation_removed": true,
+    "archive_sha256": "a6d91673d31198d9c2296f28b2e033e1f93a7a2f988c775c9b9062c947bfd716"
   },
   "stage5_preparation": {
     "status": "RUNNING",
@@ -301,7 +289,7 @@
     "tool_revision": "protocol_recorded_after_enable"
   },
   "stage5_progress": {
-    "chains_verified": 12,
+    "chains_verified": 15,
     "formal_registered": 0,
     "total": 49,
     "reviews": [
@@ -312,12 +300,20 @@
       {
         "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-row14-review-20261205.json",
         "sha256": "4353a76bb8f019a09ed26564dc0c23f15842377fd12db7ad143f9da83df13f87"
+      },
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-queue-2-review-20261205.json",
+        "sha256": "0c46e1070a80df477afeb0066721052b0f834c962c275fcdc51f8a507a8abc6c"
+      },
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-native-hccl-review-20261205.json",
+        "sha256": "ef86dfd347447da8e5736b3a7e5de84beed56cd095a6d970d5c774685c19d0fe"
       }
     ],
-    "current_group_collected": 0,
-    "current_group_total": 2,
+    "current_group_collected": 1,
+    "current_group_total": 1,
     "collected_total": 12,
-    "active_mechanism": "RUNNING:external.row40_cross_block"
+    "active_mechanism": null
   },
   "stage5_failures": [
     {
@@ -339,5 +335,49 @@
       "isolation_removed": true,
       "completed_items_retained": 8
     }
-  ]
+  ],
+  "resume_20261205": {
+    "observed_at": "2026-12-05T02:55:04.806449+00:00",
+    "reason": "OWNER_REQUEST_CONTINUE",
+    "previous_local_queue_process": "NOT_RUNNING",
+    "last_remote_window_closed_at": "2026-12-04T17:32:08.630274+00:00",
+    "last_remote_status": "PASSED_AWAIT_INDEPENDENT_REVIEW",
+    "isolation_removed": true,
+    "unstarted_groups": [
+      "Native HCCL",
+      "Native 20/26/41",
+      "B8",
+      "8K",
+      "visual",
+      "communication entry",
+      "ordinary"
+    ],
+    "missed_0830_report": true
+  },
+  "previous_npu_window": {
+    "status": "PASSED_AWAIT_INDEPENDENT_REVIEW",
+    "kind": "registration",
+    "source_commit": "e91dd95e276f6552d6baf9499576d37b639b2407",
+    "implementation_sha256": "742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2",
+    "runtime_sha256": "2a29475bf1940b6bd9694d3d618d6867947137daac9d278182c77d1c304c845d",
+    "archive_sha256": "f62b529f65ef82ee10495b2bf8fbc4c905d6b14369f30159a476ea24a9c818fe",
+    "max_window_seconds": 6900,
+    "home_min_gib": 10,
+    "qualification_granted": false,
+    "profile": "text_1024_tokens16",
+    "mechanisms": [
+      "external.row38_hccl_int8"
+    ],
+    "wheels_unchanged": true,
+    "root": "/home/dcat-q38-full-20261201/r4-registration-1796439859678906847",
+    "pid": 852902,
+    "isolation_removed": true,
+    "phase": "WINDOW_CLOSED"
+  },
+  "single_ingress_transition": {
+    "status": "CPU_AND_INSTALL_PENDING",
+    "review": "b2-worker-trial-review-20261205.json",
+    "old_identity_verified": 15,
+    "new_identity_verified": 0
+  }
 }

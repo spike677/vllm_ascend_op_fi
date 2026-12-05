@@ -91,8 +91,10 @@ def create_persistent_provider(worker,model,identity,mechanism):
             and getattr(provider,'region_kind',None)==spec.region_kind
             and all(callable(getattr(provider,k,None)) for k in ('dispatch','query')),
             'EXTERNAL_V2_PROVIDER_PROTOCOL_REQUIRED')
-    # B.2 measured recovery uses the proven host ingress for persistent sites.
-    # Worker-step migration is deferred; recovery policy never enables it.
+    from .recovery_policy import AUTO,MEASURED,policy
+    if policy(getattr(worker,'_suite_recovery_protocol',AUTO))==MEASURED:
+        from .persistent_worker_boundary import wrap
+        provider=wrap(provider)
     provider._deployment_admission=(worker,model,report)
     return provider
 

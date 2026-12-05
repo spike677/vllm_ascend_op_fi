@@ -1,5 +1,5 @@
 """Archive closed-window originals without deleting remote files."""
-import argparse,hashlib,json,os,subprocess,tarfile
+import argparse,hashlib,json,os,subprocess,tarfile,time
 from pathlib import Path
 
 def extract_verified(output):
@@ -19,7 +19,11 @@ def extract_verified(output):
 def fetch(remote,output):
     if not remote.startswith('/home/dcat-q38-full-20261201/r4-') or any(p=='..' for p in Path(remote).parts):
         raise ValueError('OWNED_R2_WINDOW_REQUIRED')
-    output=Path(output).resolve();output.mkdir(parents=True,exist_ok=False)
+    output=Path(output).resolve()
+    if output.exists():
+        print(json.dumps(download_existing(remote,output)))
+        return
+    output.mkdir(parents=True,exist_ok=False)
     code='''import hashlib,json,pathlib,tarfile
 root=pathlib.Path(ROOT).resolve();summary=json.loads((root/'summary.json').read_bytes())
 assert summary['isolation_removed'] is True,'WINDOW_STILL_ACTIVE'
@@ -36,10 +40,31 @@ record=dict(root=str(root),status=summary['status'],archive_sha256=hashlib.sha25
     p=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=code.encode(),capture_output=True)
     if p.returncode:raise RuntimeError(p.stderr.decode(errors='replace'))
     brief=json.loads(p.stdout)
-    for name in ('originals.tar.gz','collection.json'):
-        subprocess.run(['scp','npu-dual:'+remote+'/'+name,str(output/name)],check=True)
-    assert hashlib.sha256((output/'originals.tar.gz').read_bytes()).hexdigest()==brief['archive_sha256']
-    print(json.dumps(dict(brief,**extract_verified(output))))
+    result=download_existing(remote,output)
+    assert result['archive_sha256']==brief['archive_sha256']
+    print(json.dumps(dict(brief,**result)))
+
+def download_existing(remote,output):
+    """Retry transport only; retain partial downloads and existing originals."""
+    if not remote.startswith('/home/dcat-q38-full-20261201/r4-') or '..' in remote:
+        raise ValueError('OWNED_WINDOW_REQUIRED')
+    output=Path(output).resolve()
+    for name in ('collection.json','originals.tar.gz'):
+        target=output/name
+        if name=='originals.tar.gz':
+            record=json.loads((output/'collection.json').read_bytes())
+            if record['root']!=remote:raise ValueError('COLLECTION_ROOT_MISMATCH')
+            if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest()==record['archive_sha256']:continue
+        for attempt in range(3):
+            part=target.with_name(name+'.download-'+str(time.time_ns()))
+            p=subprocess.run(['scp','-o','ConnectTimeout=15','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=3','npu-dual:'+remote+'/'+name,str(part)],timeout=300)
+            if p.returncode==0:break
+            if attempt==2:raise ValueError('ARCHIVE_TRANSFER_FAILED_PARTIALS_RETAINED')
+        if name=='originals.tar.gz' and hashlib.sha256(part.read_bytes()).hexdigest()!=record['archive_sha256']:
+            raise ValueError('TRANSFER_SHA_MISMATCH')
+        if target.exists():target.rename(target.with_name(name+'.prior-'+str(time.time_ns())))
+        part.rename(target)
+    return extract_verified(output)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--remote',required=True);p.add_argument('--output',required=True);fetch(**vars(p.parse_args()))

@@ -1,0 +1,84 @@
+"""Assemble B.2 only after 49 fresh chains, L3 and installed formal admission."""
+import argparse,hashlib,json,re,shutil,subprocess,zipfile
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[2]
+DOC=ROOT/'docs/worker_core_v1/q38_a2_full_20261201'
+BASE=ROOT/'releases/blue-q38-a2-v1-p5-b1-20261204-r3'
+load=lambda p:json.loads(Path(p).read_bytes())
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def save(p,v):Path(p).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+
+
+def build(candidate,authority,admission,output,tag):
+    candidate,authority,admission,output=map(Path,(candidate,authority,admission,output))
+    gate=load(admission);compiled=load(authority/'compile-review.json');registry=load(authority/'formal-registry.json')
+    plan=load(DOC/'b2-registration-plan-20261204.json');names={r['mechanism'] for r in plan['items']}
+    if len(names)!=49 or gate.get('status')!='ALL_FORMAL_PROFILES_VERIFIED':raise ValueError('FORMAL_ADMISSION_GATE_REQUIRED')
+    if set(gate['mechanisms'])!=names or gate['registry_sha256']!=sha(authority/'formal-registry.json'):
+        raise ValueError('FINAL_REGISTRY_ADMISSION_MISMATCH')
+    if compiled['registered']!=49 or registry['implementation_sha256']!=plan['implementation_sha256']:
+        raise ValueError('FRESH_49_L3_REQUIRED')
+    installed=load(ROOT/'.codex-tmp/b2/install-host-fallback.json');cpu=load(ROOT/'experiments/q38_a2_full_20261201/cpu-1796397355985422500.json')
+    if not installed['passed'] or cpu['exit_code']!=0:raise ValueError('FULL_CPU_AND_INSTALL_REQUIRED')
+    counts=json.loads(re.search(r'CPU_RESULT=(\{[^\n]+\})',cpu['output'])[1])
+    if counts['tests']<922 or counts['failures'] or counts['errors']:raise ValueError('FULL_CPU_GATE_REQUIRED')
+    manifest=load(candidate/'candidate-manifest.json');source=manifest['source_commit']
+    changed=subprocess.check_output(['git','diff','--name-only',source,'--','src','fault_injection','dcatpfi_tools','native_execution_strategy','engineering_closure'],cwd=ROOT,text=True).strip()
+    if changed:raise ValueError('PRODUCT_CHANGED_AFTER_TEST:'+changed)
+    for item in manifest['files']:
+        if sha(candidate/item['path'])!=item['sha256']:raise ValueError('CANDIDATE_FILE_CHANGED:'+item['path'])
+    queue=load(DOC/'b2-registration-queue-20261205.json')
+    if queue['status']!='ALL_FINAL_CHAINS_VERIFIED_L3_PENDING':raise ValueError('ALL_CHAINS_REQUIRED')
+    reviews=[]
+    for group in queue['groups']:
+        review=load(group['review'])
+        if review['status']!='B2_FINAL_CHAINS_VERIFIED' or review['implementation_sha256']!=plan['implementation_sha256']:raise ValueError('CURRENT_CHAIN_REVIEW_REQUIRED')
+        reviews.append(dict(path=group['review'],sha256=sha(group['review']),archive_sha256=group['archive_sha256']))
+    output.mkdir(parents=True,exist_ok=False)
+    for folder in ('host-entry','demo'):shutil.copytree(BASE/folder,output/folder)
+    shutil.copytree(candidate,output/'candidate');shutil.copytree(candidate/'wheels',output/'wheels')
+    shutil.copytree(authority,output/'registration')
+    native=ROOT/'releases/blue-q38-a2-v1-p5-b1-20261203/native';shutil.copytree(native,output/'native')
+    for role,file in dict(postwrite='libdcat_postwrite.so',hccl_quant='libblue_hccl_quant.so',hccl_observe='libhccl_observe.so').items():
+        if sha(output/'native'/file)!=registry['native_sha256'][role]:raise ValueError('NATIVE_CHANGED:'+role)
+    (output/'optional').mkdir();optional=ROOT/'.codex-tmp/b2/optional/dcatpfi_effect-0.1.0rc1-py3-none-any.whl';shutil.copy2(optional,output/'optional'/optional.name)
+    (output/'tools').mkdir()
+    for file in ('host_setup.py','prepare_deployment.py'):shutil.copy2(Path(__file__).with_name(file),output/'tools'/file)
+    for file in ('host_setup.sh','rollback.sh'):shutil.copy2(BASE/'tools'/file,output/'tools'/file)
+    shutil.copy2(ROOT/'tools/merge_cfe.py',output/'tools/merge_cfe.py')
+    for file in ('demo.py','special_demo.py','business_endpoint.py'):shutil.copy2(Path(__file__).with_name(file),output/'demo'/file)
+    shutil.copy2(authority/'registered.cfe',output/'demo/registered.cfe')
+    for path in (output/'host-entry/dcat',output/'host-entry/dcatpfi-registry',output/'demo/demo.sh'):
+        path.write_text(path.read_text().replace('/opt/dcatpfi-r3','/opt/dcatpfi-b2').replace('/opt/tool_0113_r3','/opt/tool_0113_b2'),encoding='utf-8',newline='\n')
+    demo=output/'demo/demo.sh'
+    demo.write_text(demo.read_text().replace('--output ', '--ready /opt/dcatpfi-b2/service/ready.json --output '),encoding='utf-8',newline='\n')
+    shutil.copytree(ROOT/'tools/b1_r4/yellow-compat',output/'yellow-compat',ignore=shutil.ignore_patterns('__pycache__'))
+    docs=output/'docs';docs.mkdir()
+    for name in ('b2-release-checklist-20261205.md','b2-inference-report-20261205.md','b2-report-scope-20261205.json',
+                 'b2-shared-byte-comparison-20261204.json','b2-stage4-review-20261205.json','b2-host-fallback-20261204.md',
+                 'b2-registration-plan-20261204.json','b2-registration-queue-20261205.json'):
+        shutil.copy2(DOC/name,docs/name)
+    for row in reviews:shutil.copy2(row['path'],docs/Path(row['path']).name)
+    shutil.copy2(admission,docs/'formal-admission-review.json')
+    save(docs/'cpu.json',cpu);save(docs/'install.json',installed);save(docs/'originals-index.json',reviews)
+    (output/'README.md').write_text((DOC/'b2-delivery-guide-20261205.md').read_text(encoding='utf-8'),encoding='utf-8',newline='\n')
+    files=[dict(path=p.relative_to(output).as_posix(),bytes=p.stat().st_size,sha256=sha(p)) for p in sorted(output.rglob('*')) if p.is_file()]
+    value=dict(status='P5_B2_VERIFIED',tag=tag,source_commit=source,packaging_source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        implementation_sha256=plan['implementation_sha256'],runtime_sha256=plan['runtime_sha256'],registry_sha256=sha(authority/'formal-registry.json'),
+        files=files,registered_mechanisms=sorted(names),qualification='A2 / Qwen3.8 W8A8 / 0.26 / TP2 exact registered profiles',
+        optional_wheel_sha256=sha(optional),latest_switched=False,screenshot_service_started=False)
+    save(output/'manifest.json',value)
+    (output/'SHA256SUMS').write_text(''.join(x['sha256']+'  '+x['path']+'\n' for x in files)+sha(output/'manifest.json')+'  manifest.json\n',encoding='utf-8',newline='\n')
+    archive=output.with_suffix('.zip')
+    with zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(output.rglob('*')):
+            if p.is_file():z.write(p,p.relative_to(output).as_posix())
+    result=dict(status='PACKED_AWAIT_FINAL_ZIP_INSTALL_AND_REVIEW',tag=tag,source_commit=source,zip_path=str(archive),zip_sha256=sha(archive),manifest_sha256=sha(output/'manifest.json'))
+    return result
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    for n in ('candidate','authority','admission','output','tag'):p.add_argument('--'+n,required=True)
+    print(json.dumps(build(**vars(p.parse_args()))))

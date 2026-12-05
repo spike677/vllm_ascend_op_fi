@@ -67,6 +67,10 @@ def prepare(base,plan,mechanisms,output):
         demos=[dict(row=i,mechanism=n) for i,n in enumerate(mechanisms)],deployment_parameters=dict(params,tp=2))
     job['tool_manifest_sha256']=hashlib.sha256(json.dumps({n:hashlib.sha256(b).hexdigest() for n,b in sorted(files.items()) if n.startswith('validation/')},sort_keys=True).encode()).hexdigest()
     controller=files['window.py'].decode()
+    marker="        for item in job['demos']:\n"
+    if "(root/'stop-items').exists()" not in controller:
+        if marker not in controller:raise ValueError('ITEM_BOUNDARY_TEMPLATE_CHANGED')
+        controller=controller.replace(marker,marker+"            if (root/'stop-items').exists():raise ValueError('EXECUTOR_STOP_AT_ITEM_BOUNDARY')\n")
     before_command="'--max-num-batched-tokens','8192','--max-model-len','8192'"
     if before_command not in controller:raise ValueError('EXACT_STARTUP_TEMPLATE_CHANGED')
     controller=controller.replace(before_command,"'--max-num-batched-tokens',"+repr(str(params['max_num_batched_tokens']))+",'--max-model-len',"+repr(str(params['max_model_len'])))

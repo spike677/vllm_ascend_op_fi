@@ -167,7 +167,21 @@ class PersistentProductClient(ProductClient):
     def _model_status(self):
         from .persistent_failure import observed_states,settle
         rows=self._all('query') if self.enabled else []
-        if rows and not self._settling_model_failure and not (self.model_failure or {}).get('recovery_required'):
+        from .recovery_policy import MEASURED
+        if rows and self.recovery_protocol==MEASURED:
+            from .persistent_worker_status import settlement
+            stopped=settlement(rows,self.members)
+            for unused in range(2):
+                if stopped is None or stopped.get('classification')!='PENDING':break
+                rows=self._all('query');stopped=settlement(rows,self.members)
+            if stopped is not None:
+                self.worker_stop=stopped
+                if stopped['item_status']=='FAILED':self.model_failure=stopped
+                if stopped['recovery_required'] is False:self.enabled=False
+                elif stopped['recovery_required'] is True:
+                    self.model_failure=stopped
+                    self._pause()
+        if rows and self.recovery_protocol!=MEASURED and not self._settling_model_failure and not (self.model_failure or {}).get('recovery_required'):
             states=observed_states(rows,self.members)
             if states:
                 identities={s['rank']:(s['owner'],s['generation']) for s in states}
@@ -244,7 +258,12 @@ class PersistentProductClient(ProductClient):
             if self.enabled and not self._settling_model_failure:
                 self.status()
                 if self.model_failure is not None:
-                    return self.status()
+                    from .recovery_policy import MEASURED
+                    # Worker byte restoration does not release the host's
+                    # Runtime attachment. Complete the existing disable /
+                    # unregister / detach sequence after proven step recovery.
+                    if self.recovery_protocol!=MEASURED or self.model_failure.get('recovery_required') is not False:
+                        return self.status()
             if self._enable_failure_pending:
                 self._rollback_enable();return self.status()
             require(self.bound,'PRODUCT_NEW_ATTACHMENT_REQUIRED')

@@ -1037,3 +1037,11 @@ KV组首项在disable和detach均完成后，证据工具懒加载experiments.bl
 ## 2026-12-05 row40 registration observation correction
 
 KV window closed and isolation removed. Eight row14 final chains independently verified; retained without rerun. row40_cross_block failed NONFINITE_COUNTS_REQUIRED because the fixture routed to the hash-only product canary trace. Reuse the existing row38 observation trace in the validation package only (counts plus first observed nonfinite module); no wheel, mechanism, Native, or qualification change. CPU route/NaN/cleanup/authority and partial-review tests: 8 passed. Installed-only package preflight passed. Rerun only the two row40 variants. Originals archive SHA256: 94c23a23f985a6d38252d6dcbc8b07d725b32e2b65857f952bfc20e856b22599.
+
+## 2026-12-05 10:54 resume checkpoint
+
+Owner requested continuation. The local queue process was absent; remote row40 cross/in-block finished successfully at 01:32 CST and removed isolation. Later windows had not launched. Resume from original SHA verification and independent row40 review, then Native in the approved order. No completed chain is rerun. The 08:30 report was missed; do not represent the idle interval as active validation. Product remains e91dd95e / 74286370.
+
+## 2026-12-05 Worker 迁移根因与回切
+
+按负责人暂停登记后，CPU 对比确认 023cc5a3 第三次窗口和23:33窗口均漏 EngineCore 页通知插件。使用原产品 wheel、只补工具包复测通过。完整记录见 b2-worker-migration-root-cause-20261205.json、b2-worker-trial-review-20261205.json。第一条许可移除成功且最终审计归零；finally重复移除被拒保留为 A 类工具收尾记录，不抹除。撤回退路7处产品改动，保留已修正并发提示；重新固定身份、完整CPU与安装检查后，按14+35顺序跑新身份。旧15项不重标。服务器队列试验于12:21关闭并自动暂停，隔离已撤销。

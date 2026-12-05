@@ -16,6 +16,12 @@ class EndpointTests(unittest.TestCase):
     def test_persistent_uses_trusted_ingress(self):
         r=endpoint(self.ready,'persistent',self.resolve)
         self.assertEqual(r['curl'],['--unix-socket','/run/inference.sock'])
+    def test_single_ingress_persistent_is_direct(self):
+        self.ready.pop('business_routes')
+        self.ready.update(inference_transport='DIRECT_VLLM_HTTP',business_api='http://127.0.0.1:18947')
+        r=endpoint(self.ready,'persistent',self.resolve)
+        self.assertEqual(r['curl'],[])
+        self.assertEqual(r['transport'],'DIRECT_VLLM_HTTP')
     def test_stale_ready_and_unknown_routes_refuse(self):
         with self.assertRaisesRegex(ValueError,'GENERATION_MISMATCH'):
             endpoint(self.ready,'ordinary',lambda *a,**kw:dict(socket='/stale'))

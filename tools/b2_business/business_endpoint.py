@@ -9,7 +9,8 @@ def endpoint(ready,mechanism,resolve):
     control=resolve(mechanism)
     if ready['product_sockets'].get(mechanism)!=control['socket']:
         raise ValueError('READY_CONTROL_GENERATION_MISMATCH')
-    route=ready['business_routes'][mechanism]
+    route=(ready['business_routes'][mechanism] if 'business_routes' in ready else
+           dict(transport=ready['inference_transport'],endpoint=ready['business_api']))
     if route['transport']=='HOST_UNIX_PROXY':
         http=resolve(mechanism,endpoint='inference')
         if http['socket']!=route['endpoint']:raise ValueError('READY_INFERENCE_SOCKET_MISMATCH')

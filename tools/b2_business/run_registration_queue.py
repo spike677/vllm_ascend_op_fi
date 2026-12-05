@@ -18,15 +18,15 @@ def run(queue,state,stage4,semantics,environment,output):
         path.write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
     def remote(root):
         if not root.startswith('/home/dcat-q38-full-20261201/r4-') or '..' in root:raise ValueError('OWNED_WINDOW_REQUIRED')
-        code='import json,pathlib\nr=pathlib.Path('+repr(root)+');p=r/"summary.json";print((p if p.exists() else r/"state.json").read_text())'
+        code='import json,pathlib\nr=pathlib.Path('+repr(root)+');p=r/"summary.json";p=p if p.exists() else r/"state.json";print(p.read_text() if p.exists() else json.dumps(dict(status="PREPARING",phase="CONTROLLER_SETUP",isolation_removed=False)))'
         p=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=code.encode(),capture_output=True,timeout=30)
         if p.returncode:raise ValueError('WINDOW_READ_FAILED:'+p.stderr.decode(errors='replace'))
         return json.loads(p.stdout)
     q=load(queue)
     for index,group in enumerate(q['groups']):
         if group['status']=='FINAL_CHAINS_VERIFIED':continue
-        if group['status'] not in ('RUNNING','PREPARED','WAIT_ALL_STAGE4'):raise ValueError('MANUAL_FAILURE_CLASSIFICATION_REQUIRED')
-        if group['status']!='RUNNING':
+        if group['status'] not in ('RUNNING','CLOSED_AWAIT_REVIEW','PREPARED','WAIT_ALL_STAGE4'):raise ValueError('MANUAL_FAILURE_CLASSIFICATION_REQUIRED')
+        if group['status'] in ('PREPARED','WAIT_ALL_STAGE4'):
             s=load(state)
             current=s.get('current_npu_window',{})
             if current and current.get('isolation_removed') is not True:raise ValueError('PREVIOUS_ISOLATION_NOT_REMOVED')
@@ -44,7 +44,7 @@ def run(queue,state,stage4,semantics,environment,output):
         print(json.dumps(dict(event='WINDOW_CLOSED',index=index,status=observed['status'],isolation_removed=True)),flush=True)
         group.update(status='CLOSED_AWAIT_REVIEW',isolation_removed=True);save(queue,q)
         local=output/('g'+str(index))
-        if not local.exists():fetch(group['root'],local)
+        fetch(group['root'],local)
         verified=extract_verified(local)
         group['archive_sha256']=verified['archive_sha256'];group['originals']=verified['replay'];save(queue,q)
         if observed['status']!='PASSED_AWAIT_INDEPENDENT_REVIEW':
@@ -54,7 +54,6 @@ def run(queue,state,stage4,semantics,environment,output):
         review(verified['replay'],semantics,environment,dest)
         document=load(dest/'review.json')
         if {r['mechanism'] for r in document['items']}!=set(group['mechanisms']):raise ValueError('GROUP_REVIEW_INCOMPLETE')
-        for item in document['items']:item.pop('originals_sha256',None)
         document.update(archive_sha256=verified['archive_sha256'],originals_verified=True,isolation_removed=True)
         doc=queue.parent/('b2-registration-queue-'+str(index)+'-review-20261205.json');save(doc,document)
         group.update(status='FINAL_CHAINS_VERIFIED',review=str(doc));save(queue,q)

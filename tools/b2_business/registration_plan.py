@@ -18,7 +18,7 @@ def build(registry,provenance,output):
                'visual' if profile=='vision_deterministic_64_tokens4' else
                'communication' if profile=='text_1024_tokens16' else 'ordinary')
         items.append(dict(mechanism=name,profile=profile,group=group,status='PENDING_NEW_IDENTITY_RUN',
-            transport='HOST_UNIX_PROXY' if name in persistent else 'DIRECT_VLLM_HTTP',
+            transport='DIRECT_VLLM_HTTP',
             required_deployment_parameters=env['deployment_parameters'],validated_range=env['range'],
             prior_acceptance_implementation_sha256=old['implementation_sha256'],
             prior_targets_for_comparison=old['resolved_targets'],cycles=1,

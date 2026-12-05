@@ -1,5 +1,5 @@
 """Host-side demonstration through installed dcat; no per-mechanism environment."""
-import argparse,datetime,hashlib,json,os,subprocess,time,traceback
+import argparse,base64,datetime,hashlib,json,os,subprocess,time,traceback
 from pathlib import Path
 
 def run(entry,python,row,output,*,mechanism=None,profile=None,measure=True,ready=None):
@@ -48,15 +48,21 @@ def run(entry,python,row,output,*,mechanism=None,profile=None,measure=True,ready
         prompt=json.loads(Path(__file__).with_name('long-prompt.json').read_bytes());measure=False
     if mechanism=='external.row24_exponential_noise':sampling['temperature']=.8;measure=False
     payload=dict(model='acceptance',prompt=prompt,**sampling)
+    request_url=business['url']
+    if profile=='vision_deterministic_64_tokens4' and business['transport']=='DIRECT_VLLM_HTTP':
+        image=Path(__file__).with_name('image.png').read_bytes()
+        payload=dict(model='acceptance',messages=[dict(role='user',content=[dict(type='text',text=prompt),
+            dict(type='image_url',image_url=dict(url='data:image/png;base64,'+base64.b64encode(image).decode()))])],**sampling)
+        request_url=request_url.removesuffix('/v1/completions')+'/v1/chat/completions'
     (output/'request.json').write_text(json.dumps(payload)+'\n')
     def inference(phase):
         args=['curl','--silent','--show-error',*business['curl'],'--output',str(output/(phase+'.response.json')),
             '--write-out','%{http_code}','-H','Content-Type: application/json','-H','Accept: application/json',
-            '--data-binary','@'+str(output/'request.json'),business['url']]
+            '--data-binary','@'+str(output/'request.json'),request_url]
         code=command(phase,args).decode().strip()
         if code!='200':raise ValueError('DEMO_HTTP_FAILED:'+phase+':'+code+':'+(output/(phase+'.response.json')).read_text()[:1000])
         body=json.loads((output/(phase+'.response.json')).read_bytes())
-        (output/(phase+'.txt')).write_text('\n'.join(c['text'] for c in sorted(body['choices'],key=lambda c:c['index'])))
+        (output/(phase+'.txt')).write_text('\n'.join(c.get('text',c.get('message',{}).get('content','')) for c in sorted(body['choices'],key=lambda c:c['index'])))
         print(json.dumps(body,ensure_ascii=False),flush=True)
     def effect(action):
         return command('measurement-'+action,[python,'-m','dcatpfi_effect.cli',action,mechanism,'--output',output/('measurement-'+action+'.json')])
