@@ -28,7 +28,8 @@ def check(packages,plan,registry,output):
                 if required not in controller:raise ValueError('FORMAL_STARTUP_MISSING:'+required)
             wheels={p.name:sha(p.read_bytes()) for p in (source/'wheels').glob('*.whl')}
             if wheel_identity is None:wheel_identity=wheels
-            if len(wheels)!=3 or wheels!=wheel_identity:raise ValueError('FORMAL_PRODUCT_WHEEL_SET')
+            prefixes=('demoncat_fault39_core-','demoncat_worker_extension-','demoncatpfi-','dcatpfi_effect-')
+            if len(wheels)!=4 or any(sum(name.startswith(prefix) for name in wheels)!=1 for prefix in prefixes) or wheels!=wheel_identity:raise ValueError('FORMAL_PRODUCT_AND_MEASUREMENT_WHEEL_SET')
             for wheel in (source/'wheels').glob('*.whl'):
                 with zipfile.ZipFile(wheel) as z:z.extractall(installed)
             plugins=[]

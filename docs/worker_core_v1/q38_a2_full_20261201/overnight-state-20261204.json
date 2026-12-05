@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T06:31:00.008741+00:00",
+  "updated_at": "2026-12-05T06:42:53.557269+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -261,17 +261,57 @@
   },
   "current_npu_window": {
     "status": "PREPARING",
-    "started_utc": "2026-12-05T06:28:55.886794+00:00",
+    "started_utc": "2026-12-05T06:41:08.520238+00:00",
     "job": {
-      "kind": "batch",
-      "profile": "text_1024_batch8_tokens4",
+      "kind": "visual",
+      "profile": "vision_deterministic_64_tokens4",
       "mechanisms": [
-        "quant.batch_shared_scale"
+        "17.spatial_padding",
+        "20.operator_input_precision_transform",
+        "20.operator_input_precision_transform.bits2",
+        "20.operator_input_precision_transform.bits4",
+        "20.operator_input_precision_transform.to_fp16",
+        "32.conv3d_input_e4m3range_fakequant",
+        "external.conv3d_compute_downcast",
+        "external.conv3d_internal_recompute",
+        "external.conv3d_output_gain"
       ],
       "demos": [
         {
           "row": 0,
-          "mechanism": "quant.batch_shared_scale"
+          "mechanism": "17.spatial_padding"
+        },
+        {
+          "row": 1,
+          "mechanism": "20.operator_input_precision_transform"
+        },
+        {
+          "row": 2,
+          "mechanism": "20.operator_input_precision_transform.bits2"
+        },
+        {
+          "row": 3,
+          "mechanism": "20.operator_input_precision_transform.bits4"
+        },
+        {
+          "row": 4,
+          "mechanism": "20.operator_input_precision_transform.to_fp16"
+        },
+        {
+          "row": 5,
+          "mechanism": "32.conv3d_input_e4m3range_fakequant"
+        },
+        {
+          "row": 6,
+          "mechanism": "external.conv3d_compute_downcast"
+        },
+        {
+          "row": 7,
+          "mechanism": "external.conv3d_internal_recompute"
+        },
+        {
+          "row": 8,
+          "mechanism": "external.conv3d_output_gain"
         }
       ],
       "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
@@ -279,18 +319,18 @@
       "runtime_sha256": "53a2dc03160bec9299ef553826a6fdbcd7c9c8ea7d708bb7c5e0fa452864b81a",
       "deployment_parameters": {
         "max_model_len": 1024,
-        "max_num_batched_tokens": 8192,
-        "max_num_seqs": 8,
+        "max_num_batched_tokens": 1024,
+        "max_num_seqs": 1,
         "dtype": "torch.bfloat16",
         "pp": 1,
         "dp": 1,
         "tp": 2
       },
-      "tool_manifest_sha256": "40fe3d4b0de41ebc9ae0187c8a740a9e7e1baaf675d841e97115aea6ff82d41e"
+      "tool_manifest_sha256": "3bc4ac234ccf90c01eb72829dcd26d123110c8d81d10c42f8c69c49d5a1da1a5"
     },
     "phase": "VLLM_STARTING",
-    "updated_utc": "2026-12-05T06:29:07.719691+00:00",
-    "root": "/home/dcat-q38-full-20261201/r4-registration-1796452135663336270",
+    "updated_utc": "2026-12-05T06:41:20.387014+00:00",
+    "root": "/home/dcat-q38-full-20261201/r4-registration-1796452868294407390",
     "isolation_removed": false
   },
   "stage5_preparation": {
@@ -318,10 +358,10 @@
   },
   "stage5_progress": {
     "status": "RUNNING",
-    "chains_verified": 18,
+    "chains_verified": 20,
     "formal_registered": 0,
     "total": 49,
-    "server_items_collected": 18,
+    "server_items_collected": 20,
     "reviews": [
       {
         "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-0-review-20261205.json",
@@ -342,6 +382,14 @@
       {
         "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-4-review-20261205.json",
         "sha256": "d2651fa6629194b9c343927aadd39a5bdcbe0cc6091f51cf031b0b26ffca73e5"
+      },
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-5-review-20261205.json",
+        "sha256": "1287e6f30acec8067df7fef640eeb09797e0fa18f9240a84f78694c912e00778"
+      },
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-6-review-20261205.json",
+        "sha256": "208a26fdb4bd09edf2f13c70b28607b665c877e5759b171a5d0440d40d1a1acf"
       }
     ]
   },
@@ -448,9 +496,9 @@
     "pid": 1266209,
     "plan_sha256": "696aaf34c0363759c68de49f8a2b9ad75949dd37c43e412290ffdc4ac6ecf26f",
     "executor_sha256": "b413ccaa4525e463a51205434781d21d454fc47c94117f41f45e7a5fb1c26c81",
-    "heartbeat_utc": "2026-12-05T06:31:35Z",
+    "heartbeat_utc": "2026-12-05T06:43:28Z",
     "status": "RUNNING",
-    "completed_items": 18,
+    "completed_items": 20,
     "windows": {
       "worker-group-0": {
         "status": "COLLECTED_SHA_AND_AUDIT_VERIFIED",
@@ -493,10 +541,26 @@
         "archive_sha256": "28d257621f9b7a8d69965082016c0825e876c9a53d3da538b91d90b43c07bb79"
       },
       "worker-group-5": {
-        "status": "RUNNING",
+        "status": "COLLECTED_SHA_AND_AUDIT_VERIFIED",
         "root": "/home/dcat-q38-full-20261201/r4-registration-1796452135663336270",
         "pid": 1499499,
-        "tool_archive_sha256": "131528cccad3f3db05f0ac0198bf78b056093297957bac3c523a3e81f0b0745c"
+        "tool_archive_sha256": "131528cccad3f3db05f0ac0198bf78b056093297957bac3c523a3e81f0b0745c",
+        "isolation_removed": true,
+        "archive_sha256": "c8f484b1a166a4175a9de167fae98f20cd42f31944b9cc94212df7e19bb5678d"
+      },
+      "worker-group-6": {
+        "status": "COLLECTED_SHA_AND_AUDIT_VERIFIED",
+        "root": "/home/dcat-q38-full-20261201/r4-registration-1796452467015201607",
+        "pid": 1523081,
+        "tool_archive_sha256": "6b2eebffb56177aa2fa6086b3a1c06dcbb8e16c7da1e17cda4f86010fb677175",
+        "isolation_removed": true,
+        "archive_sha256": "b6815463f08ed260731a3b5e9ef4c798a458486d1804f2607e09b9c2d78155f7"
+      },
+      "worker-group-7": {
+        "status": "RUNNING",
+        "root": "/home/dcat-q38-full-20261201/r4-registration-1796452868294407390",
+        "pid": 1551232,
+        "tool_archive_sha256": "f614b1507721fbca10e4b8a1ee33033a0bf47fb70b630adcc855dc61e1207697"
       }
     }
   },
