@@ -39,6 +39,13 @@ def pointer(t):
     return t.untyped_storage().data_ptr()
 
 
+def kv_read_operator(name):
+    # Workspace sizing and graph preparation are not numeric consumers.
+    return name.split('::')[-1] in (
+        'npu_fused_infer_attention_score', 'npu_fused_infer_attention_score_v2',
+        '_npu_paged_attention', '_npu_paged_attention_splitfuse')
+
+
 class Consumption(TorchDispatchMode):
     def __init__(self, runtime):
         super().__init__()
@@ -60,8 +67,11 @@ class Consumption(TorchDispatchMode):
             if 'quant_matmul' in name:
                 for p in used.intersection(r.weight_pointers):
                     r.counts[r.weight_pointers[p], 1].add_(1)
-            if 'fused_infer_attention' in name or 'paged_attention' in name:
-                for p in used.intersection(r.kv_pointers):
+            if kv_read_operator(name):
+                arguments = {field.name: value for field, value in zip(func._schema.arguments, args)}
+                arguments.update(kwargs)
+                keys = {(t.data_ptr(), t.numel()) for t in tensors((arguments.get('key'), arguments.get('key_cache')))}
+                for p in keys.intersection(r.kv_pointers):
                     index = r.kv_pointers[p]
                     r.counts[index, 1].add_(1)
                     if r.row == 14 and r.kv_ledger is not None:
@@ -336,7 +346,7 @@ class Runtime:
 
     def _activate_kv(self, pairs):
         require(not self.kv_ledger or not self.kv_ledger.entries, 'B3_KV_LIVE_LEASES')
-        self.kv_ledger = SlotLedger(64 << 20)
+        self.kv_ledger = SlotLedger(1 << 30)
         for name,module in pairs:
             impl = module.impl
             t = impl.key_cache
@@ -347,7 +357,7 @@ class Runtime:
                 import torch_npu
                 require(int(torch_npu.get_npu_format(t)) == 2, 'B3_KV_ND_STORAGE_REQUIRED')
             index = self.indices[name]
-            self.kv_pointers[pointer(t)] = index
+            self.kv_pointers[(t.data_ptr(), t.numel())] = index
         for obj,name,wrapper in self.kv_dispatchers:
             require(vars(obj).get(name) is wrapper,'B3_KV_DISPATCHER_CHANGED')
 
@@ -399,6 +409,17 @@ class Runtime:
                     return result
                 self._pin(impl, method, writer, permanent=True)
                 self.kv_dispatchers.append((impl,method,writer))
+            original_consumer = impl.forward_impl
+            def consumer(*args, _original=original_consumer, **kwargs):
+                if self.row != 14 or self.owner is None:
+                    return _original(*args, **kwargs)
+                # vLLM's outer custom attention op hides its internals from an
+                # execute_model-level TorchDispatchMode. Enter inside that op,
+                # at the real backend consumer, without double-counting modes.
+                with _disable_current_modes(), Consumption(self):
+                    return _original(*args, **kwargs)
+            self._pin(impl, 'forward_impl', consumer, permanent=True)
+            self.kv_dispatchers.append((impl,'forward_impl',consumer))
 
     def page_notice(self, action, payload):
         self.barrier_seen=True

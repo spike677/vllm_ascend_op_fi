@@ -1,0 +1,125 @@
+"""Fixed, versioned pilot recipes. No user-supplied tensor addresses or code."""
+import hashlib
+import json
+from .catalogue import LIBRARY
+from .generic import RECIPES as GENERIC
+
+PILOT_HISTORY = {
+    'b3.row18.norm_output': dict(row=18, kind='transient', transform='multiply', factor=256,
+                                scope='decoder.input_and_post_attention_norm'),
+    'b3.row18.norm_output_tail_comparison': dict(row=18, kind='transient', transform='multiply', factor=256,
+        scope='decoder.input_and_post_attention_norm.last_four_comparison', comparison_only=True),
+    'b3.row3.activation_precision': dict(row=3, kind='transient', transform='truncate',
+                                       mantissa_bits=0, scope='decoder.swiglu_output'),
+    'b3.row2.weight_requant': dict(row=2, kind='weight', transform='saturating_add',
+                                 offset=96, scope='attention.output_projection', snapshot_cap_bytes=1 << 30),
+    'b3.row14.key_integer_quant.token_post': dict(row=14, kind='kv', transform='fake_quant',
+        integer_bits=4, range_divisor=16, scale='token_post_rope',
+        scope='attention.new_key_all_layers', prefix_cache=False),
+    'b3.row23.nonfinite_projection': dict(row=23, kind='transient', transform='positive_infinity',
+        scope='decoder.final_mlp_output_projection.last_valid_token'),
+}
+
+RECIPES = dict(LIBRARY)
+for _name, _recipe in GENERIC.items():
+    _target = _recipe.target
+    RECIPES[_name] = dict(row=0, kind={'weight': 'weight', 'activation': 'transient',
+        'kv': 'kv', 'logits': 'logits'}[_target], handler='generic', generic_target=_target,
+        scope={'weight': 'attention.output_projection', 'activation': 'decoder.generic_activation',
+               'kv': 'attention.new_key_all_layers', 'logits': 'decoder.logits'}[_target],
+        sharding={'weight': 'row_sharded', 'activation': 'replicated', 'kv': 'kv_head',
+                  'logits': 'vocabulary'}[_target], snapshot_cap_bytes=1 << 30,
+        generic_recipe_sha256=_recipe.sha256)
+
+
+def recipe(name):
+    if name not in RECIPES:
+        raise ValueError('B3_UNKNOWN_RECIPE')
+    body = dict(name=name, revision=4, **RECIPES[name])
+    return body, hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+
+
+class SemanticTargets:
+    """Resolve roles from live decoder objects; never encode layer numbers.
+
+    Common decoder attributes cover ordinary dense and MLA model layouts.
+    KV backend/layout support remains a separate provider admission check.
+    Resolution alone never grants a new model's implementation qualification.
+    """
+    def __init__(self, model, modules=None):
+        self.model = model
+        self.modules = modules if modules is not None else dict(model.named_modules())
+        self.names = {id(module): name for name, module in self.modules.items()}
+        language = getattr(model, 'language_model', model)
+        decoder = getattr(language, 'model', language)
+        self.layers = list(getattr(decoder, 'layers', []))
+        if not self.layers:
+            raise ValueError('B3_DECODER_ADAPTER_REQUIRED')
+
+    def named(self, modules):
+        result, seen = [], set()
+        for module in modules:
+            if module is None or id(module) not in self.names:
+                raise ValueError('B3_SEMANTIC_ROLE_UNRESOLVED')
+            if id(module) not in seen:
+                result.append((self.names[id(module)], module))
+                seen.add(id(module))
+        return result
+
+    def resolve(self, role):
+        if role == 'decoder.mlp_output':
+            return self.named(getattr(layer, 'mlp', None) for layer in self.layers)
+        if role == 'decoder.generic_activation':
+            modules = []
+            for layer in self.layers:
+                modules.extend([getattr(layer, slot, None) for slot in
+                                ('input_layernorm', 'post_attention_layernorm', 'mlp')])
+                modules.append(getattr(layer, 'self_attn', None) or getattr(layer, 'linear_attn', None))
+            return self.named(modules)
+        if role in ('decoder.lm_head', 'decoder.logits'):
+            language = getattr(self.model, 'language_model', self.model)
+            return self.named([getattr(language, 'lm_head', None)])
+        if role == 'decoder.dynamic_quant_projection':
+            selected = []
+            for _, module in self.modules.items():
+                scheme = getattr(getattr(module, 'quant_method', None), 'quant_method', None)
+                name = self.names.get(id(module), '')
+                if (type(scheme).__name__ == 'AscendW8A8DynamicLinearMethod' and
+                        name.rsplit('.', 1)[-1] in ('o_proj', 'out_proj', 'down_proj', 'gate_up_proj')):
+                    selected.append(module)
+            return self.named(selected)
+        if role in ('decoder.input_and_post_attention_norm', 'decoder.input_and_post_attention_norm.last_four_comparison'):
+            layers = self.layers[-4:] if role.endswith('last_four_comparison') else self.layers
+            return self.named(getattr(layer, slot, None) for layer in layers
+                              for slot in ('input_layernorm', 'post_attention_layernorm'))
+        if role == 'decoder.swiglu_output':
+            selected = []
+            for layer in self.layers:
+                mlp = getattr(layer, 'mlp', None)
+                if hasattr(mlp, 'act_fn'):
+                    selected.append(mlp.act_fn)
+                else:
+                    experts = list(getattr(mlp, 'experts', []))
+                    shared = getattr(mlp, 'shared_experts', None)
+                    if shared is not None:
+                        experts.append(shared)
+                    if not experts:
+                        raise ValueError('B3_MOE_ACTIVATION_ADAPTER_REQUIRED')
+                    selected.extend(getattr(e, 'act_fn', None) for e in experts)
+            return self.named(selected)
+        attention = [layer.self_attn for layer in self.layers if hasattr(layer, 'self_attn')]
+        if role == 'attention.rope':
+            return self.named(getattr(a, 'rotary_emb', None) for a in attention)
+        if role == 'attention.full_attention_backend':
+            return self.named(getattr(a, 'attn', None) for a in attention)
+        if role == 'vision.patch_conv3d':
+            vision = getattr(self.model, 'visual', None)
+            embed = getattr(vision, 'patch_embed', None)
+            return self.named([getattr(embed, 'proj', None)])
+        if role == 'attention.output_projection':
+            return self.named(getattr(a, 'o_proj', None) for a in attention)
+        if role == 'attention.new_key_all_layers':
+            return self.named(getattr(a, 'attn', None) for a in attention)
+        if role == 'decoder.final_mlp_output_projection.last_valid_token':
+            return self.named([getattr(getattr(self.layers[-1], 'mlp', None), 'down_proj', None)])
+        raise ValueError('B3_UNKNOWN_SEMANTIC_ROLE')

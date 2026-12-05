@@ -37,7 +37,7 @@ def verify():
         assert row['b2_identity_policy'] == 'HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE'
         assert all(1 <= c['row'] <= 41 for c in row['library_coverage'])
         budget = row['resource_budget_per_rank']
-        assert budget['snapshot_cap_mib'] == (0 if row['resource_class'] == 'E' else 1024 if row['resource_class'] == 'W' else 64)
+        assert budget['snapshot_cap_mib'] == (0 if row['resource_class'] == 'E' else 1024 if row['resource_class'] in ('W', 'K') else 64)
         assert budget['workspace_cap_mib'] == 256 and budget['basis'] and budget['inject_seconds']
         recipe = {k: row[k] for k in ('primitive', 'b3_fixed_parameters', 'b3_scope',
                                       'resource_class', 'snapshot_formula_per_rank')}
@@ -50,10 +50,15 @@ def verify():
     assert len(recipes) == proposed_doc['proposed_b3_recipe_count'] == 47
     assert (folder/'variants.md').read_text(encoding='utf8') == render(folder)
     product_paths = ('dcatpfi_tools', 'fault_injection', 'src', 'optional_effect')
-    subprocess.run(['git', 'diff', '--exit-code', proposed_doc['baseline_commit'], '--',
+    subprocess.run(['git', 'diff', '--exit-code', '--diff-filter=CDMRTUXB', proposed_doc['baseline_commit'], '--',
                     *product_paths], cwd=repo, check=True, capture_output=True)
-    assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=all',
-                                        '--', *product_paths], cwd=repo).strip()
+    # New B.3 modules are authorized; every existing B.2 product file remains
+    # byte-identical. Check untracked additions too, rather than hiding them.
+    allowed = ('fault_injection/b3/', 'dcatpfi_tools/b3_',
+               'src/demoncat/runtime/vllm_ascend/worker_extension/b3_')
+    pending = subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=all',
+                                        '--', *product_paths], cwd=repo, text=True).splitlines()
+    assert all(line[:2] in ('??', 'A ', 'AM', ' M') and line[3:].startswith(allowed) for line in pending), pending
     sources = load(folder / 'source-manifest.json')
     reviewed = 0
     for source in sources['repositories']:
@@ -69,7 +74,8 @@ def verify():
                 proposed_recipes=len(recipes), parameter_free_names=True,
                 unmeasured_values_null=True, rendered_table_matches_json=True,
                 baseline_set_exact=True, local_source_paths_verified=len(paths),
-                product_paths_unchanged_vs_baseline=proposed_doc['baseline_commit'],
+                existing_b2_product_files_unchanged_vs_baseline=proposed_doc['baseline_commit'],
+                new_b3_product_paths_allowed=list(allowed),
                 upstream_repositories=4, upstream_reviewed_files=reviewed,
                 files_sha256={name: sha(folder / name) for name in names},
                 upstream_tests_run=False, product_tests_run=False, npu_access=False,

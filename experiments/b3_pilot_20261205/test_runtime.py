@@ -6,11 +6,16 @@ import unittest
 import torch
 
 from experiments.b3_pilot_20261205.control import PilotControl
-from experiments.b3_pilot_20261205.runtime import Runtime
+from experiments.b3_pilot_20261205.runtime import Runtime, kv_read_operator
 from experiments.b3_pilot_20261205.storage import Snapshot, SlotLedger
 from experiments.b3_pilot_20261205 import primitives
 from experiments.b3_pilot_20261205.nonfinite_response_check import review
 from experiments.b3_pilot_20261205.recipes import SemanticTargets
+
+
+@torch.library.custom_op('b3_kvtest::npu_fused_infer_attention_score', mutates_args=())
+def cpu_kv_consumer(key: torch.Tensor) -> torch.Tensor:
+    return key.clone()
 
 
 class AscendRMSNorm(torch.nn.Module):
@@ -265,6 +270,8 @@ class SlotLedgerTests(unittest.TestCase):
                 # Independent fake native writer, not a call to the other hook.
                 self.key_cache.view(-1,1,2).index_copy_(0,attn_metadata.slot_mapping,key)
                 return query,key,value,output
+            def forward_impl(self):
+                return cpu_kv_consumer(self.key_cache)
         model=Model();attention=torch.nn.Module();attention.o_proj=torch.nn.Linear(2,2)
         attention.attn=torch.nn.Identity();attention.attn.impl=AscendAttentionBackendImpl()
         model.layers[0].self_attn=attention
@@ -279,12 +286,21 @@ class SlotLedgerTests(unittest.TestCase):
         result=impl.reshape_and_cache(key,key,key,[impl.key_cache],types.SimpleNamespace(slot_mapping=torch.tensor([2,3]),num_actual_tokens=2),key)
         self.assertIs(result[1],key)
         self.assertFalse(torch.equal(impl.key_cache,before))
-        r.kv_ledger.consumed(site,'r')
+        from torch.utils._python_dispatch import _disable_current_modes
+        with _disable_current_modes():
+            impl.forward_impl()
+        self.assertEqual(r.status()['targets'][0]['consumed'],1)
         ack=r.page_notice('before_free',dict(notice,sequence=2))
         self.assertTrue(ack['bytes_restored']);self.assertEqual(ack['request_leases'],0)
         self.assertTrue(torch.equal(impl.key_cache,before))
         r.clean('one',1)
         self.assertEqual(r.audit()['kv_leases'],0)
+
+    def test_workspace_query_is_not_a_cache_consumer(self):
+        self.assertFalse(kv_read_operator('npu::_npu_fused_infer_attention_score_get_max_workspace'))
+        self.assertFalse(kv_read_operator('npu::_npu_paged_attention_get_max_workspace'))
+        self.assertTrue(kv_read_operator('npu::_npu_paged_attention'))
+        self.assertTrue(kv_read_operator('npu::npu_fused_infer_attention_score_v2'))
 
 
 class ControlTests(unittest.IsolatedAsyncioTestCase):

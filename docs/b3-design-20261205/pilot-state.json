@@ -1,5 +1,5 @@
 {
-  "stage": "SECOND_WINDOW_NORMAL_CONFIGURATION",
+  "stage": "FULL_IMPLEMENTATION_CPU",
   "authority_attachment": "33edddb3-33e7-4f64-abd9-563f35b99f45",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -9,19 +9,15 @@
     14,
     23
   ],
-  "cpu_tests": 43,
+  "cpu_tests": 44,
   "a2_completed": false,
-  "card_release_confirmed": false,
+  "card_release_confirmed": true,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
-  "active_window": {
-    "pid": 3581920,
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w06",
-    "blocks": null
-  },
+  "active_window": {},
   "published": false,
-  "updated_utc": "2026-12-05T15:25:59.075074+00:00",
+  "updated_utc": "2026-12-05T16:07:47.325007+00:00",
   "no_device": "PASSED",
-  "source_manifest_sha256": "c8b64bfa393b6507302391cce92077e5b49b4dd56da3bcdef097706bbda778ee",
+  "source_manifest_sha256": "5837b1fad1f059579ee36cca9f00224744b276b072c753d7da816bceed8932a6",
   "remote_upload_authorized": true,
   "startup_attempts": [
     {
@@ -54,7 +50,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "r6 KV new-slot consumer/restoration; row3; row23; teacher-forced NLL/PPL",
+  "next_step": "完整67项接线/CPU门禁；文本代表项下一窗口；不自动冻结",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -75,6 +71,1375 @@
         2
       ],
       "isolation_removed": true
+    },
+    {
+      "window": "w06",
+      "status": "FAILED_KV_CONSUMER_UNPROVEN",
+      "isolation_removed": true
+    },
+    {
+      "window": "w07",
+      "status": "VANILLA_256_WARM_FIRST_PASSED",
+      "isolation_removed": true
+    },
+    {
+      "window": "w08",
+      "status": "VANILLA_256_COLD_FIRST_NAN_REPRODUCED",
+      "isolation_removed": true
+    },
+    {
+      "window": "w09",
+      "status": "FIVE_PILOT_EFFECT_RECOVERY_NLL_COMPLETE",
+      "isolation_removed": true,
+      "originals_sha256": "1027947e91ba87a5e62775fffb4dc8b8d744e304a2c532fccb328173fc02810b"
     }
-  ]
+  ],
+  "total_library_recipes": 47,
+  "total_generic": 20,
+  "total_scope": 67,
+  "generic_approval": "owner_reply_20261205_2337",
+  "tasks": [
+    {
+      "name": "b3.row2.weight_requant",
+      "old_names": [
+        "external.row2_faulty_requant"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "代表项实测通过",
+      "implementation_scope": "试点开发身份，非正式产品/登记",
+      "result": {
+        "effect": "短回答异常；八请求恢复逐位一致；审计零",
+        "inject_seconds": 1.8599519999697804,
+        "clean_seconds": 0.7375169103033841,
+        "fault_tokens_per_second": 2.2642798728329963
+      },
+      "blocked_reason": "",
+      "evidence": [
+        "first-window-review.json",
+        "range-comparison.json",
+        "pilot-originals.json",
+        "pilot-nll-review.json",
+        "windows-w05-w09-originals.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F01"
+    },
+    {
+      "name": "b3.row2.weight_bit_corruption",
+      "old_names": [
+        "external.row2_param_perturb"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F02"
+    },
+    {
+      "name": "b3.row3.activation_precision",
+      "old_names": [
+        "3.act_fn_output_mantissa3_round"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "代表项实测通过",
+      "implementation_scope": "r8试点开发身份；正式产品/资格尚未完成",
+      "result": {
+        "effect": "16条中出现短回答变化；16条恢复逐位一致；审计零",
+        "inject_seconds": 0.1574152810499072,
+        "clean_seconds": 0.15528024034574628,
+        "baseline_tokens_per_second": 2.9844261290046044,
+        "fault_tokens_per_second": 2.099855425894658
+      },
+      "blocked_reason": "",
+      "evidence": [
+        "second-window-review.json",
+        "short-answer-search-review.json",
+        "pilot-nll-review.json",
+        "windows-w05-w09-originals.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F03"
+    },
+    {
+      "name": "b3.row6.position_clip",
+      "old_names": [
+        "external.row6_rope_clip4096"
+      ],
+      "group": "8K",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F04"
+    },
+    {
+      "name": "b3.row7.projection_input_loss",
+      "old_names": [
+        "external.module_input_gain"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F05"
+    },
+    {
+      "name": "b3.row7.mlp_contribution_loss",
+      "old_names": [
+        "external.mlp_output_rows"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F06"
+    },
+    {
+      "name": "b3.row9.quant_saturation",
+      "old_names": [
+        "external.quant_result_saturation"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F07"
+    },
+    {
+      "name": "b3.row10.batch_scale_crowding",
+      "old_names": [
+        "quant.batch_shared_scale"
+      ],
+      "group": "B8",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F08"
+    },
+    {
+      "name": "b3.row10.scale_overestimate",
+      "old_names": [
+        "10.qmm_pertoken_scale_gain"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F09"
+    },
+    {
+      "name": "b3.row11.activation_requant",
+      "old_names": [
+        "11.faulty_requant_half"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F10"
+    },
+    {
+      "name": "b3.row12.vocabulary_collapse",
+      "old_names": [
+        "external.row12_lm_head_weight"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F11"
+    },
+    {
+      "name": "b3.row14.key_integer_quant.token_post",
+      "old_names": [
+        "external.row14_int8_token_post"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "代表项实测通过",
+      "implementation_scope": "r8试点开发身份；正式产品/资格尚未完成",
+      "result": {
+        "effect": "16条中出现短回答变化；16条恢复逐位一致；审计零；两rank各16层真实KV读取/释放前字节恢复",
+        "inject_seconds": 0.3421424049884081,
+        "clean_seconds": 0.5018591391853988,
+        "baseline_tokens_per_second": 3.628363410204473,
+        "fault_tokens_per_second": 2.028466038057603
+      },
+      "blocked_reason": "",
+      "evidence": [
+        "second-window-review.json",
+        "short-answer-search-review.json",
+        "pilot-nll-review.json",
+        "windows-w05-w09-originals.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F12"
+    },
+    {
+      "name": "b3.row14.key_integer_quant.head_post",
+      "old_names": [
+        "external.row14_int8_head_post"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F13"
+    },
+    {
+      "name": "b3.row14.key_floating_quant.token_post",
+      "old_names": [
+        "external.row14_fp8_token_post"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F14"
+    },
+    {
+      "name": "b3.row14.key_floating_quant.head_post",
+      "old_names": [
+        "external.row14_fp8_head_post"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F15"
+    },
+    {
+      "name": "b3.row14.key_integer_quant.token_pre",
+      "old_names": [
+        "external.row14_int8_token_pre_saturating"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F16"
+    },
+    {
+      "name": "b3.row14.key_integer_quant.head_pre",
+      "old_names": [
+        "external.row14_int8_head_pre_saturating"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F17"
+    },
+    {
+      "name": "b3.row14.key_floating_quant.token_pre",
+      "old_names": [
+        "external.row14_fp8_token_pre_saturating"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F18"
+    },
+    {
+      "name": "b3.row14.key_floating_quant.head_pre",
+      "old_names": [
+        "external.row14_fp8_head_pre_saturating"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F19"
+    },
+    {
+      "name": "b3.row15.alias_write_loss",
+      "old_names": [
+        "15.alias_detach"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F20"
+    },
+    {
+      "name": "b3.row16.visual_compute_precision",
+      "old_names": [
+        "external.conv3d_compute_downcast"
+      ],
+      "group": "视觉",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F21"
+    },
+    {
+      "name": "b3.row17.spatial_padding",
+      "old_names": [
+        "17.spatial_padding"
+      ],
+      "group": "视觉",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F22"
+    },
+    {
+      "name": "b3.row17.visual_output_gain",
+      "old_names": [
+        "external.conv3d_output_gain"
+      ],
+      "group": "视觉",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F23"
+    },
+    {
+      "name": "b3.row18.norm_output",
+      "old_names": [
+        "18.api_half"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "代表项实测通过",
+      "implementation_scope": "试点开发身份，非正式产品/登记",
+      "result": {
+        "effect": "短回答异常；八请求恢复逐位一致；审计零",
+        "inject_seconds": 0.06287972303107381,
+        "clean_seconds": 0.05810421006754041,
+        "fault_tokens_per_second": 2.0904667220428594
+      },
+      "blocked_reason": "",
+      "evidence": [
+        "first-window-review.json",
+        "range-comparison.json",
+        "pilot-originals.json",
+        "pilot-nll-review.json",
+        "windows-w05-w09-originals.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F24"
+    },
+    {
+      "name": "b3.row19.accumulation_precision",
+      "old_names": [
+        "external.row19_bf16_reverse_splitk"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F25"
+    },
+    {
+      "name": "b3.row20.input_buffer_swap",
+      "old_names": [
+        "20.buffer_substitute"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F26"
+    },
+    {
+      "name": "b3.row20.visual_operand_quant",
+      "old_names": [
+        "20.operator_input_precision_transform",
+        "20.operator_input_precision_transform.bits4",
+        "20.operator_input_precision_transform.bits2"
+      ],
+      "group": "视觉",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F27"
+    },
+    {
+      "name": "b3.row21.weight_scale_corruption",
+      "old_names": [
+        "external.row21_param_perturb"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F28"
+    },
+    {
+      "name": "b3.row22.position_row_swap",
+      "old_names": [
+        "22.wrong_row"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F29"
+    },
+    {
+      "name": "b3.row23.nonfinite_projection",
+      "old_names": [
+        "39.output_proxy"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "代表项实测通过",
+      "implementation_scope": "r8试点开发身份；正式产品/资格尚未完成",
+      "result": {
+        "effect": "8条非有限结构化回包；服务存活；恢复逐位一致；审计零",
+        "inject_seconds": 0.04804809624329209,
+        "clean_seconds": 0.04575819242745638,
+        "baseline_tokens_per_second": 3.3130520068969975,
+        "fault_tokens_per_second": null
+      },
+      "blocked_reason": "",
+      "evidence": [
+        "second-window-review.json",
+        "short-answer-search-review.json",
+        "pilot-nll-review.json",
+        "windows-w05-w09-originals.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F30"
+    },
+    {
+      "name": "b3.row24.sampling_noise_bias",
+      "old_names": [
+        "external.row24_exponential_noise"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F31"
+    },
+    {
+      "name": "b3.row26.attention_destination",
+      "old_names": [
+        "26.fia_destination"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F32"
+    },
+    {
+      "name": "b3.row28.attention_denominator_proxy",
+      "old_names": [
+        "28.fia.query_partition_proxy"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F33"
+    },
+    {
+      "name": "b3.row30.norm_variance_over",
+      "old_names": [
+        "18.variance_over4"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F34"
+    },
+    {
+      "name": "b3.row30.norm_variance_under",
+      "old_names": [
+        "18.variance_under4"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F35"
+    },
+    {
+      "name": "b3.row31.scale_transfer_corruption",
+      "old_names": [
+        "31.scale_transfer_break"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F36"
+    },
+    {
+      "name": "b3.row31.requant_path",
+      "old_names": [
+        "31.dequant_requant_path"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F37"
+    },
+    {
+      "name": "b3.row32.visual_input_quant",
+      "old_names": [
+        "32.conv3d_input_e4m3range_fakequant"
+      ],
+      "group": "视觉",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F38"
+    },
+    {
+      "name": "b3.row32.visual_compute_precision",
+      "old_names": [
+        "external.conv3d_internal_recompute"
+      ],
+      "group": "视觉",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F39"
+    },
+    {
+      "name": "b3.row37.rounding_bias",
+      "old_names": [
+        "external.row37_rounding_trunc"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F40"
+    },
+    {
+      "name": "b3.row38.communication_quant.entry",
+      "old_names": [
+        "external.row38_entry_int8"
+      ],
+      "group": "通信",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F41"
+    },
+    {
+      "name": "b3.row38.communication_quant.native",
+      "old_names": [
+        "external.row38_hccl_int8"
+      ],
+      "group": "通信",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F42"
+    },
+    {
+      "name": "b3.row39.accumulation_range",
+      "old_names": [
+        "39.matmul_range"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F43"
+    },
+    {
+      "name": "b3.row40.kv_misdirect.in_block",
+      "old_names": [
+        "external.row40_in_block"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F44"
+    },
+    {
+      "name": "b3.row40.kv_misdirect.cross_block",
+      "old_names": [
+        "external.row40_cross_block"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F45"
+    },
+    {
+      "name": "b3.row41.kv_tail_corruption",
+      "old_names": [
+        "41.tail_column"
+      ],
+      "group": "文本",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F46"
+    },
+    {
+      "name": "b3.row20.visual_operand_cast",
+      "old_names": [
+        "20.operator_input_precision_transform.to_fp16"
+      ],
+      "group": "视觉",
+      "kind": "library",
+      "screenshot": "是",
+      "status": "未开始",
+      "implementation_scope": "",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [],
+      "screenshot_ready": false,
+      "id": "F47"
+    },
+    {
+      "name": "generic.weight.bitflip_sign",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F48"
+    },
+    {
+      "name": "generic.weight.zero",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F49"
+    },
+    {
+      "name": "generic.weight.random",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F50"
+    },
+    {
+      "name": "generic.weight.precision",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F51"
+    },
+    {
+      "name": "generic.activation.bitflip_sign",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F52"
+    },
+    {
+      "name": "generic.activation.bitflip_exponent",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F53"
+    },
+    {
+      "name": "generic.activation.zero",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F54"
+    },
+    {
+      "name": "generic.activation.nan",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F55"
+    },
+    {
+      "name": "generic.activation.inf",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F56"
+    },
+    {
+      "name": "generic.activation.random",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F57"
+    },
+    {
+      "name": "generic.activation.precision",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F58"
+    },
+    {
+      "name": "generic.kv.bitflip_sign",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F59"
+    },
+    {
+      "name": "generic.kv.bitflip_exponent",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F60"
+    },
+    {
+      "name": "generic.kv.zero",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F61"
+    },
+    {
+      "name": "generic.kv.nan",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F62"
+    },
+    {
+      "name": "generic.kv.random",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F63"
+    },
+    {
+      "name": "generic.kv.precision",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F64"
+    },
+    {
+      "name": "generic.logits.nan",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F65"
+    },
+    {
+      "name": "generic.logits.inf",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F66"
+    },
+    {
+      "name": "generic.logits.random",
+      "old_names": [],
+      "group": "文本",
+      "kind": "generic",
+      "screenshot": "未指定",
+      "status": "已实现",
+      "implementation_scope": "数学原语；完整产品路由待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "../../fault_injection/b3/generic.py",
+        "../../experiments/b3_full_20261205/test_generic.py",
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false,
+      "id": "F67"
+    },
+    {
+      "id": "P01",
+      "name": "位置表",
+      "old_names": [],
+      "group": "框架",
+      "kind": "framework",
+      "screenshot": "否",
+      "status": "CPU 通过",
+      "implementation_scope": "五项试点一次语义扫描；67项完整角色表待补",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "b3-plan.md"
+      ],
+      "screenshot_ready": false
+    },
+    {
+      "id": "P02",
+      "name": "分发点",
+      "old_names": [],
+      "group": "框架",
+      "kind": "framework",
+      "screenshot": "否",
+      "status": "CPU 通过",
+      "implementation_scope": "试点预装193个瞬态、48个KV分发点；全量待补",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "b3-plan.md"
+      ],
+      "screenshot_ready": false
+    },
+    {
+      "id": "P03",
+      "name": "批量配置",
+      "old_names": [],
+      "group": "框架",
+      "kind": "framework",
+      "screenshot": "否",
+      "status": "代表项实测通过",
+      "implementation_scope": "单RPC配置6个试点配方；67项未测",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "b3-plan.md"
+      ],
+      "screenshot_ready": false
+    },
+    {
+      "id": "P04",
+      "name": "能力缓存",
+      "old_names": [],
+      "group": "框架",
+      "kind": "framework",
+      "screenshot": "否",
+      "status": "CPU 通过",
+      "implementation_scope": "试点缓存与身份变化拒绝通过；完整CLI待补",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "b3-plan.md"
+      ],
+      "screenshot_ready": false
+    },
+    {
+      "id": "P05",
+      "name": "两种模式",
+      "old_names": [],
+      "group": "框架",
+      "kind": "framework",
+      "screenshot": "否",
+      "status": "已实现",
+      "implementation_scope": "日常试点；正式验收证据模式待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "b3-plan.md"
+      ],
+      "screenshot_ready": false
+    },
+    {
+      "id": "P06",
+      "name": "非有限值结构化返回",
+      "old_names": [],
+      "group": "框架",
+      "kind": "framework",
+      "screenshot": "否",
+      "status": "CPU 通过",
+      "implementation_scope": "逐rank归因/有效JSON已实现；23实机进行中",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "b3-plan.md"
+      ],
+      "screenshot_ready": false
+    },
+    {
+      "id": "P07",
+      "name": "TP通用",
+      "old_names": [],
+      "group": "框架",
+      "kind": "framework",
+      "screenshot": "否",
+      "status": "已实现",
+      "implementation_scope": "N-rank身份/准入策略和四rank CPU通过；Worker接线待完成",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
+      "screenshot_ready": false
+    },
+    {
+      "id": "P08",
+      "name": "并发",
+      "old_names": [],
+      "group": "框架",
+      "kind": "framework",
+      "screenshot": "否",
+      "status": "未开始",
+      "implementation_scope": "当前试点串行；B8与多请求跳过待补",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "b3-plan.md"
+      ],
+      "screenshot_ready": false
+    },
+    {
+      "id": "P09",
+      "name": "卡死处理",
+      "old_names": [],
+      "group": "框架",
+      "kind": "framework",
+      "screenshot": "否",
+      "status": "已实现",
+      "implementation_scope": "服务器断点执行；诊断/暂停策略CPU通过，完整监控执行器待接入",
+      "result": {},
+      "blocked_reason": "",
+      "evidence": [
+        "b3-plan.md"
+      ],
+      "screenshot_ready": false
+    }
+  ],
+  "task_counts": {
+    "代表项实测通过": 6,
+    "未开始": 43,
+    "已实现": 23,
+    "CPU 通过": 4
+  },
+  "auto_freeze_allowed": false,
+  "latest_switch_allowed": false,
+  "morning_report_local": "2026-12-06T07:30:00+08:00",
+  "overnight_authority": "2b171b8a-756c-4649-84c4-369e189e4b94",
+  "last_window": {
+    "phase": "WINDOW_CLOSED",
+    "started_utc": "2026-12-05T15:43:11.361225+00:00",
+    "pid": 3651417,
+    "container": "dcat-b3-pilot-minimal-r8-w09-20261205",
+    "cards": [
+      2,
+      5
+    ],
+    "port": 18949,
+    "max_window_seconds": 7200,
+    "home_free_bytes": 147008729088,
+    "source_manifest_sha256": "5837b1fad1f059579ee36cca9f00224744b276b072c753d7da816bceed8932a6",
+    "updated_utc": "2026-12-05T16:04:48.551039+00:00",
+    "configure_seconds": 0.05368346394971013,
+    "stop_reason": "OWNER_STOP",
+    "isolation_removed": true,
+    "ended_utc": "2026-12-05T16:04:48.551003+00:00"
+  }
 }
