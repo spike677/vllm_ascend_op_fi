@@ -1,6 +1,6 @@
 # B.2 单入口交付与截图准备
 
-发行身份以随包 `manifest.json`、`SHA256SUMS` 和发布索引为准。产品源码为 `6d141175802d16e23efe0ada2ac05cddaefeffbc`；后续工具和文档提交不代替这个源码身份。未经负责人确认，不切换黄区 LATEST，不启动截图服务。
+发行身份以随包 `manifest.json`、`SHA256SUMS` 和发布索引为准。产品源码为 `55174b6fef3b249cad08e337ae8659b073844302`；后续工具和文档提交不代替这个源码身份。未经负责人确认，不切换黄区 LATEST，不启动截图服务。
 
 业务请求统一直连 vLLM，包括持久权重和 KV 类。dcat 控制仍使用服务发布的私有 socket；不再按机制切换业务入口。用户命令格式保持 `dcat "show <机制名>"`、`dcat "inject <机制名>"`、`dcat "query <机制名>"`、`dcat "clean <机制名>"`。终端末行显示“详情”，脚本末行仍是 `JSON_FILE=<路径>`。
 
@@ -95,6 +95,14 @@ CONFIG=/opt/dcatpfi-b2/config-text/host-config.json
 
 ## 本次宿主迁移的验证范围
 
-完整49项登记保留在源源码0495身份。此后只修改configure超时和静态能力缓存四个宿主文件，Worker、机制、Native逐字节不变。缓存仅服务list/show；绑定服务实例、Worker代际和登记SHA，失效即重新查询；inject仍走实时准入，不使用缓存代替检查。
+完整49项登记保留在源源码0495身份。此后只修改configure超时和静态能力缓存六个宿主文件，Worker、机制、Native逐字节不变。缓存仅服务list/show；绑定服务实例、Worker代际和登记SHA，失效即重新查询；inject仍走实时准入，不使用缓存代替检查。
 
 按负责人e1d5a92a决定，本次只开启文本正式服务：36项能力、两次list、show，以及18.api_half和row14的注入/请求/clean，与源登记的完整logits和hidden逐位对照。具体通过状态以随包正式窗口审查记录为准。B8、8K、视觉、通信的本版正式启动留到截图时实跑，不记作已经验证；这些profile在0495登记阶段已分别完成配置、注入和恢复。截图失败如实记录。LATEST保持原版本，截图服务待负责人确认。
+
+## 控制拒绝与调度恢复
+
+B.2 新增排空调度暂停后，原异常分支可能留下本宿主的暂停；本候选修复这一问题。r4 没有这项暂停，不受影响。改动限宿主六个文件，Worker、机制和 Native 保持源49项登记版本原字节。源49项登记原件保留，迁移和本候选文本验证分别记录。
+
+所有 rank 在改动前拒绝且状态已证明时，回显“未改动状态，服务可继续”。已取得的暂停仅在确认属于本宿主、全rank无写入或已恢复后释放。其他控制器的暂停不释放。状态不明时显示“服务已暂停”、原因和下一步：本会话仍活动时执行 clean；无法证明恢复或控制状态异常时停止流量并重启服务。不得仅凭 exit 4 推断调度已恢复，应看结构化 service_healthy、scheduler_paused、recovery_required。
+
+包内 b2-worker-* 是源0495的49项完成记录，b2-cache-* 是已保留的前候选记录；当前候选门禁以 b2-final-candidate-gates、formal-admission-review、host-migration-review 和 b2-scheduler-formal-timing 为准。前候选失败不计入本候选通过证据。

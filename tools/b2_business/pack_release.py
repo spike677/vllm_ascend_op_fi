@@ -120,9 +120,10 @@ def build(candidate,authority,admission,output,tag,gates):
     shutil.copy2(admission,docs/'formal-admission-review.json')
     if migration:
         save(docs/'host-migration-review.json',migration)
-        for name in ('b2-capability-cache-review-20261205.md','b2-configure-deadline-impact-20261205.md'):
+        shutil.copy2(DOC/'b2-scheduler-tool-cpu-review-20261205.json',docs/'b2-scheduler-tool-cpu-review-20261205.json')
+        for name in ('b2-capability-cache-review-20261205.md','b2-configure-deadline-impact-20261205.md','b2-scheduler-fix-review-20261205.md'):
             shutil.copy2(DOC/name,docs/name)
-        for name in ('b2-cache-formal-preflight-20261205.json','b2-cache-formal-queue-launch-20261205.json','b2-cache-candidate-gates-20261205.json','b2-cache-formal-timing-20261205.json'):
+        for name in ('b2-cache-formal-preflight-20261205.json','b2-cache-formal-queue-launch-20261205.json','b2-final-candidate-gates-20261205.json','b2-scheduler-formal-timing-20261205.json','b2-scheduler-formal-preflight-20261205.json','b2-scheduler-formal-queue-launch-20261205.json'):
             shutil.copy2(DOC/name,docs/name)
         for key in ('provenance','comparison','migration'):
             ref=gates[key];shutil.copy2(ROOT/ref['path'],docs/Path(ref['path']).name)

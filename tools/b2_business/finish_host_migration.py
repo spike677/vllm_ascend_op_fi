@@ -6,7 +6,7 @@ DOC=Path('docs/worker_core_v1/q38_a2_full_20261201')
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 load=lambda p:json.loads(Path(p).read_bytes())
 
-def finish(admission,authority,output):
+def finish(admission,authority,output,plan,cpu,install,provenance,comparison):
     authority,output=map(Path,(authority,output));gate=load(admission)
     if output.exists():raise ValueError('NEW_COMPLETION_RECORD_REQUIRED')
     registry=load(authority/'formal-registry.json');source=Path('.codex-tmp/b2/worker-single-authority');old=load(source/'formal-registry.json')
@@ -24,17 +24,16 @@ def finish(admission,authority,output):
         source_review_sha256=sha(sr),unchanged_source_l3_records=49,formal_text_entries=36,
         bitwise_representatives=gate['reviewed_migration']['representatives'],deferred_formal_profiles=gate['deferred_profiles'],
         latest_switched=False,screenshot_service_started=False)
-    output.write_text(json.dumps(completion,indent=2)+'\n')
-    paths=dict(plan='.codex-tmp/b2/cache-plan.json',cpu='experiments/q38_a2_full_20261201/cpu-1796464362775006800.json',
-        install='.codex-tmp/b2/install-capability-cache-v2.json',queue=str(DOC/'b2-worker-registration-queue-20261205.json'),
-        provenance=str(DOC/'b2-cache-candidate-provenance-20261205.json'),comparison=str(DOC/'b2-cache-shared-byte-comparison-20261205.json'),migration=str(output))
+    paths=dict(plan=plan,cpu=cpu,install=install,queue=str(DOC/'b2-worker-registration-queue-20261205.json'),provenance=provenance,comparison=comparison,migration=str(output))
     cpu=load(paths['cpu']);counts=json.loads(re.search(r'CPU_RESULT=(\{[^\n]+\})',cpu['output'])[1])
     if cpu['exit_code'] or counts['failures'] or counts['errors'] or not load(paths['install'])['passed']:raise ValueError('CPU_INSTALL_REQUIRED')
-    gates=dict(status='READY_FOR_ZIP_INDEPENDENT_REVIEW',full_cpu_counts=counts,full_cpu_modules=cpu['modules'],**{k:dict(path=v,sha256=sha(v)) for k,v in paths.items()})
-    (DOC/'b2-cache-candidate-gates-20261205.json').write_text(json.dumps(gates,indent=2)+'\n')
+    completion_raw=(json.dumps(completion,indent=2)+'\n').encode()
+    gates=dict(status='READY_FOR_ZIP_INDEPENDENT_REVIEW',full_cpu_counts=counts,full_cpu_modules=cpu['modules'],**{k:dict(path=str(v),sha256=hashlib.sha256(completion_raw).hexdigest() if k=='migration' else sha(v)) for k,v in paths.items()})
+    output.write_bytes(completion_raw)
+    (DOC/'b2-final-candidate-gates-20261205.json').write_text(json.dumps(gates,indent=2)+'\n')
     return completion
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    for n in ('admission','authority','output'):p.add_argument('--'+n,required=True)
+    for n in ('admission','authority','output','plan','cpu','install','provenance','comparison'):p.add_argument('--'+n,required=True)
     print(json.dumps(finish(**vars(p.parse_args()))))

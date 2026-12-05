@@ -1093,3 +1093,10 @@ Keep all49 source0495 registration records. Only one public-extension, no-permit
 ## 2026-12-05 4454cc6a and owner approval: observer order and scheduler refusal
 
 Text window stopped after row14 raw observer remained installed: all ranks refused select before provider enable. Baseline32positions/rank matched source49 logits and hidden. Configure130.603s, list1.065/1.065s. Archived SHA1fdcd903d72e8c15e32b9729b4e2161f17d8975b2fbf20a5409cb5d7af693c62. No final audit was emitted; owned container stopped, controllers ended, index absent, isolation removed. A tool-order defect and independently reproduced C scheduler exception defect are distinct. Owner approved host-only scheduler/display repair; Worker/mechanisms/Native remain unchanged and49 L3 retained. New text window uses packaged dcatpfi-effect and duplicate-row14 inject followed immediately by direct HTTP. CPU refusal/timeout/single-rank tests reproduce pause leak before fix, pass after fix. Unknown rank/foreign pause stays isolated. LATEST unchanged.
+
+
+## 2026-12-05 B.2 宿主调度修复与同范围验收
+
+负责人批准仅宿主修复：只恢复本宿主取得且全rank无写入或已恢复的暂停；不恢复其他控制器暂停，未知状态保持隔离并给出clean/重启步骤。安全前置拒绝显示“未改动状态，服务可继续”。六个宿主文件变化，Worker/机制/Native不变。源码55174b6f，CPU938通过/2既有跳过、工具41通过、无设备511文件核验通过。A2同文本窗口36项入口及18/row14逐位对照通过；row14重复inject拒绝后直接业务请求完成。完整窗口18分33秒，隔离已撤销。
+
+源0495的49项L3与技术模板不变，经显式宿主审查迁移。其余profile不另开验证窗口，留到截图。仅收尾工具将Path参数写入JSON时出现序列化错误，修正工具并重新生成门禁文件；未改产品或重跑NPU。最终门禁以b2-final-candidate-gates-20261205.json及其中v2迁移完成记录为准。LATEST不切换、不启动截图服务，完成ZIP独立核验后再发布。

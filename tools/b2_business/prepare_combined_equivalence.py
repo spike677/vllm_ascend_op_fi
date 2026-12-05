@@ -21,7 +21,7 @@ def prepare(authority,provenance,source_review,output):
     output.mkdir(parents=True)
     review.update(status='REVIEWED_AUTHORIZATION_AND_POLICY_ONLY',
         release_status='CANDIDATE_ONLY_COMBINED_LIVE_EQUIVALENCE_AND_ADMISSION_PENDING',
-        rationale='Owner-approved host configure deadline and static display capability cache; no change to Worker, mechanisms, Native or live enable admission. Prior complete 49 L3 identities retained.',
+        rationale='Owner-approved host configure deadline, static display capability cache, owned scheduler pause recovery after proven-safe refusal, and failure display. Worker, mechanisms and Native unchanged. Prior complete 49 L3 identities retained; same text scope must verify packaged measurement and repeated row14 refusal followed by a business request.',
         qualification_granted=False,source_registry=dict(path=str((authority/'formal-registry.json').resolve()),sha256=sha(authority/'formal-registry.json')))
     rp=output/'migration-source-review.json';rp.write_text(json.dumps(review,indent=2)+'\n')
     migrated=copy.deepcopy(old);migrated.update(runtime_sha256=new['runtime_sha256'],implementation_sha256=new['implementation_sha256'])
