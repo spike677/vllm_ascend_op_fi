@@ -1,8 +1,29 @@
 import unittest
 from dcatpfi_tools.b3_cli import parse,execute,render
+from dcatpfi_tools.b3_display import description,location
+from fault_injection.b3.recipes import RECIPES
 
 
 class CliTests(unittest.TestCase):
+    def test_all_67_descriptions_use_live_locations_and_short_output(self):
+        self.assertEqual(len(RECIPES),67)
+        for name,body in RECIPES.items():
+            definition=dict(name=name,**body)
+            value=dict(recipe=definition,supported=True,targets=[
+                dict(name='model.layers.3.self_attn.o_proj'),dict(name='model.layers.7.self_attn.o_proj')])
+            lines=render(parse(['show',name]),dict(exit_code=0,ranks=[dict(value=value),dict(value=value)]))
+            self.assertEqual(len(lines)+1,5)
+            self.assertIn('2 层，2 个位置',lines[2])
+            self.assertNotIn(body['scope'],lines[2])
+            self.assertTrue(description(definition)[0])
+
+    def test_location_never_guesses_or_hides_rank_differences(self):
+        definition=RECIPES['b3.row18.norm_output']
+        self.assertIn('未提供',location(definition,[{}]))
+        a=dict(targets=[dict(name='model.layers.0.norm')]);b=dict(targets=[dict(name='model.layers.1.norm')])
+        self.assertIn('各 rank 位置不同',location(definition,[a,b]))
+        self.assertNotIn('2 层',location(definition,[a,b]))
+
     def test_existing_named_command_and_wrong_clean_does_not_dispatch(self):
         calls=[]
         def rpc(action,payload):

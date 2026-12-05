@@ -21,7 +21,7 @@
     "current_item": "b3.row38.communication_quant.native"
   },
   "published": false,
-  "updated_utc": "2026-12-05T20:39:47.188603+00:00",
+  "updated_utc": "2026-12-05T20:58:47.356335+00:00",
   "no_device": "C04_PASSED_ACTUAL_WORKER_IMPORT_IN_A2_PREFLIGHT",
   "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
   "remote_upload_authorized": false,
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "收到增量上传授权后，用c13先完成Linux无设备安装，再重测受影响文本项、B8、8K和视觉；第17padding/26全行映射等负责人决定。07:30按任务表实际状态汇报，不自动冻结。",
+  "next_step": "收到增量上传授权后，用c14先完成Linux无设备安装，再重测受影响文本项、B8、8K和视觉；第17padding/26全行映射等负责人决定。07:30按任务表实际状态汇报，不自动冻结。",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -2964,7 +2964,7 @@
     "phase": "AWAITING_INCREMENTAL_UPLOAD_AUTHORIZATION",
     "remote_queue_running": false,
     "cards_released": true,
-    "local_preparation": "c13: CPU131, wheel逐文件SHA、验收提取与清单已准备；仍需Linux无设备与A2"
+    "local_preparation": "c14: CPU133通过，67项人读说明和实际位置数量已补齐；wheel逐文件SHA一致；Linux无设备与A2仍待做"
   },
   "pending_decisions": {
     "vision_padding15": {
@@ -2988,9 +2988,9 @@
       "artifact": ".codex-tmp/b3-full-c05/input.tar.gz",
       "sha256": "5f6c6783868efe915b9bc10f2072682aa51a9c5d3b0cbe0771824e9433f48b17",
       "later_candidate": {
-        "name": "c13",
-        "files": 81,
-        "sha256": "c37a4f14a95f95bbf634d6a82918e87bcaf011b1778ad3ef12b00945856f922e",
+        "name": "c14",
+        "files": 82,
+        "sha256": "14dc25a949bde574785dd1410cb0205bb022758e68270a32c6409d5e9d4ea6e8",
         "uploaded": false
       }
     }
@@ -3025,11 +3025,11 @@
   "task_table_authority": "2026-12-05 23:49 逐项任务表补充",
   "local_development_cpu": {
     "status": "PASSED",
-    "tests": 131,
+    "tests": 133,
     "errors": 0,
     "failures": 0,
-    "seconds": 2.812999999994645,
-    "source_manifest_sha256": "55aacffed5b356ef57237bebbf82fea331aca09bb3614aafc6723fe0f8649ea5",
+    "seconds": 2.9839999999967404,
+    "source_manifest_sha256": "ae98f19f635486bdad870eefc5cff576f2eb7f57a5a16aa70add3f028063ac40",
     "scope": "implemented candidate paths only; pending handlers refuse enable",
     "npu_validation": false
   },
@@ -3296,5 +3296,26 @@
     "installed_modules_sha_checked_in_zip": 38,
     "no_device": "UPLOAD_APPROVAL_PENDING",
     "npu": "NOT_STARTED"
+  },
+  "candidate_c14": {
+    "source_manifest_sha256": "ae98f19f635486bdad870eefc5cff576f2eb7f57a5a16aa70add3f028063ac40",
+    "files": 82,
+    "archive_sha256": "14dc25a949bde574785dd1410cb0205bb022758e68270a32c6409d5e9d4ea6e8",
+    "wheel_sha256": "aed9059c5a557f1ead2ab0e2577af46fd45b59e2e31d10e5be77f88dbe86cd05",
+    "wheel": "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl",
+    "frozen": false,
+    "published": false,
+    "cpu_tests": 133,
+    "installed_modules_sha_checked_in_zip": 39,
+    "no_device": "UPLOAD_APPROVAL_PENDING",
+    "npu": "NOT_STARTED"
+  },
+  "display_preparation": {
+    "status": "CPU_PASSED_NPU_PENDING",
+    "candidate": "c14",
+    "names": 67,
+    "source": "dcatpfi_tools/b3_display.py",
+    "runtime_semantics_changed": false,
+    "source_manifest_sha256": "ae98f19f635486bdad870eefc5cff576f2eb7f57a5a16aa70add3f028063ac40"
   }
 }

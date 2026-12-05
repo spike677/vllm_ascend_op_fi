@@ -9,6 +9,7 @@ import sys
 import urllib.request
 import urllib.error
 import uuid
+from .b3_display import description,location
 
 
 def parse(argv):
@@ -57,7 +58,8 @@ def render(values,result):
     if values.verb=='show':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
         if not all(r.get('supported') for r in rows):return [name,'当前环境不适用',str(first.get('reason','详情中列出原因'))]
-        return [name,'作用：'+first['recipe']['handler'],'位置：'+first['recipe']['scope'],'状态：可用']
+        title,effect=description(first['recipe'])
+        return [name+' · '+title,'作用：'+effect,'位置：'+location(first['recipe'],rows),'状态：可用']
     if values.verb=='query':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
         return [name+' · '+('已开启' if first.get('owner') else '未开启'),

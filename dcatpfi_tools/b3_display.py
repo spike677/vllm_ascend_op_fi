@@ -1,0 +1,103 @@
+"""Human descriptions for fixed B.3 recipes; no device imports or admission."""
+import re
+
+
+HANDLERS = {
+    'weight_requant': ('权重量化偏移', '改写量化权重值'),
+    'weight_sign': ('权重符号翻转', '翻转选中权重的符号位'),
+    'mantissa0': ('激活精度降低', '截去 SwiGLU 输出的尾数位'),
+    'position_clip': ('位置索引截断', '将超出阈值的位置索引截断'),
+    'input_gain': ('投影输入衰减', '缩小投影算子的输入'),
+    'zero': ('MLP 贡献丢失', '将 MLP 输出置零'),
+    'saturation': ('量化饱和', '缩小量化尺度，使大值饱和'),
+    'batch': ('批内尺度挤压', '批内共享量化尺度'),
+    'scale_over': ('量化尺度偏大', '增大量化尺度，降低数值分辨率'),
+    'requant': ('激活重量化', '改写激活量化结果'),
+    'vocabulary_zero': ('词表权重坍塌', '将指定 token 对应的权重行置零'),
+    'key_quant': ('Key 精度降低', '量化新写入的 Key'),
+    'alias': ('别名写入丢失', '将写入转到私有副本，使原缓冲区保留旧值'),
+    'compute_precision': ('视觉计算精度降低', '降低视觉卷积的计算精度'),
+    'padding': ('视觉填充偏移', '改变视觉卷积的空间填充'),
+    'gain256': ('输出放大', '放大选定模块的输出'),
+    'accumulation_precision': ('累加精度降低', '降低词表投影的累加精度'),
+    'input_buffer_swap': ('输入缓冲区替换', '替换量化矩阵乘实际读取的输入'),
+    'operand_quant': ('视觉操作数量化', '量化视觉卷积的操作数'),
+    'weight_scale': ('权重尺度损坏', '改写量化权重的尺度'),
+    'position_row_swap': ('位置行错位', '替换旋转位置编码使用的索引行'),
+    'inf_last': ('投影非有限值', '将末个有效 token 的投影输出写为正无穷'),
+    'noise_bias': ('采样噪声偏置', '改变采样器使用的指数噪声'),
+    'attention_destination': ('注意力目标缓冲区错误', '改写注意力输出的目标缓冲区'),
+    'denominator64': ('注意力输出衰减', '缩小注意力后端输出'),
+    'gain_eighth': ('归一化方差偏大', '缩小归一化输出'),
+    'gain8': ('归一化方差偏小', '放大归一化输出'),
+    'scale_transfer': ('量化尺度传递错误', '改变传给量化消费者的尺度'),
+    'requant_output': ('重量化路径错误', '改变量化结果的重量化路径'),
+    'input_quant': ('视觉输入量化', '量化视觉卷积的输入'),
+    'floor': ('舍入偏置', '对量化值使用向下舍入'),
+    'communication_quant': ('通信精度降低', '量化真实通信操作读取的发送缓冲区'),
+    'accumulation_range': ('累加范围受限', '限制量化矩阵乘的累加范围'),
+    'misdirect': ('KV 写入错位', '将新 Key 写入其他受控槽位'),
+    'kv_tail': ('KV 尾部损坏', '将新 Value 的尾部元素置零'),
+    'operand_cast': ('视觉操作数转换', '降低视觉卷积操作数的数据精度'),
+}
+
+SCOPES = {
+    'attention.output_projection': '全注意力输出投影',
+    'decoder.swiglu_output': 'SwiGLU 输出',
+    'attention.rope': '旋转位置编码调用点',
+    'decoder.dynamic_quant_projection': '动态量化投影',
+    'decoder.mlp_output': 'MLP 输出',
+    'decoder.lm_head': '词表投影',
+    'attention.new_key_all_layers': '全注意力缓存',
+    'attention.full_attention_backend': '全注意力后端',
+    'vision.patch_conv3d': '视觉 Conv3d',
+    'decoder.input_and_post_attention_norm': '注意力前后归一化',
+    'decoder.native_residual_projection': '残差输入投影',
+    'decoder.final_mlp_output_projection.last_valid_token': '末层 MLP 输出投影',
+    'sampler.exponential_noise': '采样器',
+    'tp.collective_buffers': 'TP 通信缓冲区',
+    'decoder.local_column_projection': '本地列切分投影',
+    'decoder.generic_activation': '归一化与 SwiGLU 激活',
+    'decoder.logits': 'logits',
+}
+
+GENERIC_TARGETS = {'weight': '权重', 'activation': '激活', 'kv': 'Key', 'logits': 'logits'}
+GENERIC_MODES = {
+    'bitflip_sign': ('符号位翻转', '翻转选中值的符号位'),
+    'bitflip_exponent': ('指数位翻转', '翻转选中值的最高指数位'),
+    'zero': ('置零', '将作用范围内的值置零'),
+    'nan': ('NaN', '将选中值写为 NaN'),
+    'inf': ('正无穷', '将选中值写为正无穷'),
+    'random': ('随机值', '使用独立且可重现的随机值替换'),
+    'precision': ('精度降低', '降低作用范围内数值的精度'),
+}
+
+
+def description(definition):
+    if definition['handler'] == 'generic':
+        _, target, mode = definition['name'].split('.')
+        title, effect = GENERIC_MODES[mode]
+        return GENERIC_TARGETS[target] + title, effect
+    title, effect = HANDLERS[definition['handler']]
+    if definition['handler'] == 'key_quant':
+        fmt = '整数' if definition['format'] == 'integer' else '浮点'
+        granularity = '按 token' if definition['granularity'] == 'token' else '按 head'
+        source = '旋转前尺度' if definition['scale_source'] == 'pre' else '旋转后尺度'
+        return f'Key {fmt}量化', f'{granularity}量化新 Key，使用{source}'
+    return title, effect
+
+
+def location(definition, rank_values):
+    """Count observed target paths, never infer layer count from a recipe."""
+    label = SCOPES[definition['scope']]
+    paths = [tuple(sorted(t['name'] for t in row.get('targets', []))) for row in rank_values]
+    if not paths or not paths[0]:
+        return label + '；位置数量未提供'
+    if any(p != paths[0] for p in paths[1:]):
+        return label + '；各 rank 位置不同，见详情'
+    layers = {match.group(0) for path in paths[0]
+              if (match := re.search(r'(?:^|\.)(?:layers|blocks)\.\d+(?=\.|$)', path))}
+    count = f'{len(paths[0])} 个位置'
+    if layers:
+        count = f'{len(layers)} 层，' + count
+    return label + ' · ' + count
