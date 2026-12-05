@@ -14,7 +14,7 @@ import traceback
 import urllib.error
 import urllib.request
 from queue_policy import Checkpoints,Timing,hang_reason,safe_cleanup,rejected_without_state,ControllerHeartbeat
-from queue_policy import target_counts_valid,review_passes
+from queue_policy import target_counts_valid,review_passes,completion_state
 
 
 def write(path,value):
@@ -274,7 +274,7 @@ class Executor:
                 if self.ledger.state['items'].get(item['name'],{}).get('status')=='COMPLETE':continue
                 if item['name'] in self.ledger.state['items']:raise ValueError('INCOMPLETE_ITEM_REQUIRES_CODEX_REVIEW')
                 self.run_item(item)
-            self.state['phase']='COMPLETED';self.save()
+            self.state.update(completion_state(self.plan['items'],self.ledger.state['items']));self.save()
         except BaseException:
             self.state.update(phase='PAUSED',failure=traceback.format_exc());self.save()
             self.ledger.record_failure(self.state.get('item','startup'),self.state['failure'])

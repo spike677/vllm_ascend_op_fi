@@ -133,6 +133,16 @@ def review_passes(checks,counts,audits,members):
             all(a['clean'] is True and a['recovery_required'] is False for a in audits))
 
 
+def completion_state(items, checkpoints):
+    """A boundary stop is not completion; preserve the exact remaining order."""
+    names = [item['name'] for item in items]
+    if not names or len(set(names)) != len(names):
+        raise ValueError('QUEUE_UNIQUE_NONEMPTY_PLAN_REQUIRED')
+    remaining = [name for name in names if checkpoints.get(name, {}).get('status') != 'COMPLETE']
+    return dict(phase='PAUSED_AT_ITEM_BOUNDARY' if remaining else 'COMPLETED',
+                completed=[name for name in names if name not in remaining],remaining=remaining)
+
+
 class Checkpoints:
     def __init__(self, root, source_manifest_sha256, expected_ranks):
         self.root = Path(root)

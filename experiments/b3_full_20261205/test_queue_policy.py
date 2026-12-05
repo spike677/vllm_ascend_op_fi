@@ -2,11 +2,24 @@ import tempfile
 import unittest
 from pathlib import Path
 from queue_policy import Timing, hang_reason, safe_cleanup, Checkpoints, rejected_without_state, ControllerHeartbeat
-from queue_policy import target_counts_valid,review_passes
+from queue_policy import target_counts_valid,review_passes,completion_state
 import copy
 
 
 class QueueTests(unittest.TestCase):
+    def test_boundary_stop_and_restart_do_not_claim_completion(self):
+        plan=[dict(name=n) for n in ('a','b','c')]
+        checkpoints={'a':dict(status='COMPLETE')}
+        state=completion_state(plan,checkpoints)
+        self.assertEqual(state,dict(phase='PAUSED_AT_ITEM_BOUNDARY',completed=['a'],remaining=['b','c']))
+        checkpoints['b']=dict(status='PAUSED')
+        self.assertEqual(completion_state(plan,checkpoints)['remaining'],['b','c'])
+        checkpoints.update({n:dict(status='COMPLETE') for n in ('b','c')})
+        self.assertEqual(completion_state(plan,checkpoints),dict(phase='COMPLETED',completed=['a','b','c'],remaining=[]))
+        for bad in ([],[dict(name='a'),dict(name='a')]):
+            with self.assertRaisesRegex(ValueError,'UNIQUE_NONEMPTY_PLAN'):
+                completion_state(bad,checkpoints)
+
     def test_review_requires_clean_all_ranks_and_guarded_zero_writer(self):
         row=dict(targets=[dict(name='head',applied=0,consumed=4,failed=0)],failure=None,
                  recipe=dict(handler='vocabulary_zero'),vocabulary_guards={'head':'TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK'})
