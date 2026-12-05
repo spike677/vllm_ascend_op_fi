@@ -5,6 +5,8 @@ import json
 RECIPES = {
     'b3.row18.norm_output': dict(row=18, kind='transient', transform='multiply', factor=256,
                                 scope='decoder.input_and_post_attention_norm'),
+    'b3.row18.norm_output_tail_comparison': dict(row=18, kind='transient', transform='multiply', factor=256,
+        scope='decoder.input_and_post_attention_norm.last_four_comparison', comparison_only=True),
     'b3.row3.activation_precision': dict(row=3, kind='transient', transform='truncate',
                                        mantissa_bits=0, scope='decoder.swiglu_output'),
     'b3.row2.weight_requant': dict(row=2, kind='weight', transform='saturating_add',
@@ -20,7 +22,7 @@ RECIPES = {
 def recipe(name):
     if name not in RECIPES:
         raise ValueError('B3_UNKNOWN_RECIPE')
-    body = dict(name=name, revision=2, **RECIPES[name])
+    body = dict(name=name, revision=3, **RECIPES[name])
     return body, hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
 
@@ -31,9 +33,9 @@ class SemanticTargets:
     KV backend/layout support remains a separate provider admission check.
     Resolution alone never grants a new model's implementation qualification.
     """
-    def __init__(self, model):
+    def __init__(self, model, modules=None):
         self.model = model
-        self.names = {id(module): name for name, module in model.named_modules()}
+        self.names = {id(module): name for name, module in (modules.items() if modules is not None else model.named_modules())}
         language = getattr(model, 'language_model', model)
         decoder = getattr(language, 'model', language)
         self.layers = list(getattr(decoder, 'layers', []))
@@ -51,8 +53,9 @@ class SemanticTargets:
         return result
 
     def resolve(self, role):
-        if role == 'decoder.input_and_post_attention_norm':
-            return self.named(getattr(layer, slot, None) for layer in self.layers
+        if role in ('decoder.input_and_post_attention_norm', 'decoder.input_and_post_attention_norm.last_four_comparison'):
+            layers = self.layers[-4:] if role.endswith('last_four_comparison') else self.layers
+            return self.named(getattr(layer, slot, None) for layer in layers
                               for slot in ('input_layernorm', 'post_attention_layernorm'))
         if role == 'decoder.swiglu_output':
             selected = []
@@ -75,5 +78,5 @@ class SemanticTargets:
         if role == 'attention.new_key_all_layers':
             return self.named(getattr(a, 'attn', None) for a in attention)
         if role == 'decoder.final_mlp_output_projection.last_valid_token':
-            return self.named([getattr(self.layers[-1].mlp, 'down_proj', None)])
+            return self.named([getattr(getattr(self.layers[-1], 'mlp', None), 'down_proj', None)])
         raise ValueError('B3_UNKNOWN_SEMANTIC_ROLE')

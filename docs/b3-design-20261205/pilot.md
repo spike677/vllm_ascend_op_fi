@@ -35,4 +35,4 @@
 7. 比较B.2截图观察值：row2 inject约160秒、row3约100秒、fault约0.3token/s；新旧配方和范围不同，表中标明，不能称同配方性能提升。
 8. 五项结果提交负责人审查，获准后才全面铺开。不修改B.2标签、ZIP、LATEST或截图原件。
 
-状态和断点：[pilot-state.json](pilot-state.json)。尚无A2通过结论。
+状态和断点：[pilot-state.json](pilot-state.json)。18/2和优化范围对照已通过A2；14/3/23仍在执行。完整五项尚未闭环。

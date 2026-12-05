@@ -8,13 +8,15 @@ import hashlib
 import inspect
 import json
 import types
+import time
+import contextlib
 from pathlib import Path
 
 import torch
 from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_modes
 from . import primitives
 from .recipes import recipe, SemanticTargets, RECIPES
-from .storage import Snapshot
+from .storage import Snapshot, SlotLedger
 
 
 def require(ok, code):
@@ -60,15 +62,21 @@ class Consumption(TorchDispatchMode):
                     r.counts[r.weight_pointers[p], 1].add_(1)
             if 'fused_infer_attention' in name or 'paged_attention' in name:
                 for p in used.intersection(r.kv_pointers):
-                    r.counts[r.kv_pointers[p], 1].add_(1)
+                    index = r.kv_pointers[p]
+                    r.counts[index, 1].add_(1)
+                    if r.row == 14 and r.kv_ledger is not None:
+                        for rid in r.request_ids:
+                            r.kv_ledger.consumed(r.targets[index], rid)
         return result
 
 
 class Runtime:
     def __init__(self, worker, *, exchange=None):
+        started = time.monotonic()
         self.worker = worker
         self.runner = worker.model_runner
         self.model = self.runner.model
+        self.model_device = next(self.model.parameters()).device
         self.rank = worker.rank
         self.exchange = exchange
         if exchange is None:
@@ -90,6 +98,10 @@ class Runtime:
         self.pending = {}
         self.weight_pointers = {}
         self.kv_pointers = {}
+        self.kv_ledger = None
+        self.kv_notices = {}
+        self.barrier_seen = False
+        self.kv_dispatchers = []
         self.requests = []
         self.request_ids = []
         self.logits = {}
@@ -97,10 +109,54 @@ class Runtime:
         self.sequence = 0
         self.in_step = False
         self.modules = dict(self.model.named_modules())
+        resolver = SemanticTargets(self.model, self.modules)
+        self.target_cache, self.catalogue, self.dispatch_hooks = {}, {}, []
+        self.file_hash_cache = {}
+        # One initialization RPC resolves every pilot role. An unsupported
+        # recipe cannot prevent unrelated, supported roles from bootstrapping.
+        for name, definition in RECIPES.items():
+            try:
+                pairs = resolver.resolve(definition['scope'])
+                require(bool(pairs), 'B3_SEMANTIC_ROLE_EMPTY')
+                if definition['row'] == 14:
+                    require(all(type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl' for _, m in pairs),
+                            'B3_KV_BACKEND_ADAPTER_REQUIRED')
+                self.target_cache[name] = pairs
+                self.catalogue[name] = self._describe(name, pairs)
+            except ValueError as exc:
+                self.catalogue[name] = dict(name=name, supported=False, reason=str(exc))
+        self._install_dispatchers()
+        self._install_kv_dispatchers()
         self._pin_control_boundaries()
+        self.configure_seconds = time.monotonic() - started
+
+    def _install_dispatchers(self):
+        unique = {}
+        for name, pairs in self.target_cache.items():
+            if RECIPES[name]['kind'] == 'transient':
+                for site, module in pairs:
+                    unique[site] = module
+        for site, module in unique.items():
+            def post(mod, args, result, site=site):
+                if self.owner is None or self.row not in (18, 3, 23) or site not in self.indices:
+                    return result
+                value = result[0] if isinstance(result, tuple) else result
+                changed = self.replace(site, value)
+                return (changed,) + result[1:] if isinstance(result, tuple) else changed
+            self.dispatch_hooks.append(module.register_forward_hook(post))
+
+    def _identity_current(self):
+        require(self.worker.model_runner is self.runner and self.runner.model is self.model,
+                'B3_MODEL_CHANGED_RESTART_BOOTSTRAP_REQUIRED')
+
+    def bootstrap(self):
+        self._identity_current()
+        return dict(rank=self.rank, configure_seconds=self.configure_seconds,
+                    recipes=self.catalogue, configured_once=True,
+                    installed_dispatchers=len(self.dispatch_hooks), audit=self.audit())
 
     def fence(self):
-        if next(self.model.parameters()).device.type == 'npu':
+        if self.model_device.type == 'npu':
             # Controls drain every device stream; no fence runs in a hook.
             torch.npu.synchronize()
 
@@ -136,7 +192,7 @@ class Runtime:
             self.requests.extend(i for i in ids if i not in self.requests)
             self.in_step = True
             try:
-                with Consumption(self):
+                with Consumption(self) if self.owner is not None else contextlib.nullcontext():
                     value = original(scheduler, *args, **kwargs)
                 if self.pending:
                     self.failure = self.failure or 'B3_CONSUMER_UNPROVEN'
@@ -171,42 +227,61 @@ class Runtime:
             return out
         self._pin(self.model, 'compute_logits', logits, permanent=True)
 
-    def _select(self, row):
-        definition = next(value for value in RECIPES.values() if value['row'] == row)
-        selected = SemanticTargets(self.model).resolve(definition['scope'])
-        require(bool(selected), 'B3_SEMANTIC_ROLE_EMPTY')
-        if row == 14:
-            require(all(type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl' for _, m in selected),
-                    'B3_KV_BACKEND_ADAPTER_REQUIRED')
+    def _select(self, row, name=None):
+        self._identity_current()
+        name = name or next(n for n, value in RECIPES.items() if value['row'] == row)
+        require(name in self.target_cache, self.catalogue.get(name, {}).get('reason', 'B3_UNKNOWN_RECIPE'))
+        selected = self.target_cache[name]
+        # Only the selected recipe's live object bindings are checked here.
+        for path, module in selected:
+            actual = self.model
+            for part in path.split('.'):
+                actual = getattr(actual, part)
+            require(actual is module, 'B3_TARGET_BINDING_CHANGED_RESTART_BOOTSTRAP_REQUIRED')
         return selected, []
 
     def inspect(self, name):
+        self._identity_current()
+        require(name in self.catalogue, 'B3_UNKNOWN_RECIPE')
+        return self.catalogue[name]
+
+    def _source_sha(self, path):
+        if path is None:
+            return None
+        if path not in self.file_hash_cache:
+            self.file_hash_cache[path] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        return self.file_hash_cache[path]
+
+    def _describe(self, name, pairs):
         definition, digest = recipe(name)
-        pairs, fused = self._select(definition['row'])
         result = []
-        for site, module in pairs + fused:
+        for site, module in pairs:
             fn = module.forward
             path = inspect.getsourcefile(fn)
             weight = getattr(module, 'weight', None)
             result.append(dict(name=site, type=type(module).__module__ + '.' + type(module).__qualname__,
                                forward_qualname=getattr(fn, '__qualname__', None), source_path=path,
-                               source_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest() if path else None,
+                               source_sha256=self._source_sha(path),
                                weight_shape=list(weight.shape) if weight is not None else None,
                                weight_dtype=str(weight.dtype) if weight is not None else None))
             actual = getattr(module, '_forward_method', None) or getattr(module, 'forward_oot', None)
             if actual is not None:
                 actual_path = inspect.getsourcefile(actual)
                 result[-1]['actual_forward'] = dict(qualname=getattr(actual, '__qualname__', None),
-                    source_path=actual_path, source_sha256=hashlib.sha256(Path(actual_path).read_bytes()).hexdigest() if actual_path else None)
+                    source_path=actual_path, source_sha256=self._source_sha(actual_path))
             if definition['row'] == 14:
                 cache = getattr(module.impl, 'key_cache', None)
                 if cache is not None:
-                    import torch_npu
+                    fmt = None
+                    physical = cache.numel()*cache.element_size()
+                    if cache.device.type == 'npu':
+                        import torch_npu
+                        fmt=int(torch_npu.get_npu_format(cache))
+                        physical=int(torch_npu.get_storage_size(cache))*cache.element_size()
                     result[-1]['key_cache'] = dict(shape=list(cache.shape), stride=list(cache.stride()),
-                        storage_offset=cache.storage_offset(), format=int(torch_npu.get_npu_format(cache)),
-                        physical_bytes=int(torch_npu.get_storage_size(cache))*cache.element_size())
+                        storage_offset=cache.storage_offset(), format=fmt, physical_bytes=physical)
         return dict(rank=self.rank, recipe=definition, recipe_sha256=digest, targets=result,
-                    fused_parent_count=len(fused), mutation=False)
+                    fused_parent_count=0, mutation=False, supported=True)
 
     def replace(self, name, value):
         index = self.indices[name]
@@ -223,26 +298,19 @@ class Runtime:
         require(isinstance(owner, str) and owner and type(generation) is int and generation > self.generation,
                 'B3_OWNER_GENERATION_REQUIRED')
         definition, digest = recipe(name)  # Only this recipe is resolved.
-        require(definition['row'] != 14, 'B3_KV_NEW_SLOT_LIFECYCLE_IMPLEMENTATION_PENDING')
-        pairs, fused = self._select(definition['row'])
+        if definition['row'] == 14:
+            require(self.barrier_seen and not self.kv_notices, 'B3_KV_PAGE_BARRIER_REQUIRED')
+        pairs, fused = self._select(definition['row'], name)
         names = [n for n, _ in pairs] + [n + '.fused.' + s for n, _ in fused for s in ('q_norm', 'k_norm')]
         require(names and len(set(names)) == len(names), 'B3_TARGET_CENSUS')
         self.owner, self.generation = owner, generation
         self.recipe, self.recipe_sha256, self.row = definition, digest, definition['row']
         self.targets, self.indices = names, {n: i for i, n in enumerate(names)}
-        self.counts = torch.zeros((len(names), 3), dtype=torch.int64, device=next(self.model.parameters()).device)
+        self.counts = torch.zeros((len(names), 3), dtype=torch.int64, device=self.model_device)
         self.requests, self.logits, self.failure = [], {}, None
         try:
             if self.row in (18, 3, 23):
-                for name, module in pairs:
-                    def post(mod, args, result, site=name):
-                        value = result[0] if isinstance(result, tuple) else result
-                        changed = self.replace(site, value)
-                        return (changed,) + result[1:] if isinstance(result, tuple) else changed
-                    self.hooks.append(module.register_forward_hook(post))
-                for name, module in fused:
-                    self.hooks.append(module.register_forward_pre_hook(lambda m, a, site=name: self.parents.append(site)))
-                    self.hooks.append(module.register_forward_hook(lambda m, a, o: self.parents.pop() and None))
+                pass  # Dispatchers were installed once; owner/indices activate them.
             elif self.row == 2:
                 budget = definition['snapshot_cap_bytes']
                 for name, module in pairs:
@@ -256,7 +324,7 @@ class Runtime:
                     self.counts[index, 0].add_(1)
                     self.weight_pointers[pointer(t)] = index
             else:
-                self._install_kv(pairs)
+                self._activate_kv(pairs)
             self.fence()
         except BaseException:
             try:
@@ -266,38 +334,98 @@ class Runtime:
             raise
         return self.status()
 
-    def _install_kv(self, pairs):
-        budget = 64 << 20
-        for name, module in pairs:
+    def _activate_kv(self, pairs):
+        require(not self.kv_ledger or not self.kv_ledger.entries, 'B3_KV_LIVE_LEASES')
+        self.kv_ledger = SlotLedger(64 << 20)
+        for name,module in pairs:
             impl = module.impl
-            # Warm-up must initialize cache references before selected enable.
             t = impl.key_cache
-            require(isinstance(t, torch.Tensor) and t.dtype == torch.bfloat16,
-                    'B3_KV_WARMUP_AND_BFLOAT16_REQUIRED')
-            snapshot = Snapshot(t, budget)
-            budget -= snapshot.size
-            self.snapshots.append(snapshot)
+            require(isinstance(t,torch.Tensor) and t.dtype==torch.bfloat16 and t.ndim==4 and t.is_contiguous(),
+                    'B3_KV_WARMUP_CONTIGUOUS_BFLOAT16_REQUIRED')
+            require(getattr(impl,'kv_sharing_target_layer_name',None) is None, 'B3_KV_SHARED_CACHE_UNSUPPORTED')
+            if t.device.type == 'npu':
+                import torch_npu
+                require(int(torch_npu.get_npu_format(t)) == 2, 'B3_KV_ND_STORAGE_REQUIRED')
             index = self.indices[name]
             self.kv_pointers[pointer(t)] = index
+        for obj,name,wrapper in self.kv_dispatchers:
+            require(vars(obj).get(name) is wrapper,'B3_KV_DISPATCHER_CHANGED')
+
+    def _install_kv_dispatchers(self):
+        pairs = self.target_cache.get('b3.row14.key_integer_quant.token_post', [])
+        for site,module in pairs:
+            impl = module.impl
             for method, key_pos in (('reshape_and_cache', 1), ('do_kv_cache_update', 1)):
                 original = getattr(impl, method)
-                def writer(*args, _original=original, _index=index, _key_pos=key_pos, **kwargs):
+                signature = inspect.signature(original)
+                def writer(*args, _original=original, _site=site, _impl=impl, _sig=signature, _method=method, _key_pos=key_pos, **kwargs):
+                    if self.row != 14 or self.owner is None:
+                        return _original(*args, **kwargs)
+                    require(len(self.request_ids)==1,'B3_KV_SERIAL_REQUEST_REQUIRED')
+                    rid=self.request_ids[0];notice=self.kv_notices.get(rid)
+                    require(notice is not None,'B3_KV_ENGINE_NOTICE_MISSING')
+                    require(sorted(notice['full_attention_layers'])==sorted(self.targets),'B3_KV_ENGINE_TARGETS_CHANGED')
+                    bound=_sig.bind(*args,**kwargs).arguments
                     values = list(args)
-                    key = kwargs.get('key', values[_key_pos] if len(values) > _key_pos else None)
+                    key = bound['key'];metadata=bound.get('attn_metadata')
+                    count=notice['token_count']
+                    slots=bound.get('slot_mapping') if metadata is None else metadata.slot_mapping[:metadata.num_actual_tokens]
+                    require(slots.numel()==count and key.shape[0]>=count,'B3_KV_ACTUAL_TOKEN_COUNT_CHANGED')
+                    allocation=notice['allocation_block_size']
+                    pages=[p for g,p in notice['pages'] if g==notice['group_id']]
+                    positions=range(notice['token_start'],notice['token_start']+count)
+                    require(notice['token_start']>=0 and max(positions)//allocation<len(pages),'B3_KV_TOKEN_PAGE_RANGE')
+                    expected=[pages[pos//allocation]*allocation+pos%allocation for pos in positions]
+                    expected_tensor=torch.tensor(expected,dtype=slots.dtype,device=slots.device)
+                    mapping_valid=(slots.reshape(-1)==expected_tensor).all()
                     replacement, valid = primitives.key_integer_token_post(key)
-                    self.counts[_index, 0].add_(valid.to(torch.int64))
-                    self.counts[_index, 2].add_((~valid).to(torch.int64))
+                    valid=valid & mapping_valid
+                    replacement=torch.where(valid,replacement,key)
+                    cache=_impl.key_cache
+                    require(cache is not None,'B3_KV_CACHE_NOT_INITIALIZED')
+                    self.kv_ledger.capture(_site,cache,expected,notice,valid)
+                    index=self.indices[_site]
+                    self.counts[index, 0].add_(valid.to(torch.int64))
+                    self.counts[index, 2].add_((~valid).to(torch.int64))
                     if 'key' in kwargs:
                         kwargs = dict(kwargs, key=replacement)
                     else:
                         values[_key_pos] = replacement
-                    return _original(*values, **kwargs)
-                self._pin(impl, method, writer)
+                    result=_original(*values, **kwargs)
+                    # Change KV writer inputs only. A direct no-cache prefill
+                    # consumer retains its original K argument.
+                    if _method=='reshape_and_cache':
+                        result=(result[0],key,*result[2:])
+                    return result
+                self._pin(impl, method, writer, permanent=True)
+                self.kv_dispatchers.append((impl,method,writer))
+
+    def page_notice(self, action, payload):
+        self.barrier_seen=True
+        rid=payload['request_id']
+        if action=='before_execute':
+            previous=self.kv_notices.get(rid)
+            require(previous is None or previous['request_generation']==payload['request_generation'], 'B3_KV_REQUEST_GENERATION_CHANGED')
+            self.kv_notices[rid]=payload
+        elif action=='before_free':
+            require(rid in self.kv_notices and self.kv_notices[rid]['request_generation']==payload['request_generation'], 'B3_KV_FREE_TICKET_MISMATCH')
+            self.fence()
+            if self.kv_ledger is not None:
+                self.kv_ledger.release(payload)
+            self.fence()
+            del self.kv_notices[rid]
+        else:
+            raise ValueError('B3_KV_NOTICE_UNKNOWN')
+        return dict(rank=self.rank,sequence=payload['sequence'],request_id=rid,
+            request_generation=payload['request_generation'],acknowledged=True,
+            device_readers_complete=action=='before_free',bytes_restored=action=='before_free',
+            request_leases=sum(key[1]==rid for key in self.kv_ledger.entries) if self.kv_ledger else 0)
 
     def clean(self, owner, generation):
         require(self.owner == owner and self.generation == generation, 'B3_OWNER_MISMATCH')
         require(not self.in_step, 'B3_INFLIGHT_MODEL_STEP')
         self.fence()
+        require(not self.kv_ledger or not self.kv_ledger.entries, 'B3_KV_RELEASE_BARRIER_NOT_COMPLETED')
         for obj, name, wrapper, _ in self.method_pins:
             require(vars(obj).get(name) is wrapper, 'B3_WRAPPER_OWNER_CHANGED')
         proofs = [s.restore() for s in self.snapshots]
@@ -323,7 +451,11 @@ class Runtime:
                     audit=self.audit())
 
     def audit(self):
-        return dict(rank=self.rank, owner=self.owner, active_hooks=len(self.hooks),
+        return dict(rank=self.rank, owner=self.owner,
+                    active_hooks=len(self.targets) if self.owner is not None and self.row in (18, 3, 23) else len(self.hooks),
+                    installed_dispatchers=len(self.dispatch_hooks),
+                    installed_kv_dispatchers=len(self.kv_dispatchers),
+                    kv_leases=len(self.kv_ledger.entries) if self.kv_ledger else 0,
                     method_pins=len(self.method_pins), snapshots=len(self.snapshots),
                     pending=len(self.pending), recovery_required=self.quarantined)
 
@@ -333,7 +465,9 @@ class Runtime:
                     recipe=self.recipe, recipe_sha256=self.recipe_sha256,
                     targets=[dict(name=n, applied=c[0], consumed=c[1], failed=c[2]) for n, c in zip(self.targets, counts)],
                     requests=list(self.requests), failure=self.failure, audit=self.audit(),
-                    snapshot_bytes=sum(s.size for s in self.snapshots))
+                    snapshot_bytes=sum(s.size for s in self.snapshots)+(self.kv_ledger.bytes if self.kv_ledger else 0),
+                    kv_peak_snapshot_bytes=self.kv_ledger.peak_bytes if self.kv_ledger else 0,
+                    kv_restore_proofs=self.kv_ledger.proofs if self.kv_ledger else [])
 
     def evidence(self, request_id=None):
         self.fence()
@@ -355,6 +489,18 @@ class Runtime:
 
 
 class B3PilotExtension:
+    def demoncat_b3_page(self, action, payload):
+        import os
+        require(os.environ.get('DCAT_B3_PILOT_AUTHORITY')=='dedicated-development-only' and
+                os.environ.get('DCAT_B3_KV_ENGINE')=='1','B3_KV_ENGINE_AUTHORITY_REQUIRED')
+        if not hasattr(self,'_b3_pilot'):
+            self._b3_pilot=Runtime(self)
+        try:
+            return self._b3_pilot.page_notice(action,payload)
+        except Exception:
+            self._b3_pilot.quarantined=True
+            raise
+
     def demoncat_b3(self, action, payload=None):
         import os
         require(os.environ.get('DCAT_B3_PILOT_AUTHORITY') == 'dedicated-development-only', 'B3_AUTHORITY_REQUIRED')
@@ -363,7 +509,9 @@ class B3PilotExtension:
             self._b3_pilot = Runtime(self)
         r = self._b3_pilot
         try:
-            if action == 'enable':
+            if action == 'bootstrap':
+                value = r.bootstrap()
+            elif action == 'enable':
                 value = r.enable(payload['name'], payload['owner'], payload['generation'])
             elif action == 'clean':
                 value = r.clean(payload['owner'], payload['generation'])

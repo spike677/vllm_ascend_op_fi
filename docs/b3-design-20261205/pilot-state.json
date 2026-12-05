@@ -1,5 +1,5 @@
 {
-  "stage": "A2_NORMAL_CONFIGURATION_LOADING",
+  "stage": "SECOND_WINDOW_NORMAL_CONFIGURATION",
   "authority_attachment": "33edddb3-33e7-4f64-abd9-563f35b99f45",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -9,19 +9,19 @@
     14,
     23
   ],
-  "cpu_tests": 34,
+  "cpu_tests": 43,
   "a2_completed": false,
-  "card_release_confirmed": true,
+  "card_release_confirmed": false,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
-    "pid": 3474923,
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w03",
+    "pid": 3581920,
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w06",
     "blocks": null
   },
   "published": false,
-  "updated_utc": "2026-12-05T15:00:49.250520+00:00",
+  "updated_utc": "2026-12-05T15:25:59.075074+00:00",
   "no_device": "PASSED",
-  "source_manifest_sha256": "f9ce873272d5601465914c2ed783f2b1bc452847553f5f16cdf9a67bd9ae1025",
+  "source_manifest_sha256": "c8b64bfa393b6507302391cce92077e5b49b4dd56da3bcdef097706bbda778ee",
   "remote_upload_authorized": true,
   "startup_attempts": [
     {
@@ -34,6 +34,12 @@
       "outcome": "CLOSED_WITHOUT_INJECTION",
       "reason": "4 hybrid cache blocks: capacity wait; zero running requests, zero KV usage; preserved logs and stacks",
       "isolation_removed": true
+    },
+    {
+      "window": "w05",
+      "outcome": "CLOSED_WITHOUT_INJECTION",
+      "reason": "256-token chunked prefill uninjected baseline: all logits NaN on both ranks; audit zero. Configuration cause not yet isolated; return8192.",
+      "source_manifest_sha256": "c8b64bfa393b6507302391cce92077e5b49b4dd56da3bcdef097706bbda778ee"
     }
   ],
   "scope_authority": "f0e63623-3531-4deb-bcff-5531d00ed429",
@@ -46,5 +52,29 @@
     3,
     23
   ],
-  "measurement_first_window": false
+  "measurement_first_window": false,
+  "first_window_completed": true,
+  "next_step": "r6 KV new-slot consumer/restoration; row3; row23; teacher-forced NLL/PPL",
+  "optimization_comparison_completed": true,
+  "windows_completed": [
+    {
+      "window": "w03",
+      "status": "PASSED_AFTER_WARMUP",
+      "cases": [
+        18,
+        2
+      ],
+      "isolation_removed": true
+    },
+    {
+      "window": "w04",
+      "status": "PASSED",
+      "cases": [
+        "18_all",
+        "18_last4_comparison",
+        2
+      ],
+      "isolation_removed": true
+    }
+  ]
 }

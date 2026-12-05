@@ -1,0 +1,2897 @@
+{
+  "status": "PASSED",
+  "combination": "A2 / vLLM 0.26 / Qwen3.8 W8A8 / TP2",
+  "source_manifest_sha256": "fbd4437dc0f63af703f23eb8325dd48f31d64e5d8d582a43f6811f9f45d59b44",
+  "configure_seconds": 0.060311533976346254,
+  "configured_recipes": 6,
+  "configured_primary_cases": 5,
+  "installed_dispatchers": 193,
+  "cold_warmup_excluded": true,
+  "measurement": false,
+  "rows": [
+    {
+      "case": "all",
+      "inject_seconds": 0.05991546576842666,
+      "clean_seconds": 0.057796485256403685,
+      "target_counts": [
+        128,
+        128
+      ],
+      "tokens_per_second": 2.097648967062224,
+      "fault": {
+        "stage": "all-fault",
+        "summary": [
+          {
+            "id": "P1-4",
+            "seconds": 1.9820658839307725,
+            "tokens": 4,
+            "tokens_per_second": 2.0180963874254885,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "斛ampion袱飞龙",
+                "finish_reason": "length",
+                "token_ids": [
+                  103687,
+                  12892,
+                  126154,
+                  141933
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P1-8",
+            "seconds": 3.7654739897698164,
+            "tokens": 8,
+            "tokens_per_second": 2.1245665278089043,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "斛ampion袱飞龙_irq�天涯巷",
+                "finish_reason": "length",
+                "token_ids": [
+                  103687,
+                  12892,
+                  126154,
+                  141933,
+                  21920,
+                  95819,
+                  112607,
+                  99393
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P2-4",
+            "seconds": 1.9653772949241102,
+            "tokens": 4,
+            "tokens_per_second": 2.0352326295468135,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "_irq Dude bạohana",
+                "finish_reason": "length",
+                "token_ids": [
+                  21920,
+                  82270,
+                  223046,
+                  81431
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P2-8",
+            "seconds": 3.7343548950739205,
+            "tokens": 8,
+            "tokens_per_second": 2.1422709476683637,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "_irq Dude bạohana chôm尋发包 chamb",
+                "finish_reason": "length",
+                "token_ids": [
+                  21920,
+                  82270,
+                  223046,
+                  81431,
+                  218125,
+                  100348,
+                  106831,
+                  159379
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P3-4",
+            "seconds": 1.9667585608549416,
+            "tokens": 4,
+            "tokens_per_second": 2.033803273880866,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "斛ampionوص洛伊",
+                "finish_reason": "length",
+                "token_ids": [
+                  103687,
+                  12892,
+                  149163,
+                  132056
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P3-8",
+            "seconds": 3.741799157112837,
+            "tokens": 8,
+            "tokens_per_second": 2.13800892674656,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "斛ampionوص洛伊_fps奔�ersp",
+                "finish_reason": "length",
+                "token_ids": [
+                  103687,
+                  12892,
+                  149163,
+                  132056,
+                  62963,
+                  98104,
+                  47119,
+                  236644
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P4-4",
+            "seconds": 1.9672495010308921,
+            "tokens": 4,
+            "tokens_per_second": 2.0332957247689687,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "лга形色ชุม_irq",
+                "finish_reason": "length",
+                "token_ids": [
+                  191245,
+                  107545,
+                  153488,
+                  21920
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P4-8",
+            "seconds": 3.759681729134172,
+            "tokens": 8,
+            "tokens_per_second": 2.127839688664908,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "лга形色ชุม_irq巷adic曳InParameter",
+                "finish_reason": "length",
+                "token_ids": [
+                  191245,
+                  107545,
+                  153488,
+                  21920,
+                  99393,
+                  35016,
+                  103527,
+                  83987
+                ]
+              }
+            ]
+          }
+        ],
+        "status": {
+          "exit_code": 0,
+          "ranks": [
+            {
+              "ok": true,
+              "value": {
+                "rank": 0,
+                "owner": "b3-w04-all",
+                "generation": 1,
+                "recipe": {
+                  "name": "b3.row18.norm_output",
+                  "revision": 3,
+                  "row": 18,
+                  "kind": "transient",
+                  "transform": "multiply",
+                  "factor": 256,
+                  "scope": "decoder.input_and_post_attention_norm"
+                },
+                "recipe_sha256": "ca12ce922909363a3f26d9346450d854ad52d107030cb1cff0046309bb1fbfda",
+                "targets": [
+                  {
+                    "name": "language_model.model.layers.0.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.0.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.1.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.1.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.2.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.2.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.3.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.3.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.4.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.4.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.5.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.5.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.6.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.6.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.7.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.7.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.8.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.8.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.9.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.9.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.10.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.10.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.11.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.11.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.12.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.12.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.13.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.13.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.14.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.14.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.15.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.15.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.16.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.16.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.17.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.17.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.18.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.18.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.19.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.19.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.20.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.20.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.21.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.21.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.22.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.22.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.23.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.23.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.24.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.24.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.25.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.25.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.26.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.26.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.27.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.27.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.28.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.28.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.29.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.29.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.30.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.30.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.31.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.31.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.32.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.32.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.33.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.33.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.34.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.34.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.35.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.35.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.36.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.36.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.37.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.37.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.38.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.38.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.39.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.39.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.40.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.40.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.41.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.41.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.42.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.42.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.43.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.43.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.44.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.44.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.45.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.45.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.46.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.46.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.47.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.47.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.48.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.48.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.49.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.49.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.50.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.50.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.51.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.51.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.52.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.52.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.53.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.53.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.54.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.54.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.55.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.55.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.56.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.56.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.57.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.57.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.58.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.58.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.59.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.59.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.60.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.60.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.61.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.61.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.62.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.62.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  }
+                ],
+                "requests": [
+                  "cmpl-all-fault-P1-4-0-88d8ebbc",
+                  "cmpl-all-fault-P1-8-0-bafdf6ea",
+                  "cmpl-all-fault-P2-4-0-b3187ab7",
+                  "cmpl-all-fault-P2-8-0-abbb1626",
+                  "cmpl-all-fault-P3-4-0-9e4e4128",
+                  "cmpl-all-fault-P3-8-0-aeee4efa",
+                  "cmpl-all-fault-P4-4-0-aa373151",
+                  "cmpl-all-fault-P4-8-0-95d8e616"
+                ],
+                "failure": null,
+                "audit": {
+                  "rank": 0,
+                  "owner": "b3-w04-all",
+                  "active_hooks": 128,
+                  "installed_dispatchers": 193,
+                  "method_pins": 0,
+                  "snapshots": 0,
+                  "pending": 0,
+                  "recovery_required": false
+                },
+                "snapshot_bytes": 0
+              },
+              "rank": 0
+            },
+            {
+              "ok": true,
+              "value": {
+                "rank": 1,
+                "owner": "b3-w04-all",
+                "generation": 1,
+                "recipe": {
+                  "name": "b3.row18.norm_output",
+                  "revision": 3,
+                  "row": 18,
+                  "kind": "transient",
+                  "transform": "multiply",
+                  "factor": 256,
+                  "scope": "decoder.input_and_post_attention_norm"
+                },
+                "recipe_sha256": "ca12ce922909363a3f26d9346450d854ad52d107030cb1cff0046309bb1fbfda",
+                "targets": [
+                  {
+                    "name": "language_model.model.layers.0.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.0.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.1.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.1.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.2.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.2.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.3.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.3.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.4.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.4.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.5.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.5.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.6.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.6.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.7.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.7.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.8.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.8.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.9.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.9.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.10.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.10.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.11.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.11.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.12.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.12.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.13.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.13.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.14.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.14.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.15.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.15.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.16.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.16.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.17.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.17.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.18.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.18.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.19.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.19.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.20.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.20.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.21.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.21.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.22.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.22.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.23.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.23.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.24.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.24.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.25.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.25.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.26.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.26.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.27.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.27.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.28.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.28.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.29.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.29.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.30.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.30.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.31.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.31.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.32.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.32.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.33.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.33.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.34.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.34.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.35.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.35.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.36.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.36.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.37.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.37.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.38.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.38.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.39.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.39.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.40.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.40.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.41.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.41.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.42.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.42.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.43.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.43.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.44.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.44.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.45.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.45.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.46.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.46.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.47.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.47.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.48.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.48.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.49.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.49.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.50.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.50.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.51.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.51.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.52.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.52.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.53.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.53.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.54.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.54.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.55.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.55.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.56.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.56.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.57.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.57.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.58.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.58.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.59.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.59.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.60.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.60.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.61.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.61.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.62.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.62.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  }
+                ],
+                "requests": [
+                  "cmpl-all-fault-P1-4-0-88d8ebbc",
+                  "cmpl-all-fault-P1-8-0-bafdf6ea",
+                  "cmpl-all-fault-P2-4-0-b3187ab7",
+                  "cmpl-all-fault-P2-8-0-abbb1626",
+                  "cmpl-all-fault-P3-4-0-9e4e4128",
+                  "cmpl-all-fault-P3-8-0-aeee4efa",
+                  "cmpl-all-fault-P4-4-0-aa373151",
+                  "cmpl-all-fault-P4-8-0-95d8e616"
+                ],
+                "failure": null,
+                "audit": {
+                  "rank": 1,
+                  "owner": "b3-w04-all",
+                  "active_hooks": 128,
+                  "installed_dispatchers": 193,
+                  "method_pins": 0,
+                  "snapshots": 0,
+                  "pending": 0,
+                  "recovery_required": false
+                },
+                "snapshot_bytes": 0
+              },
+              "rank": 1
+            }
+          ],
+          "elapsed_seconds": 0.007050695363432169
+        }
+      },
+      "recovery": [
+        {
+          "request": "P1-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P1-8.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P2-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P2-8.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P3-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P3-8.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P4-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P4-8.json",
+          "choices_exact": true
+        }
+      ],
+      "audit": {
+        "exit_code": 0,
+        "ranks": [
+          {
+            "ok": true,
+            "value": {
+              "rank": 0,
+              "owner": null,
+              "active_hooks": 0,
+              "installed_dispatchers": 193,
+              "method_pins": 0,
+              "snapshots": 0,
+              "pending": 0,
+              "recovery_required": false
+            },
+            "rank": 0
+          },
+          {
+            "ok": true,
+            "value": {
+              "rank": 1,
+              "owner": null,
+              "active_hooks": 0,
+              "installed_dispatchers": 193,
+              "method_pins": 0,
+              "snapshots": 0,
+              "pending": 0,
+              "recovery_required": false
+            },
+            "rank": 1
+          }
+        ],
+        "elapsed_seconds": 0.0017114016227424145
+      }
+    },
+    {
+      "case": "tail",
+      "inject_seconds": 0.052118126302957535,
+      "clean_seconds": 0.05199450394138694,
+      "target_counts": [
+        8,
+        8
+      ],
+      "tokens_per_second": 2.2074648984307146,
+      "fault": {
+        "stage": "tail-fault",
+        "summary": [
+          {
+            "id": "P1-4",
+            "seconds": 1.8296879609115422,
+            "tokens": 4,
+            "tokens_per_second": 2.186165119656369,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "バーグ户户盅 ",
+                "finish_reason": "length",
+                "token_ids": [
+                  235140,
+                  106936,
+                  108412,
+                  3966
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P1-8",
+            "seconds": 3.4910226627252996,
+            "tokens": 8,
+            "tokens_per_second": 2.2915921129411188,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "バーグ户户盅  � ",
+                "finish_reason": "length",
+                "token_ids": [
+                  235140,
+                  106936,
+                  108412,
+                  3966,
+                  220,
+                  222,
+                  220,
+                  222
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P2-4",
+            "seconds": 1.8404074851423502,
+            "tokens": 4,
+            "tokens_per_second": 2.173431716775816,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "ifah!-- **.**ַ",
+                "finish_reason": "length",
+                "token_ids": [
+                  227469,
+                  2415,
+                  189506,
+                  158926
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P2-8",
+            "seconds": 3.5068419850431383,
+            "tokens": 8,
+            "tokens_per_second": 2.281254768284517,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "ifah!-- **.**ַ **�'",
+                "finish_reason": "length",
+                "token_ids": [
+                  227469,
+                  2415,
+                  189506,
+                  158926,
+                  2972,
+                  95,
+                  6,
+                  95
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P3-4",
+            "seconds": 1.8595730420202017,
+            "tokens": 4,
+            "tokens_per_second": 2.151031397860276,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "IBE@\" ersp",
+                "finish_reason": "length",
+                "token_ids": [
+                  47648,
+                  3550,
+                  220,
+                  236644
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P3-8",
+            "seconds": 3.521142899058759,
+            "tokens": 8,
+            "tokens_per_second": 2.2719895867158613,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "IBE@\" ersp _ ​​ gradeurin",
+                "finish_reason": "length",
+                "token_ids": [
+                  47648,
+                  3550,
+                  220,
+                  236644,
+                  696,
+                  69906,
+                  11633,
+                  216607
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P4-4",
+            "seconds": 1.9888035128824413,
+            "tokens": 4,
+            "tokens_per_second": 2.0112595206565493,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "jern__ 中人",
+                "finish_reason": "length",
+                "token_ids": [
+                  219812,
+                  548,
+                  3966,
+                  125426
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P4-8",
+            "seconds": 3.7069205711595714,
+            "tokens": 8,
+            "tokens_per_second": 2.1581255509603485,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "jern__ 中人․ernational并非是",
+                "finish_reason": "length",
+                "token_ids": [
+                  219812,
+                  548,
+                  3966,
+                  125426,
+                  373,
+                  97,
+                  26262,
+                  141547
+                ]
+              }
+            ]
+          }
+        ],
+        "status": {
+          "exit_code": 0,
+          "ranks": [
+            {
+              "ok": true,
+              "value": {
+                "rank": 0,
+                "owner": "b3-w04-tail",
+                "generation": 2,
+                "recipe": {
+                  "name": "b3.row18.norm_output_tail_comparison",
+                  "revision": 3,
+                  "row": 18,
+                  "kind": "transient",
+                  "transform": "multiply",
+                  "factor": 256,
+                  "scope": "decoder.input_and_post_attention_norm.last_four_comparison",
+                  "comparison_only": true
+                },
+                "recipe_sha256": "2a4c62d1e17d10964515f8750c0db31bd310e17113bc5669e08d222304935cee",
+                "targets": [
+                  {
+                    "name": "language_model.model.layers.60.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.60.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.61.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.61.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.62.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.62.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  }
+                ],
+                "requests": [
+                  "cmpl-tail-fault-P1-4-0-83f9b707",
+                  "cmpl-tail-fault-P1-8-0-9e4334c6",
+                  "cmpl-tail-fault-P2-4-0-a49fac12",
+                  "cmpl-tail-fault-P2-8-0-aec26fa1",
+                  "cmpl-tail-fault-P3-4-0-a75ac415",
+                  "cmpl-tail-fault-P3-8-0-bdb5ee7f",
+                  "cmpl-tail-fault-P4-4-0-ad2e0aea",
+                  "cmpl-tail-fault-P4-8-0-9107b50e"
+                ],
+                "failure": null,
+                "audit": {
+                  "rank": 0,
+                  "owner": "b3-w04-tail",
+                  "active_hooks": 8,
+                  "installed_dispatchers": 193,
+                  "method_pins": 0,
+                  "snapshots": 0,
+                  "pending": 0,
+                  "recovery_required": false
+                },
+                "snapshot_bytes": 0
+              },
+              "rank": 0
+            },
+            {
+              "ok": true,
+              "value": {
+                "rank": 1,
+                "owner": "b3-w04-tail",
+                "generation": 2,
+                "recipe": {
+                  "name": "b3.row18.norm_output_tail_comparison",
+                  "revision": 3,
+                  "row": 18,
+                  "kind": "transient",
+                  "transform": "multiply",
+                  "factor": 256,
+                  "scope": "decoder.input_and_post_attention_norm.last_four_comparison",
+                  "comparison_only": true
+                },
+                "recipe_sha256": "2a4c62d1e17d10964515f8750c0db31bd310e17113bc5669e08d222304935cee",
+                "targets": [
+                  {
+                    "name": "language_model.model.layers.60.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.60.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.61.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.61.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.62.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.62.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.input_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.post_attention_layernorm",
+                    "applied": 48,
+                    "consumed": 48,
+                    "failed": 0
+                  }
+                ],
+                "requests": [
+                  "cmpl-tail-fault-P1-4-0-83f9b707",
+                  "cmpl-tail-fault-P1-8-0-9e4334c6",
+                  "cmpl-tail-fault-P2-4-0-a49fac12",
+                  "cmpl-tail-fault-P2-8-0-aec26fa1",
+                  "cmpl-tail-fault-P3-4-0-a75ac415",
+                  "cmpl-tail-fault-P3-8-0-bdb5ee7f",
+                  "cmpl-tail-fault-P4-4-0-ad2e0aea",
+                  "cmpl-tail-fault-P4-8-0-9107b50e"
+                ],
+                "failure": null,
+                "audit": {
+                  "rank": 1,
+                  "owner": "b3-w04-tail",
+                  "active_hooks": 8,
+                  "installed_dispatchers": 193,
+                  "method_pins": 0,
+                  "snapshots": 0,
+                  "pending": 0,
+                  "recovery_required": false
+                },
+                "snapshot_bytes": 0
+              },
+              "rank": 1
+            }
+          ],
+          "elapsed_seconds": 0.0016261907294392586
+        }
+      },
+      "recovery": [
+        {
+          "request": "P1-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P1-8.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P2-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P2-8.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P3-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P3-8.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P4-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P4-8.json",
+          "choices_exact": true
+        }
+      ],
+      "audit": {
+        "exit_code": 0,
+        "ranks": [
+          {
+            "ok": true,
+            "value": {
+              "rank": 0,
+              "owner": null,
+              "active_hooks": 0,
+              "installed_dispatchers": 193,
+              "method_pins": 0,
+              "snapshots": 0,
+              "pending": 0,
+              "recovery_required": false
+            },
+            "rank": 0
+          },
+          {
+            "ok": true,
+            "value": {
+              "rank": 1,
+              "owner": null,
+              "active_hooks": 0,
+              "installed_dispatchers": 193,
+              "method_pins": 0,
+              "snapshots": 0,
+              "pending": 0,
+              "recovery_required": false
+            },
+            "rank": 1
+          }
+        ],
+        "elapsed_seconds": 0.001637331210076809
+      }
+    },
+    {
+      "case": "weight",
+      "inject_seconds": 1.9079071963205934,
+      "clean_seconds": 0.7350194118916988,
+      "target_counts": [
+        16,
+        16
+      ],
+      "tokens_per_second": 2.2255269181719677,
+      "fault": {
+        "stage": "weight-fault",
+        "summary": [
+          {
+            "id": "P1-4",
+            "seconds": 1.8886614381335676,
+            "tokens": 4,
+            "tokens_per_second": 2.1179020862272284,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "不分不分不分不分",
+                "finish_reason": "length",
+                "token_ids": [
+                  113033,
+                  113033,
+                  113033,
+                  113033
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P1-8",
+            "seconds": 3.590954282786697,
+            "tokens": 8,
+            "tokens_per_second": 2.227820063972449,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "不分不分不分不分不分不分不分不分",
+                "finish_reason": "length",
+                "token_ids": [
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P2-4",
+            "seconds": 1.8540306659415364,
+            "tokens": 4,
+            "tokens_per_second": 2.157461617803755,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "不分不分不分不分",
+                "finish_reason": "length",
+                "token_ids": [
+                  113033,
+                  113033,
+                  113033,
+                  113033
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P2-8",
+            "seconds": 3.574053510092199,
+            "tokens": 8,
+            "tokens_per_second": 2.2383548476289117,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "不分不分不分不分不分不分不分不分",
+                "finish_reason": "length",
+                "token_ids": [
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P3-4",
+            "seconds": 1.8496476020663977,
+            "tokens": 4,
+            "tokens_per_second": 2.162574100888873,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "不分不分不分不分",
+                "finish_reason": "length",
+                "token_ids": [
+                  113033,
+                  113033,
+                  113033,
+                  113033
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P3-8",
+            "seconds": 3.489643926266581,
+            "tokens": 8,
+            "tokens_per_second": 2.2924975066321034,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "不分不分不分不分不分不分不分不分",
+                "finish_reason": "length",
+                "token_ids": [
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P4-4",
+            "seconds": 1.8345507038757205,
+            "tokens": 4,
+            "tokens_per_second": 2.180370371638949,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "不分不分不分不分",
+                "finish_reason": "length",
+                "token_ids": [
+                  113033,
+                  113033,
+                  113033,
+                  113033
+                ]
+              }
+            ]
+          },
+          {
+            "id": "P4-8",
+            "seconds": 3.4863839237950742,
+            "tokens": 8,
+            "tokens_per_second": 2.294641145342268,
+            "nonfinite": false,
+            "choices": [
+              {
+                "index": 0,
+                "text": "不分不分不分不分不分不分不分不分",
+                "finish_reason": "length",
+                "token_ids": [
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033,
+                  113033
+                ]
+              }
+            ]
+          }
+        ],
+        "status": {
+          "exit_code": 0,
+          "ranks": [
+            {
+              "ok": true,
+              "value": {
+                "rank": 0,
+                "owner": "b3-w04-weight",
+                "generation": 3,
+                "recipe": {
+                  "name": "b3.row2.weight_requant",
+                  "revision": 3,
+                  "row": 2,
+                  "kind": "weight",
+                  "transform": "saturating_add",
+                  "offset": 96,
+                  "scope": "attention.output_projection",
+                  "snapshot_cap_bytes": 1073741824
+                },
+                "recipe_sha256": "6530c0b618b1878d4bff582a7515dd01ac91c99c3c3276be219135499af380b6",
+                "targets": [
+                  {
+                    "name": "language_model.model.layers.3.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.7.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.11.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.15.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.19.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.23.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.27.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.31.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.35.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.39.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.43.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.47.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.51.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.55.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.59.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  }
+                ],
+                "requests": [
+                  "cmpl-weight-fault-P1-4-0-949052f3",
+                  "cmpl-weight-fault-P1-8-0-83a736fd",
+                  "cmpl-weight-fault-P2-4-0-8ba93136",
+                  "cmpl-weight-fault-P2-8-0-ab973c04",
+                  "cmpl-weight-fault-P3-4-0-a387d966",
+                  "cmpl-weight-fault-P3-8-0-be552350",
+                  "cmpl-weight-fault-P4-4-0-9eb72886",
+                  "cmpl-weight-fault-P4-8-0-a75a9cc8"
+                ],
+                "failure": null,
+                "audit": {
+                  "rank": 0,
+                  "owner": "b3-w04-weight",
+                  "active_hooks": 0,
+                  "installed_dispatchers": 193,
+                  "method_pins": 0,
+                  "snapshots": 16,
+                  "pending": 0,
+                  "recovery_required": false
+                },
+                "snapshot_bytes": 251658240
+              },
+              "rank": 0
+            },
+            {
+              "ok": true,
+              "value": {
+                "rank": 1,
+                "owner": "b3-w04-weight",
+                "generation": 3,
+                "recipe": {
+                  "name": "b3.row2.weight_requant",
+                  "revision": 3,
+                  "row": 2,
+                  "kind": "weight",
+                  "transform": "saturating_add",
+                  "offset": 96,
+                  "scope": "attention.output_projection",
+                  "snapshot_cap_bytes": 1073741824
+                },
+                "recipe_sha256": "6530c0b618b1878d4bff582a7515dd01ac91c99c3c3276be219135499af380b6",
+                "targets": [
+                  {
+                    "name": "language_model.model.layers.3.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.7.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.11.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.15.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.19.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.23.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.27.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.31.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.35.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.39.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.43.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.47.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.51.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.55.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.59.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  },
+                  {
+                    "name": "language_model.model.layers.63.self_attn.o_proj",
+                    "applied": 1,
+                    "consumed": 48,
+                    "failed": 0
+                  }
+                ],
+                "requests": [
+                  "cmpl-weight-fault-P1-4-0-949052f3",
+                  "cmpl-weight-fault-P1-8-0-83a736fd",
+                  "cmpl-weight-fault-P2-4-0-8ba93136",
+                  "cmpl-weight-fault-P2-8-0-ab973c04",
+                  "cmpl-weight-fault-P3-4-0-a387d966",
+                  "cmpl-weight-fault-P3-8-0-be552350",
+                  "cmpl-weight-fault-P4-4-0-9eb72886",
+                  "cmpl-weight-fault-P4-8-0-a75a9cc8"
+                ],
+                "failure": null,
+                "audit": {
+                  "rank": 1,
+                  "owner": "b3-w04-weight",
+                  "active_hooks": 0,
+                  "installed_dispatchers": 193,
+                  "method_pins": 0,
+                  "snapshots": 16,
+                  "pending": 0,
+                  "recovery_required": false
+                },
+                "snapshot_bytes": 251658240
+              },
+              "rank": 1
+            }
+          ],
+          "elapsed_seconds": 0.002283582929521799
+        }
+      },
+      "recovery": [
+        {
+          "request": "P1-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P1-8.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P2-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P2-8.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P3-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P3-8.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P4-4.json",
+          "choices_exact": true
+        },
+        {
+          "request": "P4-8.json",
+          "choices_exact": true
+        }
+      ],
+      "audit": {
+        "exit_code": 0,
+        "ranks": [
+          {
+            "ok": true,
+            "value": {
+              "rank": 0,
+              "owner": null,
+              "active_hooks": 0,
+              "installed_dispatchers": 193,
+              "method_pins": 0,
+              "snapshots": 0,
+              "pending": 0,
+              "recovery_required": false
+            },
+            "rank": 0
+          },
+          {
+            "ok": true,
+            "value": {
+              "rank": 1,
+              "owner": null,
+              "active_hooks": 0,
+              "installed_dispatchers": 193,
+              "method_pins": 0,
+              "snapshots": 0,
+              "pending": 0,
+              "recovery_required": false
+            },
+            "rank": 1
+          }
+        ],
+        "elapsed_seconds": 0.001836366020143032
+      }
+    }
+  ],
+  "caveat": "Single pass; configure covers five pilot cases plus tail comparison, not 36 or49 mechanisms; token/s is end-to-end.",
+  "b2_configure_reference_seconds": 128,
+  "originals_remote": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w04"
+}

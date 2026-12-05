@@ -8,7 +8,11 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 import httpx
 
-from .control import PilotControl
+from .control import PilotControl, install_engine_kv_barrier
+
+# multiprocessing spawn imports this module in EngineCore as well. The opt-in
+# guard leaves the first-window image and its source files untouched.
+install_engine_kv_barrier()
 
 
 def install(api_server):
@@ -63,6 +67,7 @@ def install(api_server):
             from vllm.entrypoints.openai.engine.protocol import ErrorResponse
             c = get_control(raw_request)
             async with c.lock:
+                await c.bootstrap()
                 if c.quarantined:
                     return JSONResponse(dict(error='B3_RECOVERY_REQUIRED_RESTART'), status_code=503)
                 data = await raw_request.json()

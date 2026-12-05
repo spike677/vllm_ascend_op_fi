@@ -7,7 +7,7 @@ import torch
 
 from experiments.b3_pilot_20261205.control import PilotControl
 from experiments.b3_pilot_20261205.runtime import Runtime
-from experiments.b3_pilot_20261205.storage import Snapshot
+from experiments.b3_pilot_20261205.storage import Snapshot, SlotLedger
 from experiments.b3_pilot_20261205 import primitives
 from experiments.b3_pilot_20261205.nonfinite_response_check import review
 from experiments.b3_pilot_20261205.recipes import SemanticTargets
@@ -45,8 +45,8 @@ class Model(torch.nn.Module):
 
 
 class Runner:
-    def __init__(self):
-        self.model = Model()
+    def __init__(self, model=None):
+        self.model = model if model is not None else Model()
 
     def execute_model(self, scheduler):
         return self.model.compute_logits(self.model(torch.ones((1, 2), dtype=torch.bfloat16)))
@@ -57,8 +57,8 @@ def exchange(row):
 
 
 class RuntimeTests(unittest.TestCase):
-    def runtime(self):
-        worker = types.SimpleNamespace(rank=0, model_runner=Runner())
+    def runtime(self, model=None):
+        worker = types.SimpleNamespace(rank=0, model_runner=Runner(model))
         return Runtime(worker, exchange=exchange)
 
     def test_active_actual_consumer_and_exact_clean(self):
@@ -79,7 +79,7 @@ class RuntimeTests(unittest.TestCase):
         r.enable('b3.row18.norm_output', 'one', 1)
         with self.assertRaisesRegex(ValueError, 'OWNER_MISMATCH'):
             r.clean('two', 1)
-        self.assertTrue(r.hooks)
+        self.assertGreater(r.audit()['active_hooks'], 0)
         r.clean('one', 1)
 
     def test_worker_quarantine_prevents_real_computation(self):
@@ -107,14 +107,45 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(r.sequence, 0)
 
     def test_only_decoder_norm_roles_include_all_layers(self):
-        r = self.runtime()
-        r.model.layers.append(Decoder())
-        r.model.layers[0].q_norm = AscendRMSNorm()
-        r.model.layers[0].k_norm = AscendRMSNorm()
+        model = Model()
+        model.layers.append(Decoder())
+        model.layers[0].q_norm = AscendRMSNorm()
+        model.layers[0].k_norm = AscendRMSNorm()
+        r = self.runtime(model)
         ordinary, fused = r._select(18)
         self.assertEqual([n for n, _ in ordinary], [f'layers.{i}.{slot}' for i in range(2)
                          for slot in ('input_layernorm', 'post_attention_layernorm')])
         self.assertEqual(fused, [])
+
+    def test_bootstrap_catalogue_and_dispatchers_reused_across_enable_clean(self):
+        r = self.runtime()
+        before = [id(h) for h in r.dispatch_hooks]
+        def forbidden(*args, **kwargs):
+            raise AssertionError('repeated model scan')
+        r.model.named_modules = forbidden
+        for cycle in (1, 2):
+            self.assertTrue(r.bootstrap()['configured_once'])
+            self.assertEqual(len(r.inspect('b3.row18.norm_output')['targets']), 2)
+            r.enable('b3.row18.norm_output', 'one', cycle)
+            r.clean('one', cycle)
+            self.assertEqual(before, [id(h) for h in r.dispatch_hooks])
+            self.assertEqual(r.audit()['active_hooks'], 0)
+
+    def test_rebound_target_rejected_without_rescanning_or_activation(self):
+        r = self.runtime()
+        r.model.layers[0].input_layernorm = AscendRMSNorm()
+        with self.assertRaisesRegex(ValueError, 'TARGET_BINDING_CHANGED'):
+            r.enable('b3.row18.norm_output', 'one', 1)
+        self.assertIsNone(r.owner)
+
+    def test_tail_comparison_does_not_change_default_all_layers(self):
+        model = Model()
+        model.layers.extend(Decoder() for _ in range(5))
+        r = self.runtime(model)
+        self.assertEqual(len(r.inspect('b3.row18.norm_output')['targets']), 12)
+        selected = r.inspect('b3.row18.norm_output_tail_comparison')['targets']
+        self.assertEqual(len(selected), 8)
+        self.assertTrue(selected[0]['name'].startswith('layers.2.'))
 
     def test_attention_roles_exclude_linear_attention_and_do_not_select_tail(self):
         model = Model()
@@ -144,7 +175,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_kv_full_cache_shortcut_cannot_enable(self):
         r = self.runtime()
-        with self.assertRaisesRegex(ValueError, 'NEW_SLOT_LIFECYCLE'):
+        with self.assertRaisesRegex(ValueError, 'PAGE_BARRIER_REQUIRED'):
             r.enable('b3.row14.key_integer_quant.token_post', 'one', 1)
         self.assertIsNone(r.owner)
 
@@ -168,6 +199,94 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(torch.equal(primitives.bit_flip_sign(primitives.bit_flip_sign(x)), x))
 
 
+class SlotLedgerTests(unittest.TestCase):
+    def setup_case(self, budget=64):
+        cache=torch.arange(16).to(torch.bfloat16).reshape(4,2,1,2)
+        notice=dict(request_id='r',request_generation='g',allocation_block_size=2,group_id=0,pages=[[0,1],[0,2]])
+        return SlotLedger(budget),cache,notice
+
+    def test_only_new_slots_restored_other_writes_preserved(self):
+        ledger,cache,notice=self.setup_case()
+        before=cache.clone();valid=torch.tensor(True)
+        ledger.capture('key',cache,[2,3],notice,valid)
+        cache.view(-1,1,2)[2:4].fill_(99)
+        cache.view(-1,1,2)[4].fill_(77)
+        ledger.capture('key',cache,[5],notice,valid)
+        cache.view(-1,1,2)[5].fill_(-40)
+        ledger.consumed('key','r')
+        proofs=ledger.release(notice)
+        self.assertTrue(torch.equal(cache.view(-1,1,2)[2:4],before.view(-1,1,2)[2:4]))
+        self.assertTrue((cache.view(-1,1,2)[4]==77).all())
+        self.assertEqual(ledger.bytes,0)
+        self.assertEqual(ledger.entries,{})
+        self.assertEqual(ledger.peak_bytes,12)
+        self.assertTrue(all(p['before_sha256']==p['restored_sha256'] for p in proofs))
+
+    def test_generation_and_page_reuse_refuse_before_restoration(self):
+        ledger,cache,notice=self.setup_case()
+        ledger.capture('key',cache,[2],notice,torch.tensor(True));cache.fill_(55)
+        ledger.consumed('key','r')
+        with self.assertRaisesRegex(RuntimeError,'GENERATION'):
+            ledger.release(dict(notice,request_generation='next'))
+        self.assertTrue((cache==55).all())
+        with self.assertRaisesRegex(RuntimeError,'OWNERSHIP'):
+            ledger.release(dict(notice,pages=[[0,2]]))
+        self.assertTrue((cache==55).all())
+
+    def test_mapping_guard_and_real_consumer_required(self):
+        ledger,cache,notice=self.setup_case()
+        ledger.capture('key',cache,[2],notice,torch.tensor(False))
+        ledger.consumed('key','r')
+        with self.assertRaisesRegex(RuntimeError,'MAPPING_UNPROVEN'):
+            ledger.release(notice)
+        other,cache,notice=self.setup_case()
+        other.capture('key',cache,[2],notice,torch.tensor(True))
+        with self.assertRaisesRegex(RuntimeError,'CONSUMER_MISSING'):
+            other.release(notice)
+
+    def test_rewrite_out_of_ownership_and_budget_refuse_before_backup(self):
+        ledger,cache,notice=self.setup_case(budget=4)
+        with self.assertRaisesRegex(ValueError,'NOT_OWNED'):
+            ledger.capture('key',cache,[0],notice,torch.tensor(True))
+        ledger.capture('key',cache,[2],notice,torch.tensor(True))
+        with self.assertRaisesRegex(ValueError,'LEGAL_REWRITE'):
+            ledger.capture('key',cache,[2],notice,torch.tensor(True))
+        with self.assertRaisesRegex(ValueError,'BUDGET'):
+            ledger.capture('key',cache,[3],notice,torch.tensor(True))
+        self.assertEqual(ledger.bytes,4)
+
+    def test_runtime_writer_preserves_direct_key_and_restores_before_free(self):
+        class AscendAttentionBackendImpl:
+            def __init__(self):
+                self.key_cache=torch.arange(16).to(torch.bfloat16).reshape(4,2,1,2)
+            def do_kv_cache_update(self,layer,key,value,kv_cache,slot_mapping):
+                self.key_cache.view(-1,1,2).index_copy_(0,slot_mapping,key)
+            def reshape_and_cache(self,query,key,value,kv_cache,attn_metadata,output):
+                # Independent fake native writer, not a call to the other hook.
+                self.key_cache.view(-1,1,2).index_copy_(0,attn_metadata.slot_mapping,key)
+                return query,key,value,output
+        model=Model();attention=torch.nn.Module();attention.o_proj=torch.nn.Linear(2,2)
+        attention.attn=torch.nn.Identity();attention.attn.impl=AscendAttentionBackendImpl()
+        model.layers[0].self_attn=attention
+        r=Runtime(types.SimpleNamespace(rank=0,model_runner=Runner(model)),exchange=exchange)
+        r.barrier_seen=True
+        r.enable('b3.row14.key_integer_quant.token_post','one',1)
+        site='layers.0.self_attn.attn'
+        notice=dict(sequence=1,request_id='r',request_generation='g',allocation_block_size=2,group_id=0,
+                    pages=[[0,1]],token_start=0,token_count=2,full_attention_layers=[site])
+        r.page_notice('before_execute',notice);r.request_ids=['r']
+        impl=attention.attn.impl;before=impl.key_cache.clone();key=torch.ones((2,1,2),dtype=torch.bfloat16)
+        result=impl.reshape_and_cache(key,key,key,[impl.key_cache],types.SimpleNamespace(slot_mapping=torch.tensor([2,3]),num_actual_tokens=2),key)
+        self.assertIs(result[1],key)
+        self.assertFalse(torch.equal(impl.key_cache,before))
+        r.kv_ledger.consumed(site,'r')
+        ack=r.page_notice('before_free',dict(notice,sequence=2))
+        self.assertTrue(ack['bytes_restored']);self.assertEqual(ack['request_leases'],0)
+        self.assertTrue(torch.equal(impl.key_cache,before))
+        r.clean('one',1)
+        self.assertEqual(r.audit()['kv_leases'],0)
+
+
 class ControlTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.events = []
@@ -181,6 +300,12 @@ class ControlTests(unittest.IsolatedAsyncioTestCase):
         async def resume():
             self.events.append('resume')
         self.c = PilotControl(rpc, pause, resume)
+
+    async def test_batch_configure_and_list_use_one_rpc(self):
+        first = await self.c.command('bootstrap', {})
+        second = await self.c.command('list', {})
+        self.assertEqual(first, second)
+        self.assertEqual(self.events, ['bootstrap'])
 
     async def test_transient_never_pauses_scheduler(self):
         result = await self.c.command('enable', dict(name='b3.row18.norm_output'))
