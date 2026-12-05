@@ -123,11 +123,14 @@ class Executor:
         return dict(choices=result.get('choices',[]),nonfinite=result.get('status')=='NONFINITE_RESULT',hashes=hashes,
                     seconds=seconds,tokens_per_second=count/seconds if count else None)
 
+    def format_prompt(self,text):
+        return '<|im_start|>user\n'+text+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+
     def stage(self,path,name,item):
         target=path/name;target.mkdir();results=[]
         questions=self.plan['questions'];prefix=item.get('prefix','')
         for i,q in enumerate(questions):
-            prompt='<|im_start|>user\n'+prefix+q+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+            prompt=self.format_prompt(prefix+q)
             for count in (4,8):results.append(self.generate(target,str(i)+'-'+str(count),prompt,count,item.get('temperature',0)))
         write(target/'summary.json',results);return results
 
@@ -139,7 +142,7 @@ class Executor:
             boot=self.control_call(path,'acceptance-startup','bootstrap')
             if boot.get('mode')!='acceptance':raise ValueError('QUEUE_ACCEPTANCE_STARTUP_REQUIRED')
         warm=path/'uninjected-stability';warm.mkdir()
-        prompt='<|im_start|>user\n'+item.get('prefix','')+self.plan['questions'][0]+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+        prompt=self.format_prompt(item.get('prefix','')+self.plan['questions'][0])
         priming=self.generate(warm,'cold',prompt,4,item.get('temperature',0))
         stable=[self.generate(warm,'repeat'+str(i),prompt,4,item.get('temperature',0)) for i in range(2)]
         write(warm/'review.json',dict(cold=priming,repeats=stable,no_injection=True))

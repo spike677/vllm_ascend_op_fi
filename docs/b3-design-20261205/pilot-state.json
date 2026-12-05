@@ -21,7 +21,7 @@
     "current_item": "b3.row38.communication_quant.native"
   },
   "published": false,
-  "updated_utc": "2026-12-05T23:30:35.018259+00:00",
+  "updated_utc": "2026-12-05T23:40:09.008574+00:00",
   "no_device": "C04_PASSED_ACTUAL_WORKER_IMPORT_IN_A2_PREFLIGHT",
   "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
   "remote_upload_authorized": false,
@@ -1055,7 +1055,8 @@
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "full-c17-review.md"
       ],
       "screenshot_ready": false,
       "id": "F21",
@@ -1080,7 +1081,8 @@
       "blocked_reason": "padding15导致2×2，批准范围要求1×1；待负责人决定，不自行裁剪或改参数",
       "evidence": [
         "full-cpu-progress.json",
-        "../../experiments/b3_full_20261205/test_vision.py"
+        "../../experiments/b3_full_20261205/test_vision.py",
+        "full-c17-review.md"
       ],
       "screenshot_ready": false,
       "id": "F22",
@@ -1104,7 +1106,8 @@
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "full-c17-review.md"
       ],
       "screenshot_ready": false,
       "id": "F23",
@@ -1251,7 +1254,8 @@
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "full-c17-review.md"
       ],
       "screenshot_ready": false,
       "id": "F27",
@@ -1735,7 +1739,8 @@
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "full-c17-review.md"
       ],
       "screenshot_ready": false,
       "id": "F38",
@@ -1759,7 +1764,8 @@
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "full-c17-review.md"
       ],
       "screenshot_ready": false,
       "id": "F39",
@@ -2102,7 +2108,8 @@
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "full-c17-review.md"
       ],
       "screenshot_ready": false,
       "id": "F47",
@@ -3204,7 +3211,7 @@
     "phase": "AWAITING_INCREMENTAL_UPLOAD_AUTHORIZATION",
     "remote_queue_running": false,
     "cards_released": true,
-    "local_preparation": "c16: CPU135通过；补TP非2的未验证环境提示，已备使用草稿及证据索引；Linux无设备与A2待上传授权"
+    "local_preparation": "c17仅补视觉图片执行器，产品39文件与c16逐字节一致；CPU140通过。c16文本八项窗口已准备，等待明确上传授权。"
   },
   "pending_decisions": {
     "vision_padding15": {
@@ -3224,13 +3231,20 @@
     },
     "c05_upload": {
       "finding": "自动审批拒绝55文件增量源码包上传：要求补充此前13试点文件以外的明确范围授权",
-      "action": "已请求增量源码上传授权，尚未收到答复；最新c16含82个源码文件，未上传。c04独立通信项已完成归档，当前没有实机窗口；收到授权再做Linux无设备与A2，不绕过限制。",
+      "action": "已再次明确询问：授权c16的82文件源码包及本轮同范围修订，或仅授权c16；等待答复，不重试或改道上传。",
       "artifact": ".codex-tmp/b3-full-c05/input.tar.gz",
       "sha256": "5f6c6783868efe915b9bc10f2072682aa51a9c5d3b0cbe0771824e9433f48b17",
       "later_candidate": {
-        "name": "c16",
-        "files": 82,
-        "sha256": "9b8ef11ebecca82cb906cadf8c20f6dc98d879018b4654d8077cbf77fe257620",
+        "name": "c17",
+        "files": 85,
+        "sha256": "bf2b059b9fc9bbd03d4cecd7f4ea2128e7bb2f6980c006fd6d92d9e6c5f79357",
+        "uploaded": false
+      },
+      "latest_rejection": {
+        "at": "2026-12-05T23:33:04.082603+00:00",
+        "candidate": "c16",
+        "source_files": 82,
+        "reason": "Auto-review requires explicit authorization for private 82-file archive; broad continue instruction insufficient",
         "uploaded": false
       }
     }
@@ -3265,11 +3279,11 @@
   "task_table_authority": "2026-12-05 23:49 逐项任务表补充",
   "local_development_cpu": {
     "status": "PASSED",
-    "tests": 135,
+    "tests": 140,
     "errors": 0,
     "failures": 0,
-    "seconds": 2.764999999999418,
-    "source_manifest_sha256": "b3fabdce92fe39193a9274f80074796b887d59af2514a6278ce83ca814330a33",
+    "seconds": 2.812000000005355,
+    "source_manifest_sha256": "4a8aa2d3571ffc95bc84179e5ebfaca3c0b6c4c7e9142118ec114b82a5e1079c",
     "scope": "implemented candidate paths only; pending handlers refuse enable",
     "npu_validation": false
   },
@@ -3658,5 +3672,32 @@
     "formal_registered": 0,
     "screenshot_ready": 0,
     "development_recipes_passed": 49
+  },
+  "candidate_c17": {
+    "source_manifest_sha256": "4a8aa2d3571ffc95bc84179e5ebfaca3c0b6c4c7e9142118ec114b82a5e1079c",
+    "files": 85,
+    "archive_sha256": "bf2b059b9fc9bbd03d4cecd7f4ea2128e7bb2f6980c006fd6d92d9e6c5f79357",
+    "wheel_sha256": "5af7c96b1c64b5b01b9bd9724788df4589ced1ba3433e42c3af15a1051c5119f",
+    "wheel": "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl",
+    "frozen": false,
+    "published": false,
+    "cpu_tests": 140,
+    "installed_modules_sha_checked_in_zip": 39,
+    "no_device": "UPLOAD_APPROVAL_PENDING",
+    "npu": "NOT_STARTED",
+    "changes_vs_c16": [
+      "experiments/b3_full_20261205/server_executor.py",
+      "experiments/b3_full_20261205/test_visual_request.py",
+      "experiments/b3_full_20261205/visual_executor.py",
+      "experiments/b3_full_20261205/visual_request.py"
+    ],
+    "product_implementation_unchanged_vs_c16": true
+  },
+  "visual_queue_preparation": {
+    "status": "CPU_PASSED_NPU_PENDING",
+    "candidate": "c17",
+    "actual_ingress": "/v1/chat/completions",
+    "request_join": "chatcmpl ID, both ranks",
+    "source": "experiments/b3_full_20261205/visual_executor.py"
   }
 }
