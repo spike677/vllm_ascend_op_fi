@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import json
 import time
+import uuid
 
 
 class OtherControllerPaused(RuntimeError):
@@ -64,6 +65,8 @@ class Control:
                 if not checked(rows,self.members):raise RuntimeError('B3_BATCH_CONFIGURE_FAILED')
                 if any(r['value'].get('mode')!=self.mode for r in rows):
                     raise RuntimeError('B3_STARTUP_MODE_RANK_MISMATCH')
+                if any(not isinstance(r['value'].get('boot_id'),str) or not r['value']['boot_id'] for r in rows):
+                    raise RuntimeError('B3_STARTUP_BOOT_ID_REQUIRED')
                 sets=[set(r['value']['recipes']) for r in rows]
                 if any(names!=sets[0] for names in sets) or len(sets[0])!=67:
                     raise RuntimeError('B3_COMPLETE_CATALOGUE_RANK_MISMATCH')
@@ -108,6 +111,9 @@ class Control:
                 definition,digest=self.active;owner=self.owner
                 request=dict(owner=owner,generation=self.generation)
             persistent=definition['kind'] in ('weight','kv')
+            contract=dict(call_id=uuid.uuid4().hex,mode=self.mode,recipe_sha256=digest,members=list(self.members),
+                          boot_ids={str(r['rank']):r['value']['boot_id'] for r in self.catalogue})
+            request['contract']=contract
             attempted=False;pause_attempted=False
             try:
                 if persistent:
@@ -116,6 +122,9 @@ class Control:
                 attempted=True
                 rows=await self.rpc(action,request)
                 good=checked(rows,self.members)
+                if good and any(r.get('contract')!=dict(call_id=contract['call_id'],mode=self.mode,recipe_sha256=digest,
+                    boot_id=contract['boot_ids'][str(r['rank'])]) for r in rows):
+                    raise RuntimeError('B3_CONTROL_REPLY_IDENTITY_MISMATCH')
                 if not good:
                     if action=='clean':raise RuntimeError('B3_CLEAN_UNPROVEN')
                     rollback=await self.rpc('rollback_if_owner',request)

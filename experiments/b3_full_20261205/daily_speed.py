@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import time
 from server_executor import Executor,write
+from queue_policy import target_counts_valid
 
 
 class DailySpeed(Executor):
@@ -48,7 +49,10 @@ class DailySpeed(Executor):
                     all(r['value'][k]==0 for k in ('active_hooks','method_pins','snapshots','pending','kv_leases','native_regions')),
                     recovery_required=r['value']['recovery_required']) for r in audit['ranks']]
         exact=all(a['choices']==b['choices'] and not b['nonfinite'] for a,b in zip(baseline,restored))
-        proof_counts=all(r['ok'] and r['value']['failure'] is None for r in status['ranks'])
+        proof_counts=(sorted(r['rank'] for r in status['ranks'])==sorted(self.plan['members']) and
+                      all(r['ok'] and target_counts_valid(r['value']) for r in status['ranks']))
+        audit_ok=(sorted(r['rank'] for r in clean)==sorted(self.plan['members']) and
+                  all(r['clean'] and not r['recovery_required'] for r in clean))
         def totals(rows):
             seconds=sum(r['seconds'] for r in rows)
             tokens=sum(r['completion_tokens'] or 0 for r in rows)
@@ -56,13 +60,13 @@ class DailySpeed(Executor):
             return dict(seconds=seconds,tokens=tokens,tokens_per_second=tokens/seconds if known else None,
                         all_responses_have_token_usage=known,
                         nonfinite_requests=sum(r['nonfinite'] for r in rows))
-        write(path/'review.json',dict(status='PASSED' if exact and proof_counts else 'FAILED',
+        write(path/'review.json',dict(status='PASSED' if exact and proof_counts and audit_ok else 'FAILED',
             measurement_enabled=False,mode='daily',qualification_granted=False,
             prior_full_logits_review=dict(path=str(proof),sha256=item['prior_sha256']),
             source_manifest_sha256=self.plan['source_manifest_sha256'],
             baseline=totals(baseline),fault=totals(fault),restored=totals(restored),
             answer_recovery_exact=exact,audit=clean))
-        if not exact or not proof_counts:raise ValueError('DAILY_SPEED_REVIEW_FAILED')
+        if not exact or not proof_counts or not audit_ok:raise ValueError('DAILY_SPEED_REVIEW_FAILED')
         self.ledger.complete(item['name'],[p for p in path.rglob('*') if p.is_file()],clean)
         self.state.setdefault('completed',[]).append(item['name']);self.save()
 

@@ -31,7 +31,7 @@ class Group:
         return dict(applicable=False, environment='NOT_APPLICABLE', qualified=False,
                     reason='TP_NOT_VALIDATED_FOR_SHARD_OWNERSHIP')
 
-    def checked_replies(self, replies, *, sequence, owner):
+    def checked_replies(self, replies, *, sequence, owner, binding=None):
         if len(replies) != len(self.members) or {r.get('rank') for r in replies} != set(self.members):
             raise ValueError('B3_TP_RANK_REPLY_SET_MISMATCH')
         by_rank = {r['rank']: r for r in replies}
@@ -40,6 +40,8 @@ class Group:
             if (tuple(r.get('members', ())) != self.members or r.get('sequence') != sequence or
                     r.get('owner') != owner):
                 raise ValueError('B3_TP_CONTROL_STATE_DIVERGED')
+            if binding is not None and (r.get('mode'),r.get('generation'),r.get('recipe_sha256'))!=binding:
+                raise ValueError('B3_TP_RECIPE_GENERATION_MODE_DIVERGED')
         return [by_rank[member] for member in self.members]
 
 

@@ -49,6 +49,16 @@ def kv_read_operator(name):
         '_npu_paged_attention', '_npu_paged_attention_splitfuse')
 
 
+def reads_numeric_values(name):
+    # Allocations use shape/dtype/device, never the input's numeric content.
+    return name not in {
+        'aten::empty_like','aten::zeros_like','aten::ones_like','aten::full_like',
+        'aten::rand_like','aten::randn_like','aten::new_empty','aten::new_zeros',
+        'aten::new_ones','aten::new_full','aten::new_empty_strided',
+        'aten::resize_','aten::resize_as_','aten::is_pinned',
+    }
+
+
 class Consumption(TorchDispatchMode):
     def __init__(self, runtime):
         super().__init__()
@@ -59,11 +69,17 @@ class Consumption(TorchDispatchMode):
         kwargs = kwargs or {}
         used = {pointer(t) for t in tensors((args, kwargs))}
         pending = [(p, r.pending[p][0]) for p in used if p in r.pending]
+        touched=list(pending)
         copies = pending if func._schema.name in ('aten::clone', 'aten::_to_copy', 'aten::copy_') else []
-        if copies or any(ret.alias_info is not None for ret in func._schema.returns):
+        if copies or any(ret.alias_info is not None for ret in func._schema.returns) or not reads_numeric_values(func._schema.name):
             pending = []
         result = func(*args, **kwargs)
         with _disable_current_modes():
+            if touched and getattr(r,'measurement',False):
+                r.consumer_operations.append(dict(operator=func._schema.name,sites=[r.targets[i] for _,i in touched],
+                    copy=bool(copies),numeric_consumer=bool(pending),
+                    aliased_return=any(ret.alias_info is not None for ret in func._schema.returns)))
+                r.consumer_operations=r.consumer_operations[-64:]
             if copies:
                 indices={index for _,index in copies}
                 if len(indices)!=1:
@@ -79,6 +95,7 @@ class Consumption(TorchDispatchMode):
                             if len({e[0] for e in trace_entries})==1:r.trace_pending[pointer(output)]=trace_entries[0]
                             else:r.failure=r.failure or 'B3_TRACE_COPY_JOIN_AMBIGUOUS'
             for p, index in pending:
+                if p not in r.pending:continue  # Nested opaque reader may have consumed it.
                 r.counts[index, 1].add_(1)
                 if getattr(r,'acceptance_trace',None) is not None:r._trace_consumed(p,func._schema.name)
                 del r.pending[p]
@@ -134,6 +151,8 @@ class Runtime:
         self.acceptance_trace = None
         self.trace_pending = {}
         self.frame_evidence = None
+        self.consumer_operations = []
+        self.consumer_failure_diagnostics = None
         self.weight_pointers = {}
         self.kv_pointers = {}
         self.kv_ledger = None
@@ -176,6 +195,8 @@ class Runtime:
                                   'compute_precision', 'operand_cast', 'padding', 'operand_quant', 'input_quant', 'misdirect', 'alias',
                                   'input_buffer_swap', 'attention_destination', 'kv_tail', 'communication_quant'}
                 require(definition['handler'] in ready_handlers, 'B3_HANDLER_IMPLEMENTATION_PENDING:' + definition['handler'])
+                require(self.mode!='acceptance' or definition['kind'] in ('transient','logits'),
+                        'B3_ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING')
                 if definition['kind'] == 'logits':
                     require(callable(getattr(self.runner, 'sample_tokens', None)), 'B3_SAMPLER_BOUNDARY_REQUIRED')
                     cfg = getattr(self.model, 'config', None)
@@ -253,6 +274,8 @@ class Runtime:
         install_residuals(self)
         from .communication import install as install_communication
         install_communication(self)
+        from .opaque_consumers import install as install_opaque_consumers
+        install_opaque_consumers(self)
         self._pin_control_boundaries()
         self.configure_seconds = time.monotonic() - started
 
@@ -314,9 +337,11 @@ class Runtime:
             # Fixed boundaries run on both ranks, including while quarantined.
             self.sequence += 1
             ids = list(scheduler.num_scheduled_tokens)
+            binding=dict(mode=self.mode,generation=self.generation if self.owner is not None else 0,
+                         recipe_sha256=self.recipe_sha256 if self.owner is not None else None)
             rows = self.exchange(dict(rank=self.rank, sequence=self.sequence, ids=ids,
-                                      members=self.group.members, quarantined=self.quarantined, owner=self.owner))
-            rows = self.group.checked_replies(rows, sequence=self.sequence, owner=self.owner)
+                                      members=self.group.members, quarantined=self.quarantined, owner=self.owner,**binding))
+            rows = self._checked_step_replies(rows,binding)
             if (any(r['quarantined'] for r in rows) or
                     any(r['sequence'] != self.sequence or r['ids'] != ids or r['owner'] != self.owner for r in rows)):
                 self.quarantined = True
@@ -336,6 +361,7 @@ class Runtime:
                     value = original(scheduler, *args, **kwargs)
                 if self.pending and not (self.owner is not None and self.recipe['kind'] == 'logits'):
                     self.failure = self.failure or 'B3_CONSUMER_UNPROVEN'
+                    self._record_unconsumed()
                     self._trace_unconsumed()
                     self.pending.clear()
             except BaseException as exc:
@@ -348,8 +374,8 @@ class Runtime:
                 if frame_record is not None:
                     self.frame_evidence.finish(frame_record,self.counts,getattr(self,'skipped_batch_frames',0),failure=self.failure)
             rows = self.exchange(dict(rank=self.rank, members=self.group.members,sequence=self.sequence,owner=self.owner,
-                                      failure=self.failure, quarantined=self.quarantined))
-            rows = self.group.checked_replies(rows,sequence=self.sequence,owner=self.owner)
+                                      failure=self.failure, quarantined=self.quarantined,**binding))
+            rows = self._checked_step_replies(rows,binding)
             if any(r['quarantined'] for r in rows):
                 self.quarantined = True
             if any(r['failure'] for r in rows):
@@ -366,6 +392,7 @@ class Runtime:
                     result = sample_original(*args, **kwargs)
                 if self.pending:
                     self.failure = self.failure or 'B3_SAMPLER_CONSUMER_UNPROVEN'
+                    self._record_unconsumed()
                     self._trace_unconsumed()
                     self.pending.clear()
                 return result
@@ -427,6 +454,14 @@ class Runtime:
                         while len(self.logits)>256:self.logits.pop(next(iter(self.logits)))
             return out
         self._pin(self.model, 'compute_logits', logits, permanent=True)
+
+    def _checked_step_replies(self,rows,binding):
+        try:
+            return self.group.checked_replies(rows,sequence=self.sequence,owner=self.owner,
+                binding=(binding['mode'],binding['generation'],binding['recipe_sha256']))
+        except Exception as error:
+            self.quarantined=True;self.failure=self.failure or str(error)
+            raise
 
     def _select(self, row, name=None):
         self._identity_current()
@@ -550,6 +585,13 @@ class Runtime:
         for event,_ in self.trace_pending.values():self.acceptance_trace.fail(event,'REAL_CONSUMER_NOT_OBSERVED')
         self.trace_pending.clear()
 
+    def _record_unconsumed(self):
+        indices=sorted({index for index,_ in self.pending.values()})
+        for index in indices:self.counts[index,2].add_(1)
+        if self.consumer_failure_diagnostics is None:
+            self.consumer_failure_diagnostics=dict(sequence=self.sequence,requests=list(self.request_ids),
+                sites=[self.targets[i] for i in indices],operations=list(self.consumer_operations))
+
     def enable(self, name, owner, generation):
         require(not self.quarantined, 'B3_RECOVERY_REQUIRED')
         require(self.owner is None, 'B3_ALREADY_ENABLED')
@@ -574,6 +616,7 @@ class Runtime:
             self.acceptance_trace=AcceptanceTrace(mode=self.mode,rank=self.rank,owner=owner,generation=generation,
                                                    recipe_sha256=digest)
         self.requests, self.logits, self.failure = [], {}, None
+        self.consumer_operations=[];self.consumer_failure_diagnostics=None
         self.native_mapping_diagnostics = {}
         self.request_count = self.frame_count = 0
         self.vocabulary_guards = {}
@@ -795,6 +838,7 @@ class Runtime:
                     recipe=self.recipe, recipe_sha256=self.recipe_sha256,
                     targets=[dict(name=n, applied=c[0], consumed=c[1], failed=c[2]) for n, c in zip(self.targets, counts)],
                     requests=list(self.requests), failure=self.failure, audit=self.audit(),
+                    consumer_failure_diagnostics=self.consumer_failure_diagnostics,
                     request_count=self.request_count,frame_count=self.frame_count,
                     count_basis='scheduled_frame',mode=self.mode,
                     acceptance_trace=self.acceptance_trace.summary() if self.acceptance_trace else None,

@@ -1,17 +1,17 @@
 # B.3 逐项任务表
 
-更新：2026-12-06T02:35:11+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12`；状态：READY。
-队列：RUNNING；当前项：b3.row2.weight_bit_corruption。
-下一步：c04继续独立文本项；修复消费者取证；c05上传授权待答复；03:20前在项边界收尾w12。
+更新：2026-12-06T03:02:17+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12`；状态：READY。
+队列：RUNNING；当前项：generic.activation.bitflip_sign。
+下一步：w12继续5项通用能力，03:20前在项边界清理归档；c07上传授权待答复；本地继续验收模式证据链。
 
 47项库配方、20项通用能力、9项框架任务。状态直接来自 pilot-state.json；开发试点通过不等于最终身份登记。
-分类统计：{"library": {"代表项实测通过": 21, "已实现": 24, "阻塞": 2}, "generic": {"代表项实测通过": 3, "CPU 通过": 16, "已实现": 1}, "framework": {"代表项实测通过": 6, "CPU 通过": 2, "已实现": 1}}。
+分类统计：{"library": {"代表项实测通过": 30, "已实现": 15, "阻塞": 2}, "generic": {"代表项实测通过": 3, "CPU 通过": 16, "已实现": 1}, "framework": {"代表项实测通过": 6, "CPU 通过": 2, "已实现": 1}}。
 今晚不自动冻结、不打标签、不切LATEST。截图需要正式入口和演示资料就绪；当前 screenshot_ready 逐项记录。
 
 | 编号 | 新名 / B.2旧名 | 组 | 截图需要 | 状态 / 实现范围 | 实测结果 | 阻塞原因 | 证据 |
 |---|---|---|---|---|---|---|---|
 | F01 | b3.row2.weight_requant<br>external.row2_faulty_requant | 文本 | 是 | 代表项实测通过；试点开发身份，非正式产品/登记 | 短回答异常；八请求恢复逐位一致；审计零；inject=1.860；clean=0.738；故障token/s=2.264 | — | [first-window-review.json](first-window-review.json)<br>[range-comparison.json](range-comparison.json)<br>[pilot-originals.json](pilot-originals.json)<br>[pilot-nll-review.json](pilot-nll-review.json)<br>[windows-w05-w09-originals.json](windows-w05-w09-originals.json) |
-| F02 | b3.row2.weight_bit_corruption<br>external.row2_param_perturb | 文本 | 是 | 已实现；INT8整矩阵符号位原语与快照接线；实机待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
+| F02 | b3.row2.weight_bit_corruption<br>external.row2_param_perturb | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=9.270；clean=8.681；基线token/s=3.631；故障token/s=2.136 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F03 | b3.row3.activation_precision<br>3.act_fn_output_mantissa3_round | 文本 | 是 | 代表项实测通过；c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格 | 短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零；inject=0.226；clean=0.229；基线token/s=3.596；故障token/s=2.066 | — | [second-window-review.json](second-window-review.json)<br>[short-answer-search-review.json](short-answer-search-review.json)<br>[pilot-nll-review.json](pilot-nll-review.json)<br>[windows-w05-w09-originals.json](windows-w05-w09-originals.json)<br>[a2-w11-progress.json](a2-w11-progress.json) |
 | F04 | b3.row6.position_clip<br>external.row6_rope_clip4096 | 8K | 是 | 已实现；真实fused输入私有替换；4096阈值CPU；8K实机待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | F05 | b3.row7.projection_input_loss<br>external.module_input_gain | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.081；clean=8.081；基线token/s=3.662；故障token/s=1.933 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
@@ -22,14 +22,14 @@
 | F10 | b3.row11.activation_requant<br>11.faulty_requant_half | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.878；clean=8.336；基线token/s=3.645；故障token/s=1.662 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F11 | b3.row12.vocabulary_collapse<br>external.row12_lm_head_weight | 文本 | 是 | 已实现；10/11/12所属词表行置零、异rank零写入、双owner恢复CPU；实机待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | F12 | b3.row14.key_integer_quant.token_post<br>external.row14_int8_token_post | 文本 | 是 | 代表项实测通过；c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格 | 短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零；inject=0.613；clean=0.940；基线token/s=3.578；故障token/s=1.927 | — | [second-window-review.json](second-window-review.json)<br>[short-answer-search-review.json](short-answer-search-review.json)<br>[pilot-nll-review.json](pilot-nll-review.json)<br>[windows-w05-w09-originals.json](windows-w05-w09-originals.json)<br>[a2-w11-progress.json](a2-w11-progress.json) |
-| F13 | b3.row14.key_integer_quant.head_post<br>external.row14_int8_head_post | 文本 | 是 | 已实现；token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F14 | b3.row14.key_floating_quant.token_post<br>external.row14_fp8_token_post | 文本 | 是 | 已实现；token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F15 | b3.row14.key_floating_quant.head_post<br>external.row14_fp8_head_post | 文本 | 是 | 已实现；token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F16 | b3.row14.key_integer_quant.token_pre<br>external.row14_int8_token_pre_saturating | 文本 | 是 | 已实现；token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F17 | b3.row14.key_integer_quant.head_pre<br>external.row14_int8_head_pre_saturating | 文本 | 是 | 已实现；token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F18 | b3.row14.key_floating_quant.token_pre<br>external.row14_fp8_token_pre_saturating | 文本 | 是 | 已实现；token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F19 | b3.row14.key_floating_quant.head_pre<br>external.row14_fp8_head_pre_saturating | 文本 | 是 | 已实现；token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F20 | b3.row15.alias_write_loss<br>15.alias_detach | 文本 | 是 | 已实现；真实base/view/writer链私有detach、原base未写入、OFF恢复CPU；实机待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
+| F13 | b3.row14.key_integer_quant.head_post<br>external.row14_int8_head_post | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化8组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.275；clean=8.688；基线token/s=3.649；故障token/s=1.953 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F14 | b3.row14.key_floating_quant.token_post<br>external.row14_fp8_token_post | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化8组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.269；clean=8.883；基线token/s=3.378；故障token/s=1.921 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F15 | b3.row14.key_floating_quant.head_post<br>external.row14_fp8_head_post | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化12组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.480；clean=8.517；基线token/s=3.422；故障token/s=1.924 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F16 | b3.row14.key_integer_quant.token_pre<br>external.row14_int8_token_pre_saturating | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.291；clean=8.762；基线token/s=3.401；故障token/s=1.886 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F17 | b3.row14.key_integer_quant.head_pre<br>external.row14_int8_head_pre_saturating | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.302；clean=8.686；基线token/s=3.419；故障token/s=1.884 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F18 | b3.row14.key_floating_quant.token_pre<br>external.row14_fp8_token_pre_saturating | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.283；clean=8.890；基线token/s=3.392；故障token/s=1.872 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F19 | b3.row14.key_floating_quant.head_pre<br>external.row14_fp8_head_pre_saturating | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化11组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.479；clean=8.516；基线token/s=3.418；故障token/s=1.868 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F20 | b3.row15.alias_write_loss<br>15.alias_detach | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.919；clean=8.108；基线token/s=3.635；故障token/s=2.071 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F21 | b3.row16.visual_compute_precision<br>external.conv3d_compute_downcast | 视觉 | 是 | 已实现；真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | F22 | b3.row17.spatial_padding<br>17.spatial_padding | 视觉 | 是 | 阻塞；真实Conv3d CPU确认参数/网格冲突；configure写前拒绝 | 未取得 | padding15导致2×2，批准范围要求1×1；待负责人决定，不自行裁剪或改参数 | [full-cpu-progress.json](full-cpu-progress.json)<br>[test_vision.py](../../experiments/b3_full_20261205/test_vision.py) |
 | F23 | b3.row17.visual_output_gain<br>external.conv3d_output_gain | 视觉 | 是 | 已实现；真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
@@ -80,11 +80,11 @@
 | P01 | 位置表<br>— | 框架 | 否 | 代表项实测通过；一次真实模型扫描生成67项目录；文本实际选点已用，视觉/B8/通信profile尚待实测 | 未取得 | — | [b3-plan.md](b3-plan.md)<br>[a2-w12-progress.json](a2-w12-progress.json)<br>[full-c04-review.md](full-c04-review.md) |
 | P02 | 分发点<br>— | 框架 | 否 | 代表项实测通过；w12 文本实际预装449个模块分发点、48个KV分发点；已通过项见逐行记录 | 未取得 | — | [b3-plan.md](b3-plan.md)<br>[a2-w12-progress.json](a2-w12-progress.json)<br>[full-c04-review.md](full-c04-review.md) |
 | P03 | 批量配置<br>— | 框架 | 否 | 代表项实测通过；w12 TP2 单次RPC生成67项能力目录（逐项适用性仍不同） | 完整目录配置耗时0.910秒；旧B2对照128秒，不代表全部67项验收通过 | — | [b3-plan.md](b3-plan.md)<br>[a2-w12-progress.json](a2-w12-progress.json) |
-| P04 | 能力缓存<br>— | 框架 | 否 | 代表项实测通过；w12 多项show/inject使用同次bootstrap目录；动态方法替换失效负例已在下一候选CPU补齐，待上卡 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json)<br>[full-c04-review.md](full-c04-review.md) |
-| P05 | 两种模式<br>— | 框架 | 否 | CPU 通过；日常模式已实测；验收仅瞬态/logits链部分接线；完整候选90项CPU通过，其他类型验收和全部验收实机未完成 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[test_acceptance_trace.py](../../experiments/b3_full_20261205/test_acceptance_trace.py) |
+| P04 | 能力缓存<br>— | 框架 | 否 | 代表项实测通过；c04真实缓存路径已测；后续补动态方法、Worker启动身份及控制回包身份负例，完整工作树95项CPU通过，未部署 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json)<br>[full-c04-review.md](full-c04-review.md) |
+| P05 | 两种模式<br>— | 框架 | 否 | CPU 通过；日常模式已实测；验收仅瞬态/logits证据接线，其他类型在验收模式明确拒绝；c06共91项CPU通过，未上卡 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[test_acceptance_trace.py](../../experiments/b3_full_20261205/test_acceptance_trace.py) |
 | P06 | 非有限值结构化返回<br>— | 框架 | 否 | 代表项实测通过；w11第23行真实非有限传播；逐rank归因、有效JSON、服务继续和恢复通过 | 开发候选已通过；验收模式未登记 | — | [second-window-review.json](second-window-review.json)<br>[pilot-nll-review.json](pilot-nll-review.json)<br>[a2-w11-progress.json](a2-w11-progress.json) |
-| P07 | TP通用<br>— | 框架 | 否 | 代表项实测通过；实际组成员[0,1]的TP2实测；非连续4-rank CPU模拟通过；TP4未实测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json)<br>[full-c04-review.md](full-c04-review.md) |
-| P08 | 并发<br>— | 框架 | 否 | CPU 通过；并发入口CPU通过；B8真实调度帧、分页、choice索引及单请求假合批负例CPU通过；尚未部署和A2实测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
+| P07 | TP通用<br>— | 框架 | 否 | 代表项实测通过；实际组TP2通过；非连续4-rank CPU通过；后续补单rank代际/模式/配方不一致模型前拒绝，未部署；TP4未实测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json)<br>[full-c04-review.md](full-c04-review.md) |
+| P08 | 并发<br>— | 框架 | 否 | CPU 通过；B8执行器、真实调度帧及choice索引审查已实现；CPU负例通过；未上传、未实机 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | P09 | 卡死处理<br>— | 框架 | 否 | 已实现；服务器固定版本、SHA断点、监控执行器已接入；实际失败取证/清理/暂停已运行；完整卡死主动触发验证待补 | 未取得 | — | [b3-plan.md](b3-plan.md)<br>[a2-w12-progress.json](a2-w12-progress.json)<br>[full-c04-review.md](full-c04-review.md) |
 
 晨报按 screenshot_ready、实测状态及 blocked_reason 汇总“可以截图 / 还不能截 / 阻塞”，不从计划倒推已完成。

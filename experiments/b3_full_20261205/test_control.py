@@ -11,6 +11,7 @@ class Backend:
         self.members=members;self.calls=[];self.owners={r:None for r in members}
         self.reject=set();self.timeout=False;self.missing=False
         self.pauses=self.resumes=0;self.pause_error=None;self.modes={r:'daily' for r in members}
+        self.boot_ids={r:'boot-'+str(r) for r in members}
     async def pause(self):
         self.pauses+=1
         if self.pause_error:raise self.pause_error
@@ -22,7 +23,7 @@ class Backend:
         for rank in self.members:
             ok=True
             if action=='bootstrap':
-                value={'mode':self.modes[rank],'recipes':{n:dict(supported=True,recipe=recipe(n)[0],recipe_sha256=recipe(n)[1]) for n in RECIPES}}
+                value={'mode':self.modes[rank],'boot_id':self.boot_ids[rank],'recipes':{n:dict(supported=True,recipe=recipe(n)[0],recipe_sha256=recipe(n)[1]) for n in RECIPES}}
             elif action=='enable':
                 ok=rank not in self.reject and self.owners[rank] is None
                 if ok:self.owners[rank]=payload['owner']
@@ -31,7 +32,11 @@ class Backend:
                 if self.owners[rank]==payload['owner']:self.owners[rank]=None
                 value=dict(audit={'owner':self.owners[rank],'recovery_required':False})
             else:value={}
-            rows.append(dict(ok=ok,rank=rank,value=value))
+            row=dict(ok=ok,rank=rank,value=value)
+            if 'contract' in payload:
+                c=payload['contract'];row['contract']=dict(call_id=c['call_id'],boot_id=self.boot_ids[rank],
+                                                         mode=self.modes[rank],recipe_sha256=c['recipe_sha256'])
+            rows.append(row)
         return rows[:-1] if self.missing and action=='enable' else rows
     def control(self):return Control(self.rpc,self.pause,self.resume,members=self.members)
 
@@ -41,6 +46,14 @@ class ControlTests(unittest.IsolatedAsyncioTestCase):
         b=Backend();b.modes[10]='acceptance';c=b.control()
         with self.assertRaisesRegex(RuntimeError,'MODE_RANK_MISMATCH'):await c.command('list')
         self.assertIsNone(c.catalogue);self.assertNotIn('enable',b.calls)
+
+    async def test_success_reply_with_changed_boot_cannot_grant_enable(self):
+        b=Backend();c=b.control();await c.bootstrap();b.boot_ids[10]='new-worker'
+        result=await c.command('enable',dict(name='b3.row18.norm_output',owner='one'))
+        self.assertEqual(result['exit_code'],5)
+        self.assertIn('REPLY_IDENTITY_MISMATCH',result['code'])
+        self.assertTrue(result['recovery_required'])
+        self.assertTrue(c.gate.quarantined)
 
     async def test_bootstrap_cached_and_two_modes(self):
         b=Backend();c=b.control()

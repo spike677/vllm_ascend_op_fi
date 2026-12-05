@@ -155,7 +155,8 @@ class Executor:
         restored=self.stage(path,'restored',item)
         audit=self.control_call(path,'audit','audit')
         checks=[dict(restored=a['choices']==b['choices'] and a['hashes']==b['hashes'],
-                     answer_changed=[c.get('text') for c in a['choices']]!=[c.get('text') for c in f['choices']],
+                     answer_changed=(f.get('answer_available',not f['nonfinite']) and
+                        [c.get('text') for c in a['choices']]!=[c.get('text') for c in f['choices']]),
                      nonfinite=f['nonfinite']) for a,f,b in zip(baseline,fault,restored)]
         count_checks=[]
         for rank in status['ranks']:

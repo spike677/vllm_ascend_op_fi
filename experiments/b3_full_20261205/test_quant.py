@@ -30,7 +30,7 @@ class QuantTests(unittest.TestCase):
             w=torch.ones((64,8),dtype=torch.int8);ws=torch.ones(8)
             r=types.SimpleNamespace(recipe={'handler':'accumulation_range'},indices={'site':0},
                 counts=torch.zeros((1,3),dtype=torch.int64),pending={},request_ids=['one'],failure=None,
-                weight_pointers={},kv_pointers={},kv_ledger=None)
+                weight_pointers={},kv_pointers={},kv_ledger=None,measurement=True,targets=['site'],consumer_operations=[])
             with Consumption(r):
                 with QuantMode(r,'site',x):
                     q,s=dynamic_quant(x);ba=qmm(q,w,ws,s)
@@ -39,6 +39,7 @@ class QuantTests(unittest.TestCase):
             self.assertEqual(int(r.counts[0,1]),1)
             self.assertFalse(r.pending)
             self.assertIsNone(r.failure)
+            self.assertEqual([x['operator'] for x in r.consumer_operations if x['numeric_consumer']],['b3_quanttest::gdn_core'])
 
     def test_real_pair_private_parameters_and_all_modes(self):
         x=torch.tensor([[-4.,-1.,.5,7.],[2.,3.,-5.,1.]],dtype=torch.bfloat16)

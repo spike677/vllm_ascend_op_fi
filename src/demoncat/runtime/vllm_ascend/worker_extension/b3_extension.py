@@ -30,9 +30,17 @@ class B3Extension:
             return dict(ok=True,rank=group.rank,value=dict(members=list(group.members),local_rank=group.local_rank))
         runtime=self._b3_runtime()
         try:
+            identity=None
+            if action in ('enable','clean','rollback_if_owner'):
+                from fault_injection.b3.control_contract import validate
+                from fault_injection.b3.recipes import recipe
+                digest=recipe(payload['name'])[1] if 'name' in payload else runtime.recipe_sha256
+                # A peer that never attached may have no active recipe. The
+                # original enable name binds rollback to that attempted recipe.
+                identity=validate(runtime,payload.get('contract'),digest=digest)
             if action=='bootstrap':value=runtime.bootstrap()
             elif action=='enable':
-                if set(payload)!={'name','owner','generation'}:raise ValueError('B3_FIXED_RECIPE_ONLY')
+                if set(payload)!={'name','owner','generation','contract'}:raise ValueError('B3_FIXED_RECIPE_ONLY')
                 value=runtime.enable(payload['name'],payload['owner'],payload['generation'])
             elif action=='clean':value=runtime.clean(payload['owner'],payload['generation'])
             elif action=='rollback_if_owner':
@@ -61,7 +69,7 @@ class B3Extension:
                 runtime.measurement=payload['enabled'];runtime.logits.clear()
                 value=dict(rank=runtime.rank,measurement=runtime.measurement)
             else:raise ValueError('B3_UNKNOWN_CONTROL')
-            return dict(ok=True,rank=runtime.rank,value=value)
+            return dict(ok=True,rank=runtime.rank,value=value,**({'contract':identity} if identity else {}))
         except Exception as error:
             if action=='clean':runtime.quarantined=True
             return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())

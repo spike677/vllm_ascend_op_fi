@@ -118,6 +118,25 @@ class RuntimeCandidateTests(unittest.TestCase):
         self.assertFalse(r.pending);self.assertFalse(r.trace_pending)
         r.clean('one',1);self.assertFalse(r.audit()['recovery_required'])
 
+    def test_acceptance_cannot_start_a_type_without_its_evidence_path(self):
+        r=self.make(members=(0,1),mode='acceptance')
+        cap=r.inspect('generic.weight.zero')
+        self.assertFalse(cap['supported'])
+        self.assertIn('ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING',cap['reason'])
+        with self.assertRaisesRegex(ValueError,'ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING'):
+            r.enable('generic.weight.zero','one',1)
+        self.assertIsNone(r.owner);self.assertEqual(r.snapshots,[])
+
+    def test_single_rank_generation_mismatch_stops_before_model_step(self):
+        r=self.make(members=(0,1));called=[]
+        r.model.register_forward_pre_hook(lambda *args:called.append(True))
+        r.enable('b3.row18.norm_output','one',1)
+        r.exchange=lambda row:[row,dict(row,rank=1,generation=row['generation']+1)]
+        with self.assertRaisesRegex(ValueError,'GENERATION_MODE_DIVERGED'):
+            r.runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={'a':1}))
+        self.assertTrue(r.quarantined);self.assertEqual(called,[])
+        self.assertTrue(all(t['applied']==0 for t in r.status()['targets']))
+
     def test_logits_join_uses_actual_batch_order_and_strict_request_prefix(self):
         r=self.make(members=(2,5));r.request_ids=['cmpl-a','cmpl-b']
         r.runner.input_batch.req_ids=['cmpl-b','cmpl-a']

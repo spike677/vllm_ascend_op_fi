@@ -18,10 +18,10 @@
     "phase": "READY",
     "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
     "queue_phase": "RUNNING",
-    "current_item": "b3.row2.weight_bit_corruption"
+    "current_item": "generic.activation.bitflip_sign"
   },
   "published": false,
-  "updated_utc": "2026-12-05T18:35:11.391815+00:00",
+  "updated_utc": "2026-12-05T19:02:17.336086+00:00",
   "no_device": "C04_PASSED_ACTUAL_WORKER_IMPORT_IN_A2_PREFLIGHT",
   "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
   "remote_upload_authorized": true,
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "c04继续独立文本项；修复消费者取证；c05上传授权待答复；03:20前在项边界收尾w12",
+  "next_step": "w12继续5项通用能力，03:20前在项边界清理归档；c07上传授权待答复；本地继续验收模式证据链",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -146,15 +146,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "INT8整矩阵符号位原语与快照接线；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 9.269656274933368,
+        "clean_seconds": 8.68111648131162,
+        "inject_control_seconds": 1.0691425930708647,
+        "clean_control_seconds": 0.6826988928951323,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.630715080731614,
+        "fault_tokens_per_second": 2.1362084186450416
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F02"
+      "id": "F02",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row2_weight_bit_corruption/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row3.activation_precision",
@@ -463,15 +479,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化8组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.27452109567821,
+        "clean_seconds": 8.688265427947044,
+        "inject_control_seconds": 0.3430663989856839,
+        "clean_control_seconds": 0.48172590089961886,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.6492412273037256,
+        "fault_tokens_per_second": 1.9525635919922788
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F13"
+      "id": "F13",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_integer_quant_head_post/review.json": {
+          "status": "PASSED",
+          "sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51"
+        }
+      }
     },
     {
       "name": "b3.row14.key_floating_quant.token_post",
@@ -481,15 +513,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化8组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.269025882240385,
+        "clean_seconds": 8.883392428979278,
+        "inject_control_seconds": 0.3404320189729333,
+        "clean_control_seconds": 0.4901688122190535,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.3781078121799615,
+        "fault_tokens_per_second": 1.9210142105450427
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F14"
+      "id": "F14",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_token_post/review.json": {
+          "status": "PASSED",
+          "sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51"
+        }
+      }
     },
     {
       "name": "b3.row14.key_floating_quant.head_post",
@@ -499,15 +547,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化12组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.480060747358948,
+        "clean_seconds": 8.51707677403465,
+        "inject_control_seconds": 0.3426565518602729,
+        "clean_control_seconds": 0.48109344905242324,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.422437673917253,
+        "fault_tokens_per_second": 1.9244774920411467
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F15"
+      "id": "F15",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_head_post/review.json": {
+          "status": "PASSED",
+          "sha256": "c22e1c8adaf6f32f9d038fdbbacf01b749670d76d31e3a1f7cc7c9e10e06eae6"
+        }
+      }
     },
     {
       "name": "b3.row14.key_integer_quant.token_pre",
@@ -517,15 +581,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.290829868987203,
+        "clean_seconds": 8.762497029732913,
+        "inject_control_seconds": 0.33984449878335,
+        "clean_control_seconds": 0.48867514729499817,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.4007891528714786,
+        "fault_tokens_per_second": 1.8858000797025787
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F16"
+      "id": "F16",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_integer_quant_token_pre/review.json": {
+          "status": "PASSED",
+          "sha256": "96f02d9f0d99228ed8a46b2bc8db62cd121524df7f0b5ea94a377d44c3c6bfdc"
+        }
+      }
     },
     {
       "name": "b3.row14.key_integer_quant.head_pre",
@@ -535,15 +615,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.302236439660192,
+        "clean_seconds": 8.685733080841601,
+        "inject_control_seconds": 0.34178156731650233,
+        "clean_control_seconds": 0.48312376998364925,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.4193423539716057,
+        "fault_tokens_per_second": 1.8844867353159185
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F17"
+      "id": "F17",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_integer_quant_head_pre/review.json": {
+          "status": "PASSED",
+          "sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6"
+        }
+      }
     },
     {
       "name": "b3.row14.key_floating_quant.token_pre",
@@ -553,15 +649,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.282618432305753,
+        "clean_seconds": 8.890472676139325,
+        "inject_control_seconds": 0.34316738322377205,
+        "clean_control_seconds": 0.47786254808306694,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.39150385183006,
+        "fault_tokens_per_second": 1.8717093108969207
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F18"
+      "id": "F18",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_token_pre/review.json": {
+          "status": "PASSED",
+          "sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6"
+        }
+      }
     },
     {
       "name": "b3.row14.key_floating_quant.head_pre",
@@ -571,15 +683,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "token/head与INT4/FP8设备数学CPU；pre档私有恒等旋转参考CPU；完整A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化11组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.479440755676478,
+        "clean_seconds": 8.516100191045552,
+        "inject_control_seconds": 0.34299123007804155,
+        "clean_control_seconds": 0.4796088929288089,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.4180760283952014,
+        "fault_tokens_per_second": 1.8675689587982043
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F19"
+      "id": "F19",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_head_pre/review.json": {
+          "status": "PASSED",
+          "sha256": "a2bc55a98afc2ffc75e1ca44be9b673c3f38d5dff1fab9f679e94fa97c563c03"
+        }
+      }
     },
     {
       "name": "b3.row15.alias_write_loss",
@@ -589,15 +717,31 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实base/view/writer链私有detach、原base未写入、OFF恢复CPU；实机待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.919437007047236,
+        "clean_seconds": 8.108478172216564,
+        "inject_control_seconds": 0.004557608161121607,
+        "clean_control_seconds": 0.0027440330013632774,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.6352919914717345,
+        "fault_tokens_per_second": 2.0712451164765535
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F20"
+      "id": "F20",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row15_alias_write_loss/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      }
     },
     {
       "name": "b3.row16.visual_compute_precision",
@@ -1778,7 +1922,7 @@
       "kind": "framework",
       "screenshot": "否",
       "status": "代表项实测通过",
-      "implementation_scope": "w12 多项show/inject使用同次bootstrap目录；动态方法替换失效负例已在下一候选CPU补齐，待上卡",
+      "implementation_scope": "c04真实缓存路径已测；后续补动态方法、Worker启动身份及控制回包身份负例，完整工作树95项CPU通过，未部署",
       "result": {},
       "blocked_reason": "",
       "evidence": [
@@ -1796,7 +1940,7 @@
       "kind": "framework",
       "screenshot": "否",
       "status": "CPU 通过",
-      "implementation_scope": "日常模式已实测；验收仅瞬态/logits链部分接线；完整候选90项CPU通过，其他类型验收和全部验收实机未完成",
+      "implementation_scope": "日常模式已实测；验收仅瞬态/logits证据接线，其他类型在验收模式明确拒绝；c06共91项CPU通过，未上卡",
       "result": {},
       "blocked_reason": "",
       "evidence": [
@@ -1833,7 +1977,7 @@
       "kind": "framework",
       "screenshot": "否",
       "status": "代表项实测通过",
-      "implementation_scope": "实际组成员[0,1]的TP2实测；非连续4-rank CPU模拟通过；TP4未实测",
+      "implementation_scope": "实际组TP2通过；非连续4-rank CPU通过；后续补单rank代际/模式/配方不一致模型前拒绝，未部署；TP4未实测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
@@ -1851,7 +1995,7 @@
       "kind": "framework",
       "screenshot": "否",
       "status": "CPU 通过",
-      "implementation_scope": "并发入口CPU通过；B8真实调度帧、分页、choice索引及单请求假合批负例CPU通过；尚未部署和A2实测",
+      "implementation_scope": "B8执行器、真实调度帧及choice索引审查已实现；CPU负例通过；未上传、未实机",
       "result": {},
       "blocked_reason": "",
       "evidence": [
@@ -1879,8 +2023,8 @@
     }
   ],
   "task_counts": {
-    "代表项实测通过": 30,
-    "已实现": 26,
+    "代表项实测通过": 39,
+    "已实现": 17,
     "阻塞": 2,
     "CPU 通过": 18
   },
@@ -1967,17 +2111,11 @@
   "current_activity": {
     "phase": "RUNNING",
     "active": true,
-    "started_utc": "2026-12-05T18:25:05.756943+00:00",
-    "updated_utc": "2026-12-05T18:35:07.619161+00:00",
-    "item": "b3.row2.weight_bit_corruption",
-    "step": "0-8",
-    "step_started_utc": "2026-12-05T18:35:07.619149+00:00",
-    "completed": [
-      "b3.row7.projection_input_loss",
-      "b3.row7.mlp_contribution_loss",
-      "b3.row10.scale_overestimate",
-      "b3.row11.activation_requant"
-    ]
+    "started_utc": "2026-12-05T19:01:36.094186+00:00",
+    "updated_utc": "2026-12-05T19:02:56.706262+00:00",
+    "item": "generic.activation.bitflip_sign",
+    "step": "4-8",
+    "step_started_utc": "2026-12-05T19:02:56.706249+00:00"
   },
   "pending_decisions": {
     "vision_padding15": {
@@ -1999,7 +2137,13 @@
       "finding": "自动审批拒绝55文件增量源码包上传：要求补充此前13试点文件以外的明确范围授权",
       "action": "已请求本轮B3增量包授权；继续c04队列和本地开发，不绕过上传限制",
       "artifact": ".codex-tmp/b3-full-c05/input.tar.gz",
-      "sha256": "5f6c6783868efe915b9bc10f2072682aa51a9c5d3b0cbe0771824e9433f48b17"
+      "sha256": "5f6c6783868efe915b9bc10f2072682aa51a9c5d3b0cbe0771824e9433f48b17",
+      "later_candidate": {
+        "name": "c06",
+        "files": 64,
+        "sha256": "51d270de33218eb44442914f2ff87bbc1e57e0499bf262116b6dbd18b71c2446",
+        "uploaded": false
+      }
     }
   },
   "candidate_no_device": {
@@ -2031,9 +2175,10 @@
   },
   "task_table_authority": "2026-12-05 23:49 逐项任务表补充",
   "local_development_cpu": {
-    "tests": 90,
+    "tests": 97,
     "status": "PASSED",
-    "receipt": "acceptance-preflight-cpu.json",
+    "source_manifest_sha256": "ee54d2955408a0605cd591dd4a9e963d11ae5abbfba11181c076051eb5b1ae9b",
+    "receipt": "full-c07-cpu.json",
     "running_candidate_changed": false
   },
   "tool_incidents": [
@@ -2059,10 +2204,10 @@
     }
   ],
   "next_candidate": {
-    "name": "c05",
-    "cpu_tests": 73,
+    "name": "c07",
+    "cpu_tests": 97,
     "cpu_status": "PASSED",
-    "source_manifest_sha256": "a5ff42f617d057c9cad4bead0c21d83e28612dde37f14c8df9de483ea2ab5eb9",
+    "source_manifest_sha256": "ee54d2955408a0605cd591dd4a9e963d11ae5abbfba11181c076051eb5b1ae9b",
     "no_device": "UPLOAD_APPROVAL_PENDING",
     "npu": "NOT_STARTED",
     "frozen": false
@@ -2070,15 +2215,15 @@
   "acceptance_trace_development": {
     "status": "CPU_PASSED_TRANSIENT_LOGITS_PARTIALLY_WIRED",
     "tests": 7,
-    "total_cpu_tests": 90,
-    "source_manifest_sha256": "df65897e28d487de23e94d39fc3694274fb426b5d76bae77d70937204c56668b",
-    "receipt": "acceptance-preflight-cpu.json",
-    "scope": "瞬态和logits实际读取/原字节/CPU参考链已接线；持久、量化、Native等未接线；未打包、未部署、未授予资格；不属于c05归档"
+    "total_cpu_tests": 97,
+    "source_manifest_sha256": "ee54d2955408a0605cd591dd4a9e963d11ae5abbfba11181c076051eb5b1ae9b",
+    "receipt": "full-c07-cpu.json",
+    "scope": "瞬态/logits证据链在c07；其他类别在验收模式显式拒绝。未部署、未授予资格。"
   },
   "task_counts_by_kind": {
     "library": {
-      "代表项实测通过": 21,
-      "已实现": 24,
+      "代表项实测通过": 30,
+      "已实现": 15,
       "阻塞": 2
     },
     "generic": {
@@ -2110,11 +2255,43 @@
       "kind": "consumer_evidence",
       "detail": "CPU复现logits观测算子被计为消费者；开发版禁用观测区dispatch后83项通过；generic.logits.nan、row19旧通过暂挂，不用于资格",
       "evidence": "acceptance-preflight-cpu.json"
+    },
+    {
+      "kind": "row39_opaque_consumer",
+      "detail": "实际0.26的DeviceOperator.fused_gdn_gating直接调用Triton，TorchDispatch看不到数值读取。c07添加源码SHA固定的真实调用返回观测；CPU证明仅成功读取记数，不重放。实机待测。",
+      "evidence": "full-c07-cpu.json"
     }
   ],
   "batch_frame_development": {
     "status": "CPU_PASSED_NOT_DEPLOYED",
-    "scope": "测量开启时记录真实调度帧、双rank关联、8题choice索引；完整B8执行器和实机未完成",
-    "receipt": "acceptance-preflight-cpu.json"
+    "scope": "完整B8执行器、真实帧双rank关联和choice索引核验已实现并通过CPU；尚未部署/实机",
+    "receipt": "full-c07-cpu.json"
+  },
+  "candidate_c06": {
+    "source_manifest_sha256": "6c0b0396fb1996aaa8c6db3d821d8dfacf77ea6a51181fde8ca2eb114bf878db",
+    "files": 64,
+    "archive_sha256": "51d270de33218eb44442914f2ff87bbc1e57e0499bf262116b6dbd18b71c2446",
+    "wheel_sha256": "264673f7b7154730c93906fc60af33f9ae9e004609c72c2b210a0cff857f3deb",
+    "wheel": "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl",
+    "frozen": false,
+    "published": false,
+    "cpu_tests": 91,
+    "no_device": "UPLOAD_APPROVAL_PENDING",
+    "npu": "NOT_STARTED",
+    "installed_modules_sha_checked_in_zip": 31
+  },
+  "remote_upload_scope": "历史试点授权不自动扩大；c05及后续B3增量包上传请求仍待答复",
+  "candidate_c07": {
+    "source_manifest_sha256": "ee54d2955408a0605cd591dd4a9e963d11ae5abbfba11181c076051eb5b1ae9b",
+    "files": 68,
+    "archive_sha256": "61e2f0489928debef57ee3cdced2c2bbd99c4d10ab3a77dc14acc8608bb0f957",
+    "wheel_sha256": "01e3021c39b5441692ec693723c22a7208bddc7488a01d41bbb83946a9c91685",
+    "wheel": "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl",
+    "frozen": false,
+    "published": false,
+    "cpu_tests": 97,
+    "installed_modules_sha_checked_in_zip": 33,
+    "no_device": "UPLOAD_APPROVAL_PENDING",
+    "npu": "NOT_STARTED"
   }
 }
