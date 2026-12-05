@@ -4,6 +4,7 @@
 
 - [76项任务表](b3-tasks.md)：新旧名、profile、状态、效果、开关耗时、token/s和原件。
 - [当前状态](pilot-state.json)：任务表的唯一数据源，含窗口、候选身份和待决定事项。
+- [任务索引核对](task-index-review.json)：逐项核对新旧名、证据路径、回执与候选源码 SHA；`verify_tasks.py` 可重新执行，不授予资格。
 - [开发验证报告](b3-report.md)、[验收与新L3检查单](acceptance-checklist.md)。
 - [49条历史映射/47新配方](variants.md)、[新旧名字对照](name-migration.md)、[机器可读表](variants.json)。
 - [完整B.3实现](../../fault_injection/b3/)、[CPU及服务器验证工具](../../experiments/b3_full_20261205/)。
