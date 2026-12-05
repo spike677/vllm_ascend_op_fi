@@ -42,6 +42,14 @@ def execute(values,request):
 
 
 def render(values,result):
+    lines=_render(values,result)
+    rows=result.get('ranks',[])
+    if result['exit_code']==0 and values.verb in ('inject','query','clean') and rows and len(rows)!=2:
+        lines.append('警告：当前 TP 组合未验证')
+    return lines
+
+
+def _render(values,result):
     code=result['exit_code'];name=values.name or 'B.3'
     if code:
         return [f'[未完成] {name}',str(result.get('code','部分 rank 拒绝，请查看详情')),
@@ -53,13 +61,17 @@ def render(values,result):
             lines.append(title)
             for name in sorted(n for n in recipes if n.startswith(prefix)):
                 good=all(r['value']['recipes'][name].get('supported') for r in rows)
-                lines.append(name+'  '+('可用' if good else '当前环境不适用'))
+                unverified=any(r['value']['recipes'][name].get('applicability',{}).get('environment')=='UNVERIFIED_ENVIRONMENT' for r in rows)
+                label=('可用；当前 TP 组合未验证' if unverified else '可用') if good else '当前环境不适用'
+                lines.append(name+'  '+label)
         return lines
     if values.verb=='show':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
         if not all(r.get('supported') for r in rows):return [name,'当前环境不适用',str(first.get('reason','详情中列出原因'))]
         title,effect=description(first['recipe'])
-        return [name+' · '+title,'作用：'+effect,'位置：'+location(first['recipe'],rows),'状态：可用']
+        unverified=any(r.get('applicability',{}).get('environment')=='UNVERIFIED_ENVIRONMENT' for r in rows)
+        state='状态：可用；警告：当前 TP 组合未验证' if unverified else '状态：可用'
+        return [name+' · '+title,'作用：'+effect,'位置：'+location(first['recipe'],rows),state]
     if values.verb=='query':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
         return [name+' · '+('已开启' if first.get('owner') else '未开启'),

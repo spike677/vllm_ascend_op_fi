@@ -2,9 +2,27 @@ import unittest
 from dcatpfi_tools.b3_cli import parse,execute,render
 from dcatpfi_tools.b3_display import description,location
 from fault_injection.b3.recipes import RECIPES
+from fault_injection.b3.group import Group
 
 
 class CliTests(unittest.TestCase):
+    def test_four_rank_unverified_notice_and_tp2_only_refusal_stay_distinct(self):
+        name='b3.row18.norm_output';definition=dict(name=name,**RECIPES[name])
+        values=[dict(recipe=definition,supported=True,targets=[],
+                     applicability=Group((8,10,12,14),i).applicability('replicated')) for i in range(4)]
+        result=dict(exit_code=0,ranks=[dict(rank=r,value=v) for r,v in zip((8,10,12,14),values)])
+        show=render(parse(['show',name]),result)
+        self.assertIn('未验证',show[-1]);self.assertLessEqual(len(show)+1,5)
+        for verb in ('inject','query','clean'):
+            lines=render(parse([verb,name]),result)
+            self.assertIn('未验证',lines[-1]);self.assertLessEqual(len(lines)+1,5)
+        kv='b3.row14.key_integer_quant.token_post'
+        listed=dict(exit_code=0,ranks=[dict(rank=i,value=dict(recipes={
+            name:values[i],kv:dict(supported=False,applicability=Group((8,10,12,14),i).applicability('kv_head'))})) for i in range(4)])
+        lines=render(parse(['list']),listed)
+        self.assertIn(name+'  可用；当前 TP 组合未验证',lines)
+        self.assertIn(kv+'  当前环境不适用',lines)
+
     def test_all_67_descriptions_use_live_locations_and_short_output(self):
         self.assertEqual(len(RECIPES),67)
         for name,body in RECIPES.items():
