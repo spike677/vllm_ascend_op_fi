@@ -9,12 +9,17 @@ import hashlib
 
 class SlotLedger:
     """Only owned new K slots. All D2H checks run at the actual free barrier."""
-    def __init__(self, budget):
+    def __init__(self, budget, proof_limit=8192):
+        if type(proof_limit) is not int or not 1<=proof_limit<=8192:
+            raise ValueError('B3_KV_PROOF_LIMIT_INVALID')
         self.budget = budget
         self.bytes = 0
         self.peak_bytes = 0
         self.entries = {}
         self.proofs = []
+        self.proof_limit=proof_limit
+        self.proof_records_total=0
+        self.proof_records_dropped=0
 
     @staticmethod
     def identity(t):
@@ -119,6 +124,11 @@ class SlotLedger:
                 self.bytes-=size
             del self.entries[key]
         self.proofs.extend(proofs)
+        self.proof_records_total+=len(proofs)
+        excess=max(0,len(self.proofs)-self.proof_limit)
+        if excess:
+            del self.proofs[:excess]
+            self.proof_records_dropped+=excess
         return proofs
 
 

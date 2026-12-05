@@ -9,14 +9,9 @@ import json
 import math
 
 import torch
+from .generic_catalogue import MODES
 
 
-MODES = {
-    'weight': ('bitflip_sign', 'zero', 'random', 'precision'),
-    'activation': ('bitflip_sign', 'bitflip_exponent', 'zero', 'nan', 'inf', 'random', 'precision'),
-    'kv': ('bitflip_sign', 'bitflip_exponent', 'zero', 'nan', 'random', 'precision'),
-    'logits': ('nan', 'inf', 'random'),
-}
 SPARSE = frozenset(('bitflip_sign', 'bitflip_exponent', 'nan', 'inf'))
 BIT_LAYOUT = {
     torch.int8: (torch.int8, -128, None),

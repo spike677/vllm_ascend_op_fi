@@ -59,6 +59,16 @@ def complete_copy(native,pairs):
         native.consumed(dst);native.restore(dst);native.restore(src)
 
 
+def mapping_diagnostic(runtime,site,source,target,**details):
+    """Bounded failure metadata, no tensor values or caller-controlled addresses."""
+    if not hasattr(runtime,'native_mapping_diagnostics'):runtime.native_mapping_diagnostics={}
+    if site in runtime.native_mapping_diagnostics or len(runtime.native_mapping_diagnostics)>=512:return
+    def meta(value):
+        return (dict(shape=list(value.shape),dtype=str(value.dtype),stride=list(value.stride()))
+                if isinstance(value,torch.Tensor) else None)
+    runtime.native_mapping_diagnostics[site]=dict(source=meta(source),target=meta(target),**details)
+
+
 class ResidualMode(TorchDispatchMode):
     def __init__(self,runtime,site,source,residual):
         super().__init__();self.r,self.site,self.source,self.residual=runtime,site,source,residual;self.calls=0
@@ -73,6 +83,8 @@ class ResidualMode(TorchDispatchMode):
                   v.data_ptr()==self.residual.data_ptr() and v.shape==self.residual.shape]
         if (len(matching)!=1 or matching[0].alias_info is not None or source.shape!=target.shape or
                 any(f.alias_info and f.alias_info.is_write for f in func._schema.arguments)):
+            mapping_diagnostic(self.r,self.site,source,target,operator=str(func._schema),
+                               matching_arguments=[f.name for f in matching])
             self.r.failure=self.r.failure or 'B3_FIA_WHOLE_RESIDUAL_ROW_MAPPING_UNPROVEN'
             self.r.counts[index,2].add_(1)
             return func(*args,**kwargs)

@@ -6,6 +6,7 @@ No product imports or retries, so this module is CPU-testable without a device.
 from dataclasses import dataclass, asdict
 import hashlib
 import json
+import datetime
 from pathlib import Path
 
 
@@ -23,6 +24,30 @@ class Timing:
             raise ValueError('QUEUE_CONTROL_TIMING_NOT_CALIBRATED')
         if not self.evidence:
             raise ValueError('QUEUE_TIMING_EVIDENCE_REQUIRED')
+
+
+class ControllerHeartbeat:
+    """Keep the last valid timestamp across a torn read, never extend its age."""
+    def __init__(self, timeout, now):
+        self.timeout = timeout
+        self.last_valid = now
+
+    def observe(self, raw, now):
+        try:
+            state = json.loads(raw)
+            stamp = datetime.datetime.fromisoformat(state.get('heartbeat_utc') or state['updated_utc'])
+            if stamp.tzinfo is None:
+                raise ValueError('HEARTBEAT_TIMEZONE_REQUIRED')
+            when = stamp.timestamp()
+            if when > now + 5:
+                raise ValueError('HEARTBEAT_IN_FUTURE')
+            self.last_valid = min(now, when)
+            valid = True
+        except (ValueError, KeyError, TypeError, AttributeError):
+            valid = False
+        if now - self.last_valid > self.timeout:
+            return 'CONTROLLER_HEARTBEAT_STOPPED' if valid else 'CONTROLLER_HEARTBEAT_UNREADABLE'
+        return None
 
 
 def hang_reason(timing, *, now, waiting, last_progress, heartbeat,
@@ -84,6 +109,28 @@ def rejected_without_state(receipt, audit, members):
     return all(r.get('ok') is True and r.get('value', {}).get('owner', 'missing') is None
                and r['value'].get('recovery_required') is False
                and all(r['value'].get(k) == 0 for k in keys) for r in rows)
+
+
+def target_counts_valid(row):
+    targets=row.get('targets',[])
+    if row.get('failure') or not targets:return False
+    guards=row.get('vocabulary_guards',{})
+    for target in targets:
+        nonowner=(row.get('recipe',{}).get('handler')=='vocabulary_zero' and
+                  guards.get(target['name'])=='TARGET_VOCAB_ROWS_OWNED_BY_OTHER_RANK')
+        if (target['failed']!=0 or target['consumed']<=0 or
+                not (target['applied']==0 if nonowner else target['applied']>0)):
+            return False
+    return True
+
+
+def review_passes(checks,counts,audits,members):
+    def complete(rows):return sorted(r['rank'] for r in rows)==sorted(members)
+    return (bool(checks) and all(c['restored'] for c in checks) and
+            any(c['answer_changed'] or c['nonfinite'] for c in checks) and
+            complete(counts) and all(c['passed'] for c in counts) and
+            any(c.get('applied',0)>0 for c in counts) and complete(audits) and
+            all(a['clean'] is True and a['recovery_required'] is False for a in audits))
 
 
 class Checkpoints:

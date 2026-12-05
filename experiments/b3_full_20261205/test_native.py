@@ -5,6 +5,7 @@ import torch
 from fault_injection.b3.native import ResidualMode,KVTail,owned_copy,validate_residual_sources
 from fault_injection.b3.quant import QuantMode
 from test_quant import dynamic_quant,qmm
+from fault_injection.b3.recipes import native_projection_width
 
 
 class FakeNative:
@@ -42,6 +43,14 @@ def runtime():
 
 
 class NativeProtocolTests(unittest.TestCase):
+    def test_whole_residual_scope_uses_local_input_width_and_rejects_unknown_metadata(self):
+        layer=types.SimpleNamespace(input_layernorm=types.SimpleNamespace(weight=torch.ones(8)))
+        self.assertTrue(native_projection_width(types.SimpleNamespace(input_size_per_partition=8),layer)['legal'])
+        narrow=native_projection_width(types.SimpleNamespace(input_size_per_partition=4,input_size=8),layer)
+        self.assertFalse(narrow['legal']);self.assertEqual(narrow['input_width'],4)
+        with self.assertRaisesRegex(ValueError,'LOCAL_WIDTH_UNPROVEN'):
+            native_projection_width(types.SimpleNamespace(input_size=8),layer)
+
     def test_decoder_validates_actual_patched_forward_not_defining_class(self):
         class Norm:pass
         class Decoder:
@@ -71,6 +80,8 @@ class NativeProtocolTests(unittest.TestCase):
         with ResidualMode(r,'s',source[:,:4],residual):out,_=add_norm(x,residual)
         self.assertEqual(r.native.copy_count,calls)
         self.assertEqual(r.failure,'B3_FIA_WHOLE_RESIDUAL_ROW_MAPPING_UNPROVEN')
+        self.assertEqual(r.native_mapping_diagnostics['s']['source']['shape'],[1,4])
+        self.assertEqual(r.native_mapping_diagnostics['s']['target']['shape'],[1,8])
 
     def test_input_full_mapping_real_quant_pair_and_exact_restore(self):
         r=runtime();r.indices={'layer.q':0};r.recipe={'handler':'input_buffer_swap'};r.request_ids=['one'];r.pending={}

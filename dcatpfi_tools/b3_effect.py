@@ -1,0 +1,166 @@
+"""Separate fixed-reference measurement; never injects or cleans a fault."""
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import sys
+import time
+import urllib.request
+import uuid
+from .b3_registry import NAMES
+
+QUESTIONS=('What is 2 + 2? Reply with only the number.',
+           'Sort 3, 1, 2 in ascending order. Reply with only the numbers.',
+           'What is 8 + 10? Reply with only the number.',
+           'Reverse the letters in cat. Reply with only the reversed word.')
+
+
+def metric(rows):
+    if not rows:raise ValueError('B3_EFFECT_NO_SCORES')
+    if any(r['score']['status']!='FINITE' for r in rows):
+        return dict(status='UNDEFINED_NONFINITE_LOGITS',nll=None,ppl=None)
+    nll=-sum(r['score']['logprob'] for r in rows)/len(rows)
+    return dict(status='FINITE',nll=nll,ppl=math.exp(nll) if nll<709 else None)
+
+
+def compare(baseline,fault,restored):
+    if not len(baseline)==len(fault)==len(restored):raise ValueError('B3_EFFECT_REFERENCE_COUNT_CHANGED')
+    for b,f,r in zip(baseline,fault,restored):
+        identity=lambda row:(row['question'],row['position'],row['token_id'],row['prefix_sha256'])
+        if not identity(b)==identity(f)==identity(r):raise ValueError('B3_EFFECT_REFERENCE_PREFIX_CHANGED')
+        if b['rank_scores']!=r['rank_scores']:raise ValueError('B3_EFFECT_FULL_LOGITS_NOT_RESTORED')
+    b,f,r=map(metric,(baseline,fault,restored))
+    delta=f['nll']-b['nll'] if f['nll'] is not None and b['nll'] is not None else None
+    return dict(status='RESTORED',baseline=b,fault=f,restored=r,delta_nll=delta,
+                ppl_ratio=math.exp(delta) if delta is not None and delta<709 else None)
+
+
+class Measure:
+    def __init__(self,url,root,name):
+        if not url.startswith('http://127.0.0.1:'):raise ValueError('B3_EFFECT_PRIVATE_URL_REQUIRED')
+        if name not in NAMES:raise ValueError('B3_EFFECT_UNKNOWN_RECIPE')
+        self.url,self.root,self.name=url,Path(root),name
+        self.root.mkdir(parents=True,exist_ok=True)
+        self.references=self.root/'references.json';self.serial=0
+
+    def post(self,path,body,label):
+        start=time.monotonic();request=urllib.request.Request(self.url+path,data=json.dumps(body).encode(),
+                                                             headers={'Content-Type':'application/json'})
+        with urllib.request.urlopen(request,timeout=300) as response:raw=response.read()
+        value=json.loads(raw);self.serial+=1
+        name=f'{time.time_ns()}-{self.serial}-{label}.json'
+        (self.root/name).write_text(json.dumps(dict(request=body,response=value,seconds=time.monotonic()-start,
+            response_sha256=hashlib.sha256(raw).hexdigest()),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+        return value
+
+    def control(self,action,payload=None):
+        value=self.post('/b3/control',dict(action=action,payload=payload or {}),action)
+        if value.get('exit_code')!=0:raise ValueError('B3_EFFECT_CONTROL_REFUSED:'+json.dumps(value))
+        return value
+
+    def identity(self,active):
+        boot=self.control('bootstrap');rows=boot['ranks'];ranks=sorted(r['rank'] for r in rows)
+        if len(ranks)!=len(set(ranks)) or not all(r['ok'] for r in rows):raise ValueError('B3_EFFECT_RANK_IDENTITY')
+        identities=[]
+        for r in sorted(rows,key=lambda x:x['rank']):
+            row=r['value'];spec=row['recipes'][self.name]
+            if not spec.get('supported') or not row.get('boot_id'):raise ValueError('B3_EFFECT_BOOT_PROOF_REQUIRED')
+            identities.append(dict(rank=r['rank'],boot_id=row['boot_id'],mode=row['mode'],recipe_sha256=spec['recipe_sha256']))
+        status=self.control('status')['ranks']
+        if sorted(r['rank'] for r in status)!=ranks:raise ValueError('B3_EFFECT_STATUS_RANKS')
+        for r in status:
+            value=r['value']
+            if not r['ok'] or value['audit']['recovery_required']:raise ValueError('B3_EFFECT_SERVICE_UNHEALTHY')
+            if active:
+                if value['owner'] is None or value['recipe']['name']!=self.name:raise ValueError('B3_EFFECT_EXPECTS_NAMED_INJECTION')
+            elif value['owner'] is not None:raise ValueError('B3_EFFECT_EXPECTS_CLEAN_SERVICE')
+        return identities
+
+    def request(self,prompt,tokens,label):
+        self.control('measurement',dict(enabled=True))
+        rid='b3-effect-'+uuid.uuid4().hex
+        value=self.post('/v1/completions',dict(model='acceptance',prompt=prompt,max_tokens=tokens,temperature=0,
+            seed=42,return_token_ids=True,add_special_tokens=False,request_id=rid),label)
+        return rid,value
+
+    def stage(self,label,refs,kv):
+        values=[]
+        for ref in refs:
+            for position,token in enumerate(ref['tokens']):
+                target=1 if kv and position>0 else 0;cut=position-target
+                prompt=ref['prompt']+ref['tokens'][:cut]
+                rid,response=self.request(prompt,4 if kv else 1,label)
+                if response.get('status')!='NONFINITE_RESULT':
+                    choices=response.get('choices',[])
+                    if (len(choices)!=1 or choices[0].get('prompt_token_ids')!=prompt or
+                            choices[0].get('token_ids',[])[:target]!=ref['tokens'][cut:position]):
+                        raise ValueError('B3_EFFECT_FIXED_PREFIX_DIVERGED')
+                scored=self.control('score',dict(request_id='cmpl-'+rid,position=target,token_id=token))['ranks']
+                clean=[]
+                for rank in sorted(scored,key=lambda r:r['rank']):
+                    score=rank['value']
+                    clean.append(dict(rank=rank['rank'],logits_sha256=score['logits_sha256'],
+                                      logprob=score['logprob'],status=score['status']))
+                if len({(r['status'],r['logits_sha256'],r['logprob']) for r in clean})!=1:
+                    raise ValueError('B3_EFFECT_GATHERED_LOGITS_RANKS_DISAGREE')
+                values.append(dict(question=ref['question'],position=position,token_id=token,
+                    prefix_sha256=hashlib.sha256(json.dumps(prompt).encode()).hexdigest(),
+                    score=scored[0]['value'],rank_scores=clean))
+            print(f'{label}：已完成 {ref["question"]}/4 题',file=sys.stderr,flush=True)
+        (self.root/(label+'.json')).write_text(json.dumps(values,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+        return values
+
+    def run(self,action):
+        identity=self.identity(action=='measure')
+        kv=self.name.startswith(('b3.row14.','b3.row40.','b3.row41.','generic.kv.'))
+        try:
+            if action=='baseline':
+                if self.references.exists():raise ValueError('B3_EFFECT_REFERENCE_ALREADY_EXISTS')
+                refs=[]
+                for index,q in enumerate(QUESTIONS,1):
+                    prefix=('Read these numbers: '+', '.join(str(x) for x in range(1,90))+'. ') if kv else ''
+                    prompt='<|im_start|>user\n'+prefix+q+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+                    _,body=self.request(prompt,4,'reference')
+                    if body.get('status')=='NONFINITE_RESULT':raise ValueError('B3_EFFECT_BASELINE_NONFINITE')
+                    choice=body['choices'][0]
+                    refs.append(dict(question=index,prompt=choice['prompt_token_ids'],tokens=choice['token_ids'],text=choice['text']))
+                data=dict(mechanism=self.name,identity=identity,questions=list(QUESTIONS),references=refs)
+                self.references.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+                self.stage('warmup',refs,kv);self.stage('baseline',refs,kv)
+                return dict(status='BASELINE_COMPLETE',session=str(self.root))
+            data=json.loads(self.references.read_bytes())
+            if data['mechanism']!=self.name or data['identity']!=identity:raise ValueError('B3_EFFECT_SESSION_IDENTITY_CHANGED')
+            if action=='measure':
+                self.stage('fault',data['references'],kv)
+                return dict(status='FAULT_COMPLETE',session=str(self.root))
+            restored=self.stage('restored',data['references'],kv)
+            return dict(compare(json.loads((self.root/'baseline.json').read_bytes()),
+                                json.loads((self.root/'fault.json').read_bytes()),restored),session=str(self.root))
+        finally:
+            failing=sys.exc_info()[0] is not None
+            try:self.control('measurement',dict(enabled=False))
+            except Exception as error:
+                if not failing:raise
+                print('测量关闭也失败，保留首次错误：'+str(error),file=sys.stderr)
+
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(prog='dcatpfi-effect')
+    parser.add_argument('action',choices=('baseline','measure','report'));parser.add_argument('mechanism')
+    parser.add_argument('--suite',choices=('validation4',),default='validation4');parser.add_argument('--output',required=True)
+    args=parser.parse_args(argv);output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True)
+    session=output.parent/('b3-effect-'+args.mechanism.replace('.','_'))
+    try:
+        result=Measure(os.environ.get('DCAT_B3_URL','http://127.0.0.1:18949'),session,args.mechanism).run(args.action);code=0
+    except Exception as error:result=dict(status='FAILED',reason=str(error),session=str(session));code=5
+    output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    print(result['status'])
+    if result.get('reason'):print(result['reason'])
+    if 'delta_nll' in result:print('ΔNLL='+str(result['delta_nll'])+'；PPL 比值='+str(result['ppl_ratio']))
+    print(('详情：' if sys.stdout.isatty() else 'JSON_FILE=')+str(output.resolve()))
+    return code
+
+
+if __name__=='__main__':raise SystemExit(main())

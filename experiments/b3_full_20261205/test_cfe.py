@@ -3,6 +3,8 @@ from pathlib import Path
 import tempfile
 import types
 import unittest
+import subprocess
+import sys
 from unittest.mock import patch
 from dcatpfi_tools.b3_registry import cfe_text,main
 from dcatpfi_tools.dcat_compat import _run
@@ -11,6 +13,23 @@ from fault_injection.b3.recipes import RECIPES
 
 
 class CFETests(unittest.TestCase):
+    def test_host_frontend_does_not_import_device_stack(self):
+        root=Path(__file__).resolve().parents[2]
+        script='''import builtins,sys
+sys.path[:0]=ROOTS
+original=builtins.__import__
+def guarded(name,*args,**kwargs):
+    if name.split('.')[0] in ('torch','torch_npu','vllm','vllm_ascend'):
+        raise AssertionError('host imported device stack: '+name)
+    return original(name,*args,**kwargs)
+builtins.__import__=guarded
+from dcatpfi_tools.b3_registry import cfe_text,NAMES
+from dcatpfi_tools.dcat_compat import rewrite
+assert len(NAMES)==67 and cfe_text() and rewrite('show b3.row18.norm_output')
+'''.replace('ROOTS',repr([str(root),str(root/'src')]))
+        result=subprocess.run([sys.executable,'-I','-c',script],capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_all_67_names_roundtrip_existing_frontend_and_three_templates(self):
         cfg=configparser.ConfigParser(interpolation=None);cfg.read_string(cfe_text())
         self.assertEqual({unsection(n) for n in cfg.sections()},set(RECIPES))

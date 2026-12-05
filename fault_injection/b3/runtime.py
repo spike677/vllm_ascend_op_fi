@@ -11,6 +11,7 @@ import json
 import types
 import time
 import contextlib
+import uuid
 from pathlib import Path
 
 import torch
@@ -104,6 +105,7 @@ class Runtime:
         self.model_device = next(self.model.parameters()).device
         require(mode in ('daily', 'acceptance'), 'B3_MODE_INVALID')
         self.mode = mode
+        self.boot_id = uuid.uuid4().hex
         self.exchange = exchange
         if exchange is None:
             group, self.exchange = actual_group(worker)
@@ -143,11 +145,13 @@ class Runtime:
         self.vocabulary_guards = {}
         self.pre_rope = {}
         self.global_bindings = []
+        self.permanent_bindings = []
         self.alias_context = None
         self.native = None
         self.native_config = native_config
         self.native_factory = native_factory
         self.native_residuals, self.native_fia_sources, self.native_kv_writes = {}, {}, {}
+        self.native_mapping_diagnostics = {}
         self.comm_group = self.hccl_native = None
         self.collective_sequence = 0
         # One initialization RPC resolves every pilot role. An unsupported
@@ -219,6 +223,8 @@ class Runtime:
                     validate_residual_sources(self)
                 self.target_cache[name] = pairs
                 self.catalogue[name] = dict(self._describe(name, pairs), applicability=applicability)
+                if definition['scope'] in resolver.exclusions:
+                    self.catalogue[name]['excluded_targets']=resolver.exclusions[definition['scope']]
             except ValueError as exc:
                 self.catalogue[name] = dict(name=name, supported=False, reason=str(exc))
         self._install_dispatchers()
@@ -260,10 +266,12 @@ class Runtime:
                 'B3_MODEL_CHANGED_RESTART_BOOTSTRAP_REQUIRED')
         require(all(getattr(obj,name) is wrapper for obj,name,wrapper in self.global_bindings),
                 'B3_GLOBAL_BINDING_CHANGED_RESTART_REQUIRED')
+        require(all(vars(obj).get(name) is wrapper for obj,name,wrapper in self.permanent_bindings),
+                'B3_DISPATCH_BINDING_CHANGED_RESTART_REQUIRED')
 
     def bootstrap(self):
         self._identity_current()
-        return dict(rank=self.rank, mode=self.mode, configure_seconds=self.configure_seconds,
+        return dict(rank=self.rank, mode=self.mode, boot_id=self.boot_id, configure_seconds=self.configure_seconds,
                     recipes=self.catalogue, configured_once=True,
                     installed_dispatchers=len(self.dispatch_hooks), audit=self.audit())
 
@@ -279,7 +287,9 @@ class Runtime:
                 existing.__self__ is obj and existing.__func__ is getattr(type(obj), name)),
                 'B3_FOREIGN_METHOD_WRAPPER:' + name)
         setattr(obj, name, fn)
-        if not permanent:
+        if permanent:
+            self.permanent_bindings.append((obj,name,fn))
+        else:
             self.method_pins.append((obj, name, fn, existing))
         return original
 
@@ -489,6 +499,7 @@ class Runtime:
         self.call_ordinals = [0] * len(names)
         self.counts = torch.zeros((len(names), 3), dtype=torch.int64, device=self.model_device)
         self.requests, self.logits, self.failure = [], {}, None
+        self.native_mapping_diagnostics = {}
         self.request_count = self.frame_count = 0
         self.vocabulary_guards = {}
         self.skipped_multi_request_frames = self.skipped_batch_frames = 0
@@ -514,7 +525,7 @@ class Runtime:
 
     def _activate_kv(self, pairs):
         require(not self.kv_ledger or not self.kv_ledger.entries, 'B3_KV_LIVE_LEASES')
-        self.kv_ledger = SlotLedger(1 << 30)
+        self.kv_ledger = SlotLedger(1 << 30,proof_limit=8192 if self.mode=='acceptance' else 256)
         for name,module in pairs:
             impl = module.impl
             t = impl.key_cache
@@ -716,7 +727,18 @@ class Runtime:
                     skipped_no_destination=getattr(self, 'skipped_no_destination', 0),
                     snapshot_bytes=sum(s.size for s in self.snapshots)+(self.kv_ledger.bytes if self.kv_ledger else 0),
                     kv_peak_snapshot_bytes=self.kv_ledger.peak_bytes if self.kv_ledger else 0,
-                    kv_restore_proofs=self.kv_ledger.proofs if self.kv_ledger else [])
+                    kv_restore_proofs=self.kv_ledger.proofs if self.kv_ledger else [],
+                    kv_proof_records_total=self.kv_ledger.proof_records_total if self.kv_ledger else 0,
+                    kv_proof_records_dropped=self.kv_ledger.proof_records_dropped if self.kv_ledger else 0,
+                    native_mapping_diagnostics=self.native_mapping_diagnostics)
+
+    def score(self, request_id, position, token_id):
+        from .measurement import score_record
+        self.fence()
+        cfg=getattr(self.model,'config',None)
+        vocabulary=getattr(cfg,'vocab_size',None) or getattr(getattr(cfg,'text_config',None),'vocab_size',None)
+        return dict(rank=self.rank,recipe_sha256=self.recipe_sha256,
+                    **score_record(self.logits,request_id,position,token_id,vocabulary))
 
     def evidence(self, request_id=None):
         self.fence()

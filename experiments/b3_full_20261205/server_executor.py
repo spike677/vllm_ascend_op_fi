@@ -13,7 +13,8 @@ import time
 import traceback
 import urllib.error
 import urllib.request
-from queue_policy import Checkpoints,Timing,hang_reason,safe_cleanup,rejected_without_state
+from queue_policy import Checkpoints,Timing,hang_reason,safe_cleanup,rejected_without_state,ControllerHeartbeat
+from queue_policy import target_counts_valid,review_passes
 
 
 def write(path,value):
@@ -31,8 +32,9 @@ class Executor:
         self.output=self.root/self.plan['output'];self.output.mkdir(exist_ok=True)
         self.ledger=Checkpoints(self.output,self.plan['source_manifest_sha256'],self.plan['members'])
         self.timing=Timing(**self.plan['timing']);self.state=dict(phase='RUNNING',active=False,started_utc=self.now())
+        self.controller_heartbeat=ControllerHeartbeat(self.timing.heartbeat_seconds,time.time())
         self.waiting=False;self.control=None;self.started=self.progress=self.heartbeat=time.monotonic()
-        self.guard=threading.Lock();self.stop_watch=threading.Event();self.hung=False
+        self.guard=threading.RLock();self.stop_watch=threading.Event();self.hung=False
         self.last_metrics=0;self.last_tokens=None
         self.lock=(self.root/'test-driver.lock').open('w');fcntl.flock(self.lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         self.save()
@@ -41,7 +43,8 @@ class Executor:
     def now():return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
     def save(self):
-        self.state['updated_utc']=self.now();write(self.root/'executor-state.json',self.state)
+        with self.guard:
+            self.state['updated_utc']=self.now();write(self.root/'executor-state.json',self.state)
 
     def post(self,path,body,timeout=300):
         req=urllib.request.Request(self.url+path,data=json.dumps(body).encode(),headers={'Content-Type':'application/json'})
@@ -157,15 +160,14 @@ class Executor:
         count_checks=[]
         for rank in status['ranks']:
             row=rank['value'];targets=row['targets']
-            count_checks.append(dict(rank=rank['rank'],passed=not row['failure'] and bool(targets) and
-                all(t['applied']>0 and t['consumed']>0 and t['failed']==0 for t in targets)))
+            count_checks.append(dict(rank=rank['rank'],passed=rank.get('ok') is True and target_counts_valid(row),
+                                     applied=sum(t['applied'] for t in targets)))
         audits=[]
         for rank in audit['ranks']:
             row=rank['value'];clean=row['owner'] is None and all(row[k]==0 for k in
                 ('active_hooks','method_pins','snapshots','pending','kv_leases','native_regions'))
             audits.append(dict(rank=rank['rank'],clean=clean,recovery_required=row['recovery_required']))
-        passed=(all(c['restored'] for c in checks) and any(c['answer_changed'] or c['nonfinite'] for c in checks)
-                and all(c['passed'] for c in count_checks))
+        passed=review_passes(checks,count_checks,audits,self.plan['members'])
         review=dict(status='PASSED' if passed else 'FAILED',checks=checks,counts=count_checks,audit=audits,
                     qualification_granted=False,mode='daily',source_manifest_sha256=self.plan['source_manifest_sha256'])
         write(path/'review.json',review)
@@ -211,8 +213,11 @@ class Executor:
             result['all_ranks_restored']=(sorted(r['rank'] for r in rows)==sorted(self.plan['members']) and
                 all(r.get('ok') and r['value'].get('restored') and not r['value']['audit']['recovery_required'] for r in rows))
             return result
-        return safe_cleanup(active=self.state['active'],collect=self.collect,clean=clean,stop=self.stop_container,
+        result=safe_cleanup(active=self.state['active'],collect=self.collect,clean=clean,stop=self.stop_container,
                             write=lambda result:write(self.output/'failure-cleanup.json',result))
+        if result['recovery']=='PROVEN':
+            with self.guard:self.state['active']=False;self.save()
+        return result
 
     def watchdog(self):
         while not self.stop_watch.wait(1):
@@ -237,15 +242,15 @@ class Executor:
                 except Exception:pass
             # Controller heartbeat is external to the queue thread.
             try:
-                state=json.loads((self.root/'window-state.json').read_bytes())
-                when=datetime.datetime.fromisoformat(state.get('heartbeat_utc',state['updated_utc'])).timestamp()
-                if time.time()-when>self.timing.heartbeat_seconds:reason='CONTROLLER_HEARTBEAT_STOPPED'
-            except Exception:reason='CONTROLLER_HEARTBEAT_UNREADABLE'
+                raw=(self.root/'window-state.json').read_bytes()
+            except OSError:raw=None
+            heartbeat_reason=self.controller_heartbeat.observe(raw,time.time())
+            if heartbeat_reason:reason=heartbeat_reason
             if reason:
                 self.hung=True;self.state.update(phase='HUNG',reason=reason);self.save();self.cleanup();return
 
     def run(self):
-        thread=threading.Thread(target=self.watchdog,daemon=True);thread.start()
+        thread=threading.Thread(target=self.watchdog,daemon=False);thread.start()
         try:
             self.ledger.verify_completed()
             for item in self.plan['items']:
@@ -260,7 +265,9 @@ class Executor:
             if not self.hung:self.cleanup()
             raise
         finally:
-            self.stop_watch.set();thread.join(timeout=1)
+            # Cleanup callbacks have bounded IO. Never terminate their thread
+            # while standard restore or an owned-container stop is in progress.
+            self.stop_watch.set();thread.join()
 
 
 if __name__=='__main__':Executor(sys.argv[1],sys.argv[2]).run()

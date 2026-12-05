@@ -28,7 +28,7 @@ def build(output):
             contents[name.removeprefix('src/')]=data
     contents[info+'/METADATA']=('Metadata-Version: 2.1\nName: dcatpfi-b3-candidate\nVersion: '+version+'\nRequires-Python: >=3.10\n').encode()
     contents[info+'/WHEEL']=b'Wheel-Version: 1.0\nGenerator: b3-candidate\nRoot-Is-Purelib: true\nTag: py3-none-any\n'
-    contents[info+'/entry_points.txt']=b'[console_scripts]\ndcat-b3 = dcatpfi_tools.b3_cli:main\ndcatpfi-b3-registry = dcatpfi_tools.b3_registry:main\ndcatpfi-b3-serve = dcatpfi_tools.b3_serve:main\n'
+    contents[info+'/entry_points.txt']=b'[console_scripts]\ndcat-b3 = dcatpfi_tools.b3_cli:main\ndcatpfi-b3-registry = dcatpfi_tools.b3_registry:main\ndcatpfi-b3-serve = dcatpfi_tools.b3_serve:main\ndcatpfi-b3-effect = dcatpfi_tools.b3_effect:main\n'
     record=io.StringIO(newline='');writer=csv.writer(record)
     for name,data in sorted(contents.items()):
         writer.writerow([name,'sha256='+base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b'=').decode(),len(data)])

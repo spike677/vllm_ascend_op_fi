@@ -39,6 +39,15 @@ def recipe(name):
     return body, hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
 
+def native_projection_width(module,layer):
+    norm=getattr(layer,'input_layernorm',None);weight=getattr(norm,'weight',None)
+    width=getattr(module,'input_size_per_partition',None)
+    if weight is None or weight.ndim!=1 or type(width) is not int or width<1:
+        raise ValueError('B3_NATIVE_INPUT_LOCAL_WIDTH_UNPROVEN')
+    source_width=weight.numel()
+    return dict(legal=width==source_width,input_width=width,residual_width=source_width)
+
+
 class SemanticTargets:
     """Resolve roles from live decoder objects; never encode layer numbers.
 
@@ -51,6 +60,7 @@ class SemanticTargets:
         self.runner = runner
         self.modules = modules if modules is not None else dict(model.named_modules())
         self.names = {id(module): name for name, module in self.modules.items()}
+        self.exclusions = {}
         language = getattr(model, 'language_model', model)
         decoder = getattr(language, 'model', language)
         self.layers = list(getattr(decoder, 'layers', []))
@@ -95,6 +105,13 @@ class SemanticTargets:
                 if role=='decoder.native_residual_projection':
                     selected_role=any(name.startswith(self.names[id(layer)]+'.') for layer in self.layers)
                 if type(scheme).__name__ == 'AscendW8A8DynamicLinearMethod' and selected_role:
+                    if role=='decoder.native_residual_projection':
+                        parents=[layer for layer in self.layers if name.startswith(self.names[id(layer)]+'.')]
+                        if len(parents)!=1:raise ValueError('B3_NATIVE_INPUT_PARENT_UNPROVEN')
+                        geometry=native_projection_width(module,parents[0])
+                        if not geometry['legal']:
+                            self.exclusions.setdefault(role,[]).append(dict(site=name,reason='WHOLE_ROW_WIDTH_MISMATCH',**geometry))
+                            continue
                     selected.append(module)
             return self.named(selected)
         if role in ('decoder.input_and_post_attention_norm', 'decoder.input_and_post_attention_norm.last_four_comparison'):

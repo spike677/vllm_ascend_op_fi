@@ -47,6 +47,8 @@ class QuantMode(TorchDispatchMode):
                 elif (not isinstance(residual,torch.Tensor) or residual.shape!=self.source.shape or
                         residual.dtype!=self.source.dtype or not residual.is_contiguous() or not self.source.is_contiguous() or
                         residual.untyped_storage().data_ptr()==self.source.untyped_storage().data_ptr()):
+                    from .native import mapping_diagnostic
+                    mapping_diagnostic(self.r,self.site,residual,self.source,operator='npu_dynamic_quant')
                     self.failed('B3_NATIVE_FULL_RESIDUAL_INPUT_MAPPING_UNPROVEN')
                 else:
                     with _disable_current_modes():

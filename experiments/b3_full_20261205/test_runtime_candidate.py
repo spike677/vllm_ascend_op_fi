@@ -46,6 +46,16 @@ class Runner:
 
 
 class RuntimeCandidateTests(unittest.TestCase):
+    def test_changed_preinstalled_dispatcher_invalidates_cached_identity(self):
+        r=self.make();original=r.model.compute_logits
+        r.model.compute_logits=lambda x:x
+        with self.assertRaisesRegex(ValueError,'DISPATCH_BINDING_CHANGED'):r.bootstrap()
+        with self.assertRaisesRegex(ValueError,'DISPATCH_BINDING_CHANGED'):
+            r.enable('b3.row18.norm_output','one',1)
+        self.assertIsNone(r.owner)
+        r.model.compute_logits=original
+        r.enable('b3.row18.norm_output','one',1);r.clean('one',1)
+
     def make(self,members=(8,10,12,14),local=0):
         worker=types.SimpleNamespace(rank=members[local],model_runner=Runner())
         def exchange(row):return [dict(row,rank=member) for member in members]

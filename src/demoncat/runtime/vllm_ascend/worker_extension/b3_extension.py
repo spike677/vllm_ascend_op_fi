@@ -45,6 +45,9 @@ class B3Extension:
             elif action=='status':value=runtime.status()
             elif action=='audit':value=runtime.audit()
             elif action=='evidence':value=runtime.evidence(payload.get('request_id'))
+            elif action=='score':
+                if set(payload)!={'request_id','position','token_id'}:raise ValueError('B3_SCORE_FIXED_FIELDS_REQUIRED')
+                value=runtime.score(**payload)
             elif action=='measurement':
                 if set(payload)!={'enabled'} or type(payload['enabled']) is not bool:raise ValueError('B3_MEASUREMENT_BOOLEAN_REQUIRED')
                 runtime.measurement=payload['enabled'];runtime.logits.clear()

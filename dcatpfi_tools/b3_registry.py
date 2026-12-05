@@ -9,12 +9,15 @@ from pathlib import Path
 import sys
 from .b3_cli import main as cli_main
 from .records import section,unsection
-from fault_injection.b3.recipes import RECIPES,recipe
+from fault_injection.b3.catalogue import LIBRARY
+from fault_injection.b3.generic_catalogue import MODES
+
+NAMES=frozenset(LIBRARY)|{f'generic.{target}.{mode}' for target,modes in MODES.items() for mode in modes}
 
 
 def cfe_text():
     lines=['# B.3 candidate; 47 library recipes + 20 generic capabilities; no qualification grant','']
-    for name in sorted(RECIPES):
+    for name in sorted(NAMES):
         lines.extend(['['+section(name)+']','mechanism = '+name,
                       '+ = dcatpfi-registry enable #mechanism#',
                       '? = dcatpfi-registry status #mechanism#',
@@ -34,10 +37,10 @@ def main(argv=None):
     if a.action=='export-cfe':
         target=Path(a.output);target.parent.mkdir(parents=True,exist_ok=True)
         with target.open('x',encoding='utf8',newline='\n') as stream:stream.write(cfe_text())
-        print(json.dumps(dict(path=str(target.resolve()),recipes=len(RECIPES),qualification_granted=False)))
+        print(json.dumps(dict(path=str(target.resolve()),recipes=len(NAMES),qualification_granted=False)))
         return 0
     name=unsection(a.mechanism) if getattr(a,'mechanism',None) else None
-    if name is not None and name not in RECIPES:
+    if name is not None and name not in NAMES:
         print('未知 B.3 机制，请先执行 list');return 4
     verb={'list':'list','show':'show','enable':'inject','status':'query','disable':'clean'}[a.action]
     return cli_main([verb]+([name] if name else []))

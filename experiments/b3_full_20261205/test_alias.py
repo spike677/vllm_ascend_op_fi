@@ -27,7 +27,7 @@ class AliasTests(unittest.TestCase):
         r=types.SimpleNamespace(target_cache={'b3.row15.alias_write_loss':[('s',attention)]},
             model_device=torch.device('cpu'),owner=None,recipe={'handler':'alias'},indices={'s':0},
             counts=torch.zeros(1,3,dtype=torch.int64),alias_context=None,pending={},failure=None,
-            weight_pointers={},kv_pointers={},method_pins=[])
+            weight_pointers={},kv_pointers={},method_pins=[],permanent_bindings=[])
         r._pin=types.MethodType(Runtime._pin,r)
         install(r)
         self.assertTrue(torch.equal(attention(),torch.full((2,4),99,dtype=torch.bfloat16)))

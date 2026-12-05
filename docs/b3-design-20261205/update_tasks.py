@@ -90,6 +90,7 @@ def update():
     path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
     local = now.astimezone(datetime.timezone(datetime.timedelta(hours=8))).isoformat(timespec='seconds')
     lines = ['# B.3 逐项任务表', '', f'更新：{local}。窗口：`{state.get("active_window", {}).get("root", "无")}`；状态：{state.get("active_window", {}).get("phase", "无活动窗口")}。',
+        f'队列：{state.get("active_window", {}).get("queue_phase", "待同步")}；当前项：{state.get("active_window", {}).get("current_item", "待同步")}。',
         f'下一步：{state.get("next_step", "待更新").rstrip("。")}。', '',
         '47项库配方、20项通用能力、9项框架任务。状态直接来自 pilot-state.json；开发试点通过不等于最终身份登记。',
         '今晚不自动冻结、不打标签、不切LATEST。截图需要正式入口和演示资料就绪；当前 screenshot_ready 逐项记录。', '',
