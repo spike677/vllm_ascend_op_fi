@@ -42,7 +42,27 @@ def trial_check(root,item):
     return dict(mechanism=item['mechanism'],status='COLLECTED_SHA_AND_AUDIT_VERIFIED',run_sha256=sha(case/'run.json'),sums_sha256=sha(case/'SHA256.json'),qualification_granted=False)
 
 def check_item(root,item,job):
+    if job.get('formal_admission') is True:return formal_check(root,item)
     return (trial_check if job.get('kind')=='b2row14' else item_check)(root,item)
+
+def formal_check(root,item):
+    """Check formal originals, never manufacture qualification from progress."""
+    case=root/('row-'+str(item['row'])+'-'+item['mechanism'].replace('.','_'))
+    sums=load(case/'SHA256.json')
+    if not {'run.json','formal-audit.json','formal-audit.stdout','show.json'}<=set(sums):
+        raise ValueError('FORMAL_REQUIRED_ORIGINALS')
+    for name,digest in sums.items():
+        p=(case/name).resolve()
+        if not p.is_relative_to(case.resolve()) or sha(p)!=digest:raise ValueError('FORMAL_SHA:'+name)
+    run=load(case/'run.json');formal=load(case/'formal-audit.json')
+    if run['mechanism']!=item['mechanism']:raise ValueError('FORMAL_MECHANISM')
+    if run['status'] not in ('PASSED_FORMAL_ENTRY_ONLY','PASSED_AWAIT_ORIGINAL_REVIEW'):
+        raise ValueError('FORMAL_CASE_NOT_COMPLETE')
+    if run.get('active_at_end') or run.get('permit_installed'):raise ValueError('FORMAL_ACTIVE_OR_PERMIT')
+    audit(formal['ranks'])
+    if sorted(r.get('rank',-1) for r in formal['formal'])!=[0,1] or any(r.get('permit_present') is not False for r in formal['formal']):
+        raise ValueError('FORMAL_PERMIT_NOT_ABSENT')
+    return dict(mechanism=item['mechanism'],status='COLLECTED_SHA_AND_AUDIT_VERIFIED',run_sha256=sha(case/'run.json'),sums_sha256=sha(case/'SHA256.json'),qualification_granted=False)
 
 def controller_alive(root,pid):
     p=Path('/proc')/str(pid)/'cmdline'

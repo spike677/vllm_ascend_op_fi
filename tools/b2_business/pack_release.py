@@ -10,25 +10,30 @@ sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def save(p,v):Path(p).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
 
 
-def build(candidate,authority,admission,output,tag):
+def build(candidate,authority,admission,output,tag,gates):
     candidate,authority,admission,output=map(Path,(candidate,authority,admission,output))
     gate=load(admission);compiled=load(authority/'compile-review.json');registry=load(authority/'formal-registry.json')
-    plan=load(DOC/'b2-registration-plan-20261204.json');names={r['mechanism'] for r in plan['items']}
+    gates=load(gates)
+    def checked(key):
+        ref=gates[key];path=ROOT/ref['path']
+        if sha(path)!=ref['sha256']:raise ValueError('GATE_INPUT_CHANGED:'+key)
+        return load(path)
+    plan=checked('plan');names={r['mechanism'] for r in plan['items']}
     if len(names)!=49 or gate.get('status')!='ALL_FORMAL_PROFILES_VERIFIED':raise ValueError('FORMAL_ADMISSION_GATE_REQUIRED')
     if set(gate['mechanisms'])!=names or gate['registry_sha256']!=sha(authority/'formal-registry.json'):
         raise ValueError('FINAL_REGISTRY_ADMISSION_MISMATCH')
     if compiled['registered']!=49 or registry['implementation_sha256']!=plan['implementation_sha256']:
         raise ValueError('FRESH_49_L3_REQUIRED')
-    installed=load(ROOT/'.codex-tmp/b2/install-host-fallback.json');cpu=load(ROOT/'experiments/q38_a2_full_20261201/cpu-1796397355985422500.json')
+    installed=checked('install');cpu=checked('cpu')
     if not installed['passed'] or cpu['exit_code']!=0:raise ValueError('FULL_CPU_AND_INSTALL_REQUIRED')
     counts=json.loads(re.search(r'CPU_RESULT=(\{[^\n]+\})',cpu['output'])[1])
-    if counts['tests']<922 or counts['failures'] or counts['errors']:raise ValueError('FULL_CPU_GATE_REQUIRED')
+    if counts!=gates['full_cpu_counts'] or counts['tests']<1 or counts['failures'] or counts['errors'] or cpu['modules']!=gates['full_cpu_modules']:raise ValueError('FULL_CPU_GATE_REQUIRED')
     manifest=load(candidate/'candidate-manifest.json');source=manifest['source_commit']
     changed=subprocess.check_output(['git','diff','--name-only',source,'--','src','fault_injection','dcatpfi_tools','native_execution_strategy','engineering_closure'],cwd=ROOT,text=True).strip()
     if changed:raise ValueError('PRODUCT_CHANGED_AFTER_TEST:'+changed)
     for item in manifest['files']:
         if sha(candidate/item['path'])!=item['sha256']:raise ValueError('CANDIDATE_FILE_CHANGED:'+item['path'])
-    queue=load(DOC/'b2-registration-queue-20261205.json')
+    queue=checked('queue')
     if queue['status']!='ALL_FINAL_CHAINS_VERIFIED_L3_PENDING':raise ValueError('ALL_CHAINS_REQUIRED')
     reviews=[]
     for group in queue['groups']:
@@ -42,7 +47,7 @@ def build(candidate,authority,admission,output,tag):
     native=ROOT/'releases/blue-q38-a2-v1-p5-b1-20261203/native';shutil.copytree(native,output/'native')
     for role,file in dict(postwrite='libdcat_postwrite.so',hccl_quant='libblue_hccl_quant.so',hccl_observe='libhccl_observe.so').items():
         if sha(output/'native'/file)!=registry['native_sha256'][role]:raise ValueError('NATIVE_CHANGED:'+role)
-    (output/'optional').mkdir();optional=ROOT/'.codex-tmp/b2/optional/dcatpfi_effect-0.1.0rc1-py3-none-any.whl';shutil.copy2(optional,output/'optional'/optional.name)
+    (output/'optional').mkdir();optional=ROOT/'.codex-tmp/b2/optional-share/dcatpfi_effect-0.1.0rc1-py3-none-any.whl';shutil.copy2(optional,output/'optional'/optional.name)
     (output/'tools').mkdir()
     for file in ('host_setup.py','prepare_deployment.py'):shutil.copy2(Path(__file__).with_name(file),output/'tools'/file)
     for file in ('host_setup.sh','rollback.sh'):shutil.copy2(BASE/'tools'/file,output/'tools'/file)
@@ -56,8 +61,8 @@ def build(candidate,authority,admission,output,tag):
     shutil.copytree(ROOT/'tools/b1_r4/yellow-compat',output/'yellow-compat',ignore=shutil.ignore_patterns('__pycache__'))
     docs=output/'docs';docs.mkdir()
     for name in ('b2-release-checklist-20261205.md','b2-inference-report-20261205.md','b2-report-scope-20261205.json',
-                 'b2-shared-byte-comparison-20261204.json','b2-stage4-review-20261205.json','b2-host-fallback-20261204.md',
-                 'b2-registration-plan-20261204.json','b2-registration-queue-20261205.json'):
+                 'b2-worker-shared-byte-comparison-20261205.json','b2-worker-trial-review-20261205.json','b2-single-ingress-20261205.md',
+                 'b2-worker-registration-plan-20261205.json','b2-worker-registration-queue-20261205.json'):
         shutil.copy2(DOC/name,docs/name)
     for row in reviews:shutil.copy2(row['path'],docs/Path(row['path']).name)
     shutil.copy2(admission,docs/'formal-admission-review.json')
@@ -80,5 +85,5 @@ def build(candidate,authority,admission,output,tag):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    for n in ('candidate','authority','admission','output','tag'):p.add_argument('--'+n,required=True)
+    for n in ('candidate','authority','admission','output','tag','gates'):p.add_argument('--'+n,required=True)
     print(json.dumps(build(**vars(p.parse_args()))))

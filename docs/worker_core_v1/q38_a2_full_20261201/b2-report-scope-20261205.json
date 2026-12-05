@@ -1,6 +1,6 @@
 {
   "status": "SCOPE_AND_SOURCE_DESCRIPTION_ONLY",
-  "implementation_sha256": "742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2",
+  "implementation_sha256": "49ba18ae614b019ff4dea318a78c4a4ca82b02e03625cf07d996d1e2c7dd592a",
   "source_metadata_sha256": "f93f113c589263134d46652424b2f60c3ed771866d3b5d23478e2c0dfa82074e",
   "mechanisms": 49,
   "profiles": {
@@ -40,7 +40,7 @@
         }
       ],
       "fidelity": "已找回Token词表映射坍塌原文；按已批准lm_head v2改写指定权重行，不宣称复刻全部量化链。",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row14_fp8_head_post",
@@ -53,7 +53,7 @@
         }
       ],
       "fidelity": "KV持久性按请求/页代际恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row14_fp8_head_pre_saturating",
@@ -66,7 +66,7 @@
         }
       ],
       "fidelity": "KV持久性按请求/页代际恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row14_fp8_token_post",
@@ -79,7 +79,7 @@
         }
       ],
       "fidelity": "KV持久性按请求/页代际恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row14_fp8_token_pre_saturating",
@@ -92,7 +92,7 @@
         }
       ],
       "fidelity": "KV持久性按请求/页代际恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row14_int8_head_post",
@@ -105,7 +105,7 @@
         }
       ],
       "fidelity": "KV持久性按请求/页代际恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row14_int8_head_pre_saturating",
@@ -118,7 +118,7 @@
         }
       ],
       "fidelity": "KV持久性按请求/页代际恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row14_int8_token_post",
@@ -131,7 +131,7 @@
         }
       ],
       "fidelity": "KV持久性按请求/页代际恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row14_int8_token_pre_saturating",
@@ -144,7 +144,7 @@
         }
       ],
       "fidelity": "KV持久性按请求/页代际恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row21_param_perturb",
@@ -157,7 +157,7 @@
         }
       ],
       "fidelity": "若改weight/scale等持久参数必须v2，不能v1局部恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row2_faulty_requant",
@@ -170,7 +170,7 @@
         }
       ],
       "fidelity": "真实int8 NZ主体加1并饱和裁剪；不是重新执行原重量化kernel",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row2_param_perturb",
@@ -183,7 +183,7 @@
         }
       ],
       "fidelity": "真实int8 NZ主体逐元素xor最低位；scale辅助对象保持原值",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row40_cross_block",
@@ -196,7 +196,7 @@
         }
       ],
       "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row40_in_block",
@@ -209,7 +209,7 @@
         }
       ],
       "fidelity": "污染在请求后续token生效，释放/重建边界恢复",
-      "transport": "HOST_UNIX_PROXY"
+      "transport": "DIRECT_VLLM_HTTP"
     },
     {
       "mechanism": "external.row38_hccl_int8",

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T05:17:12.367520+00:00",
+  "updated_at": "2026-12-05T05:48:05.670107+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -228,7 +228,7 @@
       "qualification_granted": false
     }
   },
-  "stage5": "PAUSED_OWNER_WORKER_PLUGIN_TRIAL",
+  "stage5": "RUNNING_WORKER_SINGLE_INGRESS",
   "stage6": "WAIT_49_AND_L3",
   "stage7": {
     "control_package": "CPU_ONLY_AFTER_CRITICAL_WORK; INDEPENDENT_EQUIVALENCE_RELEASE",
@@ -260,10 +260,80 @@
     "unresolved_shared_product_defect_blocks_freeze": true
   },
   "current_npu_window": {
-    "root": "/home/dcat-q38-full-20261201/r4-registration-1796444065137264550",
-    "status": "PASSED_WORKER_TRIAL_INDEPENDENTLY_REVIEWED",
-    "isolation_removed": true,
-    "archive_sha256": "a6d91673d31198d9c2296f28b2e033e1f93a7a2f988c775c9b9062c947bfd716"
+    "status": "RUNNING",
+    "started_utc": "2026-12-05T05:40:39.219342+00:00",
+    "job": {
+      "kind": "registration",
+      "profile": "text_1024_tokens4",
+      "mechanisms": [
+        "external.row14_fp8_head_post",
+        "external.row14_fp8_head_pre_saturating",
+        "external.row14_fp8_token_post",
+        "external.row14_fp8_token_pre_saturating",
+        "external.row14_int8_head_post",
+        "external.row14_int8_head_pre_saturating",
+        "external.row14_int8_token_post",
+        "external.row14_int8_token_pre_saturating"
+      ],
+      "demos": [
+        {
+          "row": 0,
+          "mechanism": "external.row14_fp8_head_post"
+        },
+        {
+          "row": 1,
+          "mechanism": "external.row14_fp8_head_pre_saturating"
+        },
+        {
+          "row": 2,
+          "mechanism": "external.row14_fp8_token_post"
+        },
+        {
+          "row": 3,
+          "mechanism": "external.row14_fp8_token_pre_saturating"
+        },
+        {
+          "row": 4,
+          "mechanism": "external.row14_int8_head_post"
+        },
+        {
+          "row": 5,
+          "mechanism": "external.row14_int8_head_pre_saturating"
+        },
+        {
+          "row": 6,
+          "mechanism": "external.row14_int8_token_post"
+        },
+        {
+          "row": 7,
+          "mechanism": "external.row14_int8_token_pre_saturating"
+        }
+      ],
+      "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
+      "implementation_sha256": "49ba18ae614b019ff4dea318a78c4a4ca82b02e03625cf07d996d1e2c7dd592a",
+      "runtime_sha256": "53a2dc03160bec9299ef553826a6fdbcd7c9c8ea7d708bb7c5e0fa452864b81a",
+      "deployment_parameters": {
+        "max_model_len": 1024,
+        "max_num_batched_tokens": 1024,
+        "max_num_seqs": 1,
+        "dtype": "torch.bfloat16",
+        "pp": 1,
+        "dp": 1,
+        "tp": 2
+      },
+      "tool_manifest_sha256": "40fe3d4b0de41ebc9ae0187c8a740a9e7e1baaf675d841e97115aea6ff82d41e"
+    },
+    "phase": "RUNNING:external.row14_fp8_head_pre_saturating",
+    "updated_utc": "2026-12-05T05:46:59.451723+00:00",
+    "demos": [
+      {
+        "row": 0,
+        "mechanism": "external.row14_fp8_head_post",
+        "exit_code": 0
+      }
+    ],
+    "root": "/home/dcat-q38-full-20261201/r4-registration-1796449238989026629",
+    "isolation_removed": false
   },
   "stage5_preparation": {
     "status": "RUNNING",
@@ -289,31 +359,17 @@
     "tool_revision": "protocol_recorded_after_enable"
   },
   "stage5_progress": {
-    "chains_verified": 15,
+    "status": "RUNNING",
+    "chains_verified": 4,
     "formal_registered": 0,
     "total": 49,
+    "server_items_collected": 5,
     "reviews": [
       {
-        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-group0-review-20261205.json",
-        "sha256": "3f65fcb15223d65b087ef3840e52fb34d4f4a32d45daafe5ca58d8ee3dbe1617"
-      },
-      {
-        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-row14-review-20261205.json",
-        "sha256": "4353a76bb8f019a09ed26564dc0c23f15842377fd12db7ad143f9da83df13f87"
-      },
-      {
-        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-queue-2-review-20261205.json",
-        "sha256": "0c46e1070a80df477afeb0066721052b0f834c962c275fcdc51f8a507a8abc6c"
-      },
-      {
-        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-native-hccl-review-20261205.json",
-        "sha256": "ef86dfd347447da8e5736b3a7e5de84beed56cd095a6d970d5c774685c19d0fe"
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-0-review-20261205.json",
+        "sha256": "b739db909cb0ce7ce69e01aabe485ffbed6fe29b1d11eab1b82704685ffd1e74"
       }
-    ],
-    "current_group_collected": 1,
-    "current_group_total": 1,
-    "collected_total": 12,
-    "active_mechanism": null
+    ]
   },
   "stage5_failures": [
     {
@@ -375,9 +431,103 @@
     "phase": "WINDOW_CLOSED"
   },
   "single_ingress_transition": {
-    "status": "CPU_AND_INSTALL_PENDING",
+    "status": "FROZEN_CANDIDATE_CPU_INSTALL_PASSED",
     "review": "b2-worker-trial-review-20261205.json",
     "old_identity_verified": 15,
-    "new_identity_verified": 0
+    "new_identity_verified": 0,
+    "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
+    "implementation_sha256": "49ba18ae614b019ff4dea318a78c4a4ca82b02e03625cf07d996d1e2c7dd592a",
+    "runtime_sha256": "53a2dc03160bec9299ef553826a6fdbcd7c9c8ea7d708bb7c5e0fa452864b81a",
+    "cpu_tests": 921,
+    "cpu_skipped": 2,
+    "installed_files": 510
+  },
+  "previous_identity_stage5_progress": {
+    "chains_verified": 15,
+    "formal_registered": 0,
+    "total": 49,
+    "reviews": [
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-group0-review-20261205.json",
+        "sha256": "3f65fcb15223d65b087ef3840e52fb34d4f4a32d45daafe5ca58d8ee3dbe1617"
+      },
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-row14-review-20261205.json",
+        "sha256": "4353a76bb8f019a09ed26564dc0c23f15842377fd12db7ad143f9da83df13f87"
+      },
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-queue-2-review-20261205.json",
+        "sha256": "0c46e1070a80df477afeb0066721052b0f834c962c275fcdc51f8a507a8abc6c"
+      },
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-registration-native-hccl-review-20261205.json",
+        "sha256": "ef86dfd347447da8e5736b3a7e5de84beed56cd095a6d970d5c774685c19d0fe"
+      }
+    ],
+    "current_group_collected": 1,
+    "current_group_total": 1,
+    "collected_total": 12,
+    "active_mechanism": null
+  },
+  "server_queue": {
+    "root": "/home/dcat-q38-full-20261201/b2-server-queue-20261205",
+    "pid": 1266209,
+    "plan_sha256": "696aaf34c0363759c68de49f8a2b9ad75949dd37c43e412290ffdc4ac6ecf26f",
+    "executor_sha256": "b413ccaa4525e463a51205434781d21d454fc47c94117f41f45e7a5fb1c26c81",
+    "heartbeat_utc": "2026-12-05T05:47:29Z",
+    "status": "RUNNING",
+    "completed_items": 5,
+    "windows": {
+      "worker-group-0": {
+        "status": "COLLECTED_SHA_AND_AUDIT_VERIFIED",
+        "root": "/home/dcat-q38-full-20261201/r4-registration-1796448607724969251",
+        "pid": 1266313,
+        "tool_archive_sha256": "71bf6373da25871ffd31b148143cca592ba9e7455eaa3ae9c0303f269fa30b0e",
+        "isolation_removed": true,
+        "archive_sha256": "23c094177af32fc39a3de354efb865aac216d2d51700f166f44da9310927a9e2"
+      },
+      "worker-group-1": {
+        "status": "RUNNING",
+        "root": "/home/dcat-q38-full-20261201/r4-registration-1796449238989026629",
+        "pid": 1309034,
+        "tool_archive_sha256": "4dea04e28daa5ef58248f284e533d331cf80af93bae643f75fa54cbc4d2ff8db"
+      }
+    }
+  },
+  "tool_cpu_after_worker_freeze": {
+    "path": "experiments/q38_a2_full_20261201/cpu-1796449673218160700.json",
+    "sha256": "2b379560fc2d2fac9a494ea1e4c1745e44585aa67db74fd31755ffffe0051b84",
+    "modules": [
+      "tools.b2_business.test_business_endpoint",
+      "tools.b2_business.test_control_observation",
+      "tools.b2_business.test_fixture_permit",
+      "tools.b2_business.test_formal_admission",
+      "tools.b2_business.test_partial_review",
+      "tools.b2_business.test_recovery_evidence",
+      "tools.b2_business.test_registration_trace",
+      "tools.b2_business.test_server_queue",
+      "tools.b2_business.test_shared_review"
+    ],
+    "tests": 38,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "formal_technical_reference": {
+    "status": "TECHNICAL_REFERENCE_PINNED_NOT_NEW_QUALIFICATION",
+    "path": "releases\\blue-q38-a2-v1-p5-b1-20261204-r3\\registration\\formal-registry.json",
+    "sha256": "d62acabd6fdab6557db5b298b55b9145ab217f102bbc16a3bff0bc8bb471d289",
+    "corrected_visual_mechanisms": [
+      "external.conv3d_compute_downcast",
+      "17.spatial_padding",
+      "external.conv3d_output_gain",
+      "20.operator_input_precision_transform",
+      "32.conv3d_input_e4m3range_fakequant",
+      "external.conv3d_internal_recompute",
+      "20.operator_input_precision_transform.bits4",
+      "20.operator_input_precision_transform.bits2",
+      "20.operator_input_precision_transform.to_fp16"
+    ],
+    "reason": "Reuse r2/r3 real-vision forward_oot expectations, not pre-r2 text-instance template; each formal live profile will check actual targets again."
   }
 }

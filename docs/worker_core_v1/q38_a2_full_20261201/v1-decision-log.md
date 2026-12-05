@@ -1045,3 +1045,8 @@ Owner requested continuation. The local queue process was absent; remote row40 c
 ## 2026-12-05 Worker 迁移根因与回切
 
 按负责人暂停登记后，CPU 对比确认 023cc5a3 第三次窗口和23:33窗口均漏 EngineCore 页通知插件。使用原产品 wheel、只补工具包复测通过。完整记录见 b2-worker-migration-root-cause-20261205.json、b2-worker-trial-review-20261205.json。第一条许可移除成功且最终审计归零；finally重复移除被拒保留为 A 类工具收尾记录，不抹除。撤回退路7处产品改动，保留已修正并发提示；重新固定身份、完整CPU与安装检查后，按14+35顺序跑新身份。旧15项不重标。服务器队列试验于12:21关闭并自动暂停，隔离已撤销。
+
+
+## 2026-12-05 B.2 新身份逐窗复核与正式模板
+
+持久权重首窗四项已通过完整证据链门禁，原件归档 SHA 23c094177af32fc39a3de354efb865aac216d2d51700f166f44da9310927a9e2。服务器采集与 Codex 独立复核分别记数。后续无许可准入固定使用 r3 的技术模板（包含 r2 真实视觉 forward_oot 修正），SHA d62acabd6fdab6557db5b298b55b9145ab217f102bbc16a3bff0bc8bb471d289；12 月 3 日旧模板不用于本次正式准入。当前产品源码0495e808不变；正式准入工具将五种profile的大配置设置为8192/8192，49项资格仍由各自原profile证据生成，不扩大范围。

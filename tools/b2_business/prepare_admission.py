@@ -40,6 +40,17 @@ def prepare(base,plan,registry,profile,output):
     files['profile_demo.py']=files.pop('special_demo.py')
     files['demo.py']=files['special_demo.py']=files.pop('admission_demo.py')
     job=json.loads(files['job.json']);job['formal_admission']=True
+    # Stage 5 keeps the exact qualification profiles. Stage 6 separately
+    # demonstrates larger service capacity without rewriting those records.
+    params=job['deployment_parameters']
+    old="'--max-num-batched-tokens',"+repr(str(params['max_num_batched_tokens']))+",'--max-model-len',"+repr(str(params['max_model_len']))
+    new="'--max-num-batched-tokens','8192','--max-model-len','8192'"
+    if old not in controller:raise ValueError('FORMAL_LARGE_CONFIG_TEMPLATE_CHANGED')
+    controller=controller.replace(old,new)
+    files['window.py']=controller.encode()
+    job['qualified_deployment_parameters']=dict(params)
+    job['deployment_parameters']=dict(params,max_model_len=8192,max_num_batched_tokens=8192)
+    job['large_configuration_smoke']=True
     job['formal_registry_sha256']=hashlib.sha256(registry.read_bytes()).hexdigest()
     files['job.json']=(json.dumps(job,indent=2)+'\n').encode()
     for n,b in files.items():

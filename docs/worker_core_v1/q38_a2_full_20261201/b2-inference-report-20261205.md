@@ -6,7 +6,7 @@
 
 ## 1.2 被测版本
 
-候选源码e91dd95e，implementation SHA 742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2。本报告不表示已经发行；逐项完成状态见overnight-state-20261204.json和b2-registration-queue-20261205.json。r4仍是已发布截图基线，截图服务未启动。
+候选源码0495e808，implementation SHA 49ba18ae614b019ff4dea318a78c4a4ca82b02e03625cf07d996d1e2c7dd592a。本报告不表示已经发行；逐项完成状态见overnight-state-20261204.json和b2-worker-registration-queue-20261205.json。r4仍是已发布截图基线，截图服务未启动。
 
 ## 1.3 组合与流程
 
@@ -14,7 +14,7 @@ A2物理卡2/5，Qwen3.8-27B W8A8，TP2，eager；vLLM 0.26.0+empty、vllm-ascen
 
 五种profile各自启动，不用大配置替代1024登记配置。单项顺序：缺许可负例及清理审计 → 安装验收许可 → 独立基线 → 开启 → 故障请求与测量 → 关闭 → OFF/health完整logits和hidden核对 → 审计归零 → 移除许可。新循环原件与原验收、实际目标和行为指纹组成完整证据链，再生成L3。
 
-普通机制直连vLLM HTTP；持久类2/12/14/21/40经宿主串行入口。日常inject/clean不自动推理，验收和登记仍强制独立恢复校验。控制命令格式沿用r4。
+全部业务请求直连vLLM HTTP；持久类2/12/14/21/40的故障恢复由Worker共同步骤边界协调。日常inject/clean不自动推理，验收和登记仍强制独立恢复校验。控制命令格式沿用r4。
 
 ## 1.4 用例与编号
 
@@ -24,6 +24,6 @@ A2物理卡2/5，Qwen3.8-27B W8A8，TP2，eager；vLLM 0.26.0+empty、vllm-ascen
 
 r4对照使用同一套发布wheel、独立实例，仅配置18.api_half。两个HTTP请求在客户端时间上重叠并完成，clean和审计通过；max_num_seqs=1，因此不能据此证明Worker同一调度帧的多请求能力。直接请求在clean证据中可见，但当时live query未拉取完整Worker回执。原件SHA 7b330899c27240b9d588e01b75f3ba67c0f2db48777fe22426f0caf2550ddbf4，详见r4-concurrency-review-20261204.json。
 
-B.2共享路径验证已完成五种profile。18完成两个重叠HTTP请求；B8另有两个rank的真实混合调度帧证据。row14测试authority只在rank1真实消费后触发失败，两rank按标准恢复结果归B，随后31请求及三循环恢复检查通过。该开关不在产品包内。持久类Worker迁移两次修复仍未通过，按负责人批准方案回宿主入口；未把失败迁移窗口计为通过。
+B.2共享路径验证已完成五种profile。18完成两个重叠HTTP请求；B8另有两个rank的真实混合调度帧证据。row14测试authority只在rank1真实消费后触发失败，两rank按标准恢复结果归B，随后31请求及三循环恢复检查通过。该开关不在产品包内。第三次Worker迁移失败已复核为EngineCore页通知插件声明缺失。12-05补齐测试包后，023cc5a3原产品wheel通过双rank恢复、31请求、三循环及开启期间直连；原件SHA a6d91673d31198d9c2296f28b2e033e1f93a7a2f988c775c9b9062c947bfd716。B.2因此回到单入口；旧退路身份的共享路径和15条最终链仅留作历史，当前新身份49项重新执行。
 
 当前逐项登记结果在完成审查后追加。不能把本段共享路径测试替代49项登记，也不能把A2结果写成A3或TP4资格。

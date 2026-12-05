@@ -1,24 +1,20 @@
 # B.2 发布核对单（候选，尚未冻结）
 
-当前产品源码 `e91dd95e276f6552d6baf9499576d37b639b2407`，implementation SHA256 `742863701fef340f0219ce272bc5c4507a05928c604f689810ce127cf13252f2`。工具提交不替代这一身份。黄区 LATEST 保持原版本，截图服务未启动。
+当前产品源码 `0495e808c9eb652f1af9a66d37675f4f601af7c3`，implementation SHA256 `49ba18ae614b019ff4dea318a78c4a4ca82b02e03625cf07d996d1e2c7dd592a`。工具提交不替代这一身份。黄区 LATEST 保持原版本，截图服务未启动。
 
 | 门禁 | 当前依据 |
 |---|---|
-| 完整 CPU | 922 项，无失败、2 项既有平台跳过；cpu-1796397355985422500.json |
-| 候选安装 | 无设备实际安装、511 文件身份核对通过；install-host-fallback.json |
-| 机制及 Native 字节 | b2-shared-byte-comparison-20261204.json；变更清单只涵盖已批准的接线和控制路径 |
-| 五种配置共享路径 | b2-stage4-review-20261205.json，含 row14 主动失败、31 请求及三循环、文本、B8、8K、视觉、通信 |
-| 49 项当前身份循环 | 进行中，以 b2-registration-queue-20261205.json 和逐项原件为准 |
+| 完整 CPU | 执行921项：919项通过，2项既有平台跳过，无失败；cpu-1796448047442302000.json |
+| 候选安装 | 无设备实际安装、510 文件身份核对通过；install-worker-single.json |
+| 机制及 Native 字节 | b2-worker-shared-byte-comparison-20261205.json；变更清单只涵盖已批准的接线和控制路径 |
+| Worker路径试验 | b2-worker-trial-review-20261205.json；023原产品双rank恢复、31请求、三循环、直连通过；新候选仍须49项 |
+| 49 项当前身份循环 | 进行中，以 b2-worker-registration-queue-20261205.json 和逐项原件为准 |
 | L3、登记及 CFE | 等待逐项完整证据链审查；目前不能授予当前身份资格 |
 | 最终交付包安装、复审、标签 | 等待以上门禁，不按时间跳过 |
 
-## 两种业务入口
+## 单一业务入口
 
-部署完成后读取 `ready.json` 的 `business_routes[机制名]`，使用其中的 `transport` 和 `endpoint`。不要只读取顶层 `business_api` 来决定混合部署的入口。
-
-- 普通机制走 `DIRECT_VLLM_HTTP`，向该 endpoint 的 `/v1/completions` 发送业务请求。
-- 持久类 2、12、14、21、40 走 `HOST_UNIX_PROXY`，endpoint 是宿主 Unix socket。请求经宿主的串行、预算和失败恢复边界进入 vLLM；后端 API 应保持私有，持久注入期间不能绕过宿主。
-- dcat 的 `inject`、`query`、`clean` 命令格式不变；控制 socket 与业务入口分开。
+读取 `ready.json` 的 `inference_transport=DIRECT_VLLM_HTTP` 与 `business_api`。所有机制的业务请求使用该 API，包括持久类；dcat 控制命令仍走控制 socket。不存在持久类专用业务代理入口。
 
 日常 inject/clean 不自动发送恢复校验请求。clean 仍检查排空、字节恢复及资源清零。效果测量独立进行，资格登记必须有完整 logits/hidden 的恢复证据；`canary_exact=null` 不等于已通过逐位恢复。发生恢复未证实时停止接入该实例，不把 FAILED 的故障测试改记通过。
 
@@ -30,4 +26,4 @@
 
 仅有不超过 3 项、已有历史证据且与本次共享路径修改无关的 D 类限制时，允许将这些项明确列为本版不可用。未解决的 C 类缺陷、未决 A/B、身份或恢复缺证均不允许冻结。row40 非有限 logits 是已批准的效果条件，不能仅以此列为不可用。
 
-最终包需要包含三个产品 wheel、可选测量包、未改的 Native、L3 和登记表、CFE、逐项状态与关闭原因、原件 SHA 索引、字节证明、影响分析、双入口手册及最终无设备包检查。标签和 ZIP 使用新名称，原发布文件不覆盖。发布后仍按负责人决定切换黄区 LATEST 和启动截图。
+最终包需要包含三个产品 wheel、可选测量包、未改的 Native、L3 和登记表、CFE、逐项状态与关闭原因、原件 SHA 索引、字节证明、影响分析、单入口手册及最终无设备包检查。标签和 ZIP 使用新名称，原发布文件不覆盖。发布后仍按负责人决定切换黄区 LATEST 和启动截图。
