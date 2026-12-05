@@ -263,7 +263,7 @@ class Runtime:
 
     def bootstrap(self):
         self._identity_current()
-        return dict(rank=self.rank, configure_seconds=self.configure_seconds,
+        return dict(rank=self.rank, mode=self.mode, configure_seconds=self.configure_seconds,
                     recipes=self.catalogue, configured_once=True,
                     installed_dispatchers=len(self.dispatch_hooks), audit=self.audit())
 

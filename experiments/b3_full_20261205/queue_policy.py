@@ -71,6 +71,21 @@ def safe_cleanup(*, active, collect, clean, stop, write):
     return result
 
 
+def rejected_without_state(receipt, audit, members):
+    """A host refusal alone is insufficient: require every Worker to be idle."""
+    if (receipt.get('exit_code') != 4 or receipt.get('state_unchanged') is not True
+            or audit.get('exit_code') != 0):
+        return False
+    rows = audit.get('ranks', [])
+    if (len(rows) != len(members) or any(type(r.get('rank')) is not int for r in rows)
+            or sorted(r['rank'] for r in rows) != sorted(members)):
+        return False
+    keys = ('active_hooks', 'method_pins', 'snapshots', 'pending', 'kv_leases', 'native_regions')
+    return all(r.get('ok') is True and r.get('value', {}).get('owner', 'missing') is None
+               and r['value'].get('recovery_required') is False
+               and all(r['value'].get(k) == 0 for k in keys) for r in rows)
+
+
 class Checkpoints:
     def __init__(self, root, source_manifest_sha256, expected_ranks):
         self.root = Path(root)

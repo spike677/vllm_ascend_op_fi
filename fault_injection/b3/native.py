@@ -15,7 +15,8 @@ def validate_residual_sources(runtime):
     if not layers:raise ValueError('B3_NATIVE_RESIDUAL_DECODER_UNPROVEN')
     for layer in layers:
         for role,obj in (('decoder',layer),('norm',layer.input_layernorm),('norm',layer.post_attention_layernorm)):
-            if runtime._source_sha(inspect.getsourcefile(type(obj)))!=expected[role]:
+            target=obj.forward if role=='decoder' else type(obj)
+            if runtime._source_sha(inspect.getsourcefile(target))!=expected[role]:
                 raise ValueError('B3_NATIVE_RESIDUAL_SOURCE_CHANGED:'+role)
 
 
@@ -44,7 +45,7 @@ def owned_copy(native,target,source):
     # count and the candidate cap are checked before any Native write.
     flat,origin=target.reshape(-1),source.reshape(-1)
     chunk=(1<<20)//target.element_size()
-    if (flat.numel()+chunk-1)//chunk*2>256 or flat.numel()*target.element_size()*2>1<<30:
+    if (flat.numel()+chunk-1)//chunk*2>256 or flat.numel()*target.element_size()*2>64*1024*1024:
         raise ValueError('B3_NATIVE_REGION_BUDGET')
     for start in range(0,flat.numel(),chunk):
         dst=native.acquire(flat[start:start+chunk]);src=native.acquire(origin[start:start+chunk])

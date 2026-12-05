@@ -11,6 +11,15 @@ import sys
 
 def run(root):
     root=Path(root);manifest=json.loads((root/'source-manifest.json').read_bytes())
+    # Ascend's upstream Worker import queries hardware at module import time.
+    # Verify its installation here; execute the real import in the mandatory
+    # device-window preflight before loading the model (never mock the platform).
+    import importlib.util
+    assert importlib.util.find_spec('acl') is not None
+    spec=importlib.util.find_spec('vllm_ascend')
+    assert spec is not None and len(spec.submodule_search_locations)==1
+    worker_path=Path(next(iter(spec.submodule_search_locations)))/'worker/worker.py'
+    assert worker_path.is_file()
     inspected={}
     for name,sha in manifest.items():
         if not name.endswith('.py') or not name.startswith(('fault_injection/b3/','dcatpfi_tools/','src/')):continue
@@ -50,7 +59,9 @@ def run(root):
         '-ldl','-pthread','-o',str(native/'libb3_hccl_quant.so')],check=True)
     result=dict(status='PASSED',source_manifest_sha256=hashlib.sha256((root/'source-manifest.json').read_bytes()).hexdigest(),
         installed=inspected,native={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in native.glob('*.so')},
-        native_npu_verified=False,no_devices=True)
+        native_npu_verified=False,no_devices=True,actual_worker_import=False,
+        actual_worker_import_required_in_a2_preflight=True,
+        upstream_worker_sha256=hashlib.sha256(worker_path.read_bytes()).hexdigest())
     (root/'no-device.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({k:v for k,v in result.items() if k!='installed'}))
 
 

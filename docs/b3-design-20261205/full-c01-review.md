@@ -16,3 +16,7 @@ w10 在注入前因启动脚本清除 CANN 的 Python 路径退出；两个 Work
 待负责人决定：`b3.row17.spatial_padding` 的 padding=15 会使 16×16 patch 输出变为 2×2，与“保持 1×1 网格”冲突。该项在 configure 前拒绝，未自行裁剪或修改参数。其余项继续。
 
 当前进度与窗口以 [任务表](b3-tasks.md) 和 [状态文件](pilot-state.json) 为准。无标签、无 LATEST 切换。
+
+第 3 行首轮仅冷启动第一条的完整 logits 未与恢复值相同。原件显示，注入之前同题第二次运行的前四步已经与恢复值逐位相同；额外两次无注入的同参数请求也一致。因此保留首轮失败，补稳定性对照后单独重测第 3 行，完整检查通过。未修改产品或放宽逐位恢复标准。
+
+Native 来源检查的具体误差：`Qwen3_5DecoderLayer` 定义于 `qwen3_5.py`（SHA `da738a20…`），实际 `forward` 继承自 `Qwen3NextDecoderLayer`，位于已审 `qwen3_next.py`（SHA `b642c10e…`）。检查应针对实际函数，不能将类文件 SHA 与父类函数文件 SHA 比较。该修正只在下一候选中启用，当前 c01 的 20/26 暂不可用。

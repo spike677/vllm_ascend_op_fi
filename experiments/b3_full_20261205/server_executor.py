@@ -13,7 +13,7 @@ import time
 import traceback
 import urllib.error
 import urllib.request
-from queue_policy import Checkpoints,Timing,hang_reason,safe_cleanup
+from queue_policy import Checkpoints,Timing,hang_reason,safe_cleanup,rejected_without_state
 
 
 def write(path,value):
@@ -73,7 +73,9 @@ class Executor:
     def cli(self,path,label,verb,name):
         self.begin(label,{'inject':'enable','clean':'clean','query':'status','show':'inspect','list':'list'}[verb])
         start=time.monotonic()
-        command=['docker','exec','-e','DCAT_B3_OPERATIONS=/evidence/cli-operations',self.container,'dcat-b3',verb+' '+name]
+        command=['docker','exec','-e','DCAT_B3_OPERATIONS=/evidence/cli-operations',self.container,
+                 'python','-m','dcatpfi_tools.dcat_compat',verb+' '+name,
+                 '--cfe','/evidence/b3.cfe','--registry-cli','dcatpfi-b3-registry']
         completed=subprocess.run(command,capture_output=True,text=True,timeout=180)
         (path/(label+'.stdout')).write_text(completed.stdout);(path/(label+'.stderr')).write_text(completed.stderr)
         candidates=[line[len('JSON_FILE='):] for line in completed.stdout.splitlines() if line.startswith('JSON_FILE=')]
@@ -85,6 +87,10 @@ class Executor:
                                       original=str(receipt),sha256=hashlib.sha256(receipt.read_bytes()).hexdigest()))
         self.end()
         if completed.returncode!=result['exit_code'] or completed.returncode!=0:
+            if verb=='inject' and completed.returncode==result['exit_code']==4 and result.get('state_unchanged') is True:
+                audit=self.control_call(path,label+'-refusal-audit','audit')
+                if rejected_without_state(result,audit,self.plan['members']):
+                    self.state['active']=False;self.save()
             raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])
         return result
 
@@ -124,6 +130,14 @@ class Executor:
         name=item['name'];path=self.output/name.replace('.','_');path.mkdir()
         self.state.update(item=name,active=False);self.save()
         self.cli(path,'show','show',name)
+        warm=path/'uninjected-stability';warm.mkdir()
+        prompt='<|im_start|>user\n'+item.get('prefix','')+self.plan['questions'][0]+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+        priming=self.generate(warm,'cold',prompt,4,item.get('temperature',0))
+        stable=[self.generate(warm,'repeat'+str(i),prompt,4,item.get('temperature',0)) for i in range(2)]
+        write(warm/'review.json',dict(cold=priming,repeats=stable,no_injection=True))
+        if any(r['nonfinite'] for r in [priming,*stable]):raise ValueError('WARMUP_NONFINITE')
+        if stable[0]['hashes']!=stable[1]['hashes'] or stable[0]['choices']!=stable[1]['choices']:
+            raise ValueError('UNINJECTED_BASELINE_UNSTABLE')
         baseline=self.stage(path,'baseline',item)
         if any(r['nonfinite'] for r in baseline):raise ValueError('BASELINE_NONFINITE')
         self.state['active']=None;self.save()

@@ -62,6 +62,8 @@ class Control:
             if self.catalogue is None:
                 started=time.monotonic();rows=await self.rpc('bootstrap',{})
                 if not checked(rows,self.members):raise RuntimeError('B3_BATCH_CONFIGURE_FAILED')
+                if any(r['value'].get('mode')!=self.mode for r in rows):
+                    raise RuntimeError('B3_STARTUP_MODE_RANK_MISMATCH')
                 sets=[set(r['value']['recipes']) for r in rows]
                 if any(names!=sets[0] for names in sets) or len(sets[0])!=67:
                     raise RuntimeError('B3_COMPLETE_CATALOGUE_RANK_MISMATCH')

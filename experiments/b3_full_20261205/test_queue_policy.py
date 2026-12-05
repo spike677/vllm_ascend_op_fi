@@ -1,10 +1,22 @@
 import tempfile
 import unittest
 from pathlib import Path
-from queue_policy import Timing, hang_reason, safe_cleanup, Checkpoints
+from queue_policy import Timing, hang_reason, safe_cleanup, Checkpoints, rejected_without_state
+import copy
 
 
 class QueueTests(unittest.TestCase):
+    def test_refusal_needs_complete_zero_state_before_skipping_clean(self):
+        receipt=dict(exit_code=4,state_unchanged=True)
+        value=dict(owner=None,recovery_required=False,active_hooks=0,method_pins=0,snapshots=0,pending=0,kv_leases=0,native_regions=0)
+        audit=dict(exit_code=0,ranks=[dict(rank=r,ok=True,value=copy.deepcopy(value)) for r in (0,1)])
+        self.assertTrue(rejected_without_state(receipt,audit,[0,1]))
+        for key,val in (('owner','foreign'),('snapshots',1),('recovery_required',True)):
+            bad=copy.deepcopy(audit);bad['ranks'][1]['value'][key]=val
+            self.assertFalse(rejected_without_state(receipt,bad,[0,1]))
+        self.assertFalse(rejected_without_state(receipt,dict(exit_code=0,ranks=audit['ranks'][:1]),[0,1]))
+        self.assertFalse(rejected_without_state(dict(exit_code=5,state_unchanged=True),audit,[0,1]))
+
     def setUp(self):
         self.timing = Timing(2, {'inject': .1, 'clean': 1}, 10, {'window': 'measured'})
 

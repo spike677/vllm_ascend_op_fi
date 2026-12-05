@@ -10,7 +10,7 @@ class Backend:
     def __init__(self,members=(8,10,12,14)):
         self.members=members;self.calls=[];self.owners={r:None for r in members}
         self.reject=set();self.timeout=False;self.missing=False
-        self.pauses=self.resumes=0;self.pause_error=None
+        self.pauses=self.resumes=0;self.pause_error=None;self.modes={r:'daily' for r in members}
     async def pause(self):
         self.pauses+=1
         if self.pause_error:raise self.pause_error
@@ -22,7 +22,7 @@ class Backend:
         for rank in self.members:
             ok=True
             if action=='bootstrap':
-                value={'recipes':{n:dict(supported=True,recipe=recipe(n)[0],recipe_sha256=recipe(n)[1]) for n in RECIPES}}
+                value={'mode':self.modes[rank],'recipes':{n:dict(supported=True,recipe=recipe(n)[0],recipe_sha256=recipe(n)[1]) for n in RECIPES}}
             elif action=='enable':
                 ok=rank not in self.reject and self.owners[rank] is None
                 if ok:self.owners[rank]=payload['owner']
@@ -37,6 +37,11 @@ class Backend:
 
 
 class ControlTests(unittest.IsolatedAsyncioTestCase):
+    async def test_mixed_modes_refused_before_cached_bootstrap_or_enable(self):
+        b=Backend();b.modes[10]='acceptance';c=b.control()
+        with self.assertRaisesRegex(RuntimeError,'MODE_RANK_MISMATCH'):await c.command('list')
+        self.assertIsNone(c.catalogue);self.assertNotIn('enable',b.calls)
+
     async def test_bootstrap_cached_and_two_modes(self):
         b=Backend();c=b.control()
         await asyncio.gather(c.command('list'),c.command('list'))

@@ -1,0 +1,60 @@
+"""Import compact, SHA-indexed server receipts without inventing qualification."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+from update_tasks import update
+
+HERE=Path(__file__).resolve().parent
+
+
+def sync(window):
+    if not window.startswith('w') or not window[1:].isdigit():raise ValueError('WINDOW_NAME')
+    code='''import json,pathlib,hashlib,datetime
+root=pathlib.Path('/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows')/WINDOW
+result=dict(window=WINDOW,root=str(root),fetched_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),items=[])
+for name in ('window-state.json','executor-state.json'):
+ if (root/name).exists():result[name]=json.loads((root/name).read_bytes())
+for path in sorted(root.glob('text-representatives-*/b3_*/review.json'))+sorted(root.glob('text-representatives-*/generic_*/review.json')):
+ folder=path.parent
+ row=dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),review=json.loads(path.read_bytes()),name=folder.name)
+ for label in ('inject','clean'):
+  p=folder/(label+'.json')
+  if p.exists():
+   value=json.loads(p.read_bytes());row[label]=dict(wall_seconds=value['seconds'],control_seconds=value['response'].get('elapsed_seconds'))
+ for stage in ('baseline','fault','restored'):
+  p=folder/stage/'summary.json'
+  if p.exists():
+   rows=json.loads(p.read_bytes());seconds=sum(r['seconds'] for r in rows)
+   rates=[r['tokens_per_second'] for r in rows if r['tokens_per_second'] is not None]
+   row[stage]=dict(seconds=seconds,tokens_per_second=sum(rates)/len(rates) if rates else None)
+ result['items'].append(row)
+print(json.dumps(result))
+'''.replace('WINDOW',repr(window))
+    completed=subprocess.run(['ssh','npu-dual','/root/miniconda3/bin/python','-S','-'],input=code.encode(),capture_output=True,check=True)
+    receipt=json.loads(completed.stdout);path=HERE/('a2-'+window+'-progress.json')
+    path.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    state=json.loads((HERE/'pilot-state.json').read_bytes());remote=receipt['window-state.json']
+    state['active_window']=dict(root=receipt['root'],phase=remote['phase'],source_manifest_sha256=remote['source_manifest_sha256'])
+    state['card_release_confirmed']=remote.get('isolation_removed',False)
+    execution=receipt.get('executor-state.json',{})
+    state['current_activity']=execution
+    for row in receipt['items']:
+        task=next((t for t in state['tasks'] if t['name'].replace('.','_')==row['name']),None)
+        if task is None:continue
+        task.setdefault('candidate_runs',{})[row['path']]=dict(status=row['review']['status'],sha256=row['sha256'])
+        task['evidence']=list(dict.fromkeys(task['evidence']+[path.name]))
+        if row['review']['status']=='PASSED':
+            task.update(status='代表项实测通过',implementation_scope=('c01 候选 CLI；' if window=='w11' else '候选 CFE 前端链；')+'日常模式、未取得验收资格',blocked_reason='',
+                result=dict(effect='短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零',
+                    inject_seconds=row['inject']['wall_seconds'],clean_seconds=row['clean']['wall_seconds'],
+                    inject_control_seconds=row['inject']['control_seconds'],clean_control_seconds=row['clean']['control_seconds'],
+                    measurement_enabled=True,baseline_tokens_per_second=row['baseline']['tokens_per_second'],fault_tokens_per_second=row['fault']['tokens_per_second']))
+    state['stage']='FULL_CANDIDATE_A2_'+execution.get('phase','STARTING')
+    (HERE/'pilot-state.json').write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf8');update()
+    print(json.dumps(dict(window=window,phase=execution.get('phase'),item=execution.get('item'),
+                         completed=execution.get('completed',[]),review_count=len(receipt['items'])),ensure_ascii=False))
+
+
+if __name__=='__main__':sync(sys.argv[1])

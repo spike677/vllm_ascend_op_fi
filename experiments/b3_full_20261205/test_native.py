@@ -1,7 +1,8 @@
 import types
 import unittest
+from unittest.mock import patch
 import torch
-from fault_injection.b3.native import ResidualMode,KVTail,owned_copy
+from fault_injection.b3.native import ResidualMode,KVTail,owned_copy,validate_residual_sources
 from fault_injection.b3.quant import QuantMode
 from test_quant import dynamic_quant,qmm
 
@@ -41,6 +42,24 @@ def runtime():
 
 
 class NativeProtocolTests(unittest.TestCase):
+    def test_decoder_validates_actual_patched_forward_not_defining_class(self):
+        class Norm:pass
+        class Decoder:
+            def forward(self):pass
+        layer=Decoder();layer.input_layernorm=Norm();layer.post_attention_layernorm=Norm()
+        paths=[]
+        def source(obj):
+            paths.append(obj)
+            return 'forward' if getattr(obj,'__self__',None) is layer else 'norm'
+        hashes={'forward':'b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b',
+                'norm':'b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755'}
+        r=types.SimpleNamespace(model_device=types.SimpleNamespace(type='npu'),modules={'layer':layer},_source_sha=hashes.__getitem__)
+        with patch('fault_injection.b3.native.inspect.getsourcefile',source):validate_residual_sources(r)
+        self.assertIs(paths[0].__self__,layer)
+        hashes['forward']='different'
+        with patch('fault_injection.b3.native.inspect.getsourcefile',source):
+            with self.assertRaisesRegex(ValueError,'SOURCE_CHANGED:decoder'):validate_residual_sources(r)
+
     def test_real_residual_consumer_full_row_and_shape_failure_before_write(self):
         r=runtime();x=torch.ones((2,8),dtype=torch.bfloat16);residual=x*2;source=x[-1:]*9
         before=residual.clone()
