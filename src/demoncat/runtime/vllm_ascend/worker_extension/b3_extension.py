@@ -1,0 +1,56 @@
+"""Additive B.3 candidate extension; mode and authority are fixed at startup."""
+import os
+
+
+class B3Extension:
+    def _b3_runtime(self):
+        if os.environ.get('DCAT_B3_AUTHORITY')!='dedicated-candidate':
+            raise ValueError('B3_STARTUP_AUTHORITY_REQUIRED')
+        if not hasattr(self,'_b3_candidate'):
+            from fault_injection.b3.runtime import Runtime
+            mode=os.environ.get('DCAT_B3_MODE','daily')
+            if mode=='acceptance' and os.environ.get('DCAT_B3_ACCEPTANCE_AUTHORITY')!='evidence-only':
+                raise ValueError('B3_ACCEPTANCE_AUTHORITY_REQUIRED')
+            self._b3_candidate=Runtime(self,mode=mode)
+        return self._b3_candidate
+
+    def demoncat_b3_page(self,action,payload):
+        runtime=self._b3_runtime()
+        if os.environ.get('DCAT_B3_KV_ENGINE')!='1':raise ValueError('B3_ENGINE_PAGE_AUTHORITY_REQUIRED')
+        try:return runtime.page_notice(action,payload)
+        except Exception:
+            runtime.quarantined=True
+            raise
+
+    def demoncat_b3(self,action,payload=None):
+        payload=payload or {}
+        if action=='group':
+            from fault_injection.b3.group import actual_group
+            group,_=actual_group(self)
+            return dict(ok=True,rank=group.rank,value=dict(members=list(group.members),local_rank=group.local_rank))
+        runtime=self._b3_runtime()
+        try:
+            if action=='bootstrap':value=runtime.bootstrap()
+            elif action=='enable':
+                if set(payload)!={'name','owner','generation'}:raise ValueError('B3_FIXED_RECIPE_ONLY')
+                value=runtime.enable(payload['name'],payload['owner'],payload['generation'])
+            elif action=='clean':value=runtime.clean(payload['owner'],payload['generation'])
+            elif action=='rollback_if_owner':
+                if runtime.owner!=payload['owner']:
+                    value=dict(rank=runtime.rank,unchanged=True,foreign_owner=runtime.owner is not None,
+                               recovery_required=runtime.quarantined,audit=runtime.audit())
+                else:value=runtime.clean(payload['owner'],payload['generation'])
+            elif action=='quarantine':
+                runtime.quarantined=True;runtime.failure=runtime.failure or payload['reason'];value=runtime.audit()
+            elif action=='status':value=runtime.status()
+            elif action=='audit':value=runtime.audit()
+            elif action=='evidence':value=runtime.evidence(payload.get('request_id'))
+            elif action=='measurement':
+                if set(payload)!={'enabled'} or type(payload['enabled']) is not bool:raise ValueError('B3_MEASUREMENT_BOOLEAN_REQUIRED')
+                runtime.measurement=payload['enabled'];runtime.logits.clear()
+                value=dict(rank=runtime.rank,measurement=runtime.measurement)
+            else:raise ValueError('B3_UNKNOWN_CONTROL')
+            return dict(ok=True,rank=runtime.rank,value=value)
+        except Exception as error:
+            if action=='clean':runtime.quarantined=True
+            return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())

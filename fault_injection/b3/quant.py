@@ -26,6 +26,7 @@ class QuantMode(TorchDispatchMode):
     def __init__(self,runtime,site,source):
         super().__init__();self.r=runtime;self.site=site;self.source=source
         self.pair=None;self.calls=0
+        self.native_applied=False
 
     def failed(self,code):
         self.r.failure=self.r.failure or code
@@ -36,7 +37,28 @@ class QuantMode(TorchDispatchMode):
         values={field.name:value for field,value in zip(func._schema.arguments,args)};values.update(kwargs)
         handler=self.r.recipe['handler'];index=self.r.indices[self.site]
         if name=='npu_dynamic_quant':
+            pairs=[];saved=None
+            if handler=='input_buffer_swap':
+                from .native import owned_copy
+                parents=[n for n in self.r.native_residuals if self.site.startswith(n+'.')]
+                residual=self.r.native_residuals[parents[0]] if len(parents)==1 else None
+                if len(self.r.request_ids)!=1:
+                    self.r.skipped_multi_request_frames+=1
+                elif (not isinstance(residual,torch.Tensor) or residual.shape!=self.source.shape or
+                        residual.dtype!=self.source.dtype or not residual.is_contiguous() or not self.source.is_contiguous() or
+                        residual.untyped_storage().data_ptr()==self.source.untyped_storage().data_ptr()):
+                    self.failed('B3_NATIVE_FULL_RESIDUAL_INPUT_MAPPING_UNPROVEN')
+                else:
+                    with _disable_current_modes():
+                        saved=self.source.clone();pairs=owned_copy(self.r.native,self.source,residual)
+                        self.native_applied=True
             result=func(*args,**kwargs)
+            if pairs:
+                from .native import complete_copy
+                with _disable_current_modes():
+                    complete_copy(self.r.native,pairs)
+                    restored=(saved.view(torch.int16)==self.source.view(torch.int16)).all()
+                    self.r.counts[index,2].add_((~restored).to(torch.int64))
             with _disable_current_modes():
                 if self.pair is not None or not same(values.get('x',args[0] if args else None),self.source):
                     self.failed('B3_DYNAMIC_QUANT_SOURCE_JOIN_FAILED');return result
@@ -63,6 +85,7 @@ class QuantMode(TorchDispatchMode):
             result=func(*actual_args,**actual_kwargs)
             with _disable_current_modes():
                 self.calls+=1
+                if handler=='input_buffer_swap' and not self.native_applied:return result
                 if handler=='batch' and len(self.r.request_ids)<2:return result
                 self.r.counts[index,0].add_(1)
                 if handler=='accumulation_range':
@@ -85,7 +108,7 @@ def install(runtime):
     sites={}
     for name,pairs in runtime.target_cache.items():
         definition=runtime.catalogue[name]['recipe']
-        if definition['kind'] in ('quant','input'):
+        if definition['kind'] in ('quant','input','native_input'):
             sites.update(pairs)
     seen=set()
     for site,module in sites.items():
@@ -99,7 +122,7 @@ def install(runtime):
         original=scheme.apply
         def apply(layer,x,*args,_site=site,_module=module,_original=original,**kwargs):
             r=runtime
-            if r.owner is None or _site not in r.indices or r.recipe['kind'] not in ('quant','input'):
+            if r.owner is None or _site not in r.indices or r.recipe['kind'] not in ('quant','input','native_input'):
                 return _original(layer,x,*args,**kwargs)
             if layer is not _module:raise ValueError('B3_QUANT_MODULE_IDENTITY_CHANGED')
             if r.recipe['kind']=='input':

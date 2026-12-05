@@ -39,8 +39,9 @@ class Model(torch.nn.Module):
 
 
 class Runner:
-    def __init__(self):self.model=Model()
+    def __init__(self):self.model=Model();self.input_batch=types.SimpleNamespace(req_ids=[])
     def execute_model(self,scheduler):
+        self.input_batch.req_ids=list(scheduler.num_scheduled_tokens)
         return self.model.compute_logits(self.model(torch.ones((len(scheduler.num_scheduled_tokens),8),dtype=torch.bfloat16)))
 
 
@@ -63,6 +64,16 @@ class RuntimeCandidateTests(unittest.TestCase):
             runtime.clean('one',1)
             self.assertTrue(torch.equal(runtime.runner.execute_model(scheduler),baseline))
             self.assertEqual(runtime.audit()['active_hooks'],0)
+
+    def test_logits_join_uses_actual_batch_order_and_strict_request_prefix(self):
+        r=self.make(members=(2,5));r.request_ids=['cmpl-a','cmpl-b']
+        r.runner.input_batch.req_ids=['cmpl-b','cmpl-a']
+        values=torch.ones(2,8);values[0,0]=float('nan')
+        r.model.compute_logits(values)
+        self.assertEqual(r.evidence('cmpl-b')['requests']['cmpl-b'][0]['nan'],1)
+        self.assertEqual(r.evidence('cmpl-a')['requests']['cmpl-a'][0]['nan'],0)
+        self.assertEqual(r.evidence('cmpl')['requests'].keys(),{'cmpl-a','cmpl-b'})
+        self.assertEqual(r.evidence('cmpl-aa')['requests'],{})
 
     def test_catalogue_is_67_explicit_names_and_no_pending_enable(self):
         r=self.make()

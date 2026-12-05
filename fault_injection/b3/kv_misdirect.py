@@ -1,0 +1,52 @@
+"""Request-owned K/V wrong destination; retain old source, honor later writers."""
+import torch
+
+
+def select_destination(notice,source,held,block_size,relation):
+    allocation=notice['allocation_block_size']
+    pages=[page for group,page in notice['pages'] if group==notice['group_id']]
+    last=notice['token_start']+notice['token_count']-1
+    for position in range(last):
+        slot=pages[position//allocation]*allocation+position%allocation
+        match=(slot//block_size==source//block_size) if relation=='in_block' else (slot//block_size!=source//block_size)
+        if match and slot not in held and slot!=source:return slot
+    return None
+
+
+def call(runtime,site,impl,notice,expected,mapping_valid,binding,original):
+    r=runtime;index=r.indices[site];key,value=impl.key_cache,impl.value_cache
+    if key is None or value is None or key.shape!=value.shape or not key.is_contiguous() or not value.is_contiguous():
+        raise ValueError('B3_MISDIRECT_KV_LAYOUT')
+    ledger=r.kv_ledger;rid=notice['request_id']
+    for suffix in ('','/value'):
+        ledger.supersede_by_legal_writer(site+suffix,notice,expected)
+    held=set()
+    for suffix in ('','/value'):
+        held.update(ledger.entries.get((site+suffix,rid),{}).get('slots',()))
+    source=expected[-1]
+    destination=select_destination(notice,source,held,key.shape[1],r.recipe['block_relation'])
+    if destination is None:
+        r.skipped_no_destination=getattr(r,'skipped_no_destination',0)+1
+        return original(*binding.args,**binding.kwargs)
+    pair=[source,destination]
+    size=4*key.shape[-2]*key.shape[-1]*key.element_size()
+    if ledger.bytes+size>ledger.budget:raise ValueError('B3_KV_NEW_SLOT_BUDGET')
+    kflat,vflat=key.view(-1,*key.shape[-2:]),value.view(-1,*value.shape[-2:])
+    old_k,old_v=kflat[source].clone(),vflat[source].clone()
+    output=original(*binding.args,**binding.kwargs)
+    intended_k,intended_v=kflat[source].clone(),vflat[source].clone()
+    count=notice['token_count']
+    actual_k=binding.arguments['key'][:count].reshape(count,*key.shape[-2:])[-1]
+    actual_v=binding.arguments['value'][:count].reshape(count,*value.shape[-2:])[-1]
+    valid=(mapping_valid & (intended_k.view(torch.int16)==actual_k.view(torch.int16)).all() &
+           (intended_v.view(torch.int16)==actual_v.view(torch.int16)).all())
+    # Back up the real producer's completed source/destination values, not
+    # obsolete bytes from before its legitimate cache write.
+    ledger.capture(site,key,pair,notice,valid)
+    ledger.capture(site+'/value',value,pair,notice,valid)
+    for flat,old,intended in ((kflat,old_k,intended_k),(vflat,old_v,intended_v)):
+        flat[source].copy_(torch.where(valid,old,flat[source]))
+        flat[destination].copy_(torch.where(valid,intended,flat[destination]))
+    r.counts[index,0].add_(valid.to(torch.int64));r.counts[index,2].add_((~valid).to(torch.int64))
+    r.call_ordinals[index]+=1
+    return output

@@ -36,6 +36,10 @@ class QueueTests(unittest.TestCase):
         result = safe_cleanup(active=True, collect=collect, clean=lambda: {}, stop=stop, write=write)
         self.assertEqual(events, ['diagnostics', 'stop', 'pause'])
         self.assertEqual(result['recovery'], 'UNPROVEN')
+        events.clear()
+        result = safe_cleanup(active=None, collect=collect, clean=lambda: {}, stop=stop, write=write)
+        self.assertEqual(events, ['diagnostics', 'stop', 'pause'])
+        self.assertEqual(result['recovery'], 'UNPROVEN')
 
     def test_checkpoint_identity_sha_and_two_repairs(self):
         with tempfile.TemporaryDirectory() as root:

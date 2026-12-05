@@ -1,5 +1,5 @@
 {
-  "stage": "FULL_IMPLEMENTATION_CPU",
+  "stage": "FULL_CANDIDATE_A2_STARTING",
   "authority_attachment": "33edddb3-33e7-4f64-abd9-563f35b99f45",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -11,11 +11,20 @@
   ],
   "cpu_tests": 44,
   "a2_completed": false,
-  "card_release_confirmed": true,
+  "card_release_confirmed": false,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
-  "active_window": {},
+  "active_window": {
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11",
+    "container": "dcat-b3-full-c01-w11-20261206",
+    "cards": [
+      2,
+      5
+    ],
+    "max_seconds": 7200,
+    "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
+  },
   "published": false,
-  "updated_utc": "2026-12-05T16:26:43.927777+00:00",
+  "updated_utc": "2026-12-05T17:04:21.369559+00:00",
   "no_device": "PASSED",
   "source_manifest_sha256": "5837b1fad1f059579ee36cca9f00224744b276b072c753d7da816bceed8932a6",
   "remote_upload_authorized": true,
@@ -50,7 +59,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "补采样、Native、KV错写、通信与视觉接线；完整CPU后开启文本候选窗口；不自动冻结",
+  "next_step": "候选服务就绪后按3、14、23、9、22、26、19、28、40、41顺序验证；每项断点、失败暂停定位",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -92,6 +101,12 @@
       "status": "FIVE_PILOT_EFFECT_RECOVERY_NLL_COMPLETE",
       "isolation_removed": true,
       "originals_sha256": "1027947e91ba87a5e62775fffb4dc8b8d744e304a2c532fccb328173fc02810b"
+    },
+    {
+      "window": "w10",
+      "status": "STARTUP_CONFIGURATION_FAILED_BEFORE_INJECTION",
+      "reason": "CANN set_env后清空PYTHONPATH误删acl路径；w11改为先清空再source；产品wheel不变",
+      "isolation_removed": true
     }
   ],
   "total_library_recipes": 47,
@@ -476,11 +491,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实base/view/writer链私有detach、原base未写入、OFF恢复CPU；实机待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F20"
     },
@@ -492,11 +509,13 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F21"
     },
@@ -508,11 +527,14 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "阻塞",
+      "implementation_scope": "真实Conv3d CPU确认参数/网格冲突；configure写前拒绝",
       "result": {},
-      "blocked_reason": "",
-      "evidence": [],
+      "blocked_reason": "padding15导致2×2，批准范围要求1×1；待负责人决定，不自行裁剪或改参数",
+      "evidence": [
+        "full-cpu-progress.json",
+        "../../experiments/b3_full_20261205/test_vision.py"
+      ],
       "screenshot_ready": false,
       "id": "F22"
     },
@@ -524,11 +546,13 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F23"
     },
@@ -585,11 +609,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "现有Native ABI整区域copy与真实DynamicQuant→QMM协议CPU；合法全形状映射待A2核对",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F26"
     },
@@ -603,11 +629,13 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F27"
     },
@@ -700,11 +728,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "现有Native ABI、FIA→末行residual真消费者协议CPU；整行形状待A2核对",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F32"
     },
@@ -806,11 +836,13 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F38"
     },
@@ -822,11 +854,13 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F39"
     },
@@ -856,11 +890,13 @@
       "group": "通信",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实TP组入口私有INT2、缺rank写前拒绝CPU；A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F41"
     },
@@ -872,11 +908,13 @@
       "group": "通信",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "独立B3 HCCL C++ INT2源码与路由；未编译/未实机",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F42"
     },
@@ -906,11 +944,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "源旧字节/目的新K/V、真实writer后快照、后续合法写入优先CPU；A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F44"
     },
@@ -922,11 +962,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "自有双页错写、source/destination恢复与范围负例CPU；A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F45"
     },
@@ -938,11 +980,13 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "现有Native opcode5、每head尾32列真实paged消费者与恢复协议CPU；A2待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F46"
     },
@@ -954,11 +998,13 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "未开始",
-      "implementation_scope": "",
+      "status": "已实现",
+      "implementation_scope": "真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测",
       "result": {},
       "blocked_reason": "",
-      "evidence": [],
+      "evidence": [
+        "full-cpu-progress.json"
+      ],
       "screenshot_ready": false,
       "id": "F47"
     },
@@ -1338,11 +1384,11 @@
       "kind": "framework",
       "screenshot": "否",
       "status": "CPU 通过",
-      "implementation_scope": "试点缓存与身份变化拒绝通过；完整CLI待补",
+      "implementation_scope": "完整候选控制入口：单次缓存、启动模式、并发入口/取消排空、部分rank拒绝与暂停归属CPU；A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "b3-plan.md"
+        "full-cpu-progress.json"
       ],
       "screenshot_ready": false
     },
@@ -1353,12 +1399,12 @@
       "group": "框架",
       "kind": "framework",
       "screenshot": "否",
-      "status": "已实现",
-      "implementation_scope": "日常试点；正式验收证据模式待接入",
+      "status": "CPU 通过",
+      "implementation_scope": "完整候选控制入口：单次缓存、启动模式、并发入口/取消排空、部分rank拒绝与暂停归属CPU；A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "b3-plan.md"
+        "full-cpu-progress.json"
       ],
       "screenshot_ready": false
     },
@@ -1402,12 +1448,12 @@
       "group": "框架",
       "kind": "framework",
       "screenshot": "否",
-      "status": "未开始",
-      "implementation_scope": "当前试点串行；B8与多请求跳过待补",
+      "status": "CPU 通过",
+      "implementation_scope": "完整候选控制入口：单次缓存、启动模式、并发入口/取消排空、部分rank拒绝与暂停归属CPU；A2待测",
       "result": {},
       "blocked_reason": "",
       "evidence": [
-        "b3-plan.md"
+        "full-cpu-progress.json"
       ],
       "screenshot_ready": false
     },
@@ -1430,9 +1476,9 @@
   ],
   "task_counts": {
     "代表项实测通过": 7,
-    "已实现": 29,
-    "未开始": 16,
-    "CPU 通过": 24
+    "已实现": 42,
+    "阻塞": 1,
+    "CPU 通过": 26
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
@@ -1459,40 +1505,81 @@
   },
   "candidate_cpu": {
     "status": "PASSED",
-    "tests": 34,
+    "tests": 57,
     "errors": 0,
     "failures": 0,
-    "seconds": 2.063000000009197,
+    "seconds": 2.077999999994063,
     "files": {
-      "experiments/b3_full_20261205/queue_policy.py": "b9b9d39722fa3ae66d564e6961e76d78d5d8c3d28b9b4bd1a44a2207eb46f1bb",
-      "experiments/b3_full_20261205/run_cpu.py": "9cfdbeb6cda5df0c142865dac55e8738461434764b96fd671122a4f91c58b3f4",
+      "dcatpfi_tools/b3_cli.py": "59b86138cf25ded77b96543538c6d89d0d142bf323b1a338f19959fc7b8768c8",
+      "dcatpfi_tools/b3_control.py": "b21d622e504967dcfbf0d05e58774b6e8f747f81f57f82ba3aadd5c6edd16d62",
+      "dcatpfi_tools/b3_serve.py": "53db37d424404dec35398d07a5ef72dd3fa1815e0da2e72cfd3a73b089b75ef6",
+      "experiments/b3_full_20261205/no_device.py": "10c2c8fd1a2fecf296dea4a86eecec26fb0a70eb479586b1e67c58d524bb3fa2",
+      "experiments/b3_full_20261205/prepare.py": "e1345dcf2567296d7b054baa4a13c1442469b1f22797032f964f42f10093d6e5",
+      "experiments/b3_full_20261205/queue_policy.py": "b4bb673372ad19015090a515fc41b76872c3c9d6e50b927284ca4d7d81df864a",
+      "experiments/b3_full_20261205/run_cpu.py": "4a1bc19a045bdcddc326a7a8da51bb439b4ccc2c87f68f14d63fc4276937cbaf",
+      "experiments/b3_full_20261205/test_alias.py": "ea170b210aeef169e9d263e368bc39a064606e96f3acbda24548ce23f3f63d93",
+      "experiments/b3_full_20261205/test_cli.py": "412931221f185079499de5ebcce4c292107e0c955c0d2383433de9f929ac3d83",
+      "experiments/b3_full_20261205/test_communication.py": "2b0c49fdf2942280f576ecb13307d800ced6fa148823a9ccddc596c7c12ad1d2",
+      "experiments/b3_full_20261205/test_control.py": "80db4b11dd5c4d563227e86b7ebfe466a34dc13f67e1b64ffcc44ee2748cd503",
       "experiments/b3_full_20261205/test_generic.py": "755eb061f9a109d0f833face6e0848b97813ff9ff9cd98b149f4a5bc505bb4e6",
       "experiments/b3_full_20261205/test_group.py": "5f0d08bc504395ed81016291a9c3014644f4db93d90edfb378ff82debdc42e48",
+      "experiments/b3_full_20261205/test_kv_misdirect.py": "3f3cbb95c57ae5173882a979e3d7f5df92c81dee206bca0d3e3fb5f840f704d0",
+      "experiments/b3_full_20261205/test_native.py": "687a043645ebfa47b64de14986c2c392da1d473f139f3a0222fb6fa74b4866f0",
       "experiments/b3_full_20261205/test_quant.py": "269adcc9e309a00594d3ac5823792183ffbb5f4b1af201e7c8d124edb728c6c0",
       "experiments/b3_full_20261205/test_queue_policy.py": "a46c8886dd5a584f17e48996a67cf7716adde4d7a0c26a40f5f3615ed396bd2d",
       "experiments/b3_full_20261205/test_reductions.py": "91160214150b2be626b67bead837da979e754ac0701c8a923b5233350dd7b770",
       "experiments/b3_full_20261205/test_rope.py": "2b14a86d1cbd46db1469995a77428bfb57562b8ff8a033986bc9a10c064259f3",
-      "experiments/b3_full_20261205/test_runtime_candidate.py": "ba3cb6552827ed34249f8e76f4c93d98687bd1621bc3d3bb248d19cb0205f5be",
+      "experiments/b3_full_20261205/test_runtime_candidate.py": "0579d2aba7aa3ad28a1af80fe8024f67695f8336fc2252e7808c9032becdeba4",
       "experiments/b3_full_20261205/test_sampling.py": "c2fdbf7c65a888253908734ceac8aa29330b90eb5f5622210f810ae205cbfc3f",
+      "experiments/b3_full_20261205/test_vision.py": "fcd3a687ea3da578238b80bca3f1671f98d18cf4b7822cd5e53fcbfa225c7f6f",
       "experiments/b3_full_20261205/test_weights.py": "c0dcba18c0fbd0d7f773f43c1a71d06da726c54a25670c9048ebbd2651eccbc2",
       "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+      "fault_injection/b3/alias.py": "994bb0a25fe579272f9279ec4e5d1ef0097c757f9d7e7adf92e4e24cae73108c",
       "fault_injection/b3/attention.py": "424070b75f8c3478d3596ade1be03faa12a4887700658e83d82940941b98206a",
-      "fault_injection/b3/catalogue.py": "0ae724c2f0fb524d0ffa31b73d2e440ca08e9f98d3fde5f633a292587efb11f2",
+      "fault_injection/b3/catalogue.py": "134e1d599719a5efa097bfa6cb2d73850be24cd12198f1d1c83118c15fa2cdd0",
+      "fault_injection/b3/communication.py": "7ef0fa59989a7d935fe079c0dbeeecbc080b868fa0ec71b248e6f87257fd835d",
       "fault_injection/b3/generic.py": "978791a829e88beea67e06e0a396505383aa844717f6cc77edb64abb57acc93b",
       "fault_injection/b3/group.py": "1557bcb015d5a33a310cb1532625a509896bc2274768d0a92cef9ecbaf307266",
+      "fault_injection/b3/hccl_quant.cpp": "c3ffe10ccd34bbd7cf4a61d605aed975a0f2fb6bb298d0c0434dedbf265e3a5f",
+      "fault_injection/b3/kv_misdirect.py": "5ba6ce346f9e0e8c7458dbf51041577ea094b9e9606dde3daf819311eed4aec1",
       "fault_injection/b3/matmul.py": "e6a1dd1636a1d0f3f8e941eb0ee84ee5d7a90b8a84f9247b29d0d39e177393ac",
+      "fault_injection/b3/native.py": "4a3f9efca77e5b011c081bbf610a5fe374fada8ed5104e7805cd115c3b902c1c",
       "fault_injection/b3/primitives.py": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
-      "fault_injection/b3/quant.py": "035581fad4f6aa9fe83f4ec459b547e40bd0e1344b113e8d28b156de741c142e",
-      "fault_injection/b3/recipes.py": "c78574046118d57fc1d9f5fee25b39c3bc05d35343bd4681c053bf8b168ae167",
+      "fault_injection/b3/quant.py": "7d2537f2bcb977d7054a099826c1be934881e2f925b8d4ebbbb3e457dbb66229",
+      "fault_injection/b3/recipes.py": "73144c2e46baf499cdb91bbedfbb9a75e12a3ef3cacecd62e4c7e38caad83d0f",
       "fault_injection/b3/rope.py": "f2644d8445d43cac964130e23eba971b623cb9df3470d417ee6b13e053cc9ce1",
-      "fault_injection/b3/runtime.py": "35ad8eac87628a77be517faa0c89691bb1d5c35b3eadd429cdc039539b543388",
+      "fault_injection/b3/runtime.py": "11cafb6d51807455823d4c94ead8330c1661dddeb68e8d8a9b7b4b176fd9cf22",
       "fault_injection/b3/sampling.py": "dfce412138642c8c7b471939462a87122d0fc1bd5329f7dff2bca883be5655c6",
-      "fault_injection/b3/storage.py": "40e0d6edcbd5c19c1fd10553ea3c9019dbdc53cfdf7522f4343bbc7cba2fca74",
-      "fault_injection/b3/weights.py": "a76bd17c5cdfe5a1b3573b28067188ecf8b513492c3999c6381b49b3f3b78623"
+      "fault_injection/b3/storage.py": "244f73a3dd39b8aed34c395d5b08b8bf0d3ac036e5a4b587032b322fda917680",
+      "fault_injection/b3/vision.py": "8aea5f708d9e08b971a0af5bd2b6576496df80f60d97bcdea55baa90f142d6de",
+      "fault_injection/b3/weights.py": "a76bd17c5cdfe5a1b3573b28067188ecf8b513492c3999c6381b49b3f3b78623",
+      "src/demoncat/runtime/vllm_ascend/worker_extension/b3_engine.py": "7f80b20a4233c95f3935108256f89fa5d192311ae859600b68093372c3589003",
+      "src/demoncat/runtime/vllm_ascend/worker_extension/b3_extension.py": "7c5a76735fc646ee028310285e8944927fbae95921e69154d244e61e22f937f9"
     },
-    "source_manifest_sha256": "8714a98a7849dea74213907d2111ee5964212e91a637c9ff09d2690cc04c5709",
+    "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3",
     "scope": "implemented candidate paths only; pending handlers refuse enable",
     "npu_validation": false
   },
-  "current_activity": "FULL_CANDIDATE_IMPLEMENTATION_CPU"
+  "current_activity": "文本代表项候选加载中",
+  "pending_decisions": {
+    "vision_padding15": {
+      "recipe": "b3.row17.spatial_padding",
+      "status": "AWAIT_OWNER_DECISION",
+      "finding": "kernel/stride/patch=16，padding=15使输出2×2；与批准的1×1网格冲突",
+      "evidence": "../../experiments/b3_full_20261205/test_vision.py",
+      "options": [
+        "保持网格：padding最大7（需批准参数修订）",
+        "保留15：需批准视觉布局改变，不属当前几何不变范围"
+      ],
+      "action": "只关闭该命名配方；不裁剪、不改15；其他项继续；晨报列出"
+    }
+  },
+  "candidate_no_device": {
+    "status": "PASSED",
+    "tests": 57,
+    "installed_source_verified": true,
+    "native_hccl_compiled": true,
+    "native_hccl_npu_verified": false,
+    "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
+  }
 }

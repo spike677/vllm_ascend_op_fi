@@ -53,7 +53,7 @@ def safe_cleanup(*, active, collect, clean, stop, write):
         result['diagnostics'] = collect()
     except Exception as exc:
         result['diagnostics'] = dict(error=repr(exc))
-    if active:
+    if active is not False:
         try:
             receipt = clean()
             result['clean'] = receipt

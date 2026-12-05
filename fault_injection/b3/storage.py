@@ -45,12 +45,40 @@ class SlotLedger:
         saved = flat.index_select(0, index)
         if entry is None:
             entry = dict(cache=cache, identity=self.identity(cache), generation=generation,
-                         slots=set(), writes=[], read_count=torch.zeros((),dtype=torch.int64,device=cache.device))
+                         slots=set(), writes=[], saved_slot_ids=[], read_count=torch.zeros((),dtype=torch.int64,device=cache.device))
             self.entries[key] = entry
         entry['slots'].update(slot_ids)
         entry['writes'].append((index, saved, validation, size))
+        entry['saved_slot_ids'].append(list(slot_ids))
         self.bytes += size
         self.peak_bytes = max(self.peak_bytes, self.bytes)
+
+    def supersede_by_legal_writer(self, site, notice, slot_ids):
+        """An upcoming real writer owns these slots; never restore older bytes.
+
+        A failed real writer subsequently quarantines the engine. This method
+        does not fabricate recovery evidence for the discarded older lease.
+        """
+        import torch
+        entry=self.entries.get((site,notice['request_id']))
+        if entry is None:return
+        if entry['generation']!=notice['request_generation']:
+            raise RuntimeError('B3_KV_LEGAL_WRITER_GENERATION_CHANGED')
+        overwritten=set(slot_ids);kept_writes=[];kept_ids=[]
+        for ids,(index,saved,valid,size) in zip(entry['saved_slot_ids'],entry['writes']):
+            keep=[i for i,slot in enumerate(ids) if slot not in overwritten]
+            if len(keep)==len(ids):
+                kept_writes.append((index,saved,valid,size));kept_ids.append(ids);continue
+            retained=[ids[i] for i in keep]
+            new_size=len(keep)*saved.shape[1]*saved.shape[2]*saved.element_size()
+            self.bytes-=size-new_size
+            if keep:
+                choose=torch.tensor(keep,dtype=torch.int64,device=saved.device)
+                kept_writes.append((index.index_select(0,choose),saved.index_select(0,choose),valid,new_size))
+                kept_ids.append(retained)
+        entry['writes'],entry['saved_slot_ids']=kept_writes,kept_ids
+        entry['slots'].difference_update(overwritten)
+        if not entry['slots']:del self.entries[(site,notice['request_id'])]
 
     def consumed(self, site, rid):
         entry = self.entries.get((site, rid))

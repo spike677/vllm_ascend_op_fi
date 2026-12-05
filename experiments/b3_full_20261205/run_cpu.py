@@ -15,8 +15,11 @@ if os.name=='nt':
     dll_handle=os.add_dll_directory(str(path)) if path.exists() else None
 start=time.monotonic()
 result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover(str(HERE),pattern='test_*.py'))
-files={str(p.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest()
-       for directory in (HERE,ROOT/'fault_injection/b3') for p in sorted(directory.glob('*.py'))}
+paths=[p for directory in (HERE,ROOT/'fault_injection/b3') for p in sorted(directory.iterdir())
+       if p.suffix in ('.py','.cpp','.h')]
+paths+=list((ROOT/'dcatpfi_tools').glob('b3_*.py'))
+paths+=list((ROOT/'src/demoncat/runtime/vllm_ascend/worker_extension').glob('b3_*.py'))
+files={str(p.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
 receipt=dict(status='PASSED' if result.wasSuccessful() else 'FAILED',tests=result.testsRun,
     errors=len(result.errors),failures=len(result.failures),seconds=time.monotonic()-start,
     files=files,source_manifest_sha256=hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest(),

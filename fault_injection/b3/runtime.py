@@ -1,8 +1,9 @@
-"""B.3 Worker candidate. Hooks do no host tensor reads.
+"""B.3 Worker candidate with device arithmetic and fixed control boundaries.
 
 The launcher binds a private API, serializes traffic and disables prefix cache.
 Persistent controls additionally drain and pause the scheduler. This deliberately
 bounded pilot does not implement general concurrent page lifecycle management.
+Existing Native transports retain their explicit synchronous host checks.
 """
 import hashlib
 import inspect
@@ -95,7 +96,7 @@ class Consumption(TorchDispatchMode):
 
 
 class Runtime:
-    def __init__(self, worker, *, exchange=None, group=None, mode='daily'):
+    def __init__(self, worker, *, exchange=None, group=None, mode='daily', native_config=None, native_factory=None):
         started = time.monotonic()
         self.worker = worker
         self.runner = worker.model_runner
@@ -128,6 +129,7 @@ class Runtime:
         self.barrier_seen = False
         self.kv_dispatchers = []
         self.requests = []
+        self.request_count = self.frame_count = 0
         self.request_ids = []
         self.logits = {}
         self.measurement = False
@@ -141,6 +143,13 @@ class Runtime:
         self.vocabulary_guards = {}
         self.pre_rope = {}
         self.global_bindings = []
+        self.alias_context = None
+        self.native = None
+        self.native_config = native_config
+        self.native_factory = native_factory
+        self.native_residuals, self.native_fia_sources, self.native_kv_writes = {}, {}, {}
+        self.comm_group = self.hccl_native = None
+        self.collective_sequence = 0
         # One initialization RPC resolves every pilot role. An unsupported
         # recipe cannot prevent unrelated, supported roles from bootstrapping.
         for name, definition in RECIPES.items():
@@ -149,7 +158,9 @@ class Runtime:
                                   'inf_last', 'weight_requant', 'weight_sign', 'generic', 'key_quant',
                                   'saturation','requant','floor','batch','scale_over','scale_transfer','requant_output','input_gain',
                                   'weight_scale', 'vocabulary_zero', 'position_clip', 'position_row_swap',
-                                  'accumulation_precision', 'accumulation_range', 'denominator64', 'noise_bias'}
+                                  'accumulation_precision', 'accumulation_range', 'denominator64', 'noise_bias',
+                                  'compute_precision', 'operand_cast', 'padding', 'operand_quant', 'input_quant', 'misdirect', 'alias',
+                                  'input_buffer_swap', 'attention_destination', 'kv_tail', 'communication_quant'}
                 require(definition['handler'] in ready_handlers, 'B3_HANDLER_IMPLEMENTATION_PENDING:' + definition['handler'])
                 if definition['kind'] == 'logits':
                     require(callable(getattr(self.runner, 'sample_tokens', None)), 'B3_SAMPLER_BOUNDARY_REQUIRED')
@@ -158,11 +169,24 @@ class Runtime:
                     require(type(vocabulary) is int and vocabulary > 0, 'B3_LOGITS_VOCABULARY_UNPROVEN')
                 applicability = self.group.applicability(definition['sharding'], self.mode)
                 require(applicability['applicable'], applicability.get('reason', 'B3_ENVIRONMENT_NOT_APPLICABLE'))
-                pairs = resolver.resolve(definition['scope'])
+                if definition['kind']=='communication':
+                    from .communication import actual,NativeHCCL
+                    if self.comm_group is None:self.comm_group=actual(self)
+                    if definition['route']=='native' and self.hccl_native is None:self.hccl_native=NativeHCCL()
+                    pairs=[('@tp',self.comm_group)]
+                else:
+                    pairs = resolver.resolve(definition['scope'])
                 require(bool(pairs), 'B3_SEMANTIC_ROLE_EMPTY')
+                if definition['kind'].startswith('native_'):
+                    from .native import configuration,factory
+                    if self.native_config is None:self.native_config=configuration()
+                    if self.native_factory is None:self.native_factory=factory
                 if definition['kind']=='sampling':
                     from .sampling import validate
                     validate(self)
+                if definition['kind']=='vision' or definition['scope']=='vision.patch_conv3d':
+                    from .vision import validate
+                    for _,m in pairs:validate(m,definition['handler'])
                 if definition['kind']=='rope' or (definition['kind']=='kv' and definition.get('scale_source')=='pre'):
                     from .rope import validate
                     for site,_ in pairs:
@@ -182,12 +206,17 @@ class Runtime:
                 if definition['handler']=='accumulation_precision':
                     require(all(m.weight.dtype==torch.bfloat16 and m.weight.ndim==2 and m.weight.shape[1]>=32
                                 for _,m in pairs),'B3_REVERSE_HEAD_BF16_K32_REQUIRED')
-                if definition['kind']=='attention':
+                if definition['kind'] in ('attention','alias','native_attention','native_kv'):
                     from .attention import validate
                     for _,m in pairs:validate(self,m.impl)
+                    if definition['kind']=='alias':
+                        require(all(callable(getattr(m.impl,'forward',None)) for _,m in pairs),'B3_ALIAS_REAL_WRITER_REQUIRED')
                 if definition['kind'] == 'kv':
                     require(all(type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl' for _, m in pairs),
                             'B3_KV_BACKEND_ADAPTER_REQUIRED')
+                if definition['kind'] in ('native_input','native_attention'):
+                    from .native import validate_residual_sources
+                    validate_residual_sources(self)
                 self.target_cache[name] = pairs
                 self.catalogue[name] = dict(self._describe(name, pairs), applicability=applicability)
             except ValueError as exc:
@@ -200,6 +229,14 @@ class Runtime:
         install_rope(self)
         from .sampling import install as install_sampling
         install_sampling(self)
+        from .vision import install as install_vision
+        install_vision(self)
+        from .alias import install as install_alias
+        install_alias(self)
+        from .native import install_residuals
+        install_residuals(self)
+        from .communication import install as install_communication
+        install_communication(self)
         self._pin_control_boundaries()
         self.configure_seconds = time.monotonic() - started
 
@@ -265,7 +302,9 @@ class Runtime:
                 self.quarantined = True
                 raise RuntimeError('B3_RECOVERY_REQUIRED_WORKER_BLOCKED')
             self.request_ids = ids
-            self.requests.extend(i for i in ids if i not in self.requests)
+            new=[i for i in ids if i not in self.requests]
+            self.request_count+=len(new);self.requests.extend(new);self.requests=self.requests[-256:]
+            if self.owner is not None:self.frame_count+=1
             self.in_step = True
             try:
                 with Consumption(self) if self.owner is not None else contextlib.nullcontext():
@@ -280,7 +319,9 @@ class Runtime:
                 raise
             finally:
                 self.in_step = False
-            rows = self.exchange(dict(rank=self.rank, failure=self.failure, quarantined=self.quarantined))
+            rows = self.exchange(dict(rank=self.rank, members=self.group.members,sequence=self.sequence,owner=self.owner,
+                                      failure=self.failure, quarantined=self.quarantined))
+            rows = self.group.checked_replies(rows,sequence=self.sequence,owner=self.owner)
             if any(r['quarantined'] for r in rows):
                 self.quarantined = True
             if any(r['failure'] for r in rows):
@@ -327,12 +368,27 @@ class Runtime:
                     self.counts[0, 0].add_(1)
                     self.pending[pointer(out)] = (0, out)
                 # Collect device evidence; copy only when queried at a control boundary.
-                if self.measurement or self.row in (None, 0, 18, 23):
-                    flags = torch.stack((torch.isnan(out).sum(), torch.isposinf(out).sum(), torch.isneginf(out).sum()))
-                    for rid in self.request_ids:
+                if self.measurement or self.owner is not None or self.row is None:
+                    actual_ids=list(getattr(getattr(self.runner,'input_batch',None),'req_ids',[]))
+                    joined=(out.ndim==2 and out.shape[0]==len(actual_ids) and
+                            len(set(actual_ids))==len(actual_ids) and set(actual_ids)==set(self.request_ids))
+                    row_ids=actual_ids if joined else self.request_ids
+                    for offset,rid in enumerate(row_ids):
+                        selected=out[offset:offset+1] if joined else out
+                        flags = torch.stack((torch.isnan(selected).sum(), torch.isposinf(selected).sum(), torch.isneginf(selected).sum()))
                         entry = self.logits.setdefault(rid, [])
-                        require(len(entry) < 32, 'B3_LOGITS_BUDGET')
-                        entry.append(dict(flags=flags, full=out.detach().clone() if self.measurement else None))
+                        if len(entry)>=32:
+                            self.failure=self.failure or 'B3_LOGITS_EVIDENCE_STEP_BUDGET'
+                            continue
+                        retained=sum(step['full'].numel()*step['full'].element_size()
+                                     for steps in self.logits.values() for step in steps if step['full'] is not None)
+                        full=None
+                        if self.measurement:
+                            if retained+selected.numel()*selected.element_size()<=32*1024*1024:
+                                full=selected.detach().clone()
+                            else:self.failure=self.failure or 'B3_MEASUREMENT_32MIB_BUDGET'
+                        entry.append(dict(flags=flags, request_row_join=joined,full=full))
+                    while len(self.logits)>256:self.logits.pop(next(iter(self.logits)))
             return out
         self._pin(self.model, 'compute_logits', logits, permanent=True)
 
@@ -343,6 +399,9 @@ class Runtime:
         selected = self.target_cache[name]
         # Only the selected recipe's live object bindings are checked here.
         for path, module in selected:
+            if path=='@tp':
+                require(module is self.comm_group,'B3_TP_GROUP_OBJECT_CHANGED')
+                continue
             actual = self.runner if path.startswith('@runner.') else self.model
             parts = path.removeprefix('@runner.').split('.')
             for part in parts:
@@ -366,7 +425,7 @@ class Runtime:
         definition, digest = recipe(name)
         result = []
         for site, module in pairs:
-            fn = module.forward
+            fn = module.all_reduce if site=='@tp' else module.forward
             path = inspect.getsourcefile(fn)
             weight = getattr(module, 'weight', None)
             result.append(dict(name=site, type=type(module).__module__ + '.' + type(module).__qualname__,
@@ -419,7 +478,7 @@ class Runtime:
         require(isinstance(owner, str) and owner and type(generation) is int and generation > self.generation,
                 'B3_OWNER_GENERATION_REQUIRED')
         definition, digest = recipe(name)  # Only this recipe is resolved.
-        if definition['kind'] == 'kv':
+        if definition['kind'] in ('kv','native_kv'):
             require(self.barrier_seen and not self.kv_notices, 'B3_KV_PAGE_BARRIER_REQUIRED')
         pairs, fused = self._select(definition['row'], name)
         names = [n for n, _ in pairs] + [n + '.fused.' + s for n, _ in fused for s in ('q_norm', 'k_norm')]
@@ -430,12 +489,15 @@ class Runtime:
         self.call_ordinals = [0] * len(names)
         self.counts = torch.zeros((len(names), 3), dtype=torch.int64, device=self.model_device)
         self.requests, self.logits, self.failure = [], {}, None
+        self.request_count = self.frame_count = 0
         self.vocabulary_guards = {}
         self.skipped_multi_request_frames = self.skipped_batch_frames = 0
         self.kv_ledger = None  # Never attribute an earlier owner's KV proofs to this cycle.
         try:
-            if definition['kind'] in ('transient', 'logits', 'quant', 'input', 'rope', 'matmul', 'attention', 'sampling'):
+            if definition['kind'] in ('transient', 'logits', 'quant', 'input', 'rope', 'matmul', 'attention', 'sampling', 'vision', 'alias', 'communication'):
                 pass  # Dispatchers were installed once; owner/indices activate them.
+            elif definition['kind'].startswith('native_'):
+                self.native=self.native_factory(self.native_config,owner,generation)
             elif definition['kind'] == 'weight':
                 from .weights import activate
                 activate(self, pairs)
@@ -464,7 +526,7 @@ class Runtime:
                 require(int(torch_npu.get_npu_format(t)) == 2, 'B3_KV_ND_STORAGE_REQUIRED')
             index = self.indices[name]
             self.kv_pointers[(t.data_ptr(), t.numel())] = (index, name)
-            if self.recipe['handler'] == 'generic':
+            if self.recipe['handler'] in ('generic','misdirect'):
                 value = impl.value_cache
                 require(value is not None and value.shape == t.shape and value.dtype == t.dtype and value.is_contiguous(),
                         'B3_VALUE_CACHE_LAYOUT_UNPROVEN')
@@ -480,7 +542,7 @@ class Runtime:
                 original = getattr(impl, method)
                 signature = inspect.signature(original)
                 def writer(*args, _original=original, _site=site, _impl=impl, _sig=signature, _method=method, _key_pos=key_pos, **kwargs):
-                    if self.owner is None or self.recipe['kind'] != 'kv':
+                    if self.owner is None or self.recipe['kind'] not in ('kv','native_kv'):
                         return _original(*args, **kwargs)
                     if len(self.request_ids) != 1:
                         self.skipped_multi_request_frames = getattr(self, 'skipped_multi_request_frames', 0) + 1
@@ -503,6 +565,18 @@ class Runtime:
                     expected_tensor=torch.tensor(expected,dtype=slots.dtype,device=slots.device)
                     mapping_valid=(slots.reshape(-1)==expected_tensor).all()
                     index=self.indices[_site]
+                    if self.recipe['kind']=='native_kv':
+                        result=_original(*args,**kwargs)
+                        if count==1 and notice['token_start']>0:
+                            cache=_impl.value_cache
+                            source=bound['value'][:1].reshape(1,*cache.shape[-2:])[0]
+                            actual=cache.view(-1,*cache.shape[-2:])[expected[0]]
+                            valid=mapping_valid & (source.view(torch.int16)==actual.view(torch.int16)).all()
+                            self.native_kv_writes[_site]=dict(slot=expected[0],valid=valid)
+                        return result
+                    if self.recipe['handler']=='misdirect':
+                        from .kv_misdirect import call
+                        return call(self,_site,_impl,notice,expected,mapping_valid,binding,_original)
                     if self.recipe['handler'] == 'generic':
                         candidate = generic.RECIPES[self.recipe['name']]
                         ordinal = self.call_ordinals[index]
@@ -524,6 +598,9 @@ class Runtime:
                     replacement=torch.where(valid,replacement,key)
                     cache=_impl.key_cache
                     require(cache is not None,'B3_KV_CACHE_NOT_INITIALIZED')
+                    required=len(expected)*cache.shape[-2]*cache.shape[-1]*cache.element_size()
+                    if self.recipe['handler']=='generic':required*=2
+                    require(self.kv_ledger.bytes+required<=self.kv_ledger.budget,'B3_KV_NEW_SLOT_BUDGET')
                     self.kv_ledger.capture(_site,cache,expected,notice,valid)
                     if self.recipe['handler'] == 'generic':
                         self.kv_ledger.capture(_site+'/value', _impl.value_cache, expected, notice, valid)
@@ -543,7 +620,11 @@ class Runtime:
                 self._pin(impl, method, writer, permanent=True)
                 self.kv_dispatchers.append((impl,method,writer))
             original_consumer = impl.forward_impl
-            def consumer(*args, _original=original_consumer, _site=site, **kwargs):
+            def consumer(*args, _original=original_consumer, _site=site, _impl=impl, **kwargs):
+                if self.owner is not None and self.recipe['kind'] in ('native_attention','native_kv') and _site in self.indices:
+                    from .native import FIACapture,KVTail
+                    mode=FIACapture(self,_site) if self.recipe['kind']=='native_attention' else KVTail(self,_site,_impl)
+                    with _disable_current_modes(),mode:return _original(*args,**kwargs)
                 if self.owner is not None and self.recipe['kind']=='attention' and _site in self.indices:
                     from .attention import AttentionMode
                     with _disable_current_modes(), Consumption(self), AttentionMode(self,_site):
@@ -584,6 +665,7 @@ class Runtime:
         require(not self.in_step, 'B3_INFLIGHT_MODEL_STEP')
         self.fence()
         require(not self.kv_ledger or not self.kv_ledger.entries, 'B3_KV_RELEASE_BARRIER_NOT_COMPLETED')
+        require(self.native is None or self.native.count()==0,'B3_NATIVE_LIVE_REGIONS_RECOVERY_REQUIRED')
         for obj, name, wrapper, _ in self.method_pins:
             require(vars(obj).get(name) is wrapper, 'B3_WRAPPER_OWNER_CHANGED')
         proofs = [s.restore() for s in self.snapshots]
@@ -605,6 +687,8 @@ class Runtime:
         self.parents.clear()
         self.owner = None
         self.row = None
+        self.native=None
+        self.native_residuals.clear();self.native_fia_sources.clear();self.native_kv_writes.clear()
         return dict(rank=self.rank, restored=True, snapshots=proofs, final=previous,
                     audit=self.audit())
 
@@ -615,6 +699,7 @@ class Runtime:
                     installed_kv_dispatchers=len(self.kv_dispatchers),
                     kv_leases=len(self.kv_ledger.entries) if self.kv_ledger else 0,
                     method_pins=len(self.method_pins), snapshots=len(self.snapshots),
+                    native_regions=self.native.count() if self.native is not None else 0,
                     pending=len(self.pending), recovery_required=self.quarantined)
 
     def status(self):
@@ -623,9 +708,12 @@ class Runtime:
                     recipe=self.recipe, recipe_sha256=self.recipe_sha256,
                     targets=[dict(name=n, applied=c[0], consumed=c[1], failed=c[2]) for n, c in zip(self.targets, counts)],
                     requests=list(self.requests), failure=self.failure, audit=self.audit(),
+                    request_count=self.request_count,frame_count=self.frame_count,
+                    count_basis='request' if self.mode=='acceptance' else 'scheduled_frame',mode=self.mode,
                     vocabulary_guards=self.vocabulary_guards,
                     skipped_multi_request_frames=getattr(self, 'skipped_multi_request_frames', 0),
                     skipped_batch_frames=getattr(self, 'skipped_batch_frames', 0),
+                    skipped_no_destination=getattr(self, 'skipped_no_destination', 0),
                     snapshot_bytes=sum(s.size for s in self.snapshots)+(self.kv_ledger.bytes if self.kv_ledger else 0),
                     kv_peak_snapshot_bytes=self.kv_ledger.peak_bytes if self.kv_ledger else 0,
                     kv_restore_proofs=self.kv_ledger.proofs if self.kv_ledger else [])
@@ -634,11 +722,12 @@ class Runtime:
         self.fence()
         result = {}
         for rid, steps in self.logits.items():
-            if request_id is not None and not rid.startswith(request_id):
+            if request_id is not None and rid!=request_id and not rid.startswith(request_id+'-'):
                 continue
             rows = []
             for step in steps:
                 row = dict(zip(('nan', 'posinf', 'neginf'), step['flags'].cpu().tolist()))
+                row['request_row_join']=step.get('request_row_join',False)
                 if step['full'] is not None:
                     full = step['full'].float().cpu()
                     row['logits_sha256'] = hashlib.sha256(full.numpy().tobytes()).hexdigest()

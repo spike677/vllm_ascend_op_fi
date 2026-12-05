@@ -1,0 +1,78 @@
+"""Private full-buffer INT2 at the actual TP entry or pinned Native HCCL ABI."""
+import ctypes
+import hashlib
+import os
+from pathlib import Path
+import torch
+from torch.utils._python_dispatch import _disable_current_modes
+from .vision import quant2
+
+
+def actual(runtime):
+    if runtime.model_device.type=='cpu':raise ValueError('B3_REAL_TP_COLLECTIVE_CONTEXT_REQUIRED')
+    import vllm.distributed.parallel_state as ps
+    import vllm.distributed.device_communicators.base_device_communicator as bc
+    for module,sha in ((ps,'ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f'),
+                      (bc,'c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221')):
+        if runtime._source_sha(module.__file__)!=sha:raise ValueError('B3_TP_ENTRY_SOURCE_CHANGED')
+    group=ps.get_tp_group()
+    if tuple(group.ranks)!=runtime.group.members or group.rank_in_group!=runtime.group.local_rank:
+        raise ValueError('B3_TP_COLLECTIVE_GROUP_CHANGED')
+    return group
+
+
+class NativeHCCL:
+    def __init__(self):
+        path=Path(os.environ.get('DCAT_B3_HCCL_LIBRARY',''));sha=os.environ.get('DCAT_B3_HCCL_SHA256','')
+        if not path.is_absolute() or not path.is_file() or len(sha)!=64 or hashlib.sha256(path.read_bytes()).hexdigest()!=sha:
+            raise ValueError('B3_HCCL_LIBRARY_SHA_REQUIRED')
+        try:self.lib=ctypes.CDLL(str(path),mode=os.RTLD_NOLOAD|os.RTLD_LOCAL)
+        except OSError as error:raise ValueError('B3_NATIVE_HCCL_PRELOAD_REQUIRED') from error
+        self.sha=sha
+        self.lib.b3_hccl_arm.argtypes=[ctypes.c_void_p,ctypes.c_uint64]
+        self.lib.b3_hccl_buffer_bytes.restype=ctypes.c_uint64
+        if self.lib.b3_hccl_state()!=0:raise ValueError('B3_HCCL_ALREADY_ARMED')
+
+    def run(self,operand,original):
+        lib=self.lib
+        if lib.b3_hccl_arm(ctypes.c_void_p(operand.data_ptr()),operand.numel())!=0:
+            raise RuntimeError('B3_HCCL_ARM_REFUSED')
+        try:
+            result=original(operand)
+            if lib.b3_hccl_state()!=3 or lib.b3_hccl_error()!=0:
+                raise RuntimeError('B3_NATIVE_HCCL_REAL_CALL_UNPROVEN')
+            return result
+        finally:
+            if lib.b3_hccl_disarm()!=0 or lib.b3_hccl_buffer_bytes()!=0:
+                raise RuntimeError('B3_HCCL_NATIVE_STATE_NOT_RELEASED')
+
+
+def reduce(runtime,value,original):
+    r=runtime
+    if value.dtype!=torch.bfloat16 or not value.is_contiguous():
+        raise ValueError('B3_COLLECTIVE_BUFFER_LAYOUT')
+    r.collective_sequence+=1
+    state=dict(rank=r.rank,members=r.group.members,owner=r.owner,sequence=r.collective_sequence,
+               shape=list(value.shape),dtype=str(value.dtype),recipe=r.recipe_sha256)
+    rows=r.group.checked_replies(r.exchange(state),sequence=r.collective_sequence,owner=r.owner)
+    if any(row['shape']!=state['shape'] or row['dtype']!=state['dtype'] or row['recipe']!=state['recipe'] for row in rows):
+        raise ValueError('B3_COLLECTIVE_CALL_DIVERGED')
+    with _disable_current_modes():
+        operand=quant2(value,1) if r.recipe['route']=='entry' else value.clone()
+    result=(original(operand) if r.recipe['route']=='entry' else r.hccl_native.run(operand,original))
+    if result.shape!=value.shape or result.dtype!=value.dtype:
+        raise RuntimeError('B3_COLLECTIVE_OUTPUT_LAYOUT_CHANGED')
+    with _disable_current_modes():r.counts[0,0].add_(1);r.counts[0,1].add_(1)
+    # All writes belong to the private operand. The caller's buffer was never
+    # leased or overwritten, including for an in-place Native collective.
+    return result
+
+
+def install(runtime):
+    if not any(runtime.catalogue[n]['recipe']['kind']=='communication' for n in runtime.target_cache):return
+    group=runtime.comm_group;original=group.all_reduce
+    def all_reduce(value):
+        if runtime.owner is None or runtime.recipe['kind']!='communication' or not runtime.in_step:
+            return original(value)
+        return reduce(runtime,value,original)
+    runtime._pin(group,'all_reduce',all_reduce,permanent=True)

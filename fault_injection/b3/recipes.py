@@ -84,7 +84,7 @@ class SemanticTargets:
         if role in ('decoder.lm_head', 'decoder.logits'):
             language = getattr(self.model, 'language_model', self.model)
             return self.named([getattr(language, 'lm_head', None)])
-        if role in ('decoder.dynamic_quant_projection','decoder.local_column_projection'):
+        if role in ('decoder.dynamic_quant_projection','decoder.local_column_projection','decoder.native_residual_projection'):
             selected = []
             for _, module in self.modules.items():
                 scheme = getattr(getattr(module, 'quant_method', None), 'quant_method', None)
@@ -92,6 +92,8 @@ class SemanticTargets:
                 selected_role = (name.rsplit('.', 1)[-1] in ('o_proj', 'out_proj', 'down_proj', 'gate_up_proj')
                     if role=='decoder.dynamic_quant_projection' else
                     any(c.__name__=='ColumnParallelLinear' for c in type(module).__mro__) and not module.gather_output)
+                if role=='decoder.native_residual_projection':
+                    selected_role=any(name.startswith(self.names[id(layer)]+'.') for layer in self.layers)
                 if type(scheme).__name__ == 'AscendW8A8DynamicLinearMethod' and selected_role:
                     selected.append(module)
             return self.named(selected)
