@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T07:52:28.259842+00:00",
+  "updated_at": "2026-12-05T08:51:21.372293+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -229,7 +229,7 @@
     }
   },
   "stage5": "RUNNING_WORKER_SINGLE_INGRESS",
-  "stage6": "WAIT_49_AND_L3",
+  "stage6": "L3_COMPILING",
   "stage7": {
     "control_package": "CPU_ONLY_AFTER_CRITICAL_WORK; INDEPENDENT_EQUIVALENCE_RELEASE",
     "tp4": "CPU_ONLY_NOT_STARTED"
@@ -259,167 +259,7 @@
     "maximum_legacy_unavailable_at_freeze": 3,
     "unresolved_shared_product_defect_blocks_freeze": true
   },
-  "current_npu_window": {
-    "status": "RUNNING",
-    "started_utc": "2026-12-05T07:09:45.745694+00:00",
-    "job": {
-      "kind": "registration",
-      "profile": "text_1024_tokens4",
-      "mechanisms": [
-        "10.qmm_pertoken_scale_gain",
-        "11.faulty_requant_half",
-        "15.alias_detach",
-        "18.api_half",
-        "18.variance_over4",
-        "18.variance_under4",
-        "22.wrong_row",
-        "28.fia.query_partition_proxy",
-        "3.act_fn_output_mantissa3_round",
-        "31.dequant_requant_path",
-        "31.scale_transfer_break",
-        "39.matmul_range",
-        "39.output_proxy",
-        "external.mlp_output_rows",
-        "external.module_input_gain",
-        "external.quant_result_saturation",
-        "external.row19_bf16_reverse_splitk",
-        "external.row24_exponential_noise",
-        "external.row37_rounding_trunc"
-      ],
-      "demos": [
-        {
-          "row": 0,
-          "mechanism": "10.qmm_pertoken_scale_gain"
-        },
-        {
-          "row": 1,
-          "mechanism": "11.faulty_requant_half"
-        },
-        {
-          "row": 2,
-          "mechanism": "15.alias_detach"
-        },
-        {
-          "row": 3,
-          "mechanism": "18.api_half"
-        },
-        {
-          "row": 4,
-          "mechanism": "18.variance_over4"
-        },
-        {
-          "row": 5,
-          "mechanism": "18.variance_under4"
-        },
-        {
-          "row": 6,
-          "mechanism": "22.wrong_row"
-        },
-        {
-          "row": 7,
-          "mechanism": "28.fia.query_partition_proxy"
-        },
-        {
-          "row": 8,
-          "mechanism": "3.act_fn_output_mantissa3_round"
-        },
-        {
-          "row": 9,
-          "mechanism": "31.dequant_requant_path"
-        },
-        {
-          "row": 10,
-          "mechanism": "31.scale_transfer_break"
-        },
-        {
-          "row": 11,
-          "mechanism": "39.matmul_range"
-        },
-        {
-          "row": 12,
-          "mechanism": "39.output_proxy"
-        },
-        {
-          "row": 13,
-          "mechanism": "external.mlp_output_rows"
-        },
-        {
-          "row": 14,
-          "mechanism": "external.module_input_gain"
-        },
-        {
-          "row": 15,
-          "mechanism": "external.quant_result_saturation"
-        },
-        {
-          "row": 16,
-          "mechanism": "external.row19_bf16_reverse_splitk"
-        },
-        {
-          "row": 17,
-          "mechanism": "external.row24_exponential_noise"
-        },
-        {
-          "row": 18,
-          "mechanism": "external.row37_rounding_trunc"
-        }
-      ],
-      "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
-      "implementation_sha256": "49ba18ae614b019ff4dea318a78c4a4ca82b02e03625cf07d996d1e2c7dd592a",
-      "runtime_sha256": "53a2dc03160bec9299ef553826a6fdbcd7c9c8ea7d708bb7c5e0fa452864b81a",
-      "deployment_parameters": {
-        "max_model_len": 1024,
-        "max_num_batched_tokens": 1024,
-        "max_num_seqs": 1,
-        "dtype": "torch.bfloat16",
-        "pp": 1,
-        "dp": 1,
-        "tp": 2
-      },
-      "tool_manifest_sha256": "40fe3d4b0de41ebc9ae0187c8a740a9e7e1baaf675d841e97115aea6ff82d41e"
-    },
-    "phase": "RUNNING:28.fia.query_partition_proxy",
-    "updated_utc": "2026-12-05T07:52:08.083367+00:00",
-    "demos": [
-      {
-        "row": 0,
-        "mechanism": "10.qmm_pertoken_scale_gain",
-        "exit_code": 0
-      },
-      {
-        "row": 1,
-        "mechanism": "11.faulty_requant_half",
-        "exit_code": 0
-      },
-      {
-        "row": 2,
-        "mechanism": "15.alias_detach",
-        "exit_code": 0
-      },
-      {
-        "row": 3,
-        "mechanism": "18.api_half",
-        "exit_code": 0
-      },
-      {
-        "row": 4,
-        "mechanism": "18.variance_over4",
-        "exit_code": 0
-      },
-      {
-        "row": 5,
-        "mechanism": "18.variance_under4",
-        "exit_code": 0
-      },
-      {
-        "row": 6,
-        "mechanism": "22.wrong_row",
-        "exit_code": 0
-      }
-    ],
-    "root": "/home/dcat-q38-full-20261201/r4-registration-1796454585516918081",
-    "isolation_removed": false
-  },
+  "current_npu_window": null,
   "stage5_preparation": {
     "status": "CURRENT_WORKER_IDENTITY_INPUTS_VERIFIED",
     "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
@@ -432,11 +272,11 @@
     "historical_preparation": "historical_fallback_stage5_preparation"
   },
   "stage5_progress": {
-    "status": "RUNNING",
-    "chains_verified": 30,
+    "status": "ALL_49_CHAINS_VERIFIED_L3_COMPILING",
+    "chains_verified": 49,
     "formal_registered": 0,
     "total": 49,
-    "server_items_collected": 37,
+    "server_items_collected": 49,
     "reviews": [
       {
         "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-0-review-20261205.json",
@@ -473,6 +313,10 @@
       {
         "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-8-review-20261205.json",
         "sha256": "2e2d64a81f4d2bbd6c382d8b3d7b9dcf4a09674855e99a9f269140126a6a9e62"
+      },
+      {
+        "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-9-review-20261205.json",
+        "sha256": "3f2f79863d31778ab0a57d48672785848c82902b1c4b8f20f58a1c60db91671f"
       }
     ]
   },
@@ -579,9 +423,9 @@
     "pid": 1266209,
     "plan_sha256": "696aaf34c0363759c68de49f8a2b9ad75949dd37c43e412290ffdc4ac6ecf26f",
     "executor_sha256": "b413ccaa4525e463a51205434781d21d454fc47c94117f41f45e7a5fb1c26c81",
-    "heartbeat_utc": "2026-12-05T07:53:06Z",
-    "status": "RUNNING",
-    "completed_items": 37,
+    "heartbeat_utc": "2026-12-05T08:45:03Z",
+    "status": "ALL_COLLECTED_INDEPENDENT_REVIEW_PENDING",
+    "completed_items": 49,
     "windows": {
       "worker-group-0": {
         "status": "COLLECTED_SHA_AND_AUDIT_VERIFIED",
@@ -656,10 +500,12 @@
         "archive_sha256": "5dba27757d183e3ef58891525a27a6f04d36a5a884a7c0c8c9826effb77fbc93"
       },
       "worker-group-9": {
-        "status": "RUNNING",
+        "status": "COLLECTED_SHA_AND_AUDIT_VERIFIED",
         "root": "/home/dcat-q38-full-20261201/r4-registration-1796454585516918081",
         "pid": 1664703,
-        "tool_archive_sha256": "a482336ebd6f0fd25d1dcab595f64ad1c34d92bd59ebe19b6e4fbbff094f0b44"
+        "tool_archive_sha256": "a482336ebd6f0fd25d1dcab595f64ad1c34d92bd59ebe19b6e4fbbff094f0b44",
+        "isolation_removed": true,
+        "archive_sha256": "32aa7080403eeac6cf7d225533dc395c000a7015e7c2c6c458a1ae9c657a4a0d"
       }
     }
   },
