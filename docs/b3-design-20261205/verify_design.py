@@ -37,7 +37,7 @@ def verify():
         assert row['b2_identity_policy'] == 'HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE'
         assert all(1 <= c['row'] <= 41 for c in row['library_coverage'])
         budget = row['resource_budget_per_rank']
-        assert budget['snapshot_cap_mib'] == (0 if row['resource_class'] == 'E' else 64)
+        assert budget['snapshot_cap_mib'] == (0 if row['resource_class'] == 'E' else 1024 if row['resource_class'] == 'W' else 64)
         assert budget['workspace_cap_mib'] == 256 and budget['basis'] and budget['inject_seconds']
         recipe = {k: row[k] for k in ('primitive', 'b3_fixed_parameters', 'b3_scope',
                                       'resource_class', 'snapshot_formula_per_rank')}

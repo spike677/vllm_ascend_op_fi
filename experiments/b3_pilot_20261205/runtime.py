@@ -13,7 +13,7 @@ from pathlib import Path
 import torch
 from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_modes
 from . import primitives
-from .recipes import recipe
+from .recipes import recipe, SemanticTargets, RECIPES
 from .storage import Snapshot
 
 
@@ -61,13 +61,6 @@ class Consumption(TorchDispatchMode):
             if 'fused_infer_attention' in name or 'paged_attention' in name:
                 for p in used.intersection(r.kv_pointers):
                     r.counts[r.kv_pointers[p], 1].add_(1)
-            if name == 'vllm::triton_split_qkv_rmsnorm_mrope' and r.row == 18:
-                require(len(r.parents) == 1, 'B3_FUSED_PARENT_UNPROVEN')
-                require(isinstance(result, (tuple, list)) and len(result) == 4, 'B3_FUSED_LAYOUT')
-                values = list(result)
-                for pos, suffix in enumerate(('q_norm', 'k_norm')):
-                    values[pos] = r.replace(r.parents[0] + '.fused.' + suffix, values[pos])
-                result = tuple(values) if isinstance(result, tuple) else values
         return result
 
 
@@ -108,7 +101,8 @@ class Runtime:
 
     def fence(self):
         if next(self.model.parameters()).device.type == 'npu':
-            torch.npu.current_stream().synchronize()
+            # Controls drain every device stream; no fence runs in a hook.
+            torch.npu.synchronize()
 
     def _pin(self, obj, name, fn, *, permanent=False):
         original = getattr(obj, name)
@@ -125,6 +119,10 @@ class Runtime:
         original = self.runner.execute_model
 
         def execute(scheduler, *args, **kwargs):
+            # The hybrid scheduler may emit empty housekeeping steps. They do
+            # not execute the model and must not add TP observation collectives.
+            if not scheduler.num_scheduled_tokens:
+                return original(scheduler, *args, **kwargs)
             # Fixed boundaries run on both ranks, including while quarantined.
             self.sequence += 1
             ids = list(scheduler.num_scheduled_tokens)
@@ -174,27 +172,13 @@ class Runtime:
         self._pin(self.model, 'compute_logits', logits, permanent=True)
 
     def _select(self, row):
-        visual = getattr(self.model, 'visual', None)
-        exclude = {id(m) for m in visual.modules()} if visual is not None else set()
-        pairs = [(n, m) for n, m in self.modules.items() if id(m) not in exclude]
-        if row == 18:
-            ordinary = [(n, m) for n, m in pairs if type(m).__name__ in ('AscendGemmaRMSNorm', 'AscendRMSNorm')]
-            fused = [(n, m) for n, m in pairs if all(hasattr(m, a) for a in ('q_norm', 'k_norm', 'qkv_proj', 'rotary_emb', 'attn'))]
-            return ordinary, fused
-        if row == 3:
-            return [(n, m) for n, m in pairs if n.endswith('.mlp.act_fn')], []
-        if row == 23:
-            return [(n, m) for n, m in pairs if getattr(m, 'weight', None) is not None and
-                    m.weight.dtype == torch.int8 and any(n.endswith(s) for s in
-                    ('.qkv_proj', '.o_proj', '.gate_up_proj', '.down_proj', '.in_proj_qkvz', '.in_proj_ba', '.out_proj'))], []
-        attention = [(n, m) for n, m in pairs if hasattr(m, 'impl') and
-                     type(m.impl).__name__ == 'AscendAttentionBackendImpl']
-        require(len(attention) == 16, 'B3_FULL_ATTENTION_CENSUS_REQUIRED')
-        attention.sort(key=lambda p: int(p[0].split('.layers.')[1].split('.')[0]))
-        chosen = attention[-2:]
+        definition = next(value for value in RECIPES.values() if value['row'] == row)
+        selected = SemanticTargets(self.model).resolve(definition['scope'])
+        require(bool(selected), 'B3_SEMANTIC_ROLE_EMPTY')
         if row == 14:
-            return chosen, []
-        return [(n.rsplit('.attn', 1)[0] + '.o_proj', self.modules[n.rsplit('.attn', 1)[0] + '.o_proj']) for n, _ in chosen], []
+            require(all(type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl' for _, m in selected),
+                    'B3_KV_BACKEND_ADAPTER_REQUIRED')
+        return selected, []
 
     def inspect(self, name):
         definition, digest = recipe(name)
@@ -209,6 +193,18 @@ class Runtime:
                                source_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest() if path else None,
                                weight_shape=list(weight.shape) if weight is not None else None,
                                weight_dtype=str(weight.dtype) if weight is not None else None))
+            actual = getattr(module, '_forward_method', None) or getattr(module, 'forward_oot', None)
+            if actual is not None:
+                actual_path = inspect.getsourcefile(actual)
+                result[-1]['actual_forward'] = dict(qualname=getattr(actual, '__qualname__', None),
+                    source_path=actual_path, source_sha256=hashlib.sha256(Path(actual_path).read_bytes()).hexdigest() if actual_path else None)
+            if definition['row'] == 14:
+                cache = getattr(module.impl, 'key_cache', None)
+                if cache is not None:
+                    import torch_npu
+                    result[-1]['key_cache'] = dict(shape=list(cache.shape), stride=list(cache.stride()),
+                        storage_offset=cache.storage_offset(), format=int(torch_npu.get_npu_format(cache)),
+                        physical_bytes=int(torch_npu.get_storage_size(cache))*cache.element_size())
         return dict(rank=self.rank, recipe=definition, recipe_sha256=digest, targets=result,
                     fused_parent_count=len(fused), mutation=False)
 
@@ -227,6 +223,7 @@ class Runtime:
         require(isinstance(owner, str) and owner and type(generation) is int and generation > self.generation,
                 'B3_OWNER_GENERATION_REQUIRED')
         definition, digest = recipe(name)  # Only this recipe is resolved.
+        require(definition['row'] != 14, 'B3_KV_NEW_SLOT_LIFECYCLE_IMPLEMENTATION_PENDING')
         pairs, fused = self._select(definition['row'])
         names = [n for n, _ in pairs] + [n + '.fused.' + s for n, _ in fused for s in ('q_norm', 'k_norm')]
         require(names and len(set(names)) == len(names), 'B3_TARGET_CENSUS')
@@ -247,7 +244,7 @@ class Runtime:
                     self.hooks.append(module.register_forward_pre_hook(lambda m, a, site=name: self.parents.append(site)))
                     self.hooks.append(module.register_forward_hook(lambda m, a, o: self.parents.pop() and None))
             elif self.row == 2:
-                budget = 64 << 20
+                budget = definition['snapshot_cap_bytes']
                 for name, module in pairs:
                     t = module.weight
                     require(t.dtype == torch.int8 and not t.requires_grad, 'B3_WEIGHT_LAYOUT')

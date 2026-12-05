@@ -10,7 +10,7 @@
       "primitive": "offset+clip",
       "b2_implementation": "一个已选QMM权重体：int16(w)+1，clamp后回int8",
       "b3_fixed_parameters": "int16(w)+96 → clamp[-128,127] → int8；inject 一次写入",
-      "b3_scope": "FA.tail(2).o_proj：最后两个 full-attention 层的 o_proj，按层号数值排序；每个真实矩阵全体元素",
+      "b3_scope": "attention.output_projection：全部真实全注意力层的 o_proj；适配层枚举模块，排除线性注意力；真实 INT8 权重矩阵全部元素",
       "expected_effect": "重量化偏移/饱和，使短回答变化",
       "semantic_relation": "仍改真实 INT8 权重主体，不改激活或采样结果",
       "source_paths": [
@@ -30,21 +30,21 @@
           "type": "reuse"
         }
       ],
-      "strengthening": "+1 → +96；全模型候选撤回，先两个投影",
+      "strengthening": "int16(w)+96 → clamp[-128,127] → int8；inject 一次写入；全部语义角色，1 GiB/rank 快照上限",
       "resource_class": "W",
       "snapshot_formula_per_rank": "sum(unique physical allocation bytes of selected weights + derived copies + witnessed auxiliaries)",
       "snapshot_bytes_per_rank": null,
       "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
       "inject_estimate_measured": false,
       "resource_budget_per_rank": {
-        "snapshot_cap_mib": 64,
+        "snapshot_cap_mib": 1024,
         "workspace_cap_mib": 256,
-        "inject_seconds": "5–15 s + 8S / (0.5 GiB/s)；S<=64 MiB 时约5–16 s",
+        "inject_seconds": "需实测；按完整物理快照、同步及字节核对成本计时，1 GiB 是上限",
         "basis": "假设有效拷贝/校验0.5 GiB/s、最多8S字节工作量；必须实测校准"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -56,7 +56,7 @@
       "primitive": "bits.xor",
       "b2_implementation": "一个权重体XOR最低位",
       "b3_fixed_parameters": "INT8 storage XOR 0x80（符号位）",
-      "b3_scope": "FA.tail(2).o_proj：最后两个 full-attention 层的 o_proj，按层号数值排序；每个真实矩阵全体元素",
+      "b3_scope": "attention.output_projection：全部真实全注意力层的 o_proj；适配层枚举模块，排除线性注意力；真实 INT8 权重矩阵全部元素",
       "expected_effect": "权重符号和幅值改变",
       "semantic_relation": "真实定点存储位错误；与重量化偏移分开",
       "source_paths": [
@@ -76,21 +76,21 @@
           "type": "reuse"
         }
       ],
-      "strengthening": "最低位 → 符号位；仅两个投影",
+      "strengthening": "INT8 storage XOR 0x80（符号位）；全部语义角色，1 GiB/rank 快照上限",
       "resource_class": "W",
       "snapshot_formula_per_rank": "sum(unique physical allocation bytes of selected weights + derived copies + witnessed auxiliaries)",
       "snapshot_bytes_per_rank": null,
       "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
       "inject_estimate_measured": false,
       "resource_budget_per_rank": {
-        "snapshot_cap_mib": 64,
+        "snapshot_cap_mib": 1024,
         "workspace_cap_mib": 256,
-        "inject_seconds": "5–15 s + 8S / (0.5 GiB/s)；S<=64 MiB 时约5–16 s",
+        "inject_seconds": "需实测；按完整物理快照、同步及字节核对成本计时，1 GiB 是上限",
         "basis": "假设有效拷贝/校验0.5 GiB/s、最多8S字节工作量；必须实测校准"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -102,7 +102,7 @@
       "primitive": "precision.mantissa",
       "b2_implementation": "固定BF16 k=3 nearest-even",
       "b3_fixed_parameters": "BF16 尾数保留 k=0，toward_zero；保留符号/指数/非有限 payload",
-      "b3_scope": "全部64层真实 SwiGLU act_fn 输出，全部有效 token 行/通道",
+      "b3_scope": "decoder.swiglu_output：全部 decoder SwiGLU 真实输出；MoE 需适配到实际专家计算，不能仅靠名称判定支持",
       "expected_effect": "粗精度及向零偏差，使短回答变化",
       "semantic_relation": "SwiGLU 输出降精度；不改输入、权重和激活函数",
       "source_paths": [
@@ -135,8 +135,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -148,7 +148,7 @@
       "primitive": "index.clip",
       "b2_implementation": "位置>=4096的真实RoPE截断",
       "b3_fixed_parameters": "position>=4096 时取 4095；阈值内不改",
-      "b3_scope": "全部16层真实 full-attention RoPE lookup，所有 position>=4096 行",
+      "b3_scope": "全部层真实 full-attention RoPE lookup，所有 position>=4096 行",
       "expected_effect": "长上下文位置混淆",
       "semantic_relation": "仍是真实 4096 阈值故障，不降低阈值伪造短输入效果",
       "source_paths": [
@@ -179,8 +179,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -192,7 +192,7 @@
       "primitive": "numeric.scale",
       "b2_implementation": "末有效行前2元素×0.75",
       "b3_fixed_parameters": "gain=1/256",
-      "b3_scope": "全部审定 decoder 投影的真实输入，全部有效 token 行/通道（B.2 census 304站点）",
+      "b3_scope": "全部审定 decoder 投影的真实输入，全部有效 token 行/通道（以模型适配层实际 census 为准）",
       "expected_effect": "投影输入贡献显著衰减",
       "semantic_relation": "输入幅值扰动；保留与 MLP 输出行丢失的不同位置",
       "source_paths": [
@@ -223,8 +223,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "direction_decision": "保留1/256衰减：库行7要求贡献丢失；放大或符号翻转不再是丢失。用全层输入位置扩大贡献损失。",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
@@ -237,7 +237,7 @@
       "primitive": "structure.drop_rows",
       "b2_implementation": "64个MLP末有效行置零",
       "b3_fixed_parameters": "全部实际 token 行置零",
-      "b3_scope": "全部64层真实 MLP 输出，全部有效 token 行/通道",
+      "b3_scope": "全部层真实 MLP 输出，全部有效 token 行/通道",
       "expected_effect": "MLP 贡献丢失",
       "semantic_relation": "Qwen 稠密 MLP 现象复现，不称 MoE 容量溢出",
       "source_paths": [
@@ -268,8 +268,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "direction_decision": "保持置零：直接对应贡献丢失；从末4层扩大到全64层。",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
@@ -282,7 +282,7 @@
       "primitive": "quantize+clip",
       "b2_implementation": "真实pertoken_scale×0.5后重量化",
       "b3_fixed_parameters": "real pertoken_scale / 256；INT8 round+clamp",
-      "b3_scope": "全部审定 DynamicQuant→QMM 对的真实量化输入（B.2 census 304站点）",
+      "b3_scope": "全部审定 DynamicQuant→QMM 对的真实量化输入（以模型适配层实际 census 为准）",
       "expected_effect": "离群值和普通值饱和，短回答变化",
       "semantic_relation": "scale 过小引起截断，不在输出额外乘增益",
       "source_paths": [
@@ -315,8 +315,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "direction_decision": "保留真实scale/256：这不是输出乘1/256，而是量化除数过小导致饱和。放大scale会转成挤压/精度丢失，故扩全层而不换方向。",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
@@ -329,7 +329,7 @@
       "primitive": "quantize.shared_scale",
       "b2_implementation": "真实合批token共享absmax/127",
       "b3_fixed_parameters": "整个真实批次共享 scale=absmax(batch)/7；signed INT4 fakequant，仍输出原 dtype",
-      "b3_scope": "全部审定真实合批 DynamicQuant→QMM 路径（B.2 census 304站点）",
+      "b3_scope": "全部审定真实合批 DynamicQuant→QMM 路径（以模型适配层实际 census 为准）",
       "expected_effect": "粗量化放大批内离群值挤压",
       "semantic_relation": "共享尺度为主机制，低位宽为固定增强；不合成离群 token",
       "source_paths": [
@@ -362,8 +362,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -375,7 +375,7 @@
       "primitive": "numeric.scale",
       "b2_implementation": "QMM pertoken_scale×2",
       "b3_fixed_parameters": "real QMM pertoken_scale * 64",
-      "b3_scope": "全部审定真实QMM的所有有效token scale（B.2 census 304站点）",
+      "b3_scope": "全部审定真实QMM的所有有效token scale（以模型适配层实际 census 为准）",
       "expected_effect": "反量化幅值失真",
       "semantic_relation": "同库行的尺度高估变体；不是 Batch 的批内共享原机理",
       "source_paths": [
@@ -408,8 +408,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -421,7 +421,7 @@
       "primitive": "scale+quantize",
       "b2_implementation": "x×0.5再对称int8重量化",
       "b3_fixed_parameters": "x*256 → 原对称 INT8 重量化；真实 QMM 消费",
-      "b3_scope": "全部审定 decoder 量化前激活/真实QMM（B.2 census 304站点）",
+      "b3_scope": "全部审定 decoder 量化前激活/真实QMM（以模型适配层实际 census 为准）",
       "expected_effect": "错误重量化幅值放大，短回答或数值异常",
       "semantic_relation": "库行11是重量化错误，不限定衰减方向；仍改量化前输入并完成原重量化，不在输出追加噪声",
       "source_paths": [
@@ -454,8 +454,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "direction_decision": "改放大256：重量化错误允许尺度方向变化；倍率固定、原语可控。输入与输出scale一并按真实重量化核对。",
       "nonfinite_api_gate": "REQUIRED_BEFORE_NPU_INJECTION"
@@ -495,14 +495,14 @@
       "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
       "inject_estimate_measured": false,
       "resource_budget_per_rank": {
-        "snapshot_cap_mib": 64,
+        "snapshot_cap_mib": 1024,
         "workspace_cap_mib": 256,
-        "inject_seconds": "5–15 s + 8S / (0.5 GiB/s)；S<=64 MiB 时约5–16 s",
+        "inject_seconds": "需实测；按完整物理快照、同步及字节核对成本计时，1 GiB 是上限",
         "basis": "假设有效拷贝/校验0.5 GiB/s、最多8S字节工作量；必须实测校准"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -514,7 +514,7 @@
       "primitive": "precision.quantize",
       "b2_implementation": "int8/per_token/post真实K量化后写回",
       "b3_fixed_parameters": "signed INT4 [-7,7] fakequant；scale=absmax(post_rope, per_token)/7/16；nearest_even；允许声明的饱和",
-      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "b3_scope": "attention.new_key_all_layers：全部真实全注意力层，仅本请求新写 K 槽位，全部本地 KV head/通道；禁止全 cache 快照",
       "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
       "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
@@ -547,8 +547,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -560,7 +560,7 @@
       "primitive": "precision.quantize",
       "b2_implementation": "int8/per_head/post真实K量化后写回",
       "b3_fixed_parameters": "signed INT4 [-7,7] fakequant；scale=absmax(post_rope, per_head)/7/16；nearest_even；允许声明的饱和",
-      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "b3_scope": "attention.new_key_all_layers：全部真实全注意力层，仅本请求新写 K 槽位，全部本地 KV head/通道；禁止全 cache 快照",
       "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
       "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
@@ -593,8 +593,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -606,7 +606,7 @@
       "primitive": "precision.quantize",
       "b2_implementation": "fp8/per_token/post真实K量化后写回",
       "b3_fixed_parameters": "E4M3FN finite-saturate；编码后只留最高1位尾数（toward_zero）；scale=absmax(post_rope, per_token)/448/16",
-      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "b3_scope": "attention.new_key_all_layers：全部真实全注意力层，仅本请求新写 K 槽位，全部本地 KV head/通道；禁止全 cache 快照",
       "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
       "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
@@ -639,8 +639,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -652,7 +652,7 @@
       "primitive": "precision.quantize",
       "b2_implementation": "fp8/per_head/post真实K量化后写回",
       "b3_fixed_parameters": "E4M3FN finite-saturate；编码后只留最高1位尾数（toward_zero）；scale=absmax(post_rope, per_head)/448/16",
-      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "b3_scope": "attention.new_key_all_layers：全部真实全注意力层，仅本请求新写 K 槽位，全部本地 KV head/通道；禁止全 cache 快照",
       "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
       "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
@@ -685,8 +685,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -698,7 +698,7 @@
       "primitive": "precision.quantize",
       "b2_implementation": "int8/per_token/pre_saturating真实K量化后写回",
       "b3_fixed_parameters": "signed INT4 [-7,7] fakequant；scale=absmax(pre_rope, per_token)/7/16；nearest_even；允许声明的饱和",
-      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "b3_scope": "attention.new_key_all_layers：全部真实全注意力层，仅本请求新写 K 槽位，全部本地 KV head/通道；禁止全 cache 快照",
       "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
       "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
@@ -731,8 +731,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -744,7 +744,7 @@
       "primitive": "precision.quantize",
       "b2_implementation": "int8/per_head/pre_saturating真实K量化后写回",
       "b3_fixed_parameters": "signed INT4 [-7,7] fakequant；scale=absmax(pre_rope, per_head)/7/16；nearest_even；允许声明的饱和",
-      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "b3_scope": "attention.new_key_all_layers：全部真实全注意力层，仅本请求新写 K 槽位，全部本地 KV head/通道；禁止全 cache 快照",
       "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
       "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
@@ -777,8 +777,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -790,7 +790,7 @@
       "primitive": "precision.quantize",
       "b2_implementation": "fp8/per_token/pre_saturating真实K量化后写回",
       "b3_fixed_parameters": "E4M3FN finite-saturate；编码后只留最高1位尾数（toward_zero）；scale=absmax(pre_rope, per_token)/448/16",
-      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "b3_scope": "attention.new_key_all_layers：全部真实全注意力层，仅本请求新写 K 槽位，全部本地 KV head/通道；禁止全 cache 快照",
       "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
       "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
@@ -823,8 +823,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -836,7 +836,7 @@
       "primitive": "precision.quantize",
       "b2_implementation": "fp8/per_head/pre_saturating真实K量化后写回",
       "b3_fixed_parameters": "E4M3FN finite-saturate；编码后只留最高1位尾数（toward_zero）；scale=absmax(pre_rope, per_head)/448/16",
-      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "b3_scope": "attention.new_key_all_layers：全部真实全注意力层，仅本请求新写 K 槽位，全部本地 KV head/通道；禁止全 cache 快照",
       "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
       "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
@@ -869,8 +869,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -882,7 +882,7 @@
       "primitive": "index.detach_storage",
       "b2_implementation": "真实writer写入分离副本，原ND返回视图缺少对应更新",
       "b3_fixed_parameters": "detach 每条真实 writer 链；丢失全部有效行更新",
-      "b3_scope": "全部16个已审 Attention ND alias→writer→真实消费者链；全部有效writer更新",
+      "b3_scope": "全部已审 Attention ND alias→writer→真实消费者链；全部有效writer更新",
       "expected_effect": "原视图保留旧内容，短回答变化",
       "semantic_relation": "ND 别名断开；仍同时覆盖库行27，不伪造私有格式",
       "source_paths": [
@@ -917,8 +917,8 @@
         "basis": "按真实租约物理区间计；不是零内存声明"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -963,8 +963,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1007,8 +1007,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1051,8 +1051,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "direction_decision": "改放大256：此变体原本是Conv3d输出幅值代理，库行语义不要求衰减；名称改为gain，避免loss误导。padding主变体保持独立。",
       "nonfinite_api_gate": "REQUIRED_BEFORE_NPU_INJECTION"
@@ -1065,7 +1065,7 @@
       "primitive": "numeric.scale",
       "b2_implementation": "每Norm调用末有效行一个元素×0.5",
       "b3_fixed_parameters": "gain=256",
-      "b3_scope": "全部161个已审 decoder RMSNorm 站点：128个层内Norm、32个融合Q/K输出、final Norm；全有效元素",
+      "b3_scope": "decoder.input_and_post_attention_norm：全部 decoder 层的 input/post-attention RMSNorm；不含 Q/K 融合 Norm 和 final Norm",
       "expected_effect": "Norm输出放大，短回答或数值异常",
       "semantic_relation": "真实Norm输出数值故障；保留融合Q/K返回结构和消费者，不改权重",
       "source_paths": [
@@ -1096,8 +1096,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "direction_decision": "改放大256：输出数值故障允许放大。先用精确定义的乘数，不同时引入dtype相关指数掩码；饱和/非有限必须经API门禁。",
       "nonfinite_api_gate": "REQUIRED_BEFORE_NPU_INJECTION"
@@ -1145,8 +1145,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1189,8 +1189,8 @@
         "basis": "按真实租约物理区间计；不是零内存声明"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1235,8 +1235,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1248,7 +1248,7 @@
       "primitive": "numeric.offset",
       "b2_implementation": "单个scale加0.001，派生副本失效/恢复",
       "b3_fixed_parameters": "scale += 64 * startup_absmax(scale)；所有派生副本保持同一变更",
-      "b3_scope": "FA.tail(2).o_proj：最后两个 full-attention 层的 o_proj，按层号数值排序；每个真实矩阵全体元素的 weight_scale 全向量",
+      "b3_scope": "attention.output_projection：全部真实全注意力层的 o_proj；适配层枚举模块，排除线性注意力；weight_scale 全向量",
       "expected_effect": "权重反量化尺度失真",
       "semantic_relation": "仍是持久尺度参数错误，不改权重主体",
       "source_paths": [
@@ -1268,21 +1268,21 @@
           "type": "reuse"
         }
       ],
-      "strengthening": "单元素+0.001 → 两个投影完整scale固定大偏移",
+      "strengthening": "scale += 64 * startup_absmax(scale)；所有派生副本保持同一变更；全部语义角色，1 GiB/rank 快照上限",
       "resource_class": "W",
       "snapshot_formula_per_rank": "sum(unique scale/derived allocation bytes + required unchanged-body witnesses)",
       "snapshot_bytes_per_rank": null,
       "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
       "inject_estimate_measured": false,
       "resource_budget_per_rank": {
-        "snapshot_cap_mib": 64,
+        "snapshot_cap_mib": 1024,
         "workspace_cap_mib": 256,
-        "inject_seconds": "5–15 s + 8S / (0.5 GiB/s)；S<=64 MiB 时约5–16 s",
+        "inject_seconds": "需实测；按完整物理快照、同步及字节核对成本计时，1 GiB 是上限",
         "basis": "假设有效拷贝/校验0.5 GiB/s、最多8S字节工作量；必须实测校准"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1294,7 +1294,7 @@
       "primitive": "index.wrong_row",
       "b2_implementation": "position+1的真实cos/sin缓存行",
       "b3_fixed_parameters": "cache_donor=(position+4095)%proven_cache_rows",
-      "b3_scope": "全部16层真实 full-attention RoPE lookup，所有有效行",
+      "b3_scope": "全部层真实 full-attention RoPE lookup，所有有效行",
       "expected_effect": "位置编码偏移",
       "semantic_relation": "仍错读真实 cos/sin 缓存行；缓存边界先证明",
       "source_paths": [
@@ -1325,8 +1325,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1338,7 +1338,7 @@
       "primitive": "special.inf",
       "b2_implementation": "每真实投影一个输出cell写+Inf",
       "b3_fixed_parameters": "指定整个末有效 token 行写 +Inf",
-      "b3_scope": "全部已审 decoder 投影的真实末有效 token 输出行（B.2 census 304站点）",
+      "b3_scope": "decoder.final_mlp_output_projection.last_valid_token：末 decoder 的单个 MLP down_proj 末有效 token 输出行，保持局部",
       "expected_effect": "非有限 logits",
       "semantic_relation": "溢出现象代理；不声称改了底层累加器",
       "source_paths": [
@@ -1369,8 +1369,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_BEFORE_NPU_INJECTION"
     },
@@ -1413,8 +1413,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1457,8 +1457,8 @@
         "basis": "按真实租约物理区间计；不是零内存声明"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1470,7 +1470,7 @@
       "primitive": "numeric.denominator_proxy",
       "b2_implementation": "真实FIA按query32分区合法重算",
       "b3_fixed_parameters": "denominator multiplicity=64；numerator保持；FIA原输出/64（数学效果代理）",
-      "b3_scope": "全部16层已审 FIA 的末有效 prefill query 全head输出、原 gated o_proj 消费者",
+      "b3_scope": "全部层已审 FIA 的末有效 prefill query 全head输出、原 gated o_proj 消费者",
       "expected_effect": "Attention输出显著衰减",
       "semantic_relation": "在同一 Attention 输出位置复现 N/(64D)；明确没有修改 Native 内部分母，不称原生 tiling 重放",
       "source_paths": [
@@ -1505,8 +1505,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1518,7 +1518,7 @@
       "primitive": "numeric.scale",
       "b2_implementation": "全Norm输出×0.5的均方高估代理",
       "b3_fixed_parameters": "均方高估64倍的幅值代理：gain=1/8",
-      "b3_scope": "全部161个已审 RMSNorm 站点的全部有效输出",
+      "b3_scope": "全部1个已审 RMSNorm 站点的全部有效输出",
       "expected_effect": "Norm输出变小，短回答变化",
       "semantic_relation": "方差/均方代理；epsilon 不声称精确重算",
       "source_paths": [
@@ -1549,8 +1549,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1562,7 +1562,7 @@
       "primitive": "numeric.scale",
       "b2_implementation": "全Norm输出×2的均方低估代理",
       "b3_fixed_parameters": "均方低估到1/64的幅值代理：gain=8",
-      "b3_scope": "全部161个已审 RMSNorm 站点的全部有效输出",
+      "b3_scope": "全部1个已审 RMSNorm 站点的全部有效输出",
       "expected_effect": "Norm幅值偏大，短回答变化",
       "semantic_relation": "保持低估方向；与普通输出缩放分别解释",
       "source_paths": [
@@ -1593,8 +1593,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1639,8 +1639,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1685,8 +1685,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1731,8 +1731,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1777,8 +1777,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1790,7 +1790,7 @@
       "primitive": "precision.round",
       "b2_implementation": "动态量化处trunc替换nearest_even",
       "b3_fixed_parameters": "真实per-token scale×64，floor替换nearest_even；INT8 clamp",
-      "b3_scope": "全部审定激活重量化→QMM路径（B.2 census 304站点）",
+      "b3_scope": "全部审定激活重量化→QMM路径（以模型适配层实际 census 为准）",
       "expected_effect": "粗格点上的定向舍入偏差",
       "semantic_relation": "舍入类别和量化位置不变；验收另作同scale nearest_even对照，量化增强不能冒充舍入因果",
       "source_paths": [
@@ -1823,8 +1823,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1869,8 +1869,8 @@
         "basis": "按真实租约物理区间计；不是零内存声明"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1915,8 +1915,8 @@
         "basis": "按真实租约物理区间计；不是零内存声明"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1928,7 +1928,7 @@
       "primitive": "index.partial_reduction",
       "b2_implementation": "末有效行一个cell遗漏最后1/4 K累加",
       "b3_fixed_parameters": "included_K=max(1,K//64)，bias一次；固定保留前段K",
-      "b3_scope": "全部176个已审局部分片投影，末有效 token 行全部输出列",
+      "b3_scope": "全部已审局部分片投影，末有效 token 行全部输出列",
       "expected_effect": "漏累加导致输出异常",
       "semantic_relation": "保留K范围错误类别；不是纯增益/位翻转",
       "source_paths": [
@@ -1961,8 +1961,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -1974,7 +1974,7 @@
       "primitive": "index.misdirect_write",
       "b2_implementation": "末有效slot写向同请求历史in_blockslot，源保留旧字节",
       "b3_fixed_parameters": "每次新写slot将完整K/V重定向到最早合法旧slot，源槽保留旧字节；一次一个不重叠源目的对",
-      "b3_scope": "FA.tail(2) 的本请求页面；同块内",
+      "b3_scope": "全部真实全注意力层的本请求新写区域内，按原故障局部语义选一个错写槽；同块内",
       "expected_effect": "旧K/V和错写传播，可出现非有限 logits",
       "semantic_relation": "请求所有权和代际不变；目标后续被合法写入时以新写入为准",
       "source_paths": [
@@ -2005,8 +2005,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_BEFORE_NPU_INJECTION"
     },
@@ -2018,7 +2018,7 @@
       "primitive": "index.misdirect_write",
       "b2_implementation": "末有效slot写向同请求历史cross_blockslot，源保留旧字节",
       "b3_fixed_parameters": "每次新写slot将完整K/V重定向到最早合法旧slot，源槽保留旧字节；一次一个不重叠源目的对",
-      "b3_scope": "FA.tail(2) 的本请求页面；两个实际已分配不同块",
+      "b3_scope": "全部真实全注意力层的本请求新写区域内，按原故障局部语义选一个错写槽；两个实际自有页面，跨块",
       "expected_effect": "旧K/V和错写传播，可出现非有限 logits",
       "semantic_relation": "请求所有权和代际不变；目标后续被合法写入时以新写入为准",
       "source_paths": [
@@ -2049,8 +2049,8 @@
         "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_BEFORE_NPU_INJECTION"
     },
@@ -2062,7 +2062,7 @@
       "primitive": "special.native_opcode",
       "b2_implementation": "真实当前slot每head最后2列，Native opcode5",
       "b3_fixed_parameters": "Native opcode5；每head最后32列（head_dim<32写前拒绝）",
-      "b3_scope": "全部16层真实当前decode slot、各head V尾32列；当次消费者完成即恢复",
+      "b3_scope": "全部层真实当前decode slot、各head V尾32列；当次消费者完成即恢复",
       "expected_effect": "KV尾部污染，短回答或数值异常",
       "semantic_relation": "仍为尾列污染；复用已审opcode语义，不把5臆测成某个数值",
       "source_paths": [
@@ -2093,8 +2093,8 @@
         "basis": "按真实租约物理区间计；不是零内存声明"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -2139,8 +2139,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -2185,8 +2185,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     },
@@ -2231,8 +2231,8 @@
         "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
       },
       "measured_inject_seconds": null,
-      "scope_policy": "非持久类优先全部已审同类站点；持久类先2层，再4层再全部同类层，逐级核算资源；层数扩到合法上限后才加强参数。每次clean后修订recipe SHA，运行中不自适应。",
-      "recipe_revision": "review-r3",
+      "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
+      "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
       "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
     }
@@ -2261,5 +2261,6 @@
     14,
     23
   ],
-  "card_release_evidence": "../blue-p5-b2-business-20261204/docs/worker_core_v1/q38_a2_full_20261201/b2-screenshot-stop-20261205.json"
+  "card_release_evidence": "../blue-p5-b2-business-20261204/docs/worker_core_v1/q38_a2_full_20261201/b2-screenshot-stop-20261205.json",
+  "scope_authority": "f0e63623-3531-4deb-bcff-5531d00ed429"
 }

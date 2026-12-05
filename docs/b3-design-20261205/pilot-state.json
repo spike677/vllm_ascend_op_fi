@@ -1,5 +1,5 @@
 {
-  "stage": "A2_LOADING_4_BLOCKS",
+  "stage": "A2_NORMAL_CONFIGURATION_LOADING",
   "authority_attachment": "33edddb3-33e7-4f64-abd9-563f35b99f45",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -9,25 +9,42 @@
     14,
     23
   ],
-  "cpu_tests": 29,
+  "cpu_tests": 34,
   "a2_completed": false,
   "card_release_confirmed": true,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
-    "pid": 3417718,
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w02",
-    "blocks": 4
+    "pid": 3474923,
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w03",
+    "blocks": null
   },
   "published": false,
-  "updated_utc": "2026-12-05T14:39:32.994657+00:00",
+  "updated_utc": "2026-12-05T15:00:49.250520+00:00",
   "no_device": "PASSED",
-  "source_manifest_sha256": "fdc80a4bec26d012f61a2a65ad3f9440e5caacd54cd89c08fd45d047a148a0a3",
+  "source_manifest_sha256": "f9ce873272d5601465914c2ed783f2b1bc452847553f5f16cdf9a67bd9ae1025",
   "remote_upload_authorized": true,
   "startup_attempts": [
     {
       "window": "initial",
       "outcome": "STOPPED_BEFORE_INJECTION",
       "reason": "runtime changes block_size to1536; reduce64blocks to4 before KV snapshot"
+    },
+    {
+      "window": "w02",
+      "outcome": "CLOSED_WITHOUT_INJECTION",
+      "reason": "4 hybrid cache blocks: capacity wait; zero running requests, zero KV usage; preserved logs and stacks",
+      "isolation_removed": true
     }
-  ]
+  ],
+  "scope_authority": "f0e63623-3531-4deb-bcff-5531d00ed429",
+  "first_window_cases": [
+    18,
+    2
+  ],
+  "second_window_cases": [
+    14,
+    3,
+    23
+  ],
+  "measurement_first_window": false
 }

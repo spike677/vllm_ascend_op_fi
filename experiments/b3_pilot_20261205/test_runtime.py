@@ -10,20 +10,34 @@ from experiments.b3_pilot_20261205.runtime import Runtime
 from experiments.b3_pilot_20261205.storage import Snapshot
 from experiments.b3_pilot_20261205 import primitives
 from experiments.b3_pilot_20261205.nonfinite_response_check import review
+from experiments.b3_pilot_20261205.recipes import SemanticTargets
 
 
 class AscendRMSNorm(torch.nn.Module):
     def forward(self, x):
-        return x + 1
+        return x * 1
+
+
+class Decoder(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.input_layernorm = AscendRMSNorm()
+        self.post_attention_layernorm = AscendRMSNorm()
+
+    def forward(self, x):
+        return self.post_attention_layernorm(self.input_layernorm(x))
 
 
 class Model(torch.nn.Module):
     def __init__(self):
         super().__init__()
         self.weight = torch.nn.Parameter(torch.ones(2, dtype=torch.bfloat16), requires_grad=False)
-        self.norm = AscendRMSNorm()
+        self.layers = torch.nn.ModuleList([Decoder()])
+        self.norm = AscendRMSNorm()  # final norm is deliberately not a target
 
     def forward(self, x):
+        for layer in self.layers:
+            x = layer(x)
         return self.norm(x) * self.weight
 
     def compute_logits(self, x):
@@ -53,7 +67,7 @@ class RuntimeTests(unittest.TestCase):
         baseline = r.runner.execute_model(scheduler)
         r.enable('b3.row18.norm_output', 'one', 1)
         fault = r.runner.execute_model(scheduler)
-        self.assertTrue(torch.equal(fault, baseline * 256))
+        self.assertTrue(torch.equal(fault, baseline * 256 * 256))
         self.assertEqual(r.status()['targets'][0]['consumed'], 1)
         self.assertIsNone(r.failure)
         proof = r.clean('one', 1)
@@ -81,6 +95,58 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'WORKER_BLOCKED'):
             r.runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={'q': 1}))
         self.assertTrue(r.quarantined)
+
+    def test_empty_scheduler_step_has_no_extra_collective(self):
+        r = self.runtime()
+        def forbidden(row):
+            raise AssertionError('empty step entered collective')
+        r.exchange = forbidden
+        # Fake Runner computes a tensor for test purposes; the production
+        # zero-token path is delegated byte-for-byte to the real framework.
+        r.runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={}))
+        self.assertEqual(r.sequence, 0)
+
+    def test_only_decoder_norm_roles_include_all_layers(self):
+        r = self.runtime()
+        r.model.layers.append(Decoder())
+        r.model.layers[0].q_norm = AscendRMSNorm()
+        r.model.layers[0].k_norm = AscendRMSNorm()
+        ordinary, fused = r._select(18)
+        self.assertEqual([n for n, _ in ordinary], [f'layers.{i}.{slot}' for i in range(2)
+                         for slot in ('input_layernorm', 'post_attention_layernorm')])
+        self.assertEqual(fused, [])
+
+    def test_attention_roles_exclude_linear_attention_and_do_not_select_tail(self):
+        model = Model()
+        model.layers.extend([Decoder(), Decoder()])
+        for i in (0, 2):
+            attention = torch.nn.Module()
+            attention.o_proj = torch.nn.Linear(2, 2)
+            attention.attn = torch.nn.Identity()
+            model.layers[i].self_attn = attention
+        model.layers[1].linear_attn = torch.nn.Identity()
+        resolver = SemanticTargets(model)
+        self.assertEqual([n for n, _ in resolver.resolve('attention.output_projection')],
+                         ['layers.0.self_attn.o_proj', 'layers.2.self_attn.o_proj'])
+        self.assertEqual(len(resolver.resolve('attention.new_key_all_layers')), 2)
+
+    def test_moe_activation_requires_real_expert_roles(self):
+        model = Model()
+        mlp = torch.nn.Module()
+        mlp.experts = torch.nn.ModuleList([torch.nn.Module(), torch.nn.Module()])
+        for expert in mlp.experts:
+            expert.act_fn = torch.nn.Identity()
+        model.layers[0].mlp = mlp
+        self.assertEqual(len(SemanticTargets(model).resolve('decoder.swiglu_output')), 2)
+        del mlp.experts[0].act_fn
+        with self.assertRaisesRegex(ValueError, 'ROLE_UNRESOLVED'):
+            SemanticTargets(model).resolve('decoder.swiglu_output')
+
+    def test_kv_full_cache_shortcut_cannot_enable(self):
+        r = self.runtime()
+        with self.assertRaisesRegex(ValueError, 'NEW_SLOT_LIFECYCLE'):
+            r.enable('b3.row14.key_integer_quant.token_post', 'one', 1)
+        self.assertIsNone(r.owner)
 
     def test_snapshot_restores_bytes_and_rejects_rebound_object(self):
         t = torch.arange(16, dtype=torch.int8)
