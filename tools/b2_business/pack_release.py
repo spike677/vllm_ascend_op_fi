@@ -4,7 +4,6 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
 DOC=ROOT/'docs/worker_core_v1/q38_a2_full_20261201'
-BASE=ROOT/'releases/blue-q38-a2-v1-p5-b1-20261204-r3'
 load=lambda p:json.loads(Path(p).read_bytes())
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def save(p,v):Path(p).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
@@ -41,28 +40,39 @@ def build(candidate,authority,admission,output,tag,gates):
         if review['status']!='B2_FINAL_CHAINS_VERIFIED' or review['implementation_sha256']!=plan['implementation_sha256']:raise ValueError('CURRENT_CHAIN_REVIEW_REQUIRED')
         reviews.append(dict(path=group['review'],sha256=sha(group['review']),archive_sha256=group['archive_sha256']))
     output.mkdir(parents=True,exist_ok=False)
-    for folder in ('host-entry','demo'):shutil.copytree(BASE/folder,output/folder)
+    from tools.b2_business.release_inputs import copy_assets
+    prior_assets=copy_assets(output)
     shutil.copytree(candidate,output/'candidate');shutil.copytree(candidate/'wheels',output/'wheels')
     shutil.copytree(authority,output/'registration')
     native=ROOT/'releases/blue-q38-a2-v1-p5-b1-20261203/native';shutil.copytree(native,output/'native')
     for role,file in dict(postwrite='libdcat_postwrite.so',hccl_quant='libblue_hccl_quant.so',hccl_observe='libhccl_observe.so').items():
         if sha(output/'native'/file)!=registry['native_sha256'][role]:raise ValueError('NATIVE_CHANGED:'+role)
     (output/'optional').mkdir();optional=ROOT/'.codex-tmp/b2/optional-share/dcatpfi_effect-0.1.0rc1-py3-none-any.whl';shutil.copy2(optional,output/'optional'/optional.name)
-    (output/'tools').mkdir()
+    (output/'tools').mkdir(exist_ok=True)
     for file in ('host_setup.py','prepare_deployment.py'):shutil.copy2(Path(__file__).with_name(file),output/'tools'/file)
-    for file in ('host_setup.sh','rollback.sh'):shutil.copy2(BASE/'tools'/file,output/'tools'/file)
     shutil.copy2(ROOT/'tools/merge_cfe.py',output/'tools/merge_cfe.py')
     for file in ('demo.py','special_demo.py','business_endpoint.py'):shutil.copy2(Path(__file__).with_name(file),output/'demo'/file)
     shutil.copy2(authority/'registered.cfe',output/'demo/registered.cfe')
+    typical=load(output/'demo/typical-rows.json')
+    for row in typical['rows']:
+        if not row.get('mechanism'):continue
+        if row['mechanism'] not in names:raise ValueError('DEMO_MECHANISM_OUTSIDE_FINAL_SCOPE')
+        history={k:row.pop(k) for k in ('status','measurement','answer_changed','evidence_review','evidence','r2_status','result_annotation') if k in row}
+        row.update(status='B2_REGISTERED_AWAIT_OWNER_SCREENSHOT',historical_r4=history)
+    save(output/'demo/typical-rows.json',typical)
     for path in (output/'host-entry/dcat',output/'host-entry/dcatpfi-registry',output/'demo/demo.sh'):
-        path.write_text(path.read_text().replace('/opt/dcatpfi-r3','/opt/dcatpfi-b2').replace('/opt/tool_0113_r3','/opt/tool_0113_b2'),encoding='utf-8',newline='\n')
+        path.write_text(path.read_text().replace('/opt/dcatpfi-r4','/opt/dcatpfi-b2').replace('/opt/tool_0113_r4','/opt/tool_0113_b2'),encoding='utf-8',newline='\n')
     demo=output/'demo/demo.sh'
     demo.write_text(demo.read_text().replace('--output ', '--ready /opt/dcatpfi-b2/service/ready.json --output '),encoding='utf-8',newline='\n')
     shutil.copytree(ROOT/'tools/b1_r4/yellow-compat',output/'yellow-compat',ignore=shutil.ignore_patterns('__pycache__'))
     docs=output/'docs';docs.mkdir()
+    save(docs/'r4-assets-provenance.json',prior_assets)
     for name in ('b2-release-checklist-20261205.md','b2-inference-report-20261205.md','b2-report-scope-20261205.json',
                  'b2-worker-shared-byte-comparison-20261205.json','b2-worker-trial-review-20261205.json','b2-single-ingress-20261205.md',
-                 'b2-worker-registration-plan-20261205.json','b2-worker-registration-queue-20261205.json'):
+                 'b2-single-ingress-source-transition-20261205.json','b2-worker-migration-root-cause-20261205.json',
+                 'b2-worker-candidate-provenance-20261205.json','b2-tool-cpu-review-20261205.json',
+                 'b2-worker-registration-plan-20261205.json','b2-worker-registration-queue-20261205.json',
+                 'b2-screenshot-preparation-20261205.md','b2-formal-technical-reference-20261205.json'):
         shutil.copy2(DOC/name,docs/name)
     for row in reviews:shutil.copy2(row['path'],docs/Path(row['path']).name)
     shutil.copy2(admission,docs/'formal-admission-review.json')
