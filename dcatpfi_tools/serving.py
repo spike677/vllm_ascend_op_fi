@@ -122,17 +122,30 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                 with observations.scope(mechanism=name), (contextlib.nullcontext() if value.get('action')=='status' else lock):
                     action=value.get('action');observations.event('控制开始:'+str(action))
                     if action=='enable' and active_client() is None:observations.reset(name)
-                    if value.get('action')=='enable' and active_client() is not None and session.active is None:
-                        result=dict(schema='demoncat.product.cli.v1',exit_code=4,error='DEPLOYMENT_OTHER_SESSION_ACTIVE')
+                    if action=='enable' and active_client() is not None:
+                        error='PRODUCT_SESSION_ALREADY_ACTIVE' if session.active is not None else 'DEPLOYMENT_OTHER_SESSION_ACTIVE'
+                        result=scheduler_control.unchanged_refusal(error) if direct_api else dict(schema='demoncat.product.cli.v1',exit_code=4,error=error)
                     else:
-                        def dispatch_control():
-                            if value.get('action')=='enable' and session.active is None and value.get('mechanism')==name:suite('select',mechanism=name)
-                            return session.dispatch(value,principal=0)
+                        def select_inactive():
+                            if action=='enable' and session.active is None and value.get('mechanism')==name:suite('select',mechanism=name)
+                        def dispatch_control():return session.dispatch(value,principal=0)
+                        def refusal_proof():
+                            client=clients[name]
+                            if client.bound or client.enabled or client.readiness().get('recovery_required'):return False
+                            # Local flags alone cannot prove what timed-out ranks did.
+                            rows=suite('audit')
+                            if (type(rows)is not list or sorted(r.get('rank',-1) for r in rows)!=list(range(tp))
+                                or any(any(type(r.get(k))is not int or r[k]!=0 for k in ('leases','owners','bindings','wrappers')) for r in rows)):return False
+                            restored=client.recovery or {}
+                            never_attached=client.control is None
+                            if not never_attached and not all(restored.get(k)is True for k in ('restored','bytes_restored','resources_zero')):return False
+                            return dict(state_unchanged=never_attached,all_rank_idle=rows,restoration=restored)
                         if direct_api:
-                            result=scheduler_control.dispatch(action,dispatch_control,
-                                safe_refusal=lambda:not clients[name].bound and not clients[name].enabled
-                                and not clients[name].readiness().get('recovery_required'))
-                        else:result=dispatch_control()
+                            result=scheduler_control.dispatch(action,dispatch_control,safe_refusal=refusal_proof,preflight=select_inactive)
+                        else:
+                            select_inactive();result=dispatch_control()
+                    if direct_api and (result.get('scheduler_paused') or result.get('pause_uncertain')):
+                        result['recovery_action']='clean' if session.active is not None else 'restart_service'
                     if action=='enable' and result.get('exit_code')==0 and (result.get('result') or {}).get('enabled') is True:
                         observations.enabled(name,clients[name].identity.owner)
                     result['presentation']=observations.view(name,clients[name])
@@ -172,6 +185,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
                     if self.path=='/audit':return self.send_json(200,dict(ranks=suite('audit'),formal=suite('formal_audit')))
                     if self.path=='/health':
                         statuses=[c.readiness() for c in clients.values()];ok=not any(r.get('recovery_required') for r in statuses)
+                        if direct_api:ok=ok and not scheduler_control.uncertain and not scheduler_control._paused()
                         return self.send_json(200 if ok else 503,dict(ready=ok,statuses=statuses))
                     self.send_json(404,{'error':'NOT_FOUND'})
                 except Exception as error:self.send_json(503,{'error':repr(error)})

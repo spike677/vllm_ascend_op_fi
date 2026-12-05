@@ -39,9 +39,14 @@ def render(action, v, *, name=None, seconds=None, marker=None, context=None):
         head('无法开启' if action=='inject' else '操作失败')
         why,fix=p.ERRORS.get(str(v.get('error')),('操作未完成','查看详情并检查服务'))
         safe=v.get('state_unchanged') is True and v.get('service_healthy') is True
-        state='未改动，服务可继续' if safe else '已发生改动，恢复未证实' if v.get('state_unchanged') is False else '改动状态未知'
-        line(f'原因：{why}；{state}')
-        line('处理：'+('' if safe else '暂停新流量；')+fix)
+        if str(v.get('error','')).startswith('DEPLOYMENT_CONTROL_REFUSED:'):why='Worker 拒绝本次控制操作'
+        state='未改动状态，服务可继续' if safe else '已发生改动，恢复未证实' if v.get('state_unchanged') is False else '改动状态未知'
+        if v.get('scheduler_paused') or v.get('pause_uncertain'):
+            line('原因：'+why+'；服务已暂停' if v.get('scheduler_paused') else '原因：'+why+'；调度状态未确认，服务已隔离')
+            line('处理：'+('执行 dcat "clean '+name+'"，确认恢复后继续服务' if v.get('recovery_action')=='clean' else '停止接入此实例，保存详情并重启服务'))
+        else:
+            line(f'原因：{why}；{state}')
+            line('处理：'+('' if safe else '暂停新流量；')+fix)
     elif action=='show':
         w=p.WORDS.get(name)
         head('可用' if v.get('applicability')=='AVAILABLE' else '不适用',(w[0]+' — '+name) if w else name)

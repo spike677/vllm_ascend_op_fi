@@ -122,6 +122,8 @@ def build(candidate,authority,admission,output,tag,gates):
         save(docs/'host-migration-review.json',migration)
         for name in ('b2-capability-cache-review-20261205.md','b2-configure-deadline-impact-20261205.md'):
             shutil.copy2(DOC/name,docs/name)
+        for name in ('b2-cache-formal-preflight-20261205.json','b2-cache-formal-queue-launch-20261205.json','b2-cache-candidate-gates-20261205.json','b2-cache-formal-timing-20261205.json'):
+            shutil.copy2(DOC/name,docs/name)
         for key in ('provenance','comparison','migration'):
             ref=gates[key];shutil.copy2(ROOT/ref['path'],docs/Path(ref['path']).name)
     save(docs/'cpu.json',cpu);save(docs/'install.json',installed);save(docs/'originals-index.json',reviews)

@@ -21,7 +21,7 @@ def _run(entry,python,row,output,mechanism,profile):
     if mechanism in ready.get('unavailable',{}):raise ValueError('REGISTERED_MECHANISM_UNAVAILABLE:'+mechanism)
     if mechanism not in ready['product_sockets'] or ready.get('inference_transport')!='DIRECT_VLLM_HTTP':raise ValueError('FORMAL_SINGLE_BUSINESS_ROUTE_MISSING')
     if mechanism in REPRESENTATIVES:
-        if (Path(__file__).parent/'equivalence-expected.json').exists():
+        if (Path(__file__).parent/'measurement-expected.json').exists():
             from formal_equivalence_demo import run as demo
             return demo(entry,python,row,output,mechanism=mechanism,profile=profile)
         if profile in ('text_1024_batch8_tokens4','text_8192_tokens4','text_1024_tokens16'):

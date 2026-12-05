@@ -99,7 +99,8 @@ def run(config, root):
                                timeout=600 if action=='configure' else 120)
         if type(rows) is not list or len(rows)!=tp:raise ValueError('HOST_ALL_RANK_CONTROL_REQUIRED')
         if any(isinstance(r,dict) and r.get('status')=='REFUSED' for r in rows):
-            raise ValueError('DEPLOYMENT_CONTROL_REFUSED:'+json.dumps(rows))
+            from .scheduler_control import DeploymentControlRefused
+            raise DeploymentControlRefused(action,rows,tp)
         return rows
     def suite(action,**options):return control(action,options,operator)
     def persistent(action,options=None):return control(action,options or {},persistent_operator)

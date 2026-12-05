@@ -31,7 +31,7 @@ def launch(queue,authority,preflight,output,remote_root=None,reviewed_transition
     if reviewed_transition:
         migration,reg=load(reviewed_transition),load(registry)
         if (migration['status']!='REVIEWED_AUTHORIZATION_AND_POLICY_ONLY'
-            or migration['changed_files'] not in (['dcatpfi_tools/serving_start.py'],['dcatpfi_tools/capability_cache.py','dcatpfi_tools/reference_host/session.py','dcatpfi_tools/serving.py','dcatpfi_tools/serving_start.py'])
+            or migration['changed_files'] not in (['dcatpfi_tools/serving_start.py'],['dcatpfi_tools/capability_cache.py','dcatpfi_tools/display_renderer.py','dcatpfi_tools/reference_host/session.py','dcatpfi_tools/scheduler_control.py','dcatpfi_tools/serving.py','dcatpfi_tools/serving_start.py'])
             or migration['before_implementation_sha256']!=q['implementation_sha256']
             or migration['after_implementation_sha256']!=reg['implementation_sha256']
             or reg['transition']['review_sha256']!=sha(reviewed_transition)):

@@ -53,29 +53,12 @@ def prepare(base,plan,registry,profile,output):
     if old not in controller:raise ValueError('FORMAL_HOST_WAIT_TEMPLATE_CHANGED')
     controller=controller.replace(old,"wait_path(service/'ready.json',1800,[host,container])")
     controller=controller.replace('timeout=min(300,int(deadline-time.monotonic()))','timeout=min(1800,int(deadline-time.monotonic()))')
-    expected=registry.parent/'equivalence-expected.json'
+    expected=registry.parent/'measurement-expected.json'
     if expected.exists():
-        # Read-only hooks augment the public extension; no alternate initializer,
-        # acceptance permit, forced failure or authority is provided.
-        files['equivalence-expected.json']=expected.read_bytes()
-        here=Path(__file__).parent;repo=here.parents[1]
-        for name in ('formal_equivalence_demo.py','formal_workload.py','phase_equivalence.py','timed_public_host.py'):
+        files['measurement-expected.json']=expected.read_bytes()
+        here=Path(__file__).parent
+        for name in ('formal_equivalence_demo.py','measurement_equivalence.py','phase_equivalence.py','timed_public_host.py'):
             files[name]=(here/name).read_bytes()
-        files['observation/formal_observation.py']=(here/'formal_observation.py').read_bytes()
-        files['observation/effect_raw_control.py']=(repo/'experiments/q38_a2_full_20261201/effect_raw_control.py').read_bytes()
-        for path in (repo/'tools').glob('*.py'):
-            files['observation/tools/'+path.name]=path.read_bytes()
-        if profile=='vision_deterministic_64_tokens4':
-            from tools.effect_visual_runner import fixture_images
-            images,identities=fixture_images()
-            files['observation/tools/visual-fixtures.json']=(json.dumps(dict(images=images,identities=identities))+'\n').encode()
-        controller=controller.replace('demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension',
-            'formal_observation.FormalObservationExtension')
-        controller=controller.replace('export PYTHONPATH=/opt/dcat-r2:${PYTHONPATH:-}',
-            'export PYTHONPATH=/opt/dcat-r2:/release/observation:${PYTHONPATH:-}')
-        # Host collectors see only observation utilities plus installed products.
-        for name in ('demo.py','special_demo.py'):
-            files[name]=b"import sys\nfrom pathlib import Path\nsys.path.insert(0,str(Path(__file__).parent/'observation'))\n"+files[name]
         old="host_args=[str(venv/'bin/dcatpfi-host'),'--config'"
         if old not in controller:raise ValueError('TIMED_HOST_TEMPLATE_CHANGED')
         controller=controller.replace(old,"host_args=[str(venv/'bin/python'),str(source/'timed_public_host.py'),'--config'")
@@ -93,6 +76,7 @@ def prepare(base,plan,registry,profile,output):
         if again.returncode:raise ValueError('SECOND_LIST_FAILED:'+str(again.returncode))
 """+marker)
         job['combined_equivalence']=True
+        job['packaged_measurement']=True
         job['equivalence_expected_sha256']=hashlib.sha256(expected.read_bytes()).hexdigest()
     files['window.py']=controller.encode()
     job['qualified_deployment_parameters']=dict(params)

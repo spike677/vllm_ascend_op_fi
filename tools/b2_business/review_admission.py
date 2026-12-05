@@ -47,15 +47,18 @@ def review(roots,registry,plan,output,text_only=False):
                 tokens=16 if job['profile']=='text_1024_tokens16' else 4
                 if request['max_tokens']!=tokens or request['seed']!=42 or request['temperature']!=0:raise ValueError('FORMAL_REQUEST_PARAMETERS')
                 if job.get('combined_equivalence'):
-                    from tools.b2_business.phase_equivalence import compare
-                    reference=load(root/'source/equivalence-expected.json')
-                    if sha(root/'source/equivalence-expected.json')!=job['equivalence_expected_sha256']:raise ValueError('EQUIVALENCE_REFERENCE_CHANGED')
+                    from tools.b2_business.measurement_equivalence import compare_measurement
+                    reference=load(root/'source/measurement-expected.json')
+                    if sha(root/'source/measurement-expected.json')!=job['equivalence_expected_sha256']:raise ValueError('EQUIVALENCE_REFERENCE_CHANGED')
                     expected_phase=reference[name]
                     if expected_phase['source']['implementation_sha256']!=source_impl:raise ValueError('EQUIVALENCE_SOURCE_IDENTITY_CHANGED')
-                    verified={}
-                    for phase in ('baseline','fault','health'):
-                        verified[phase]=compare(load(case/(phase+'-observation.json')),expected_phase['phases']['fault' if phase=='fault' else 'baseline'])
+                    measured=load(case/'measurement-report.json')
+                    if measured['exit_code']!=0:raise ValueError('PACKAGED_MEASUREMENT_NOT_COMPLETE')
+                    verified=compare_measurement(measured['result']['record'],expected_phase['record'])
                     if run.get('equivalence')!=verified:raise ValueError('REVIEWED_EQUIVALENCE_DIFFERS')
+                    if name=='external.row14_int8_token_post':
+                        refused=load(case/'repeat-inject.json');reply=load(case/'post-refusal-request.json');paused=load(case/'post-refusal-scheduler.json')
+                        if refused['exit_code']!=4 or not refused.get('service_healthy') or not refused.get('state_unchanged') or not reply.get('choices') or paused.get('is_paused') is not False:raise ValueError('POST_REFUSAL_SERVICE_NOT_PROVEN')
             elif run['status']!='PASSED_FORMAL_ENTRY_ONLY':raise ValueError('FORMAL_ENTRY_STATUS')
             seen[name]=dict(profile=job['profile'],case=str(case),sums_sha256=checked['sums_sha256'],injection_smoke=name in REPRESENTATIVES,
                 equivalence_verified=bool(name in REPRESENTATIVES and job.get('combined_equivalence')))

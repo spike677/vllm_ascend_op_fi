@@ -11,7 +11,7 @@ def prepare(before,after,semantics,output):
     if index['implementation_sha256']!=old['implementation_sha256']:raise ValueError('TRANSITION_SOURCE_INDEX_MISMATCH')
     a,b=old['manifest']['files'],new['manifest']['files']
     changes=[n for n in sorted(a.keys()|b.keys()) if a.get(n)!=b.get(n)]
-    cache_files=['dcatpfi_tools/capability_cache.py','dcatpfi_tools/reference_host/session.py','dcatpfi_tools/serving.py','dcatpfi_tools/serving_start.py']
+    cache_files=['dcatpfi_tools/capability_cache.py','dcatpfi_tools/display_renderer.py','dcatpfi_tools/reference_host/session.py','dcatpfi_tools/scheduler_control.py','dcatpfi_tools/serving.py','dcatpfi_tools/serving_start.py']
     if changes not in (['dcatpfi_tools/serving_start.py'],cache_files) or old['manifest']['native']!=new['manifest']['native']:
         raise ValueError('ONLY_OWNER_APPROVED_HOST_DEADLINE_AND_CACHE_DELTA_ALLOWED')
     if output.exists():raise ValueError('NEW_TRANSITION_REVIEW_DIRECTORY_REQUIRED')

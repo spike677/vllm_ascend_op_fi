@@ -26,12 +26,11 @@ def check(packages,plan,registry,output,text_only=False):
             if job['tool_manifest_sha256']!=tool_digest:raise ValueError('FORMAL_TOOL_MANIFEST_CHANGED')
             if (source/'formal-registry.json').read_bytes()!=raw_registry or job['formal_registry_sha256']!=sha(raw_registry):raise ValueError('FORMAL_REGISTRY_SHA')
             if (source/'validation').exists() or any(x in controller for x in ('registration_fixture.','b2_fixture.','/release/validation')):raise ValueError('FORMAL_TEST_AUTHORITY_PRESENT')
-            extension='formal_observation.FormalObservationExtension' if job.get('combined_equivalence') else 'demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension'
+            extension='demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension'
             if job.get('combined_equivalence'):
-                if sha((source/'equivalence-expected.json').read_bytes())!=job['equivalence_expected_sha256']:raise ValueError('EQUIVALENCE_REFERENCE_SHA')
-                observer=(source/'observation/formal_observation.py').read_text()
-                if any(s in observer for s in ('initialize_deployment','install_load_hook','install_acceptance_permit','_dcat_suite_test_authority')):raise ValueError('OBSERVER_AUTHORITY_FORBIDDEN')
-                if 'authority_for(self)' not in observer or 'optional_effect_measurement' not in observer:raise ValueError('OBSERVATION_AUTHORIZATION_REQUIRED')
+                if not job.get('packaged_measurement'):raise ValueError('INSTALLED_MEASUREMENT_REQUIRED')
+                if sha((source/'measurement-expected.json').read_bytes())!=job['equivalence_expected_sha256']:raise ValueError('EQUIVALENCE_REFERENCE_SHA')
+                if (source/'observation').exists() or 'formal_observation' in controller:raise ValueError('CUSTOM_OBSERVER_FORBIDDEN')
             for required in ("config=dict(mode='PRODUCT_REGISTERED',",extension,"DCAT_DEPLOYMENT_POLICY='/startup-policy.json'",'DCAT_DEPLOYMENT_POLICY_SHA256=policy_sha',"'--max-num-batched-tokens','8192','--max-model-len','8192'"):
                 if required not in controller:raise ValueError('FORMAL_STARTUP_MISSING:'+required)
             wheels={p.name:sha(p.read_bytes()) for p in (source/'wheels').glob('*.whl')}
@@ -52,11 +51,9 @@ from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import va
 validate(json.loads(pathlib.Path(REGISTRY).read_bytes()))
 descriptors_for(NAMES,PROFILE)
 if COMBINED:
- sys.path[:0]=[OBSERVATION,SOURCE]
- import formal_observation,formal_equivalence_demo,phase_equivalence,formal_workload
- from tools.effect_raw_observer import ModelEffectObserver
- from tools.effect_visual_runner import fixture_images
- if PROFILE=='vision_deterministic_64_tokens4':assert len(fixture_images()[0])==3
+ sys.path.insert(0,SOURCE)
+ import formal_equivalence_demo,measurement_equivalence,phase_equivalence
+ import dcatpfi_effect.cli,dcatpfi_effect.comparison
 origins={n:str(pathlib.Path(m.__file__).resolve()) for n,m in sys.modules.items() if n.split('.')[0] in ('demoncat','fault_injection','dcatpfi_tools') and getattr(m,'__file__',None)}
 assert origins and all(pathlib.Path(p).is_relative_to(pathlib.Path(INSTALLED)) for p in origins.values())
 assert 'torch' not in sys.modules
