@@ -31,9 +31,13 @@ class NativeHCCL:
         self.sha=sha
         self.lib.b3_hccl_arm.argtypes=[ctypes.c_void_p,ctypes.c_uint64]
         self.lib.b3_hccl_buffer_bytes.restype=ctypes.c_uint64
+        self.lib.b3_hccl_copy_quantized.argtypes=[ctypes.c_void_p,ctypes.c_uint64]
+        self.lib.b3_hccl_copy_quantized.restype=ctypes.c_uint64
+        self.lib.b3_hccl_changed.restype=ctypes.c_uint64
+        self.lib.b3_hccl_scale.restype=ctypes.c_float
         if self.lib.b3_hccl_state()!=0:raise ValueError('B3_HCCL_ALREADY_ARMED')
 
-    def run(self,operand,original):
+    def run(self,operand,original,*,capture=False):
         lib=self.lib
         if lib.b3_hccl_arm(ctypes.c_void_p(operand.data_ptr()),operand.numel())!=0:
             raise RuntimeError('B3_HCCL_ARM_REFUSED')
@@ -41,6 +45,12 @@ class NativeHCCL:
             result=original(operand)
             if lib.b3_hccl_state()!=3 or lib.b3_hccl_error()!=0:
                 raise RuntimeError('B3_NATIVE_HCCL_REAL_CALL_UNPROVEN')
+            if capture:
+                proof=torch.empty(operand.shape,dtype=torch.bfloat16,device='cpu')
+                size=proof.numel()*proof.element_size()
+                copied=lib.b3_hccl_copy_quantized(ctypes.c_void_p(proof.data_ptr()),size)
+                return result,dict(quantized=proof if copied==size else None,
+                    changed=lib.b3_hccl_changed(),scale=lib.b3_hccl_scale(),library_sha256=self.sha)
             return result
         finally:
             if lib.b3_hccl_disarm()!=0 or lib.b3_hccl_buffer_bytes()!=0:
@@ -59,23 +69,42 @@ def reduce(runtime,value,original):
         raise ValueError('B3_COLLECTIVE_CALL_DIVERGED')
     with _disable_current_modes():
         operand=quant2(value,1) if r.recipe['route']=='entry' else value.clone()
-        events=[];refused=False
-        if getattr(r,'acceptance_trace',None) is not None:
+        events=[];refused=False;native_event=None;trace=getattr(r,'acceptance_trace',None)
+        if trace is not None:
             from .quant_trace import prepare
             try:
-                events=prepare(r,'@tp',[('send_buffer',value,operand,quant2(value.detach().cpu(),1))])
+                expected=quant2(value.detach().cpu(),1)
+                if r.recipe['route']=='entry':events=prepare(r,'@tp',[('send_buffer',value,operand,expected)])
+                else:
+                    native_event=trace.begin(site='@tp/send_buffer',frame=r.sequence,request_ids=r.request_ids,eligible=True)
+                    trace.prepare(native_event,value,expected,expected)
                 for event,_ in events:
                     r.acceptance_trace.events[event]['collective']=dict(members=list(r.group.members),sequence=r.collective_sequence)
             except ValueError as error:
+                if native_event is not None:trace.fail(native_event,str(error))
                 r.failure=r.failure or str(error);r.counts[0,2].add_(1);refused=True
                 operand=value.clone()
-    result=(original(operand) if r.recipe['route']=='entry' else r.hccl_native.run(operand,original))
+    native_proof=None
+    if refused or r.recipe['route']=='entry':result=original(operand)
+    elif trace is None:result=r.hccl_native.run(operand,original)
+    else:result,native_proof=r.hccl_native.run(operand,original,capture=True)
     if result.shape!=value.shape or result.dtype!=value.dtype:
         raise RuntimeError('B3_COLLECTIVE_OUTPUT_LAYOUT_CHANGED')
     with _disable_current_modes():
+        if native_proof is not None:
+            from .acceptance_trace import tensor_record
+            trace.applied(native_event);row=trace.events[native_event]
+            row['collective']=dict(members=list(r.group.members),sequence=r.collective_sequence,
+                native_library_sha256=native_proof['library_sha256'],changed=native_proof['changed'],scale=native_proof['scale'])
+            actual=native_proof['quantized'];record=tensor_record(actual) if actual is not None else None
+            row['native_quantized_before_real_hccl']=record
+            if record is None or any(record[k]!=row['reference'][k] for k in ('shape','dtype','logical_sha256')):
+                trace.fail(native_event,'B3_NATIVE_HCCL_REFERENCE_MISMATCH')
+                r.failure=r.failure or 'B3_NATIVE_HCCL_REFERENCE_MISMATCH';r.counts[0,2].add_(1)
+            events=[(native_event,value)]
         if events:
             from .quant_trace import consumed
-            consumed(r,events,'TP_GROUP_ALL_REDUCE')
+            consumed(r,events,'TP_GROUP_ALL_REDUCE' if r.recipe['route']=='entry' else 'NATIVE_HCCL_ALL_REDUCE_COMPLETED')
         if not refused:r.counts[0,0].add_(1);r.counts[0,1].add_(1)
     # All writes belong to the private operand. The caller's buffer was never
     # leased or overwritten, including for an in-place Native collective.

@@ -37,6 +37,8 @@ def written(runtime,event,cache,slots):
 
 def consumed(runtime,site,rid,reader):
     if runtime.acceptance_trace is None:return
+    from . import misdirect_trace
+    misdirect_trace.consumed(runtime,site,rid,reader)
     for event,_,_ in runtime.kv_trace_events.get((site,rid),[]):
         if runtime.acceptance_trace.events[event]['counts']['applied']:
             runtime.acceptance_trace.consumed(event,reader)
@@ -45,6 +47,8 @@ def consumed(runtime,site,rid,reader):
 def restored(runtime,rid):
     """The original SlotLedger has already restored and verified every lease."""
     if runtime.acceptance_trace is None:return
+    from . import misdirect_trace
+    misdirect_trace.restored(runtime,rid)
     for key in [key for key in runtime.kv_trace_events if key[1]==rid]:
         for event,cache,index in runtime.kv_trace_events[key]:
             if not runtime.acceptance_trace.events[event]['counts']['applied']:continue

@@ -158,7 +158,7 @@ class Runtime:
         self.acceptance_trace = None
         self.trace_pending = {}
         self.weight_trace_regions=[];self.weight_trace_readers={}
-        self.kv_trace_events={}
+        self.kv_trace_events={};self.misdirect_trace_events={}
         self.frame_evidence = None
         self.consumer_operations = []
         self.consumer_failure_diagnostics = None
@@ -621,7 +621,7 @@ class Runtime:
         self.frame_evidence=FrameEvidence(capacity=8192 if self.mode=='acceptance' else 256)
         self.acceptance_trace=None;self.trace_pending.clear()
         self.weight_trace_regions=[];self.weight_trace_readers={}
-        self.kv_trace_events={}
+        self.kv_trace_events={};self.misdirect_trace_events={}
         if self.mode=='acceptance' and acceptance_supported(definition):
             from .acceptance_trace import AcceptanceTrace
             self.acceptance_trace=AcceptanceTrace(mode=self.mode,rank=self.rank,owner=owner,generation=generation,

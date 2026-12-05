@@ -61,6 +61,17 @@ print(json.dumps(result))
         if row['review']['status']!='PASSED' and task['status']=='代表项实测通过':
             task['status']='已实现'
             task['blocked_reason']='最近候选未通过，保留历史证据，等待审查：'+row['path']
+        if row['review']['status']!='PASSED':
+            checks=row['review'].get('checks',[])
+            task['last_failed_result']=dict(
+                restored_requests=sum(c['restored'] for c in checks),total_requests=len(checks),
+                answer_changes=sum(c['answer_changed'] and not c['nonfinite'] for c in checks),
+                nonfinite_requests=sum(c['nonfinite'] for c in checks),
+                rank_counts=row['review'].get('counts',[]),audit=row['review'].get('audit',[]),path=row['path'])
+            task['result']=dict(effect=f"未通过：{len(checks)}条请求中有限回答变化{task['last_failed_result']['answer_changes']}条，非有限{task['last_failed_result']['nonfinite_requests']}条；完整恢复{task['last_failed_result']['restored_requests']}条",
+                inject_seconds=row.get('inject',{}).get('wall_seconds'),clean_seconds=row.get('clean',{}).get('wall_seconds'),
+                measurement_enabled=True,baseline_tokens_per_second=row.get('baseline',{}).get('tokens_per_second'),
+                fault_tokens_per_second=row.get('fault',{}).get('tokens_per_second'))
         audit=row['review'].get('audit',[])
         audit_ok=(len(audit)==2 and {a['rank'] for a in audit}=={0,1} and
                   all(a.get('clean') is True and a.get('recovery_required') is False for a in audit))

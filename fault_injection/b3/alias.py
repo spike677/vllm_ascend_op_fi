@@ -34,6 +34,22 @@ def install(runtime):
                 if base is None or not isinstance(result,torch.Tensor) or storage(result)!=storage(base):
                     r.failure=r.failure or 'B3_ALIAS_RETURN_BASE_UNPROVEN';r.counts[index,2].add_(1)
                 else:
+                    if getattr(r,'acceptance_trace',None) is not None:
+                        with _disable_current_modes():
+                            # The writer ran exactly once. Its completed private
+                            # output supplies the no-loss value without replay.
+                            completed=context['private'].view_as(result)
+                            original=result
+                            result=r._trace_replacement(_site,completed,original,lambda:context['saved'].detach().cpu())
+                            if result is completed:
+                                r.counts[index,0].sub_(context['unchanged'].to(torch.int64))
+                                return result
+                            event=r.trace_pending[storage(result)][0]
+                            from .acceptance_trace import tensor_record
+                            r.acceptance_trace.events[event]['alias_chain']=dict(
+                                natural_base_view=True,writer_calls=1,private_writer_storage=True,
+                                base_before=tensor_record(context['saved']),base_after=tensor_record(original),
+                                completed_writer=tensor_record(completed),base_writeback=False)
                     r.pending[storage(result)]=(index,result)
                 return result
             finally:r.alias_context=None
@@ -59,7 +75,7 @@ def install(runtime):
             with _disable_current_modes():
                 unchanged=(saved.reshape(-1).view(torch.int16)==base.reshape(-1).view(torch.int16)).all()
                 r.counts[index,0].add_(unchanged.to(torch.int64));r.counts[index,2].add_((~unchanged).to(torch.int64))
-            context['base']=base
+            context.update(base=base,private=private,saved=saved,unchanged=unchanged)
             return result
         runtime._pin(module,'forward',outer,permanent=True)
         runtime._pin(impl,'forward',writer,permanent=True)
