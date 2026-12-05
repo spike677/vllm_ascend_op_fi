@@ -22,6 +22,8 @@ def check(packages,plan,registry,output):
                 if name.endswith('.py'):compile(path.read_bytes(),name,'exec')
             job=json.loads((source/'job.json').read_bytes());controller=(source/'window.py').read_text()
             if not job.get('formal_admission') or job['implementation_sha256']!=planned['implementation_sha256'] or job['runtime_sha256']!=planned['runtime_sha256']:raise ValueError('FORMAL_JOB_IDENTITY')
+            tool_digest=sha(json.dumps({n:sha((source/n).read_bytes()) for n in sorted(manifest) if n.endswith('.py')},sort_keys=True).encode())
+            if job['tool_manifest_sha256']!=tool_digest:raise ValueError('FORMAL_TOOL_MANIFEST_CHANGED')
             if (source/'formal-registry.json').read_bytes()!=raw_registry or job['formal_registry_sha256']!=sha(raw_registry):raise ValueError('FORMAL_REGISTRY_SHA')
             if (source/'validation').exists() or any(x in controller for x in ('registration_fixture.','b2_fixture.','/release/validation')):raise ValueError('FORMAL_TEST_AUTHORITY_PRESENT')
             for required in ("config=dict(mode='PRODUCT_REGISTERED',",'demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension',"DCAT_DEPLOYMENT_POLICY='/startup-policy.json'",'DCAT_DEPLOYMENT_POLICY_SHA256=policy_sha',"'--max-num-batched-tokens','8192','--max-model-len','8192'"):

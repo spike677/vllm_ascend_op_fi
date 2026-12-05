@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T07:11:12.624669+00:00",
+  "updated_at": "2026-12-05T07:52:28.259842+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -260,7 +260,7 @@
     "unresolved_shared_product_defect_blocks_freeze": true
   },
   "current_npu_window": {
-    "status": "PREPARING",
+    "status": "RUNNING",
     "started_utc": "2026-12-05T07:09:45.745694+00:00",
     "job": {
       "kind": "registration",
@@ -378,8 +378,45 @@
       },
       "tool_manifest_sha256": "40fe3d4b0de41ebc9ae0187c8a740a9e7e1baaf675d841e97115aea6ff82d41e"
     },
-    "phase": "VLLM_STARTING",
-    "updated_utc": "2026-12-05T07:09:57.573194+00:00",
+    "phase": "RUNNING:28.fia.query_partition_proxy",
+    "updated_utc": "2026-12-05T07:52:08.083367+00:00",
+    "demos": [
+      {
+        "row": 0,
+        "mechanism": "10.qmm_pertoken_scale_gain",
+        "exit_code": 0
+      },
+      {
+        "row": 1,
+        "mechanism": "11.faulty_requant_half",
+        "exit_code": 0
+      },
+      {
+        "row": 2,
+        "mechanism": "15.alias_detach",
+        "exit_code": 0
+      },
+      {
+        "row": 3,
+        "mechanism": "18.api_half",
+        "exit_code": 0
+      },
+      {
+        "row": 4,
+        "mechanism": "18.variance_over4",
+        "exit_code": 0
+      },
+      {
+        "row": 5,
+        "mechanism": "18.variance_under4",
+        "exit_code": 0
+      },
+      {
+        "row": 6,
+        "mechanism": "22.wrong_row",
+        "exit_code": 0
+      }
+    ],
     "root": "/home/dcat-q38-full-20261201/r4-registration-1796454585516918081",
     "isolation_removed": false
   },
@@ -399,7 +436,7 @@
     "chains_verified": 30,
     "formal_registered": 0,
     "total": 49,
-    "server_items_collected": 30,
+    "server_items_collected": 37,
     "reviews": [
       {
         "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-0-review-20261205.json",
@@ -542,9 +579,9 @@
     "pid": 1266209,
     "plan_sha256": "696aaf34c0363759c68de49f8a2b9ad75949dd37c43e412290ffdc4ac6ecf26f",
     "executor_sha256": "b413ccaa4525e463a51205434781d21d454fc47c94117f41f45e7a5fb1c26c81",
-    "heartbeat_utc": "2026-12-05T07:11:45Z",
+    "heartbeat_utc": "2026-12-05T07:53:06Z",
     "status": "RUNNING",
-    "completed_items": 30,
+    "completed_items": 37,
     "windows": {
       "worker-group-0": {
         "status": "COLLECTED_SHA_AND_AUDIT_VERIFIED",

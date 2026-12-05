@@ -52,6 +52,10 @@ def prepare(base,plan,registry,profile,output):
     job['deployment_parameters']=dict(params,max_model_len=8192,max_num_batched_tokens=8192)
     job['large_configuration_smoke']=True
     job['formal_registry_sha256']=hashlib.sha256(registry.read_bytes()).hexdigest()
+    # The acceptance-only validation tree has been removed. Pin the actual
+    # formal control scripts instead of retaining its obsolete tool digest.
+    job['tool_manifest_sha256']=hashlib.sha256(json.dumps({n:hashlib.sha256(b).hexdigest()
+        for n,b in sorted(files.items()) if n.endswith('.py')},sort_keys=True).encode()).hexdigest()
     files['job.json']=(json.dumps(job,indent=2)+'\n').encode()
     for n,b in files.items():
         if n.endswith('.py'):compile(b,n,'exec')
