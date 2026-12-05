@@ -37,6 +37,9 @@ class NativeHCCL:
         self.lib.b3_hccl_scale.restype=ctypes.c_float
         if self.lib.b3_hccl_state()!=0:raise ValueError('B3_HCCL_ALREADY_ARMED')
 
+    def audit(self):
+        return dict(state=self.lib.b3_hccl_state(),buffer_bytes=self.lib.b3_hccl_buffer_bytes(),library_sha256=self.sha)
+
     def run(self,operand,original,*,capture=False):
         lib=self.lib
         if lib.b3_hccl_arm(ctypes.c_void_p(operand.data_ptr()),operand.numel())!=0:

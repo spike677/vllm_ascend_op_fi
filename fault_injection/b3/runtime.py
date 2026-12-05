@@ -832,6 +832,9 @@ class Runtime:
         self.fence()
         require(not self.kv_ledger or not self.kv_ledger.entries, 'B3_KV_RELEASE_BARRIER_NOT_COMPLETED')
         require(self.native is None or self.native.count()==0,'B3_NATIVE_LIVE_REGIONS_RECOVERY_REQUIRED')
+        if self.hccl_native is not None:
+            hccl=self.hccl_native.audit()
+            require(hccl['state']==0 and hccl['buffer_bytes']==0,'B3_HCCL_STATE_NOT_RELEASED')
         for obj, name, wrapper, _ in self.method_pins:
             require(vars(obj).get(name) is wrapper, 'B3_WRAPPER_OWNER_CHANGED')
         proofs = [s.restore() for s in self.snapshots]
@@ -864,6 +867,7 @@ class Runtime:
                     audit=self.audit())
 
     def audit(self):
+        hccl=self.hccl_native.audit() if self.hccl_native is not None else dict(state=0,buffer_bytes=0,library_sha256=None)
         return dict(rank=self.rank, owner=self.owner,
                     active_hooks=len(self.targets) if self.owner is not None and self.recipe['kind'] in ('transient', 'logits') else len(self.hooks),
                     installed_dispatchers=len(self.dispatch_hooks),
@@ -871,7 +875,8 @@ class Runtime:
                     kv_leases=len(self.kv_ledger.entries) if self.kv_ledger else 0,
                     method_pins=len(self.method_pins), snapshots=len(self.snapshots),
                     native_regions=self.native.count() if self.native is not None else 0,
-                    pending=len(self.pending), recovery_required=self.quarantined)
+                    hccl_state=hccl['state'],hccl_buffer_bytes=hccl['buffer_bytes'],hccl_library_sha256=hccl['library_sha256'],
+                    pending=len(self.pending), recovery_required=(self.quarantined or hccl['state']!=0 or hccl['buffer_bytes']!=0))
 
     def status(self):
         counts = self.counts.cpu().tolist() if hasattr(self, 'counts') else []

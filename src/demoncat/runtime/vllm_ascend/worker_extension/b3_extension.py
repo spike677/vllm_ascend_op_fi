@@ -58,9 +58,18 @@ class B3Extension:
                     raise ValueError('B3_FRAME_EVIDENCE_NOT_AVAILABLE')
                 value=runtime.frame_evidence.page(**payload)
             elif action=='acceptance_trace':
-                if set(payload)!={'cursor','limit'} or runtime.acceptance_trace is None:
+                if runtime.acceptance_trace is None:
                     raise ValueError('B3_ACCEPTANCE_TRACE_NOT_AVAILABLE')
-                value=runtime.acceptance_trace.page(**payload)
+                if set(payload)=={'cursor','limit'}:
+                    cursor=payload['cursor']
+                elif set(payload)=={'cursors','limit'}:
+                    cursors=payload['cursors']
+                    if (not isinstance(cursors,dict) or set(cursors)!={str(r) for r in runtime.group.members} or
+                            any(type(c) is not int or c<0 for c in cursors.values())):
+                        raise ValueError('B3_ACCEPTANCE_TRACE_GROUP_CURSORS')
+                    cursor=cursors[str(runtime.rank)]
+                else:raise ValueError('B3_ACCEPTANCE_TRACE_FIELDS')
+                value=runtime.acceptance_trace.page(cursor=cursor,limit=payload['limit'])
             elif action=='score':
                 if set(payload)!={'request_id','position','token_id'}:raise ValueError('B3_SCORE_FIXED_FIELDS_REQUIRED')
                 value=runtime.score(**payload)

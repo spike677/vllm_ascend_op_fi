@@ -135,7 +135,16 @@ class SemanticTargets:
             return self.named(selected)
         attention = [layer.self_attn for layer in self.layers if hasattr(layer, 'self_attn')]
         if role == 'attention.rope':
-            return self.named(getattr(a, 'rotary_emb', None) for a in attention)
+            # vLLM may cache one rotary module for many attention parents. The
+            # fused kernel runs in each parent, without calling rotary.forward.
+            # Preserve those call sites instead of deduplicating by cache object.
+            result=[]
+            for parent in attention:
+                rotary=getattr(parent,'rotary_emb',None)
+                if rotary is None or id(parent) not in self.names or id(rotary) not in self.names:
+                    raise ValueError('B3_SEMANTIC_ROLE_UNRESOLVED')
+                result.append((self.names[id(parent)]+'.rotary_emb',rotary))
+            return result
         if role == 'attention.full_attention_backend':
             return self.named(getattr(a, 'attn', None) for a in attention)
         if role == 'vision.patch_conv3d':

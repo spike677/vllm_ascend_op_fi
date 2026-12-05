@@ -3,6 +3,8 @@ import unittest
 import torch
 from fault_injection.b3.rope import RopeMode
 from fault_injection.b3.acceptance_trace import AcceptanceTrace
+from fault_injection.b3.recipes import SemanticTargets
+from fault_injection.b3.rope import install
 
 CALLS=[]
 
@@ -17,6 +19,43 @@ def fused(qkv:torch.Tensor,cos_sin:torch.Tensor)->tuple[torch.Tensor,torch.Tenso
 
 
 class RopeTests(unittest.TestCase):
+    def test_shared_rotary_cache_preserves_each_fused_parent_and_counts_once(self):
+        class Rotary(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                angle=torch.arange(8192).float().unsqueeze(-1)/10
+                self.cos_sin_cache=torch.cat((torch.cos(angle).expand(-1,2),torch.sin(angle).expand(-1,2)),-1).to(torch.bfloat16)
+        class Attention(torch.nn.Module):
+            def __init__(self,rotary):super().__init__();self.rotary_emb=rotary
+            def forward(self,positions):
+                return fused(torch.ones((1,1,4),dtype=torch.bfloat16),self.rotary_emb.cos_sin_cache[positions])
+        for handler in ('position_clip','position_row_swap'):
+            model=torch.nn.Module();model.layers=torch.nn.ModuleList()
+            shared=Rotary()
+            for _ in range(4):
+                layer=torch.nn.Module();layer.self_attn=Attention(shared);model.layers.append(layer)
+            modules=dict(model.named_modules());resolver=SemanticTargets(model,modules)
+            pairs=resolver.resolve('attention.rope')
+            self.assertEqual([name for name,_ in pairs],[f'layers.{i}.self_attn.rotary_emb' for i in range(4)])
+            self.assertEqual(len({id(m) for _,m in pairs}),1)
+            self.assertNotIn(pairs[1][0],modules)  # named_modules deduplicates the cache.
+            r=types.SimpleNamespace(target_cache={'case':pairs},catalogue={'case':{'recipe':{'kind':'rope'}}},
+                modules=modules,owner='o',recipe={'kind':'rope','handler':handler},
+                indices={name:i for i,(name,_) in enumerate(pairs)},counts=torch.zeros(4,3,dtype=torch.int64),
+                pre_rope={},failure=None,sequence=1,request_ids=['r'])
+            r._pin=lambda obj,name,fn,**kw:setattr(obj,name,fn)
+            r.acceptance_trace=AcceptanceTrace(mode='acceptance',rank=0,owner='o',generation=1,recipe_sha256='a'*64)
+            saved=shared.cos_sin_cache.clone();install(r);CALLS.clear()
+            for layer in model.layers:layer.self_attn(torch.tensor([[7000]]*3))
+            self.assertEqual(len(CALLS),4)
+            self.assertEqual(r.counts.tolist(),[[1,1,0]]*4)
+            self.assertEqual({e['site'] for e in r.acceptance_trace.events},{name+'/cos_sin' for name,_ in pairs})
+            self.assertTrue(r.acceptance_trace.summary()['complete']);self.assertIsNone(r.failure)
+            self.assertTrue(torch.equal(shared.cos_sin_cache,saved))
+            r.owner=None
+            for layer in model.layers:layer.self_attn(torch.tensor([[7000]]*3))
+            self.assertEqual(len(CALLS),8);self.assertEqual(r.counts.tolist(),[[1,1,0]]*4)
+
     def test_acceptance_actual_fused_reader_and_below_threshold_skip(self):
         for position in (42,4096):
             r,m=self.make('position_clip');r.sequence=1;r.request_ids=['r']

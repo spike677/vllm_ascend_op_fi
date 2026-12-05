@@ -47,6 +47,16 @@ class Runner:
 
 
 class RuntimeCandidateTests(unittest.TestCase):
+    def test_native_hccl_state_is_explicit_in_audit_and_blocks_clean_claim(self):
+        r=self.make(members=(0,1));r.enable('b3.row18.norm_output','one',1)
+        state=dict(state=1,buffer_bytes=32,library_sha256='a'*64)
+        r.hccl_native=types.SimpleNamespace(audit=lambda:dict(state))
+        audit=r.audit();self.assertTrue(audit['recovery_required']);self.assertEqual(audit['hccl_buffer_bytes'],32)
+        with self.assertRaisesRegex(ValueError,'HCCL_STATE_NOT_RELEASED'):r.clean('one',1)
+        self.assertEqual(r.owner,'one')
+        state.update(state=0,buffer_bytes=0)
+        self.assertTrue(r.clean('one',1)['restored']);self.assertFalse(r.audit()['recovery_required'])
+
     def test_changed_preinstalled_dispatcher_invalidates_cached_identity(self):
         r=self.make();original=r.model.compute_logits
         r.model.compute_logits=lambda x:x

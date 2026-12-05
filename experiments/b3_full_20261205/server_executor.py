@@ -25,6 +25,8 @@ def write(path,value):
 class Executor:
     def __init__(self,root,plan):
         self.root=Path(root).resolve();self.plan=json.loads(Path(plan).read_bytes())
+        self.mode=self.plan.get('mode','daily')
+        if self.mode not in ('daily','acceptance'):raise ValueError('QUEUE_MODE_REQUIRED')
         state=json.loads((self.root/'window-state.json').read_bytes())
         if state['phase']!='READY':raise ValueError('QUEUE_SERVICE_NOT_READY')
         if state['source_manifest_sha256']!=self.plan['source_manifest_sha256']:raise ValueError('QUEUE_SOURCE_MISMATCH')
@@ -133,6 +135,9 @@ class Executor:
         name=item['name'];path=self.output/name.replace('.','_');path.mkdir()
         self.state.update(item=name,active=False);self.save()
         self.cli(path,'show','show',name)
+        if self.mode=='acceptance':
+            boot=self.control_call(path,'acceptance-startup','bootstrap')
+            if boot.get('mode')!='acceptance':raise ValueError('QUEUE_ACCEPTANCE_STARTUP_REQUIRED')
         warm=path/'uninjected-stability';warm.mkdir()
         prompt='<|im_start|>user\n'+item.get('prefix','')+self.plan['questions'][0]+'<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
         priming=self.generate(warm,'cold',prompt,4,item.get('temperature',0))
@@ -152,6 +157,15 @@ class Executor:
         finally:
             if self.state['active'] is True and not self.hung:
                 self.cli(path,'clean','clean',name);self.state['active']=False;self.save()
+        trace_result=None
+        if self.mode=='acceptance':
+            from acceptance_extract import extract
+            trace_dir=path/'acceptance-trace';trace_dir.mkdir()
+            def rpc(action,payload):
+                return self.control_call(trace_dir,'page-'+str(len(list(trace_dir.glob('raw-*.json')))),action,payload)
+            trace_result=extract(enabled,members=self.plan['members'],rpc=rpc,
+                save=lambda index,payload,response:write(trace_dir/('raw-'+str(index)+'.json'),dict(payload=payload,response=response)))
+            write(trace_dir/'review.json',{k:v for k,v in trace_result.items() if k!='pages'})
         restored=self.stage(path,'restored',item)
         audit=self.control_call(path,'audit','audit')
         checks=[dict(restored=a['choices']==b['choices'] and a['hashes']==b['hashes'],
@@ -170,7 +184,8 @@ class Executor:
             audits.append(dict(rank=rank['rank'],clean=clean,recovery_required=row['recovery_required']))
         passed=review_passes(checks,count_checks,audits,self.plan['members'])
         review=dict(status='PASSED' if passed else 'FAILED',checks=checks,counts=count_checks,audit=audits,
-                    qualification_granted=False,mode='daily',source_manifest_sha256=self.plan['source_manifest_sha256'])
+                    qualification_granted=False,mode=self.mode,source_manifest_sha256=self.plan['source_manifest_sha256'],
+                    acceptance_trace_review=trace_result['review'] if trace_result else None)
         write(path/'review.json',review)
         if not passed:raise RuntimeError('ITEM_REVIEW_FAILED:'+name)
         self.ledger.complete(name,[p for p in path.rglob('*') if p.is_file()],audits)

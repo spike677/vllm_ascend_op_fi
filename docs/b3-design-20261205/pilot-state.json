@@ -14,14 +14,14 @@
   "card_release_confirmed": false,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15",
     "phase": "READY",
     "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
     "queue_phase": "RUNNING",
-    "current_item": "b3.row40.kv_misdirect.cross_block"
+    "current_item": "b3.row38.communication_quant.entry"
   },
   "published": false,
-  "updated_utc": "2026-12-05T20:04:26.972816+00:00",
+  "updated_utc": "2026-12-05T20:24:12.066901+00:00",
   "no_device": "C04_PASSED_ACTUAL_WORKER_IMPORT_IN_A2_PREFLIGHT",
   "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
   "remote_upload_authorized": false,
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "w14先完成第40行跨块，再人工审查后运行第6行上下文检索对照；之后通信窗口。候选增量上传仍待答复。",
+  "next_step": "w15验证通信入口和Native HCCL；第6/22行调用点去重修复已通过CPU，待增量上传获准后用新候选实测。",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -255,21 +255,23 @@
       "group": "8K",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实fused输入私有替换；4096阈值CPU；8K实机待测",
+      "status": "CPU 通过",
+      "implementation_scope": "保留各层fused RoPE调用点；共享缓存不按对象去重。已修复并通过CPU；新候选尚未上卡",
       "result": {
         "effect": "未通过：16条请求中有限回答变化0条，非有限0条；完整恢复16条",
-        "inject_seconds": 7.931379862129688,
-        "clean_seconds": 8.26172388996929,
+        "inject_seconds": 8.05778018804267,
+        "clean_seconds": 7.908210663124919,
         "measurement_enabled": true,
-        "baseline_tokens_per_second": 2.544092048006096,
-        "fault_tokens_per_second": 1.8388329388427744
+        "baseline_tokens_per_second": 1.592908960488133,
+        "fault_tokens_per_second": 1.3985534708922829
       },
-      "blocked_reason": "第一组短回答无变化；84命中/84消费/0失败每rank，恢复和审计通过。准备7573-token上下文检索对照，不改4096阈值。",
+      "blocked_reason": "旧候选只覆盖一个去重后的RoPE调用点；不满足全部匹配位置。新候选实测等待增量上传授权。",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w14-progress.json",
-        "w14-row6-review.json"
+        "w14-row6-review.json",
+        "rope-shared-cache-review.md",
+        "w14-row6-r3-review.json"
       ],
       "screenshot_ready": false,
       "id": "F04",
@@ -283,11 +285,15 @@
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r1/b3_row6_position_clip/review.json": {
           "status": "FAILED",
           "sha256": "0ba2dbdd9d81dd2f1f198c045f094545933bc8b52331e40517ac5783c67fe250"
+        },
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r3/b3_row6_position_clip/review.json": {
+          "status": "FAILED",
+          "sha256": "0ba2dbdd9d81dd2f1f198c045f094545933bc8b52331e40517ac5783c67fe250"
         }
       },
       "latest_candidate_review": {
         "status": "FAILED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r1/b3_row6_position_clip/review.json",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r3/b3_row6_position_clip/review.json",
         "sha256": "0ba2dbdd9d81dd2f1f198c045f094545933bc8b52331e40517ac5783c67fe250",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
@@ -327,8 +333,9 @@
             "recovery_required": false
           }
         ],
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r1/b3_row6_position_clip/review.json"
-      }
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r3/b3_row6_position_clip/review.json"
+      },
+      "evidence_hold": "ALL_FUSED_ROPE_PARENTS_REQUIRED"
     },
     {
       "name": "b3.row7.projection_input_loss",
@@ -1201,8 +1208,8 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
-      "implementation_scope": "c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格",
+      "status": "CPU 通过",
+      "implementation_scope": "保留各层fused RoPE调用点；共享缓存不按对象去重。已修复并通过CPU；新候选尚未上卡",
       "result": {
         "effect": "短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零",
         "inject_seconds": 0.22210593800991774,
@@ -1212,10 +1219,11 @@
         "baseline_tokens_per_second": 3.5951787820304704,
         "fault_tokens_per_second": 2.1565964812597302
       },
-      "blocked_reason": "",
+      "blocked_reason": "旧候选只覆盖一个去重后的RoPE调用点；不满足全部匹配位置。新候选实测等待增量上传授权。",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w11-progress.json"
+        "a2-w11-progress.json",
+        "rope-shared-cache-review.md"
       ],
       "screenshot_ready": false,
       "id": "F29",
@@ -1230,7 +1238,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "evidence_hold": "ALL_FUSED_ROPE_PARENTS_REQUIRED"
     },
     {
       "name": "b3.row23.nonfinite_projection",
@@ -1768,12 +1777,22 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "自有双页错写、source/destination恢复与范围负例CPU；A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.476180016063154,
+        "clean_seconds": 9.102335260715336,
+        "inject_control_seconds": 0.3519321079365909,
+        "clean_control_seconds": 0.6268143379129469,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 2.542231123480682,
+        "fault_tokens_per_second": null
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w14-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F45",
@@ -1782,6 +1801,18 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
+      },
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r2/b3_row40_kv_misdirect_cross_block/review.json": {
+          "status": "PASSED",
+          "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+        }
+      },
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r2/b3_row40_kv_misdirect_cross_block/review.json",
+        "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
+        "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       }
     },
     {
@@ -2797,9 +2828,9 @@
   ],
   "task_counts": {
     "代表项实测通过": 53,
-    "已实现": 17,
-    "阻塞": 2,
-    "CPU 通过": 4
+    "CPU 通过": 6,
+    "已实现": 15,
+    "阻塞": 2
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
@@ -2884,11 +2915,11 @@
   "current_activity": {
     "phase": "RUNNING",
     "active": true,
-    "started_utc": "2026-12-05T20:03:13.878555+00:00",
-    "updated_utc": "2026-12-05T20:05:03.486300+00:00",
-    "item": "b3.row40.kv_misdirect.cross_block",
-    "step": "7-8",
-    "step_started_utc": "2026-12-05T20:05:03.486286+00:00"
+    "started_utc": "2026-12-05T20:22:07.636467+00:00",
+    "updated_utc": "2026-12-05T20:23:55.083742+00:00",
+    "item": "b3.row38.communication_quant.entry",
+    "step": "0-8",
+    "step_started_utc": "2026-12-05T20:23:55.083728+00:00"
   },
   "pending_decisions": {
     "vision_padding15": {
@@ -2948,11 +2979,14 @@
   },
   "task_table_authority": "2026-12-05 23:49 逐项任务表补充",
   "local_development_cpu": {
-    "tests": 124,
     "status": "PASSED",
-    "source_manifest_sha256": "39c911a061c6d56c92e3d0a7e5ba08f415bfccf8723f128c9c859c841c3fbab5",
-    "receipt": "trace-review-cpu.json",
-    "running_candidate_changed": false
+    "tests": 130,
+    "errors": 0,
+    "failures": 0,
+    "seconds": 2.7189999999973224,
+    "source_manifest_sha256": "ce68a8477934ae5258d2cde73e1e684e8cce3e9ab5bc777d626f94fc823d8a07",
+    "scope": "implemented candidate paths only; pending handlers refuse enable",
+    "npu_validation": false
   },
   "tool_incidents": [
     {
@@ -3001,7 +3035,8 @@
   "task_counts_by_kind": {
     "library": {
       "代表项实测通过": 30,
-      "已实现": 15,
+      "CPU 通过": 2,
+      "已实现": 13,
       "阻塞": 2
     },
     "generic": {
@@ -3084,6 +3119,12 @@
       "archive": "full-c04-w13-originals.json",
       "audit": "window-final-audit.json",
       "isolation_removed": true
+    },
+    {
+      "window": "w14",
+      "archive": "full-c04-w14-originals.json",
+      "audit": "window-final-audit.json",
+      "isolation_removed": true
     }
   ],
   "candidate_c08": {
@@ -3126,8 +3167,8 @@
     "npu": "NOT_STARTED"
   },
   "release_cards": {
-    "window": "w14",
-    "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/release-cards.sh",
+    "window": "w15",
+    "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15/release-cards.sh",
     "behavior": "当前项标准clean和全rank审计后停本窗口、撤销隔离；原件保留"
   },
   "candidate_c11": {
@@ -3145,7 +3186,31 @@
   },
   "trace_review_development": {
     "status": "CPU_PASSED",
-    "scope": "分页完整性、全rank身份、计数/参考/恢复独立核验；不授资格",
+    "scope": "标准clean后每rank独立分页；绑定enable身份、逐页原件、全rank完整性审查；不授资格",
     "npu_verified": false
+  },
+  "rope_coverage_repair": {
+    "status": "CPU_PASSED_NPU_PENDING",
+    "affected": [
+      "b3.row6.position_clip",
+      "b3.row22.position_row_swap"
+    ],
+    "mechanism_math_changed": false,
+    "approved_all_matching_scope_restored": true,
+    "product_repair_attempt": 1,
+    "originals_preserved": true
+  },
+  "candidate_c12": {
+    "source_manifest_sha256": "ce68a8477934ae5258d2cde73e1e684e8cce3e9ab5bc777d626f94fc823d8a07",
+    "files": 81,
+    "archive_sha256": "dd8604db7d8ea5da40198a809265bccc00e2b81276b3225512db184c9a2000ed",
+    "wheel_sha256": "b5ee769758956f4ac74376aeb3be0f0ce66df774713b9c2584b625619886fa25",
+    "wheel": "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl",
+    "frozen": false,
+    "published": false,
+    "cpu_tests": 130,
+    "installed_modules_sha_checked_in_zip": 38,
+    "no_device": "UPLOAD_APPROVAL_PENDING",
+    "npu": "NOT_STARTED"
   }
 }
