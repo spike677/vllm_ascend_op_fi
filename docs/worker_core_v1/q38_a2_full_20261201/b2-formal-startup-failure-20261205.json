@@ -1,0 +1,39 @@
+{
+  "status": "FORMAL_STARTUP_FAILED_DIAGNOSIS_IN_PROGRESS",
+  "classification": "PENDING_NON_INJECTING_CONFIGURE_TIMING",
+  "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
+  "formal_window": "/home/dcat-q38-full-20261201/r4-registration-1796461241686494466",
+  "archive_sha256": "d4c6c9b39b8a112f660d3f3ac3dd6b40cac5afe498d7e37fa266714ebcc1e1c6",
+  "facts": [
+    "vLLM health returned 200 before host configure",
+    "configure used public HTTPExecutor collective_rpc default timeout=120 seconds",
+    "API returned HTTP 500 with RPC call to demoncat_deployment_control timed out",
+    "No inject or formal demonstration ran",
+    "Controller closed the window and removed isolation after host exited",
+    "49 current-identity chains and compiled L3 are retained; release is blocked on formal admission"
+  ],
+  "observations": {
+    "configure_started_unix": 1796461501.972826,
+    "configure_timeout_clock": "2026-12-05 09:07:02 UTC",
+    "host_probe_two_cards_seconds": [
+      0.7343727070838213,
+      0.7145440862514079
+    ]
+  },
+  "inference": "Per-item environment identity probes may accumulate beyond the 120s caller deadline; not yet proven by an extended observation.",
+  "diagnostic": {
+    "input_archive_sha256": "1190af701bd99484be00301fa3d5625b3bd7c508681decb8bcdbb3b2d67ea5d6",
+    "remote": "/home/dcat-q38-full-20261201/b2-configure-diagnostic-20261205",
+    "product_wheels_unchanged": true,
+    "host_wait_seconds": 600,
+    "injection": false,
+    "qualification_granted": false
+  },
+  "originals": {
+    "summary.json": "52c7f81f621226fec50a7e2a93f507a7f0bfd5207d5d85d0bfbeb4707a4734f5",
+    "host.log": "eb23a440637165167b0165e3e870c14f2d722a11a5ec2394207f1684c88a0b29",
+    "service/vllm-host.log": "f75845b80d677d56abcd87a1b5c5239be527f2c2ad1cfbca0826efc785aa0f11",
+    "vllm.log": "c64a671e95a672206ee944c786faeb4e4da7ab3f174fab1acf0072954a0ff296",
+    "source/job.json": "51af66f5a75e4770f216b632b2d9a61653371c8de21828683afe133602554a53"
+  }
+}

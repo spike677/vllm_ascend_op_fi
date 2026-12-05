@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T08:51:21.372293+00:00",
+  "updated_at": "2026-12-05T09:14:28.373955+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -229,7 +229,7 @@
     }
   },
   "stage5": "RUNNING_WORKER_SINGLE_INGRESS",
-  "stage6": "L3_COMPILING",
+  "stage6": "FORMAL_CONFIGURE_TIMEOUT_DIAGNOSTIC_RUNNING",
   "stage7": {
     "control_package": "CPU_ONLY_AFTER_CRITICAL_WORK; INDEPENDENT_EQUIVALENCE_RELEASE",
     "tp4": "CPU_ONLY_NOT_STARTED"
@@ -259,7 +259,82 @@
     "maximum_legacy_unavailable_at_freeze": 3,
     "unresolved_shared_product_defect_blocks_freeze": true
   },
-  "current_npu_window": null,
+  "current_npu_window": {
+    "status": "PREPARING",
+    "started_utc": "2026-12-05T09:12:16.409065+00:00",
+    "job": {
+      "kind": "registration",
+      "profile": "text_1024_tokens4",
+      "mechanisms": [
+        "external.row12_lm_head_weight",
+        "external.row14_fp8_head_post",
+        "external.row14_fp8_head_pre_saturating",
+        "external.row14_fp8_token_post",
+        "external.row14_fp8_token_pre_saturating",
+        "external.row14_int8_head_post",
+        "external.row14_int8_head_pre_saturating",
+        "external.row14_int8_token_post",
+        "external.row14_int8_token_pre_saturating",
+        "external.row21_param_perturb",
+        "external.row2_faulty_requant",
+        "external.row2_param_perturb",
+        "external.row40_cross_block",
+        "external.row40_in_block",
+        "20.buffer_substitute",
+        "26.fia_destination",
+        "41.tail_column",
+        "10.qmm_pertoken_scale_gain",
+        "11.faulty_requant_half",
+        "15.alias_detach",
+        "18.api_half",
+        "18.variance_over4",
+        "18.variance_under4",
+        "22.wrong_row",
+        "28.fia.query_partition_proxy",
+        "3.act_fn_output_mantissa3_round",
+        "31.dequant_requant_path",
+        "31.scale_transfer_break",
+        "39.matmul_range",
+        "39.output_proxy",
+        "external.mlp_output_rows",
+        "external.module_input_gain",
+        "external.quant_result_saturation",
+        "external.row19_bf16_reverse_splitk",
+        "external.row24_exponential_noise",
+        "external.row37_rounding_trunc"
+      ],
+      "demos": [],
+      "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
+      "implementation_sha256": "49ba18ae614b019ff4dea318a78c4a4ca82b02e03625cf07d996d1e2c7dd592a",
+      "runtime_sha256": "53a2dc03160bec9299ef553826a6fdbcd7c9c8ea7d708bb7c5e0fa452864b81a",
+      "deployment_parameters": {
+        "max_model_len": 8192,
+        "max_num_batched_tokens": 8192,
+        "max_num_seqs": 1,
+        "dtype": "torch.bfloat16",
+        "pp": 1,
+        "dp": 1,
+        "tp": 2
+      },
+      "tool_manifest_sha256": "f0e41e7fe92427871b77ce1ebeb0df7e9edd4ed7bacc65cb13522080d9d40439",
+      "formal_admission": true,
+      "qualified_deployment_parameters": {
+        "max_model_len": 1024,
+        "max_num_batched_tokens": 1024,
+        "max_num_seqs": 1,
+        "dtype": "torch.bfloat16",
+        "pp": 1,
+        "dp": 1,
+        "tp": 2
+      },
+      "large_configuration_smoke": true,
+      "formal_registry_sha256": "a0e72484338973c4f6f35a4b1952d273067a3903dc6641c2b92c01fadf471d2f",
+      "diagnostic_only": true,
+      "diagnostic": "No injection; unchanged wheels; configure caller deadline 600s with timing. Not a formal qualification result."
+    },
+    "phase": "VLLM_STARTING",
+    "updated_utc": "2026-12-05T09:12:28.312533+00:00"
+  },
   "stage5_preparation": {
     "status": "CURRENT_WORKER_IDENTITY_INPUTS_VERIFIED",
     "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
@@ -272,7 +347,7 @@
     "historical_preparation": "historical_fallback_stage5_preparation"
   },
   "stage5_progress": {
-    "status": "ALL_49_CHAINS_VERIFIED_L3_COMPILING",
+    "status": "ALL_49_L3_COMPILED",
     "chains_verified": 49,
     "formal_registered": 0,
     "total": 49,
@@ -318,7 +393,9 @@
         "path": "docs\\worker_core_v1\\q38_a2_full_20261201\\b2-worker-group-9-review-20261205.json",
         "sha256": "3f2f79863d31778ab0a57d48672785848c82902b1c4b8f20f58a1c60db91671f"
       }
-    ]
+    ],
+    "l3_compiled": 49,
+    "formal_registry_sha256": "a0e72484338973c4f6f35a4b1952d273067a3903dc6641c2b92c01fadf471d2f"
   },
   "stage5_failures": [
     {
@@ -567,5 +644,122 @@
     "queued_items": 49,
     "final_bundle_cpu_tests": 11,
     "tool_revision": "protocol_recorded_after_enable"
+  },
+  "formal_server_queue": {
+    "root": "/home/dcat-q38-full-20261201/b2-formal-queue-20261205",
+    "status": "FAILED",
+    "heartbeat_utc": "2026-12-05T09:07:12Z",
+    "collected": 0,
+    "windows": {
+      "formal-profile-0": {
+        "status": "RUNNING",
+        "root": "/home/dcat-q38-full-20261201/r4-registration-1796461241686494466",
+        "pid": 2060694,
+        "tool_archive_sha256": "0628291761942178adb98224de9483990fd49ca09fe647c61453c0bb33f9101d",
+        "isolation_removed": true,
+        "archive_sha256": "d4c6c9b39b8a112f660d3f3ac3dd6b40cac5afe498d7e37fa266714ebcc1e1c6"
+      }
+    },
+    "plan_sha256": "2a928ff48d3a4b4c2127b4cfc51b0db964ac75d4c5b65e93c6d708e14653e976",
+    "executor_sha256": "22b67c75254575ac8b54527b6c70efa76a72e0395a274d81fe860bc59ba5ba59",
+    "qualification_granted": false
+  },
+  "configure_diagnostic": {
+    "queue": {
+      "status": "RUNNING",
+      "items": {},
+      "windows": {
+        "configure-diagnostic": {
+          "status": "RUNNING",
+          "root": "/home/dcat-q38-full-20261201/r4-registration-1796461936274571290",
+          "pid": 2108501,
+          "tool_archive_sha256": "1190af701bd99484be00301fa3d5625b3bd7c508681decb8bcdbb3b2d67ea5d6"
+        }
+      },
+      "qualification_granted": false,
+      "plan_sha256": "0bb858698bf1b155577e1c3f70d8401f3a41059c7367830370b9111c160511f7",
+      "pid": 2108398,
+      "executor_sha256": "22b67c75254575ac8b54527b6c70efa76a72e0395a274d81fe860bc59ba5ba59",
+      "updated_utc": "2026-12-05T09:15:06Z",
+      "active_window": "configure-diagnostic",
+      "active_phase": "VLLM_STARTING"
+    },
+    "window": {
+      "status": "PREPARING",
+      "started_utc": "2026-12-05T09:12:16.409065+00:00",
+      "job": {
+        "kind": "registration",
+        "profile": "text_1024_tokens4",
+        "mechanisms": [
+          "external.row12_lm_head_weight",
+          "external.row14_fp8_head_post",
+          "external.row14_fp8_head_pre_saturating",
+          "external.row14_fp8_token_post",
+          "external.row14_fp8_token_pre_saturating",
+          "external.row14_int8_head_post",
+          "external.row14_int8_head_pre_saturating",
+          "external.row14_int8_token_post",
+          "external.row14_int8_token_pre_saturating",
+          "external.row21_param_perturb",
+          "external.row2_faulty_requant",
+          "external.row2_param_perturb",
+          "external.row40_cross_block",
+          "external.row40_in_block",
+          "20.buffer_substitute",
+          "26.fia_destination",
+          "41.tail_column",
+          "10.qmm_pertoken_scale_gain",
+          "11.faulty_requant_half",
+          "15.alias_detach",
+          "18.api_half",
+          "18.variance_over4",
+          "18.variance_under4",
+          "22.wrong_row",
+          "28.fia.query_partition_proxy",
+          "3.act_fn_output_mantissa3_round",
+          "31.dequant_requant_path",
+          "31.scale_transfer_break",
+          "39.matmul_range",
+          "39.output_proxy",
+          "external.mlp_output_rows",
+          "external.module_input_gain",
+          "external.quant_result_saturation",
+          "external.row19_bf16_reverse_splitk",
+          "external.row24_exponential_noise",
+          "external.row37_rounding_trunc"
+        ],
+        "demos": [],
+        "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
+        "implementation_sha256": "49ba18ae614b019ff4dea318a78c4a4ca82b02e03625cf07d996d1e2c7dd592a",
+        "runtime_sha256": "53a2dc03160bec9299ef553826a6fdbcd7c9c8ea7d708bb7c5e0fa452864b81a",
+        "deployment_parameters": {
+          "max_model_len": 8192,
+          "max_num_batched_tokens": 8192,
+          "max_num_seqs": 1,
+          "dtype": "torch.bfloat16",
+          "pp": 1,
+          "dp": 1,
+          "tp": 2
+        },
+        "tool_manifest_sha256": "f0e41e7fe92427871b77ce1ebeb0df7e9edd4ed7bacc65cb13522080d9d40439",
+        "formal_admission": true,
+        "qualified_deployment_parameters": {
+          "max_model_len": 1024,
+          "max_num_batched_tokens": 1024,
+          "max_num_seqs": 1,
+          "dtype": "torch.bfloat16",
+          "pp": 1,
+          "dp": 1,
+          "tp": 2
+        },
+        "large_configuration_smoke": true,
+        "formal_registry_sha256": "a0e72484338973c4f6f35a4b1952d273067a3903dc6641c2b92c01fadf471d2f",
+        "diagnostic_only": true,
+        "diagnostic": "No injection; unchanged wheels; configure caller deadline 600s with timing. Not a formal qualification result."
+      },
+      "phase": "VLLM_STARTING",
+      "updated_utc": "2026-12-05T09:12:28.312533+00:00"
+    },
+    "timings": ""
   }
 }

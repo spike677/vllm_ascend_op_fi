@@ -89,6 +89,6 @@ CONFIG=/opt/dcatpfi-b2/config-text/host-config.json
 
 ## 原件与回退
 
-`docs/originals-index.json` 索引逐窗原件归档及独立复核；`registration/` 包含新身份 L3、登记表和 CFE。每项新身份结果都经过原验收、实际目标、行为指纹和恢复证据的核对。旧双入口结果保留为历史记录，不计入本版通过数。
+`docs/originals-index.json` 索引逐窗原件归档及独立复核；`registration/` 包含新身份 L3、登记表和 CFE。约9.8 GB的完整取证对象保留在已核验的原件库，安装ZIP不重复携带；`registration/originals-index.json` 逐对象记录大小、SHA和保留位置，`docs/originals-index.json` 记录服务器逐窗归档位置与SHA。正式运行不读取这些原件；重新执行完整离线证据审查时，需要按索引取得原件，不能只靠安装ZIP宣称再次复核。每项新身份结果都经过原验收、实际目标、行为指纹和恢复证据的核对。旧双入口结果保留为历史记录，不计入本版通过数。
 
 停止并审计本任务服务后，可用 `tools/rollback.sh --record /opt/dcatpfi-b2/install-record` 恢复备份 CFE 与包装入口。venv、日志和原件保留；不覆盖旧标签、ZIP 或冻结截图文件。

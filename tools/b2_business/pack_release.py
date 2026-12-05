@@ -38,12 +38,29 @@ def build(candidate,authority,admission,output,tag,gates):
     for group in queue['groups']:
         review=load(group['review'])
         if review['status']!='B2_FINAL_CHAINS_VERIFIED' or review['implementation_sha256']!=plan['implementation_sha256']:raise ValueError('CURRENT_CHAIN_REVIEW_REQUIRED')
-        reviews.append(dict(path=group['review'],sha256=sha(group['review']),archive_sha256=group['archive_sha256']))
+        reviews.append(dict(path=group['review'],sha256=sha(group['review']),archive_sha256=group['archive_sha256'],remote_root=group['root']))
     output.mkdir(parents=True,exist_ok=False)
     from tools.b2_business.release_inputs import copy_assets
     prior_assets=copy_assets(output)
     shutil.copytree(candidate,output/'candidate');shutil.copytree(candidate/'wheels',output/'wheels')
-    shutil.copytree(authority,output/'registration')
+    # The delivery contract calls for the original SHA index. Keep the full
+    # verified evidence store intact; it is not needed by runtime admission.
+    registration=output/'registration';registration.mkdir()
+    originals=[]
+    for path in sorted(authority.rglob('*')):
+        if not path.is_file():continue
+        relative=path.relative_to(authority)
+        if relative.parts[0]=='originals':
+            digest=sha(path)
+            if path.name!=digest:raise ValueError('AUTHORITY_ORIGINAL_SHA_CHANGED:'+str(relative))
+            originals.append(dict(path=relative.as_posix(),bytes=path.stat().st_size,sha256=digest))
+        else:
+            destination=registration/relative;destination.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(path,destination)
+    save(registration/'originals-index.json',dict(status='VERIFIED_ORIGINALS_RETAINED_OUTSIDE_INSTALLATION_ZIP',
+        retained_authority_root=str(authority.resolve()),files=originals,
+        bytes=sum(x['bytes'] for x in originals),window_archives=reviews,
+        note='Runtime uses formal-registry.json. Full offline evidence replay requires the indexed retained originals; no originals were deleted or rewritten.'))
     native=ROOT/'releases/blue-q38-a2-v1-p5-b1-20261203/native';shutil.copytree(native,output/'native')
     for role,file in dict(postwrite='libdcat_postwrite.so',hccl_quant='libblue_hccl_quant.so',hccl_observe='libhccl_observe.so').items():
         if sha(output/'native'/file)!=registry['native_sha256'][role]:raise ValueError('NATIVE_CHANGED:'+role)
@@ -72,7 +89,9 @@ def build(candidate,authority,admission,output,tag,gates):
                  'b2-single-ingress-source-transition-20261205.json','b2-worker-migration-root-cause-20261205.json',
                  'b2-worker-candidate-provenance-20261205.json','b2-tool-cpu-review-20261205.json',
                  'b2-worker-registration-plan-20261205.json','b2-worker-registration-queue-20261205.json',
-                 'b2-screenshot-preparation-20261205.md','b2-formal-technical-reference-20261205.json'):
+                 'b2-screenshot-preparation-20261205.md','b2-formal-technical-reference-20261205.json',
+                 'b2-formal-preflight-20261205.json','b2-formal-queue-launch-20261205.json',
+                 'b2-worker-authority-review-20261205.json','b2-worker-candidate-gates-20261205.json'):
         shutil.copy2(DOC/name,docs/name)
     for row in reviews:shutil.copy2(row['path'],docs/Path(row['path']).name)
     shutil.copy2(admission,docs/'formal-admission-review.json')
