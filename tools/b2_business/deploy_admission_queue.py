@@ -13,15 +13,32 @@ def remote(code):
     if p.returncode:raise RuntimeError(p.stderr.decode(errors='replace'))
     return json.loads(p.stdout)
 
-def launch(queue,authority,preflight,output):
+def launch(queue,authority,preflight,output,remote_root=None,reviewed_transition=None):
     output=Path(output)
     if output.exists():raise ValueError('NEW_QUEUE_LAUNCH_RECORD_REQUIRED')
-    q,pre=load(queue),load(preflight);compiled=load(Path(authority)/'compile-review.json')
+    q,pre=load(queue),load(preflight)
+    target_root=remote_root or REMOTE
+    if not target_root.startswith('/home/dcat-q38-full-20261201/b2-') or '/' in target_root.removeprefix('/home/dcat-q38-full-20261201/') or '..' in target_root:
+        raise ValueError('OWNED_NEW_QUEUE_ROOT_REQUIRED')
+    compiled_path=Path(authority)/'compile-review.json' if not reviewed_transition else Path('.codex-tmp/b2/worker-single-authority/compile-review.json')
+    compiled=load(compiled_path)
     registry=Path(authority)/'formal-registry.json'
     if q['status']!='ALL_FINAL_CHAINS_VERIFIED_L3_PENDING' or any(g['status']!='FINAL_CHAINS_VERIFIED' for g in q['groups']):raise ValueError('ALL_49_CHAINS_REQUIRED')
     if sum(len(g['mechanisms']) for g in q['groups'])!=49 or compiled['registered']!=49:raise ValueError('FRESH_49_L3_REQUIRED')
     if pre['status']!='PASSED' or len(pre['items'])!=5 or pre['registry_sha256']!=sha(registry):raise ValueError('FORMAL_PREFLIGHT_REQUIRED')
-    plan=dict(schema=1,purpose='FORMAL_NO_PERMIT_FIVE_PROFILES_AND_LARGE_CONFIG',implementation_sha256=q['implementation_sha256'],source_commit=q['source_commit'],windows=[],reviews=dict(chains=sha(queue),compiled=sha(Path(authority)/'compile-review.json'),preflight=sha(preflight),registry=sha(registry)))
+    plan=dict(schema=1,purpose='FORMAL_NO_PERMIT_FIVE_PROFILES_AND_LARGE_CONFIG',implementation_sha256=q['implementation_sha256'],source_commit=q['source_commit'],windows=[],reviews=dict(chains=sha(queue),compiled=sha(compiled_path),preflight=sha(preflight),registry=sha(registry)))
+    if reviewed_transition:
+        migration,reg=load(reviewed_transition),load(registry)
+        if (migration['status']!='REVIEWED_AUTHORIZATION_AND_POLICY_ONLY'
+            or migration['changed_files'] not in (['dcatpfi_tools/serving_start.py'],['dcatpfi_tools/capability_cache.py','dcatpfi_tools/reference_host/session.py','dcatpfi_tools/serving.py','dcatpfi_tools/serving_start.py'])
+            or migration['before_implementation_sha256']!=q['implementation_sha256']
+            or migration['after_implementation_sha256']!=reg['implementation_sha256']
+            or reg['transition']['review_sha256']!=sha(reviewed_transition)):
+            raise ValueError('EXACT_REVIEWED_DEADLINE_TRANSITION_REQUIRED')
+        source_registry=load('.codex-tmp/b2/worker-single-authority/formal-registry.json')
+        if reg['records']!=source_registry['records']:raise ValueError('SOURCE_49_L3_CHANGED')
+        plan.update(implementation_sha256=reg['implementation_sha256'],source_commit=load(Path(pre['items'][0]['package'])/'prepare.json')['source_commit'])
+        plan['reviews']['migration']=sha(reviewed_transition)
     uploads=[];names=[]
     for i,item in enumerate(pre['items']):
         package=Path(item['package'])/'input.tar.gz'
@@ -42,13 +59,13 @@ assert not pathlib.Path('/run/dcatpfi/current/index.json').exists(), 'EXISTING_S
 root=pathlib.Path(@REMOTE@);root.mkdir(exist_ok=False)
 (root/'PAUSE').write_text('Formal inputs uploading; not released')
 print(json.dumps(dict(status='NEW_FORMAL_QUEUE_RESERVED',root=str(root))))
-""".replace('@PRIOR@',repr(PRIOR)).replace('@REMOTE@',repr(REMOTE))
+""".replace('@PRIOR@',repr(PRIOR)).replace('@REMOTE@',repr(target_root))
     reserved=remote(code);output.mkdir(parents=True,exist_ok=False)
     (output/'reserved.json').write_text(json.dumps(reserved,indent=2)+'\n')
     path=output/'queue.json';path.write_text(json.dumps(plan,indent=2)+'\n')
     uploads.extend(((path,'queue.json'),(executor,'server_queue.py')))
     for path,target in uploads:
-        p=subprocess.run(['scp',str(path),'npu-dual:'+REMOTE+'/'+target],capture_output=True)
+        p=subprocess.run(['scp',str(path),'npu-dual:'+target_root+'/'+target],capture_output=True)
         if p.returncode:raise RuntimeError('UPLOAD_STOPPED_WITH_PAUSE:'+p.stderr.decode(errors='replace'))
     code="""import pathlib,json,hashlib,subprocess,time
 root=pathlib.Path(REMOTE)
@@ -66,10 +83,11 @@ for _ in range(20):
 s=json.loads((root/'heartbeat.json').read_bytes());assert s['status']=='PAUSED_AT_WINDOW_BOUNDARY'
 (root/'PAUSE').rename(root/'formal-release-authorized.txt')
 print(json.dumps(dict(status='FORMAL_SERVER_QUEUE_RUNNING',pid=p.pid,root=str(root),plan_sha256=PLAN_SHA,executor_sha256=EXECUTOR_SHA)))
-""".replace('REMOTE',repr(REMOTE)).replace('PLAN_SHA',repr(sha(output/'queue.json'))).replace('EXECUTOR_SHA',repr(executor_sha))
+""".replace('REMOTE',repr(target_root)).replace('PLAN_SHA',repr(sha(output/'queue.json'))).replace('EXECUTOR_SHA',repr(executor_sha))
     result=remote(code);(output/'launch.json').write_text(json.dumps(result,indent=2)+'\n');return result
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     for n in ('queue','authority','preflight','output'):p.add_argument('--'+n,required=True)
+    p.add_argument('--remote-root');p.add_argument('--reviewed-transition')
     print(json.dumps(launch(**vars(p.parse_args()))))

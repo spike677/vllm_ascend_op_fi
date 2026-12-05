@@ -28,7 +28,11 @@ def review(roots,registry,plan,output):
             checked=formal_check(root,item);case=root/('row-'+str(item['row'])+'-'+name.replace('.','_'))
             show,run,audit=load(case/'show.json'),load(case/'run.json'),load(case/'formal-audit.json')
             validate_show(show,name)
-            if show['registration']['implementation_sha256']!=planned['implementation_sha256']:raise ValueError('SHOW_OLD_IDENTITY')
+            # L3 retains its validated source identity under an explicit reviewed
+            # transition; installed runtime is pinned separately by the registry.
+            source_impl=reg['transition']['source_implementation_sha256']
+            if show['registration']['implementation_sha256']!=source_impl:raise ValueError('SHOW_L3_SOURCE_IDENTITY_CHANGED')
+            if reg['transition']['target_implementation_sha256']!=planned['implementation_sha256']:raise ValueError('TRANSITION_TARGET_CHANGED')
             if any(r.get('mode')!='PRODUCT_REGISTERED' or r.get('registry_sha256')!=digest for r in audit['formal']):raise ValueError('LIVE_FORMAL_REGISTRY_CHANGED')
             if name in REPRESENTATIVES:
                 if run['status']!='PASSED_AWAIT_ORIGINAL_REVIEW' or not run.get('health_text_exact') or not run.get('audit_zero') or run.get('active_at_end') is not False:raise ValueError('REPRESENTATIVE_REAL_CLI_REQUIRED')
@@ -38,12 +42,27 @@ def review(roots,registry,plan,output):
                 request=load(case/'request.json')
                 tokens=16 if job['profile']=='text_1024_tokens16' else 4
                 if request['max_tokens']!=tokens or request['seed']!=42 or request['temperature']!=0:raise ValueError('FORMAL_REQUEST_PARAMETERS')
+                if job.get('combined_equivalence'):
+                    from tools.b2_business.phase_equivalence import compare
+                    reference=load(root/'source/equivalence-expected.json')
+                    if sha(root/'source/equivalence-expected.json')!=job['equivalence_expected_sha256']:raise ValueError('EQUIVALENCE_REFERENCE_CHANGED')
+                    expected_phase=reference[name]
+                    if expected_phase['source']['implementation_sha256']!=source_impl:raise ValueError('EQUIVALENCE_SOURCE_IDENTITY_CHANGED')
+                    verified={}
+                    for phase in ('baseline','fault','health'):
+                        verified[phase]=compare(load(case/(phase+'-observation.json')),expected_phase['phases']['fault' if phase=='fault' else 'baseline'])
+                    if run.get('equivalence')!=verified:raise ValueError('REVIEWED_EQUIVALENCE_DIFFERS')
             elif run['status']!='PASSED_FORMAL_ENTRY_ONLY':raise ValueError('FORMAL_ENTRY_STATUS')
-            seen[name]=dict(profile=job['profile'],case=str(case),sums_sha256=checked['sums_sha256'],injection_smoke=name in REPRESENTATIVES)
+            seen[name]=dict(profile=job['profile'],case=str(case),sums_sha256=checked['sums_sha256'],injection_smoke=name in REPRESENTATIVES,
+                equivalence_verified=bool(name in REPRESENTATIVES and job.get('combined_equivalence')))
         windows.append(dict(root=str(root),summary_sha256=sha(root/'summary.json'),job_sha256=sha(root/'source/job.json')))
     if set(seen)!=set(expected):raise ValueError('MISSING_FORMAL_ITEMS:'+','.join(sorted(set(expected)-set(seen))))
     result=dict(status='ALL_FORMAL_PROFILES_VERIFIED',implementation_sha256=planned['implementation_sha256'],registry_sha256=digest,
         mechanisms=sorted(seen),items=seen,windows=windows,qualification_scope_expanded=False,latest_switched=False)
+    if reg['transition']['source_implementation_sha256']!=planned['implementation_sha256']:
+        if {n for n,r in seen.items() if r['equivalence_verified']}!=REPRESENTATIVES:raise ValueError('COMPLETE_TRANSITION_EQUIVALENCE_REQUIRED')
+        result['reviewed_migration']=dict(source_implementation_sha256=reg['transition']['source_implementation_sha256'],
+            target_implementation_sha256=planned['implementation_sha256'],review_sha256=reg['transition']['review_sha256'],representatives=sorted(REPRESENTATIVES))
     output.write_text(json.dumps(result,indent=2)+'\n');return result
 
 if __name__=='__main__':

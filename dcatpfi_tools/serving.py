@@ -51,6 +51,10 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
             observations.event('金丝雀校验请求')
             return send(prompt,sampling)
     clients={}
+    from .capability_cache import CapabilityCache,DisplayExecutor,live_identity
+    original_executor=ex
+    ex=DisplayExecutor(original_executor)
+    capability_cache=CapabilityCache(ex,lambda:live_identity(original_executor,root/'formal-registry.json',product_operator,tp))
     # Serialize frontend control, HTTP inference and measurement commands.
     lock=threading.RLock()
     for name in names:
@@ -68,7 +72,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
         clients[name]=client
     # A frontend session has exactly one deployment identity. Persistent and
     # ordinary deployments retain distinct identities; never merge them.
-    sessions={n:TrustedProductSession({n:c},authorize_operator=lambda uid,action:uid==0) for n,c in clients.items()}
+    sessions={n:TrustedProductSession({n:c},authorize_operator=lambda uid,action:uid==0,capability_cache=capability_cache) for n,c in clients.items()}
     from .unavailable_session import UnavailableSession
     mode='PRODUCT_ACCEPTANCE_ONLY' if scenario=='acceptance' else 'PRODUCT_REGISTERED'
     sessions.update({n:UnavailableSession(item,deployment_sha256=state['availability_deployment_sha256'],mode=mode)
@@ -78,7 +82,7 @@ def serve(*,ex,suite,persistent,send,canary,state,root,socket_root,scenario,docu
         values=[s.active for s in sessions.values() if s.active is not None]
         if len(values)>1:raise ValueError('DEMO_MULTIPLE_ACTIVE_SESSIONS')
         return values[0] if values else None
-    caps={name:client.capabilities() for name,client in clients.items()}
+    caps=capability_cache.warm(clients)
     for name,rows in caps.items():
         if scenario=='acceptance':
             if len(rows)!=tp or any(r.get('mode')!='PRODUCT_ACCEPTANCE_ONLY' or r.get('product_qualified') is not False for r in rows):

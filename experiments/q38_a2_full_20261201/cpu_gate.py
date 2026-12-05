@@ -74,6 +74,7 @@ modules+=['test_scheduler_control','test_persistent_measured_lifecycle']
 modules+=['test_product_business_frames']
 modules+=['test_measured_registration']
 modules+=['test_unavailable_session']
+modules+=['test_capability_cache','test_formal_phase_equivalence']
 parser=argparse.ArgumentParser();parser.add_argument('--modules',nargs='+',choices=modules);selected=parser.parse_args().modules
 if selected:modules=selected
 code='''import base64,pathlib,sys,unittest,tarfile,io,json

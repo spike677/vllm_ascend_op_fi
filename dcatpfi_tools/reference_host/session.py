@@ -5,8 +5,26 @@ from .control import short,LIMIT
 from .evidence import encoded
 
 class ReferenceSession(TrustedProductSession):
+    def __init__(self,clients,*,authorize_operator,capability_cache=None):
+        super().__init__(clients,authorize_operator=authorize_operator)
+        self.capability_cache=capability_cache
     def dispatch(self,request,*,principal):
         action=request.get('action') if isinstance(request,dict) else None
+        if action=='list' and self.capability_cache is not None:
+            from types import SimpleNamespace
+            from demoncat.runtime.vllm_ascend.worker_extension.product_cli import choices_from_clients
+            result=dict(schema='demoncat.product.cli.v1')
+            try:
+                with self.lock:
+                    if set(request)!={'schema','action'} or request['schema']!=result['schema']:
+                        raise ValueError('PRODUCT_CLI_REQUEST_SCHEMA_INVALID')
+                    if self.authorize_operator(principal,'product_cli.list') is not True:
+                        raise PermissionError('DEPLOYMENT_OPERATOR_NOT_AUTHORIZED')
+                    views={n:SimpleNamespace(capabilities=lambda n=n,c=c:self.capability_cache.get(n,c.capabilities)) for n,c in self.clients.items()}
+                    result.update(exit_code=0,candidates=choices_from_clients(views))
+            except (ValueError,PermissionError) as error:result.update(exit_code=4,error=short(error,2048))
+            except Exception as error:result.update(exit_code=5,error=short(error,2048))
+            return result
         if action not in ('status','disable'):return super().dispatch(request,principal=principal)
         result=dict(schema='demoncat.product.cli.v1')
         try:

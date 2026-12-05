@@ -26,7 +26,13 @@ def check(packages,plan,registry,output):
             if job['tool_manifest_sha256']!=tool_digest:raise ValueError('FORMAL_TOOL_MANIFEST_CHANGED')
             if (source/'formal-registry.json').read_bytes()!=raw_registry or job['formal_registry_sha256']!=sha(raw_registry):raise ValueError('FORMAL_REGISTRY_SHA')
             if (source/'validation').exists() or any(x in controller for x in ('registration_fixture.','b2_fixture.','/release/validation')):raise ValueError('FORMAL_TEST_AUTHORITY_PRESENT')
-            for required in ("config=dict(mode='PRODUCT_REGISTERED',",'demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension',"DCAT_DEPLOYMENT_POLICY='/startup-policy.json'",'DCAT_DEPLOYMENT_POLICY_SHA256=policy_sha',"'--max-num-batched-tokens','8192','--max-model-len','8192'"):
+            extension='formal_observation.FormalObservationExtension' if job.get('combined_equivalence') else 'demoncat.runtime.vllm_ascend.worker_extension.DemonCATWorkerExtension'
+            if job.get('combined_equivalence'):
+                if sha((source/'equivalence-expected.json').read_bytes())!=job['equivalence_expected_sha256']:raise ValueError('EQUIVALENCE_REFERENCE_SHA')
+                observer=(source/'observation/formal_observation.py').read_text()
+                if any(s in observer for s in ('initialize_deployment','install_load_hook','install_acceptance_permit','_dcat_suite_test_authority')):raise ValueError('OBSERVER_AUTHORITY_FORBIDDEN')
+                if 'authority_for(self)' not in observer or 'optional_effect_measurement' not in observer:raise ValueError('OBSERVATION_AUTHORIZATION_REQUIRED')
+            for required in ("config=dict(mode='PRODUCT_REGISTERED',",extension,"DCAT_DEPLOYMENT_POLICY='/startup-policy.json'",'DCAT_DEPLOYMENT_POLICY_SHA256=policy_sha',"'--max-num-batched-tokens','8192','--max-model-len','8192'"):
                 if required not in controller:raise ValueError('FORMAL_STARTUP_MISSING:'+required)
             wheels={p.name:sha(p.read_bytes()) for p in (source/'wheels').glob('*.whl')}
             if wheel_identity is None:wheel_identity=wheels
@@ -45,12 +51,18 @@ from dcatpfi_tools.serving_config import descriptors_for
 from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import validate
 validate(json.loads(pathlib.Path(REGISTRY).read_bytes()))
 descriptors_for(NAMES,PROFILE)
+if COMBINED:
+ sys.path[:0]=[OBSERVATION,SOURCE]
+ import formal_observation,formal_equivalence_demo,phase_equivalence,formal_workload
+ from tools.effect_raw_observer import ModelEffectObserver
+ from tools.effect_visual_runner import fixture_images
+ if PROFILE=='vision_deterministic_64_tokens4':assert len(fixture_images()[0])==3
 origins={n:str(pathlib.Path(m.__file__).resolve()) for n,m in sys.modules.items() if n.split('.')[0] in ('demoncat','fault_injection','dcatpfi_tools') and getattr(m,'__file__',None)}
 assert origins and all(pathlib.Path(p).is_relative_to(pathlib.Path(INSTALLED)) for p in origins.values())
 assert 'torch' not in sys.modules
 print(json.dumps(dict(status='PASSED',product_module_origins=origins,torch_loaded=False)))
 '''
-            for key,value in dict(INSTALLED=str(installed),REGISTRY=str(source/'formal-registry.json'),NAMES=job['mechanisms'],PROFILE=job['profile']).items():script=script.replace(key,repr(value))
+            for key,value in dict(INSTALLED=str(installed),REGISTRY=str(source/'formal-registry.json'),NAMES=job['mechanisms'],PROFILE=job['profile'],COMBINED=bool(job.get('combined_equivalence')),OBSERVATION=str(source/'observation'),SOURCE=str(source)).items():script=script.replace(key,repr(value))
             proc=subprocess.run([sys.executable,'-I','-S','-c',script],capture_output=True,text=True)
             if proc.returncode:raise ValueError('FORMAL_INSTALLED_IMPORT:'+proc.stderr)
             for name in job['mechanisms']:

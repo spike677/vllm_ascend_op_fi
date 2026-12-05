@@ -21,6 +21,9 @@ def _run(entry,python,row,output,mechanism,profile):
     if mechanism in ready.get('unavailable',{}):raise ValueError('REGISTERED_MECHANISM_UNAVAILABLE:'+mechanism)
     if mechanism not in ready['product_sockets'] or ready.get('inference_transport')!='DIRECT_VLLM_HTTP':raise ValueError('FORMAL_SINGLE_BUSINESS_ROUTE_MISSING')
     if mechanism in REPRESENTATIVES:
+        if (Path(__file__).parent/'equivalence-expected.json').exists():
+            from formal_equivalence_demo import run as demo
+            return demo(entry,python,row,output,mechanism=mechanism,profile=profile)
         if profile in ('text_1024_batch8_tokens4','text_8192_tokens4','text_1024_tokens16'):
             from profile_demo import run as demo
         else:from ordinary_demo import run as demo
@@ -60,6 +63,9 @@ def run(entry,python,row,output,mechanism,profile):
     if any(r.get('mode')!='PRODUCT_REGISTERED' or r.get('registry_sha256')!=job['formal_registry_sha256'] for r in audit['formal']):
         raise ValueError('FORMAL_INSTALLED_REGISTRY_CHANGED')
     (output/'formal-audit.json').write_text(json.dumps(audit,indent=2)+'\n')
+    if mechanism in REPRESENTATIVES and 'equivalence' in result:
+        result['audit_zero']=True
+        (output/'run.json').write_text(json.dumps(result,indent=2)+'\n')
     (output/'SHA256.json').write_text(json.dumps({p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in output.iterdir() if p.is_file() and p.name!='SHA256.json'},indent=2)+'\n')
     return result
 

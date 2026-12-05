@@ -34,10 +34,28 @@ def build(candidate,authority,admission,output,tag,gates):
         if sha(candidate/item['path'])!=item['sha256']:raise ValueError('CANDIDATE_FILE_CHANGED:'+item['path'])
     queue=checked('queue')
     if queue['status']!='ALL_FINAL_CHAINS_VERIFIED_L3_PENDING':raise ValueError('ALL_CHAINS_REQUIRED')
+    source_impl=plan['implementation_sha256'];originals_store=authority
+    migration=None
+    if 'migration' in gates:
+        migration=checked('migration')
+        if (migration['status']!='REVIEWED_HOST_MIGRATION_PASSED'
+            or migration['target_implementation_sha256']!=plan['implementation_sha256']
+            or migration['formal_admission_sha256']!=sha(admission)
+            or migration['target_registry_sha256']!=sha(authority/'formal-registry.json')):
+            raise ValueError('MIGRATION_COMPLETION_REQUIRED')
+        source_impl=migration['source_implementation_sha256'];originals_store=Path(migration['source_authority']['path'])
+        if sha(originals_store/'formal-registry.json')!=migration['source_authority']['registry_sha256']:
+            raise ValueError('MIGRATION_SOURCE_REGISTRY_CHANGED')
+        source_registry=load(originals_store/'formal-registry.json')
+        if registry['records']!=source_registry['records'] or registry['transition']['source_implementation_sha256']!=source_impl:
+            raise ValueError('MIGRATION_SOURCE_L3_REWRITTEN')
+        from tools.b2_business.admission_demo import REPRESENTATIVES
+        if set(gate.get('reviewed_migration',{}).get('representatives',[]))!=REPRESENTATIVES:
+            raise ValueError('MIGRATION_REPRESENTATIVE_EQUIVALENCE_REQUIRED')
     reviews=[]
     for group in queue['groups']:
         review=load(group['review'])
-        if review['status']!='B2_FINAL_CHAINS_VERIFIED' or review['implementation_sha256']!=plan['implementation_sha256']:raise ValueError('CURRENT_CHAIN_REVIEW_REQUIRED')
+        if review['status']!='B2_FINAL_CHAINS_VERIFIED' or review['implementation_sha256']!=source_impl:raise ValueError('CURRENT_CHAIN_REVIEW_REQUIRED')
         reviews.append(dict(path=group['review'],sha256=sha(group['review']),archive_sha256=group['archive_sha256'],remote_root=group['root']))
     output.mkdir(parents=True,exist_ok=False)
     from tools.b2_business.release_inputs import copy_assets
@@ -50,15 +68,16 @@ def build(candidate,authority,admission,output,tag,gates):
     for path in sorted(authority.rglob('*')):
         if not path.is_file():continue
         relative=path.relative_to(authority)
-        if relative.parts[0]=='originals':
-            digest=sha(path)
-            if path.name!=digest:raise ValueError('AUTHORITY_ORIGINAL_SHA_CHANGED:'+str(relative))
-            originals.append(dict(path=relative.as_posix(),bytes=path.stat().st_size,sha256=digest))
-        else:
+        if relative.parts[0]!='originals':
             destination=registration/relative;destination.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(path,destination)
+    for path in sorted((originals_store/'originals').rglob('*')):
+        if not path.is_file():continue
+        digest=sha(path)
+        if path.name!=digest:raise ValueError('AUTHORITY_ORIGINAL_SHA_CHANGED:'+str(path))
+        originals.append(dict(path=path.relative_to(originals_store).as_posix(),bytes=path.stat().st_size,sha256=digest))
     save(registration/'originals-index.json',dict(status='VERIFIED_ORIGINALS_RETAINED_OUTSIDE_INSTALLATION_ZIP',
-        retained_authority_root=str(authority.resolve()),files=originals,
+        retained_authority_root=str(originals_store.resolve()),files=originals,
         bytes=sum(x['bytes'] for x in originals),window_archives=reviews,
         note='Runtime uses formal-registry.json. Full offline evidence replay requires the indexed retained originals; no originals were deleted or rewritten.'))
     native=ROOT/'releases/blue-q38-a2-v1-p5-b1-20261203/native';shutil.copytree(native,output/'native')
@@ -95,11 +114,18 @@ def build(candidate,authority,admission,output,tag,gates):
         shutil.copy2(DOC/name,docs/name)
     for row in reviews:shutil.copy2(row['path'],docs/Path(row['path']).name)
     shutil.copy2(admission,docs/'formal-admission-review.json')
+    if migration:
+        save(docs/'host-migration-review.json',migration)
+        for name in ('b2-capability-cache-review-20261205.md','b2-configure-deadline-impact-20261205.md'):
+            shutil.copy2(DOC/name,docs/name)
+        for key in ('provenance','comparison','migration'):
+            ref=gates[key];shutil.copy2(ROOT/ref['path'],docs/Path(ref['path']).name)
     save(docs/'cpu.json',cpu);save(docs/'install.json',installed);save(docs/'originals-index.json',reviews)
     (output/'README.md').write_text((DOC/'b2-delivery-guide-20261205.md').read_text(encoding='utf-8'),encoding='utf-8',newline='\n')
     files=[dict(path=p.relative_to(output).as_posix(),bytes=p.stat().st_size,sha256=sha(p)) for p in sorted(output.rglob('*')) if p.is_file()]
     value=dict(status='P5_B2_VERIFIED',tag=tag,source_commit=source,packaging_source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         implementation_sha256=plan['implementation_sha256'],runtime_sha256=plan['runtime_sha256'],registry_sha256=sha(authority/'formal-registry.json'),
+        source_l3_implementation_sha256=source_impl,
         files=files,registered_mechanisms=sorted(names),qualification='A2 / Qwen3.8 W8A8 / 0.26 / TP2 exact registered profiles',
         optional_wheel_sha256=sha(optional),latest_switched=False,screenshot_service_started=False)
     save(output/'manifest.json',value)
