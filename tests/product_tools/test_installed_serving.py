@@ -3,11 +3,52 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
+import tempfile
+from unittest.mock import patch
 from dcatpfi_tools.serving import frontend_entries
 from dcatpfi_tools.serving_start import HTTPExecutor
 
 
 class InstalledServing(unittest.TestCase):
+    def _configure_deadline_case(self, refusal=False):
+        from dcatpfi_tools.serving_start import run
+        calls=[]
+        class Executor:
+            def __init__(self,*args):pass
+            def post(self,*args,**kwargs):return dict(choices=[dict(text='baseline')])
+            def collective_rpc(self,method,*,args=(),kwargs=None,timeout=120):
+                action=args[0];calls.append((action,timeout))
+                if action=='capture_stop':return [[dict(tokens=[1,2])] for _ in range(2)]
+                if action=='configure':
+                    # Reproduce a successful 131s configure without sleeping.
+                    if timeout<131:raise TimeoutError('RPC_CONFIGURE_DEADLINE')
+                    if refusal:return [dict(status='REFUSED',rank=r,reason='IDENTITY_MISMATCH') for r in range(2)]
+                    return [dict(rank=r,mechanisms=['18.api_half'],deployment=dict(tp=2,rank=r),unavailable={}) for r in range(2)]
+                return [dict(rank=r) for r in range(2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);raw=json.dumps(dict(records=[],implementation_sha256='a'*64)).encode()
+            path=root/'registry.json';path.write_bytes(raw)
+            config=dict(mechanisms=['18.api_half'],profile='text_1024_tokens4',registry_path=str(path),
+                registry_sha256=hashlib.sha256(raw).hexdigest(),api_base='http://127.0.0.1:18000',
+                operator='trusted',persistent_operator='persistent',served_model_name='qwen')
+            with patch('dcatpfi_tools.serving_start.HTTPExecutor',Executor),patch('dcatpfi_tools.serving.serve') as serve:
+                if refusal:
+                    with self.assertRaisesRegex(ValueError,'DEPLOYMENT_CONTROL_REFUSED:.*IDENTITY_MISMATCH'):
+                        run(config,root/'service')
+                    serve.assert_not_called()
+                else:
+                    run(config,root/'service');serve.assert_called_once()
+                    self.assertEqual(serve.call_args.kwargs['names'],['18.api_half'])
+        self.assertEqual([v for action,v in calls if action=='configure'],[600])
+        self.assertTrue(all(v==120 for action,v in calls if action!='configure'))
+        self.assertFalse(any(action in ('enable','disable','permit') for action,_ in calls))
+
+    def test_full_profile_configure_can_finish_after_default_rpc_deadline(self):
+        self._configure_deadline_case()
+
+    def test_configure_refusal_is_preserved_without_retry(self):
+        self._configure_deadline_case(refusal=True)
+
     def test_host_config_kinds_match_worker_catalog(self):
         from dcatpfi_tools.serving_config import persistent_names,resolve
         from demoncat.runtime.vllm_ascend.worker_extension.qwen38.catalog import persistent_factories,resolve as worker_resolve

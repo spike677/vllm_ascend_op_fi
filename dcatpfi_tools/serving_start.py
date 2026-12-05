@@ -93,7 +93,10 @@ def run(config, root):
     tp=config.get('tensor_parallel_size',2)
     if type(tp)is not int or tp<1:raise ValueError('HOST_TP_SIZE_INVALID')
     def control(action,payload,principal):
-        rows=ex.collective_rpc('demoncat_deployment_control',args=(action,payload,principal))
+        # A full-profile configure checks every live target and board identity.
+        # Keep ordinary control deadlines unchanged; no retries or checks skipped.
+        rows=ex.collective_rpc('demoncat_deployment_control',args=(action,payload,principal),
+                               timeout=600 if action=='configure' else 120)
         if type(rows) is not list or len(rows)!=tp:raise ValueError('HOST_ALL_RANK_CONTROL_REQUIRED')
         if any(isinstance(r,dict) and r.get('status')=='REFUSED' for r in rows):
             raise ValueError('DEPLOYMENT_CONTROL_REFUSED:'+json.dumps(rows))
