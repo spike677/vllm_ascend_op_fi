@@ -51,7 +51,15 @@ def review(archive, expected_sha256, output):
     if registry['implementation_sha256'] != manifest['implementation_sha256'] or registry['runtime_sha256'] != manifest['runtime_sha256']:
         raise ValueError('REGISTRY_IDENTITY_MISMATCH')
     registry_sha = digest(files['registration/formal-registry.json'])
-    if manifest['registry_sha256'] != registry_sha or admission['registry_sha256'] != registry_sha or admission['status'] != 'ALL_FORMAL_PROFILES_VERIFIED' or set(admission['mechanisms']) != set(names):
+    text_only=admission['status']=='TEXT_FORMAL_MIGRATION_VERIFIED'
+    if text_only:
+        migration=json.loads(files['docs/host-migration-review.json'])
+        if (admission.get('scope_decision')!='e1d5a92a-text-only-host-migration' or manifest.get('formal_runtime_scope')!='TEXT_36_TWO_REPRESENTATIVES'
+            or len(admission['mechanisms'])!=36 or len(manifest.get('deferred_formal_profiles',[]))!=4
+            or migration['formal_admission_sha256']!=digest(files['docs/formal-admission-review.json'])
+            or migration['status']!='REVIEWED_HOST_MIGRATION_PASSED'
+            or set(admission['reviewed_migration']['representatives'])!={'18.api_half','external.row14_int8_token_post'}):raise ValueError('TEXT_MIGRATION_SCOPE_MISMATCH')
+    if manifest['registry_sha256'] != registry_sha or admission['registry_sha256'] != registry_sha or admission['status'] not in ('ALL_FORMAL_PROFILES_VERIFIED','TEXT_FORMAL_MIGRATION_VERIFIED') or (not text_only and set(admission['mechanisms']) != set(names)) or not set(admission['mechanisms'])<=set(names):
         raise ValueError('FORMAL_ADMISSION_MISMATCH')
     from demoncat.runtime.vllm_ascend.worker_extension.formal_registration import validate
     validate(registry)

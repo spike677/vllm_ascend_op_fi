@@ -23,8 +23,8 @@ def prepare(before,after,semantics,output):
         source_after=dict(path=str(after.resolve()),sha256=sha(after)),changed_files=changes,
         file_deltas={n:dict(before=a.get(n),after=b.get(n)) for n in changes},worker_mechanisms_native_unchanged=True,
         change='Configure deadline 120 to 600 seconds; owner-approved instance-bound static display capability cache. Enable uses the unchanged live path; Worker and Native unchanged.',
-        required=['Six exact-profile representative cycles and bitwise equivalence to the complete 0495 source L3',
-                  'All 49 formal live entries and five-profile no-permit large-configuration smoke'],qualification_granted=False)
+        required=['Owner revision e1d5a92a: one text profile, 36 live entries, two list calls, ordinary18 and persistent14 exact bitwise equivalence to source0495',
+                  'B8, 8K, vision and communication formal startup deferred to screenshot execution; source49 L3 retained'],qualification_granted=False)
     ref=save('source-review.json',transition);rows=[]
     for i,item in enumerate(index['items']):
         s=load(Path(item['semantic_review']));prior=load(Path(item['source_comparison']))

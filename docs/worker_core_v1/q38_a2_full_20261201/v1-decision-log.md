@@ -1083,3 +1083,8 @@ Owner requested continuation. The local queue process was absent; remote row40 c
 ## 2026-12-05 负责人追加能力缓存
 
 按附件 308d47df：宿主静态能力缓存与 configure 超时合并进入 B.2，保留 0495 的完整源 L3，五种 profile 合并验证；Worker 重复身份读取不改。实现、身份失效边界及中止旧候选原件见 b2-capability-cache-review-20261205.md。原 49 项登记耗时与启动失败／诊断／范围调整分开记录，不能把未注入窗口算入正式验证。
+
+
+## 2026-12-05 owner revision e1d5a92a: text-only host migration
+
+Keep all49 source0495 registration records. Only one public-extension, no-permit text service (36 entries): list twice, show, 18.api_half and row14 token-post inject/request/clean, compare full logits and hidden hashes against the source49 originals. No additional NPU profile windows. B8/8K/vision/communication formal startup is deferred to screenshot execution and must be reported as untested in this candidate. Keep ZIP independent verification and LATEST unchanged. A text-window failure stops for owner report without expanding scope. Full CPU934 and tool CPU38 passed. An initial no-device archive was incomplete because Python could not read wheel ACLs; preserved failed record, rebuilt the byte copy via PowerShell and rechecking.

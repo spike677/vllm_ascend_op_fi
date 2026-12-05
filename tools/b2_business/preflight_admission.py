@@ -4,9 +4,9 @@ from pathlib import Path
 
 sha=lambda b:hashlib.sha256(b).hexdigest()
 
-def check(packages,plan,registry,output):
+def check(packages,plan,registry,output,text_only=False):
     planned=json.loads(Path(plan).read_bytes());raw_registry=Path(registry).read_bytes()
-    expected={r['mechanism']:r['profile'] for r in planned['items']};seen={};items=[];wheel_identity=None
+    expected={r['mechanism']:r['profile'] for r in planned['items'] if not text_only or r['profile']=='text_1024_tokens4'};seen={};items=[];wheel_identity=None
     for package in map(Path,packages):
         proof=json.loads((package/'prepare.json').read_bytes());archive=package/'input.tar.gz'
         if sha(archive.read_bytes())!=proof['archive_sha256']:raise ValueError('FORMAL_ARCHIVE_SHA')
@@ -69,11 +69,11 @@ print(json.dumps(dict(status='PASSED',product_module_origins=origins,torch_loade
                 if name in seen or expected.get(name)!=job['profile']:raise ValueError('FORMAL_EXACT_PROFILE_SCOPE')
                 seen[name]=job['profile']
             items.append(dict(package=str(package),profile=job['profile'],mechanisms=job['mechanisms'],archive_sha256=proof['archive_sha256'],isolated_import=json.loads(proc.stdout)))
-    if len(items)!=5 or set(seen)!=set(expected) or len(seen)!=49:raise ValueError('FORMAL_FIVE_PROFILES_49_REQUIRED')
-    result=dict(status='PASSED',items=items,registry_sha256=sha(raw_registry),identical_wheels=wheel_identity,test_authority=False,qualification_granted=False)
-    Path(output).write_text(json.dumps(result,indent=2)+'\n');return dict(status='PASSED',profiles=5,mechanisms=len(seen))
+    if len(items)!=(1 if text_only else 5) or set(seen)!=set(expected) or len(seen)!=(36 if text_only else 49):raise ValueError('FORMAL_FIVE_PROFILES_49_REQUIRED')
+    result=dict(status='PASSED',scope='TEXT_ONLY_HOST_MIGRATION' if text_only else 'ALL_PROFILES',items=items,registry_sha256=sha(raw_registry),identical_wheels=wheel_identity,test_authority=False,qualification_granted=False)
+    Path(output).write_text(json.dumps(result,indent=2)+'\n');return dict(status='PASSED',profiles=len(items),mechanisms=len(seen))
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--packages',nargs='+',required=True)
+    p=argparse.ArgumentParser();p.add_argument('--text-only',action='store_true');p.add_argument('--packages',nargs='+',required=True)
     for n in ('plan','registry','output'):p.add_argument('--'+n,required=True)
     print(json.dumps(check(**vars(p.parse_args()))))

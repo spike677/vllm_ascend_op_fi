@@ -18,8 +18,11 @@ def build(candidate,authority,admission,output,tag,gates):
         if sha(path)!=ref['sha256']:raise ValueError('GATE_INPUT_CHANGED:'+key)
         return load(path)
     plan=checked('plan');names={r['mechanism'] for r in plan['items']}
-    if len(names)!=49 or gate.get('status')!='ALL_FORMAL_PROFILES_VERIFIED':raise ValueError('FORMAL_ADMISSION_GATE_REQUIRED')
-    if set(gate['mechanisms'])!=names or gate['registry_sha256']!=sha(authority/'formal-registry.json'):
+    text_only=gate.get('status')=='TEXT_FORMAL_MIGRATION_VERIFIED'
+    expected_admission={r['mechanism'] for r in plan['items'] if not text_only or r['profile']=='text_1024_tokens4'}
+    if text_only and (gate.get('scope_decision')!='e1d5a92a-text-only-host-migration' or len(expected_admission)!=36 or 'migration' not in gates):raise ValueError('APPROVED_TEXT_SCOPE_REQUIRED')
+    if len(names)!=49 or gate.get('status') not in ('ALL_FORMAL_PROFILES_VERIFIED','TEXT_FORMAL_MIGRATION_VERIFIED'):raise ValueError('FORMAL_ADMISSION_GATE_REQUIRED')
+    if set(gate['mechanisms'])!=expected_admission or gate['registry_sha256']!=sha(authority/'formal-registry.json'):
         raise ValueError('FINAL_REGISTRY_ADMISSION_MISMATCH')
     if compiled['registered']!=49 or registry['implementation_sha256']!=plan['implementation_sha256']:
         raise ValueError('FRESH_49_L3_REQUIRED')
@@ -50,7 +53,8 @@ def build(candidate,authority,admission,output,tag,gates):
         if registry['records']!=source_registry['records'] or registry['transition']['source_implementation_sha256']!=source_impl:
             raise ValueError('MIGRATION_SOURCE_L3_REWRITTEN')
         from tools.b2_business.admission_demo import REPRESENTATIVES
-        if set(gate.get('reviewed_migration',{}).get('representatives',[]))!=REPRESENTATIVES:
+        required_representatives={'18.api_half','external.row14_int8_token_post'} if text_only else REPRESENTATIVES
+        if set(gate.get('reviewed_migration',{}).get('representatives',[]))!=required_representatives:
             raise ValueError('MIGRATION_REPRESENTATIVE_EQUIVALENCE_REQUIRED')
     reviews=[]
     for group in queue['groups']:
@@ -125,7 +129,8 @@ def build(candidate,authority,admission,output,tag,gates):
     files=[dict(path=p.relative_to(output).as_posix(),bytes=p.stat().st_size,sha256=sha(p)) for p in sorted(output.rglob('*')) if p.is_file()]
     value=dict(status='P5_B2_VERIFIED',tag=tag,source_commit=source,packaging_source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         implementation_sha256=plan['implementation_sha256'],runtime_sha256=plan['runtime_sha256'],registry_sha256=sha(authority/'formal-registry.json'),
-        source_l3_implementation_sha256=source_impl,
+        source_l3_implementation_sha256=source_impl,formal_runtime_scope='TEXT_36_TWO_REPRESENTATIVES' if text_only else 'ALL_49_SIX_REPRESENTATIVES',
+        deferred_formal_profiles=gate.get('deferred_profiles',[]),
         files=files,registered_mechanisms=sorted(names),qualification='A2 / Qwen3.8 W8A8 / 0.26 / TP2 exact registered profiles',
         optional_wheel_sha256=sha(optional),latest_switched=False,screenshot_service_started=False)
     save(output/'manifest.json',value)

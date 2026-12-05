@@ -25,8 +25,9 @@ def launch(queue,authority,preflight,output,remote_root=None,reviewed_transition
     registry=Path(authority)/'formal-registry.json'
     if q['status']!='ALL_FINAL_CHAINS_VERIFIED_L3_PENDING' or any(g['status']!='FINAL_CHAINS_VERIFIED' for g in q['groups']):raise ValueError('ALL_49_CHAINS_REQUIRED')
     if sum(len(g['mechanisms']) for g in q['groups'])!=49 or compiled['registered']!=49:raise ValueError('FRESH_49_L3_REQUIRED')
-    if pre['status']!='PASSED' or len(pre['items'])!=5 or pre['registry_sha256']!=sha(registry):raise ValueError('FORMAL_PREFLIGHT_REQUIRED')
-    plan=dict(schema=1,purpose='FORMAL_NO_PERMIT_FIVE_PROFILES_AND_LARGE_CONFIG',implementation_sha256=q['implementation_sha256'],source_commit=q['source_commit'],windows=[],reviews=dict(chains=sha(queue),compiled=sha(compiled_path),preflight=sha(preflight),registry=sha(registry)))
+    text_only=pre.get('scope')=='TEXT_ONLY_HOST_MIGRATION'
+    if pre['status']!='PASSED' or len(pre['items'])!=(1 if text_only else 5) or pre['registry_sha256']!=sha(registry):raise ValueError('FORMAL_PREFLIGHT_REQUIRED')
+    plan=dict(schema=1,purpose='TEXT_ONLY_HOST_MIGRATION' if text_only else 'FORMAL_NO_PERMIT_FIVE_PROFILES_AND_LARGE_CONFIG',implementation_sha256=q['implementation_sha256'],source_commit=q['source_commit'],windows=[],reviews=dict(chains=sha(queue),compiled=sha(compiled_path),preflight=sha(preflight),registry=sha(registry)))
     if reviewed_transition:
         migration,reg=load(reviewed_transition),load(registry)
         if (migration['status']!='REVIEWED_AUTHORIZATION_AND_POLICY_ONLY'
@@ -45,7 +46,11 @@ def launch(queue,authority,preflight,output,remote_root=None,reviewed_transition
         if sha(package)!=item['archive_sha256']:raise ValueError('FORMAL_PREFLIGHT_PACKAGE_CHANGED')
         target='profile-'+str(i)+'.tar.gz';names+=item['mechanisms'];uploads.append((package,target))
         plan['windows'].append(dict(id='formal-profile-'+str(i),package=target,archive_sha256=item['archive_sha256'],mechanisms=item['mechanisms']))
-    if len(names)!=len(set(names)) or set(names)!={n for g in q['groups'] for n in g['mechanisms']}:raise ValueError('EXACT_49_FORMAL_MECHANISMS')
+    expected={n for g in q['groups'] for n in g['mechanisms']}
+    if text_only:
+        if not reviewed_transition or len(names)!=36 or any(x['profile']!='text_1024_tokens4' for x in pre['items']):raise ValueError('EXPLICIT_TEXT_MIGRATION_REQUIRED')
+        expected={r['l3']['mechanism'] for r in load(registry)['records'] if r['l3']['mechanism'] in names}
+    if len(names)!=len(set(names)) or set(names)!=expected:raise ValueError('EXACT_FORMAL_MECHANISMS')
     executor=Path(__file__).with_name('server_queue.py');executor_sha=sha(executor)
     # No existing controller, queue or original is overwritten. The server
     # executor also takes the same card2/5 lock before starting any window.

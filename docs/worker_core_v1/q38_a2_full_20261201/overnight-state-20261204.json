@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-05T09:53:39.436673+00:00",
+  "updated_at": "2026-12-05T10:05:10.563958+00:00",
   "plan": "docs\\worker_core_v1\\q38_a2_full_20261201\\overnight-understanding-20261204.md",
   "latest_correction": "identity-and-control-package-correction-20261204.md",
   "stage1": {
@@ -229,7 +229,7 @@
     }
   },
   "stage5": "RUNNING_WORKER_SINGLE_INGRESS",
-  "stage6": "CAPABILITY_CACHE_CPU_PASSED_BUILDING_CANDIDATE",
+  "stage6": "FORMAL_SERVER_RUNNING",
   "stage7": {
     "control_package": "CPU_ONLY_AFTER_CRITICAL_WORK; INDEPENDENT_EQUIVALENCE_RELEASE",
     "tp4": "CPU_ONLY_NOT_STARTED"
@@ -259,7 +259,228 @@
     "maximum_legacy_unavailable_at_freeze": 3,
     "unresolved_shared_product_defect_blocks_freeze": true
   },
-  "current_npu_window": null,
+  "current_npu_window": {
+    "status": "PREPARING",
+    "started_utc": "2026-12-05T10:01:00.967810+00:00",
+    "job": {
+      "kind": "registration",
+      "profile": "text_1024_tokens4",
+      "mechanisms": [
+        "external.row12_lm_head_weight",
+        "external.row14_fp8_head_post",
+        "external.row14_fp8_head_pre_saturating",
+        "external.row14_fp8_token_post",
+        "external.row14_fp8_token_pre_saturating",
+        "external.row14_int8_head_post",
+        "external.row14_int8_head_pre_saturating",
+        "external.row14_int8_token_post",
+        "external.row14_int8_token_pre_saturating",
+        "external.row21_param_perturb",
+        "external.row2_faulty_requant",
+        "external.row2_param_perturb",
+        "external.row40_cross_block",
+        "external.row40_in_block",
+        "20.buffer_substitute",
+        "26.fia_destination",
+        "41.tail_column",
+        "10.qmm_pertoken_scale_gain",
+        "11.faulty_requant_half",
+        "15.alias_detach",
+        "18.api_half",
+        "18.variance_over4",
+        "18.variance_under4",
+        "22.wrong_row",
+        "28.fia.query_partition_proxy",
+        "3.act_fn_output_mantissa3_round",
+        "31.dequant_requant_path",
+        "31.scale_transfer_break",
+        "39.matmul_range",
+        "39.output_proxy",
+        "external.mlp_output_rows",
+        "external.module_input_gain",
+        "external.quant_result_saturation",
+        "external.row19_bf16_reverse_splitk",
+        "external.row24_exponential_noise",
+        "external.row37_rounding_trunc"
+      ],
+      "demos": [
+        {
+          "row": 0,
+          "mechanism": "external.row12_lm_head_weight"
+        },
+        {
+          "row": 1,
+          "mechanism": "external.row14_fp8_head_post"
+        },
+        {
+          "row": 2,
+          "mechanism": "external.row14_fp8_head_pre_saturating"
+        },
+        {
+          "row": 3,
+          "mechanism": "external.row14_fp8_token_post"
+        },
+        {
+          "row": 4,
+          "mechanism": "external.row14_fp8_token_pre_saturating"
+        },
+        {
+          "row": 5,
+          "mechanism": "external.row14_int8_head_post"
+        },
+        {
+          "row": 6,
+          "mechanism": "external.row14_int8_head_pre_saturating"
+        },
+        {
+          "row": 7,
+          "mechanism": "external.row14_int8_token_post"
+        },
+        {
+          "row": 8,
+          "mechanism": "external.row14_int8_token_pre_saturating"
+        },
+        {
+          "row": 9,
+          "mechanism": "external.row21_param_perturb"
+        },
+        {
+          "row": 10,
+          "mechanism": "external.row2_faulty_requant"
+        },
+        {
+          "row": 11,
+          "mechanism": "external.row2_param_perturb"
+        },
+        {
+          "row": 12,
+          "mechanism": "external.row40_cross_block"
+        },
+        {
+          "row": 13,
+          "mechanism": "external.row40_in_block"
+        },
+        {
+          "row": 14,
+          "mechanism": "20.buffer_substitute"
+        },
+        {
+          "row": 15,
+          "mechanism": "26.fia_destination"
+        },
+        {
+          "row": 16,
+          "mechanism": "41.tail_column"
+        },
+        {
+          "row": 17,
+          "mechanism": "10.qmm_pertoken_scale_gain"
+        },
+        {
+          "row": 18,
+          "mechanism": "11.faulty_requant_half"
+        },
+        {
+          "row": 19,
+          "mechanism": "15.alias_detach"
+        },
+        {
+          "row": 20,
+          "mechanism": "18.api_half"
+        },
+        {
+          "row": 21,
+          "mechanism": "18.variance_over4"
+        },
+        {
+          "row": 22,
+          "mechanism": "18.variance_under4"
+        },
+        {
+          "row": 23,
+          "mechanism": "22.wrong_row"
+        },
+        {
+          "row": 24,
+          "mechanism": "28.fia.query_partition_proxy"
+        },
+        {
+          "row": 25,
+          "mechanism": "3.act_fn_output_mantissa3_round"
+        },
+        {
+          "row": 26,
+          "mechanism": "31.dequant_requant_path"
+        },
+        {
+          "row": 27,
+          "mechanism": "31.scale_transfer_break"
+        },
+        {
+          "row": 28,
+          "mechanism": "39.matmul_range"
+        },
+        {
+          "row": 29,
+          "mechanism": "39.output_proxy"
+        },
+        {
+          "row": 30,
+          "mechanism": "external.mlp_output_rows"
+        },
+        {
+          "row": 31,
+          "mechanism": "external.module_input_gain"
+        },
+        {
+          "row": 32,
+          "mechanism": "external.quant_result_saturation"
+        },
+        {
+          "row": 33,
+          "mechanism": "external.row19_bf16_reverse_splitk"
+        },
+        {
+          "row": 34,
+          "mechanism": "external.row24_exponential_noise"
+        },
+        {
+          "row": 35,
+          "mechanism": "external.row37_rounding_trunc"
+        }
+      ],
+      "source_commit": "6d141175802d16e23efe0ada2ac05cddaefeffbc",
+      "implementation_sha256": "22929061f1ea7520595ece0fe2708c09bc5ac84ba700db86a4f97b6eb9452dae",
+      "runtime_sha256": "2c29357208260599787e375f0476f596d14ef4eb865ff27dbde3b9029a8d3519",
+      "deployment_parameters": {
+        "max_model_len": 8192,
+        "max_num_batched_tokens": 8192,
+        "max_num_seqs": 1,
+        "dtype": "torch.bfloat16",
+        "pp": 1,
+        "dp": 1,
+        "tp": 2
+      },
+      "tool_manifest_sha256": "e40624d8dcb0fa34a198afdd402a367ec46937be1e47cd305acab82d6f01a13c",
+      "formal_admission": true,
+      "combined_equivalence": true,
+      "equivalence_expected_sha256": "1431e94b7edb8d5a8993ca0c37efc910abffa728a6fed6c5c4d8a92b5bbe1f07",
+      "qualified_deployment_parameters": {
+        "max_model_len": 1024,
+        "max_num_batched_tokens": 1024,
+        "max_num_seqs": 1,
+        "dtype": "torch.bfloat16",
+        "pp": 1,
+        "dp": 1,
+        "tp": 2
+      },
+      "large_configuration_smoke": true,
+      "formal_registry_sha256": "4dec7efecb1fad4d4f2ff062fb340a4e0ff2b314fb38280a9cf472a28f3c2230"
+    },
+    "phase": "HOST_STARTING",
+    "updated_utc": "2026-12-05T10:04:23.026805+00:00",
+    "root": "/home/dcat-q38-full-20261201/r4-registration-1796464860780501949"
+  },
   "stage5_preparation": {
     "status": "CURRENT_WORKER_IDENTITY_INPUTS_VERIFIED",
     "source_commit": "0495e808c9eb652f1af9a66d37675f4f601af7c3",
@@ -571,21 +792,19 @@
     "tool_revision": "protocol_recorded_after_enable"
   },
   "formal_server_queue": {
-    "root": "/home/dcat-q38-full-20261201/b2-combined-formal-20261205",
-    "status": "FAILED",
-    "heartbeat_utc": "2026-12-05T09:47:14Z",
+    "root": "/home/dcat-q38-full-20261201/b2-cache-text-formal-20261205",
+    "status": "RUNNING",
+    "heartbeat_utc": "2026-12-05T10:05:40Z",
     "collected": 0,
     "windows": {
       "formal-profile-0": {
         "status": "RUNNING",
-        "root": "/home/dcat-q38-full-20261201/r4-registration-1796463723992422000",
-        "pid": 2250226,
-        "tool_archive_sha256": "2e6980b8ae4aea382aa14d209a6e2c78d8e213432a683a468751e36ef8c85918",
-        "isolation_removed": true,
-        "archive_sha256": "08e42c98a1f8f7116ab9e69dca565102c873e68ce0e44835513ff12cdd305116"
+        "root": "/home/dcat-q38-full-20261201/r4-registration-1796464860780501949",
+        "pid": 2313359,
+        "tool_archive_sha256": "2969ae49c31a3e29b491185a94594938766a280ecb855ba25669a383dd22bc9c"
       }
     },
-    "plan_sha256": "b869cec24ad2ec1431beb825a100bf9c91f74fa545ac75639d3d6b9607522fc8",
+    "plan_sha256": "711c0d776d7839a9a2daf8233775f9e4aef92abf9affc828e660a11f76d1c4cd",
     "executor_sha256": "22b67c75254575ac8b54527b6c70efa76a72e0395a274d81fe860bc59ba5ba59",
     "qualification_granted": false
   },
@@ -707,5 +926,12 @@
     "skipped": 2,
     "failures": 0,
     "errors": 0
-  }
+  },
+  "owner_revision": "e1d5a92a-text-only-host-migration",
+  "deferred_formal_profiles": [
+    "text_1024_batch8_tokens4",
+    "text_1024_tokens16",
+    "text_8192_tokens4",
+    "vision_deterministic_64_tokens4"
+  ]
 }

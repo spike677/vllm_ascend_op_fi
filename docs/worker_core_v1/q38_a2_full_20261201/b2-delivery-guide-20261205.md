@@ -1,6 +1,6 @@
 # B.2 单入口交付与截图准备
 
-发行身份以随包 `manifest.json`、`SHA256SUMS` 和发布索引为准。产品源码为 `0495e808c9eb652f1af9a66d37675f4f601af7c3`；后续工具和文档提交不代替这个源码身份。未经负责人确认，不切换黄区 LATEST，不启动截图服务。
+发行身份以随包 `manifest.json`、`SHA256SUMS` 和发布索引为准。产品源码为 `6d141175802d16e23efe0ada2ac05cddaefeffbc`；后续工具和文档提交不代替这个源码身份。未经负责人确认，不切换黄区 LATEST，不启动截图服务。
 
 业务请求统一直连 vLLM，包括持久权重和 KV 类。dcat 控制仍使用服务发布的私有 socket；不再按机制切换业务入口。用户命令格式保持 `dcat "show <机制名>"`、`dcat "inject <机制名>"`、`dcat "query <机制名>"`、`dcat "clean <机制名>"`。终端末行显示“详情”，脚本末行仍是 `JSON_FILE=<路径>`。
 
@@ -89,6 +89,12 @@ CONFIG=/opt/dcatpfi-b2/config-text/host-config.json
 
 ## 原件与回退
 
-`docs/originals-index.json` 索引逐窗原件归档及独立复核；`registration/` 包含新身份 L3、登记表和 CFE。约9.8 GB的完整取证对象保留在已核验的原件库，安装ZIP不重复携带；`registration/originals-index.json` 逐对象记录大小、SHA和保留位置，`docs/originals-index.json` 记录服务器逐窗归档位置与SHA。正式运行不读取这些原件；重新执行完整离线证据审查时，需要按索引取得原件，不能只靠安装ZIP宣称再次复核。每项新身份结果都经过原验收、实际目标、行为指纹和恢复证据的核对。旧双入口结果保留为历史记录，不计入本版通过数。
+`docs/originals-index.json` 索引逐窗原件归档及独立复核；`registration/` 保留源码0495完成的49项L3，并包含审核后的宿主迁移登记表和 CFE。约9.8 GB的完整取证对象保留在已核验的原件库，安装ZIP不重复携带；`registration/originals-index.json` 逐对象记录大小、SHA和保留位置，`docs/originals-index.json` 记录服务器逐窗归档位置与SHA。正式运行不读取这些原件；重新执行完整离线证据审查时，需要按索引取得原件，不能只靠安装ZIP宣称再次复核。49项登记的源身份均经过实际目标、行为指纹和恢复证据核对；本版只修改宿主，通过显式审查迁移沿用源L3，不把旧结果改写成新的49项实测。旧双入口结果保留为历史记录，不计入本版通过数。
 
 停止并审计本任务服务后，可用 `tools/rollback.sh --record /opt/dcatpfi-b2/install-record` 恢复备份 CFE 与包装入口。venv、日志和原件保留；不覆盖旧标签、ZIP 或冻结截图文件。
+
+## 本次宿主迁移的验证范围
+
+完整49项登记保留在源源码0495身份。此后只修改configure超时和静态能力缓存四个宿主文件，Worker、机制、Native逐字节不变。缓存仅服务list/show；绑定服务实例、Worker代际和登记SHA，失效即重新查询；inject仍走实时准入，不使用缓存代替检查。
+
+按负责人e1d5a92a决定，本次只开启文本正式服务：36项能力、两次list、show，以及18.api_half和row14的注入/请求/clean，与源登记的完整logits和hidden逐位对照。具体通过状态以随包正式窗口审查记录为准。B8、8K、视觉、通信的本版正式启动留到截图时实跑，不记作已经验证；这些profile在0495登记阶段已分别完成配置、注入和恢复。截图失败如实记录。LATEST保持原版本，截图服务待负责人确认。

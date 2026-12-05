@@ -7,12 +7,16 @@ from tools.b2_business.admission_demo import validate_show,REPRESENTATIVES
 load=lambda p:json.loads(Path(p).read_bytes())
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
-def review(roots,registry,plan,output):
+def review(roots,registry,plan,output,text_only=False):
     registry,plan,output=map(Path,(registry,plan,output))
     if output.exists():raise ValueError('NEW_REVIEW_OUTPUT_REQUIRED')
     reg,planned=load(registry),load(plan);digest=sha(registry)
     expected={r['mechanism']:r['profile'] for r in planned['items']};seen={};windows=[]
     if len(expected)!=49 or reg['implementation_sha256']!=planned['implementation_sha256']:raise ValueError('EXACT_FORMAL_PLAN_REQUIRED')
+    if text_only:
+        expected={n:p for n,p in expected.items() if p=='text_1024_tokens4'}
+        if len(expected)!=36 or len(roots)!=1:raise ValueError('TEXT_36_SINGLE_WINDOW_REQUIRED')
+    representatives={'18.api_half','external.row14_int8_token_post'} if text_only else REPRESENTATIVES
     for root in map(Path,roots):
         job,summary,ready=load(root/'source/job.json'),load(root/'summary.json'),load(root/'service/ready.json')
         if summary['status']!='PASSED_AWAIT_INDEPENDENT_REVIEW' or summary.get('isolation_removed') is not True:raise ValueError('FORMAL_CLOSED_WINDOW_REQUIRED')
@@ -57,15 +61,16 @@ def review(roots,registry,plan,output):
                 equivalence_verified=bool(name in REPRESENTATIVES and job.get('combined_equivalence')))
         windows.append(dict(root=str(root),summary_sha256=sha(root/'summary.json'),job_sha256=sha(root/'source/job.json')))
     if set(seen)!=set(expected):raise ValueError('MISSING_FORMAL_ITEMS:'+','.join(sorted(set(expected)-set(seen))))
-    result=dict(status='ALL_FORMAL_PROFILES_VERIFIED',implementation_sha256=planned['implementation_sha256'],registry_sha256=digest,
+    result=dict(status='TEXT_FORMAL_MIGRATION_VERIFIED' if text_only else 'ALL_FORMAL_PROFILES_VERIFIED',implementation_sha256=planned['implementation_sha256'],registry_sha256=digest,
         mechanisms=sorted(seen),items=seen,windows=windows,qualification_scope_expanded=False,latest_switched=False)
     if reg['transition']['source_implementation_sha256']!=planned['implementation_sha256']:
-        if {n for n,r in seen.items() if r['equivalence_verified']}!=REPRESENTATIVES:raise ValueError('COMPLETE_TRANSITION_EQUIVALENCE_REQUIRED')
+        if {n for n,r in seen.items() if r['equivalence_verified']}!=representatives:raise ValueError('COMPLETE_TRANSITION_EQUIVALENCE_REQUIRED')
         result['reviewed_migration']=dict(source_implementation_sha256=reg['transition']['source_implementation_sha256'],
-            target_implementation_sha256=planned['implementation_sha256'],review_sha256=reg['transition']['review_sha256'],representatives=sorted(REPRESENTATIVES))
+            target_implementation_sha256=planned['implementation_sha256'],review_sha256=reg['transition']['review_sha256'],representatives=sorted(representatives))
+    if text_only:result.update(deferred_profiles=sorted({r['profile'] for r in planned['items']}-{'text_1024_tokens4'}),scope_decision='e1d5a92a-text-only-host-migration',source49_registration_retained=True)
     output.write_text(json.dumps(result,indent=2)+'\n');return result
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--roots',nargs='+',required=True)
+    p=argparse.ArgumentParser();p.add_argument('--text-only',action='store_true');p.add_argument('--roots',nargs='+',required=True)
     for n in ('registry','plan','output'):p.add_argument('--'+n,required=True)
     result=review(**vars(p.parse_args()));print(json.dumps(dict(status=result['status'],count=len(result['mechanisms']))))
