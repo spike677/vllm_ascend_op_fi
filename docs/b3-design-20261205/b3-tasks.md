@@ -1,11 +1,11 @@
 # B.3 逐项任务表
 
-更新：2026-12-06T03:02:17+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12`；状态：READY。
-队列：RUNNING；当前项：generic.activation.bitflip_sign。
-下一步：w12继续5项通用能力，03:20前在项边界清理归档；c07上传授权待答复；本地继续验收模式证据链。
+更新：2026-12-06T03:19:08+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13`；状态：VLLM_STARTING。
+队列：STARTING；当前项：None。
+下一步：w13服务就绪后运行剩余9项非logits通用能力；c07及后续增量上传待答复；继续本地验收证据链。
 
 47项库配方、20项通用能力、9项框架任务。状态直接来自 pilot-state.json；开发试点通过不等于最终身份登记。
-分类统计：{"library": {"代表项实测通过": 30, "已实现": 15, "阻塞": 2}, "generic": {"代表项实测通过": 3, "CPU 通过": 16, "已实现": 1}, "framework": {"代表项实测通过": 6, "CPU 通过": 2, "已实现": 1}}。
+分类统计：{"library": {"代表项实测通过": 30, "已实现": 15, "阻塞": 2}, "generic": {"代表项实测通过": 8, "CPU 通过": 11, "已实现": 1}, "framework": {"代表项实测通过": 6, "CPU 通过": 2, "已实现": 1}}。
 今晚不自动冻结、不打标签、不切LATEST。截图需要正式入口和演示资料就绪；当前 screenshot_ready 逐项记录。
 
 | 编号 | 新名 / B.2旧名 | 组 | 截图需要 | 状态 / 实现范围 | 实测结果 | 阻塞原因 | 证据 |
@@ -58,16 +58,16 @@
 | F46 | b3.row41.kv_tail_corruption<br>41.tail_column | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化2组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.085；clean=7.939；基线token/s=3.215；故障token/s=2.014 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F47 | b3.row20.visual_operand_cast<br>20.operator_input_precision_transform.to_fp16 | 视觉 | 是 | 已实现；真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | F48 | generic.weight.bitflip_sign<br>— | 文本 | 未指定 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=9.067；clean=8.507；基线token/s=3.619；故障token/s=2.158 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
-| F49 | generic.weight.zero<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
+| F49 | generic.weight.zero<br>— | 文本 | 未指定 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.891；clean=8.504；基线token/s=3.619；故障token/s=2.171 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F50 | generic.weight.random<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | F51 | generic.weight.precision<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F52 | generic.activation.bitflip_sign<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F53 | generic.activation.bitflip_exponent<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
+| F52 | generic.activation.bitflip_sign<br>— | 文本 | 未指定 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.933；clean=7.929；基线token/s=3.415；故障token/s=1.534 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F53 | generic.activation.bitflip_exponent<br>— | 文本 | 未指定 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.890；clean=8.079；基线token/s=3.624 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F54 | generic.activation.zero<br>— | 文本 | 未指定 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.925；clean=7.959；基线token/s=3.638；故障token/s=1.721 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F55 | generic.activation.nan<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | F56 | generic.activation.inf<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F57 | generic.activation.random<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F58 | generic.activation.precision<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
+| F57 | generic.activation.random<br>— | 文本 | 未指定 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.893；clean=7.904；基线token/s=3.633；故障token/s=1.305 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F58 | generic.activation.precision<br>— | 文本 | 未指定 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.286；clean=8.265；基线token/s=3.387；故障token/s=1.319 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F59 | generic.kv.bitflip_sign<br>— | 文本 | 未指定 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化2组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.478；clean=9.089；基线token/s=3.559；故障token/s=1.841 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F60 | generic.kv.bitflip_exponent<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | F61 | generic.kv.zero<br>— | 文本 | 未指定 | CPU 通过；20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |

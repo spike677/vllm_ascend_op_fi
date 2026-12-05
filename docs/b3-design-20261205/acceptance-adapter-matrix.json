@@ -1,0 +1,538 @@
+[
+  {
+    "name": "b3.row2.weight_requant",
+    "kind": "weight",
+    "handler": "weight_requant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row2.weight_bit_corruption",
+    "kind": "weight",
+    "handler": "weight_sign",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row3.activation_precision",
+    "kind": "transient",
+    "handler": "mantissa0",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row6.position_clip",
+    "kind": "rope",
+    "handler": "position_clip",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row7.projection_input_loss",
+    "kind": "input",
+    "handler": "input_gain",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row7.mlp_contribution_loss",
+    "kind": "transient",
+    "handler": "zero",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row9.quant_saturation",
+    "kind": "quant",
+    "handler": "saturation",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row10.batch_scale_crowding",
+    "kind": "quant",
+    "handler": "batch",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row10.scale_overestimate",
+    "kind": "quant",
+    "handler": "scale_over",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row11.activation_requant",
+    "kind": "quant",
+    "handler": "requant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row12.vocabulary_collapse",
+    "kind": "weight",
+    "handler": "vocabulary_zero",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row14.key_integer_quant.token_post",
+    "kind": "kv",
+    "handler": "key_quant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row14.key_integer_quant.head_post",
+    "kind": "kv",
+    "handler": "key_quant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row14.key_floating_quant.token_post",
+    "kind": "kv",
+    "handler": "key_quant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row14.key_floating_quant.head_post",
+    "kind": "kv",
+    "handler": "key_quant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row14.key_integer_quant.token_pre",
+    "kind": "kv",
+    "handler": "key_quant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row14.key_integer_quant.head_pre",
+    "kind": "kv",
+    "handler": "key_quant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row14.key_floating_quant.token_pre",
+    "kind": "kv",
+    "handler": "key_quant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row14.key_floating_quant.head_pre",
+    "kind": "kv",
+    "handler": "key_quant",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row15.alias_write_loss",
+    "kind": "alias",
+    "handler": "alias",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row16.visual_compute_precision",
+    "kind": "vision",
+    "handler": "compute_precision",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row17.spatial_padding",
+    "kind": "vision",
+    "handler": "padding",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row17.visual_output_gain",
+    "kind": "transient",
+    "handler": "gain256",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row18.norm_output",
+    "kind": "transient",
+    "handler": "gain256",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row19.accumulation_precision",
+    "kind": "matmul",
+    "handler": "accumulation_precision",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row20.input_buffer_swap",
+    "kind": "native_input",
+    "handler": "input_buffer_swap",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row20.visual_operand_quant",
+    "kind": "vision",
+    "handler": "operand_quant",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row21.weight_scale_corruption",
+    "kind": "weight",
+    "handler": "weight_scale",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row22.position_row_swap",
+    "kind": "rope",
+    "handler": "position_row_swap",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row23.nonfinite_projection",
+    "kind": "transient",
+    "handler": "inf_last",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row24.sampling_noise_bias",
+    "kind": "sampling",
+    "handler": "noise_bias",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row26.attention_destination",
+    "kind": "native_attention",
+    "handler": "attention_destination",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row28.attention_denominator_proxy",
+    "kind": "attention",
+    "handler": "denominator64",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row30.norm_variance_over",
+    "kind": "transient",
+    "handler": "gain_eighth",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row30.norm_variance_under",
+    "kind": "transient",
+    "handler": "gain8",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row31.scale_transfer_corruption",
+    "kind": "quant",
+    "handler": "scale_transfer",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row31.requant_path",
+    "kind": "quant",
+    "handler": "requant_output",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row32.visual_input_quant",
+    "kind": "vision",
+    "handler": "input_quant",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row32.visual_compute_precision",
+    "kind": "vision",
+    "handler": "compute_precision",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row37.rounding_bias",
+    "kind": "quant",
+    "handler": "floor",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row38.communication_quant.entry",
+    "kind": "communication",
+    "handler": "communication_quant",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row38.communication_quant.native",
+    "kind": "communication",
+    "handler": "communication_quant",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row39.accumulation_range",
+    "kind": "quant",
+    "handler": "accumulation_range",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row40.kv_misdirect.in_block",
+    "kind": "kv",
+    "handler": "misdirect",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row40.kv_misdirect.cross_block",
+    "kind": "kv",
+    "handler": "misdirect",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row41.kv_tail_corruption",
+    "kind": "native_kv",
+    "handler": "kv_tail",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "b3.row20.visual_operand_cast",
+    "kind": "vision",
+    "handler": "operand_cast",
+    "proof_adapter": false,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.weight.bitflip_sign",
+    "kind": "weight",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.weight.zero",
+    "kind": "weight",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.weight.random",
+    "kind": "weight",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.weight.precision",
+    "kind": "weight",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.activation.bitflip_sign",
+    "kind": "transient",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.activation.bitflip_exponent",
+    "kind": "transient",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.activation.zero",
+    "kind": "transient",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.activation.nan",
+    "kind": "transient",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.activation.inf",
+    "kind": "transient",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.activation.random",
+    "kind": "transient",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.activation.precision",
+    "kind": "transient",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.kv.bitflip_sign",
+    "kind": "kv",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.kv.bitflip_exponent",
+    "kind": "kv",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.kv.zero",
+    "kind": "kv",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.kv.nan",
+    "kind": "kv",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.kv.random",
+    "kind": "kv",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.kv.precision",
+    "kind": "kv",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.logits.nan",
+    "kind": "logits",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.logits.inf",
+    "kind": "logits",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  },
+  {
+    "name": "generic.logits.random",
+    "kind": "logits",
+    "handler": "generic",
+    "proof_adapter": true,
+    "npu_verified": false,
+    "qualification_granted": false
+  }
+]

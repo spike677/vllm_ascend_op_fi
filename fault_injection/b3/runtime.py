@@ -20,6 +20,7 @@ from . import primitives, generic
 from .group import Group, actual_group
 from .recipes import recipe, SemanticTargets, RECIPES
 from .storage import Snapshot, SlotLedger
+from .acceptance_trace import supported as acceptance_supported
 
 
 def require(ok, code):
@@ -103,6 +104,9 @@ class Consumption(TorchDispatchMode):
             if 'quant_matmul' in name or name in ('aten::linear', 'aten::mm', 'aten::addmm'):
                 for p in used.intersection(r.weight_pointers):
                     r.counts[r.weight_pointers[p], 1].add_(1)
+                if getattr(r,'acceptance_trace',None) is not None:
+                    from .weight_trace import consumed
+                    for p in used.intersection(r.weight_trace_readers):consumed(r,p,name)
             if kv_read_operator(name):
                 arguments = {field.name: value for field, value in zip(func._schema.arguments, args)}
                 arguments.update(kwargs)
@@ -117,6 +121,9 @@ class Consumption(TorchDispatchMode):
                     if r.kv_ledger is not None:
                         for rid in r.request_ids:
                             r.kv_ledger.consumed(ledger_site, rid)
+                            if getattr(r,'acceptance_trace',None) is not None:
+                                from .kv_trace import consumed
+                                consumed(r,ledger_site,rid,name)
         return result
 
 
@@ -150,6 +157,8 @@ class Runtime:
         self.pending = {}
         self.acceptance_trace = None
         self.trace_pending = {}
+        self.weight_trace_regions=[];self.weight_trace_readers={}
+        self.kv_trace_events={}
         self.frame_evidence = None
         self.consumer_operations = []
         self.consumer_failure_diagnostics = None
@@ -195,7 +204,7 @@ class Runtime:
                                   'compute_precision', 'operand_cast', 'padding', 'operand_quant', 'input_quant', 'misdirect', 'alias',
                                   'input_buffer_swap', 'attention_destination', 'kv_tail', 'communication_quant'}
                 require(definition['handler'] in ready_handlers, 'B3_HANDLER_IMPLEMENTATION_PENDING:' + definition['handler'])
-                require(self.mode!='acceptance' or definition['kind'] in ('transient','logits'),
+                require(self.mode!='acceptance' or acceptance_supported(definition),
                         'B3_ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING')
                 if definition['kind'] == 'logits':
                     require(callable(getattr(self.runner, 'sample_tokens', None)), 'B3_SAMPLER_BOUNDARY_REQUIRED')
@@ -611,7 +620,9 @@ class Runtime:
         from .frame_evidence import FrameEvidence
         self.frame_evidence=FrameEvidence(capacity=8192 if self.mode=='acceptance' else 256)
         self.acceptance_trace=None;self.trace_pending.clear()
-        if self.mode=='acceptance' and definition['kind'] in ('transient','logits'):
+        self.weight_trace_regions=[];self.weight_trace_readers={}
+        self.kv_trace_events={}
+        if self.mode=='acceptance' and acceptance_supported(definition):
             from .acceptance_trace import AcceptanceTrace
             self.acceptance_trace=AcceptanceTrace(mode=self.mode,rank=self.rank,owner=owner,generation=generation,
                                                    recipe_sha256=digest)
@@ -730,6 +741,25 @@ class Runtime:
                     required=len(expected)*cache.shape[-2]*cache.shape[-1]*cache.element_size()
                     if self.recipe['handler']=='generic':required*=2
                     require(self.kv_ledger.bytes+required<=self.kv_ledger.budget,'B3_KV_NEW_SLOT_BUDGET')
+                    trace_key=trace_value=None
+                    if self.acceptance_trace is not None:
+                        from . import kv_trace
+                        with _disable_current_modes():
+                            try:
+                                if not bool(valid.item()):raise ValueError('B3_KV_ACCEPTANCE_INVALID_MAPPING_OR_SOURCE')
+                                if self.recipe['handler']=='generic':
+                                    oracle=generic.transform(key.detach().cpu(),candidate,site=_site+'/key',call_index=ordinal)
+                                    oracle_value=generic.transform(bound['value'].detach().cpu(),candidate,site=_site+'/value',call_index=ordinal)
+                                else:
+                                    oracle,_=primitives.key_quant(key.detach().cpu(),granularity=self.recipe['granularity'],
+                                        format=self.recipe['format'],pre_rope=pre.detach().cpu() if pre is not None else None)
+                                trace_key=kv_trace.prepare(self,_site,cache,expected,notice,key,replacement,oracle)
+                                if self.recipe['handler']=='generic':
+                                    trace_value=kv_trace.prepare(self,_site+'/value',_impl.value_cache,expected,notice,
+                                        bound['value'],replacement_value,oracle_value)
+                            except ValueError as error:
+                                self.failure=self.failure or str(error);self.counts[index,2].add_(1)
+                                return _original(*args,**kwargs)
                     self.kv_ledger.capture(_site,cache,expected,notice,valid)
                     if self.recipe['handler'] == 'generic':
                         self.kv_ledger.capture(_site+'/value', _impl.value_cache, expected, notice, valid)
@@ -741,6 +771,10 @@ class Runtime:
                         kwargs.get('value') if 'value' in kwargs else values[2])
                     binding.arguments['key'] = replacement
                     result=_original(*binding.args, **binding.kwargs)
+                    if self.acceptance_trace is not None:
+                        with _disable_current_modes():
+                            kv_trace.written(self,trace_key,cache,expected)
+                            if trace_value is not None:kv_trace.written(self,trace_value,_impl.value_cache,expected)
                     # Change KV writer inputs only. A direct no-cache prefill
                     # consumer retains its original K argument.
                     if _method=='reshape_and_cache':
@@ -780,6 +814,9 @@ class Runtime:
             self.fence()
             if self.kv_ledger is not None:
                 self.kv_ledger.release(payload)
+                if self.acceptance_trace is not None:
+                    from .kv_trace import restored
+                    restored(self,rid)
             self.fence()
             del self.kv_notices[rid]
         else:
@@ -798,6 +835,9 @@ class Runtime:
         for obj, name, wrapper, _ in self.method_pins:
             require(vars(obj).get(name) is wrapper, 'B3_WRAPPER_OWNER_CHANGED')
         proofs = [s.restore() for s in self.snapshots]
+        if self.acceptance_trace is not None and self.recipe['kind']=='weight':
+            from .weight_trace import restored
+            restored(self)
         for obj, name, wrapper, previous in reversed(self.method_pins):
             if previous is None:
                 delattr(obj, name)
@@ -812,6 +852,7 @@ class Runtime:
         self.snapshots.clear()
         self.pending.clear()
         self.trace_pending.clear()
+        self.weight_trace_regions.clear();self.weight_trace_readers.clear()
         self.weight_pointers.clear()
         self.kv_pointers.clear()
         self.parents.clear()
@@ -842,7 +883,7 @@ class Runtime:
                     request_count=self.request_count,frame_count=self.frame_count,
                     count_basis='scheduled_frame',mode=self.mode,
                     acceptance_trace=self.acceptance_trace.summary() if self.acceptance_trace else None,
-                    acceptance_trace_scope='TRANSIENT_AND_LOGITS_ONLY',
+                    acceptance_trace_scope='PER_RECIPE_PROOF_ADAPTER_SEE_CAPABILITIES',
                     vocabulary_guards=self.vocabulary_guards,
                     skipped_multi_request_frames=getattr(self, 'skipped_multi_request_frames', 0),
                     skipped_batch_frames=getattr(self, 'skipped_batch_frames', 0),

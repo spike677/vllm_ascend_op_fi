@@ -30,8 +30,19 @@ class NoiseMode(TorchDispatchMode):
             return func(*args,**kwargs)
         with _disable_current_modes():
             changed=q.clone();changed[:,1::2]*=65536
+            events=[]
+            if getattr(r,'acceptance_trace',None) is not None:
+                from .quant_trace import prepare
+                oracle=q.detach().cpu().clone();oracle[:,1::2]*=65536
+                try:events=prepare(r,r.targets[0],[('noise',q,changed,oracle)])
+                except ValueError as error:
+                    r.failure=r.failure or str(error);r.counts[0,2].add_(1)
+                    return func(*args,**kwargs)
         output=func(self.probs,changed,*args[2:],**kwargs)
         with _disable_current_modes():
+            if events:
+                from .quant_trace import consumed
+                consumed(r,events,func._schema.name)
             r.counts[0,0].add_(1);r.counts[0,1].add_(1)
         self.calls+=1
         return output

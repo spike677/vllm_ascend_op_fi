@@ -36,6 +36,11 @@ class AttentionMode(TorchDispatchMode):
                 self.r.counts[index,2].add_(1)
                 return result
             changed=result[0].clone();changed[-1].div_(64)
+            if getattr(self.r,'acceptance_trace',None) is not None:
+                def reference():
+                    value=result[0].detach().cpu().clone();value[-1].div_(64);return value
+                changed=self.r._trace_replacement(self.site,result[0],changed,reference)
+                if changed is result[0]:return result
             self.r.counts[index,0].add_(1)
             self.r.pending[changed.untyped_storage().data_ptr()]=(index,changed)
         return (changed,*result[1:])

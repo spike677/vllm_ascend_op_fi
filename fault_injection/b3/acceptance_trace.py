@@ -11,6 +11,14 @@ import torch
 COUNTERS=('observed','eligible','attempted','applied','changed','consumed','restored','failed')
 
 
+def supported(definition):
+    """An implemented proof adapter, not a qualification or live-site verdict."""
+    return (definition['kind'] in ('transient','logits','weight','input','attention','sampling','rope') or
+        (definition['kind']=='kv' and definition['handler'] in ('key_quant','generic')) or
+        (definition['kind']=='quant' and definition['handler'] in
+         ('saturation','requant','floor','batch','scale_over','scale_transfer','requant_output')))
+
+
 def tensor_record(value):
     if not isinstance(value,torch.Tensor):raise ValueError('B3_TRACE_TENSOR_REQUIRED')
     logical=value.detach().contiguous().reshape(-1).view(torch.uint8).cpu()
@@ -91,7 +99,7 @@ class AcceptanceTrace:
         # Zero eligible is legitimate only with explicit site/rank guards;
         # the qualification reviewer must separately prove group ownership.
         result=dict(schema='dcat.b3.acceptance.trace.v1',identity=self.identity,
-                    count_basis='application_event',request_attribution='frame_members',
+                    count_basis=getattr(self,'count_basis','application_event'),request_attribution='frame_members',
                     events=self.events,counts=totals,capacity_exhausted=self.exhausted,
                     complete=complete,qualification_granted=False)
         result['sha256']=hashlib.sha256(json.dumps(result,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()

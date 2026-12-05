@@ -2,6 +2,7 @@ import types
 import unittest
 import torch
 from fault_injection.b3.rope import RopeMode
+from fault_injection.b3.acceptance_trace import AcceptanceTrace
 
 CALLS=[]
 
@@ -16,6 +17,17 @@ def fused(qkv:torch.Tensor,cos_sin:torch.Tensor)->tuple[torch.Tensor,torch.Tenso
 
 
 class RopeTests(unittest.TestCase):
+    def test_acceptance_actual_fused_reader_and_below_threshold_skip(self):
+        for position in (42,4096):
+            r,m=self.make('position_clip');r.sequence=1;r.request_ids=['r']
+            r.acceptance_trace=AcceptanceTrace(mode='acceptance',rank=0,owner='o',generation=1,recipe_sha256='a'*64)
+            positions=torch.tensor([[position]]*3);cos=m.rotary_emb.cos_sin_cache[positions]
+            CALLS.clear()
+            with RopeMode(r,'s',m,positions):fused(torch.ones((1,1,4),dtype=torch.bfloat16),cos)
+            self.assertEqual(len(CALLS),1)
+            self.assertTrue(r.acceptance_trace.summary()['complete'])
+            self.assertEqual(r.acceptance_trace.summary()['counts']['applied'],int(position>=4096))
+            if position>=4096:self.assertEqual(r.acceptance_trace.events[0]['readers'],['b3_fulltest::triton_split_qkv_rmsnorm_mrope'])
     def make(self,handler):
         angle=torch.arange(8192).float().unsqueeze(-1)/10
         cache=torch.cat((torch.cos(angle).expand(-1,2),torch.sin(angle).expand(-1,2)),-1).to(torch.bfloat16)

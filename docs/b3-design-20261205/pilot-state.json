@@ -1,5 +1,5 @@
 {
-  "stage": "FULL_CANDIDATE_A2_RUNNING",
+  "stage": "FULL_CANDIDATE_A2_STARTING",
   "authority_attachment": "2b171b8a-756c-4649-84c4-369e189e4b94",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -14,14 +14,14 @@
   "card_release_confirmed": false,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12",
-    "phase": "READY",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13",
+    "phase": "VLLM_STARTING",
     "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
-    "queue_phase": "RUNNING",
-    "current_item": "generic.activation.bitflip_sign"
+    "queue_phase": "STARTING",
+    "current_item": null
   },
   "published": false,
-  "updated_utc": "2026-12-05T19:02:17.336086+00:00",
+  "updated_utc": "2026-12-05T19:19:08.054542+00:00",
   "no_device": "C04_PASSED_ACTUAL_WORKER_IMPORT_IN_A2_PREFLIGHT",
   "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
   "remote_upload_authorized": true,
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "w12继续5项通用能力，03:20前在项边界清理归档；c07上传授权待答复；本地继续验收模式证据链",
+  "next_step": "w13服务就绪后运行剩余9项非logits通用能力；c07及后续增量上传待答复；继续本地验收证据链",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -136,7 +136,13 @@
         "windows-w05-w09-originals.json"
       ],
       "screenshot_ready": false,
-      "id": "F01"
+      "id": "F01",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row2.weight_bit_corruption",
@@ -170,6 +176,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -210,6 +222,12 @@
           "status": "PASSED",
           "sha256": "66a38a229b9ba938137708a2fb256c1f7c73662a5ade5dc3b48e8517c8f3b41a"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -228,7 +246,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F04"
+      "id": "F04",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row7.projection_input_loss",
@@ -262,6 +286,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -296,6 +326,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -329,6 +365,12 @@
           "status": "PASSED",
           "sha256": "90c395bad7f2f22565b4dc2e825ac558d62a807967805704872bbd422dbf31df"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -347,7 +389,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F08"
+      "id": "F08",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row10.scale_overestimate",
@@ -381,6 +429,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -415,6 +469,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -433,7 +493,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F11"
+      "id": "F11",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row14.key_integer_quant.token_post",
@@ -469,6 +535,12 @@
           "status": "PASSED",
           "sha256": "0ba3ae498079561ccfa7df9eaaed0b8cd1c59a9055913902c330f3d075e43978"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -503,6 +575,12 @@
           "status": "PASSED",
           "sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -537,6 +615,12 @@
           "status": "PASSED",
           "sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -571,6 +655,12 @@
           "status": "PASSED",
           "sha256": "c22e1c8adaf6f32f9d038fdbbacf01b749670d76d31e3a1f7cc7c9e10e06eae6"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -605,6 +695,12 @@
           "status": "PASSED",
           "sha256": "96f02d9f0d99228ed8a46b2bc8db62cd121524df7f0b5ea94a377d44c3c6bfdc"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -639,6 +735,12 @@
           "status": "PASSED",
           "sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -673,6 +775,12 @@
           "status": "PASSED",
           "sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -707,6 +815,12 @@
           "status": "PASSED",
           "sha256": "a2bc55a98afc2ffc75e1ca44be9b673c3f38d5dff1fab9f679e94fa97c563c03"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -741,6 +855,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -759,7 +879,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F21"
+      "id": "F21",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row17.spatial_padding",
@@ -778,7 +904,13 @@
         "../../experiments/b3_full_20261205/test_vision.py"
       ],
       "screenshot_ready": false,
-      "id": "F22"
+      "id": "F22",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row17.visual_output_gain",
@@ -796,7 +928,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F23"
+      "id": "F23",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row18.norm_output",
@@ -823,7 +961,13 @@
         "windows-w05-w09-originals.json"
       ],
       "screenshot_ready": false,
-      "id": "F24"
+      "id": "F24",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row19.accumulation_precision",
@@ -858,7 +1002,13 @@
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
       },
-      "evidence_hold": "需排除logits观察统计后重验真实消费者；旧效果/恢复原件保留"
+      "evidence_hold": "需排除logits观察统计后重验真实消费者；旧效果/恢复原件保留",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row20.input_buffer_swap",
@@ -876,7 +1026,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F26"
+      "id": "F26",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row20.visual_operand_quant",
@@ -896,7 +1052,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F27"
+      "id": "F27",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row21.weight_scale_corruption",
@@ -930,6 +1092,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -963,6 +1131,12 @@
           "status": "PASSED",
           "sha256": "75faddc726ec1e2023d6c79d04de6b596ba507f0176e8a183049d9d4367f28ae"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -999,6 +1173,12 @@
           "status": "PASSED",
           "sha256": "f7a0c04637d53832f5f0b50a16ba59117bf4e498029925d0c73af469c62379fd"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1037,6 +1217,12 @@
           "status": "PASSED",
           "sha256": "8891fe5ef4edbde4a35e9231895eafa7d14e65870420e9bfed3f28f486d14899"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1064,6 +1250,12 @@
           "status": "FAILED",
           "sha256": "6f011189cb57361848555c9b2af4f69aae26911681c7ba44d48c47c6b8d077cd"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1098,6 +1290,12 @@
           "status": "PASSED",
           "sha256": "b059658795072088c6f1af126e2fc835927ce77bd2ceae8d9fa6980801f6382b"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1132,6 +1330,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1166,6 +1370,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1200,6 +1410,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1234,6 +1450,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1252,7 +1474,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F38"
+      "id": "F38",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row32.visual_compute_precision",
@@ -1270,7 +1498,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F39"
+      "id": "F39",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row37.rounding_bias",
@@ -1304,6 +1538,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1322,7 +1562,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F41"
+      "id": "F41",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row38.communication_quant.native",
@@ -1340,7 +1586,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F42"
+      "id": "F42",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row39.accumulation_range",
@@ -1367,6 +1619,12 @@
           "status": "FAILED",
           "sha256": "44976915bdb7c94949e5c45158df9d2fb2b6788e922af0854747aa776c4bedd4"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1401,6 +1659,12 @@
           "status": "PASSED",
           "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1419,7 +1683,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F45"
+      "id": "F45",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "b3.row41.kv_tail_corruption",
@@ -1453,6 +1723,12 @@
           "status": "PASSED",
           "sha256": "7257c625c7183b767579c0dc950420164061f4a59a5da7d974295e05e33c4a38"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1471,7 +1747,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F47"
+      "id": "F47",
+      "acceptance_development": {
+        "proof_adapter": false,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.weight.bitflip_sign",
@@ -1503,6 +1785,12 @@
           "status": "PASSED",
           "sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1511,15 +1799,37 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "CPU 通过",
-      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.890721498057246,
+        "clean_seconds": 8.503598999232054,
+        "inject_control_seconds": 0.8313769609667361,
+        "clean_control_seconds": 0.6832806887105107,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.618699962253608,
+        "fault_tokens_per_second": 2.170821631219331
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F49"
+      "id": "F49",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_weight_zero/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.weight.random",
@@ -1535,7 +1845,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F50"
+      "id": "F50",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.weight.precision",
@@ -1551,7 +1867,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F51"
+      "id": "F51",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.activation.bitflip_sign",
@@ -1559,15 +1881,37 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "CPU 通过",
-      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.932979944627732,
+        "clean_seconds": 7.928589529823512,
+        "inject_control_seconds": 0.018612429033964872,
+        "clean_control_seconds": 0.013579792343080044,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.4151247044956343,
+        "fault_tokens_per_second": 1.5337961684172698
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F52"
+      "id": "F52",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_bitflip_sign/review.json": {
+          "status": "PASSED",
+          "sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc"
+        }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.activation.bitflip_exponent",
@@ -1575,15 +1919,37 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "CPU 通过",
-      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.890249820891768,
+        "clean_seconds": 8.079226230736822,
+        "inject_control_seconds": 0.017458125948905945,
+        "clean_control_seconds": 0.013425448909401894,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.6238922933270943,
+        "fault_tokens_per_second": null
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F53"
+      "id": "F53",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_bitflip_exponent/review.json": {
+          "status": "PASSED",
+          "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+        }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.activation.zero",
@@ -1615,6 +1981,12 @@
           "status": "PASSED",
           "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1631,7 +2003,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F55"
+      "id": "F55",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.activation.inf",
@@ -1647,7 +2025,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F56"
+      "id": "F56",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.activation.random",
@@ -1655,15 +2039,37 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "CPU 通过",
-      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.893294149078429,
+        "clean_seconds": 7.904183350037783,
+        "inject_control_seconds": 0.018005307763814926,
+        "clean_control_seconds": 0.013520540669560432,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.633052868061557,
+        "fault_tokens_per_second": 1.3047465133237472
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F57"
+      "id": "F57",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_random/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.activation.precision",
@@ -1671,15 +2077,37 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "CPU 通过",
-      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 8.285919114015996,
+        "clean_seconds": 8.265362937003374,
+        "inject_control_seconds": 0.018289713189005852,
+        "clean_control_seconds": 0.013774125836789608,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.3873380083966227,
+        "fault_tokens_per_second": 1.3186892003878894
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w12-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F58"
+      "id": "F58",
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_precision/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.kv.bitflip_sign",
@@ -1711,6 +2139,12 @@
           "status": "PASSED",
           "sha256": "7257c625c7183b767579c0dc950420164061f4a59a5da7d974295e05e33c4a38"
         }
+      },
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
       }
     },
     {
@@ -1727,7 +2161,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F60"
+      "id": "F60",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.kv.zero",
@@ -1743,7 +2183,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F61"
+      "id": "F61",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.kv.nan",
@@ -1759,7 +2205,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F62"
+      "id": "F62",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.kv.random",
@@ -1775,7 +2227,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F63"
+      "id": "F63",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.kv.precision",
@@ -1791,7 +2249,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F64"
+      "id": "F64",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.logits.nan",
@@ -1825,7 +2289,13 @@
           "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
         }
       },
-      "evidence_hold": "c04 logits观察统计可能先于采样消耗pending；保留效果/恢复原件，待排除观察操作后重新证明真实消费者"
+      "evidence_hold": "c04 logits观察统计可能先于采样消耗pending；保留效果/恢复原件，待排除观察操作后重新证明真实消费者",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.logits.inf",
@@ -1841,7 +2311,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F66"
+      "id": "F66",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "name": "generic.logits.random",
@@ -1857,7 +2333,13 @@
         "full-cpu-progress.json"
       ],
       "screenshot_ready": false,
-      "id": "F67"
+      "id": "F67",
+      "acceptance_development": {
+        "proof_adapter": true,
+        "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+        "cpu_receipt": "full-c08-cpu.json",
+        "npu_verified": false
+      }
     },
     {
       "id": "P01",
@@ -2023,10 +2505,10 @@
     }
   ],
   "task_counts": {
-    "代表项实测通过": 39,
+    "代表项实测通过": 44,
     "已实现": 17,
     "阻塞": 2,
-    "CPU 通过": 18
+    "CPU 通过": 13
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
@@ -2108,15 +2590,7 @@
     "scope": "implemented candidate paths only; pending handlers refuse enable",
     "npu_validation": false
   },
-  "current_activity": {
-    "phase": "RUNNING",
-    "active": true,
-    "started_utc": "2026-12-05T19:01:36.094186+00:00",
-    "updated_utc": "2026-12-05T19:02:56.706262+00:00",
-    "item": "generic.activation.bitflip_sign",
-    "step": "4-8",
-    "step_started_utc": "2026-12-05T19:02:56.706249+00:00"
-  },
+  "current_activity": {},
   "pending_decisions": {
     "vision_padding15": {
       "recipe": "b3.row17.spatial_padding",
@@ -2175,10 +2649,10 @@
   },
   "task_table_authority": "2026-12-05 23:49 逐项任务表补充",
   "local_development_cpu": {
-    "tests": 97,
+    "tests": 108,
     "status": "PASSED",
-    "source_manifest_sha256": "ee54d2955408a0605cd591dd4a9e963d11ae5abbfba11181c076051eb5b1ae9b",
-    "receipt": "full-c07-cpu.json",
+    "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+    "receipt": "full-c08-cpu.json",
     "running_candidate_changed": false
   },
   "tool_incidents": [
@@ -2204,21 +2678,40 @@
     }
   ],
   "next_candidate": {
-    "name": "c07",
-    "cpu_tests": 97,
+    "name": "c08",
+    "cpu_tests": 108,
     "cpu_status": "PASSED",
-    "source_manifest_sha256": "ee54d2955408a0605cd591dd4a9e963d11ae5abbfba11181c076051eb5b1ae9b",
+    "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
     "no_device": "UPLOAD_APPROVAL_PENDING",
     "npu": "NOT_STARTED",
     "frozen": false
   },
   "acceptance_trace_development": {
-    "status": "CPU_PASSED_TRANSIENT_LOGITS_PARTIALLY_WIRED",
-    "tests": 7,
-    "total_cpu_tests": 97,
-    "source_manifest_sha256": "ee54d2955408a0605cd591dd4a9e963d11ae5abbfba11181c076051eb5b1ae9b",
-    "receipt": "full-c07-cpu.json",
-    "scope": "瞬态/logits证据链在c07；其他类别在验收模式显式拒绝。未部署、未授予资格。"
+    "status": "CPU_PASSED_PARTIALLY_WIRED",
+    "total_cpu_tests": 108,
+    "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+    "receipt": "full-c08-cpu.json",
+    "implemented_adapters": 51,
+    "pending_adapters": [
+      "b3.row15.alias_write_loss",
+      "b3.row16.visual_compute_precision",
+      "b3.row17.spatial_padding",
+      "b3.row19.accumulation_precision",
+      "b3.row20.input_buffer_swap",
+      "b3.row20.visual_operand_quant",
+      "b3.row26.attention_destination",
+      "b3.row32.visual_input_quant",
+      "b3.row32.visual_compute_precision",
+      "b3.row38.communication_quant.entry",
+      "b3.row38.communication_quant.native",
+      "b3.row39.accumulation_range",
+      "b3.row40.kv_misdirect.in_block",
+      "b3.row40.kv_misdirect.cross_block",
+      "b3.row41.kv_tail_corruption",
+      "b3.row20.visual_operand_cast"
+    ],
+    "npu_verified": false,
+    "qualification_count": 0
   },
   "task_counts_by_kind": {
     "library": {
@@ -2227,8 +2720,8 @@
       "阻塞": 2
     },
     "generic": {
-      "代表项实测通过": 3,
-      "CPU 通过": 16,
+      "代表项实测通过": 8,
+      "CPU 通过": 11,
       "已实现": 1
     },
     "framework": {
@@ -2291,6 +2784,27 @@
     "published": false,
     "cpu_tests": 97,
     "installed_modules_sha_checked_in_zip": 33,
+    "no_device": "UPLOAD_APPROVAL_PENDING",
+    "npu": "NOT_STARTED"
+  },
+  "closed_windows": [
+    {
+      "window": "w12",
+      "archive": "full-c04-w12-originals.json",
+      "audit": "window-final-audit.json",
+      "isolation_removed": true
+    }
+  ],
+  "candidate_c08": {
+    "source_manifest_sha256": "08ec1611a719075c6940abe57ba5d53d735e49c9eed3dcf07ed935e868df0092",
+    "files": 74,
+    "archive_sha256": "e2e4994a1cbd5cd1819c42a9bc646ba077498ee607b543276f285ef9011b9aac",
+    "wheel_sha256": "a0a34fb89d7cc6d061e3ba9ffd4d3725874b460ba88e7f9aed34891960a4f027",
+    "wheel": "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl",
+    "frozen": false,
+    "published": false,
+    "cpu_tests": 108,
+    "installed_modules_sha_checked_in_zip": 36,
     "no_device": "UPLOAD_APPROVAL_PENDING",
     "npu": "NOT_STARTED"
   }

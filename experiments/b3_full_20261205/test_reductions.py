@@ -2,7 +2,8 @@ import types
 import unittest
 import torch
 from fault_injection.b3.matmul import reverse_head_row,limited_qmm_row,HeadMode
-from fault_injection.b3.runtime import Consumption
+from fault_injection.b3.runtime import Runtime,Consumption
+from fault_injection.b3.acceptance_trace import AcceptanceTrace
 from fault_injection.b3.attention import AttentionMode
 
 
@@ -42,6 +43,10 @@ class ReductionTests(unittest.TestCase):
 
     def test_prefill_last_row_and_copy_to_real_numeric_consumer(self):
         q=torch.ones((4,2,3));r=self.make()
+        r.acceptance_trace=AcceptanceTrace(mode='acceptance',rank=0,owner='o',generation=1,recipe_sha256='a'*64)
+        r.targets=['s'];r.sequence=1;r.request_ids=['r'];r.trace_pending={}
+        r._trace_replacement=types.MethodType(Runtime._trace_replacement,r)
+        r._trace_consumed=types.MethodType(Runtime._trace_consumed,r)
         with Consumption(r),AttentionMode(r,'s'):
             result,_=fia(q,'TND',[4],[4],3)
             copied=torch.empty_like(result);copied.copy_(result)
@@ -49,5 +54,7 @@ class ReductionTests(unittest.TestCase):
         self.assertTrue(torch.equal(final[:-1],q[:-1]*2))
         self.assertTrue(torch.equal(final[-1],q[-1]/32))
         self.assertFalse(r.pending);self.assertEqual(r.counts.tolist(),[[1,1,0]])
+        self.assertTrue(r.acceptance_trace.summary()['complete'])
+        self.assertEqual(r.acceptance_trace.events[0]['readers'],['aten::mul'])
         with AttentionMode(r,'s'):fia(q[:1],'TND',[1],[1],3)
         self.assertEqual(r.counts.tolist(),[[1,1,0]])

@@ -80,9 +80,28 @@ class RopeMode(TorchDispatchMode):
                 donor = (safe+4095).remainder(cache.shape[0])
             wrong = cache[donor].to(cos)
             replacement = torch.where(valid,wrong,cos)
+            events=[]
+            if getattr(self.r,'acceptance_trace',None) is not None:
+                from .quant_trace import prepare
+                try:
+                    if not bool(valid.item()):raise ValueError('B3_ROPE_ACCEPTANCE_INVALID_LOOKUP')
+                    if not bool(changed.item()):
+                        self.r.acceptance_trace.begin(site=self.site,frame=self.r.sequence,request_ids=self.r.request_ids,
+                            eligible=False,reason='POSITIONS_BELOW_4096')
+                        return func(*args,**kwargs)
+                    cpu_pos=positions.detach().cpu()
+                    donor_cpu=cpu_pos.clamp_max(4095) if self.r.recipe['handler']=='position_clip' else (cpu_pos+4095).remainder(cache.shape[0])
+                    oracle=cache.detach().cpu()[donor_cpu].to(dtype=cos.dtype)
+                    events=prepare(self.r,self.site,[('cos_sin',cos,replacement,oracle)])
+                except ValueError as error:
+                    self.r.failure=self.r.failure or str(error);self.r.counts[index,2].add_(1)
+                    return func(*args,**kwargs)
             actual_args,actual_kwargs = substitute(func,args,kwargs,{'cos_sin':replacement})
         result = func(*actual_args,**actual_kwargs)
         with _disable_current_modes():
+            if events:
+                from .quant_trace import consumed
+                consumed(self.r,events,func._schema.name)
             hit = (valid & changed).to(torch.int64)
             self.r.counts[index,0].add_(hit)
             self.r.counts[index,1].add_(hit)

@@ -27,6 +27,7 @@ class QuantMode(TorchDispatchMode):
         super().__init__();self.r=runtime;self.site=site;self.source=source
         self.pair=None;self.calls=0
         self.native_applied=False
+        self.trace_events=[];self.trace_refused=False
 
     def failed(self,code):
         self.r.failure=self.r.failure or code
@@ -67,11 +68,19 @@ class QuantMode(TorchDispatchMode):
                 if not isinstance(result,(tuple,list)) or len(result)!=2:
                     self.failed('B3_DYNAMIC_QUANT_RETURN_CHANGED');return result
                 q,scale=result
+                old_q,old_scale=q,scale
                 if handler in ('saturation','requant','floor','batch'):
                     if handler=='batch' and len(self.r.request_ids)<2:
                         self.r.skipped_batch_frames=getattr(self.r,'skipped_batch_frames',0)+1
                     else:
                         q,scale=activation_quant(self.source,scale,handler)
+                        if getattr(self.r,'acceptance_trace',None) is not None:
+                            from .quant_trace import prepare
+                            try:
+                                rq,rs=activation_quant(self.source.detach().cpu(),old_scale.detach().cpu(),handler)
+                                self.trace_events=prepare(self.r,self.site,[('quantized',old_q,q,rq),('scale',old_scale,scale,rs)])
+                            except ValueError as error:
+                                self.failed(str(error));self.trace_refused=True;q,scale=old_q,old_scale
                 self.pair=(q,scale)
             return q,scale
         if name=='npu_quant_matmul':
@@ -83,12 +92,24 @@ class QuantMode(TorchDispatchMode):
                 ps=self.pair[1];changes={}
                 if handler=='scale_over':changes['pertoken_scale']=ps*64
                 if handler=='scale_transfer':changes['pertoken_scale']=ps/256
+                if changes and getattr(self.r,'acceptance_trace',None) is not None:
+                    from .quant_trace import prepare
+                    try:
+                        oracle=ps.detach().cpu()*64 if handler=='scale_over' else ps.detach().cpu()/256
+                        self.trace_events=prepare(self.r,self.site,[('scale',ps,changes['pertoken_scale'],oracle)])
+                    except ValueError as error:
+                        self.failed(str(error));self.trace_refused=True;changes={}
                 actual_args,actual_kwargs=substitute(func,args,kwargs,changes)
             result=func(*actual_args,**actual_kwargs)
             with _disable_current_modes():
                 self.calls+=1
+                if self.trace_refused:return result
                 if handler=='input_buffer_swap' and not self.native_applied:return result
                 if handler=='batch' and len(self.r.request_ids)<2:return result
+                if self.trace_events:
+                    from .quant_trace import consumed
+                    try:consumed(self.r,self.trace_events,func._schema.name)
+                    except ValueError as error:self.failed(str(error))
                 self.r.counts[index,0].add_(1)
                 if handler=='accumulation_range':
                     from .matmul import limited_qmm_row
@@ -99,7 +120,17 @@ class QuantMode(TorchDispatchMode):
                 elif handler=='requant_output':
                     scale=ps.float().reshape(-1,1)/256
                     safe=torch.where(scale==0,torch.ones_like(scale),scale)
-                    result=(torch.round(result.float()/safe).clamp(-128,127)*scale).to(result.dtype)
+                    original=result
+                    result=(torch.round(original.float()/safe).clamp(-128,127)*scale).to(original.dtype)
+                    if getattr(self.r,'acceptance_trace',None) is not None:
+                        def reference():
+                            cpu_scale=ps.detach().cpu().float().reshape(-1,1)/256
+                            cpu_safe=torch.where(cpu_scale==0,torch.ones_like(cpu_scale),cpu_scale)
+                            return (torch.round(original.detach().cpu().float()/cpu_safe).clamp(-128,127)*cpu_scale).to(original.dtype)
+                        result=self.r._trace_replacement(self.site,original,result,reference)
+                        if result is original:
+                            self.r.counts[index,0].sub_(1)
+                            return result
                     self.r.pending[result.untyped_storage().data_ptr()]=(index,result)
                 else:self.r.counts[index,1].add_(1)  # This actual QMM consumed substituted arguments.
             return result
@@ -128,8 +159,12 @@ def install(runtime):
                 return _original(layer,x,*args,**kwargs)
             if layer is not _module:raise ValueError('B3_QUANT_MODULE_IDENTITY_CHANGED')
             if r.recipe['kind']=='input':
+                original=x
                 x=x/256
                 with _disable_current_modes():
+                    if r.acceptance_trace is not None:
+                        x=r._trace_replacement(_site,original,x,lambda:original.detach().cpu()/256)
+                        if x is original:return _original(layer,x,*args,**kwargs)
                     index=r.indices[_site];r.counts[index,0].add_(1)
                     r.pending[x.untyped_storage().data_ptr()]=(index,x)
                 return _original(layer,x,*args,**kwargs)

@@ -120,11 +120,11 @@ class RuntimeCandidateTests(unittest.TestCase):
 
     def test_acceptance_cannot_start_a_type_without_its_evidence_path(self):
         r=self.make(members=(0,1),mode='acceptance')
-        cap=r.inspect('generic.weight.zero')
+        cap=r.inspect('b3.row20.input_buffer_swap')
         self.assertFalse(cap['supported'])
         self.assertIn('ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING',cap['reason'])
         with self.assertRaisesRegex(ValueError,'ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING'):
-            r.enable('generic.weight.zero','one',1)
+            r.enable('b3.row20.input_buffer_swap','one',1)
         self.assertIsNone(r.owner);self.assertEqual(r.snapshots,[])
 
     def test_single_rank_generation_mismatch_stops_before_model_step(self):
@@ -184,6 +184,10 @@ class RuntimeCandidateTests(unittest.TestCase):
         self.assertTrue(torch.equal(result,expected))
 
     def test_generic_kv_changes_both_new_regions_and_restores_before_free(self):
+        for mode in ('daily','acceptance'):
+            with self.subTest(mode=mode):self._kv_cycle(mode)
+
+    def _kv_cycle(self,mode):
         class AscendAttentionBackendImpl:
             def __init__(self):
                 self.key_cache=torch.arange(16).to(torch.bfloat16).reshape(4,2,1,2)
@@ -202,7 +206,7 @@ class RuntimeCandidateTests(unittest.TestCase):
         attention.attn=torch.nn.Identity();attention.attn.impl=AscendAttentionBackendImpl()
         runner.model.layers[0].self_attn=attention
         worker=types.SimpleNamespace(rank=0,model_runner=runner)
-        runtime=Runtime(worker,exchange=lambda row:[dict(row,rank=i) for i in (0,1)],group=Group((0,1),0))
+        runtime=Runtime(worker,exchange=lambda row:[dict(row,rank=i) for i in (0,1)],group=Group((0,1),0),mode=mode)
         runtime.barrier_seen=True
         runtime.enable('generic.kv.zero','one',1)
         site='layers.0.self_attn.attn';impl=attention.attn.impl
@@ -216,10 +220,20 @@ class RuntimeCandidateTests(unittest.TestCase):
         self.assertIs(result[1],key);self.assertIs(result[2],value)
         self.assertTrue(torch.equal(impl.key_cache[1],torch.zeros_like(impl.key_cache[1])))
         self.assertTrue(torch.equal(impl.value_cache[1],torch.zeros_like(impl.value_cache[1])))
+        if mode=='acceptance':
+            trace=runtime.acceptance_trace
+            self.assertEqual(trace.summary()['counts']['applied'],2)
+            self.assertEqual(trace.summary()['counts']['consumed'],0)
+            self.assertFalse(trace.summary()['complete'])
         impl.forward_impl()
         runtime.page_notice('before_free',dict(notice,sequence=2))
         self.assertTrue(torch.equal(impl.key_cache,before_k));self.assertTrue(torch.equal(impl.value_cache,before_v))
         self.assertEqual(len(runtime.kv_ledger.proofs),2)
+        if mode=='acceptance':
+            self.assertTrue(trace.summary()['complete'])
+            self.assertEqual(trace.summary()['counts']['restored'],2)
+            self.assertTrue(all(e['slot_ids']==[2,3] and e['request_ids']==['r'] for e in trace.events))
+            self.assertFalse(runtime.kv_trace_events)
         runtime.clean('one',1)
 
     def test_generic_logits_observed_by_real_sampling_and_padding_unchanged(self):

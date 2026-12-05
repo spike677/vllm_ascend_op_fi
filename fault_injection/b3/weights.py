@@ -91,6 +91,10 @@ def activate(runtime, pairs):
                 if handler == 'weight_sign' else primitives.weight_requant(weight))
             plan.append((index, weight, replacement, Snapshot))
             readers[weight.untyped_storage().data_ptr()] = index
+    runtime.vocabulary_guards = guards
+    if getattr(runtime,'acceptance_trace',None) is not None:
+        from .weight_trace import prepare
+        prepare(runtime,plan)
     # Allocation failures are still before any mutation. Enable's rollback owns
     # every allocated snapshot, including a partially prepared plan.
     for _, target, _, snapshot_type in plan:
@@ -99,6 +103,8 @@ def activate(runtime, pairs):
         runtime.snapshots.append(snapshot)
     runtime.weight_pointers.update(readers)
     runtime.vocabulary_guards = guards
-    for index, target, replacement, _ in plan:
+    for ordinal,(index, target, replacement, _) in enumerate(plan):
         target.copy_(replacement)
         runtime.counts[index, 0].add_(1)
+        if getattr(runtime,'acceptance_trace',None) is not None:
+            runtime.acceptance_trace.applied(runtime.weight_trace_regions[ordinal][0])
