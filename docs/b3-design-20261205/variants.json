@@ -1,0 +1,1048 @@
+{
+  "baseline_commit": "616cc3b1",
+  "count": 49,
+  "rows": [
+    {
+      "mechanism": "external.row2_faulty_requant",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "1e3c292b5e144fbf28f0ec0fb56b51efb7f58db592e310a34760b025cf8242c8",
+      "target": "持久INT8权重",
+      "primitive": "offset+clip",
+      "b2_implementation": "一个已选QMM权重体：int16(w)+1，clamp后回int8",
+      "b3_fixed_parameters": "offset=64; bounds=[-128,127]",
+      "b3_scope": "所有经census和派生副本审定的INT8 QMM权重，一次写入",
+      "expected_effect": "大范围重量化偏移，回答变化或数值异常",
+      "semantic_relation": "保持重量化偏移，不能换为位翻转",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
+        "fault_injection/engines/persistent_parameters.py"
+      ],
+      "short_request_limit": "全部权重快照超出现行256MiB；预算不够则写前拒绝，不缩范围冒充通过",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py": "7c7e89de66934858a252faf24f55caf18af184b2208d4b592f003789ade55b03",
+        "fault_injection/engines/persistent_parameters.py": "7046b5546c94925c000187efe11e2bb873db3142db4352f38147f2b123792307"
+      }
+    },
+    {
+      "mechanism": "external.row2_param_perturb",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "e1fd9295251ea2603809c7f4b2f1e552a112b90aa7bfc56a07a268dfffb7dc71",
+      "target": "持久INT8权重",
+      "primitive": "bits.xor",
+      "b2_implementation": "一个权重体XOR最低位",
+      "b3_fixed_parameters": "mask=0x7f（定点低7位）",
+      "b3_scope": "全部经审定INT8权重，一次写入",
+      "expected_effect": "权重参数显著变化",
+      "semantic_relation": "保持参数扰动，独立于重量化偏移",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
+        "fault_injection/engines/persistent_parameters.py"
+      ],
+      "short_request_limit": "同全量预算前置",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py": "7c7e89de66934858a252faf24f55caf18af184b2208d4b592f003789ade55b03",
+        "fault_injection/engines/persistent_parameters.py": "7046b5546c94925c000187efe11e2bb873db3142db4352f38147f2b123792307"
+      }
+    },
+    {
+      "mechanism": "3.act_fn_output_mantissa3_round",
+      "b2_reviewed_target_count": 64,
+      "b2_evidence_l3_sha256": "50133a22c935a9775ce5fc4da4906e4721fe9d192d425eb153a30341a8f744c1",
+      "target": "SwiGLU激活输出",
+      "primitive": "precision.mantissa",
+      "b2_implementation": "固定BF16 k=3 nearest-even",
+      "b3_fixed_parameters": "k=3; nearest_even; 保留非有限payload",
+      "b3_scope": "所有已审64个SwiGLU输出、全部实际行和通道",
+      "expected_effect": "精度下降，可能回答变化",
+      "semantic_relation": "固定名字保留3位，不暗换int4或k=0",
+      "source_paths": [
+        "fault_injection/sites/approved_quant.py",
+        "fault_injection/engines/mantissa3.py"
+      ],
+      "short_request_limit": "B.2已是广范围；只去掉取证开销不能保证增强文本效果，无变化须报未达强效果",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/approved_quant.py": "8038460c8d5753e93fea94987991c53b6bdfe89c8798b25b96a5ffdc8ef53bf7",
+        "fault_injection/engines/mantissa3.py": "749ece730b57bcfc8eb4a5067e3ce1e49f995ca2bb9464457160f5fea281eb21"
+      }
+    },
+    {
+      "mechanism": "external.row6_rope_clip4096",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "62ec04f5319981391265838c3bec22a0016dd166baa66cbb17ff82455cf9c95e",
+      "target": "旋转位置索引",
+      "primitive": "index.clip",
+      "b2_implementation": "位置>=4096的真实RoPE截断",
+      "b3_fixed_parameters": "max_position=4095",
+      "b3_scope": "16层对应真实位置lookup，所有超阈值行",
+      "expected_effect": "长上下文定位/回答异常",
+      "semantic_relation": "真实4096配置阈值，不是假短prompt效应",
+      "source_paths": [
+        "fault_injection/sites/rope6_clip.py"
+      ],
+      "short_request_limit": "输入必须达到位置4096；4–8指输出长度，不指输入长度",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/rope6_clip.py": "40b6dc93e40143b99d452aebf9f5e7bcc63539553dba0a6cb4811a98482ca0ba"
+      }
+    },
+    {
+      "mechanism": "external.module_input_gain",
+      "b2_reviewed_target_count": 304,
+      "b2_evidence_l3_sha256": "a836b244a65d75e7e97208e6d17bf9f8e9128c5851cc1b6dabe853c4b641bd74",
+      "target": "投影输入激活",
+      "primitive": "numeric.scale",
+      "b2_implementation": "末有效行前2元素×0.75",
+      "b3_fixed_parameters": "gain=1/64",
+      "b3_scope": "304个审定投影输入，全部有效行/通道私有替换",
+      "expected_effect": "激活幅值下降，回答退化",
+      "semantic_relation": "数值扰动，不改权重",
+      "source_paths": [
+        "fault_injection/sites/module_input.py"
+      ],
+      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/module_input.py": "d2c520a7c6bfd403a058f1bcb7a66b884e9e113d86390f1cc560dcab0865eefc"
+      }
+    },
+    {
+      "mechanism": "external.mlp_output_rows",
+      "b2_reviewed_target_count": 64,
+      "b2_evidence_l3_sha256": "2f00f8916388db607a10019c51ab1edfa950166a506e002fa30f3e9d5ee09b06",
+      "target": "MLP输出",
+      "primitive": "structure.drop_rows",
+      "b2_implementation": "64个MLP末有效行置零",
+      "b3_fixed_parameters": "selected_rows=all_actual; value=0",
+      "b3_scope": "64个真实MLP全部有效输出行",
+      "expected_effect": "MLP贡献丢失",
+      "semantic_relation": "现象代理，不声称MoE路由容量溢出",
+      "source_paths": [
+        "fault_injection/sites/mlp_output.py"
+      ],
+      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/mlp_output.py": "6629c356c4b937adda50a53ebb8fa516d5d8db8e46d11e72784a0c2310086bef"
+      }
+    },
+    {
+      "mechanism": "external.quant_result_saturation",
+      "b2_reviewed_target_count": 304,
+      "b2_evidence_l3_sha256": "acd6af72b35970e341658f7a779fe49c309486943de2f75afcfbf126623e270c",
+      "target": "DynamicQuant激活和scale",
+      "primitive": "quantize+clip",
+      "b2_implementation": "真实pertoken_scale×0.5后重量化",
+      "b3_fixed_parameters": "scale_multiplier=1/64; int8 round/clamp",
+      "b3_scope": "304个真实量化→QMM对的全部有效元素",
+      "expected_effect": "饱和加重，回答变化",
+      "semantic_relation": "缩小scale引起截断，不改成单纯输出增益",
+      "source_paths": [
+        "fault_injection/sites/activation_quant.py",
+        "fault_injection/engines/activation_quant.py"
+      ],
+      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/activation_quant.py": "cdef51b663bf8f9105a14ad2a1045786ebdb5e5026d4ea81baa2e886892b52b7",
+        "fault_injection/engines/activation_quant.py": "d082cf8642c01f714068a360fb641d98291b6230a6d349b81c2493525fd86def"
+      }
+    },
+    {
+      "mechanism": "quant.batch_shared_scale",
+      "b2_reviewed_target_count": 304,
+      "b2_evidence_l3_sha256": "571862c9a916ef11acf9ecfe575e768311cd54a6b6ca6ef599540e4496c0e763",
+      "target": "合批激活scale",
+      "primitive": "quantize.shared_scale",
+      "b2_implementation": "真实合批token共享absmax/127",
+      "b3_fixed_parameters": "one_scale=max(abs(all_actual_batch_rows))/127",
+      "b3_scope": "304个QMM的真实B8混合请求批次",
+      "expected_effect": "离群值压缩其他请求精度",
+      "semantic_relation": "共享scale，不人工制造不存在的离群token",
+      "source_paths": [
+        "fault_injection/sites/batch_quant.py",
+        "fault_injection/engines/dynamic_quant.py"
+      ],
+      "short_request_limit": "必须多个请求真实同批；单请求不可；相同尺度输入可能无明显效果",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/batch_quant.py": "729e3be01a818eca14667f4ba570bd0774de2809e669e21d3a484a652fdefa6f",
+        "fault_injection/engines/dynamic_quant.py": "2ca3a2ce1d9d332254db4c776891ba0b6c84b48e2124d89e0cb392f06fb4cca4"
+      }
+    },
+    {
+      "mechanism": "10.qmm_pertoken_scale_gain",
+      "b2_reviewed_target_count": 304,
+      "b2_evidence_l3_sha256": "bb7a7b2e356715371140fdde3401e4f86c42354a9c858506fb464cc5cb119d1b",
+      "target": "量化scale",
+      "primitive": "numeric.scale",
+      "b2_implementation": "QMM pertoken_scale×2",
+      "b3_fixed_parameters": "gain=64",
+      "b3_scope": "304个QMM所有有效token的真实scale",
+      "expected_effect": "反量化幅值偏大",
+      "semantic_relation": "scale过大数值故障；非公共Batch原机理",
+      "source_paths": [
+        "fault_injection/sites/approved_quant.py",
+        "fault_injection/engines/approved_quant_variants.py"
+      ],
+      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/approved_quant.py": "8038460c8d5753e93fea94987991c53b6bdfe89c8798b25b96a5ffdc8ef53bf7",
+        "fault_injection/engines/approved_quant_variants.py": "e5fa763af399394a77f5a0255affe6952a790250c76e40010ae65d83d64fa491"
+      }
+    },
+    {
+      "mechanism": "11.faulty_requant_half",
+      "b2_reviewed_target_count": 304,
+      "b2_evidence_l3_sha256": "b536c32da1d8c22248e161dc9e6eb59201821d7a0ad0db6f7ce5921dd027d6a0",
+      "target": "量化前激活",
+      "primitive": "scale+quantize",
+      "b2_implementation": "x×0.5再对称int8重量化",
+      "b3_fixed_parameters": "gain=0.5; round=nearest_even; q=[-127,127]",
+      "b3_scope": "所有审定304个量化调用和全部有效行",
+      "expected_effect": "幅值和重量化误差",
+      "semantic_relation": "half名字保留0.5，数学不暗改",
+      "source_paths": [
+        "fault_injection/sites/approved_quant.py",
+        "fault_injection/engines/approved_quant_variants.py"
+      ],
+      "short_request_limit": "B.2已大范围；文本强效果须验证，不能靠改成零保通过",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/approved_quant.py": "8038460c8d5753e93fea94987991c53b6bdfe89c8798b25b96a5ffdc8ef53bf7",
+        "fault_injection/engines/approved_quant_variants.py": "e5fa763af399394a77f5a0255affe6952a790250c76e40010ae65d83d64fa491"
+      }
+    },
+    {
+      "mechanism": "external.row12_lm_head_weight",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "6a51bc660291d8a4c8977dea74a4a599d837b967922e0cdaa967663b89b9a9ef",
+      "target": "持久LM-head指定词表行",
+      "primitive": "numeric.zero",
+      "b2_implementation": "token 10/11/12权重行×0.5；非owner零写入",
+      "b3_fixed_parameters": "token_ids=[10,11,12]; value=0",
+      "b3_scope": "实际词表owner的三行全部列",
+      "expected_effect": "对应token logits坍塌",
+      "semantic_relation": "指定token权重行改变，不换成采样器硬写token",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+        "fault_injection/engines/persistent_parameters.py"
+      ],
+      "short_request_limit": "这些token可能不是短回答候选；需目标相关prompt，不能改选词后假称原配方",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py": "02318e73c2bcfb397b80af2a89f26ebc077f64097fbf03780159443b42219c60",
+        "fault_injection/engines/persistent_parameters.py": "7046b5546c94925c000187efe11e2bb873db3142db4352f38147f2b123792307"
+      }
+    },
+    {
+      "mechanism": "external.row14_int8_token_post",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "c650c6f2d58cc65519301686e80dfb325ca22971f185ac32ac2e753164db21b2",
+      "target": "请求所属KV的K",
+      "primitive": "precision.quantize",
+      "b2_implementation": "int8/per_token/post真实K量化后写回",
+      "b3_fixed_parameters": "format=int8; granularity=per_token; scale_source=post; absmax/divisor=127",
+      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
+      "expected_effect": "KV精度损失；pre可真实饱和",
+      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
+        "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
+      }
+    },
+    {
+      "mechanism": "external.row14_int8_head_post",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "055f5ba0725634217eaba33f455626ac58db78cea8321b224de9c3d24609f8d9",
+      "target": "请求所属KV的K",
+      "primitive": "precision.quantize",
+      "b2_implementation": "int8/per_head/post真实K量化后写回",
+      "b3_fixed_parameters": "format=int8; granularity=per_head; scale_source=post; absmax/divisor=127",
+      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
+      "expected_effect": "KV精度损失；pre可真实饱和",
+      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
+        "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
+      }
+    },
+    {
+      "mechanism": "external.row14_fp8_token_post",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "449c06ec2185e2a56b26d5f05b857da239a1a9f12e4775ae16f6c50c283f765b",
+      "target": "请求所属KV的K",
+      "primitive": "precision.quantize",
+      "b2_implementation": "fp8/per_token/post真实K量化后写回",
+      "b3_fixed_parameters": "format=E4M3FN; granularity=per_token; scale_source=post; absmax/divisor=448",
+      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
+      "expected_effect": "KV精度损失；pre可真实饱和",
+      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
+        "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
+      }
+    },
+    {
+      "mechanism": "external.row14_fp8_head_post",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "62d15f169674fe5230b2f40d2793b7d3104b61b44ef4badfd3860f955c9d572c",
+      "target": "请求所属KV的K",
+      "primitive": "precision.quantize",
+      "b2_implementation": "fp8/per_head/post真实K量化后写回",
+      "b3_fixed_parameters": "format=E4M3FN; granularity=per_head; scale_source=post; absmax/divisor=448",
+      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
+      "expected_effect": "KV精度损失；pre可真实饱和",
+      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
+        "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
+      }
+    },
+    {
+      "mechanism": "external.row14_int8_token_pre_saturating",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "32660af07fcd588b1f399cf5fbb3110481611cc05a1afbf896a290536df4cde2",
+      "target": "请求所属KV的K",
+      "primitive": "precision.quantize",
+      "b2_implementation": "int8/per_token/pre_saturating真实K量化后写回",
+      "b3_fixed_parameters": "format=int8; granularity=per_token; scale_source=pre_saturating; absmax/divisor=127",
+      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
+      "expected_effect": "KV精度损失；pre可真实饱和",
+      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
+        "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
+      }
+    },
+    {
+      "mechanism": "external.row14_int8_head_pre_saturating",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "412f455af7abea2bb89c1525ccd5650515bd3c8e6e8e439e7562b00a35331a86",
+      "target": "请求所属KV的K",
+      "primitive": "precision.quantize",
+      "b2_implementation": "int8/per_head/pre_saturating真实K量化后写回",
+      "b3_fixed_parameters": "format=int8; granularity=per_head; scale_source=pre_saturating; absmax/divisor=127",
+      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
+      "expected_effect": "KV精度损失；pre可真实饱和",
+      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
+        "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
+      }
+    },
+    {
+      "mechanism": "external.row14_fp8_token_pre_saturating",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "32b476b6a1f85ef04c7029dd75fd0a90cc3b7294b1ce06958001c7b8b79636a0",
+      "target": "请求所属KV的K",
+      "primitive": "precision.quantize",
+      "b2_implementation": "fp8/per_token/pre_saturating真实K量化后写回",
+      "b3_fixed_parameters": "format=E4M3FN; granularity=per_token; scale_source=pre_saturating; absmax/divisor=448",
+      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
+      "expected_effect": "KV精度损失；pre可真实饱和",
+      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
+        "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
+      }
+    },
+    {
+      "mechanism": "external.row14_fp8_head_pre_saturating",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "cc57c271a03c59acac219581ad9ee66e0c672d3bce53dc601de7bf5396be4a3b",
+      "target": "请求所属KV的K",
+      "primitive": "precision.quantize",
+      "b2_implementation": "fp8/per_head/pre_saturating真实K量化后写回",
+      "b3_fixed_parameters": "format=E4M3FN; granularity=per_head; scale_source=pre_saturating; absmax/divisor=448",
+      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
+      "expected_effect": "KV精度损失；pre可真实饱和",
+      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
+        "fault_injection/engines/kv_quant_loss.py"
+      ],
+      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
+        "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
+      }
+    },
+    {
+      "mechanism": "15.alias_detach",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "49b3458d762acda675db92c208e9ae4d8b6ef530cd7d640cb8ab36b5d26745c8",
+      "target": "Attention输出ND别名",
+      "primitive": "index.detach_storage",
+      "b2_implementation": "真实writer写入分离副本，原ND返回视图缺少对应更新",
+      "b3_fixed_parameters": "detach_all_eligible_writers=True",
+      "b3_scope": "16个有真实alias链的Attention输出",
+      "expected_effect": "贡献丢失/旧数据传播",
+      "semantic_relation": "ND别名断开语义；不复现私有格式触发条件",
+      "source_paths": [
+        "fault_injection/sites/alias15.py"
+      ],
+      "short_request_limit": "必须实际alias链，不能伪造clone后宣布命中",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/alias15.py": "a23ca7e0582ea0e9006099fe34a994dc1b1d928a435bef5698dc2129a75103fd"
+      }
+    },
+    {
+      "mechanism": "external.conv3d_compute_downcast",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "18e5d3077269bd3232c6a9725558b1378a265df0946db81e3d0fbd1aaa7cf5a6",
+      "target": "视觉Conv3d输入/权重/偏置",
+      "primitive": "precision.cast",
+      "b2_implementation": "真实Conv3d operands转fp16重算",
+      "b3_fixed_parameters": "dtype=fp16; geometry=unchanged",
+      "b3_scope": "真实视觉patch Conv3d全部operands",
+      "expected_effect": "视觉描述变化/精度误差",
+      "semantic_relation": "计算降精度；不是无关输出噪声",
+      "source_paths": [
+        "fault_injection/sites/conv_precision.py",
+        "fault_injection/engines/precision_transforms.py"
+      ],
+      "short_request_limit": "需要图片和视觉塔；BF16数据转FP16未必改变短回答",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
+        "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
+      }
+    },
+    {
+      "mechanism": "17.spatial_padding",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "5a091ca857408e9a599f76f9614592d85a9bd6d44f35446984709d623fde2d66",
+      "target": "视觉Conv3d空间边界",
+      "primitive": "index.padding",
+      "b2_implementation": "真实Conv3d padding从[0,0,0]改为[0,7,7]",
+      "b3_fixed_parameters": "padding=[0,7,7]; stride=[2,16,16]; kernel=[2,16,16]; output_spatial=[1,1,1]",
+      "b3_scope": "真实视觉Conv3d空间边界",
+      "expected_effect": "空间特征错位",
+      "semantic_relation": "padding现象；不得改变返回shape或破坏下游",
+      "source_paths": [
+        "fault_injection/sites/vision17.py"
+      ],
+      "short_request_limit": "需要图片；空间参数增强前必须确认输出几何仍合法",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/vision17.py": "7e3a514193e74acb09b1f13910a6c82f57d325ce2a3fd54aecd70a43f8e2db4e"
+      }
+    },
+    {
+      "mechanism": "external.conv3d_output_gain",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "5b8eed64acc46e9a91d83e95877017f8af9691fcb4a273bfb4c5cec740be2d89",
+      "target": "视觉Conv3d输出",
+      "primitive": "numeric.scale",
+      "b2_implementation": "patch Conv3d输出×0.75",
+      "b3_fixed_parameters": "gain=1/64",
+      "b3_scope": "全部真实patch输出",
+      "expected_effect": "视觉特征衰减",
+      "semantic_relation": "数值幅值扰动",
+      "source_paths": [
+        "fault_injection/sites/conv_output.py"
+      ],
+      "short_request_limit": "需要视觉部署和图片",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/conv_output.py": "4fc45a1d6f8be8e87932a3cc26d69e029d4652b24409db501457a787b7fa35d3"
+      }
+    },
+    {
+      "mechanism": "18.api_half",
+      "b2_reviewed_target_count": 161,
+      "b2_evidence_l3_sha256": "fbe76c1450f70e1f7b005a4681c03fb246201748828883e4b6547847c0aba54d",
+      "target": "RMSNorm输出",
+      "primitive": "numeric.scale",
+      "b2_implementation": "每Norm调用末有效行一个元素×0.5",
+      "b3_fixed_parameters": "gain=0.5",
+      "b3_scope": "全部161个审定Norm站点输出的有效元素，含融合Q/K",
+      "expected_effect": "广范围Norm幅值下降",
+      "semantic_relation": "保留half；只改作用范围",
+      "source_paths": [
+        "fault_injection/sites/norm18.py"
+      ],
+      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/norm18.py": "82a0237223e4ead74100f8a2a97f0a9b4298bb357a0fface53b645fbec508d18"
+      }
+    },
+    {
+      "mechanism": "external.row19_bf16_reverse_splitk",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "7c81fdfc9d190357181d8ce62a8c2f3e1f3703b95a59d51f693a5c251f8d22ba",
+      "target": "未量化投影累加",
+      "primitive": "precision.splitk",
+      "b2_implementation": "真实局部投影一个输出cell，4段BF16逆序归约",
+      "b3_fixed_parameters": "splits=32; partial=bf16; order=reverse; 不足32段则写前不适用",
+      "b3_scope": "全部审定未量化局部投影输出行/列",
+      "expected_effect": "累加顺序误差增强",
+      "semantic_relation": "仍是累加顺序与舍入；不能改成增益",
+      "source_paths": [
+        "fault_injection/sites/reverse_matmul.py",
+        "fault_injection/engines/reverse_splitk.py"
+      ],
+      "short_request_limit": "同值/可精确累加输入可能无效果；全输出重算计算量大，未必接近正常速度",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/reverse_matmul.py": "cdedff74bd63e59e8990b3bf3524e6749140b348548040f71470ad61ae6f3297",
+        "fault_injection/engines/reverse_splitk.py": "e67e2dbbd28d42623cff8e4fa64540c2aa90a5e2d977aa3553bffc7b938b3c80"
+      }
+    },
+    {
+      "mechanism": "20.buffer_substitute",
+      "b2_reviewed_target_count": 304,
+      "b2_evidence_l3_sha256": "dc5d12a03ea28467575467d9601da9825463b0e9430da5a8d582a441cfcec806",
+      "target": "真实量化输入",
+      "primitive": "index.copy_from_live",
+      "b2_implementation": "末行前64元素从live residual复制，真实DynamicQuant消费",
+      "b3_fixed_parameters": "copy_width=min(actual_source_width,actual_target_width)",
+      "b3_scope": "全部合法行与同形状可映射通道，保留Native copy",
+      "expected_effect": "错误输入内容传播",
+      "semantic_relation": "真实源缓冲内容替代；不改指针",
+      "source_paths": [
+        "fault_injection/sites/native_input20.py"
+      ],
+      "short_request_limit": "Native ABI/边界不变；宽度不足不可越界",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/native_input20.py": "42ef1bd71fdb13a7d5836220a14dfd3b816634c39d1d3277f3f8a38295d6634a"
+      }
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "b22a78c9363f4e8193ea2df81aeccaba5f516539aad400a7e4fa6fa3abd43dec",
+      "target": "视觉Conv3d操作数",
+      "primitive": "precision.quantize",
+      "b2_implementation": "输入和权重8bit对称fakequant",
+      "b3_fixed_parameters": "bits=8; nearest_even",
+      "b3_scope": "全部真实输入/权重",
+      "expected_effect": "视觉精度下降",
+      "semantic_relation": "保留已有8bit定义",
+      "source_paths": [
+        "fault_injection/sites/conv_precision.py",
+        "fault_injection/engines/precision_transforms.py"
+      ],
+      "short_request_limit": "视觉项；已全量，不能承诺强效果",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
+        "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
+      }
+    },
+    {
+      "mechanism": "external.row21_param_perturb",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "94118f04dc7ee6a1e775fe2df819842a795b6152283d25db141967864acc4212",
+      "target": "持久weight_scale",
+      "primitive": "numeric.offset",
+      "b2_implementation": "单个scale加0.001，派生副本失效/恢复",
+      "b3_fixed_parameters": "offset=64*startup_absmax(scale)，按每tensor固定快照算一次",
+      "b3_scope": "全部经审定权重scale及其派生路径",
+      "expected_effect": "权重反量化幅值显著改变",
+      "semantic_relation": "保持scale参数扰动、正scale",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py"
+      ],
+      "short_request_limit": "scale基线全零或派生读取者未证明则拒绝",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py": "20b95b8c769ec605db1a02e6b84a5c977ea219a613866ef77c31e873a56d87d7",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py": "372042855bb6cdba4ee84d0312ee6fb7e9a2ab907752d0bad2d86cb487d91bb1"
+      }
+    },
+    {
+      "mechanism": "22.wrong_row",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "ee751cba4dc3c92ba6a24c244e64d19d0a28c56a75e14e364f3e27577ccfc60e",
+      "target": "RoPE cos/sin输入",
+      "primitive": "index.wrong_row",
+      "b2_implementation": "position+1的真实cos/sin缓存行",
+      "b3_fixed_parameters": "offset=4095; donor=(position+offset)%actual_cache_rows",
+      "b3_scope": "全部16层有效lookup行",
+      "expected_effect": "位置编码明显偏离",
+      "semantic_relation": "错读真实缓存行，不直接改token",
+      "source_paths": [
+        "fault_injection/sites/rope22.py"
+      ],
+      "short_request_limit": "实际缓存范围必须证明；不越界",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/rope22.py": "7b1c2f32f79efda1a0d69e32334c3e24a16cb41f79e00e6cf99e1ca0f8ad0d8c"
+      }
+    },
+    {
+      "mechanism": "39.output_proxy",
+      "b2_reviewed_target_count": 304,
+      "b2_evidence_l3_sha256": "2433f63e1799da31eac06dda2b4042800124d9359db6775fbafd551999b51e10",
+      "target": "投影输出",
+      "primitive": "special.inf",
+      "b2_implementation": "每真实投影一个输出cell写+Inf",
+      "b3_fixed_parameters": "value=+Inf",
+      "b3_scope": "所有304个审定投影有效输出元素",
+      "expected_effect": "非有限logits/回答异常",
+      "semantic_relation": "现象代理，不声称原生累加器溢出",
+      "source_paths": [
+        "fault_injection/sites/projection39.py"
+      ],
+      "short_request_limit": "必须先保证非有限结果不会导致API/引擎退出",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/projection39.py": "9d3eff116dbd6a3190f16af9449fd43363da0a72d805bd321ca7b3a7d209c836"
+      }
+    },
+    {
+      "mechanism": "external.row24_exponential_noise",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "7140f58f1b12d7e30001a6b782dc3aff736d9797970c3c741e9dc92d5a12502f",
+      "target": "采样噪声q",
+      "primitive": "numeric.scale",
+      "b2_implementation": "真实q的奇数词表列×2后probs.div_(q)",
+      "b3_fixed_parameters": "odd_vocab_columns_gain=65536; even=1",
+      "b3_scope": "原采样器全部有效行的奇数词表噪声",
+      "expected_effect": "改变随机采样选择",
+      "semantic_relation": "概率未改，改变竞争噪声，不硬写token",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/external_sampling.py"
+      ],
+      "short_request_limit": "temperature>0；配对独立RNG流；贪心采样不适用",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/external_sampling.py": "ff0156323037e1284061ef9ef4a850c42202a662d58349079a9f28263fd0e312"
+      }
+    },
+    {
+      "mechanism": "26.fia_destination",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "f62cff6166f5ac66b255a797718df6eb9c06c2be8f043820ce90b22c19d9f650",
+      "target": "live residual目标",
+      "primitive": "index.copy_from_live",
+      "b2_implementation": "实际FIA输出复制到末行64个residual元素",
+      "b3_fixed_parameters": "copy_width=min(source_width,target_width)",
+      "b3_scope": "全部合法实际行/可映射通道",
+      "expected_effect": "残差被错误结果覆盖",
+      "semantic_relation": "FIA目的内容代理，不宣称原生指针错写",
+      "source_paths": [
+        "fault_injection/sites/native_fia26.py"
+      ],
+      "short_request_limit": "不允许in-place未审消费者；预算和Native边界不放宽",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/native_fia26.py": "25d80c030feafc849392c56c334103e02b557cb31e99d62de99f79a54666f6f2"
+      }
+    },
+    {
+      "mechanism": "28.fia.query_partition_proxy",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "489a5a6b5f891a2eebdbc41fe6ca5518ec2b7eb004203f6382240f00934d322a",
+      "target": "Attention query分区",
+      "primitive": "index.partition",
+      "b2_implementation": "真实FIA按query32分区合法重算",
+      "b3_fixed_parameters": "query_tile=32",
+      "b3_scope": "全部16层合法prefill query分区",
+      "expected_effect": "可能仅产生微小舍入差",
+      "semantic_relation": "保持弱效果代理，不宣称denominator_replay已实现",
+      "source_paths": [
+        "fault_injection/sites/fia28_query_partition.py"
+      ],
+      "short_request_limit": "不能承诺短回答改变；原库行分母重复机制仍不由此实现",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/fia28_query_partition.py": "079b6a1f21a9fbf6582773afaa1fd1e8559dec4803a4124b68eb458cdaefcc1e"
+      }
+    },
+    {
+      "mechanism": "18.variance_over4",
+      "b2_reviewed_target_count": 161,
+      "b2_evidence_l3_sha256": "f04b014afd191d55b74344c38c49d827e4f8d3f325220f147b5b61322d32d952",
+      "target": "RMSNorm输出",
+      "primitive": "numeric.scale",
+      "b2_implementation": "全Norm输出×0.5的均方高估代理",
+      "b3_fixed_parameters": "mean_square_multiplier=4; gain=0.5",
+      "b3_scope": "全部161站点有效输出",
+      "expected_effect": "Norm幅值变化",
+      "semantic_relation": "均方代理；epsilon非精确重算",
+      "source_paths": [
+        "fault_injection/sites/norm18_variance.py"
+      ],
+      "short_request_limit": "本来已全范围；不把4改为64",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/norm18_variance.py": "bac56bc8f285aeff9168a469cc9c5457fdfc8466864475060b91096d9588a0b3"
+      }
+    },
+    {
+      "mechanism": "18.variance_under4",
+      "b2_reviewed_target_count": 161,
+      "b2_evidence_l3_sha256": "0b952be1522da7c7710c8c00f714307c1e67f2fa71b20a410bdcd9d4895ed13d",
+      "target": "RMSNorm输出",
+      "primitive": "numeric.scale",
+      "b2_implementation": "全Norm输出×2的均方低估代理",
+      "b3_fixed_parameters": "mean_square_multiplier=0.25; gain=2",
+      "b3_scope": "全部161站点有效输出",
+      "expected_effect": "放大Norm，可能退化",
+      "semantic_relation": "均方代理；epsilon非精确重算",
+      "source_paths": [
+        "fault_injection/sites/norm18_variance.py"
+      ],
+      "short_request_limit": "不把under4变成任意增益",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/norm18_variance.py": "bac56bc8f285aeff9168a469cc9c5457fdfc8466864475060b91096d9588a0b3"
+      }
+    },
+    {
+      "mechanism": "31.scale_transfer_break",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "334209373da4d82887b39f6d5686e4679455724907ce3f54787dc61662c37a96",
+      "target": "真实QMM尺度实参",
+      "primitive": "index.stale_donor",
+      "b2_implementation": "pertoken_stale；兼容前次scale捐献者",
+      "b3_fixed_parameters": "mode=pertoken_stale; donor=previous_compatible_call",
+      "b3_scope": "全部源码审定QMM路径，有真实同形状donor才命中",
+      "expected_effect": "scale传递错位",
+      "semantic_relation": "不补造scale；冷启动无donor记不适用",
+      "source_paths": [
+        "fault_injection/engines/quant_path31.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py"
+      ],
+      "short_request_limit": "同scale donor可能无变化",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/engines/quant_path31.py": "94656aa9b007e1d858fb5944567ff29cec996bec5f89540b2c78578cd40cb049",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py": "39d092fc451d28b25b66d3af28d2fd9e1dee150511b9b373c7316ddd29e536ac"
+      }
+    },
+    {
+      "mechanism": "31.dequant_requant_path",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "0ff2557c695a6f7c8fc43b25a176e11ab1e92cd96ffbf05c4cc15cabb2a72f69",
+      "target": "QMM输出重重量化",
+      "primitive": "precision.requant",
+      "b2_implementation": "错误使用input_scale重量化输出，strength=1",
+      "b3_fixed_parameters": "scale_source=input_scale; strength=1/64",
+      "b3_scope": "全部审定QMM输出元素",
+      "expected_effect": "饱和/精度损失",
+      "semantic_relation": "错误量化路径，不改为输出常数",
+      "source_paths": [
+        "fault_injection/engines/quant_path31.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py"
+      ],
+      "short_request_limit": "设备原生重算代价需测，不能承诺无额外算子",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/engines/quant_path31.py": "94656aa9b007e1d858fb5944567ff29cec996bec5f89540b2c78578cd40cb049",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py": "39d092fc451d28b25b66d3af28d2fd9e1dee150511b9b373c7316ddd29e536ac"
+      }
+    },
+    {
+      "mechanism": "32.conv3d_input_e4m3range_fakequant",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "0bd4d0d8f4ee5297dd4b1e4126de0e9c5e76555c37a29a1aa817a16111d802dc",
+      "target": "视觉Conv3d输入",
+      "primitive": "precision.fakequant",
+      "b2_implementation": "absmax/448均匀对称fakequant，非真实fp8",
+      "b3_fixed_parameters": "range=448; nearest_even",
+      "b3_scope": "全部真实视觉输入",
+      "expected_effect": "视觉量化误差",
+      "semantic_relation": "保留e4m3range的均匀假量化标签，不声称E4M3真实转换",
+      "source_paths": [
+        "fault_injection/engines/approved_quant_variants.py",
+        "fault_injection/sites/conv_precision.py"
+      ],
+      "short_request_limit": "需要图片；已全范围，可能只有logits变化",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/engines/approved_quant_variants.py": "e5fa763af399394a77f5a0255affe6952a790250c76e40010ae65d83d64fa491",
+        "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69"
+      }
+    },
+    {
+      "mechanism": "external.conv3d_internal_recompute",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "e9aa69d815780e88e2753a72e77aeb107cc309e73af30621428d05d47d28afe2",
+      "target": "视觉Conv3d内部计算",
+      "primitive": "precision.cast",
+      "b2_implementation": "当前factory同compute_fp16重算",
+      "b3_fixed_parameters": "dtype=fp16; original_geometry",
+      "b3_scope": "全部真实视觉Conv3d计算",
+      "expected_effect": "视觉舍入变化",
+      "semantic_relation": "现象代理，不能声称复现原硬件融合",
+      "source_paths": [
+        "fault_injection/sites/conv_precision.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py"
+      ],
+      "short_request_limit": "与compute_downcast实现重合，独立库行仍共享一次证据；不新增伪机制",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py": "74fd699cdee65da69b961046e31c52d117ea03948a8a63aa860c3ffe8fa1c0df"
+      }
+    },
+    {
+      "mechanism": "external.row37_rounding_trunc",
+      "b2_reviewed_target_count": 304,
+      "b2_evidence_l3_sha256": "c16a2ebb29473a876c3ee52cae9268922e0f5fd577207d1e9f0acb176c88bb6d",
+      "target": "激活重量化舍入",
+      "primitive": "precision.round",
+      "b2_implementation": "动态量化处trunc替换nearest_even",
+      "b3_fixed_parameters": "round=trunc; scale=actual",
+      "b3_scope": "全部304个QMM前真实元素",
+      "expected_effect": "舍入偏差积累",
+      "semantic_relation": "舍入模式差异；不加额外数值噪声",
+      "source_paths": [
+        "fault_injection/sites/activation_quant.py",
+        "fault_injection/engines/activation_quant.py"
+      ],
+      "short_request_limit": "本来已全量；整数输入可能无变化",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/activation_quant.py": "cdef51b663bf8f9105a14ad2a1045786ebdb5e5026d4ea81baa2e886892b52b7",
+        "fault_injection/engines/activation_quant.py": "d082cf8642c01f714068a360fb641d98291b6230a6d349b81c2493525fd86def"
+      }
+    },
+    {
+      "mechanism": "external.row38_entry_int8",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "80065d87b03592ba8ebb06179cf069d96d046c9af8886fbcf9752ed5fec2bddc",
+      "target": "通信输入缓冲",
+      "primitive": "precision.quantize",
+      "b2_implementation": "entry真实入口per_tensor INT8量化反量化",
+      "b3_fixed_parameters": "bits=8; scale=absmax/127; nearest_even",
+      "b3_scope": "同一TP2组全部已审浮点通信输入、同序collective",
+      "expected_effect": "概率变化或回答差异",
+      "semantic_relation": "entry为入口代理；hccl为原生缓冲变体，不能混合身份",
+      "source_paths": [
+        "fault_injection/sites/collective38.py",
+        "fault_injection/engines/collective_quant_error.py"
+      ],
+      "short_request_limit": "名字int8不改int4；短4–8先做开发试点，旧16-token证据不替代",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/collective38.py": "94a195e1b2535860def4cedf9fec8f7f307362006471783c7f24a7f5fd598b4b",
+        "fault_injection/engines/collective_quant_error.py": "0d37f6122516a94bd8922a2dce4b3be255ab23899f52b30f7ecd7d75203c993b"
+      }
+    },
+    {
+      "mechanism": "external.row38_hccl_int8",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "706114d915c45540ce2c7605585d6ffc3c80263966ca47e75f5f3ac8f2dd935a",
+      "target": "通信输入缓冲",
+      "primitive": "precision.quantize",
+      "b2_implementation": "hccl真实入口per_tensor INT8量化反量化",
+      "b3_fixed_parameters": "bits=8; scale=absmax/127; nearest_even",
+      "b3_scope": "同一TP2组全部已审浮点通信输入、同序collective",
+      "expected_effect": "概率变化或回答差异",
+      "semantic_relation": "entry为入口代理；hccl为原生缓冲变体，不能混合身份",
+      "source_paths": [
+        "fault_injection/sites/collective38_native.py",
+        "fault_injection/engines/collective_quant_error.py"
+      ],
+      "short_request_limit": "名字int8不改int4；短4–8先做开发试点，旧16-token证据不替代",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/collective38_native.py": "cecce73ee4766e3083d64a36899cdea1f761667e859c8c07a660b92a90f778b1",
+        "fault_injection/engines/collective_quant_error.py": "0d37f6122516a94bd8922a2dce4b3be255ab23899f52b30f7ecd7d75203c993b"
+      }
+    },
+    {
+      "mechanism": "39.matmul_range",
+      "b2_reviewed_target_count": 176,
+      "b2_evidence_l3_sha256": "ee53ac99d63772fb122e448f5c83aea3056927b71b859423120e3f2fcb034f89",
+      "target": "投影K累加范围",
+      "primitive": "index.partial_reduction",
+      "b2_implementation": "末有效行一个cell遗漏最后1/4 K累加",
+      "b3_fixed_parameters": "included_K=max(1,K//64)",
+      "b3_scope": "全部176个审定投影的合法输出cell",
+      "expected_effect": "漏累加导致幅值/回答异常",
+      "semantic_relation": "累加范围错误代理，不是NaN位翻转",
+      "source_paths": [
+        "fault_injection/sites/matmul39.py",
+        "fault_injection/engines/matmul_range.py"
+      ],
+      "short_request_limit": "全矩阵重算成本需测，保持bias和scale语义",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/matmul39.py": "dce87129507af3c7153d910204a847767ef6c5273600e4e7d0959022fc79fcb7",
+        "fault_injection/engines/matmul_range.py": "b616b365535ca7820ca2d24d69a4987726e27d266623b43c6794cdd4c55d4884"
+      }
+    },
+    {
+      "mechanism": "external.row40_in_block",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "335648f92fa52ba1b4abbb52f72e4db7223b6dd528f4dfbc3ab644b82a6953c8",
+      "target": "请求所属KV的K/V",
+      "primitive": "index.misdirect_write",
+      "b2_implementation": "末有效slot写向同请求历史in_blockslot，源保留旧字节",
+      "b3_fixed_parameters": "mode=in_block; one_disjoint_pair_per_available_owned_block",
+      "b3_scope": "16层内已证明归属、互不重叠的源目的对",
+      "expected_effect": "旧KV/错写污染，可能非有限",
+      "semantic_relation": "保留真实错写和旧源，不能制造其他请求页面",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py"
+      ],
+      "short_request_limit": "cross_block需要两块真实页；不能覆盖后续合法写入；重复页/预算不足不适用",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py": "766be1fad12784ba63717c583a1683f17f0a4e2c4cb2560a7680d5edcdb17be0"
+      }
+    },
+    {
+      "mechanism": "external.row40_cross_block",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "0119c9986bdd2224aaefd508760db79ed98110f4dcf443654e3bf926d7252ce6",
+      "target": "请求所属KV的K/V",
+      "primitive": "index.misdirect_write",
+      "b2_implementation": "末有效slot写向同请求历史cross_blockslot，源保留旧字节",
+      "b3_fixed_parameters": "mode=cross_block; one_disjoint_pair_per_available_owned_block",
+      "b3_scope": "16层内已证明归属、互不重叠的源目的对",
+      "expected_effect": "旧KV/错写污染，可能非有限",
+      "semantic_relation": "保留真实错写和旧源，不能制造其他请求页面",
+      "source_paths": [
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py"
+      ],
+      "short_request_limit": "cross_block需要两块真实页；不能覆盖后续合法写入；重复页/预算不足不适用",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py": "766be1fad12784ba63717c583a1683f17f0a4e2c4cb2560a7680d5edcdb17be0"
+      }
+    },
+    {
+      "mechanism": "41.tail_column",
+      "b2_reviewed_target_count": 16,
+      "b2_evidence_l3_sha256": "45d89d447e9cecbc5d7352d58cd6ee48580323f9442564c2432890aa6a9e8171",
+      "target": "KV value尾列",
+      "primitive": "special.native_opcode5",
+      "b2_implementation": "真实当前slot每head最后2列，Native opcode5",
+      "b3_fixed_parameters": "native_opcode=5; last_columns=2",
+      "b3_scope": "16层所有符合已审decode条件的当前请求slot每head尾2列",
+      "expected_effect": "尾部KV污染及输出异常",
+      "semantic_relation": "尾列语义保留，不扩大为整cache破坏",
+      "source_paths": [
+        "fault_injection/sites/native_kv41.py"
+      ],
+      "short_request_limit": "仅已有Native支持范围；不把opcode5未经源码核实写成某特定数值",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/native_kv41.py": "9f9323fd10b54892aaad4eb339e445a00188cb5ab188357fd592c2de8f18e66c"
+      }
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits4",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "5f642e70c09ea7bf1c2aa9fc56a370410652b551790573990f287994c9f76884",
+      "target": "视觉Conv3d操作数",
+      "primitive": "precision.quantize",
+      "b2_implementation": "真实输入/权重4bit对称fakequant",
+      "b3_fixed_parameters": "bits=4; nearest_even",
+      "b3_scope": "全部真实视觉Conv3d输入/权重",
+      "expected_effect": "视觉描述/数值变化",
+      "semantic_relation": "保留明确命名位宽/格式",
+      "source_paths": [
+        "fault_injection/sites/conv_precision.py",
+        "fault_injection/engines/precision_transforms.py"
+      ],
+      "short_request_limit": "需要图片；已全范围，不能换成更低格式冒充原变体",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
+        "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
+      }
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.bits2",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "7147edcd1b4ba228deb11a6fb82ccb8ba42076ab798daf809e489091b6604311",
+      "target": "视觉Conv3d操作数",
+      "primitive": "precision.quantize",
+      "b2_implementation": "真实输入/权重2bit对称fakequant",
+      "b3_fixed_parameters": "bits=2; nearest_even",
+      "b3_scope": "全部真实视觉Conv3d输入/权重",
+      "expected_effect": "视觉描述/数值变化",
+      "semantic_relation": "保留明确命名位宽/格式",
+      "source_paths": [
+        "fault_injection/sites/conv_precision.py",
+        "fault_injection/engines/precision_transforms.py"
+      ],
+      "short_request_limit": "需要图片；已全范围，不能换成更低格式冒充原变体",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
+        "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
+      }
+    },
+    {
+      "mechanism": "20.operator_input_precision_transform.to_fp16",
+      "b2_reviewed_target_count": 1,
+      "b2_evidence_l3_sha256": "dc41afaeb749989493d92711b7e6d526dcba8ce8a5b7d81945d7627f6c0d8bb1",
+      "target": "视觉Conv3d操作数",
+      "primitive": "precision.cast",
+      "b2_implementation": "真实输入/权重FP16计算",
+      "b3_fixed_parameters": "dtype=fp16",
+      "b3_scope": "全部真实视觉Conv3d输入/权重",
+      "expected_effect": "视觉描述/数值变化",
+      "semantic_relation": "保留明确命名位宽/格式",
+      "source_paths": [
+        "fault_injection/sites/conv_precision.py",
+        "fault_injection/engines/precision_transforms.py"
+      ],
+      "short_request_limit": "需要图片；已全范围，不能换成更低格式冒充原变体",
+      "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
+      "source_sha256": {
+        "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
+        "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
+      }
+    }
+  ]
+}
