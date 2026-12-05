@@ -9,20 +9,43 @@
       "target": "持久INT8权重",
       "primitive": "offset+clip",
       "b2_implementation": "一个已选QMM权重体：int16(w)+1，clamp后回int8",
-      "b3_fixed_parameters": "offset=64; bounds=[-128,127]",
-      "b3_scope": "所有经census和派生副本审定的INT8 QMM权重，一次写入",
-      "expected_effect": "大范围重量化偏移，回答变化或数值异常",
-      "semantic_relation": "保持重量化偏移，不能换为位翻转",
+      "b3_fixed_parameters": "int16(w)+96 → clamp[-128,127] → int8；inject 一次写入",
+      "b3_scope": "FA.tail(2).o_proj：最后两个 full-attention 层的 o_proj，按层号数值排序；每个真实矩阵全体元素",
+      "expected_effect": "重量化偏移/饱和，使短回答变化",
+      "semantic_relation": "仍改真实 INT8 权重主体，不改激活或采样结果",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
         "fault_injection/engines/persistent_parameters.py"
       ],
-      "short_request_limit": "全部权重快照超出现行256MiB；预算不够则写前拒绝，不缩范围冒充通过",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py": "7c7e89de66934858a252faf24f55caf18af184b2208d4b592f003789ade55b03",
         "fault_injection/engines/persistent_parameters.py": "7046b5546c94925c000187efe11e2bb873db3142db4352f38147f2b123792307"
-      }
+      },
+      "b3_name": "b3.row2.weight_requant",
+      "library_coverage": [
+        {
+          "row": 2,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "+1 → +96；全模型候选撤回，先两个投影",
+      "resource_class": "W",
+      "snapshot_formula_per_rank": "sum(unique physical allocation bytes of selected weights + derived copies + witnessed auxiliaries)",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "5–15 s + 8S / (0.5 GiB/s)；S<=64 MiB 时约5–16 s",
+        "basis": "假设有效拷贝/校验0.5 GiB/s、最多8S字节工作量；必须实测校准"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row2_param_perturb",
@@ -31,20 +54,43 @@
       "target": "持久INT8权重",
       "primitive": "bits.xor",
       "b2_implementation": "一个权重体XOR最低位",
-      "b3_fixed_parameters": "mask=0x7f（定点低7位）",
-      "b3_scope": "全部经审定INT8权重，一次写入",
-      "expected_effect": "权重参数显著变化",
-      "semantic_relation": "保持参数扰动，独立于重量化偏移",
+      "b3_fixed_parameters": "INT8 storage XOR 0x80（符号位）",
+      "b3_scope": "FA.tail(2).o_proj：最后两个 full-attention 层的 o_proj，按层号数值排序；每个真实矩阵全体元素",
+      "expected_effect": "权重符号和幅值改变",
+      "semantic_relation": "真实定点存储位错误；与重量化偏移分开",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py",
         "fault_injection/engines/persistent_parameters.py"
       ],
-      "short_request_limit": "同全量预算前置",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_body_provider.py": "7c7e89de66934858a252faf24f55caf18af184b2208d4b592f003789ade55b03",
         "fault_injection/engines/persistent_parameters.py": "7046b5546c94925c000187efe11e2bb873db3142db4352f38147f2b123792307"
-      }
+      },
+      "b3_name": "b3.row2.weight_bit_corruption",
+      "library_coverage": [
+        {
+          "row": 2,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "最低位 → 符号位；仅两个投影",
+      "resource_class": "W",
+      "snapshot_formula_per_rank": "sum(unique physical allocation bytes of selected weights + derived copies + witnessed auxiliaries)",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "5–15 s + 8S / (0.5 GiB/s)；S<=64 MiB 时约5–16 s",
+        "basis": "假设有效拷贝/校验0.5 GiB/s、最多8S字节工作量；必须实测校准"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "3.act_fn_output_mantissa3_round",
@@ -53,20 +99,43 @@
       "target": "SwiGLU激活输出",
       "primitive": "precision.mantissa",
       "b2_implementation": "固定BF16 k=3 nearest-even",
-      "b3_fixed_parameters": "k=3; nearest_even; 保留非有限payload",
-      "b3_scope": "所有已审64个SwiGLU输出、全部实际行和通道",
-      "expected_effect": "精度下降，可能回答变化",
-      "semantic_relation": "固定名字保留3位，不暗换int4或k=0",
+      "b3_fixed_parameters": "BF16 尾数保留 k=0，toward_zero；保留符号/指数/非有限 payload",
+      "b3_scope": "MLP.tail(4)：最后四个 MLP 层，全部有效 token 行/通道的 act_fn 输出",
+      "expected_effect": "粗精度及向零偏差，使短回答变化",
+      "semantic_relation": "SwiGLU 输出降精度；不改输入、权重和激活函数",
       "source_paths": [
         "fault_injection/sites/approved_quant.py",
         "fault_injection/engines/mantissa3.py"
       ],
-      "short_request_limit": "B.2已是广范围；只去掉取证开销不能保证增强文本效果，无变化须报未达强效果",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/approved_quant.py": "8038460c8d5753e93fea94987991c53b6bdfe89c8798b25b96a5ffdc8ef53bf7",
         "fault_injection/engines/mantissa3.py": "749ece730b57bcfc8eb4a5067e3ce1e49f995ca2bb9464457160f5fea281eb21"
-      }
+      },
+      "b3_name": "b3.row3.activation_precision",
+      "library_coverage": [
+        {
+          "row": 3,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "k=3 nearest_even → k=0 toward_zero；64 层 → 末4层",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row6_rope_clip4096",
@@ -75,18 +144,41 @@
       "target": "旋转位置索引",
       "primitive": "index.clip",
       "b2_implementation": "位置>=4096的真实RoPE截断",
-      "b3_fixed_parameters": "max_position=4095",
-      "b3_scope": "16层对应真实位置lookup，所有超阈值行",
-      "expected_effect": "长上下文定位/回答异常",
-      "semantic_relation": "真实4096配置阈值，不是假短prompt效应",
+      "b3_fixed_parameters": "position>=4096 时取 4095；阈值内不改",
+      "b3_scope": "FA.tail(4) 的真实 RoPE lookup；所有越过阈值的行",
+      "expected_effect": "长上下文位置混淆",
+      "semantic_relation": "仍是真实 4096 阈值故障，不降低阈值伪造短输入效果",
       "source_paths": [
         "fault_injection/sites/rope6_clip.py"
       ],
-      "short_request_limit": "输入必须达到位置4096；4–8指输出长度，不指输入长度",
+      "short_request_limit": "8K 部署；真实输入位置>=4096；生成4/8 token",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/rope6_clip.py": "40b6dc93e40143b99d452aebf9f5e7bcc63539553dba0a6cb4811a98482ca0ba"
-      }
+      },
+      "b3_name": "b3.row6.position_clip",
+      "library_coverage": [
+        {
+          "row": 6,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "阈值不动，固定末4个合法站点全越界行；开发失败后按范围梯次扩大",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.module_input_gain",
@@ -95,18 +187,41 @@
       "target": "投影输入激活",
       "primitive": "numeric.scale",
       "b2_implementation": "末有效行前2元素×0.75",
-      "b3_fixed_parameters": "gain=1/64",
-      "b3_scope": "304个审定投影输入，全部有效行/通道私有替换",
-      "expected_effect": "激活幅值下降，回答退化",
-      "semantic_relation": "数值扰动，不改权重",
+      "b3_fixed_parameters": "gain=1/256",
+      "b3_scope": "FA.tail(4).o_proj：最后四个 full-attention 层的 o_proj，全部有效 token 行/通道的输入",
+      "expected_effect": "投影输入贡献显著衰减",
+      "semantic_relation": "输入幅值扰动；保留与 MLP 输出行丢失的不同位置",
       "source_paths": [
         "fault_injection/sites/module_input.py"
       ],
-      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/module_input.py": "d2c520a7c6bfd403a058f1bcb7a66b884e9e113d86390f1cc560dcab0865eefc"
-      }
+      },
+      "b3_name": "b3.row7.projection_input_loss",
+      "library_coverage": [
+        {
+          "row": 7,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "改强参数并缩到固定目标",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.mlp_output_rows",
@@ -115,18 +230,41 @@
       "target": "MLP输出",
       "primitive": "structure.drop_rows",
       "b2_implementation": "64个MLP末有效行置零",
-      "b3_fixed_parameters": "selected_rows=all_actual; value=0",
-      "b3_scope": "64个真实MLP全部有效输出行",
-      "expected_effect": "MLP贡献丢失",
-      "semantic_relation": "现象代理，不声称MoE路由容量溢出",
+      "b3_fixed_parameters": "全部实际 token 行置零",
+      "b3_scope": "MLP.tail(4)：最后四个 MLP 层，全部有效 token 行/通道输出",
+      "expected_effect": "MLP 贡献丢失",
+      "semantic_relation": "Qwen 稠密 MLP 现象复现，不称 MoE 容量溢出",
       "source_paths": [
         "fault_injection/sites/mlp_output.py"
       ],
-      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/mlp_output.py": "6629c356c4b937adda50a53ebb8fa516d5d8db8e46d11e72784a0c2310086bef"
-      }
+      },
+      "b3_name": "b3.row7.mlp_contribution_loss",
+      "library_coverage": [
+        {
+          "row": 7,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "仅末行 → 全有效行；固定末4层",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.quant_result_saturation",
@@ -135,20 +273,43 @@
       "target": "DynamicQuant激活和scale",
       "primitive": "quantize+clip",
       "b2_implementation": "真实pertoken_scale×0.5后重量化",
-      "b3_fixed_parameters": "scale_multiplier=1/64; int8 round/clamp",
-      "b3_scope": "304个真实量化→QMM对的全部有效元素",
-      "expected_effect": "饱和加重，回答变化",
-      "semantic_relation": "缩小scale引起截断，不改成单纯输出增益",
+      "b3_fixed_parameters": "real pertoken_scale / 256；INT8 round+clamp",
+      "b3_scope": "FA.tail(4).o_proj：最后四个 full-attention 层的 o_proj，全部有效 token 行/通道的 DynamicQuant→QMM 实际参数",
+      "expected_effect": "离群值和普通值饱和，短回答变化",
+      "semantic_relation": "scale 过小引起截断，不在输出额外乘增益",
       "source_paths": [
         "fault_injection/sites/activation_quant.py",
         "fault_injection/engines/activation_quant.py"
       ],
-      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/activation_quant.py": "cdef51b663bf8f9105a14ad2a1045786ebdb5e5026d4ea81baa2e886892b52b7",
         "fault_injection/engines/activation_quant.py": "d082cf8642c01f714068a360fb641d98291b6230a6d349b81c2493525fd86def"
-      }
+      },
+      "b3_name": "b3.row9.quant_saturation",
+      "library_coverage": [
+        {
+          "row": 9,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "改强参数并缩到固定目标",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "quant.batch_shared_scale",
@@ -157,20 +318,43 @@
       "target": "合批激活scale",
       "primitive": "quantize.shared_scale",
       "b2_implementation": "真实合批token共享absmax/127",
-      "b3_fixed_parameters": "one_scale=max(abs(all_actual_batch_rows))/127",
-      "b3_scope": "304个QMM的真实B8混合请求批次",
-      "expected_effect": "离群值压缩其他请求精度",
-      "semantic_relation": "共享scale，不人工制造不存在的离群token",
+      "b3_fixed_parameters": "整个真实批次共享 scale=absmax(batch)/7；signed INT4 fakequant，仍输出原 dtype",
+      "b3_scope": "FA.tail(4).o_proj：最后四个 full-attention 层的 o_proj，全部有效 token 行/通道的同批真实量化输入",
+      "expected_effect": "粗量化放大批内离群值挤压",
+      "semantic_relation": "共享尺度为主机制，低位宽为固定增强；不合成离群 token",
       "source_paths": [
         "fault_injection/sites/batch_quant.py",
         "fault_injection/engines/dynamic_quant.py"
       ],
-      "short_request_limit": "必须多个请求真实同批；单请求不可；相同尺度输入可能无明显效果",
+      "short_request_limit": "B8：八个 prompt 一次提交，实际同批含多个请求；金丝雀串行 B1；choice index 对齐",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/batch_quant.py": "729e3be01a818eca14667f4ba570bd0774de2809e669e21d3a484a652fdefa6f",
         "fault_injection/engines/dynamic_quant.py": "2ca3a2ce1d9d332254db4c776891ba0b6c84b48e2124d89e0cb392f06fb4cca4"
-      }
+      },
+      "b3_name": "b3.row10.batch_scale_crowding",
+      "library_coverage": [
+        {
+          "row": 10,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "共享 INT8 → 共享 INT4；保留真实合批条件",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "10.qmm_pertoken_scale_gain",
@@ -179,20 +363,43 @@
       "target": "量化scale",
       "primitive": "numeric.scale",
       "b2_implementation": "QMM pertoken_scale×2",
-      "b3_fixed_parameters": "gain=64",
-      "b3_scope": "304个QMM所有有效token的真实scale",
-      "expected_effect": "反量化幅值偏大",
-      "semantic_relation": "scale过大数值故障；非公共Batch原机理",
+      "b3_fixed_parameters": "real QMM pertoken_scale * 64",
+      "b3_scope": "FA.tail(4).o_proj：最后四个 full-attention 层的 o_proj，全部有效 token 行/通道的实际 QMM scale",
+      "expected_effect": "反量化幅值失真",
+      "semantic_relation": "同库行的尺度高估变体；不是 Batch 的批内共享原机理",
       "source_paths": [
         "fault_injection/sites/approved_quant.py",
         "fault_injection/engines/approved_quant_variants.py"
       ],
-      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/approved_quant.py": "8038460c8d5753e93fea94987991c53b6bdfe89c8798b25b96a5ffdc8ef53bf7",
         "fault_injection/engines/approved_quant_variants.py": "e5fa763af399394a77f5a0255affe6952a790250c76e40010ae65d83d64fa491"
-      }
+      },
+      "b3_name": "b3.row10.scale_overestimate",
+      "library_coverage": [
+        {
+          "row": 10,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "改强参数并缩到固定目标",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "11.faulty_requant_half",
@@ -201,20 +408,43 @@
       "target": "量化前激活",
       "primitive": "scale+quantize",
       "b2_implementation": "x×0.5再对称int8重量化",
-      "b3_fixed_parameters": "gain=0.5; round=nearest_even; q=[-127,127]",
-      "b3_scope": "所有审定304个量化调用和全部有效行",
-      "expected_effect": "幅值和重量化误差",
-      "semantic_relation": "half名字保留0.5，数学不暗改",
+      "b3_fixed_parameters": "x/256 → 原对称 INT8 重量化",
+      "b3_scope": "FA.tail(4).o_proj：最后四个 full-attention 层的 o_proj，全部有效 token 行/通道的量化前激活",
+      "expected_effect": "激活重量化幅值衰减",
+      "semantic_relation": "同一量化前位置和重量化类别；不改为无关输出 NaN",
       "source_paths": [
         "fault_injection/sites/approved_quant.py",
         "fault_injection/engines/approved_quant_variants.py"
       ],
-      "short_request_limit": "B.2已大范围；文本强效果须验证，不能靠改成零保通过",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/approved_quant.py": "8038460c8d5753e93fea94987991c53b6bdfe89c8798b25b96a5ffdc8ef53bf7",
         "fault_injection/engines/approved_quant_variants.py": "e5fa763af399394a77f5a0255affe6952a790250c76e40010ae65d83d64fa491"
-      }
+      },
+      "b3_name": "b3.row11.activation_requant",
+      "library_coverage": [
+        {
+          "row": 11,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "0.5 → 1/256；新名去掉 half",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row12_lm_head_weight",
@@ -223,20 +453,43 @@
       "target": "持久LM-head指定词表行",
       "primitive": "numeric.zero",
       "b2_implementation": "token 10/11/12权重行×0.5；非owner零写入",
-      "b3_fixed_parameters": "token_ids=[10,11,12]; value=0",
-      "b3_scope": "实际词表owner的三行全部列",
-      "expected_effect": "对应token logits坍塌",
-      "semantic_relation": "指定token权重行改变，不换成采样器硬写token",
+      "b3_fixed_parameters": "指定 token_ids=[10,11,12] 的权重行全部置零",
+      "b3_scope": "lm_head 的三行所有列；按词表分片，仅真实 owner 写入",
+      "expected_effect": "这些 token 的映射/概率坍塌",
+      "semantic_relation": "改权重行；不硬改输出 token；其余 rank 合法零写入",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
         "fault_injection/engines/persistent_parameters.py"
       ],
-      "short_request_limit": "这些token可能不是短回答候选；需目标相关prompt，不能改选词后假称原配方",
+      "short_request_limit": "固定 tokenizer/token id SHA；短请求应在正常回答中涉及三种目标符号；prompt 先锁定",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py": "02318e73c2bcfb397b80af2a89f26ebc077f64097fbf03780159443b42219c60",
         "fault_injection/engines/persistent_parameters.py": "7046b5546c94925c000187efe11e2bb873db3142db4352f38147f2b123792307"
-      }
+      },
+      "b3_name": "b3.row12.vocabulary_collapse",
+      "library_coverage": [
+        {
+          "row": 12,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "×0.5 → 行置零；三行不扩大为全词表",
+      "resource_class": "W",
+      "snapshot_formula_per_rank": "physical storage ranges containing the three vocabulary rows and derived copies；若只能整分配见证则按整分配预算",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "5–15 s + 8S / (0.5 GiB/s)；S<=64 MiB 时约5–16 s",
+        "basis": "假设有效拷贝/校验0.5 GiB/s、最多8S字节工作量；必须实测校准"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row14_int8_token_post",
@@ -245,20 +498,43 @@
       "target": "请求所属KV的K",
       "primitive": "precision.quantize",
       "b2_implementation": "int8/per_token/post真实K量化后写回",
-      "b3_fixed_parameters": "format=int8; granularity=per_token; scale_source=post; absmax/divisor=127",
-      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
-      "expected_effect": "KV精度损失；pre可真实饱和",
-      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "b3_fixed_parameters": "signed INT4 [-7,7] fakequant；scale=absmax(post_rope, per_token)/7/16；nearest_even；允许声明的饱和",
+      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
+      "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
         "fault_injection/engines/kv_quant_loss.py"
       ],
-      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "short_request_limit": "prefix cache 关闭；KV 所有权/页面代际成立；pre 必须读真实旋转前 K",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
         "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
-      }
+      },
+      "b3_name": "b3.row14.key_integer_quant.token_post",
+      "library_coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "INT8 → INT4，动态范围缩至 1/16；16层 → 末2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 * live_owned_slots * local_KV_heads * head_dim * element_size；以物理区间去重，含 padding 的实际字节核算",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row14_int8_head_post",
@@ -267,20 +543,43 @@
       "target": "请求所属KV的K",
       "primitive": "precision.quantize",
       "b2_implementation": "int8/per_head/post真实K量化后写回",
-      "b3_fixed_parameters": "format=int8; granularity=per_head; scale_source=post; absmax/divisor=127",
-      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
-      "expected_effect": "KV精度损失；pre可真实饱和",
-      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "b3_fixed_parameters": "signed INT4 [-7,7] fakequant；scale=absmax(post_rope, per_head)/7/16；nearest_even；允许声明的饱和",
+      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
+      "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
         "fault_injection/engines/kv_quant_loss.py"
       ],
-      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "short_request_limit": "prefix cache 关闭；KV 所有权/页面代际成立；pre 必须读真实旋转前 K",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
         "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
-      }
+      },
+      "b3_name": "b3.row14.key_integer_quant.head_post",
+      "library_coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "INT8 → INT4，动态范围缩至 1/16；16层 → 末2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 * live_owned_slots * local_KV_heads * head_dim * element_size；以物理区间去重，含 padding 的实际字节核算",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row14_fp8_token_post",
@@ -289,20 +588,43 @@
       "target": "请求所属KV的K",
       "primitive": "precision.quantize",
       "b2_implementation": "fp8/per_token/post真实K量化后写回",
-      "b3_fixed_parameters": "format=E4M3FN; granularity=per_token; scale_source=post; absmax/divisor=448",
-      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
-      "expected_effect": "KV精度损失；pre可真实饱和",
-      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "b3_fixed_parameters": "E4M3FN finite-saturate；编码后只留最高1位尾数（toward_zero）；scale=absmax(post_rope, per_token)/448/16",
+      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
+      "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
         "fault_injection/engines/kv_quant_loss.py"
       ],
-      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "short_request_limit": "prefix cache 关闭；KV 所有权/页面代际成立；pre 必须读真实旋转前 K",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
         "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
-      }
+      },
+      "b3_name": "b3.row14.key_floating_quant.token_post",
+      "library_coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "E4M3 的3位尾数 → 1位，动态范围缩至 1/16；16层 → 末2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 * live_owned_slots * local_KV_heads * head_dim * element_size；以物理区间去重，含 padding 的实际字节核算",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row14_fp8_head_post",
@@ -311,20 +633,43 @@
       "target": "请求所属KV的K",
       "primitive": "precision.quantize",
       "b2_implementation": "fp8/per_head/post真实K量化后写回",
-      "b3_fixed_parameters": "format=E4M3FN; granularity=per_head; scale_source=post; absmax/divisor=448",
-      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
-      "expected_effect": "KV精度损失；pre可真实饱和",
-      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "b3_fixed_parameters": "E4M3FN finite-saturate；编码后只留最高1位尾数（toward_zero）；scale=absmax(post_rope, per_head)/448/16",
+      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
+      "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
         "fault_injection/engines/kv_quant_loss.py"
       ],
-      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "short_request_limit": "prefix cache 关闭；KV 所有权/页面代际成立；pre 必须读真实旋转前 K",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
         "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
-      }
+      },
+      "b3_name": "b3.row14.key_floating_quant.head_post",
+      "library_coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "E4M3 的3位尾数 → 1位，动态范围缩至 1/16；16层 → 末2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 * live_owned_slots * local_KV_heads * head_dim * element_size；以物理区间去重，含 padding 的实际字节核算",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row14_int8_token_pre_saturating",
@@ -333,20 +678,43 @@
       "target": "请求所属KV的K",
       "primitive": "precision.quantize",
       "b2_implementation": "int8/per_token/pre_saturating真实K量化后写回",
-      "b3_fixed_parameters": "format=int8; granularity=per_token; scale_source=pre_saturating; absmax/divisor=127",
-      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
-      "expected_effect": "KV精度损失；pre可真实饱和",
-      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "b3_fixed_parameters": "signed INT4 [-7,7] fakequant；scale=absmax(pre_rope, per_token)/7/16；nearest_even；允许声明的饱和",
+      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
+      "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
         "fault_injection/engines/kv_quant_loss.py"
       ],
-      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "short_request_limit": "prefix cache 关闭；KV 所有权/页面代际成立；pre 必须读真实旋转前 K",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
         "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
-      }
+      },
+      "b3_name": "b3.row14.key_integer_quant.token_pre",
+      "library_coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "INT8 → INT4，动态范围缩至 1/16；16层 → 末2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 * live_owned_slots * local_KV_heads * head_dim * element_size；以物理区间去重，含 padding 的实际字节核算",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row14_int8_head_pre_saturating",
@@ -355,20 +723,43 @@
       "target": "请求所属KV的K",
       "primitive": "precision.quantize",
       "b2_implementation": "int8/per_head/pre_saturating真实K量化后写回",
-      "b3_fixed_parameters": "format=int8; granularity=per_head; scale_source=pre_saturating; absmax/divisor=127",
-      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
-      "expected_effect": "KV精度损失；pre可真实饱和",
-      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "b3_fixed_parameters": "signed INT4 [-7,7] fakequant；scale=absmax(pre_rope, per_head)/7/16；nearest_even；允许声明的饱和",
+      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
+      "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
         "fault_injection/engines/kv_quant_loss.py"
       ],
-      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "short_request_limit": "prefix cache 关闭；KV 所有权/页面代际成立；pre 必须读真实旋转前 K",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
         "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
-      }
+      },
+      "b3_name": "b3.row14.key_integer_quant.head_pre",
+      "library_coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "INT8 → INT4，动态范围缩至 1/16；16层 → 末2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 * live_owned_slots * local_KV_heads * head_dim * element_size；以物理区间去重，含 padding 的实际字节核算",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row14_fp8_token_pre_saturating",
@@ -377,20 +768,43 @@
       "target": "请求所属KV的K",
       "primitive": "precision.quantize",
       "b2_implementation": "fp8/per_token/pre_saturating真实K量化后写回",
-      "b3_fixed_parameters": "format=E4M3FN; granularity=per_token; scale_source=pre_saturating; absmax/divisor=448",
-      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
-      "expected_effect": "KV精度损失；pre可真实饱和",
-      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "b3_fixed_parameters": "E4M3FN finite-saturate；编码后只留最高1位尾数（toward_zero）；scale=absmax(pre_rope, per_token)/448/16",
+      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
+      "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
         "fault_injection/engines/kv_quant_loss.py"
       ],
-      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "short_request_limit": "prefix cache 关闭；KV 所有权/页面代际成立；pre 必须读真实旋转前 K",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
         "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
-      }
+      },
+      "b3_name": "b3.row14.key_floating_quant.token_pre",
+      "library_coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "E4M3 的3位尾数 → 1位，动态范围缩至 1/16；16层 → 末2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 * live_owned_slots * local_KV_heads * head_dim * element_size；以物理区间去重，含 padding 的实际字节核算",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row14_fp8_head_pre_saturating",
@@ -399,20 +813,43 @@
       "target": "请求所属KV的K",
       "primitive": "precision.quantize",
       "b2_implementation": "fp8/per_head/pre_saturating真实K量化后写回",
-      "b3_fixed_parameters": "format=E4M3FN; granularity=per_head; scale_source=pre_saturating; absmax/divisor=448",
-      "b3_scope": "16层full attention，每步全部新写入且属于当前请求的K槽",
-      "expected_effect": "KV精度损失；pre可真实饱和",
-      "semantic_relation": "post保留一步误差界；pre_saturating保留原旋转前scale；不扩大到V或其他请求",
+      "b3_fixed_parameters": "E4M3FN finite-saturate；编码后只留最高1位尾数（toward_zero）；scale=absmax(pre_rope, per_head)/448/16",
+      "b3_scope": "FA.tail(2)：最后两个 full-attention 层；仅本请求新写 K，全部本地 KV head 和通道",
+      "expected_effect": "K 量化/饱和误差改变 Attention 和短回答",
+      "semantic_relation": "仍只改新写 K；token/head 粒度和 pre/post 尺度来源不变；B.3 按新量化参考核验，不沿用 B.2 一步误差界",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py",
         "fault_injection/engines/kv_quant_loss.py"
       ],
-      "short_request_limit": "本来已覆盖合法新K；格式/scale不变不能保证4–8 token回答改变；需同形状参考和页面回收验证",
+      "short_request_limit": "prefix cache 关闭；KV 所有权/页面代际成立；pre 必须读真实旋转前 K",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_rows_provider.py": "a50b917831a03b915362889ee5a91ba87be1d812cb560304fb5472d59bdc7f62",
         "fault_injection/engines/kv_quant_loss.py": "242d5ffb52c0e06ed196de6adb76f2c760c65ef5b5d52cf2bfa1bd1e0c4d1ab4"
-      }
+      },
+      "b3_name": "b3.row14.key_floating_quant.head_pre",
+      "library_coverage": [
+        {
+          "row": 14,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "E4M3 的3位尾数 → 1位，动态范围缩至 1/16；16层 → 末2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 * live_owned_slots * local_KV_heads * head_dim * element_size；以物理区间去重，含 padding 的实际字节核算",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "15.alias_detach",
@@ -421,18 +858,45 @@
       "target": "Attention输出ND别名",
       "primitive": "index.detach_storage",
       "b2_implementation": "真实writer写入分离副本，原ND返回视图缺少对应更新",
-      "b3_fixed_parameters": "detach_all_eligible_writers=True",
-      "b3_scope": "16个有真实alias链的Attention输出",
-      "expected_effect": "贡献丢失/旧数据传播",
-      "semantic_relation": "ND别名断开语义；不复现私有格式触发条件",
+      "b3_fixed_parameters": "detach 每条真实 writer 链；丢失全部有效行更新",
+      "b3_scope": "FA.tail(2) 的 ND alias→writer→真实消费者",
+      "expected_effect": "原视图保留旧内容，短回答变化",
+      "semantic_relation": "ND 别名断开；仍同时覆盖库行27，不伪造私有格式",
       "source_paths": [
         "fault_injection/sites/alias15.py"
       ],
-      "short_request_limit": "必须实际alias链，不能伪造clone后宣布命中",
+      "short_request_limit": "已证明真实 alias/writer/consumer 链；无链不安装",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/alias15.py": "a23ca7e0582ea0e9006099fe34a994dc1b1d928a435bef5698dc2129a75103fd"
-      }
+      },
+      "b3_name": "b3.row15.alias_write_loss",
+      "library_coverage": [
+        {
+          "row": 15,
+          "type": "phenomenon"
+        },
+        {
+          "row": 27,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "固定两个真实链，全部有效 writer 更新；无需增加无关数值错误",
+      "resource_class": "L",
+      "snapshot_formula_per_rank": "2 * selected_output_tensor_bytes（原视图/实际写区租约；物理重叠去重）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；调用期快照/Native租约成本另测",
+        "basis": "按真实租约物理区间计；不是零内存声明"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.conv3d_compute_downcast",
@@ -441,20 +905,43 @@
       "target": "视觉Conv3d输入/权重/偏置",
       "primitive": "precision.cast",
       "b2_implementation": "真实Conv3d operands转fp16重算",
-      "b3_fixed_parameters": "dtype=fp16; geometry=unchanged",
-      "b3_scope": "真实视觉patch Conv3d全部operands",
-      "expected_effect": "视觉描述变化/精度误差",
-      "semantic_relation": "计算降精度；不是无关输出噪声",
+      "b3_fixed_parameters": "operands 先转 FP16，再将尾数截至0位；原 Conv3d 计算和返回 dtype",
+      "b3_scope": "真实视觉 patch Conv3d 唯一站点；图像产生的全部有效元素；几何不变",
+      "expected_effect": "视觉特征粗化，描述变化",
+      "semantic_relation": "Conv3d 计算操作数降精度，保留偏置和几何",
       "source_paths": [
         "fault_injection/sites/conv_precision.py",
         "fault_injection/engines/precision_transforms.py"
       ],
-      "short_request_limit": "需要图片和视觉塔；BF16数据转FP16未必改变短回答",
+      "short_request_limit": "真实图片、视觉塔；不是文本实例",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
         "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
-      }
+      },
+      "b3_name": "b3.row16.visual_compute_precision",
+      "library_coverage": [
+        {
+          "row": 16,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "单纯 FP16 → FP16 + k=0 操作数",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "17.spatial_padding",
@@ -463,18 +950,41 @@
       "target": "视觉Conv3d空间边界",
       "primitive": "index.padding",
       "b2_implementation": "真实Conv3d padding从[0,0,0]改为[0,7,7]",
-      "b3_fixed_parameters": "padding=[0,7,7]; stride=[2,16,16]; kernel=[2,16,16]; output_spatial=[1,1,1]",
-      "b3_scope": "真实视觉Conv3d空间边界",
-      "expected_effect": "空间特征错位",
-      "semantic_relation": "padding现象；不得改变返回shape或破坏下游",
+      "b3_fixed_parameters": "padding=[0,15,15]，stride/kernel=[2,16,16]；保持返回网格",
+      "b3_scope": "视觉 patch Conv3d 边界（原 patch 为2×16×16时输出仍1×1×1）",
+      "expected_effect": "大幅边界错位，图像回答变化",
+      "semantic_relation": "仅空间 padding 错误；先由真实 shape 算输出，不能靠裁剪伪装",
       "source_paths": [
         "fault_injection/sites/vision17.py"
       ],
-      "short_request_limit": "需要图片；空间参数增强前必须确认输出几何仍合法",
+      "short_request_limit": "图片；实际 geometry 证明输出 shape 不变，否则写前拒绝",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/vision17.py": "7e3a514193e74acb09b1f13910a6c82f57d325ce2a3fd54aecd70a43f8e2db4e"
-      }
+      },
+      "b3_name": "b3.row17.spatial_padding",
+      "library_coverage": [
+        {
+          "row": 17,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "空间 padding 7 → 15；保持真实几何约束",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.conv3d_output_gain",
@@ -483,18 +993,41 @@
       "target": "视觉Conv3d输出",
       "primitive": "numeric.scale",
       "b2_implementation": "patch Conv3d输出×0.75",
-      "b3_fixed_parameters": "gain=1/64",
-      "b3_scope": "全部真实patch输出",
-      "expected_effect": "视觉特征衰减",
-      "semantic_relation": "数值幅值扰动",
+      "b3_fixed_parameters": "gain=1/256",
+      "b3_scope": "真实视觉 patch Conv3d 唯一站点；图像产生的全部有效元素；几何不变的输出",
+      "expected_effect": "视觉特征贡献衰减",
+      "semantic_relation": "视觉输出数值现象代理，与 padding 分别记录",
       "source_paths": [
         "fault_injection/sites/conv_output.py"
       ],
-      "short_request_limit": "需要视觉部署和图片",
+      "short_request_limit": "图片、视觉塔",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/conv_output.py": "4fc45a1d6f8be8e87932a3cc26d69e029d4652b24409db501457a787b7fa35d3"
-      }
+      },
+      "b3_name": "b3.row17.visual_output_loss",
+      "library_coverage": [
+        {
+          "row": 17,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "gain0.75 → 1/256",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "18.api_half",
@@ -503,18 +1036,41 @@
       "target": "RMSNorm输出",
       "primitive": "numeric.scale",
       "b2_implementation": "每Norm调用末有效行一个元素×0.5",
-      "b3_fixed_parameters": "gain=0.5",
-      "b3_scope": "全部161个审定Norm站点输出的有效元素，含融合Q/K",
-      "expected_effect": "广范围Norm幅值下降",
-      "semantic_relation": "保留half；只改作用范围",
+      "b3_fixed_parameters": "gain=1/256",
+      "b3_scope": "最后4个 decoder 层的 input/post-attention RMSNorm 输出；不含 q/k Norm 和 final Norm",
+      "expected_effect": "Norm 输出贡献衰减，短回答变化",
+      "semantic_relation": "缩放真实 Norm 输出；后续可能再次归一化，试点核实真实效果",
       "source_paths": [
         "fault_injection/sites/norm18.py"
       ],
-      "short_request_limit": "试点确认；不承诺所有prompt必变",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/norm18.py": "82a0237223e4ead74100f8a2a97f0a9b4298bb357a0fface53b645fbec508d18"
-      }
+      },
+      "b3_name": "b3.row18.norm_output",
+      "library_coverage": [
+        {
+          "row": 18,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "单元素×0.5 → 指定8个 Norm 的全有效输出×1/256",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row19_bf16_reverse_splitk",
@@ -522,21 +1078,46 @@
       "b2_evidence_l3_sha256": "7c81fdfc9d190357181d8ce62a8c2f3e1f3703b95a59d51f693a5c251f8d22ba",
       "target": "未量化投影累加",
       "primitive": "precision.splitk",
-      "b2_implementation": "真实局部投影一个输出cell，4段BF16逆序归约",
-      "b3_fixed_parameters": "splits=32; partial=bf16; order=reverse; 不足32段则写前不适用",
-      "b3_scope": "全部审定未量化局部投影输出行/列",
-      "expected_effect": "累加顺序误差增强",
-      "semantic_relation": "仍是累加顺序与舍入；不能改成增益",
+      "b2_implementation": "实际 factory 使用 ReverseHeadSite：LM-head末有效token的首个本地词表列，4段BF16逆序累加",
+      "b3_fixed_parameters": "32个不重叠K段逆序；每次部分和及归约结果截至0位尾数；bias按原路径加一次",
+      "b3_scope": "真实 language_model.lm_head 的末有效 token、全部本地词表列；各rank保持本词表分片",
+      "expected_effect": "低精度逆序累加误差显著放大",
+      "semantic_relation": "K全集不丢项、不重复；加强归约精度误差，保留实际 ReverseHeadSite 位置",
       "source_paths": [
         "fault_injection/sites/reverse_matmul.py",
-        "fault_injection/engines/reverse_splitk.py"
+        "fault_injection/engines/reverse_splitk.py",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py"
       ],
-      "short_request_limit": "同值/可精确累加输入可能无效果；全输出重算计算量大，未必接近正常速度",
+      "short_request_limit": "真实 BF16 aten::linear/LM-head，K>=32；计算时间含32段重算，不承诺接近原吞吐",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/reverse_matmul.py": "cdedff74bd63e59e8990b3bf3524e6749140b348548040f71470ad61ae6f3297",
-        "fault_injection/engines/reverse_splitk.py": "e67e2dbbd28d42623cff8e4fa64540c2aa90a5e2d977aa3553bffc7b938b3c80"
-      }
+        "fault_injection/engines/reverse_splitk.py": "e67e2dbbd28d42623cff8e4fa64540c2aa90a5e2d977aa3553bffc7b938b3c80",
+        "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py": "74fd699cdee65da69b961046e31c52d117ea03948a8a63aa860c3ffe8fa1c0df"
+      },
+      "b3_name": "b3.row19.accumulation_precision",
+      "library_coverage": [
+        {
+          "row": 19,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "4段BF16单词表cell → 32段粗归约、整末行；仅一个head，不做全模型重算",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "20.buffer_substitute",
@@ -545,18 +1126,41 @@
       "target": "真实量化输入",
       "primitive": "index.copy_from_live",
       "b2_implementation": "末行前64元素从live residual复制，真实DynamicQuant消费",
-      "b3_fixed_parameters": "copy_width=min(actual_source_width,actual_target_width)",
-      "b3_scope": "全部合法行与同形状可映射通道，保留Native copy",
-      "expected_effect": "错误输入内容传播",
-      "semantic_relation": "真实源缓冲内容替代；不改指针",
+      "b3_fixed_parameters": "copy 整个有效 token 行/全通道的真实 live residual",
+      "b3_scope": "FA.tail(2).o_proj：最后两个 full-attention 层的 o_proj，按层号数值排序；每个真实矩阵全体元素的量化输入（仅同形状合法 residual 映射）",
+      "expected_effect": "错误缓冲内容传播",
+      "semantic_relation": "真实源内容替代；不越界、不伪造指针",
       "source_paths": [
         "fault_injection/sites/native_input20.py"
       ],
-      "short_request_limit": "Native ABI/边界不变；宽度不足不可越界",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/native_input20.py": "42ef1bd71fdb13a7d5836220a14dfd3b816634c39d1d3277f3f8a38295d6634a"
-      }
+      },
+      "b3_name": "b3.row20.input_buffer_swap",
+      "library_coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "64元素 → 两个站点全部实际行/通道",
+      "resource_class": "L",
+      "snapshot_formula_per_rank": "sum(selected actual input lease bytes)",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；调用期快照/Native租约成本另测",
+        "basis": "按真实租约物理区间计；不是零内存声明"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "20.operator_input_precision_transform",
@@ -565,20 +1169,43 @@
       "target": "视觉Conv3d操作数",
       "primitive": "precision.quantize",
       "b2_implementation": "输入和权重8bit对称fakequant",
-      "b3_fixed_parameters": "bits=8; nearest_even",
-      "b3_scope": "全部真实输入/权重",
-      "expected_effect": "视觉精度下降",
-      "semantic_relation": "保留已有8bit定义",
+      "b3_fixed_parameters": "signed INT2 {-1,0,1}；per-tensor scale=absmax/16；输入和权重分别算 scale，round/clamp",
+      "b3_scope": "真实视觉 patch Conv3d 唯一站点；图像产生的全部有效元素；几何不变的输入和权重",
+      "expected_effect": "严重低位宽量化与饱和",
+      "semantic_relation": "Conv3d 操作数降精度；三个旧位宽档映射同一新固定配方，旧身份不互认",
       "source_paths": [
         "fault_injection/sites/conv_precision.py",
         "fault_injection/engines/precision_transforms.py"
       ],
-      "short_request_limit": "视觉项；已全量，不能承诺强效果",
+      "short_request_limit": "图片、视觉塔",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
         "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
-      }
+      },
+      "b3_name": "b3.row20.visual_operand_quant",
+      "library_coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "旧8/4/2位档统一为2位＋1/16范围，不再保留强弱档",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row21_param_perturb",
@@ -587,20 +1214,43 @@
       "target": "持久weight_scale",
       "primitive": "numeric.offset",
       "b2_implementation": "单个scale加0.001，派生副本失效/恢复",
-      "b3_fixed_parameters": "offset=64*startup_absmax(scale)，按每tensor固定快照算一次",
-      "b3_scope": "全部经审定权重scale及其派生路径",
-      "expected_effect": "权重反量化幅值显著改变",
-      "semantic_relation": "保持scale参数扰动、正scale",
+      "b3_fixed_parameters": "scale += 64 * startup_absmax(scale)；所有派生副本保持同一变更",
+      "b3_scope": "FA.tail(2).o_proj：最后两个 full-attention 层的 o_proj，按层号数值排序；每个真实矩阵全体元素的 weight_scale 全向量",
+      "expected_effect": "权重反量化尺度失真",
+      "semantic_relation": "仍是持久尺度参数错误，不改权重主体",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py",
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py"
       ],
-      "short_request_limit": "scale基线全零或派生读取者未证明则拒绝",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/parameter_provider.py": "20b95b8c769ec605db1a02e6b84a5c977ea219a613866ef77c31e873a56d87d7",
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/weight_scale.py": "372042855bb6cdba4ee84d0312ee6fb7e9a2ab907752d0bad2d86cb487d91bb1"
-      }
+      },
+      "b3_name": "b3.row21.weight_scale_corruption",
+      "library_coverage": [
+        {
+          "row": 21,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "单元素+0.001 → 两个投影完整scale固定大偏移",
+      "resource_class": "W",
+      "snapshot_formula_per_rank": "sum(unique scale/derived allocation bytes + required unchanged-body witnesses)",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "5–15 s + 8S / (0.5 GiB/s)；S<=64 MiB 时约5–16 s",
+        "basis": "假设有效拷贝/校验0.5 GiB/s、最多8S字节工作量；必须实测校准"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "22.wrong_row",
@@ -609,18 +1259,41 @@
       "target": "RoPE cos/sin输入",
       "primitive": "index.wrong_row",
       "b2_implementation": "position+1的真实cos/sin缓存行",
-      "b3_fixed_parameters": "offset=4095; donor=(position+offset)%actual_cache_rows",
-      "b3_scope": "全部16层有效lookup行",
-      "expected_effect": "位置编码明显偏离",
-      "semantic_relation": "错读真实缓存行，不直接改token",
+      "b3_fixed_parameters": "cache_donor=(position+4095)%proven_cache_rows",
+      "b3_scope": "FA.tail(4) 所有实际 RoPE lookup 行",
+      "expected_effect": "位置编码偏移",
+      "semantic_relation": "仍错读真实 cos/sin 缓存行；缓存边界先证明",
       "source_paths": [
         "fault_injection/sites/rope22.py"
       ],
-      "short_request_limit": "实际缓存范围必须证明；不越界",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/rope22.py": "7b1c2f32f79efda1a0d69e32334c3e24a16cb41f79e00e6cf99e1ca0f8ad0d8c"
-      }
+      },
+      "b3_name": "b3.row22.position_row_swap",
+      "library_coverage": [
+        {
+          "row": 22,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "偏移1 → 4095；不依赖全16层覆盖",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "39.output_proxy",
@@ -629,18 +1302,41 @@
       "target": "投影输出",
       "primitive": "special.inf",
       "b2_implementation": "每真实投影一个输出cell写+Inf",
-      "b3_fixed_parameters": "value=+Inf",
-      "b3_scope": "所有304个审定投影有效输出元素",
-      "expected_effect": "非有限logits/回答异常",
-      "semantic_relation": "现象代理，不声称原生累加器溢出",
+      "b3_fixed_parameters": "指定整个末有效 token 行写 +Inf",
+      "b3_scope": "最后一个审定 decoder 投影的真实输出",
+      "expected_effect": "非有限 logits",
+      "semantic_relation": "溢出现象代理；不声称改了底层累加器",
       "source_paths": [
         "fault_injection/sites/projection39.py"
       ],
-      "short_request_limit": "必须先保证非有限结果不会导致API/引擎退出",
+      "short_request_limit": "API须结构化报告非有限，服务继续可 clean；HTTP崩溃不算通过",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/projection39.py": "9d3eff116dbd6a3190f16af9449fd43363da0a72d805bd321ca7b3a7d209c836"
-      }
+      },
+      "b3_name": "b3.row23.nonfinite_projection",
+      "library_coverage": [
+        {
+          "row": 23,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "一个cell → 一个站点整末行；不污染全模型304站点",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row24_exponential_noise",
@@ -649,18 +1345,41 @@
       "target": "采样噪声q",
       "primitive": "numeric.scale",
       "b2_implementation": "真实q的奇数词表列×2后probs.div_(q)",
-      "b3_fixed_parameters": "odd_vocab_columns_gain=65536; even=1",
-      "b3_scope": "原采样器全部有效行的奇数词表噪声",
-      "expected_effect": "改变随机采样选择",
-      "semantic_relation": "概率未改，改变竞争噪声，不硬写token",
+      "b3_fixed_parameters": "真实指数噪声q：奇数词表列×65536，偶数列×1",
+      "b3_scope": "真实 sampler 的本请求有效行；采样概率保持原值",
+      "expected_effect": "随机选择改变",
+      "semantic_relation": "只改变 q/probs 竞争噪声，不硬写 token",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/external_sampling.py"
       ],
-      "short_request_limit": "temperature>0；配对独立RNG流；贪心采样不适用",
+      "short_request_limit": "temperature>0；基线/故障同seed，同原采样RNG状态；不能用贪心验证",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/external_sampling.py": "ff0156323037e1284061ef9ef4a850c42202a662d58349079a9f28263fd0e312"
-      }
+      },
+      "b3_name": "b3.row24.sampling_noise_bias",
+      "library_coverage": [
+        {
+          "row": 24,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "q gain2 → 65536；随机采样触发不变",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "26.fia_destination",
@@ -669,38 +1388,88 @@
       "target": "live residual目标",
       "primitive": "index.copy_from_live",
       "b2_implementation": "实际FIA输出复制到末行64个residual元素",
-      "b3_fixed_parameters": "copy_width=min(source_width,target_width)",
-      "b3_scope": "全部合法实际行/可映射通道",
-      "expected_effect": "残差被错误结果覆盖",
-      "semantic_relation": "FIA目的内容代理，不宣称原生指针错写",
+      "b3_fixed_parameters": "FIA输出覆盖合法 residual 的整个末有效行",
+      "b3_scope": "FA.tail(2) 的真实 output→residual 目的区",
+      "expected_effect": "残差目的内容错写",
+      "semantic_relation": "内容/目的区域代理；不写任意地址",
       "source_paths": [
         "fault_injection/sites/native_fia26.py"
       ],
-      "short_request_limit": "不允许in-place未审消费者；预算和Native边界不放宽",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/native_fia26.py": "25d80c030feafc849392c56c334103e02b557cb31e99d62de99f79a54666f6f2"
-      }
+      },
+      "b3_name": "b3.row26.attention_destination",
+      "library_coverage": [
+        {
+          "row": 26,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "64元素 → 两层整末行",
+      "resource_class": "L",
+      "snapshot_formula_per_rank": "sum(source/destination lease byte ranges, deduplicated)",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；调用期快照/Native租约成本另测",
+        "basis": "按真实租约物理区间计；不是零内存声明"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "28.fia.query_partition_proxy",
       "b2_reviewed_target_count": 16,
       "b2_evidence_l3_sha256": "489a5a6b5f891a2eebdbc41fe6ca5518ec2b7eb004203f6382240f00934d322a",
       "target": "Attention query分区",
-      "primitive": "index.partition",
+      "primitive": "numeric.denominator_proxy",
       "b2_implementation": "真实FIA按query32分区合法重算",
-      "b3_fixed_parameters": "query_tile=32",
-      "b3_scope": "全部16层合法prefill query分区",
-      "expected_effect": "可能仅产生微小舍入差",
-      "semantic_relation": "保持弱效果代理，不宣称denominator_replay已实现",
+      "b3_fixed_parameters": "denominator multiplicity=64；numerator保持；FIA原输出/64（数学效果代理）",
+      "b3_scope": "FA.tail(2) 的末有效 prefill query 全 head 输出、原 gated o_proj 消费者",
+      "expected_effect": "Attention输出显著衰减",
+      "semantic_relation": "在同一 Attention 输出位置复现 N/(64D)；明确没有修改 Native 内部分母，不称原生 tiling 重放",
       "source_paths": [
         "fault_injection/sites/fia28_query_partition.py"
       ],
-      "short_request_limit": "不能承诺短回答改变；原库行分母重复机制仍不由此实现",
+      "short_request_limit": "fresh causal prefill；原FIA→gated o_proj关联必须证明",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/fia28_query_partition.py": "079b6a1f21a9fbf6582773afaa1fd1e8559dec4803a4124b68eb458cdaefcc1e"
-      }
+      },
+      "b3_name": "b3.row28.attention_denominator_proxy",
+      "library_coverage": [
+        {
+          "row": 28,
+          "type": "phenomenon"
+        },
+        {
+          "row": 35,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "合法query32弱分区代理 → 64倍分母效果代理；新路径尚未实现",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "18.variance_over4",
@@ -709,18 +1478,41 @@
       "target": "RMSNorm输出",
       "primitive": "numeric.scale",
       "b2_implementation": "全Norm输出×0.5的均方高估代理",
-      "b3_fixed_parameters": "mean_square_multiplier=4; gain=0.5",
-      "b3_scope": "全部161站点有效输出",
-      "expected_effect": "Norm幅值变化",
-      "semantic_relation": "均方代理；epsilon非精确重算",
+      "b3_fixed_parameters": "均方高估64倍的幅值代理：gain=1/8",
+      "b3_scope": "最后4个 decoder 层的 input/post-attention RMSNorm 输出",
+      "expected_effect": "Norm输出变小，短回答变化",
+      "semantic_relation": "方差/均方代理；epsilon 不声称精确重算",
       "source_paths": [
         "fault_injection/sites/norm18_variance.py"
       ],
-      "short_request_limit": "本来已全范围；不把4改为64",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/norm18_variance.py": "bac56bc8f285aeff9168a469cc9c5457fdfc8466864475060b91096d9588a0b3"
-      }
+      },
+      "b3_name": "b3.row30.norm_variance_over",
+      "library_coverage": [
+        {
+          "row": 30,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "4倍 → 64倍；不通过追加NaN增强",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "18.variance_under4",
@@ -729,40 +1521,86 @@
       "target": "RMSNorm输出",
       "primitive": "numeric.scale",
       "b2_implementation": "全Norm输出×2的均方低估代理",
-      "b3_fixed_parameters": "mean_square_multiplier=0.25; gain=2",
-      "b3_scope": "全部161站点有效输出",
-      "expected_effect": "放大Norm，可能退化",
-      "semantic_relation": "均方代理；epsilon非精确重算",
+      "b3_fixed_parameters": "均方低估到1/64的幅值代理：gain=8",
+      "b3_scope": "最后4个 decoder 层的 input/post-attention RMSNorm 输出",
+      "expected_effect": "Norm幅值偏大，短回答变化",
+      "semantic_relation": "保持低估方向；与普通输出缩放分别解释",
       "source_paths": [
         "fault_injection/sites/norm18_variance.py"
       ],
-      "short_request_limit": "不把under4变成任意增益",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/norm18_variance.py": "bac56bc8f285aeff9168a469cc9c5457fdfc8466864475060b91096d9588a0b3"
-      }
+      },
+      "b3_name": "b3.row30.norm_variance_under",
+      "library_coverage": [
+        {
+          "row": 30,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "1/4 → 1/64",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "31.scale_transfer_break",
       "b2_reviewed_target_count": 1,
       "b2_evidence_l3_sha256": "334209373da4d82887b39f6d5686e4679455724907ce3f54787dc61662c37a96",
       "target": "真实QMM尺度实参",
-      "primitive": "index.stale_donor",
+      "primitive": "numeric.scale",
       "b2_implementation": "pertoken_stale；兼容前次scale捐献者",
-      "b3_fixed_parameters": "mode=pertoken_stale; donor=previous_compatible_call",
-      "b3_scope": "全部源码审定QMM路径，有真实同形状donor才命中",
-      "expected_effect": "scale传递错位",
-      "semantic_relation": "不补造scale；冷启动无donor记不适用",
+      "b3_fixed_parameters": "已产出的实际 pertoken_scale 在传给QMM时 ldexp(scale,-8)",
+      "b3_scope": "FA.tail(4).o_proj：最后四个 full-attention 层的 o_proj，全部有效 token 行/通道的 producer→QMM scale 实参",
+      "expected_effect": "scale 传递的数值编码失真",
+      "semantic_relation": "旧陈旧donor变体改为固定指数编码错误；位置仍是scale传参，不合成历史donor",
       "source_paths": [
         "fault_injection/engines/quant_path31.py",
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py"
       ],
-      "short_request_limit": "同scale donor可能无变化",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/engines/quant_path31.py": "94656aa9b007e1d858fb5944567ff29cec996bec5f89540b2c78578cd40cb049",
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py": "39d092fc451d28b25b66d3af28d2fd9e1dee150511b9b373c7316ddd29e536ac"
-      }
+      },
+      "b3_name": "b3.row31.scale_transfer_corruption",
+      "library_coverage": [
+        {
+          "row": 31,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "陈旧donor可能同值 → 传输指数固定错8位（数值/256）",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "31.dequant_requant_path",
@@ -771,20 +1609,43 @@
       "target": "QMM输出重重量化",
       "primitive": "precision.requant",
       "b2_implementation": "错误使用input_scale重量化输出，strength=1",
-      "b3_fixed_parameters": "scale_source=input_scale; strength=1/64",
-      "b3_scope": "全部审定QMM输出元素",
-      "expected_effect": "饱和/精度损失",
-      "semantic_relation": "错误量化路径，不改为输出常数",
+      "b3_fixed_parameters": "错误 input_scale/256 用作输出重重量化的scale；INT8 clamp",
+      "b3_scope": "FA.tail(2).o_proj：最后两个 full-attention 层的 o_proj，按层号数值排序；每个真实矩阵全体元素的真实QMM输出",
+      "expected_effect": "饱和和精度损失",
+      "semantic_relation": "保持错误重量化路径；不改为常数输出",
       "source_paths": [
         "fault_injection/engines/quant_path31.py",
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py"
       ],
-      "short_request_limit": "设备原生重算代价需测，不能承诺无额外算子",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/engines/quant_path31.py": "94656aa9b007e1d858fb5944567ff29cec996bec5f89540b2c78578cd40cb049",
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/quant31_config.py": "39d092fc451d28b25b66d3af28d2fd9e1dee150511b9b373c7316ddd29e536ac"
-      }
+      },
+      "b3_name": "b3.row31.requant_path",
+      "library_coverage": [
+        {
+          "row": 31,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "错误尺度strength1 → 1/256",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "32.conv3d_input_e4m3range_fakequant",
@@ -793,20 +1654,43 @@
       "target": "视觉Conv3d输入",
       "primitive": "precision.fakequant",
       "b2_implementation": "absmax/448均匀对称fakequant，非真实fp8",
-      "b3_fixed_parameters": "range=448; nearest_even",
-      "b3_scope": "全部真实视觉输入",
-      "expected_effect": "视觉量化误差",
-      "semantic_relation": "保留e4m3range的均匀假量化标签，不声称E4M3真实转换",
+      "b3_fixed_parameters": "输入per-tensor signed INT2；scale=absmax/16，round/clamp",
+      "b3_scope": "真实视觉 patch Conv3d 唯一站点；图像产生的全部有效元素；几何不变的输入",
+      "expected_effect": "视觉输入粗量化和饱和",
+      "semantic_relation": "仍是低精度现象代理；新名不含E4M3，不声称真实FP8",
       "source_paths": [
         "fault_injection/engines/approved_quant_variants.py",
         "fault_injection/sites/conv_precision.py"
       ],
-      "short_request_limit": "需要图片；已全范围，可能只有logits变化",
+      "short_request_limit": "图片、视觉塔",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/engines/approved_quant_variants.py": "e5fa763af399394a77f5a0255affe6952a790250c76e40010ae65d83d64fa491",
         "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69"
-      }
+      },
+      "b3_name": "b3.row32.visual_input_quant",
+      "library_coverage": [
+        {
+          "row": 32,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "448级均匀量化 → 3个量化码＋1/16范围",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.conv3d_internal_recompute",
@@ -815,20 +1699,43 @@
       "target": "视觉Conv3d内部计算",
       "primitive": "precision.cast",
       "b2_implementation": "当前factory同compute_fp16重算",
-      "b3_fixed_parameters": "dtype=fp16; original_geometry",
-      "b3_scope": "全部真实视觉Conv3d计算",
-      "expected_effect": "视觉舍入变化",
-      "semantic_relation": "现象代理，不能声称复现原硬件融合",
+      "b3_fixed_parameters": "operands 转FP16再截至0位尾数；原Conv3d几何和返回dtype",
+      "b3_scope": "真实视觉 patch Conv3d 唯一站点；图像产生的全部有效元素；几何不变的内部计算操作数",
+      "expected_effect": "视觉内部精度误差",
+      "semantic_relation": "与库行16复用同一数学原语，但库行/证据关联明确；不称原硬件融合",
       "source_paths": [
         "fault_injection/sites/conv_precision.py",
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py"
       ],
-      "short_request_limit": "与compute_downcast实现重合，独立库行仍共享一次证据；不新增伪机制",
+      "short_request_limit": "图片、视觉塔",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/site_factories.py": "74fd699cdee65da69b961046e31c52d117ea03948a8a63aa860c3ffe8fa1c0df"
-      }
+      },
+      "b3_name": "b3.row32.visual_compute_precision",
+      "library_coverage": [
+        {
+          "row": 32,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "单纯FP16 → k=0操作数",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row37_rounding_trunc",
@@ -837,20 +1744,43 @@
       "target": "激活重量化舍入",
       "primitive": "precision.round",
       "b2_implementation": "动态量化处trunc替换nearest_even",
-      "b3_fixed_parameters": "round=trunc; scale=actual",
-      "b3_scope": "全部304个QMM前真实元素",
-      "expected_effect": "舍入偏差积累",
-      "semantic_relation": "舍入模式差异；不加额外数值噪声",
+      "b3_fixed_parameters": "真实per-token scale×64，floor替换nearest_even；INT8 clamp",
+      "b3_scope": "FA.tail(4).o_proj：最后四个 full-attention 层的 o_proj，全部有效 token 行/通道的激活重量化",
+      "expected_effect": "粗格点上的定向舍入偏差",
+      "semantic_relation": "舍入类别和量化位置不变；验收另作同scale nearest_even对照，量化增强不能冒充舍入因果",
       "source_paths": [
         "fault_injection/sites/activation_quant.py",
         "fault_injection/engines/activation_quant.py"
       ],
-      "short_request_limit": "本来已全量；整数输入可能无变化",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/activation_quant.py": "cdef51b663bf8f9105a14ad2a1045786ebdb5e5026d4ea81baa2e886892b52b7",
         "fault_injection/engines/activation_quant.py": "d082cf8642c01f714068a360fb641d98291b6230a6d349b81c2493525fd86def"
-      }
+      },
+      "b3_name": "b3.row37.rounding_bias",
+      "library_coverage": [
+        {
+          "row": 37,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "trunc/原scale → floor/64倍格点；不增加输出噪声",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row38_entry_int8",
@@ -859,20 +1789,43 @@
       "target": "通信输入缓冲",
       "primitive": "precision.quantize",
       "b2_implementation": "entry真实入口per_tensor INT8量化反量化",
-      "b3_fixed_parameters": "bits=8; scale=absmax/127; nearest_even",
-      "b3_scope": "同一TP2组全部已审浮点通信输入、同序collective",
-      "expected_effect": "概率变化或回答差异",
-      "semantic_relation": "entry为入口代理；hccl为原生缓冲变体，不能混合身份",
+      "b3_fixed_parameters": "per-tensor signed INT2 {-1,0,1}；scale=absmax；nearest_even",
+      "b3_scope": "最后一个经组上下文审查的通信位置；所有参与rank相同调用序列，完整当前缓冲",
+      "expected_effect": "通信数据精度丢失，短回答变化",
+      "semantic_relation": "入口代理/Native真实缓冲分别登记；保持collective类型、组、dtype、count和异步寿命",
       "source_paths": [
         "fault_injection/sites/collective38.py",
         "fault_injection/engines/collective_quant_error.py"
       ],
-      "short_request_limit": "名字int8不改int4；短4–8先做开发试点，旧16-token证据不替代",
+      "short_request_limit": "TP2真实组；4/8 token检查强效果，16 token旧通信条件另留补充；rank必须齐全",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/collective38.py": "94a195e1b2535860def4cedf9fec8f7f307362006471783c7f24a7f5fd598b4b",
         "fault_injection/engines/collective_quant_error.py": "0d37f6122516a94bd8922a2dce4b3be255ab23899f52b30f7ecd7d75203c993b"
-      }
+      },
+      "b3_name": "b3.row38.communication_quant.entry",
+      "library_coverage": [
+        {
+          "row": 38,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "INT8 → INT2；锁定一个通信站点，不改collective参与者",
+      "resource_class": "L",
+      "snapshot_formula_per_rank": "sum(live asynchronous communication buffer lease bytes)",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；调用期快照/Native租约成本另测",
+        "basis": "按真实租约物理区间计；不是零内存声明"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row38_hccl_int8",
@@ -881,20 +1834,43 @@
       "target": "通信输入缓冲",
       "primitive": "precision.quantize",
       "b2_implementation": "hccl真实入口per_tensor INT8量化反量化",
-      "b3_fixed_parameters": "bits=8; scale=absmax/127; nearest_even",
-      "b3_scope": "同一TP2组全部已审浮点通信输入、同序collective",
-      "expected_effect": "概率变化或回答差异",
-      "semantic_relation": "entry为入口代理；hccl为原生缓冲变体，不能混合身份",
+      "b3_fixed_parameters": "per-tensor signed INT2 {-1,0,1}；scale=absmax；nearest_even",
+      "b3_scope": "最后一个经组上下文审查的通信位置；所有参与rank相同调用序列，完整当前缓冲",
+      "expected_effect": "通信数据精度丢失，短回答变化",
+      "semantic_relation": "入口代理/Native真实缓冲分别登记；保持collective类型、组、dtype、count和异步寿命",
       "source_paths": [
         "fault_injection/sites/collective38_native.py",
         "fault_injection/engines/collective_quant_error.py"
       ],
-      "short_request_limit": "名字int8不改int4；短4–8先做开发试点，旧16-token证据不替代",
+      "short_request_limit": "TP2真实组；4/8 token检查强效果，16 token旧通信条件另留补充；rank必须齐全",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/collective38_native.py": "cecce73ee4766e3083d64a36899cdea1f761667e859c8c07a660b92a90f778b1",
         "fault_injection/engines/collective_quant_error.py": "0d37f6122516a94bd8922a2dce4b3be255ab23899f52b30f7ecd7d75203c993b"
-      }
+      },
+      "b3_name": "b3.row38.communication_quant.native",
+      "library_coverage": [
+        {
+          "row": 38,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "INT8 → INT2；锁定一个通信站点，不改collective参与者",
+      "resource_class": "L",
+      "snapshot_formula_per_rank": "sum(live asynchronous communication buffer lease bytes)",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；调用期快照/Native租约成本另测",
+        "basis": "按真实租约物理区间计；不是零内存声明"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "39.matmul_range",
@@ -903,20 +1879,43 @@
       "target": "投影K累加范围",
       "primitive": "index.partial_reduction",
       "b2_implementation": "末有效行一个cell遗漏最后1/4 K累加",
-      "b3_fixed_parameters": "included_K=max(1,K//64)",
-      "b3_scope": "全部176个审定投影的合法输出cell",
-      "expected_effect": "漏累加导致幅值/回答异常",
-      "semantic_relation": "累加范围错误代理，不是NaN位翻转",
+      "b3_fixed_parameters": "included_K=max(1,K//64)，bias一次；固定保留前段K",
+      "b3_scope": "最后一个审定局部分片投影，末有效行全部输出列",
+      "expected_effect": "漏累加导致输出异常",
+      "semantic_relation": "保留K范围错误类别；不是纯增益/位翻转",
       "source_paths": [
         "fault_injection/sites/matmul39.py",
         "fault_injection/engines/matmul_range.py"
       ],
-      "short_request_limit": "全矩阵重算成本需测，保持bias和scale语义",
+      "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/matmul39.py": "dce87129507af3c7153d910204a847767ef6c5273600e4e7d0959022fc79fcb7",
         "fault_injection/engines/matmul_range.py": "b616b365535ca7820ca2d24d69a4987726e27d266623b43c6794cdd4c55d4884"
-      }
+      },
+      "b3_name": "b3.row39.accumulation_range",
+      "library_coverage": [
+        {
+          "row": 39,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "遗漏1/4 K单cell → 只留1/64 K整末行",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row40_in_block",
@@ -925,18 +1924,41 @@
       "target": "请求所属KV的K/V",
       "primitive": "index.misdirect_write",
       "b2_implementation": "末有效slot写向同请求历史in_blockslot，源保留旧字节",
-      "b3_fixed_parameters": "mode=in_block; one_disjoint_pair_per_available_owned_block",
-      "b3_scope": "16层内已证明归属、互不重叠的源目的对",
-      "expected_effect": "旧KV/错写污染，可能非有限",
-      "semantic_relation": "保留真实错写和旧源，不能制造其他请求页面",
+      "b3_fixed_parameters": "每次新写slot将完整K/V重定向到最早合法旧slot，源槽保留旧字节；一次一个不重叠源目的对",
+      "b3_scope": "FA.tail(2) 的本请求页面；同块内",
+      "expected_effect": "旧K/V和错写传播，可出现非有限 logits",
+      "semantic_relation": "请求所有权和代际不变；目标后续被合法写入时以新写入为准",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py"
       ],
-      "short_request_limit": "cross_block需要两块真实页；不能覆盖后续合法写入；重复页/预算不足不适用",
+      "short_request_limit": "本请求存在合法历史目的槽；4/8为输出长度，输入可跨页",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py": "766be1fad12784ba63717c583a1683f17f0a4e2c4cb2560a7680d5edcdb17be0"
-      }
+      },
+      "b3_name": "b3.row40.kv_misdirect.in_block",
+      "library_coverage": [
+        {
+          "row": 40,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "仅末有效slot → 每个新写slot整K/V；仍限同请求2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 layers * deduplicated source/destination slots * local_KV_heads * head_dim * element_size * 2(K/V)",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "external.row40_cross_block",
@@ -945,38 +1967,84 @@
       "target": "请求所属KV的K/V",
       "primitive": "index.misdirect_write",
       "b2_implementation": "末有效slot写向同请求历史cross_blockslot，源保留旧字节",
-      "b3_fixed_parameters": "mode=cross_block; one_disjoint_pair_per_available_owned_block",
-      "b3_scope": "16层内已证明归属、互不重叠的源目的对",
-      "expected_effect": "旧KV/错写污染，可能非有限",
-      "semantic_relation": "保留真实错写和旧源，不能制造其他请求页面",
+      "b3_fixed_parameters": "每次新写slot将完整K/V重定向到最早合法旧slot，源槽保留旧字节；一次一个不重叠源目的对",
+      "b3_scope": "FA.tail(2) 的本请求页面；两个实际已分配不同块",
+      "expected_effect": "旧K/V和错写传播，可出现非有限 logits",
+      "semantic_relation": "请求所有权和代际不变；目标后续被合法写入时以新写入为准",
       "source_paths": [
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py"
       ],
-      "short_request_limit": "cross_block需要两块真实页；不能覆盖后续合法写入；重复页/预算不足不适用",
+      "short_request_limit": "本请求存在合法历史目的槽及两块页面；4/8为输出长度，输入可跨页",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/kv_misdirect_provider.py": "766be1fad12784ba63717c583a1683f17f0a4e2c4cb2560a7680d5edcdb17be0"
-      }
+      },
+      "b3_name": "b3.row40.kv_misdirect.cross_block",
+      "library_coverage": [
+        {
+          "row": 40,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "仅末有效slot → 每个新写slot整K/V；仍限同请求2层",
+      "resource_class": "K",
+      "snapshot_formula_per_rank": "2 layers * deduplicated source/destination slots * local_KV_heads * head_dim * element_size * 2(K/V)",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；inject只预留/启用，首个请求的快照成本另计",
+        "basis": "请求期按已分配槽增长；每个请求末回收，不把成本藏在inject指标"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "41.tail_column",
       "b2_reviewed_target_count": 16,
       "b2_evidence_l3_sha256": "45d89d447e9cecbc5d7352d58cd6ee48580323f9442564c2432890aa6a9e8171",
       "target": "KV value尾列",
-      "primitive": "special.native_opcode5",
+      "primitive": "special.native_opcode",
       "b2_implementation": "真实当前slot每head最后2列，Native opcode5",
-      "b3_fixed_parameters": "native_opcode=5; last_columns=2",
-      "b3_scope": "16层所有符合已审decode条件的当前请求slot每head尾2列",
-      "expected_effect": "尾部KV污染及输出异常",
-      "semantic_relation": "尾列语义保留，不扩大为整cache破坏",
+      "b3_fixed_parameters": "Native opcode5；每head最后32列（head_dim<32写前拒绝）",
+      "b3_scope": "FA.tail(2) 的真实当前decode slot、V尾列；当次消费者完成即恢复",
+      "expected_effect": "KV尾部污染，短回答或数值异常",
+      "semantic_relation": "仍为尾列污染；复用已审opcode语义，不把5臆测成某个数值",
       "source_paths": [
         "fault_injection/sites/native_kv41.py"
       ],
-      "short_request_limit": "仅已有Native支持范围；不把opcode5未经源码核实写成某特定数值",
+      "short_request_limit": "真实paged decode，不以prefill代替；Native能覆盖声明indices",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/native_kv41.py": "9f9323fd10b54892aaad4eb339e445a00188cb5ab188357fd592c2de8f18e66c"
-      }
+      },
+      "b3_name": "b3.row41.kv_tail_corruption",
+      "library_coverage": [
+        {
+          "row": 41,
+          "type": "phenomenon"
+        }
+      ],
+      "strengthening": "尾2列 → 尾32列；不扩大整cache",
+      "resource_class": "L",
+      "snapshot_formula_per_rank": "2 layers * local_KV_heads * head_dim * element_size（Native若租整slot则按整slot）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 64,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；调用期快照/Native租约成本另测",
+        "basis": "按真实租约物理区间计；不是零内存声明"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "20.operator_input_precision_transform.bits4",
@@ -985,20 +2053,43 @@
       "target": "视觉Conv3d操作数",
       "primitive": "precision.quantize",
       "b2_implementation": "真实输入/权重4bit对称fakequant",
-      "b3_fixed_parameters": "bits=4; nearest_even",
-      "b3_scope": "全部真实视觉Conv3d输入/权重",
-      "expected_effect": "视觉描述/数值变化",
-      "semantic_relation": "保留明确命名位宽/格式",
+      "b3_fixed_parameters": "signed INT2 {-1,0,1}；per-tensor scale=absmax/16；输入和权重分别算 scale，round/clamp",
+      "b3_scope": "真实视觉 patch Conv3d 唯一站点；图像产生的全部有效元素；几何不变的输入和权重",
+      "expected_effect": "严重低位宽量化与饱和",
+      "semantic_relation": "Conv3d 操作数降精度；三个旧位宽档映射同一新固定配方，旧身份不互认",
       "source_paths": [
         "fault_injection/sites/conv_precision.py",
         "fault_injection/engines/precision_transforms.py"
       ],
-      "short_request_limit": "需要图片；已全范围，不能换成更低格式冒充原变体",
+      "short_request_limit": "图片、视觉塔",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
         "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
-      }
+      },
+      "b3_name": "b3.row20.visual_operand_quant",
+      "library_coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "旧8/4/2位档统一为2位＋1/16范围，不再保留强弱档",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "20.operator_input_precision_transform.bits2",
@@ -1007,20 +2098,43 @@
       "target": "视觉Conv3d操作数",
       "primitive": "precision.quantize",
       "b2_implementation": "真实输入/权重2bit对称fakequant",
-      "b3_fixed_parameters": "bits=2; nearest_even",
-      "b3_scope": "全部真实视觉Conv3d输入/权重",
-      "expected_effect": "视觉描述/数值变化",
-      "semantic_relation": "保留明确命名位宽/格式",
+      "b3_fixed_parameters": "signed INT2 {-1,0,1}；per-tensor scale=absmax/16；输入和权重分别算 scale，round/clamp",
+      "b3_scope": "真实视觉 patch Conv3d 唯一站点；图像产生的全部有效元素；几何不变的输入和权重",
+      "expected_effect": "严重低位宽量化与饱和",
+      "semantic_relation": "Conv3d 操作数降精度；三个旧位宽档映射同一新固定配方，旧身份不互认",
       "source_paths": [
         "fault_injection/sites/conv_precision.py",
         "fault_injection/engines/precision_transforms.py"
       ],
-      "short_request_limit": "需要图片；已全范围，不能换成更低格式冒充原变体",
+      "short_request_limit": "图片、视觉塔",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
         "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
-      }
+      },
+      "b3_name": "b3.row20.visual_operand_quant",
+      "library_coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "旧8/4/2位档统一为2位＋1/16范围，不再保留强弱档",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     },
     {
       "mechanism": "20.operator_input_precision_transform.to_fp16",
@@ -1029,20 +2143,56 @@
       "target": "视觉Conv3d操作数",
       "primitive": "precision.cast",
       "b2_implementation": "真实输入/权重FP16计算",
-      "b3_fixed_parameters": "dtype=fp16",
-      "b3_scope": "全部真实视觉Conv3d输入/权重",
-      "expected_effect": "视觉描述/数值变化",
-      "semantic_relation": "保留明确命名位宽/格式",
+      "b3_fixed_parameters": "operands 转FP16，再截至0位尾数；原算子几何",
+      "b3_scope": "真实视觉 patch Conv3d 唯一站点；图像产生的全部有效元素；几何不变的输入/权重/偏置",
+      "expected_effect": "视觉计算降精度",
+      "semantic_relation": "同操作数位置，和uniform quant配方分开；不再保留弱FP16档",
       "source_paths": [
         "fault_injection/sites/conv_precision.py",
         "fault_injection/engines/precision_transforms.py"
       ],
-      "short_request_limit": "需要图片；已全范围，不能换成更低格式冒充原变体",
+      "short_request_limit": "图片、视觉塔",
       "status": "DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED",
       "source_sha256": {
         "fault_injection/sites/conv_precision.py": "a05ba5099c7f14cdc9c8d8e86f417a59acef1d3c8aaaf414ce30e88571817f69",
         "fault_injection/engines/precision_transforms.py": "02796a76f05b22663377f5979d2b5f470a62c71fc3668b09efb44c58b93bf8f4"
-      }
+      },
+      "b3_name": "b3.row20.visual_operand_cast",
+      "library_coverage": [
+        {
+          "row": 20,
+          "type": "reuse"
+        }
+      ],
+      "strengthening": "FP16 → FP16 + k=0",
+      "resource_class": "E",
+      "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
+      "snapshot_bytes_per_rank": null,
+      "snapshot_status": "PREFLIGHT_CENSUS_REQUIRED",
+      "inject_estimate_measured": false,
+      "resource_budget_per_rank": {
+        "snapshot_cap_mib": 0,
+        "workspace_cap_mib": 256,
+        "inject_seconds": "2–10 s；一次控制协调与安装预算，无权重拷贝",
+        "basis": "控制耗时为待验证工程预算；算子/请求耗时另测"
+      },
+      "measured_inject_seconds": null,
+      "scope_policy": "先测本表固定范围；不满足强效果时clean后另生成修订recipe SHA，按scope-policy.md离线调整；运行中不自增范围",
+      "recipe_revision": "review-r2",
+      "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE"
     }
-  ]
+  ],
+  "schema": "dcat.b3.recipe_design.v2",
+  "design_revision": "review-r2",
+  "authority_attachment": "6befd6c3-78e3-433d-8015-c68a51ffee6b/已粘贴的文本.txt",
+  "b2_mapping_count": 49,
+  "proposed_b3_recipe_count": 47,
+  "approved": [
+    "dual_startup_modes",
+    "fast_path_design",
+    "strong_parameter_rename_direction",
+    "bounded_fixed_scope"
+  ],
+  "implementation_authorized": false,
+  "npu_authorized": false
 }
