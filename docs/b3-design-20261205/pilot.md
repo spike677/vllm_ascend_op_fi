@@ -1,42 +1,36 @@
-# B.3 四项试点：修订后待审阅
+# B.3 五项日常模式试点
 
-2026-12-05，依据附件 `6befd6c3`。四个代表项不变，按“18 → 3 → 2 → 14”依次验证瞬态和持久路径。新名字用于B.3，B.2名字只作对照。
+负责人附件 `33edddb3-33e7-4f64-abd9-563f35b99f45` 批准直接实现、CPU 后做 A2。截图线程已在 2026-12-05 22:20 停服，双 rank 审计归零、控制器退出、隔离撤销。B.2 原件和发布版本不变。
 
-## 开始条件
-
-修订改写表确认 → 原语/接线实现及CPU门禁 → 无设备安装与目标/资源预检 → 通知负责人 → 当前截图完成clean/审计，负责人明确释放卡2/5 → A2窗口。设计和CPU工作不操作截图服务。窗口≤3小时，启动前/home≥10GiB；原件记SHA，窗口结束撤销本任务隔离。
-
-| 库行 / 历史代表 | B.3新名字与参数 | 固定范围 | 快照/预计inject |
+| 顺序 | 新名 | 固定配方 | 实际目标 |
 |---|---|---|---|
-| 18 / 18.api_half | `b3.row18.norm_output`，gain=1/256 | 末4个decoder层的input/post-attention Norm，共8处，全部有效输出 | 私有替换快照0；工作区上限256MiB/rank；控制预算2–10s |
-| 3 / mantissa3 | `b3.row3.activation_precision`，BF16尾数k=0、toward_zero | 末4层SwiGLU输出全部有效行/通道 | 同上 |
-| 2 / faulty_requant | `b3.row2.weight_requant`，INT8权重+96后饱和 | 末2个full-attention o_proj；写入一次 | 物理快照含派生副本，先预算≤64MiB/rank；5–15s+8S/(0.5GiB/s) |
-| 14 / int8_token_post | `b3.row14.key_integer_quant.token_post`，INT4、scale=post_absmax/7/16，nearest_even | 末2层full-attention新写K，全部本地head/通道 | 2*T*Hkv*D*element_size为逻辑下界；实际物理快照≤64MiB/rank；inject预算2–10s，请求内成本另计 |
+| 1 | b3.row18.norm_output | BF16 ×256 | 全部文本 Norm，包含 fused Q/K；预计161，以双rank现场 census 核对 |
+| 2 | b3.row3.activation_precision | BF16尾数截断到0位 | 全部64个文本SwiGLU输出 |
+| 3 | b3.row2.weight_requant | INT8 +96饱和 | 最后两个full-attention o_proj的完整权重 |
+| 4 | b3.row14.key_integer_quant.token_post | signed INT4，token post-RoPE absmax/7/16，nearest-even | 最后两个full-attention的新K |
+| 5 | b3.row23.nonfinite_projection | 最后有效token整行+Inf | 全部真实文本量化投影输出 |
 
-这些是未测预算。选择器必须解析成实际模块/分配清单并记SHA；超预算先报告。row14不再受旧INT8一步误差界约束，按新的确定量化函数逐元素核对，单列饱和/非饱和误差。其pre/post来源、请求所有权和恢复协议均不改变。
+实现位于 `experiments/b3_pilot_20261205/`，是隔离开发候选，不是发布的 dcat 产品入口。五项试点不授予49项资格。完整验收模式、正式CLI接线及其余配方在负责人审查试点后继续。
 
-## 每个代表项的单轮业务流程
+## 路径与恢复
 
-1. 锁定同prompt、tokenizer、seed、temperature、模型和实际目标。先做一次无注入业务基线，生成8 token；其前4 token作4-token故障请求的共同前缀对照。若API的停止条件/长度控制会改变前缀，记录此差别，先修对照工具，不悄悄加入三轮基线。
-2. 做一次原4题的测评baseline阶段并保存，然后关闭测评观察器。业务基线和NLL测评baseline是两个用途；测评请求单独计数/计时，不能藏在“基线一次”内。测评工具必要的自由生成/teacher-forcing调用按其命令清单列明，不重复三套。
-3. `dcat inject <B.3新名>`，测评关闭。先发4 token故障请求一次，再发8 token故障请求一次，分别保存回答、token、logits有限性和延迟。不得把同一响应裁剪成两个“实际请求”。
-4. 开启测评，运行一次 `validation4` 故障测量，记录ΔNLL/PPL数据和测量请求数/耗时；完成后停采集。此阶段不计入daily裸请求吞吐。
-5. clean并计时；发一次8 token恢复请求，对比无注入8 token基线的输出和完整logits/hidden原件（必要的观测开销列入验证列）；完成测评report和全部rank审计。故障测量 `FAULT_COMPLETE` 不是最终通过。
+- 原语分数值、精度、位级、特殊值。CPU参考不进入NPU前向。
+- inject只解析所选配方。普通瞬态使用私有返回值，不暂停调度；专用API串行锁和同步collective RPC保证在模型步骤之外安装/移除hook。每个rank固定前向边界核对序列、请求与owner；C状态在Worker端阻止下一次execute_model。
+- 计数在设备上累计，hook不调用cpu/item/tolist/synchronize。query/clean在控制边界读取。消费者按实际算子输入存储关联，不从token数量推断。
+- 权重只在启用时改写一次，关闭时对原物理分配恢复，校验包括NZ填充。禁止在身份变化的分配上恢复旧字节。
+- 本轮KV只允许专用串行API、prefix cache关闭。控制操作等待所有请求完成，再暂停调度。为选中层的实际K缓存分配保留完整字节快照（每rank合计最多64MiB）；前向只变换新K并交给原生writer，污染由后续token正常读取。clean时已无存活请求，恢复已空闲缓存并逐字节核对。该实现不覆盖并发请求或prefix复用，后续通用页面协议仍需单独实现。
+- 部分rank启用失败时只回滚本owner；未启用的rank返回无事可做。恢复不明时保留本宿主的调度暂停，API readiness不可用，Worker隔离后续计算。
+- 23及可能溢出的18使用真实logits非有限计数。只有同参数基线有限、请求关联正确、两rank有注入证据，才返回合法JSON的NONFINITE_RESULT；choices为空，不伪造答案。原始异常和未归因非有限不算通过。
 
-每项业务请求总数为基线1 + 故障2 + 恢复1；测评的baseline/fault/report各只执行一套原4题，按实际请求账本另列数量，不伪称总共4次推理。先用原4题，8题扩展测量本轮不做。测评关闭时轻量效果证据不能开启原来逐QMM CPU参考，详细中间张量只在验收路径取得。
+## 完成标准与顺序
 
-## 记录和通过标准
+1. CPU：数学参考、布局负例、owner、恢复、部分rank回滚、C阻止计算、API响应格式。
+2. 同镜像无设备：独立源码包导入、CPU测试、实际vLLM启动参数检查。记录源码清单SHA。
+3. A2窗口前：/home >=10GiB；卡2/5可用；只在本任务窗口内隔离已授权占卡任务，单窗口<=3小时；结束撤销隔离，原件保留。
+4. 启动TP2 Qwen3.8 W8A8、eager、prefix关闭、max_num_seqs=1；初始化后只读核对五项真实目标，先发基线请求。
+5. 每项依次：4/8token基线 → inject计时 → 测量关闭的4/8token请求及吞吐 → 测量开启的同请求及吞吐 → 固定前缀参考token的NLL/PPL → clean计时 → 4/8token恢复逐位对照和双rank审计。
+6. 通过需要短请求回答变化或已证明的非有限结果，加恢复精确和服务继续可用。只改变截断前缀不冒充语义错误；NLL/PPL仅补充。不达标先扩合法层数，再改同类别参数，每次生成新recipe SHA，保留失败原件。
+7. 比较B.2截图观察值：row2 inject约160秒、row3约100秒、fault约0.3token/s；新旧配方和范围不同，表中标明，不能称同配方性能提升。
+8. 五项结果提交负责人审查，获准后才全面铺开。不修改B.2标签、ZIP、LATEST或截图原件。
 
-- 配方/模式/安装SHA、每rank目标路径、物理快照字节、预留及峰值工作区、真实消费者、八计数、恢复和资源归零。
-- 两列耗时：测评关闭的inject、TTFT、4/8 token总时间/实际输出token数、decode吞吐、clean；测评开启时的请求、阶段和总耗时。短样本只报告观察值，不下统计吞吐结论。
-- 实际回答变化或注入导致的非有限logits；完整恢复、无引擎退出、拒绝后普通业务可继续。仅NLL/PPL非零不算强效果通过。
-- 非有限应有结构化结果，health/后续正常请求成功；概率JSON序列化崩溃不作成功证据。只出现思考前缀/格式差异时，原样记录，不写成答案错误。
-- B.2对照来自对应代表项的现有原件，注明旧配方和不同的作用范围。缺对照就标缺，不把row11的约14分钟测评当作row3基准，不占截图卡补跑。
-
-此次简化单轮用于筛选，不能据一次4/8请求宣称“稳定”。配方通过筛选后，在最终acceptance阶段用相同固定配方、两个owner和独立重开确认可重复性，并完成新登记。四项结果提交负责人后再开展49条映射的完整实现与验收。
-
-## 失败与补强
-
-先定位未命中、消费者缺口、数学误差或恢复缺陷。接线正确但短回答相同时，完成clean、保留原件，再按 [范围策略](scope-policy.md) 修订强参数/固定范围并生成新recipe SHA；不能只以“未达强效果”结束任务，也不能运行中自加范围。恢复失败按C隔离，停止该窗口后续项；能完整恢复的独立项可继续筛选。
-
-同时保留CPU与专项负例：位/格式数学参考、两模式同值、非目标字节不变、单rank拒绝、写入中途失败、页复用拒绝、foreign pause不恢复、身份变化失效、计数/租约清零。真实NPU负例安排在各代表项的安全控制边界，不为简化业务请求删去恢复验证。
+状态和断点：[pilot-state.json](pilot-state.json)。尚无A2通过结论。

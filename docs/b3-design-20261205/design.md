@@ -1,6 +1,8 @@
-# B.3 原语、双运行模式与快速路径设计（模式已同意，配方待审阅）
+> 当前执行以 [五项试点](pilot.md) 为准。负责人 33edddb3 已批准实现及卡位释放后的 A2 验证；下文历史设计中的待审阅状态已撤销。47 配方仅五项进入本轮试点，其余不扩展。
 
-负责人附件6befd6c3已同意两种模式和快速路径。本稿仍是接口和实现计划；新配方、固定范围和预算见修订后的 variants.md / scope-policy.md，待审阅后进入试点。现有 B.2 继续运行，下述配置尚未上线。
+# B.3 原语、双运行模式与快速路径设计（五项日常模式试点已批准）
+
+负责人附件6befd6c3已同意两种模式和快速路径。本稿仍是接口和实现计划；新配方、固定范围和预算见修订后的 variants.md / scope-policy.md，负责人已批准五项试点。B.2 截图服务已正常停止，发布版本不变。
 
 ## 1. 同一故障实现，两种启动模式
 
@@ -23,7 +25,7 @@
 
 ## 2. 共享原语接口
 
-建议新增模块边界（尚未写实现）：`primitives/numeric.py`、`bits.py`、`precision.py`、`indexing.py`、`structure.py`；上层 `recipes` 承接49条B.2映射（相同整数位宽档拟去重为47个新名字）；`targets` 仅解析真实模块/区域；`lifetimes` 管理权重、KV和瞬态对象；`observers` 分 daily 计数与 acceptance 取证。原语不读owner、不找模块、不调RPC、不决定资格。
+建议新增模块边界（尚未写实现）：`primitives/numeric.py`、`bits.py`、`precision.py`、`indexing.py`、`structure.py`；上层 `recipes` 承接49条B.2映射（相同整数位宽档已批准去重为47个新名字）；`targets` 仅解析真实模块/区域；`lifetimes` 管理权重、KV和瞬态对象；`observers` 分 daily 计数与 acceptance 取证。原语不读owner、不找模块、不调RPC、不决定资格。
 
 概念签名：`apply(tensor, frozen_recipe, selection, stream) -> replacement, DeviceCounters`。原始dtype、shape和device明确；是否原地修改由目标/生命周期层决定，不由原语私自更改。CPU参考是测试实现，不在daily前向调用。所有参数写入配方SHA，无用户强度档位或任意表达式入口。
 

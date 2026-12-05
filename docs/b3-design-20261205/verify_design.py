@@ -18,8 +18,8 @@ def verify():
     assert len(proposed) == 49
     assert len({r['mechanism'] for r in proposed}) == 49
     assert {r['mechanism'] for r in proposed} == {r['mechanism'] for r in baseline}
-    assert proposed_doc['implementation_authorized'] is False
-    assert proposed_doc['npu_authorized'] is False
+    assert proposed_doc['implementation_authorized'] is True
+    assert proposed_doc['npu_authorized'] is True
     required = ('target', 'primitive', 'b2_implementation', 'b3_fixed_parameters',
                 'b3_scope', 'expected_effect', 'semantic_relation', 'short_request_limit',
                 'b3_name', 'library_coverage', 'strengthening', 'resource_budget_per_rank',
@@ -28,7 +28,7 @@ def verify():
     recipes = {}
     for row in proposed:
         assert all(row[key] for key in required), row['mechanism']
-        assert row['status'] == 'DESIGN_ONLY_NOT_IMPLEMENTED_OR_VALIDATED'
+        assert row['status'] == 'APPROVED_DESIGN_PILOT_PREPARATION_NO_DEVICE_VALIDATION'
         assert re.fullmatch(r'b3\.row\d+\.[a-z_]+(?:\.[a-z_]+)?', row['b3_name']), row['b3_name']
         assert not re.search(r'half|mantissa\d|int\d|fp\d|variance_.*\d|bits\d', row['b3_name'])
         assert row['snapshot_bytes_per_rank'] is None
