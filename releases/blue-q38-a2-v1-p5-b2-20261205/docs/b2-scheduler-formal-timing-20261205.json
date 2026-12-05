@@ -1,0 +1,169 @@
+{
+  "status": "OBSERVED_TIMING_NOT_A_CONTROLLED_PERFORMANCE_BENCHMARK",
+  "root": ".codex-tmp\\b2\\scheduler-formal-originals\\replay",
+  "configured_items": 36,
+  "vllm_start_to_ready_seconds": 192.09715131577104,
+  "configure_seconds": 128.33019400713965,
+  "host_start_to_ready_seconds": 270.4086751937866,
+  "host_ready_clock": "ready.json original filesystem mtime versus UTC phase log",
+  "first_list": {
+    "seconds": 1.0655262768268585,
+    "exit_code": 0,
+    "items": 36
+  },
+  "second_list": {
+    "seconds": 1.0654003848321736,
+    "exit_code": 0,
+    "items": 36
+  },
+  "representatives": {
+    "18.api_half": {
+      "commands": [
+        {
+          "label": "show",
+          "exit_code": 0,
+          "seconds": 0.22368367994204164
+        },
+        {
+          "label": "baseline",
+          "exit_code": 0,
+          "seconds": 12.864955349825323
+        },
+        {
+          "label": "pre-inject-audit",
+          "exit_code": 0,
+          "seconds": 0.645070084836334
+        },
+        {
+          "label": "inject",
+          "exit_code": 0,
+          "seconds": 103.34285302693024
+        },
+        {
+          "label": "fault",
+          "exit_code": 0,
+          "seconds": 36.78362468909472
+        },
+        {
+          "label": "query",
+          "exit_code": 0,
+          "seconds": 0.1712573729455471
+        },
+        {
+          "label": "clean",
+          "exit_code": 0,
+          "seconds": 21.432435929775238
+        },
+        {
+          "label": "health",
+          "exit_code": 0,
+          "seconds": 14.282890093047172
+        },
+        {
+          "label": "post-measurement-audit",
+          "exit_code": 0,
+          "seconds": 0.6886533880606294
+        }
+      ],
+      "source_run_sha256": "ea5aa6c2a5deb00ed494ecc74c71790f8063b7231312018bd4efa7fb609f4958"
+    },
+    "external.row14_int8_token_post": {
+      "commands": [
+        {
+          "label": "show",
+          "exit_code": 0,
+          "seconds": 0.2027521338313818
+        },
+        {
+          "label": "baseline",
+          "exit_code": 0,
+          "seconds": 36.82049807580188
+        },
+        {
+          "label": "pre-inject-audit",
+          "exit_code": 0,
+          "seconds": 0.6709811468608677
+        },
+        {
+          "label": "inject",
+          "exit_code": 0,
+          "seconds": 141.79862430179492
+        },
+        {
+          "label": "repeat-inject",
+          "exit_code": 4,
+          "seconds": 0.2581016602925956
+        },
+        {
+          "label": "fault",
+          "exit_code": 0,
+          "seconds": 126.80861852597445
+        },
+        {
+          "label": "query",
+          "exit_code": 0,
+          "seconds": 6.6877811551094055
+        },
+        {
+          "label": "clean",
+          "exit_code": 0,
+          "seconds": 27.740132221020758
+        },
+        {
+          "label": "health",
+          "exit_code": 0,
+          "seconds": 39.60992977023125
+        },
+        {
+          "label": "post-measurement-audit",
+          "exit_code": 0,
+          "seconds": 0.6412567826919258
+        }
+      ],
+      "source_run_sha256": "49b7c7b194dda90a70ca0651947a84c149067daeecbdd2d4a81f40c69615f578"
+    }
+  },
+  "capability_rpc_count": 10,
+  "capability_rpc_seconds": 274.53800921794027,
+  "r4_comparison": {
+    "profile": "text_1024_tokens4",
+    "configured_items": 1,
+    "commands": [
+      {
+        "label": "inject",
+        "returncode": 0,
+        "error": null,
+        "seconds": 54.84119974891655,
+        "stdout_sha256": "1a07c3e03d7a035386ba78b03d99dfcd5ce42ad59d0693d1fb8df6a3a9053347",
+        "stderr_sha256": "3fc510ba4a292dda9055053f4b1c67d4aaa14d2636665a229dfdc1abd430e673"
+      },
+      {
+        "label": "query",
+        "returncode": 0,
+        "error": null,
+        "seconds": 0.2105700469110161,
+        "stdout_sha256": "bac02d7563a1293edd2000e32ef21362a364eb12773306dae079e4c82971a952",
+        "stderr_sha256": "a9adf82c2cc62540f6ed33e118f5c9dae1945b9bc8cf50922b8177a8d8e5ae63"
+      },
+      {
+        "label": "clean",
+        "returncode": 0,
+        "error": null,
+        "seconds": 20.14381432486698,
+        "stdout_sha256": "afdd3f28a66f62a6663cd474daac5dfcd0685d8b3e9796c384880c838e92d355",
+        "stderr_sha256": "f4aab9b1bba2e54410738aafa06562955df97b7b9640172ce8f19f8342d4b032"
+      }
+    ],
+    "configure_seconds": null,
+    "list_first_seconds": null,
+    "list_second_seconds": null,
+    "reason": "r4 original did not separately time configure/list; one mechanism versus B.2 36, and r4 inject/clean include recovery canaries. No unmeasured speedup ratio.",
+    "original_run_sha256": "7e3cb66291be249a99edcb7c830b3847a552c94f14e3920938ab6bbd30781179"
+  },
+  "prior_b2_diagnostic": {
+    "configure_seconds": 130.98522125883028,
+    "list_tool_timeout_seconds": 300,
+    "list_success": false,
+    "source_archive_sha256": "c3812c29db859f770a6a6559dfd2eba3d30add8053e2dba7f3f1f27b529b327b"
+  }
+}

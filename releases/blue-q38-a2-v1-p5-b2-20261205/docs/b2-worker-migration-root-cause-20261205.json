@@ -1,0 +1,72 @@
+{
+  "classification": "A_TOOL_ENGINECORE_KV_NOTICE_PLUGIN_NOT_DECLARED",
+  "candidate": "023cc5a3f6247fb20dead660543d9eacd92a0d17",
+  "conclusion": "The third Worker migration package and 23:33 host fallback package both omitted the EngineCore general-plugin entry point while bypassing deployment policy initialization. Calling kv_engine.register only from Worker extension does not initialize the separate EngineCore process. Logs reach the same missing request/page notice dependency through different guards.",
+  "fallback_assessment": "FALLBACK_TRIGGERED_EARLY_BY_TOOL_FAILURE",
+  "product_changed": false,
+  "worker_migration_feasibility": "NOT_YET_PROVEN; REQUIRES_ONE_PLUGIN_ENABLED_TRIAL",
+  "cases": [
+    {
+      "package": "row14-window-3",
+      "input_archive_sha256": "9e37e85aecc0d436f71fac14edaa0452a19053686de64a4c1deba5c804b6d342",
+      "source_commit": "023cc5a3f6247fb20dead660543d9eacd92a0d17",
+      "entrypoint_files": {},
+      "deployment_policy_env_enabled": false,
+      "kv_notice_env_enabled": true,
+      "worker_extension_calls_register": true,
+      "logs": {
+        "vllm.log": {
+          "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-p5-b2-business-20261204\\.codex-tmp\\b2\\row14-window-3-originals\\replay\\vllm.log",
+          "sha256": "9d451b3402e7bae99339649ad0c2a66a082098aac76d82e44426b3f66f163562"
+        },
+        "summary.json": {
+          "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-p5-b2-business-20261204\\.codex-tmp\\b2\\row14-window-3-originals\\replay\\summary.json",
+          "sha256": "3d149995dac41e6990c39739d061fca60aa5f4710ca159f64b34c8547454fa5d"
+        }
+      },
+      "original_archive_sha256": "23ffe4280f3409713df54aa796404760b0dd5befe7d04b4a0f8dab740f4f9441"
+    },
+    {
+      "package": "row14-host-metrics",
+      "input_archive_sha256": "3446c9343469d611f605b79256abdc63d31c91295e73f65134189961e6ddc838",
+      "source_commit": "e91dd95e276f6552d6baf9499576d37b639b2407",
+      "entrypoint_files": {},
+      "deployment_policy_env_enabled": false,
+      "kv_notice_env_enabled": true,
+      "worker_extension_calls_register": true,
+      "logs": {
+        "vllm.log": {
+          "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-p5-b2-business-20261204\\.codex-tmp\\b2\\row14-host-metrics-originals\\replay\\vllm.log",
+          "sha256": "a89971cd010c577356eb15e2f4bc93255efadd49c9e7572c58d5bd440d7f6e62"
+        },
+        "summary.json": {
+          "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-p5-b2-business-20261204\\.codex-tmp\\b2\\row14-host-metrics-originals\\replay\\summary.json",
+          "sha256": "0b1b4908044c64c57826fdfb8cb2f2dc7f11ff1ea3d4afc800695d2761d3903f"
+        }
+      },
+      "original_archive_sha256": "da850dbd45f5829feae62fce16212f66dd74e0086fd1008d010b4e7e572eadbe"
+    },
+    {
+      "package": "row14-engine-plugin",
+      "input_archive_sha256": "784f6f9ef2f33f8bd0cfe0d13e8845e7f986e5b42312e31c8365ff74d7bdef07",
+      "source_commit": "e91dd95e276f6552d6baf9499576d37b639b2407",
+      "entrypoint_files": {
+        "validation/dcat_page_probe-0.0.0.dist-info/entry_points.txt": "[vllm.general_plugins]\ndcat_page_probe = demoncat.runtime.vllm_ascend.worker_extension.qwen38.kv_engine:register\n"
+      },
+      "deployment_policy_env_enabled": false,
+      "kv_notice_env_enabled": true,
+      "worker_extension_calls_register": true,
+      "logs": {
+        "vllm.log": {
+          "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-p5-b2-business-20261204\\.codex-tmp\\b2\\row14-engine-plugin-originals\\replay\\vllm.log",
+          "sha256": "3614a33cc35dfb274f87bf6c94972a3c51ba4afeed87658a6c72c26b9e47bbfd"
+        },
+        "summary.json": {
+          "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-p5-b2-business-20261204\\.codex-tmp\\b2\\row14-engine-plugin-originals\\replay\\summary.json",
+          "sha256": "9e7463b85245aa217face774749764334df95764d126cd3e149e6c80b1d8587c"
+        }
+      },
+      "original_archive_sha256": "d8228b18b2bbc2d057f6fc9597fcb55a3ae268106ff022f7b936add9da85c0d5"
+    }
+  ]
+}

@@ -1,0 +1,1377 @@
+# UTF-8 DemonCATPFI PRODUCT_REGISTERED
+
+[ m65787465726e616c2e726f77325f6661756c74795f72657175616e74 ]
+desc = formal product registration
+mechanism = external.row2_faulty_requant
+fault_class = W.quant
+variant = row2_faulty_requant
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 968599dc6daad72e2be4e86051c8e16793db4de79a453564ed12101c146bfaaa
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f77325f706172616d5f70657274757262 ]
+desc = formal product registration
+mechanism = external.row2_param_perturb
+fault_class = W.perturb
+variant = row2_param_perturb
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = e2f4fe69feaefc0e0b7d467d594743c925592244bdd85dda8b4152c34f012a26
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+# not exported: 3.act_fn_output_fp16_round
+
+[ m332e6163745f666e5f6f75747075745f6d616e7469737361335f726f756e64 ]
+desc = formal product registration
+mechanism = 3.act_fn_output_mantissa3_round
+fault_class = A.precision
+variant = act_fn_output_mantissa3_round
+aliases = external.row3_mantissa3_round
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = f3992626d8798ddf8df05292b106b60c0aed01e630b9053772500d8190f7714b
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {"mantissa_bits":3,"rounding":"nearest_even"}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f77365f726f70655f636c697034303936 ]
+desc = formal product registration
+mechanism = external.row6_rope_clip4096
+fault_class = I.address
+variant = row6_rope_clip4096
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_8192_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = db55ef4b61bddbc59fa0220c4355bb7c291c67e16c61a346b903b3b08bcac4bb
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e6d6f64756c655f696e7075745f6761696e ]
+desc = formal product registration
+mechanism = external.module_input_gain
+fault_class = A.perturb
+variant = module_input_gain
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 46f4edfb21b26993f40f085aab5905bf6ad1ddc47e5eb7b08e8e06b6435cf6d2
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e6d6c705f6f75747075745f726f7773 ]
+desc = formal product registration
+mechanism = external.mlp_output_rows
+fault_class = O.perturb
+variant = mlp_output_rows
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 10086c137f22117abeea88cd24c52850129b1b7473e1e70ae0841a00cdbc1d2b
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e7175616e745f726573756c745f73617475726174696f6e ]
+desc = formal product registration
+mechanism = external.quant_result_saturation
+fault_class = A.quant
+variant = quant_result_saturation
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = dc27c979c8bbc598e64a08d4e5aae30254e36a3ebef6d00c6de2c31b1765c5db
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m7175616e742e62617463685f7368617265645f7363616c65 ]
+desc = formal product registration
+mechanism = quant.batch_shared_scale
+fault_class = A.quant
+variant = batch_shared_scale
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_batch8_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = fe79cb0aa4db2974c27e9d129f4413f85ac7fdb07fa8298feb6f65d1395ef832
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m31302e716d6d5f706572746f6b656e5f7363616c655f6761696e ]
+desc = formal product registration
+mechanism = 10.qmm_pertoken_scale_gain
+fault_class = A.quant
+variant = qmm_pertoken_scale_gain
+aliases = external.quant_argument_rowscale
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 49004a1418708f8938e10c4783975e656dffbf2d6532d092adf1aa05020f668c
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {"pertoken_scale_gain":2.0}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m31312e6661756c74795f72657175616e745f68616c66 ]
+desc = formal product registration
+mechanism = 11.faulty_requant_half
+fault_class = A.quant
+variant = faulty_requant_half
+aliases = external.row11_faulty_requant
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = e0b68531e4c949ac24c55eaf001424a49b31272239c96db8871470ecb8021b31
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {"input_gain":0.5,"qmin":-127,"qmax":127,"minimum_scale":1e-12}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731325f6c6d5f686561645f776569676874 ]
+desc = formal product registration
+mechanism = external.row12_lm_head_weight
+fault_class = W.perturb
+variant = row12_lm_head_weight
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = fbacafbec2d16444850fa58d8bcec56fbdc4efc4b035aa2c2dd224f517d55a3b
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731345f696e74385f746f6b656e5f706f7374 ]
+desc = formal product registration
+mechanism = external.row14_int8_token_post
+fault_class = K.precision
+variant = row14_int8_token_post
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 38dc4ffb1d6e33447c75262c177ddc4602bd8d58a7f650b5a584ea7b2c8b4b63
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731345f696e74385f686561645f706f7374 ]
+desc = formal product registration
+mechanism = external.row14_int8_head_post
+fault_class = K.precision
+variant = row14_int8_head_post
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = e296b5c51a2c00de2af6d090167e95762c1f537c1ff9f6c93e1463ac255dbf23
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731345f6670385f746f6b656e5f706f7374 ]
+desc = formal product registration
+mechanism = external.row14_fp8_token_post
+fault_class = K.precision
+variant = row14_fp8_token_post
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 19f1cca540b8bcd56972a6ad7d643f0a959a6304cd6140e28c9c3ab130298571
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731345f6670385f686561645f706f7374 ]
+desc = formal product registration
+mechanism = external.row14_fp8_head_post
+fault_class = K.precision
+variant = row14_fp8_head_post
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = ee07e4be9bd5cc99648644dffafb18d1a1af2b0bbe1f68c4c2d4a18d84a5764c
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731345f696e74385f746f6b656e5f7072655f73617475726174696e67 ]
+desc = formal product registration
+mechanism = external.row14_int8_token_pre_saturating
+fault_class = K.precision
+variant = row14_int8_token_pre_saturating
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 0ba2c5bfa1deaa4cadfbab07b84fb219579cdadc0e07a6ed17189fd2d6e7494d
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731345f696e74385f686561645f7072655f73617475726174696e67 ]
+desc = formal product registration
+mechanism = external.row14_int8_head_pre_saturating
+fault_class = K.precision
+variant = row14_int8_head_pre_saturating
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 23433c3b81ad456dfbd6466bcc4e551002028dda9d69b392be3469c5c1b256b3
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731345f6670385f746f6b656e5f7072655f73617475726174696e67 ]
+desc = formal product registration
+mechanism = external.row14_fp8_token_pre_saturating
+fault_class = K.precision
+variant = row14_fp8_token_pre_saturating
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 4f705b55d10a3b55a8ef8ea41bc63b0b263e855c72bca3d34ca20ce4c63841d1
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731345f6670385f686561645f7072655f73617475726174696e67 ]
+desc = formal product registration
+mechanism = external.row14_fp8_head_pre_saturating
+fault_class = K.precision
+variant = row14_fp8_head_pre_saturating
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 2cc1a686e9c683923d84a4845a9069c111b4f9df6f1caaba8315b2a1a63fe86d
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m31352e616c6961735f646574616368 ]
+desc = formal product registration
+mechanism = 15.alias_detach
+fault_class = M.storage
+variant = alias_detach
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 771b14e8d5fc1021fe8cb8c66d36de76915bf42c5e3062d65c366020c648fbe3
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e636f6e7633645f636f6d707574655f646f776e63617374 ]
+desc = formal product registration
+mechanism = external.conv3d_compute_downcast
+fault_class = O.precision
+variant = conv3d_compute_downcast
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 33ad507aa29fb206a3f020ee04739aef9fdfcd8e395408a38f3ca7dc478178a4
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m31372e7370617469616c5f70616464696e67 ]
+desc = formal product registration
+mechanism = 17.spatial_padding
+fault_class = O.param
+variant = spatial_padding
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = ecaf0726d084666a4d61873eea72909bdf40c3d38686aa58bbb94baa0a1a8c34
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e636f6e7633645f6f75747075745f6761696e ]
+desc = formal product registration
+mechanism = external.conv3d_output_gain
+fault_class = O.perturb
+variant = conv3d_output_gain
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 70a5ac41cf6ba5fdfbe8c9329d07af58afefd00ddf00c9391d4b953c0298616d
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m31382e6170695f68616c66 ]
+desc = formal product registration
+mechanism = 18.api_half
+fault_class = A.perturb
+variant = api_half
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 91d3d8015eb56009458794cc43636370edbcf8c32a1112075a43171a58ab76a9
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7731395f626631365f726576657273655f73706c69746b ]
+desc = formal product registration
+mechanism = external.row19_bf16_reverse_splitk
+fault_class = O.accumulate
+variant = row19_bf16_reverse_splitk
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = e99cbd85afee8723a9ad99edb90d4eef90e8b491738ea3c60c32374c1fc6aa8e
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m32302e6275666665725f73756273746974757465 ]
+desc = formal product registration
+mechanism = 20.buffer_substitute
+fault_class = M.storage
+variant = buffer_substitute
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 625940f4a2bf36bc6ddeabaa72db90042735c43f030073d254c3452f60c39655
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m32302e6f70657261746f725f696e7075745f707265636973696f6e5f7472616e73666f726d ]
+desc = formal product registration
+mechanism = 20.operator_input_precision_transform
+fault_class = A.precision
+variant = operator_input_precision_transform
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 6ca625ff0bf97b7671fb1cbbd2715225943f80d4dc5637bb2717256e65b9857a
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7732315f706172616d5f70657274757262 ]
+desc = formal product registration
+mechanism = external.row21_param_perturb
+fault_class = W.perturb
+variant = row21_param_perturb
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = df540bd5a73a10c3c179a5fa136a621866c97dbd332662469bc83121768c1b1d
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m32322e77726f6e675f726f77 ]
+desc = formal product registration
+mechanism = 22.wrong_row
+fault_class = I.address
+variant = wrong_row
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 3daef4ebaa55d3217619bfe60875fb797a84096bd9f9ac8d75fe2cc4678ac8e5
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m33392e6f75747075745f70726f7879 ]
+desc = formal product registration
+mechanism = 39.output_proxy
+fault_class = O.perturb
+variant = output_proxy
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = ed6230b46c55fc3f019ff4ffb884fd7378074c40b066f9290a3e5fdaefa7d4c3
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7732345f6578706f6e656e7469616c5f6e6f697365 ]
+desc = formal product registration
+mechanism = external.row24_exponential_noise
+fault_class = R.perturb
+variant = row24_exponential_noise
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = b13186463d7b50c22275e7b122241851b541a969a2168eed955e2023457bb96c
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m32362e6669615f64657374696e6174696f6e ]
+desc = formal product registration
+mechanism = 26.fia_destination
+fault_class = M.storage
+variant = fia_destination
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = f88acf38ad0c090af7e7fc744bc3c985ccac243a95e874612719105aab972e08
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m32382e6669612e71756572795f706172746974696f6e5f70726f7879 ]
+desc = formal product registration
+mechanism = 28.fia.query_partition_proxy
+fault_class = O.accumulate
+variant = fia.query_partition_proxy
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 1b0da860e5a44c5efe1f1e51591e40aed9dd03c71a861614e9dc4fb68807c0ab
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m31382e76617269616e63655f6f76657234 ]
+desc = formal product registration
+mechanism = 18.variance_over4
+fault_class = A.perturb
+variant = variance_over4
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 3b0640299ce0b04ae684363a207c6252d5324e4213a7b08116b8cc5b7724eb1c
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m31382e76617269616e63655f756e64657234 ]
+desc = formal product registration
+mechanism = 18.variance_under4
+fault_class = A.perturb
+variant = variance_under4
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 8075357d9a41757a2b988436b4a196c2f8e5bd35ee4bdc4c67acca9d671a6bb5
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m33312e7363616c655f7472616e736665725f627265616b ]
+desc = formal product registration
+mechanism = 31.scale_transfer_break
+fault_class = A.quant
+variant = scale_transfer_break
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = fc255842838e0107a65d9d45204c50b2082f4430ced6015141b332ec72fed7ec
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m33312e64657175616e745f72657175616e745f70617468 ]
+desc = formal product registration
+mechanism = 31.dequant_requant_path
+fault_class = A.quant
+variant = dequant_requant_path
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = aeaee5802998cc7f8b37a3d4767d3ce897cdcc4288c3512b6b61f5df8f5d8421
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m33322e636f6e7633645f696e7075745f65346d3372616e67655f66616b657175616e74 ]
+desc = formal product registration
+mechanism = 32.conv3d_input_e4m3range_fakequant
+fault_class = A.precision
+variant = conv3d_input_e4m3range_fakequant
+aliases = external.conv3d_input_cast
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 3e16026a17cf5a69dfeed69f1fe39173dd4f2fac15ba84caa9a0f28d6d211bb5
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {"symmetric_bound":448,"scale":"per_tensor_absmax/448"}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e636f6e7633645f696e7465726e616c5f7265636f6d70757465 ]
+desc = formal product registration
+mechanism = external.conv3d_internal_recompute
+fault_class = O.precision
+variant = conv3d_internal_recompute
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 3d2dbc48ff721269b9249a3e1c6afb2fe8590324e6abb06113596cd9c78b6d8a
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7733375f726f756e64696e675f7472756e63 ]
+desc = formal product registration
+mechanism = external.row37_rounding_trunc
+fault_class = A.quant
+variant = row37_rounding_trunc
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 22be4c09197ee61a8aa07b430bd859c96281178e5c5180a922730717e015487a
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7733385f656e7472795f696e7438 ]
+desc = formal product registration
+mechanism = external.row38_entry_int8
+fault_class = C.comm
+variant = row38_entry_int8
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens16 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 21052b324e98cbe890fa2c334d7602c2f53e627924f30108fdcf54956a2852d4
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7733385f6863636c5f696e7438 ]
+desc = formal product registration
+mechanism = external.row38_hccl_int8
+fault_class = C.comm
+variant = row38_hccl_int8
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens16 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = 714b509878afe93cf4595c271d250df531c6d20360c2e5a3a0d04b66bbbd4612
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m33392e6d61746d756c5f72616e6765 ]
+desc = formal product registration
+mechanism = 39.matmul_range
+fault_class = O.accumulate
+variant = matmul_range
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = b915307446aa8d68bad5c6e85da762a9449efbdc9bdc36f6fdb5893df13d2255
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7734305f696e5f626c6f636b ]
+desc = formal product registration
+mechanism = external.row40_in_block
+fault_class = K.address
+variant = row40_in_block
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = da677a349eab9ac25aa53589a34381a7ada3d83a80bd98a8d72ca6a23cb9719a
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m65787465726e616c2e726f7734305f63726f73735f626c6f636b ]
+desc = formal product registration
+mechanism = external.row40_cross_block
+fault_class = K.address
+variant = row40_cross_block
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = c93b4ee1a9b68c6220ece17eb95b3eb1bbf946ed4db66d6254297887b45007ea
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m34312e7461696c5f636f6c756d6e ]
+desc = formal product registration
+mechanism = 41.tail_column
+fault_class = K.storage
+variant = tail_column
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / text_1024_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = c02d26d2661f3872cd6ba2aed9be70bee648b7fb60054605adfb7db23b8f59d7
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m32302e6f70657261746f725f696e7075745f707265636973696f6e5f7472616e73666f726d2e6269747334 ]
+desc = formal product registration
+mechanism = 20.operator_input_precision_transform.bits4
+fault_class = A.precision
+variant = operator_input_precision_transform.bits4
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = d93a45044cda95c0b661f9b395e4ae546347f49b478cad7b04622cf075363827
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m32302e6f70657261746f725f696e7075745f707265636973696f6e5f7472616e73666f726d2e6269747332 ]
+desc = formal product registration
+mechanism = 20.operator_input_precision_transform.bits2
+fault_class = A.precision
+variant = operator_input_precision_transform.bits2
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = bcf100bf386a7286c3f8aee4a104d0bb78c3dd227ab0d1bf1f55c307e5f4818d
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m32302e6f70657261746f725f696e7075745f707265636973696f6e5f7472616e73666f726d2e746f5f66703136 ]
+desc = formal product registration
+mechanism = 20.operator_input_precision_transform.to_fp16
+fault_class = A.precision
+variant = operator_input_precision_transform.to_fp16
+aliases = 
+deployment_identity = Ascend910B4 / 0.26.0+empty / 9.1.0 / vision_deterministic_64_tokens4 / TP2
+deployment_mode = PRODUCT_REGISTERED
+l3_record_sha256 = b36a84a99b15510aafcc5e1bd58513b2affa2ace9b875eb5c49a6d323f9fb38e
+acceptance_only = false
+acceptance_status = FORMAL_PASS
+shell_quote = true
+params_json = {}
+socket_arg = 
+session_arg = 
+check_arg = 
+json_arg = 
+param_args = 
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #check_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+c = dcatpfi-registry enable $mechanism$ --check #socket_arg# #session_arg#
+
+[ m32 ]
+desc = 2 row alias
+mechanism = 2
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m33 ]
+desc = 3 row alias
+mechanism = 3
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m36 ]
+desc = 6 row alias
+mechanism = 6
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m37 ]
+desc = 7 row alias
+mechanism = 7
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m39 ]
+desc = 9 row alias
+mechanism = 9
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3130 ]
+desc = 10 row alias
+mechanism = 10
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3131 ]
+desc = 11 row alias
+mechanism = 11
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3132 ]
+desc = 12 row alias
+mechanism = 12
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3134 ]
+desc = 14 row alias
+mechanism = 14
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3135 ]
+desc = 15 row alias
+mechanism = 15
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3136 ]
+desc = 16 row alias
+mechanism = 16
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3137 ]
+desc = 17 row alias
+mechanism = 17
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3138 ]
+desc = 18 row alias
+mechanism = 18
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3139 ]
+desc = 19 row alias
+mechanism = 19
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3230 ]
+desc = 20 row alias
+mechanism = 20
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3231 ]
+desc = 21 row alias
+mechanism = 21
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3232 ]
+desc = 22 row alias
+mechanism = 22
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3233 ]
+desc = 23 row alias
+mechanism = 23
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3234 ]
+desc = 24 row alias
+mechanism = 24
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3236 ]
+desc = 26 row alias
+mechanism = 26
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3237 ]
+desc = 27 row alias
+mechanism = 27
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3238 ]
+desc = 28 row alias
+mechanism = 28
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3330 ]
+desc = 30 row alias
+mechanism = 30
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3331 ]
+desc = 31 row alias
+mechanism = 31
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3332 ]
+desc = 32 row alias
+mechanism = 32
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3335 ]
+desc = 35 row alias
+mechanism = 35
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3337 ]
+desc = 37 row alias
+mechanism = 37
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3338 ]
+desc = 38 row alias
+mechanism = 38
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3339 ]
+desc = 39 row alias
+mechanism = 39
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3430 ]
+desc = 40 row alias
+mechanism = 40
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
+
+[ m3431 ]
+desc = 41 row alias
+mechanism = 41
+row_only = true
++ = dcatpfi-registry enable $mechanism$ #socket_arg# #session_arg# #param_args#
+- = dcatpfi-registry disable $mechanism$ #socket_arg# #session_arg#
+? = dcatpfi-registry status $mechanism$ #socket_arg# #session_arg# #json_arg#
