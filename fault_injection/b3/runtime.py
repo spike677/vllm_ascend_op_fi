@@ -518,6 +518,15 @@ class Runtime:
                 actual_path = inspect.getsourcefile(actual)
                 result[-1]['actual_forward'] = dict(qualname=getattr(actual, '__qualname__', None),
                     source_path=actual_path, source_sha256=self._source_sha(actual_path))
+            if definition['kind']=='rope':
+                parent_name=site.rsplit('.',1)[0];parent=self.modules[parent_name]
+                parent_path=inspect.getsourcefile(parent.forward)
+                result[-1]['fused_parent']=dict(name=parent_name,
+                    forward_qualname=getattr(parent.forward,'__qualname__',None),
+                    source_path=parent_path,source_sha256=self._source_sha(parent_path))
+                cache=module.cos_sin_cache
+                result[-1]['rotary_cache']=dict(canonical_module=next(n for n,m in self.modules.items() if m is module),
+                    shape=list(cache.shape),dtype=str(cache.dtype),mutated=False)
             if definition['row'] == 14:
                 cache = getattr(module.impl, 'key_cache', None)
                 if cache is not None:

@@ -1,11 +1,11 @@
 # B.3 逐项任务表
 
-更新：2026-12-06T04:24:12+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15`；状态：READY。
-队列：RUNNING；当前项：b3.row38.communication_quant.entry。
-下一步：w15验证通信入口和Native HCCL；第6/22行调用点去重修复已通过CPU，待增量上传获准后用新候选实测。
+更新：2026-12-06T04:39:47+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15`；状态：WINDOW_CLOSED。
+队列：COMPLETED；当前项：b3.row38.communication_quant.native。
+下一步：收到增量上传授权后，用c13先完成Linux无设备安装，再重测受影响文本项、B8、8K和视觉；第17padding/26全行映射等负责人决定。07:30按任务表实际状态汇报，不自动冻结。
 
 47项库配方、20项通用能力、9项框架任务。状态直接来自 pilot-state.json；开发试点通过不等于最终身份登记。
-分类统计：{"library": {"代表项实测通过": 30, "CPU 通过": 2, "已实现": 13, "阻塞": 2}, "generic": {"代表项实测通过": 17, "已实现": 1, "CPU 通过": 2}, "framework": {"代表项实测通过": 6, "CPU 通过": 2, "已实现": 1}}。
+分类统计：{"library": {"代表项实测通过": 32, "CPU 通过": 2, "已实现": 11, "阻塞": 2}, "generic": {"代表项实测通过": 17, "已实现": 1, "CPU 通过": 2}, "framework": {"代表项实测通过": 6, "CPU 通过": 2, "已实现": 1}}。
 今晚不自动冻结、不打标签、不切LATEST。截图需要正式入口和演示资料就绪；当前 screenshot_ready 逐项记录。
 
 | 编号 | 新名 / B.2旧名 | 组 | 截图需要 | 状态 / 实现范围 | 实测结果 | 阻塞原因 | 证据 |
@@ -50,8 +50,8 @@
 | F38 | b3.row32.visual_input_quant<br>32.conv3d_input_e4m3range_fakequant | 视觉 | 是 | 已实现；真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | F39 | b3.row32.visual_compute_precision<br>external.conv3d_internal_recompute | 视觉 | 是 | 已实现；真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
 | F40 | b3.row37.rounding_bias<br>external.row37_rounding_trunc | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.271；clean=7.927；基线token/s=3.618；故障token/s=1.662 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
-| F41 | b3.row38.communication_quant.entry<br>external.row38_entry_int8 | 通信 | 是 | 已实现；真实TP组入口私有INT2、缺rank写前拒绝CPU；A2待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
-| F42 | b3.row38.communication_quant.native<br>external.row38_hccl_int8 | 通信 | 是 | 已实现；独立B3 HCCL C++ INT2源码与路由；未编译/未实机 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json) |
+| F41 | b3.row38.communication_quant.entry<br>external.row38_entry_int8 | 通信 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.934；clean=8.085；基线token/s=3.085；故障token/s=1.093 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w15-progress.json](a2-w15-progress.json)<br>[full-c04-w15-originals.json](full-c04-w15-originals.json) |
+| F42 | b3.row38.communication_quant.native<br>external.row38_hccl_int8 | 通信 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.933；clean=7.931；基线token/s=3.597；故障token/s=1.081 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w15-progress.json](a2-w15-progress.json)<br>[full-c04-w15-originals.json](full-c04-w15-originals.json) |
 | F43 | b3.row39.accumulation_range<br>39.matmul_range | 文本 | 是 | 已实现；仅已审本地列分片QMM，末行全部列、K/64、整数参考CPU；实机待测 | 16组回答变化；消费门禁未通过；恢复逐位一致、审计零 | in_proj_ba prefill消费证明不足；16组回答变化，恢复逐位一致、审计零；待修复复验 | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F44 | b3.row40.kv_misdirect.in_block<br>external.row40_in_block | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.275；clean=9.098；基线token/s=3.627 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F45 | b3.row40.kv_misdirect.cross_block<br>external.row40_cross_block | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.476；clean=9.102；基线token/s=2.542 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w14-progress.json](a2-w14-progress.json) |

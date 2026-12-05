@@ -1,5 +1,5 @@
 {
-  "stage": "FULL_CANDIDATE_A2_RUNNING",
+  "stage": "DEVELOPMENT_COMMUNICATION_PASSED_NEW_CANDIDATE_UPLOAD_PENDING",
   "authority_attachment": "2b171b8a-756c-4649-84c4-369e189e4b94",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -11,17 +11,17 @@
   ],
   "cpu_tests": 62,
   "a2_completed": false,
-  "card_release_confirmed": false,
+  "card_release_confirmed": true,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
     "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15",
-    "phase": "READY",
+    "phase": "WINDOW_CLOSED",
     "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
-    "queue_phase": "RUNNING",
-    "current_item": "b3.row38.communication_quant.entry"
+    "queue_phase": "COMPLETED",
+    "current_item": "b3.row38.communication_quant.native"
   },
   "published": false,
-  "updated_utc": "2026-12-05T20:24:12.066901+00:00",
+  "updated_utc": "2026-12-05T20:39:47.188603+00:00",
   "no_device": "C04_PASSED_ACTUAL_WORKER_IMPORT_IN_A2_PREFLIGHT",
   "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
   "remote_upload_authorized": false,
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "w15验证通信入口和Native HCCL；第6/22行调用点去重修复已通过CPU，待增量上传获准后用新候选实测。",
+  "next_step": "收到增量上传授权后，用c13先完成Linux无设备安装，再重测受影响文本项、B8、8K和视觉；第17padding/26全行映射等负责人决定。07:30按任务表实际状态汇报，不自动冻结。",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -1656,12 +1656,23 @@
       "group": "通信",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实TP组入口私有INT2、缺rank写前拒绝CPU；A2待测",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.934166027698666,
+        "clean_seconds": 8.085107735358179,
+        "inject_control_seconds": 0.0032774400897324085,
+        "clean_control_seconds": 0.0019126948900520802,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.0846025683317793,
+        "fault_tokens_per_second": 1.0930502694986215
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w15-progress.json",
+        "full-c04-w15-originals.json"
       ],
       "screenshot_ready": false,
       "id": "F41",
@@ -1670,7 +1681,20 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15/text-representatives-r1/b3_row38_communication_quant_entry/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      },
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15/text-representatives-r1/b3_row38_communication_quant_entry/review.json",
+        "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
+        "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
+      },
+      "group_elapsed_seconds": 410.343893
     },
     {
       "name": "b3.row38.communication_quant.native",
@@ -1680,12 +1704,23 @@
       "group": "通信",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "独立B3 HCCL C++ INT2源码与路由；未编译/未实机",
-      "result": {},
+      "status": "代表项实测通过",
+      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "result": {
+        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
+        "inject_seconds": 7.933175757993013,
+        "clean_seconds": 7.931192179210484,
+        "inject_control_seconds": 0.003651570063084364,
+        "clean_control_seconds": 0.0019360869191586971,
+        "measurement_enabled": true,
+        "baseline_tokens_per_second": 3.5973609934183632,
+        "fault_tokens_per_second": 1.0814243596468107
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w15-progress.json",
+        "full-c04-w15-originals.json"
       ],
       "screenshot_ready": false,
       "id": "F42",
@@ -1694,7 +1729,20 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15/text-representatives-r1/b3_row38_communication_quant_native/review.json": {
+          "status": "PASSED",
+          "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+        }
+      },
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15/text-representatives-r1/b3_row38_communication_quant_native/review.json",
+        "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
+        "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
+      },
+      "group_elapsed_seconds": 410.343893
     },
     {
       "name": "b3.row39.accumulation_range",
@@ -2827,9 +2875,9 @@
     }
   ],
   "task_counts": {
-    "代表项实测通过": 53,
+    "代表项实测通过": 55,
     "CPU 通过": 6,
-    "已实现": 15,
+    "已实现": 13,
     "阻塞": 2
   },
   "auto_freeze_allowed": false,
@@ -2913,13 +2961,10 @@
     "npu_validation": false
   },
   "current_activity": {
-    "phase": "RUNNING",
-    "active": true,
-    "started_utc": "2026-12-05T20:22:07.636467+00:00",
-    "updated_utc": "2026-12-05T20:23:55.083742+00:00",
-    "item": "b3.row38.communication_quant.entry",
-    "step": "0-8",
-    "step_started_utc": "2026-12-05T20:23:55.083728+00:00"
+    "phase": "AWAITING_INCREMENTAL_UPLOAD_AUTHORIZATION",
+    "remote_queue_running": false,
+    "cards_released": true,
+    "local_preparation": "c13: CPU131, wheel逐文件SHA、验收提取与清单已准备；仍需Linux无设备与A2"
   },
   "pending_decisions": {
     "vision_padding15": {
@@ -2943,9 +2988,9 @@
       "artifact": ".codex-tmp/b3-full-c05/input.tar.gz",
       "sha256": "5f6c6783868efe915b9bc10f2072682aa51a9c5d3b0cbe0771824e9433f48b17",
       "later_candidate": {
-        "name": "c06",
-        "files": 64,
-        "sha256": "51d270de33218eb44442914f2ff87bbc1e57e0499bf262116b6dbd18b71c2446",
+        "name": "c13",
+        "files": 81,
+        "sha256": "c37a4f14a95f95bbf634d6a82918e87bcaf011b1778ad3ef12b00945856f922e",
         "uploaded": false
       }
     }
@@ -2980,11 +3025,11 @@
   "task_table_authority": "2026-12-05 23:49 逐项任务表补充",
   "local_development_cpu": {
     "status": "PASSED",
-    "tests": 130,
+    "tests": 131,
     "errors": 0,
     "failures": 0,
-    "seconds": 2.7189999999973224,
-    "source_manifest_sha256": "ce68a8477934ae5258d2cde73e1e684e8cce3e9ab5bc777d626f94fc823d8a07",
+    "seconds": 2.812999999994645,
+    "source_manifest_sha256": "55aacffed5b356ef57237bebbf82fea331aca09bb3614aafc6723fe0f8649ea5",
     "scope": "implemented candidate paths only; pending handlers refuse enable",
     "npu_validation": false
   },
@@ -3034,9 +3079,9 @@
   },
   "task_counts_by_kind": {
     "library": {
-      "代表项实测通过": 30,
+      "代表项实测通过": 32,
       "CPU 通过": 2,
-      "已实现": 13,
+      "已实现": 11,
       "阻塞": 2
     },
     "generic": {
@@ -3125,6 +3170,12 @@
       "archive": "full-c04-w14-originals.json",
       "audit": "window-final-audit.json",
       "isolation_removed": true
+    },
+    {
+      "window": "w15",
+      "archive": "full-c04-w15-originals.json",
+      "audit": "window-final-audit.json",
+      "isolation_removed": true
     }
   ],
   "candidate_c08": {
@@ -3209,6 +3260,39 @@
     "frozen": false,
     "published": false,
     "cpu_tests": 130,
+    "installed_modules_sha_checked_in_zip": 38,
+    "no_device": "UPLOAD_APPROVAL_PENDING",
+    "npu": "NOT_STARTED"
+  },
+  "communication_group": {
+    "status": "DEVELOPMENT_PASSED",
+    "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
+    "elapsed_seconds": 410.343893,
+    "native_pairs_per_rank": 12384,
+    "qualification_granted": false,
+    "native_explicit_audit_and_acceptance_reference_pending": true
+  },
+  "communication_layout_guard": {
+    "status": "CPU_PASSED_NPU_PENDING",
+    "cases": [
+      "2 ranks: one dtype refusal",
+      "4 ranks: one dtype refusal",
+      "2 ranks: one stride refusal",
+      "4 ranks: one stride refusal"
+    ],
+    "change": "Layout rejection follows existing metadata exchange; no added exchange, no changed normal quantization or Native code",
+    "test": "experiments/b3_full_20261205/test_communication.py",
+    "real_collective_calls_on_refusal": 0
+  },
+  "candidate_c13": {
+    "source_manifest_sha256": "55aacffed5b356ef57237bebbf82fea331aca09bb3614aafc6723fe0f8649ea5",
+    "files": 81,
+    "archive_sha256": "c37a4f14a95f95bbf634d6a82918e87bcaf011b1778ad3ef12b00945856f922e",
+    "wheel_sha256": "674ae39db5a9ad6d580f7da7b81b80b8f36b636f60ef67dac34c30458f4c0701",
+    "wheel": "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl",
+    "frozen": false,
+    "published": false,
+    "cpu_tests": 131,
     "installed_modules_sha_checked_in_zip": 38,
     "no_device": "UPLOAD_APPROVAL_PENDING",
     "npu": "NOT_STARTED"

@@ -39,6 +39,13 @@ class RopeTests(unittest.TestCase):
             self.assertEqual([name for name,_ in pairs],[f'layers.{i}.self_attn.rotary_emb' for i in range(4)])
             self.assertEqual(len({id(m) for _,m in pairs}),1)
             self.assertNotIn(pairs[1][0],modules)  # named_modules deduplicates the cache.
+            from fault_injection.b3.runtime import Runtime
+            metadata=Runtime._describe(types.SimpleNamespace(rank=0,modules=modules,_source_sha=lambda path:'a'*64),
+                'b3.row6.position_clip' if handler=='position_clip' else 'b3.row22.position_row_swap',pairs)
+            self.assertEqual([t['fused_parent']['name'] for t in metadata['targets']],
+                [f'layers.{i}.self_attn' for i in range(4)])
+            self.assertEqual({t['rotary_cache']['canonical_module'] for t in metadata['targets']},
+                {'layers.0.self_attn.rotary_emb'})
             r=types.SimpleNamespace(target_cache={'case':pairs},catalogue={'case':{'recipe':{'kind':'rope'}}},
                 modules=modules,owner='o',recipe={'kind':'rope','handler':handler},
                 indices={name:i for i,(name,_) in enumerate(pairs)},counts=torch.zeros(4,3,dtype=torch.int64),

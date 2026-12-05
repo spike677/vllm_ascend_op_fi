@@ -1,4 +1,6 @@
 import types
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 import torch
 from fault_injection.b3.communication import reduce
@@ -9,6 +11,28 @@ from unittest import mock
 
 
 class CommunicationTests(unittest.TestCase):
+    def test_one_rank_invalid_layout_all_peers_leave_metadata_before_collective(self):
+        for size in (2,4):
+            for invalid in ('dtype','stride'):
+                members=tuple(range(size));barrier=threading.Barrier(size,timeout=3)
+                replies={};lock=threading.Lock();calls=[]
+                def exchange(row):
+                    with lock:replies[row['rank']]=row
+                    barrier.wait()
+                    return [dict(replies[rank]) for rank in members]
+                def run(rank):
+                    r=self.make();r.rank=rank;r.group=Group(members,rank);r.exchange=exchange
+                    x=torch.ones((2,2),dtype=torch.bfloat16)
+                    if rank==size-1:x=x.float() if invalid=='dtype' else x.T
+                    try:reduce(r,x,lambda value:calls.append(rank))
+                    except ValueError as error:return str(error)
+                    return 'UNEXPECTED_COLLECTIVE'
+                with ThreadPoolExecutor(max_workers=size) as pool:
+                    results=[f.result(timeout=5) for f in [pool.submit(run,rank) for rank in members]]
+                self.assertEqual(len(set(results)),1)
+                self.assertEqual(results[0],'B3_COLLECTIVE_CALL_DIVERGED' if invalid=='dtype' else 'B3_COLLECTIVE_BUFFER_LAYOUT')
+                self.assertEqual(calls,[])
+
     def test_native_acceptance_uses_actual_copied_native_operand_and_refusal_bypasses_native(self):
         for wrong in (False,True):
             r=self.make();r.recipe={'route':'native'};r.sequence=1;r.request_ids=['r'];r.failure=None

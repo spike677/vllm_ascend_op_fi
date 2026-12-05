@@ -62,14 +62,19 @@ class NativeHCCL:
 
 def reduce(runtime,value,original):
     r=runtime
-    if value.dtype!=torch.bfloat16 or not value.is_contiguous():
-        raise ValueError('B3_COLLECTIVE_BUFFER_LAYOUT')
     r.collective_sequence+=1
+    is_tensor=isinstance(value,torch.Tensor)
     state=dict(rank=r.rank,members=r.group.members,owner=r.owner,sequence=r.collective_sequence,
-               shape=list(value.shape),dtype=str(value.dtype),recipe=r.recipe_sha256)
+               shape=list(value.shape) if is_tensor else None,
+               dtype=str(value.dtype) if is_tensor else type(value).__name__,recipe=r.recipe_sha256,
+               layout_ok=is_tensor and value.dtype==torch.bfloat16 and value.is_contiguous())
     rows=r.group.checked_replies(r.exchange(state),sequence=r.collective_sequence,owner=r.owner)
     if any(row['shape']!=state['shape'] or row['dtype']!=state['dtype'] or row['recipe']!=state['recipe'] for row in rows):
         raise ValueError('B3_COLLECTIVE_CALL_DIVERGED')
+    # Every rank must enter the same metadata exchange before rejecting a
+    # local layout. Otherwise a peer can remain inside the CPU group gather.
+    if any(row.get('layout_ok') is not True for row in rows):
+        raise ValueError('B3_COLLECTIVE_BUFFER_LAYOUT')
     with _disable_current_modes():
         operand=quant2(value,1) if r.recipe['route']=='entry' else value.clone()
         events=[];refused=False;native_event=None;trace=getattr(r,'acceptance_trace',None)
