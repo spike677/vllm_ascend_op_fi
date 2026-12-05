@@ -6,6 +6,7 @@ from fault_injection.b3.native import ResidualMode,KVTail,owned_copy,validate_re
 from fault_injection.b3.quant import QuantMode
 from test_quant import dynamic_quant,qmm
 from fault_injection.b3.recipes import native_projection_width
+from fault_injection.b3.acceptance_trace import AcceptanceTrace
 
 
 class FakeNative:
@@ -17,7 +18,7 @@ class FakeNative:
         self.rows[dst][0].copy_(self.rows[src][0]);self.rows[dst][2]=True;self.copy_count+=1
     def apply(self,token,mode,indices):
         assert mode==5
-        self.rows[token][0].view(-1)[indices]=-123
+        self.rows[token][0].view(-1)[indices]=0
         self.rows[token][2]=True
     def consumed(self,token):self.rows[token][3]=True
     def restore(self,token):
@@ -97,7 +98,7 @@ class NativeProtocolTests(unittest.TestCase):
         r=runtime();cache=torch.ones((2,2,2,64),dtype=torch.bfloat16);impl=types.SimpleNamespace(value_cache=cache)
         r.native_kv_writes={'s':dict(slot=3,valid=torch.tensor(True))};before=cache.clone()
         with KVTail(r,'s',impl):result,_=paged(cache,torch.tensor([[0,1]]))
-        expected=before.clone();expected.view(-1,2,64)[3,:,32:]=-123
+        expected=before.clone();expected.view(-1,2,64)[3,:,32:]=0
         self.assertTrue(torch.equal(result,expected));self.assertTrue(torch.equal(cache,before))
         self.assertEqual(r.native.count(),0);self.assertEqual(r.counts.tolist(),[[1,1,0]])
         r.native_kv_writes={'s':dict(slot=3,valid=torch.tensor(False))}
@@ -108,3 +109,35 @@ class NativeProtocolTests(unittest.TestCase):
         native=FakeNative();x=torch.ones((2,8),dtype=torch.bfloat16)
         with self.assertRaisesRegex(ValueError,'MAPPING'):owned_copy(native,x,x)
         self.assertEqual(native.count(),0)
+
+    def trace(self,r):
+        r.acceptance_trace=AcceptanceTrace(mode='acceptance',rank=0,owner='o',generation=1,recipe_sha256='a'*64)
+        r.sequence=1;r.request_ids=['one'];r.native_config={'sha256':'b'*64}
+
+    def test_native_input_trace_actual_read_restore_and_prewrite_refusal(self):
+        for refuse in (False,True):
+            r=runtime();self.trace(r);r.indices={'layer.q':0};r.recipe={'handler':'input_buffer_swap'};r.pending={}
+            x=torch.ones((2,8),dtype=torch.bfloat16);source=torch.arange(1,17).reshape(2,8).to(torch.bfloat16)
+            r.native_residuals={'layer':source};before=x.clone();w=torch.ones((8,3),dtype=torch.int8);scale=torch.ones(3)
+            if refuse:r.acceptance_trace.prepare=lambda *args:(_ for _ in ()).throw(ValueError('BEFORE_WRITE_REFUSED'))
+            with QuantMode(r,'layer.q',x):
+                q,s=dynamic_quant(x);result=qmm(q,w,scale,s)
+            self.assertEqual(r.acceptance_trace.summary()['complete'],not refuse)
+            self.assertTrue(torch.equal(x,before));self.assertEqual(r.native.count(),0)
+            if refuse:self.assertEqual(r.native.copy_count,0)
+            else:self.assertEqual(r.acceptance_trace.events[0]['readers'],['b3_quanttest::npu_dynamic_quant'])
+
+    def test_native_tail_trace_detects_wrong_write_without_skipping_standard_restore(self):
+        for wrong in (False,True):
+            r=runtime();self.trace(r);cache=torch.ones((2,2,2,64),dtype=torch.bfloat16);before=cache.clone()
+            impl=types.SimpleNamespace(value_cache=cache);r.native_kv_writes={'s':dict(slot=3,valid=torch.tensor(True))}
+            if wrong:
+                apply=r.native.apply
+                def bad(token,mode,indices):
+                    apply(token,mode,indices);r.native.rows[token][0][indices]=-123
+                r.native.apply=bad
+            with KVTail(r,'s',impl):result,_=paged(cache,torch.tensor([[0,1]]))
+            self.assertTrue(torch.equal(cache,before));self.assertEqual(r.native.count(),0)
+            self.assertEqual(r.acceptance_trace.summary()['complete'],not wrong)
+            self.assertEqual(r.acceptance_trace.events[0]['counts']['restored'],1)
+            self.assertEqual(r.acceptance_trace.events[0]['counts']['failed'],int(wrong))

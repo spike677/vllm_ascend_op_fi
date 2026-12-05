@@ -120,11 +120,11 @@ class RuntimeCandidateTests(unittest.TestCase):
 
     def test_acceptance_cannot_start_a_type_without_its_evidence_path(self):
         r=self.make(members=(0,1),mode='acceptance')
-        cap=r.inspect('b3.row20.input_buffer_swap')
+        cap=r.inspect('b3.row26.attention_destination')
         self.assertFalse(cap['supported'])
         self.assertIn('ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING',cap['reason'])
         with self.assertRaisesRegex(ValueError,'ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING'):
-            r.enable('b3.row20.input_buffer_swap','one',1)
+            r.enable('b3.row26.attention_destination','one',1)
         self.assertIsNone(r.owner);self.assertEqual(r.snapshots,[])
 
     def test_single_rank_generation_mismatch_stops_before_model_step(self):

@@ -1,10 +1,28 @@
 import unittest
+from unittest import mock
 import torch
 
-from fault_injection.b3.generic import RECIPES, Recipe, transform, logits_transform
+from fault_injection.b3.generic import RECIPES, Recipe, transform, logits_transform,selection_parameters,BIT_LAYOUT
 
 
 class GenericTests(unittest.TestCase):
+    def test_sparse_inverse_matches_prior_dense_mask_without_full_index_allocation(self):
+        for dtype in (torch.int8,torch.float16,torch.bfloat16,torch.float32):
+            for count in (1,13,501):
+                for elements in (1,4,16):
+                    for mode in (('bitflip_sign',) if dtype==torch.int8 else ('bitflip_sign','bitflip_exponent','nan','inf')):
+                        target='weight' if dtype==torch.int8 else 'activation'
+                        r=Recipe(target,mode,element_count=elements);call=0 if target=='weight' else 3
+                        x=torch.linspace(-10,10,count).to(dtype)
+                        step,offset,selected=selection_parameters(count,'site',r,call)
+                        mask=(torch.arange(count)*step+offset).remainder(count)<selected
+                        integer,sign,exponent=BIT_LAYOUT[dtype]
+                        changed=(torch.full_like(x,float(mode)) if mode in ('nan','inf') else
+                            torch.bitwise_xor(x.view(integer),sign if mode=='bitflip_sign' else exponent).view(dtype))
+                        expected=torch.where(mask,changed,x)
+                        with mock.patch.object(torch,'arange',side_effect=AssertionError('full indices forbidden')):
+                            actual=transform(x,r,site='site',call_index=call)
+                        self.assertTrue(torch.equal(expected.view(integer),actual.view(integer)))
     def test_exact_approved_matrix_and_dtype_boundaries(self):
         self.assertEqual(len(RECIPES), 20)
         for name, recipe in RECIPES.items():

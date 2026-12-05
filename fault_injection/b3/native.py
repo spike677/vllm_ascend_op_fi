@@ -136,14 +136,23 @@ class KVTail(TorchDispatchMode):
             return func(*args,**kwargs)
         if cache.shape[-1]<32:raise ValueError('B3_NATIVE_KV_HEAD_DIM_BELOW32')
         with _disable_current_modes():
-            saved=region.clone();token=r.native.acquire(region)
             selected=[h*cache.shape[-1]+c for h in range(cache.shape[-2]) for c in range(cache.shape[-1]-32,cache.shape[-1])]
+            event=None
+            if getattr(r,'acceptance_trace',None) is not None:
+                from . import native_trace
+                expected=region.clone();expected[selected]=0
+                event,allowed=native_trace.prepare(r,self.site,region,expected)
+                if not allowed:return func(*args,**kwargs)
+                r.acceptance_trace.events[event]['slot']=slot
+            saved=region.clone();token=r.native.acquire(region)
             r.native.apply(token,5,selected)
+            if event is not None:native_trace.applied(r,event,region)
         result=func(*args,**kwargs)
         with _disable_current_modes():
             r.native.consumed(token);r.native.restore(token)
             valid=(saved.view(torch.int16)==region.view(torch.int16)).all() & proof['valid']
             r.counts[index,0].add_(1);r.counts[index,1].add_(1);r.counts[index,2].add_((~valid).to(torch.int64))
+            if event is not None:native_trace.finish(r,event,region,func._schema.name)
         return result
 
 

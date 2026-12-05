@@ -1,5 +1,6 @@
 import types
 import unittest
+from unittest.mock import patch
 import torch
 from fault_injection.b3.matmul import reverse_head_row,limited_qmm_row,HeadMode
 from fault_injection.b3.runtime import Runtime,Consumption
@@ -40,6 +41,45 @@ class ReductionTests(unittest.TestCase):
         expected=(q[-1:,:2].long()@w[:2].long()).double()*float(ps[-1])*scale.double()+bias.double()
         actual=limited_qmm_row(q,w,scale,ps,bias)
         self.assertTrue(torch.allclose(actual.double(),expected,rtol=1e-6,atol=1e-6))
+
+    def traced(self):
+        r=self.make();r.targets=['s'];r.sequence=1;r.request_ids=['request'];r.trace_pending={};r.weight_trace_readers={}
+        r.acceptance_trace=AcceptanceTrace(mode='acceptance',rank=0,owner='o',generation=1,recipe_sha256='a'*64)
+        for name in ('_trace_replacement','_trace_consumed','_trace_unconsumed'):
+            setattr(r,name,types.MethodType(getattr(Runtime,name),r))
+        return r
+
+    def test_head_acceptance_real_read_and_reference_refusal(self):
+        x=torch.ones((3,65),dtype=torch.bfloat16);w=torch.ones((5,65),dtype=torch.bfloat16)
+        before=x.clone();module=types.SimpleNamespace(weight=w);baseline=torch.nn.functional.linear(x,w)
+        r=self.traced()
+        with Consumption(r),HeadMode(r,'s',module):
+            actual=torch.nn.functional.linear(x,w)
+            downstream=actual+1
+        self.assertTrue(r.acceptance_trace.summary()['complete'])
+        self.assertEqual(r.acceptance_trace.events[0]['readers'],['aten::add'])
+        self.assertTrue(torch.equal(x,before));self.assertFalse(torch.equal(actual,baseline))
+        r=self.traced()
+        with patch.object(r.acceptance_trace,'prepare',side_effect=ValueError('REFERENCE_REJECTED')):
+            with Consumption(r),HeadMode(r,'s',module):actual=torch.nn.functional.linear(x,w)
+        self.assertTrue(torch.equal(actual,baseline));self.assertEqual(r.counts.tolist(),[[0,0,1]])
+        self.assertFalse(r.acceptance_trace.summary()['complete'])
+
+    def test_qmm_acceptance_integer_oracle_and_missing_reader(self):
+        from test_quant import dynamic_quant,qmm
+        from fault_injection.b3.quant import QuantMode
+        x=torch.ones((3,128),dtype=torch.bfloat16);w=torch.ones((128,5),dtype=torch.int8);scale=torch.ones(5)
+        for consume in (True,False):
+            r=self.traced();r.recipe={'handler':'accumulation_range'}
+            with Consumption(r),QuantMode(r,'s',x):
+                q,s=dynamic_quant(x);result=qmm(q,w,scale,s)
+                if consume:downstream=result*2
+            r._trace_unconsumed()
+            self.assertEqual(r.acceptance_trace.summary()['complete'],consume)
+            event=r.acceptance_trace.events[0]
+            self.assertEqual(event['replacement']['logical_sha256'],event['reference']['logical_sha256'])
+            self.assertEqual(event['counts']['consumed'],int(consume))
+            self.assertEqual(event['counts']['failed'],int(not consume))
 
     def test_prefill_last_row_and_copy_to_real_numeric_consumer(self):
         q=torch.ones((4,2,3));r=self.make()

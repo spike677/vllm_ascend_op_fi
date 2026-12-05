@@ -59,10 +59,24 @@ def reduce(runtime,value,original):
         raise ValueError('B3_COLLECTIVE_CALL_DIVERGED')
     with _disable_current_modes():
         operand=quant2(value,1) if r.recipe['route']=='entry' else value.clone()
+        events=[];refused=False
+        if getattr(r,'acceptance_trace',None) is not None:
+            from .quant_trace import prepare
+            try:
+                events=prepare(r,'@tp',[('send_buffer',value,operand,quant2(value.detach().cpu(),1))])
+                for event,_ in events:
+                    r.acceptance_trace.events[event]['collective']=dict(members=list(r.group.members),sequence=r.collective_sequence)
+            except ValueError as error:
+                r.failure=r.failure or str(error);r.counts[0,2].add_(1);refused=True
+                operand=value.clone()
     result=(original(operand) if r.recipe['route']=='entry' else r.hccl_native.run(operand,original))
     if result.shape!=value.shape or result.dtype!=value.dtype:
         raise RuntimeError('B3_COLLECTIVE_OUTPUT_LAYOUT_CHANGED')
-    with _disable_current_modes():r.counts[0,0].add_(1);r.counts[0,1].add_(1)
+    with _disable_current_modes():
+        if events:
+            from .quant_trace import consumed
+            consumed(r,events,'TP_GROUP_ALL_REDUCE')
+        if not refused:r.counts[0,0].add_(1);r.counts[0,1].add_(1)
     # All writes belong to the private operand. The caller's buffer was never
     # leased or overwritten, including for an in-place Native collective.
     return result

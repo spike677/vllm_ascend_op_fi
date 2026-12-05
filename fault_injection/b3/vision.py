@@ -53,9 +53,26 @@ class VisionMode(TorchDispatchMode):
             elif handler=='operand_quant':changes={'input':quant2(x),'weight':quant2(w)}
             elif handler=='input_quant':changes={'input':quant2(x)}
             else:raise ValueError('B3_VISUAL_HANDLER_UNKNOWN')
+            events=[]
+            if getattr(r,'acceptance_trace',None) is not None:
+                from .quant_trace import prepare
+                regions=[]
+                for name,value in changes.items():
+                    if value is None:continue
+                    original=values[name]
+                    oracle=(mantissa(original.detach().cpu().to(torch.float16),0)
+                        if handler in ('compute_precision','operand_cast') else quant2(original.detach().cpu()))
+                    regions.append((name,original,value,oracle))
+                try:events=prepare(r,self.site,regions)
+                except ValueError as error:
+                    r.failure=r.failure or str(error);r.counts[index,2].add_(1)
+                    return func(*args,**kwargs)
             call_args,call_kwargs=substitute(func,args,kwargs,changes)
         result=func(*call_args,**call_kwargs).to(x.dtype)
         with _disable_current_modes():
+            if events:
+                from .quant_trace import consumed
+                consumed(r,events,func._schema.name)
             if tuple(result.shape)!=(x.shape[0],w.shape[0],1,1,1):
                 raise RuntimeError('B3_VISUAL_OUTPUT_GEOMETRY_CHANGED')
             r.counts[index,0].add_(1);self.calls+=1

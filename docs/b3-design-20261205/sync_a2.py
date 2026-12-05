@@ -16,7 +16,8 @@ root=pathlib.Path('/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/win
 result=dict(window=WINDOW,root=str(root),fetched_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),items=[])
 for name in ('window-state.json','executor-state.json'):
  if (root/name).exists():result[name]=json.loads((root/name).read_bytes())
-for path in sorted(root.glob('text-representatives-*/b3_*/review.json'))+sorted(root.glob('text-representatives-*/generic_*/review.json')):
+paths=list(root.glob('text-representatives-*/b3_*/review.json'))+list(root.glob('text-representatives-*/generic_*/review.json'))
+for path in sorted(paths,key=lambda p:(int(p.parent.parent.name.rsplit('-r',1)[-1]),p.parent.name)):
  folder=path.parent
  row=dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),review=json.loads(path.read_bytes()),name=folder.name)
  for label in ('inject','clean'):
@@ -26,9 +27,15 @@ for path in sorted(root.glob('text-representatives-*/b3_*/review.json'))+sorted(
  for stage in ('baseline','fault','restored'):
   p=folder/stage/'summary.json'
   if p.exists():
-   rows=json.loads(p.read_bytes());seconds=sum(r['seconds'] for r in rows)
-   known=all(r['tokens_per_second'] is not None for r in rows)
-   tokens=sum(round(r['tokens_per_second']*r['seconds']) for r in rows if r['tokens_per_second'] is not None)
+   batch=folder/stage/'batch-summary.json'
+   if batch.exists():
+    rows=json.loads(batch.read_bytes());seconds=sum(r['seconds'] for r in rows)
+    known=all(r['completion_tokens'] is not None for r in rows)
+    tokens=sum(r['completion_tokens'] or 0 for r in rows)
+   else:
+    rows=json.loads(p.read_bytes());seconds=sum(r['seconds'] for r in rows)
+    known=all(r['tokens_per_second'] is not None for r in rows)
+    tokens=sum(round(r['tokens_per_second']*r['seconds']) for r in rows if r['tokens_per_second'] is not None)
    row[stage]=dict(seconds=seconds,tokens_per_second=tokens/seconds if known and seconds else None,
                   returned_tokens=tokens,all_responses_have_token_usage=known)
  result['items'].append(row)
@@ -48,7 +55,12 @@ print(json.dumps(result))
         task=next((t for t in state['tasks'] if t['name'].replace('.','_')==row['name']),None)
         if task is None:continue
         task.setdefault('candidate_runs',{})[row['path']]=dict(status=row['review']['status'],sha256=row['sha256'])
+        task['latest_candidate_review']=dict(status=row['review']['status'],path=row['path'],sha256=row['sha256'],
+            source_manifest_sha256=remote['source_manifest_sha256'])
         task['evidence']=list(dict.fromkeys(task['evidence']+[path.name]))
+        if row['review']['status']!='PASSED' and task['status']=='代表项实测通过':
+            task['status']='已实现'
+            task['blocked_reason']='最近候选未通过，保留历史证据，等待审查：'+row['path']
         audit=row['review'].get('audit',[])
         audit_ok=(len(audit)==2 and {a['rank'] for a in audit}=={0,1} and
                   all(a.get('clean') is True and a.get('recovery_required') is False for a in audit))

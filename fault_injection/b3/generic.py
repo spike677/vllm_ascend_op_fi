@@ -95,6 +95,23 @@ def transform(value, recipe, *, site, call_index=0, chunk_elements=1 << 20):
     result = torch.empty_like(source)
     count = source.numel()
     step, offset, selected = selection_parameters(count, site, recipe, call_index)
+    if recipe.mode in SPARSE and recipe.element_count is not None:
+        # Invert the same affine permutation used by the dense mask. For the
+        # approved 1/4/16-element stages this touches only the selected values;
+        # it does not allocate a full-size index/mask tensor on every call.
+        inverse=pow(step,-1,count)
+        positions=[((j-offset)*inverse)%count for j in range(selected)]
+        index=torch.tensor(positions,dtype=torch.int64,device=value.device)
+        original=source.index_select(0,index)
+        if recipe.mode in ('nan','inf'):
+            changed=torch.full_like(original,float(recipe.mode))
+        else:
+            integer,sign,exponent=BIT_LAYOUT[value.dtype]
+            bit=sign if recipe.mode=='bitflip_sign' else exponent
+            if bit is None:raise ValueError('B3_GENERIC_NO_EXPONENT_FIELD')
+            changed=torch.bitwise_xor(original.view(integer),bit).view(value.dtype)
+        result.copy_(source);result.index_copy_(0,index,changed)
+        return result.reshape(value.shape)
     if recipe.mode == 'precision':
         maximum = source[:min(count, chunk_elements)].float().abs().amax()
         for start in range(chunk_elements, count, chunk_elements):

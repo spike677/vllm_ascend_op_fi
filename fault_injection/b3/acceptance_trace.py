@@ -13,10 +13,12 @@ COUNTERS=('observed','eligible','attempted','applied','changed','consumed','rest
 
 def supported(definition):
     """An implemented proof adapter, not a qualification or live-site verdict."""
-    return (definition['kind'] in ('transient','logits','weight','input','attention','sampling','rope') or
+    return (definition['kind'] in ('transient','logits','weight','input','attention','sampling','rope','matmul','native_input','native_kv') or
+        (definition['kind']=='vision' and definition['handler']!='padding') or
+        (definition['kind']=='communication' and definition['route']=='entry') or
         (definition['kind']=='kv' and definition['handler'] in ('key_quant','generic')) or
         (definition['kind']=='quant' and definition['handler'] in
-         ('saturation','requant','floor','batch','scale_over','scale_transfer','requant_output')))
+         ('saturation','requant','floor','batch','scale_over','scale_transfer','requant_output','accumulation_range')))
 
 
 def tensor_record(value):

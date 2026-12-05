@@ -60,6 +60,14 @@ class HeadMode(TorchDispatchMode):
         with _disable_current_modes():
             changed=reverse_head_row(x,weight,bias)
             output=result.clone();output[-1:]=changed
+            if getattr(self.r,'acceptance_trace',None) is not None:
+                def reference():
+                    cpu=result.detach().cpu().clone()
+                    cpu[-1:]=reverse_head_row(x.detach().cpu(),weight.detach().cpu(),
+                                             bias.detach().cpu() if bias is not None else None)
+                    return cpu
+                output=self.r._trace_replacement(self.site,result,output,reference)
+                if output is result:return result
             index=self.r.indices[self.site]
             self.r.counts[index,0].add_(1);self.calls+=1
             self.r.pending[output.untyped_storage().data_ptr()]=(index,output)

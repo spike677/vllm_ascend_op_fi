@@ -38,7 +38,7 @@ class QuantMode(TorchDispatchMode):
         values={field.name:value for field,value in zip(func._schema.arguments,args)};values.update(kwargs)
         handler=self.r.recipe['handler'];index=self.r.indices[self.site]
         if name=='npu_dynamic_quant':
-            pairs=[];saved=None
+            pairs=[];saved=None;native_event=None
             if handler=='input_buffer_swap':
                 from .native import owned_copy
                 parents=[n for n in self.r.native_residuals if self.site.startswith(n+'.')]
@@ -53,8 +53,13 @@ class QuantMode(TorchDispatchMode):
                     self.failed('B3_NATIVE_FULL_RESIDUAL_INPUT_MAPPING_UNPROVEN')
                 else:
                     with _disable_current_modes():
+                        if getattr(self.r,'acceptance_trace',None) is not None:
+                            from . import native_trace
+                            native_event,allowed=native_trace.prepare(self.r,self.site,self.source,residual)
+                            if not allowed:return func(*args,**kwargs)
                         saved=self.source.clone();pairs=owned_copy(self.r.native,self.source,residual)
                         self.native_applied=True
+                        if native_event is not None:native_trace.applied(self.r,native_event,self.source)
             result=func(*args,**kwargs)
             if pairs:
                 from .native import complete_copy
@@ -62,6 +67,7 @@ class QuantMode(TorchDispatchMode):
                     complete_copy(self.r.native,pairs)
                     restored=(saved.view(torch.int16)==self.source.view(torch.int16)).all()
                     self.r.counts[index,2].add_((~restored).to(torch.int64))
+                    if native_event is not None:native_trace.finish(self.r,native_event,self.source,func._schema.name)
             with _disable_current_modes():
                 if self.pair is not None or not same(values.get('x',args[0] if args else None),self.source):
                     self.failed('B3_DYNAMIC_QUANT_SOURCE_JOIN_FAILED');return result
@@ -115,6 +121,21 @@ class QuantMode(TorchDispatchMode):
                     from .matmul import limited_qmm_row
                     row=limited_qmm_row(values['x1'],values['x2'],values['scale'],ps,values.get('bias'))
                     replacement=result.clone();replacement[-1:]=row.to(result.dtype)
+                    if getattr(self.r,'acceptance_trace',None) is not None:
+                        original=result
+                        def reference():
+                            q=values['x1'].detach().cpu();w=values['x2'].detach().cpu()
+                            included=max(1,q.shape[1]//64)
+                            exact=(q[-1:,:included].to(torch.int64) @ w[:included].to(torch.int64)).float()
+                            exact=exact*ps.detach().cpu().reshape(-1)[-1].float()*values['scale'].detach().cpu().reshape(1,-1).float()
+                            bias=values.get('bias')
+                            if bias is not None:exact=exact+bias.detach().cpu().float()
+                            expected=original.detach().cpu().clone();expected[-1:]=exact.to(expected.dtype)
+                            return expected
+                        replacement=self.r._trace_replacement(self.site,original,replacement,reference)
+                        if replacement is original:
+                            self.r.counts[index,0].sub_(1)
+                            return original
                     result=replacement
                     self.r.pending[result.untyped_storage().data_ptr()]=(index,result)
                 elif handler=='requant_output':
