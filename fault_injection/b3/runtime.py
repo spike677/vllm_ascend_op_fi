@@ -547,6 +547,9 @@ class Runtime:
             else:
                 result = value * {'gain256': 256, 'gain8': 8, 'gain_eighth': .125}[handler]
             def reference():
+                if handler=='generic' and generic.RECIPES[self.recipe['name']].mode=='precision':
+                    from .acceptance_reference import precision_reference
+                    return precision_reference(value,evidence=True)
                 original=value.detach().cpu()
                 if handler=='generic':return generic.transform(original,generic.RECIPES[self.recipe['name']],site=name,
                                                                 call_index=self.call_ordinals[index])
@@ -748,12 +751,17 @@ class Runtime:
                             try:
                                 if not bool(valid.item()):raise ValueError('B3_KV_ACCEPTANCE_INVALID_MAPPING_OR_SOURCE')
                                 if self.recipe['handler']=='generic':
-                                    oracle=generic.transform(key.detach().cpu(),candidate,site=_site+'/key',call_index=ordinal)
-                                    oracle_value=generic.transform(bound['value'].detach().cpu(),candidate,site=_site+'/value',call_index=ordinal)
+                                    if candidate.mode=='precision':
+                                        from .acceptance_reference import precision_reference
+                                        oracle=precision_reference(key,evidence=True)
+                                        oracle_value=precision_reference(bound['value'],evidence=True)
+                                    else:
+                                        oracle=generic.transform(key.detach().cpu(),candidate,site=_site+'/key',call_index=ordinal)
+                                        oracle_value=generic.transform(bound['value'].detach().cpu(),candidate,site=_site+'/value',call_index=ordinal)
                                 else:
                                     from .acceptance_reference import key_reference
                                     oracle=key_reference(key,granularity=self.recipe['granularity'],
-                                        format=self.recipe['format'],pre_rope=pre)
+                                        format=self.recipe['format'],pre_rope=pre,evidence=True)
                                 trace_key=kv_trace.prepare(self,_site,cache,expected,notice,key,replacement,oracle)
                                 if self.recipe['handler']=='generic':
                                     trace_value=kv_trace.prepare(self,_site+'/value',_impl.value_cache,expected,notice,

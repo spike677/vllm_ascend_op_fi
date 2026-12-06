@@ -63,6 +63,12 @@ class AcceptanceTrace:
         event=self._event(index);counts=event['counts']
         if counts['eligible']!=1 or counts['attempted']:raise ValueError('B3_TRACE_PREPARE_ORDER')
         counts['attempted']=1
+        from .acceptance_semantics import ReferenceValue,record_valid
+        if isinstance(reference,ReferenceValue):
+            if not record_valid(reference.semantics):
+                self.fail(index,'SEMANTIC_REFERENCE_INVALID');raise ValueError('B3_TRACE_SEMANTIC_REFERENCE_INVALID')
+            event['semantic_reference']=reference.semantics
+            reference=reference.value
         before,after,oracle=map(tensor_record,(original,replacement,reference))
         event.update(original=before,replacement=after,reference=oracle)
         if (after['shape']!=oracle['shape'] or after['dtype']!=oracle['dtype'] or

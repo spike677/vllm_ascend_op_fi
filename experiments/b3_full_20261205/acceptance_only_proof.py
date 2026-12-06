@@ -21,6 +21,19 @@ def function(raw,klass,method):
     tree=ast.parse(raw)
     node=next(c for c in tree.body if isinstance(c,ast.ClassDef) and c.name==klass) if klass else tree
     node=next(m for m in node.body if isinstance(m,ast.FunctionDef) and m.name==method)
+    if klass=='Runtime' and method=='replace':
+        # A nested reference closure is passed only to _trace_replacement;
+        # its first statement returns immediately in daily mode. Verify the
+        # closure cannot be called elsewhere before omitting its deferred body.
+        references=[n for n in ast.walk(node) if isinstance(n,ast.FunctionDef) and n.name=='reference']
+        if len(references)!=1:raise ValueError('REFERENCE_CLOSURE_COUNT')
+        uses=[n for n in ast.walk(node) if isinstance(n,ast.Name) and n.id=='reference']
+        calls=[n for n in ast.walk(node) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='_trace_replacement']
+        if len(uses)!=1 or len(calls)!=1 or calls[0].args[-1] is not uses[0]:raise ValueError('REFERENCE_CLOSURE_ESCAPED')
+        guard=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='Runtime')
+        guard=next(n for n in guard.body if isinstance(n,ast.FunctionDef) and n.name=='_trace_replacement')
+        if ast.unparse(guard.body[0])!='if self.acceptance_trace is None:\n    return replacement':raise ValueError('DAILY_REFERENCE_GUARD')
+        references[0].body=[ast.Pass()]
     return ast.dump(ast.fix_missing_locations(Daily().visit(node)),include_attributes=False)
 
 
@@ -33,6 +46,7 @@ def prove(root,manifest):
     checks=[]
     for path,klass,method in (
         ('fault_injection/b3/runtime.py','Runtime','_install_kv_dispatchers'),
+        ('fault_injection/b3/runtime.py','Runtime','replace'),
         ('fault_injection/b3/quant.py','QuantMode','__torch_dispatch__'),
         ('fault_injection/b3/row26.py','ResidualMode','__torch_dispatch__'),
         ('fault_injection/b3/matmul.py','HeadMode','__torch_dispatch__'),

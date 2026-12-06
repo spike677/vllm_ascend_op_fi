@@ -11,13 +11,22 @@ def prepare(runtime,site,cache,slots,notice,producer,replacement,reference):
     original=cache.view(-1,*cache.shape[-2:]).index_select(0,index)
     count=len(slots)
     changed=replacement[:count].reshape_as(original)
-    oracle=reference[:count].reshape_as(original)
+    from .acceptance_semantics import ReferenceValue
+    oracle=reference.reshape_slice(count,original) if isinstance(reference,ReferenceValue) else reference[:count].reshape_as(original)
     event=trace.begin(site=site,frame=runtime.sequence,request_ids=[notice['request_id']],eligible=True)
-    trace.prepare(event,original,changed,oracle)
+    try:trace.prepare(event,original,changed,oracle)
+    except ValueError:
+        from .acceptance_diagnostic import slot
+        slot(runtime,event,oracle.value if isinstance(oracle,ReferenceValue) else oracle,changed,stage='REFERENCE')
+        trace.events[event]['diagnostic_stage']='BEFORE_WRITE_REFERENCE'
+        raise
     trace.events[event].update(producer=tensor_record(producer[:count].reshape_as(original)),
         slot_ids=list(slots),request_generation=notice['request_generation'],
         pages=notice['pages'],allocation_block_size=notice['allocation_block_size'])
     runtime.kv_trace_events.setdefault((site,notice['request_id']),[]).append((event,cache,index))
+    if not getattr(trace,'slot_diagnostic_taken',False):
+        if not hasattr(trace,'kv_diagnostic_expected'):trace.kv_diagnostic_expected={}
+        trace.kv_diagnostic_expected[event]=changed.detach().cpu().clone()
     return event
 
 
@@ -30,9 +39,14 @@ def written(runtime,event,cache,slots):
     # A real write has occurred, even if the writer produced unexpected bytes.
     trace.applied(event)
     expected=row['reference']
+    saved=getattr(trace,'kv_diagnostic_expected',{}).pop(event,None)
     if (actual['shape'],actual['dtype'],actual['logical_sha256'])!=(expected['shape'],expected['dtype'],expected['logical_sha256']):
         trace.fail(event,'B3_KV_ACTUAL_WRITE_REFERENCE_MISMATCH')
         runtime.failure=runtime.failure or 'B3_KV_ACTUAL_WRITE_REFERENCE_MISMATCH'
+        if saved is not None:
+            from .acceptance_diagnostic import slot
+            slot(runtime,event,saved,cache.view(-1,*cache.shape[-2:]).index_select(0,index))
+            row['diagnostic_stage']='AFTER_REAL_WRITER'
 
 
 def consumed(runtime,site,rid,reader):

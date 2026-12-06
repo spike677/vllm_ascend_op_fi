@@ -7,7 +7,7 @@ def reference(runtime, site, original):
     handler=runtime.recipe['handler']
     if handler=='generic' and generic.RECIPES[runtime.recipe['name']].mode=='precision':
         from .acceptance_reference import precision_reference
-        return precision_reference(original)
+        return precision_reference(original,evidence=True)
     value=original.detach().cpu()
     if handler=='generic':
         return generic.transform(value,generic.RECIPES[runtime.recipe['name']],site=site)

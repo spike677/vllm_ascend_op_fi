@@ -37,3 +37,15 @@ class DiagnosticTests(unittest.TestCase):
     def test_budget_and_layout_refuse_without_truncating_claim(self):
         with self.assertRaisesRegex(ValueError,'BUDGET'):diagnostic.raw(torch.zeros(512*1024+1,dtype=torch.uint8))
         with self.assertRaisesRegex(ValueError,'LAYOUT'):diagnostic.differences(torch.zeros(2),torch.zeros(3))
+
+    def test_large_slots_keep_full_hash_and_independent_failure_stages(self):
+        r=self.runtime();a=torch.zeros(300000);b=a.clone();b[200000]=1
+        for stage in ('REFERENCE','ACTUAL_WRITE'):
+            event=r.acceptance_trace.begin(site='s',frame=2,request_ids=['r'],eligible=True)
+            diagnostic.slot(r,event,a,b,stage=stage)
+            row=r.acceptance_trace.events[event]['failure_input_diagnostic']
+            self.assertEqual(row['stage'],stage)
+            self.assertEqual(row['actual_write']['capture_scope'],'DIFFERENCE_ELEMENTS')
+            self.assertEqual(row['actual_write']['shape'],[300000])
+            self.assertEqual(row['actual_write']['positions'],[200000])
+            self.assertEqual(row['actual_write']['selected']['shape'],[1])

@@ -36,12 +36,21 @@ def head(runtime,site,x,weight,bias,actual,reference,operator):
     runtime._acceptance_head_diagnostic=row
 
 
-def slot(runtime,event,expected,actual):
+def slot(runtime,event,expected,actual,*,stage='ACTUAL_WRITE'):
     trace=runtime.acceptance_trace
-    if getattr(trace,'slot_diagnostic_taken',False):return
+    if stage not in ('ACTUAL_WRITE','REFERENCE'):raise ValueError('B3_DIAGNOSTIC_STAGE')
+    flag='slot_diagnostic_taken' if stage=='ACTUAL_WRITE' else 'slot_reference_diagnostic_taken'
+    if getattr(trace,flag,False):return
     positions,count=differences(actual,expected)
     if not count:return
-    trace.slot_diagnostic_taken=True
+    setattr(trace,flag,True)
+    def bounded(value):
+        if value.numel()*value.element_size()<=512*1024:return raw(value)
+        # Keep the complete hash plus exact selected words; never truncate a
+        # tensor while claiming the resulting sample is its complete input.
+        return dict(**tensor_record(value),capture_scope='DIFFERENCE_ELEMENTS',
+                    positions=positions,selected=raw(value.detach().reshape(-1)[positions]))
     trace.events[event]['failure_input_diagnostic']=dict(kind='KV_SLOT_ACTUAL_FAILED_INPUT',
-        difference_positions=positions,different_elements=count,expected_write=raw(expected),
-        actual_write=raw(actual),root_cause='UNCLASSIFIED')
+        stage=stage,
+        difference_positions=positions,different_elements=count,expected_write=bounded(expected),
+        actual_write=bounded(actual),root_cause='UNCLASSIFIED')

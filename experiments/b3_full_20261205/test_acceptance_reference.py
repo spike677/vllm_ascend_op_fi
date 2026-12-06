@@ -8,7 +8,7 @@ class AcceptanceReferenceTests(unittest.TestCase):
     def test_reference_has_no_replacement_input_or_production_math_dependency(self):
         source=inspect.getsource(ref)
         self.assertNotIn('import primitives',source);self.assertNotIn('from .primitives',source)
-        self.assertEqual(list(inspect.signature(ref.activation_reference).parameters),['value','scale','mode'])
+        self.assertEqual(list(inspect.signature(ref.activation_reference).parameters),['value','scale','mode','evidence'])
         x=torch.tensor([[.25,-.25,10,-10]],dtype=torch.bfloat16);before=x.clone();scale=torch.ones(1)
         q,s=ref.activation_reference(x,scale,'saturation')
         self.assertEqual(q.tolist(),[[64,-64,127,-128]]);self.assertEqual(s.tolist(),[1/256])
