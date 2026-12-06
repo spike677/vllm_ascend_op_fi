@@ -17,3 +17,11 @@ V01：将11个c22固定源码SHA合同集中到StackAdapter。各调用点原错
 档案 SHA cbea08f16c4b18e9594ba1814c5e8d2393225cf360a735da4b1050f46023d890 校验通过。公开 0.30 源码证实 prepare 后才有本地行身份；MC2/FUSED_MC2 用返回 mask，ALLTOALL 没有 mc2_mask，按实际 split/request join 排除 padding。纯 CPU 契约与工具累计 226 项通过，不开放 V4 注入。具体源码纠正和黄区下一窗口执行单见 v4-post-prepare-contract.md 与 v4-next-window-observation.md。
 
 c22 继续，未修改卡上工具或产品。KV 写入后不一致不能由哈希推断成 NaN 规范化；c23 分开捕获第一份写入前与写入后原始差异字节，门禁仍严格字节相等。摸底汇总必须附这两项状态及后续时间估算。
+
+## 摸底完成后的证据更新
+
+c22 摸底已结束：65 项中 40 项采集并独立复核通过、25 项失败，正式登记 0；失败分为独立量化/精度/通信参考 18 项、LM-head 参考 1 项、scale 派生镜像证据 1 项、KV NaN 写入链 3 项、跨块输入范围 1 项、第 26 行 trace 1 项。逐项名单和文件范围见 c22-survey-summary.md/json，原失败记录保留。
+
+NaN 检查现已从假设转为实际输入复放：8 份首次失败样本的 uint8 上传和 clone 保持位模式，固定 NPU 栈既有 where 链会把部分 NaN 位模式变成 0x7fff；同链复放的完整 SHA 与现场一致。修复只使独立参考遵循该计算链；不能把任意 NaN 判等，实际写入和恢复继续严格比较完整字节。LM-head 与通信的实际输入校准一并完成，共 12/12；详见 rc1.1 分支 docs/b3-rc11-20261206/actual-failure-analysis.md。
+
+c23 候选 full-c23-r1（34f482ba，源码清单 dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78）CPU/无设备检查 189/189 通过，a06/a08 的 30 项日常基线、故障和恢复完整 logits 全部逐位一致。全部 65 项 L3 正在同一身份上重新执行，进度以 execution-state.json 为准；通过后才生成登记、发布 rc1.1，且不切 LATEST。V4 三路径契约和现场观测单已交付文档，V4 注入仍等待现场证据，不进入 c23。
