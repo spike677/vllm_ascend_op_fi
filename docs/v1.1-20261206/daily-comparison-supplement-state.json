@@ -6,8 +6,8 @@
       "window": "a19",
       "phase": "READY",
       "current": {
-        "item": "mlp.contribution_loss",
-        "step": "5-4",
+        "item": "attention.denominator_proxy",
+        "step": "4-8",
         "phase": "RUNNING",
         "reason": null,
         "active": true
@@ -22,22 +22,32 @@
         "rope.position_clip",
         "norm.output_gain",
         "weight.requant_bias",
-        "activation.swiglu_precision"
+        "activation.swiglu_precision",
+        "mlp.contribution_loss",
+        "rope.position_row_swap",
+        "weight.sign_corruption",
+        "projection.input_attenuation",
+        "quant.scale_overestimate",
+        "lm_head.vocabulary_collapse",
+        "attention.alias_write_loss",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "sampling.noise_bias"
       ],
       "failed": {},
-      "elapsed_minutes": 23.11,
-      "heartbeat": "2026-12-06T22:58:02.739827+00:00",
+      "elapsed_minutes": 40.8,
+      "heartbeat": "2026-12-06T23:15:45.932567+00:00",
       "cleanup": null,
       "isolation_removed": null,
       "error": null,
       "stage_requests": {
         "baseline": 16,
-        "fault": 10,
+        "fault": 9,
         "restored": 0
       }
     }
   },
   "qualification_granted": false,
-  "updated_utc": "2026-12-06T22:57:25.804628+00:00",
+  "updated_utc": "2026-12-06T23:15:07.396532+00:00",
   "current_window": "a19"
 }
