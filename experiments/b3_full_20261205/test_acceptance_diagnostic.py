@@ -12,7 +12,8 @@ class DiagnosticTests(unittest.TestCase):
         other=torch.tensor([32767],dtype=torch.int16).view(torch.bfloat16)
         with self.assertRaisesRegex(ValueError,'REFERENCE_MISMATCH'):trace.prepare(i,original,other,original)
         event=trace.events[i];proof=event['reference_input_diagnostic']
-        self.assertEqual(base64.b64decode(proof['producer']['raw_base64']),original.view(torch.uint8).numpy().tobytes())
+        self.assertEqual(base64.b64decode(proof['original_region']['raw_base64']),original.view(torch.uint8).numpy().tobytes())
+        self.assertEqual(proof['original_role'],'PRE_MUTATION_REGION_NOT_GENERAL_TRANSFORM_INPUT')
         self.assertEqual(event['first_failure'],'REFERENCE_MISMATCH');self.assertEqual(event['counts']['applied'],0)
 
     def runtime(self):
@@ -25,6 +26,7 @@ class DiagnosticTests(unittest.TestCase):
         self.assertEqual(ids,[0,1]);self.assertEqual(n,2)
         encoded=diagnostic.raw(a)
         self.assertEqual(base64.b64decode(encoded['raw_base64']),a.view(torch.uint8).numpy().tobytes())
+        self.assertEqual(diagnostic.selected_words(a,[1,0]).view(torch.int16).tolist(),[-63,32705])
 
     def test_slot_capture_once_does_not_change_counts_or_tensors(self):
         r=self.runtime();event=r.acceptance_trace.begin(site='s',frame=2,request_ids=['r'],eligible=True)
