@@ -22,7 +22,11 @@ def validate(config,args,script):
     require(IMAGE in args and config['port'] in (18963,18964),'IMAGE_OR_PORT')
     require('--host 127.0.0.1' in script and '--port '+str(config['port']) in script,'LOOPBACK_ENDPOINT')
     require('v11_survey_server.py' in script and EXTENSION in script,'READONLY_EXTENSION')
-    require('b3_serve' not in script and 'b3_server' not in script and 'LD_PRELOAD' not in script,'INJECTION_SERVER_OR_PRELOAD')
+    require('b3_serve' not in script and 'b3_server' not in script,'INJECTION_SERVER')
+    preload=[line for line in script.splitlines() if 'LD_PRELOAD' in line]
+    require(preload==['export LD_PRELOAD=/candidate/native/libb3_hccl_quant.so'],'UNCHANGED_NATIVE_PRELOAD')
+    require('export DCAT_B3_HCCL_LIBRARY=/candidate/native/libb3_hccl_quant.so' in script and
+            'export DCAT_B3_HCCL_SHA256=379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17' in script,'NATIVE_IDENTITY')
     require('--tensor-parallel-size 2' in script and '--enable-expert-parallel' not in script,'TP2_EP_OFF')
     mounts=[args[i+1] for i,v in enumerate(args[:-1]) if v in ('-v','--volume')]
     require(MODELS[config['profile']]+':/model:ro' in mounts,'READONLY_MODEL')
@@ -31,7 +35,7 @@ def validate(config,args,script):
     devices=[v.split('=',1)[1] for v in args if v.startswith('--device=')]+[args[i+1] for i,v in enumerate(args[:-1]) if v=='--device']
     cards=[v.split(':')[0] for v in devices if pathlib.Path(v.split(':')[0]).name.removeprefix('davinci').isdigit()]
     require(sorted(cards)==['/dev/davinci2','/dev/davinci5'],'CARDS')
-    return dict(status='PASSED',profile=config['profile'],source_manifest_sha256=SOURCE,model_readonly=True,injection_server=False)
+    return dict(status='PASSED',profile=config['profile'],source_manifest_sha256=SOURCE,model_readonly=True,injection_server=False,native_preload='ORIGINAL_LIBRARY_UNARMED')
 
 
 def run(root):

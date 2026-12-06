@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-06T23:24:08.804437+08:00",
+  "updated_at": "2026-12-06T23:38:25.175357+08:00",
   "windows": {
     "a09": {
       "window": "a09",
       "phase": "READY",
-      "heartbeat": "2026-12-06T15:24:49.955765+00:00",
+      "heartbeat": "2026-12-06T15:39:05.336653+00:00",
       "startup_tail": [],
       "current": {
         "phase": "RUNNING",
-        "item": "comm.allreduce_quant.entry",
+        "item": "quant.saturation",
         "question": 7,
-        "step": "page-12",
+        "step": "page-3",
         "active": false,
         "reason": null
       },
@@ -18,11 +18,16 @@
         "lm_head.accumulation_precision",
         "kv.bitflip_exponent",
         "kv.nan",
-        "kv.misdirect.in_block"
+        "kv.misdirect.in_block",
+        "comm.allreduce_quant.entry",
+        "attention.destination_misdirect",
+        "weight.scale_corruption",
+        "quant.batch_scale_crowding",
+        "kv.key_quant.int4.token_post"
       ],
       "failed": {},
       "total": 12,
-      "elapsed_seconds": 1332.9949429035187,
+      "elapsed_seconds": 2189.368386030197,
       "environment_captured": true,
       "negative_status": "PASSED",
       "cleanup": null,

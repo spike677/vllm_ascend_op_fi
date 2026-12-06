@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T23:24:26.782305+08:00",
+  "updated_at": "2026-12-06T23:38:38.338951+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -32,13 +32,13 @@
     "live": {
       "window": "a09",
       "phase": "READY",
-      "heartbeat": "2026-12-06T15:24:49.955765+00:00",
+      "heartbeat": "2026-12-06T15:39:05.336653+00:00",
       "startup_tail": [],
       "current": {
         "phase": "RUNNING",
-        "item": "comm.allreduce_quant.entry",
+        "item": "quant.saturation",
         "question": 7,
-        "step": "page-12",
+        "step": "page-3",
         "active": false,
         "reason": null
       },
@@ -46,11 +46,16 @@
         "lm_head.accumulation_precision",
         "kv.bitflip_exponent",
         "kv.nan",
-        "kv.misdirect.in_block"
+        "kv.misdirect.in_block",
+        "comm.allreduce_quant.entry",
+        "attention.destination_misdirect",
+        "weight.scale_corruption",
+        "quant.batch_scale_crowding",
+        "kv.key_quant.int4.token_post"
       ],
       "failed": {},
       "total": 12,
-      "elapsed_seconds": 1332.9949429035187,
+      "elapsed_seconds": 2189.368386030197,
       "environment_captured": true,
       "negative_status": "PASSED",
       "cleanup": null,
@@ -80,7 +85,7 @@
       "registered": 0,
       "candidate": "full-c23-r1",
       "evidence": "c23-registration-state.json",
-      "evidence_collected": 4,
+      "evidence_collected": 9,
       "c22_reviewed": 40,
       "final_registration_candidate": "c23",
       "c22_records_migrated": false,
@@ -874,13 +879,13 @@
     "a09": {
       "window": "a09",
       "phase": "READY",
-      "heartbeat": "2026-12-06T15:24:49.955765+00:00",
+      "heartbeat": "2026-12-06T15:39:05.336653+00:00",
       "startup_tail": [],
       "current": {
         "phase": "RUNNING",
-        "item": "comm.allreduce_quant.entry",
+        "item": "quant.saturation",
         "question": 7,
-        "step": "page-12",
+        "step": "page-3",
         "active": false,
         "reason": null
       },
@@ -888,11 +893,16 @@
         "lm_head.accumulation_precision",
         "kv.bitflip_exponent",
         "kv.nan",
-        "kv.misdirect.in_block"
+        "kv.misdirect.in_block",
+        "comm.allreduce_quant.entry",
+        "attention.destination_misdirect",
+        "weight.scale_corruption",
+        "quant.batch_scale_crowding",
+        "kv.key_quant.int4.token_post"
       ],
       "failed": {},
       "total": 12,
-      "elapsed_seconds": 1332.9949429035187,
+      "elapsed_seconds": 2189.368386030197,
       "environment_captured": true,
       "negative_status": "PASSED",
       "cleanup": null,
@@ -908,30 +918,33 @@
       {
         "window": "s01",
         "profile": "qwen",
-        "config_sha256": "bd9307373ccd64d0f20770af28ead8cc469c403e3d212ea15b48b4fe47283ca1",
+        "config_sha256": "eac2c3c6926beac1fd18ef2d5f3f50e594345992dccc83259d58beef2bbdcca0",
         "preflight": {
           "status": "PASSED",
           "profile": "qwen",
           "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
           "model_readonly": true,
-          "injection_server": false
+          "injection_server": false,
+          "native_preload": "ORIGINAL_LIBRARY_UNARMED"
         },
         "tests": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.005s\n\nOK\n"
       },
       {
         "window": "s02",
         "profile": "v2",
-        "config_sha256": "be516b1e46e3b46931eb2172687fc19f3e19cc1c19af22ad9cf336ac183ae4b4",
+        "config_sha256": "1051703900fc896d08cec4f1e77a3bf57867294c7bf266aee2f572b0b0c32873",
         "preflight": {
           "status": "PASSED",
           "profile": "v2",
           "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
           "model_readonly": true,
-          "injection_server": false
+          "injection_server": false,
+          "native_preload": "ORIGINAL_LIBRARY_UNARMED"
         },
         "tests": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.005s\n\nOK\n"
       }
     ],
-    "cards_allocated": false
+    "cards_allocated": false,
+    "correction": "retain original inactive HCCL preload required by readonly_hccl; no arm or injection endpoint"
   }
 }
