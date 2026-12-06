@@ -1,0 +1,40 @@
+{
+  "archive": "D:\\CodexArchives\\20261206\\黄区87_V4_7token单请求_MoE行数与padding_原文及B3调整.md",
+  "archive_sha256": "cbea08f16c4b18e9594ba1814c5e8d2393225cf360a735da4b1050f46023d890",
+  "archive_bytes": 5178,
+  "public_commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+  "public_files": {
+    "device/hardware_profile.py": "024ea110a1da68edd91658596b6e95e6e81230b3189f7abe6cabe460d34bd3d6",
+    "ascend_forward_context.py": "848112214c9f56371b4bf43a59d39fadbed0e0e864581e300a3a89778d4083cb",
+    "ops/fused_moe/prepare_finalize.py": "dff4fac292200fc06f60aef48505f1ee38314ea5adb53560b325901db308eb24",
+    "ops/fused_moe/moe_comm_method.py": "7040f691355bd9acb3c668e698de3f7d3854edbc22e3f979f9b03d99800364d7",
+    "ops/fused_moe/token_dispatcher.py": "1dcfd8181cb2d34c584d8336c3379dbeefba75c0bf664f924063701b93295cbb",
+    "ops/fused_moe/routed_experts.py": "f9db74836ae210a541432b923118696c7a15be9a10d5776834e1d3b64ce11d77",
+    "ops/fused_moe/fused_moe.py": "6b4fd51a3fbd872fa5fcd306ed3d48add6bbe24f2922c59350e518d7ff18abaa"
+  },
+  "observation": {
+    "prompt_tokens": 7,
+    "generated_token_ids": [
+      868
+    ],
+    "ranks": 8,
+    "steps_per_rank": 2,
+    "module_rows": 7,
+    "module_padding_rows": 0,
+    "dispatch_combine": "NOT_OBSERVED",
+    "prepare_padding": null,
+    "actual_comm_route": null
+  },
+  "corrections": [
+    "ALLTOALL returns no mc2_mask; derive valid rows from actual split and request join",
+    "MC2 replace_allreduce true pads already sharded local input; false pads global input then splits",
+    "All2All only pads when input rows < TP, not ceil-to-multiple for larger inputs",
+    "EP/LoRA checks precede hardware policy; record actual route",
+    "HTTP empty body alone does not establish service failure or shutdown"
+  ],
+  "contract": "v4-post-prepare-contract.md",
+  "next_window": "v4-next-window-observation.md",
+  "cpu_contract_only": true,
+  "injection_enabled": false,
+  "qualification_granted": false
+}

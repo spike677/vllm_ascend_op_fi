@@ -8,12 +8,27 @@ if os.name=='nt':
         from rc1_profile_executor import AcceptanceBatch,AcceptanceVision,AcceptanceLong,AcceptanceMixed
         from rc1_acceptance_executor import AcceptanceExecutor
         from server_executor import Executor
+        from rc1_daily_executor import DailyMixed
 else:
     from rc1_profile_executor import AcceptanceBatch,AcceptanceVision,AcceptanceLong,AcceptanceMixed
     from rc1_acceptance_executor import AcceptanceExecutor
     from server_executor import Executor
+    from rc1_daily_executor import DailyMixed
 
 class ProfileAcceptanceTests(unittest.TestCase):
+    def test_daily_comparison_uses_daily_executor_and_restores_questions(self):
+        x=object.__new__(DailyMixed);x.mode='daily';x.plan=dict(questions=['original'])
+        item=dict(profile='b8',questions=['q'+str(i) for i in range(8)])
+        def checked(executor,value):
+            self.assertIs(executor,x)
+            self.assertEqual(x.profile,'b8');self.assertEqual(x.plan['questions'],item['questions'])
+            raise ValueError('TEST_DAILY_STOP')
+        with patch.object(Executor,'run_item',side_effect=checked):
+            with self.assertRaisesRegex(ValueError,'TEST_DAILY_STOP'):x.run_item(item)
+        self.assertEqual(x.plan['questions'],['original'])
+        x.mode='acceptance'
+        with self.assertRaisesRegex(ValueError,'DAILY_COMPARISON_MODE'):x.run_item(item)
+
     def test_mixed_routes_preserve_profile_and_restore_questions_on_failure(self):
         x=object.__new__(AcceptanceMixed);x.plan=dict(questions=['original'])
         for profile in ('text','vision','b8','8k','communication'):

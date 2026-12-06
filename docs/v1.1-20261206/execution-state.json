@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-06T19:59:10.755044+08:00",
+  "updated_at": "2026-12-06T20:13:50.808583+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "rc1-acceptance-20261206/a04",
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04",
+    "name": "rc1-acceptance-20261206/a05",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05",
     "cards": [
       2,
       5
@@ -39,7 +39,7 @@
       "registered": 0,
       "candidate": "c22",
       "evidence": "rc1-registration-state.json",
-      "evidence_collected": 26,
+      "evidence_collected": 33,
       "blocked": [
         {
           "name": "quant.saturation",
@@ -133,6 +133,16 @@
         },
         {
           "name": "kv.bitflip_exponent",
+          "reason": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+          "state": "FAILED_UNREGISTERED"
+        },
+        {
+          "name": "kv.nan",
+          "reason": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+          "state": "FAILED_UNREGISTERED"
+        },
+        {
+          "name": "kv.precision",
           "reason": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
           "state": "FAILED_UNREGISTERED"
         }
@@ -244,6 +254,44 @@
         "activation.swiglu_precision",
         "mlp.contribution_loss"
       ]
+    },
+    {
+      "name": "a04",
+      "cleanup_proven": true,
+      "isolation_removed": true,
+      "completed": [
+        "weight.sign_corruption",
+        "projection.input_attenuation",
+        "quant.scale_overestimate",
+        "lm_head.vocabulary_collapse",
+        "attention.alias_write_loss",
+        "projection.input_buffer_swap",
+        "rope.position_row_swap",
+        "projection.nonfinite",
+        "sampling.noise_bias",
+        "attention.denominator_proxy",
+        "norm.variance_over",
+        "norm.variance_under",
+        "quant.scale_transfer_corruption",
+        "quant.rounding_bias",
+        "matmul.accumulation_range",
+        "kv.tail_corruption",
+        "weight.bitflip_sign",
+        "weight.zero",
+        "weight.random",
+        "activation.bitflip_sign",
+        "activation.bitflip_exponent",
+        "activation.zero",
+        "activation.nan",
+        "activation.inf",
+        "activation.random",
+        "kv.bitflip_sign",
+        "kv.zero",
+        "kv.random",
+        "logits.nan",
+        "logits.inf",
+        "logits.random"
+      ]
     }
   ],
   "v11_candidate": {
@@ -287,5 +335,73 @@
     "status": "PASSED",
     "evidence": "cpu-adapters-current.json",
     "current_candidate_no_device": false
+  },
+  "v4_7token_review": {
+    "archive": "D:\\CodexArchives\\20261206\\黄区87_V4_7token单请求_MoE行数与padding_原文及B3调整.md",
+    "archive_sha256": "cbea08f16c4b18e9594ba1814c5e8d2393225cf360a735da4b1050f46023d890",
+    "archive_bytes": 5178,
+    "public_commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+    "public_files": {
+      "device/hardware_profile.py": "024ea110a1da68edd91658596b6e95e6e81230b3189f7abe6cabe460d34bd3d6",
+      "ascend_forward_context.py": "848112214c9f56371b4bf43a59d39fadbed0e0e864581e300a3a89778d4083cb",
+      "ops/fused_moe/prepare_finalize.py": "dff4fac292200fc06f60aef48505f1ee38314ea5adb53560b325901db308eb24",
+      "ops/fused_moe/moe_comm_method.py": "7040f691355bd9acb3c668e698de3f7d3854edbc22e3f979f9b03d99800364d7",
+      "ops/fused_moe/token_dispatcher.py": "1dcfd8181cb2d34c584d8336c3379dbeefba75c0bf664f924063701b93295cbb",
+      "ops/fused_moe/routed_experts.py": "f9db74836ae210a541432b923118696c7a15be9a10d5776834e1d3b64ce11d77",
+      "ops/fused_moe/fused_moe.py": "6b4fd51a3fbd872fa5fcd306ed3d48add6bbe24f2922c59350e518d7ff18abaa"
+    },
+    "observation": {
+      "prompt_tokens": 7,
+      "generated_token_ids": [
+        868
+      ],
+      "ranks": 8,
+      "steps_per_rank": 2,
+      "module_rows": 7,
+      "module_padding_rows": 0,
+      "dispatch_combine": "NOT_OBSERVED",
+      "prepare_padding": null,
+      "actual_comm_route": null
+    },
+    "corrections": [
+      "ALLTOALL returns no mc2_mask; derive valid rows from actual split and request join",
+      "MC2 replace_allreduce true pads already sharded local input; false pads global input then splits",
+      "All2All only pads when input rows < TP, not ceil-to-multiple for larger inputs",
+      "EP/LoRA checks precede hardware policy; record actual route",
+      "HTTP empty body alone does not establish service failure or shutdown"
+    ],
+    "contract": "v4-post-prepare-contract.md",
+    "next_window": "v4-next-window-observation.md",
+    "cpu_contract_only": true,
+    "injection_enabled": false,
+    "qualification_granted": false
+  },
+  "c23_nan_payload_review": {
+    "status": "WAIT_ACTUAL_FAILED_WORDS",
+    "c22_contains_hashes_not_raw_values": true,
+    "after_write_mismatch_is_nan_canonicalization": null,
+    "strict_byte_gate_unchanged": true,
+    "c23_diagnostic": "acceptance_diagnostic.slot: REFERENCE and ACTUAL_WRITE captured independently",
+    "existing_exponent_counts": {
+      "rank0": {
+        "observed": 375,
+        "applied": 366,
+        "restored": 366,
+        "prewrite_mismatch": 9,
+        "afterwrite_mismatch": 5
+      },
+      "rank1": {
+        "observed": 376,
+        "applied": 368,
+        "restored": 368,
+        "prewrite_mismatch": 8,
+        "afterwrite_mismatch": 10
+      }
+    }
+  },
+  "cpu_adapters_current": {
+    "tests": 226,
+    "status": "PASSED",
+    "receipt": "cpu-adapters-current.json"
   }
 }

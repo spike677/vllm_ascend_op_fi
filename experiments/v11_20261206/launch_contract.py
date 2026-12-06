@@ -2,7 +2,7 @@
 import re
 
 
-def validate(args,script,port,name):
+def validate(args,script,port,name,mode='acceptance'):
     env={}
     for i,value in enumerate(args[:-1]):
         if value in ('-e','--env'):
@@ -14,6 +14,11 @@ def validate(args,script,port,name):
     ports=re.findall(r'--port\s+(\d+)',script)
     configured=re.findall(r'DCAT_B3_PORT=(\d+)',script)
     if ports!=[str(port)] or configured!=[str(port)]:raise ValueError('SERVICE_PORT_MISMATCH')
-    if 'DCAT_B3_MODE=acceptance' not in script or 'DCAT_B3_ACCEPTANCE_AUTHORITY=evidence-only' not in script:
-        raise ValueError('ACCEPTANCE_STARTUP_REQUIRED')
-    return dict(status='PASSED',container=name,port=port,exec_control_url=env['DCAT_B3_URL'])
+    if mode=='acceptance':
+        if 'DCAT_B3_MODE=acceptance' not in script or 'DCAT_B3_ACCEPTANCE_AUTHORITY=evidence-only' not in script:
+            raise ValueError('ACCEPTANCE_STARTUP_REQUIRED')
+    elif mode=='daily':
+        if 'DCAT_B3_MODE=daily' not in script or 'DCAT_B3_MODE=acceptance' in script or 'DCAT_B3_ACCEPTANCE_AUTHORITY=' in script:
+            raise ValueError('DAILY_STARTUP_REQUIRED')
+    else:raise ValueError('WINDOW_MODE_REQUIRED')
+    return dict(status='PASSED',container=name,port=port,exec_control_url=env['DCAT_B3_URL'],mode=mode)

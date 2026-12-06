@@ -5,11 +5,15 @@ from pathlib import Path
 
 def run(root):
     root=Path(root).resolve();config=json.loads((root/'window-config.json').read_bytes())
-    base=root.parent.parent;candidate=base/'candidates/full-c22';port=config['port'];name=config['container']
+    base=root.parent.parent;port=config['port'];name=config['container']
     program=config.get('executor','rc1_acceptance_executor.py')
-    assert program in ('rc1_acceptance_executor.py','rc1_profile_executor.py')
+    mode=config.get('mode','acceptance')
+    assert ((mode=='acceptance' and program in ('rc1_acceptance_executor.py','rc1_profile_executor.py')) or
+            (mode=='daily' and program in ('server_executor.py','rc1_daily_executor.py') and not config.get('negative_controls')))
     assert root.parent.name=='rc1-acceptance-20261206' and name.startswith('dcat-rc1-acceptance-')
     sys.path.insert(0,str(root/'tools-r3'))
+    from rc1_candidate import select
+    candidate=select(base,config)
     from card_isolation import isolate
     from rc1_acceptance_review import audit_zero
     def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -33,10 +37,12 @@ def run(root):
             assert digest(candidate/'source'/file)==sha
         for file,sha in config['tool_manifest'].items():assert digest(root/'tools-r3'/file)==sha
         for file,sha in config['input_manifest'].items():assert digest(root/file)==sha
+        plan=json.loads((root/'plan.json').read_bytes())
+        assert plan['source_manifest_sha256']==state['source_manifest_sha256'] and plan.get('mode','daily')==mode
         args=json.loads((root/'launch.json').read_bytes())
         assert args[args.index('--name')+1]==name
         from launch_contract import validate
-        transport=validate(args,(root/'launch.sh').read_text(),port,name)
+        transport=validate(args,(root/'launch.sh').read_text(),port,name,mode=mode)
         (root/'transport-preflight.json').write_text(json.dumps(transport,indent=2))
         state.update(cards_taken_epoch=time.time(),stop_new_work_epoch=time.time()+6600,hard_end_epoch=time.time()+7200)
         save('ISOLATION_STARTING');isolate(root,name)
@@ -51,7 +57,9 @@ def run(root):
                 try:
                     with urllib.request.urlopen(f'http://127.0.0.1:{port}/health',timeout=2):pass
                     boot=post('bootstrap')
-                    assert boot['exit_code']==0 and boot['mode']=='acceptance'
+                    assert boot['exit_code']==0 and boot['mode']==mode
+                    installed=json.loads((root/'installed-identity.json').read_bytes())
+                    assert installed['source_manifest_sha256']==state['source_manifest_sha256']
                     (root/'bootstrap.json').write_text(json.dumps(boot,indent=2))
                     state['configure_seconds']=boot['configure_seconds'];ready=True;save('READY')
                     if config.get('negative_controls'):

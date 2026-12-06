@@ -1,7 +1,7 @@
 # 冻结 c22 验收登记逐项表
 
-更新时间：2026-12-06T19:53:42.679134+08:00。所有统计从 JSON 逐项状态汇总。
-公开名 65，内部配方 67；C22_REVIEW_PASSED_SURVEY_ONLY 4；EVIDENCE_COLLECTED 26；PENDING 16；FAILED_UNREGISTERED 12；WAIT_REFERENCE_DIAGNOSIS 7。
+更新时间：2026-12-06T20:13:25.218675+08:00。所有统计从 JSON 逐项状态汇总。
+公开名 65，内部配方 67；C22_REVIEW_PASSED_SURVEY_ONLY 4；EVIDENCE_COLLECTED 33；PENDING 7；FAILED_UNREGISTERED 14；WAIT_REFERENCE_DIAGNOSIS 7。
 
 |公开名|内部配方|组|进度|原因/依据|
 |---|---|---|---|---|
@@ -25,8 +25,8 @@
 |kv.key_quant.fp8_coarse.token_pre|b3.row14.key_floating_quant.token_pre|文本|WAIT_REFERENCE_DIAGNOSIS|Same quantization reference path; only token_post has A2 failure evidence so far|
 |kv.key_quant.fp8_coarse.head_pre|b3.row14.key_floating_quant.head_pre|文本|WAIT_REFERENCE_DIAGNOSIS|Same quantization reference path; only token_post has A2 failure evidence so far|
 |attention.alias_write_loss|b3.row15.alias_write_loss|文本|EVIDENCE_COLLECTED||
-|vision.compute_precision|b3.row16.visual_compute_precision<br>b3.row32.visual_compute_precision<br>b3.row20.visual_operand_cast|视觉|PENDING||
-|vision.spatial_padding|b3.row17.spatial_padding|视觉|PENDING||
+|vision.compute_precision|b3.row16.visual_compute_precision<br>b3.row32.visual_compute_precision<br>b3.row20.visual_operand_cast|视觉|EVIDENCE_COLLECTED||
+|vision.spatial_padding|b3.row17.spatial_padding|视觉|EVIDENCE_COLLECTED||
 |vision.output_gain|b3.row17.visual_output_gain|视觉|PENDING||
 |norm.output_gain|b3.row18.norm_output|文本|C22_REVIEW_PASSED_SURVEY_ONLY|rc1-l3\first-two.json|
 |lm_head.accumulation_precision|b3.row19.accumulation_precision|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
@@ -63,12 +63,12 @@
 |activation.precision|generic.activation.precision|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |kv.bitflip_sign|generic.kv.bitflip_sign|文本|EVIDENCE_COLLECTED||
 |kv.bitflip_exponent|generic.kv.bitflip_exponent|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
-|kv.zero|generic.kv.zero|文本|PENDING||
-|kv.nan|generic.kv.nan|文本|PENDING||
-|kv.random|generic.kv.random|文本|PENDING||
-|kv.precision|generic.kv.precision|文本|PENDING||
-|logits.nan|generic.logits.nan|文本|PENDING||
-|logits.inf|generic.logits.inf|文本|PENDING||
-|logits.random|generic.logits.random|文本|PENDING||
+|kv.zero|generic.kv.zero|文本|EVIDENCE_COLLECTED||
+|kv.nan|generic.kv.nan|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|kv.random|generic.kv.random|文本|EVIDENCE_COLLECTED||
+|kv.precision|generic.kv.precision|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|logits.nan|generic.logits.nan|文本|EVIDENCE_COLLECTED||
+|logits.inf|generic.logits.inf|文本|EVIDENCE_COLLECTED||
+|logits.random|generic.logits.random|文本|EVIDENCE_COLLECTED||
 
 负责人最新决定：c22 全部结果仅作验收路径摸底；已审查的 c22 L3 记录保留，不能迁移到 c23。65 项统一在 c23 重跑和登记。视觉三个内部配方须分别说明同位置依据。冻结产品仍是 dedicated-candidate，没有改写生产准入表。

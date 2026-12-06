@@ -10,8 +10,8 @@
 |T0/T1/T3|0.30重点文件47个公开SHA一致；镜像ID=e582ec3a…，RepoDigests空|T8完整差异；image ID不能代替repo digest|
 |T5|43层(0–42)全MoE，256全局/32本地专家、shared=1|实际量化方案/分片宽度等T10；不套dense配方|
 |T5|router为_compute_router_logits→_apply_router_linear，另有模型F.linear分支；topk float32权重/int32编号[1,6]由routed_experts.forward_impl消费|插件覆盖真实浮点生产分支，不能只挂gate.forward|
-|T5|MC2 dispatch_v2/combine_v2；TP/EP实际members=[0..7]；DP1|内部张量NOT_OBSERVED；[48,4096]旧说法已撤回，不再作为事实|
-|T5|prefill8token/单请求，未见padding|7token定点请求待下次V4窗口；规则未知保持null，不能把未出现当无padding|
+|T5+7token补采|TP/EP实际members=[0..7]；DP1；dispatch/combine NOT_OBSERVED|MC2只是候选，实际可能FUSED_MC2/MC2/ALLTOALL；[48,4096]旧说法已撤回|
+|7token补采|7-token单请求、生成[868]，8rank各2步骤；层0/3模块边界7行，未见padding|模块边界不能排除prepare内部padding；见post-prepare契约和新观测单|
 |T5|compressor层2–42；indexer偶数层2–42；compress_ratio=0/4/128|cache对象/写读/页代际分别取证|
 |T5|SWA[19928,32,1,512]BF16；latent层2–42同shape|不同角色独立契约|
 |T5|compressor state两种FP32布局；indexer state FP32；indexer K[19928,32,1,128]INT8+scale[19928,32,1,1]FP16|独立角色，不混为普通KV key；scale不能漏恢复|
@@ -23,7 +23,7 @@
 
 - 历史部署：.87，DeepSeek-V4-Flash-0731-W8A8；回传为vLLM `0.30.0+empty`、vllm-ascend `0.30.0`、CANN9.2.1、TP8/eager、max_model_len=4096、max_num_seqs=1。这些是旧实例的文字记录，不是当前机器探查。
 - 本地已有：11-25 D0/D1结构与库数量/部分SHA记录；11-26 P2干净绑定与G0；11-30 S3/S13分阶段总结。每rank126库、1477模块、43个KV条目只是统计，不能据此还原完整清单。原文件仍在黄区，缺失项保留null。
-- 公开参照：[vllm-ascend v0.30.0](https://github.com/vllm-project/vllm-ascend/releases/tag/v0.30.0)，本次解析到提交 `c09d3e20b9c45c80b34ae3781440d90904a44023`。审查了模型、DSA、indexer及MoE相关8个文件；各文件内容与Git blob身份核验结果、SHA256、定位行见 [v4-evidence-review.json](v4-evidence-review.json)。公开内容只作参考，现已由T1/T3及public030复核T1 45个、T3额外2个路径一致；完整目录仍待T8。
+- 公开参照：[vllm-ascend v0.30.0](https://github.com/vllm-project/vllm-ascend/releases/tag/v0.30.0)，本次解析到提交 `c09d3e20b9c45c80b34ae3781440d90904a44023`。审查了模型、DSA、indexer及MoE相关8个文件；各文件内容与Git blob身份核验结果、SHA256、定位行见 [v4-evidence-review.json](v4-evidence-review.json)。公开内容只作参考，现已由T1/T3及public030复核T1 45个、T3额外2个路径一致；完整公共Python目录3193文件已确认一致，生成TBE的52个文件仍独立待身份。
 - 未审查完整upstream vLLM依赖闭包、Native/CANN实现和所有通信路径。黄区必须给出实装来源与SHA；若有差异，取差异文件继续审查，不能换成公开SHA强行通过。
 - Qwen0.30不能借用这些V4证据。12-01主线存档H21将14/40身份更正为0.26 R6，H28停止38的0.30路线；本轮已收到T0–T4文字原件，支持结构设计；模型量化身份等T9，正式适配仍待新组合验证。
 
@@ -78,3 +78,5 @@ CPU待验证：浮点分数生产→选择→dispatch契约模型；hash层/错�
 预计CPU方案/夹具4–8小时；现场资料完整后再估B.3实机窗口。第13行可与公共8分开放行，但仅在本项真实浮点生产/消费、身份、效果、恢复和负例均完整后；公共8缺行join不会被row13的F_PASS自动补齐。
 
 最新更正：public030/stack-profile-030.json单列52个构建TBE身份UNKNOWN；公共Python全树3193文件已由黄区过滤清单摘要确认一致（见public030/full-common-tree-evidence.json）。Qwen TP4每rank KV头1已由[20111,128,1,256]现场缓存证明，q头6和线性key/value头4/12仍为推导。
+
+2026-12-06 7-token 更新：已核对负责人档案完整 SHA。模块边界未见 padding 不等于 prepare 内部没有 padding；实际路径仍未知。三路径的独立契约、源码纠正与下一窗口精确观测点见 [契约](v4-post-prepare-contract.md)、[转黄区观测单](v4-next-window-observation.md)、[审查身份](v4-7token-review.json)。
