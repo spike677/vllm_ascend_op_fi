@@ -26,11 +26,22 @@ class SurveyTests(unittest.TestCase):
             census=report['recipes'][name]['catalogue']
             self.assertEqual(census,value,name)
         self.assertTrue(report['readonly_verified']);self.assertFalse(report['qualified'])
+        self.assertEqual(report['c22_target_comparison']['status'],'MATCHED')
+        self.assertEqual(report['c22_target_comparison']['internal_recipes'],67)
 
     def test_readonly_runtime_cannot_be_used_to_enable(self):
         r=Runtime(types.SimpleNamespace(rank=0,model_runner=Runner()),group=Group((0,1),0),exchange=lambda row:[row],readonly=True)
         with self.assertRaisesRegex(ValueError,'READONLY_SURVEY_CANNOT_ENABLE'):r.enable('b3.row18.norm_output','owner',1)
         self.assertIsNone(r.owner);self.assertEqual(r.dispatch_hooks,[])
+
+    def test_same_count_with_a_redirected_live_target_fails_c22_comparison(self):
+        from fault_injection.b3.survey_compare import compare_runtime
+        r=Runtime(types.SimpleNamespace(rank=0,model_runner=Runner()),group=Group((0,1),0),exchange=lambda row:[row],readonly=True)
+        name=next(n for n,pairs in r.target_cache.items() if pairs)
+        pairs=r.target_cache[name];site,module=pairs[0]
+        r.target_cache[name]=[('wrong.'+site,module),*pairs[1:]]
+        report=compare_runtime(r)
+        self.assertEqual(report['status'],'MISMATCH');self.assertFalse(report['recipes'][name]['matched'])
 
     def test_missing_duplicate_or_wrong_rank_stays_unknown(self):
         rows=[dict(rank=i,members=[0,1],readonly_verified=True) for i in (0,1)]

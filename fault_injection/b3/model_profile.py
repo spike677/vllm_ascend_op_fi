@@ -63,12 +63,16 @@ def feature_profile(resolver, *, group=None, ep=None, cp=None):
         rows.append(dict(path=name,attention=kinds or None,ambiguous_attention=len(kinds)>1,
                          mlp='moe' if experts is not None else 'dense' if mlp is not None else None,
                          shared_experts=stored(mlp,'shared_experts') is not None,
-                         rope=stored(attention,'rotary_emb') is not None if attention is not None else None))
+                         rope=stored(attention,'rotary_emb') is not None if attention is not None else None,
+                         attention_geometry={key:stored(attention,key) for key in ('num_heads','num_kv_heads','head_dim',
+                            'kv_lora_rank','q_lora_rank','qk_nope_head_dim','qk_rope_head_dim','v_head_dim')},
+                         expert_quant_method=class_name(stored(experts,'quant_method')) if stored(experts,'quant_method') is not None else None))
     model=resolver.model;config=stored(model,'config');text=stored(config,'text_config',config)
     return dict(schema='dcat.model-features.v1',model_type=class_name(model),
                 layers=rows,vision=stored(model,'visual') is not None,
                 vocabulary=stored(text,'vocab_size'),
                 rope_parameters=stored(text,'rope_parameters'),
+                rope_scaling=stored(text,'rope_scaling'),
                 tp=None if group is None else dict(members=list(group.members),rank=group.rank,local_rank=group.local_rank),
                 ep=ep,cp=cp,qualification_granted=False)
 
@@ -99,13 +103,14 @@ CONSUMERS = {
 
 
 def mechanism_declaration(definition, recipe_sha256):
+    from .role_table import describe
     kind=definition['kind'];handler=definition.get('handler')
     lifetime = ('page generation / legal writer or exact restoration before release' if kind=='kv' else
                 'owned parameter bytes and derived copies across requests' if kind=='weight' else
                 'owned Native regions until real consumer returns' if kind.startswith('native_') else
                 'private per-call operand/result; original input remains unchanged')
     if handler=='misdirect':lifetime+='; source old bytes and destination use separately proved'
-    return dict(name=definition['name'],recipe_sha256=recipe_sha256,role=definition['scope'],
+    return dict(name=definition['name'],recipe_sha256=recipe_sha256,role=definition['scope'],role_contract=describe(definition['scope']),
                 kind=kind,handler=handler,sharding=definition['sharding'],parameters=dict(definition),
                 consumer=CONSUMERS.get(kind),restore=lifetime,qualification_granted=False,
                 unresolved_contract=kind not in CONSUMERS)

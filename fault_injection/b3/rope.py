@@ -10,6 +10,10 @@ KERNEL_SHA = SOURCES['rope.kernel']
 
 
 def validate(runtime, module, pre=False):
+    from . import mla_rope
+    if mla_rope.backend(module) is not None:
+        if pre:raise ValueError('V11_MLA_PRE_ROPE_KV_UNREVIEWED')
+        return mla_rope.validate(runtime,module)
     if not hasattr(getattr(module, 'rotary_emb', None), 'cos_sin_cache'):
         raise ValueError('B3_FUSED_ROPE_PARENT_REQUIRED')
     if runtime.model_device.type != 'cpu':
@@ -119,6 +123,10 @@ def install(runtime):
                 parent = site.rsplit('.',1)[0]
                 parents[parent] = runtime.modules[parent]
     for parent,module in parents.items():
+        from . import mla_rope
+        if mla_rope.backend(module) is not None:
+            mla_rope.install_parent(runtime,parent,module)
+            continue
         original = module.forward
         def forward(*args,_parent=parent,_module=module,_original=original,**kwargs):
             r=runtime

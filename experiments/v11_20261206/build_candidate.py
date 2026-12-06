@@ -28,7 +28,7 @@ def main(output):
     with tarfile.open(output/'input.tar.gz','w:gz') as archive:
         for name in manifest:archive.add(ROOT/name,arcname='source/'+name,recursive=False)
         for p in (output/'source-manifest.json',output/'cpu.json',wheel):archive.add(p,arcname=p.name,recursive=False)
-    result=dict(candidate='v11-a01',published=False,frozen=False,files=len(manifest),
+    result=dict(candidate=output.name,published=False,frozen=False,files=len(manifest),
                 source_manifest_sha256=hashlib.sha256(raw).hexdigest(),
                 wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest(),
                 archive_sha256=hashlib.sha256((output/'input.tar.gz').read_bytes()).hexdigest())

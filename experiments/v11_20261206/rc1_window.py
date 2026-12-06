@@ -33,6 +33,9 @@ def run(root):
         for file,sha in config['input_manifest'].items():assert digest(root/file)==sha
         args=json.loads((root/'launch.json').read_bytes())
         assert args[args.index('--name')+1]==name
+        from launch_contract import validate
+        transport=validate(args,(root/'launch.sh').read_text(),port,name)
+        (root/'transport-preflight.json').write_text(json.dumps(transport,indent=2))
         state.update(cards_taken_epoch=time.time(),stop_new_work_epoch=time.time()+6600,hard_end_epoch=time.time()+7200)
         save('ISOLATION_STARTING');isolate(root,name)
         process=subprocess.Popen(args,stdout=(root/'vllm.log').open('w'),stderr=subprocess.STDOUT)
@@ -49,6 +52,9 @@ def run(root):
                     assert boot['exit_code']==0 and boot['mode']=='acceptance'
                     (root/'bootstrap.json').write_text(json.dumps(boot,indent=2))
                     state['configure_seconds']=boot['configure_seconds'];ready=True;save('READY')
+                    if config.get('negative_controls'):
+                        from rc1_negatives import run as run_negatives
+                        run_negatives(root)
                     executor=subprocess.Popen([sys.executable,'-S',str(root/'tools-r3/rc1_acceptance_executor.py'),str(root),str(root/'plan.json')],
                                               stdout=(root/'executor.log').open('w'),stderr=subprocess.STDOUT)
                 except (urllib.error.URLError,TimeoutError,ConnectionError) as error:

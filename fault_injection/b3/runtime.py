@@ -167,6 +167,8 @@ class Runtime:
         self.in_step = False
         self.modules = dict(self.model.named_modules())
         resolver = SemanticTargets(self.model, self.modules, self.runner)
+        from . import mla_admission
+        mla_initial = mla_admission.selected(resolver)
         self.target_cache, self.catalogue, self.dispatch_hooks = {}, {}, []
         self.file_hash_cache = {}
         self.stack_adapter = StackAdapter(self._source_sha)
@@ -187,6 +189,7 @@ class Runtime:
         # recipe cannot prevent unrelated, supported roles from bootstrapping.
         for name, definition in RECIPES.items():
             try:
+                if mla_initial:mla_admission.validate_recipe(self,resolver,name)
                 ready_handlers = {'gain256', 'gain8', 'gain_eighth', 'zero', 'mantissa0',
                                   'inf_last', 'weight_requant', 'weight_sign', 'generic', 'key_quant',
                                   'saturation','requant','floor','batch','scale_over','scale_transfer','requant_output','input_gain',

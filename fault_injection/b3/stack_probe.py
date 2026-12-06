@@ -11,6 +11,8 @@ from .stack import sha256_file
 
 HCCL_SYMBOLS=('b3_hccl_arm','b3_hccl_state','b3_hccl_buffer_bytes','b3_hccl_copy_quantized',
               'b3_hccl_error','b3_hccl_changed','b3_hccl_scale','b3_hccl_disarm')
+POSTWRITE_SYMBOLS=('dcat_pw_abi','dcat_pw_open','dcat_pw_apply','dcat_pw_restore','dcat_pw_release',
+                   'dcat_pw_live','dcat_pw_open_stream_v2','dcat_pw_copy_region_v2')
 CHILD = """import ctypes,json,sys
 lib=ctypes.CDLL(sys.argv[1])
 print(json.dumps({'present':[s for s in sys.argv[2:] if hasattr(lib,s)],

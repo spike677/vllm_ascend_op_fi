@@ -36,19 +36,29 @@ def inspect_worker(worker,*,group=None,exchange=None):
     if r.owner is not None or r.hooks or r.dispatch_hooks or r.method_pins or r.permanent_bindings or r.global_bindings:
         raise RuntimeError('V11_READONLY_SURVEY_INSTALLED_STATE')
     resolver=SemanticTargets(model,r.modules,runner)
+    native_postwrite=None
+    if r.native_config:
+        from .stack_probe import probe_native,POSTWRITE_SYMBOLS
+        native_postwrite=probe_native(r.native_config['path'],r.native_config['sha256'],POSTWRITE_SYMBOLS)
     rows={}
     for name,value in r.catalogue.items():
         definition,sha=recipe(name)
         rows[name]=dict(catalogue=value,declaration=mechanism_declaration(definition,sha),
                        technical_applicability='AVAILABLE_AT_STARTUP' if value.get('supported') else 'NEEDS_ADAPTATION',
                        actual_consumer_observed=False,qualified=False)
+        if definition['kind'].startswith('native_') and native_postwrite and native_postwrite['status']!='SYMBOLS_PRESENT':
+            rows[name]['technical_applicability']='NEEDS_ADAPTATION'
+            rows[name]['native_probe_reason']=native_postwrite.get('reason',native_postwrite['status'])
+    from .survey_compare import compare_runtime
+    target_comparison=compare_runtime(r)
     report=dict(schema='dcat.readonly-survey.v1',rank=r.rank,members=list(r.group.members),
         boot_id=r.boot_id,feature_profile=feature_profile(resolver,group=r.group),
         stack=r.stack_adapter.report(),recipes=rows,
         bindings={'execute_model':binding_observation(runner,'execute_model'),
                   'sample_tokens':binding_observation(runner,'sample_tokens'),
                   'compute_logits':binding_observation(model,'compute_logits')},
-        native_hccl=r.hccl_native,readonly_verified=True,permit_installed=False,
+        native_hccl=r.hccl_native,native_postwrite=native_postwrite,c22_target_comparison=target_comparison,
+        readonly_verified=True,permit_installed=False,
         fault_binding_installed=False,qualified=False)
     report['sha256']=hashlib.sha256(json.dumps(report,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     return report

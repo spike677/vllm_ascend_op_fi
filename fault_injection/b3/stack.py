@@ -23,6 +23,11 @@ SOURCES = {
     'tp.communicator': 'c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221',
 }
 SOURCE_BASE = 'cf6dc0ace9641661fad41982645acf390dadb2ca'
+ADDITIONAL_SOURCES = {
+    'mla.backend': '67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545',
+    'mla.rotary': '7f041448559229932b804872dbb9d77a8a83c5c206e5aa52e30b58daf5cf4d38',
+    'mla.model': 'f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be',
+}
 
 
 def sha256_file(path):
@@ -44,10 +49,10 @@ class StackAdapter:
         self.observations = {}
 
     def check_source(self, key, path):
-        expected = SOURCES.get(key)
+        expected = SOURCES.get(key, ADDITIONAL_SOURCES.get(key))
         actual = self.source_reader(path) if path else None
         value = compare(key, expected, actual, kind='source_sha256')
-        value.update(path=str(path) if path else None, review_base=SOURCE_BASE)
+        value.update(path=str(path) if path else None, review_base=SOURCE_BASE if key in SOURCES else 'v2-actual-source-review.json')
         self.observations[(key, str(path))] = value
         return dict(value)
 

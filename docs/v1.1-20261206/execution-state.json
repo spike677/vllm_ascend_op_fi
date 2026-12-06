@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-06T17:49:12.194356+08:00",
+  "updated_at": "2026-12-06T18:10:10.237596+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "rc1-acceptance-20261206/a01",
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a01",
+    "name": "rc1-acceptance-20261206/a03",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03",
     "cards": [
       2,
       5
@@ -38,50 +38,71 @@
       "status": "A2_ACCEPTANCE_RUNNING",
       "registered": 0,
       "candidate": "c22",
-      "evidence": "rc1-acceptance-20261206/a01"
+      "evidence": "rc1-acceptance-20261206/a03",
+      "evidence_collected": 2,
+      "blocked": [
+        {
+          "name": "attention.destination_misdirect",
+          "reason": "acceptance trace implementation missing",
+          "state": "WAIT_DECISION"
+        },
+        {
+          "name": "kv.key_quant.int4.token_post",
+          "reason": "CPU reference and actual NPU replacement differ; no capacity exhaustion",
+          "state": "FAILED_UNREGISTERED"
+        }
+      ]
     },
     {
       "id": "V01",
       "name": "StackAdapter",
       "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
-      "tests": 179,
-      "evidence": "cpu-v01-v03.json",
+      "tests": 188,
+      "evidence": "cpu-v11-a03.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
-      ]
+      ],
+      "no_device": "no-device-a03.json",
+      "candidate": "v11-a03"
     },
     {
       "id": "V02",
       "name": "只读普查",
       "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
-      "tests": 179,
-      "evidence": "cpu-v01-v03.json",
+      "tests": 188,
+      "evidence": "cpu-v11-a03.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
-      ]
+      ],
+      "no_device": "no-device-a03.json",
+      "candidate": "v11-a03"
     },
     {
       "id": "V03",
       "name": "Qwen角色层与65/67等价",
       "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
-      "tests": 179,
-      "evidence": "cpu-v01-v03.json",
+      "tests": 188,
+      "evidence": "cpu-v11-a03.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
-      ]
+      ],
+      "no_device": "no-device-a03.json",
+      "candidate": "v11-a03"
     },
     {
       "id": "V04",
       "name": "V2-Lite 18/22/39",
-      "status": "ACTUAL_SOURCE_REVIEW",
-      "evidence": "v2-actual-source-review.json",
+      "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
+      "evidence": "cpu-v11-a03.json",
       "remaining": [
-        "MLA适配与CPU",
-        "V01–V03 A2后V2三个机制实测"
-      ]
+        "V01–V03 A2 后 V2-Lite TP2 EP-off 三项两 owner 实测；未登记"
+      ],
+      "tests": 188,
+      "no_device": "no-device-a03.json",
+      "candidate": "v11-a03"
     },
     {
       "id": "V06_STATIC",
@@ -93,5 +114,31 @@
       "name": "第三批V4/0.30/Native9.2.1",
       "status": "WAIT_EVIDENCE"
     }
-  ]
+  ],
+  "closed_windows": [
+    {
+      "name": "a01",
+      "reason": "Docker exec URL absent: rejected before injection",
+      "cleanup_proven": true
+    },
+    {
+      "name": "a02",
+      "reason": "KV acceptance REFERENCE_MISMATCH; not capacity",
+      "completed": [
+        "norm.output_gain",
+        "weight.requant_bias"
+      ],
+      "cleanup_proven": true,
+      "isolation_removed": true
+    }
+  ],
+  "v11_candidate": {
+    "candidate": "v11-a03",
+    "published": false,
+    "frozen": false,
+    "files": 125,
+    "source_manifest_sha256": "6bcef6bea1176a849fceff8a2c184e941a3816e81081d1ba32ea96153547c4b5",
+    "wheel_sha256": "ede29bd65aef57be5cef78d0a71281b346793fb80626c627fbd5a2e0629c3046",
+    "archive_sha256": "5d22657bab1ce91e863c8df94142d2c920d5d8d0f012173c0cb98b59a94930e9"
+  }
 }
