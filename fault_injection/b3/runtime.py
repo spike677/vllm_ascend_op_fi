@@ -756,16 +756,21 @@ class Runtime:
                                         oracle=precision_reference(key,evidence=True)
                                         oracle_value=precision_reference(bound['value'],evidence=True)
                                     else:
-                                        oracle=generic.transform(key.detach().cpu(),candidate,site=_site+'/key',call_index=ordinal)
-                                        oracle_value=generic.transform(bound['value'].detach().cpu(),candidate,site=_site+'/value',call_index=ordinal)
+                                        from .acceptance_copy_reference import generic_kv_reference
+                                        oracle=generic_kv_reference(key,candidate,site=_site+'/key',call_index=ordinal)
+                                        oracle_value=generic_kv_reference(bound['value'],candidate,site=_site+'/value',call_index=ordinal)
                                 else:
                                     from .acceptance_reference import key_reference
                                     oracle=key_reference(key,granularity=self.recipe['granularity'],
                                         format=self.recipe['format'],pre_rope=pre,evidence=True)
+                                from .acceptance_copy_reference import mapped_reference
+                                oracle=mapped_reference(oracle,key,valid)
                                 trace_key=kv_trace.prepare(self,_site,cache,expected,notice,key,replacement,oracle)
                                 if self.recipe['handler']=='generic':
+                                    oracle_value=mapped_reference(oracle_value,bound['value'],valid)
+                                    planned_value=torch.where(valid,replacement_value,bound['value'])
                                     trace_value=kv_trace.prepare(self,_site+'/value',_impl.value_cache,expected,notice,
-                                        bound['value'],replacement_value,oracle_value)
+                                        bound['value'],planned_value,oracle_value)
                             except ValueError as error:
                                 self.failure=self.failure or str(error);self.counts[index,2].add_(1)
                                 return _original(*args,**kwargs)

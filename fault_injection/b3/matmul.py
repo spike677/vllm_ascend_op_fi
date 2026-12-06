@@ -62,12 +62,13 @@ class HeadMode(TorchDispatchMode):
             output=result.clone();output[-1:]=changed
             if getattr(self.r,'acceptance_trace',None) is not None:
                 def reference():
-                    cpu=result.detach().cpu().clone()
-                    cpu[-1:]=reverse_head_row(x.detach().cpu(),weight.detach().cpu(),
-                                             bias.detach().cpu() if bias is not None else None)
+                    from .acceptance_head_reference import head_reference
+                    from .acceptance_semantics import ReferenceValue
+                    expected=head_reference(x,weight,bias)
+                    full=result.detach().clone();full[-1:]=expected.value
                     from .acceptance_diagnostic import head
-                    head(self.r,self.site,x,weight,bias,output,cpu,op)
-                    return cpu
+                    head(self.r,self.site,x,weight,bias,output,full,op)
+                    return ReferenceValue(full,expected.semantics)
                 output=self.r._trace_replacement(self.site,result,output,reference)
                 diagnostic=getattr(self.r,'_acceptance_head_diagnostic',None)
                 if diagnostic is not None:

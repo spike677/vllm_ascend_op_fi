@@ -114,3 +114,17 @@ def visual_ternary_reference(value,*,evidence=False):
         report=uniform(producer,ideal,factor,normalized,code,lo=-1,hi=1)
         return ReferenceValue(result,dequantized(report,code,factor,result))
     return result
+
+
+def communication_reference(value,*,evidence=False):
+    producer=value.detach().clone()
+    factor=torch.amax(torch.abs(producer.float()))
+    normalized=torch.div(producer.float(),torch.where(factor.eq(0),torch.ones_like(factor),factor))
+    code=torch.clamp(torch.round(normalized),-1,1)
+    result=torch.mul(code,factor).to(producer.dtype)
+    if evidence:
+        from .acceptance_semantics import ReferenceValue,uniform,dequantized
+        ideal=producer.detach().cpu().double().abs().amax()
+        report=uniform(producer,ideal,factor,normalized,code,lo=-1,hi=1)
+        return ReferenceValue(result,dequantized(report,code,factor,result))
+    return result

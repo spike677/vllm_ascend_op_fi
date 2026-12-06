@@ -46,7 +46,7 @@ def call(runtime,site,impl,notice,expected,mapping_valid,binding,original):
     valid=(mapping_valid & (intended_k.view(torch.int16)==actual_k.view(torch.int16)).all() &
            (intended_v.view(torch.int16)==actual_v.view(torch.int16)).all())
     events,allowed=misdirect_trace.prepare(r,site,notice,pair,[(site,key,old_k,intended_k),
-        (site+'/value',value,old_v,intended_v)])
+        (site+'/value',value,old_v,intended_v)],valid=valid)
     if not allowed:return output
     # Back up the real producer's completed source/destination values, not
     # obsolete bytes from before its legitimate cache write.

@@ -37,18 +37,24 @@ def legal_writer(r,site,notice,slots,key,value,mapping_valid):
         else:table.pop((name,notice['request_id']),None)
 
 
-def prepare(r,site,notice,pair,regions):
+def prepare(r,site,notice,pair,regions,*,valid):
     if not enabled(r):return [],True
     trace=r.acceptance_trace;trace.count_basis='owned_slot_write'
     events=[]
     try:
+        if valid.numel()!=1 or not bool(valid.item()):raise ValueError('B3_MISDIRECT_ACCEPTANCE_INVALID_MAPPING_OR_SOURCE')
         for name,cache,old,intended in regions:
             flat=cache.view(-1,*cache.shape[-2:])
             for role,slot,replacement in (('retained_old_source',pair[0],old),('wrong_destination',pair[1],intended)):
                 event=trace.begin(site=name,frame=r.sequence,request_ids=[notice['request_id']],eligible=True)
+                from .acceptance_copy_reference import mapped_reference
+                # Both inputs are pre-write source values. The real path's
+                # where stage is part of the copy contract, including NaN bits.
+                oracle=mapped_reference(replacement,flat[slot],valid)
+                planned=torch.where(valid,replacement,flat[slot])
                 events.append(dict(event=event,site=name,slot=slot,cache=cache,
-                                   diagnostic_expected=replacement.detach().cpu().clone()))
-                trace.prepare(event,flat[slot],replacement,replacement.detach().cpu())
+                                   diagnostic_expected=oracle.detach().contiguous().view(torch.uint8).cpu().view(oracle.dtype)))
+                trace.prepare(event,flat[slot],planned,oracle)
                 trace.events[event].update(slot=slot,role=role,source_slot=pair[0],destination_slot=pair[1],
                     block_relation=r.recipe['block_relation'],request_generation=notice['request_generation'],
                     pages=notice['pages'],allocation_block_size=notice['allocation_block_size'])

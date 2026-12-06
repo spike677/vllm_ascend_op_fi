@@ -131,6 +131,15 @@ def dequantized(report,code,scale,result):
 
 
 def record_valid(record):
+    if isinstance(record,dict) and record.get('scope')=='head_reverse32':
+        return (record.get('schema')=='dcat.b3.semantic.v1' and record.get('status')=='SEMANTIC_SCOPE_PASSED' and
+            record.get('reference_dtype')=='CPU_float64' and record.get('dot_accumulator_unit_roundoff')==2.**-24 and
+            record.get('dot_gamma')=='k*u/(1-k*u)' and record.get('dot_final_rounding')=='BF16_RNE_INTERVAL' and
+            type(record.get('dot_max_terms')) is int and 1<=record['dot_max_terms']<=160 and
+            type(record.get('dot_max_bound_ratio')) in (float,int) and 0<=record['dot_max_bound_ratio']<=1 and
+            record.get('addition')=='EXACT_BF16_BITS' and record.get('mantissa')=='EXACT_SIGN_EXPONENT_BITS' and
+            record.get('parts')==32 and record.get('order')=='reverse' and record.get('byte_gate_satisfied') is False and
+            type(record.get('elements')) is int and record['elements']>0)
     return (isinstance(record,dict) and record.get('schema')=='dcat.b3.semantic.v1' and
             record.get('status')=='SEMANTIC_SCOPE_PASSED' and record.get('reference_dtype')=='CPU_float64' and
             record.get('scope') in ('uniform_integer','fp8_coarse','generic_precision') and

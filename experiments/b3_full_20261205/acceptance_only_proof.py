@@ -7,7 +7,7 @@ BASE='fcab96a0413c7250b45d8c85bc9a0907b138ae4a'
 class Daily(ast.NodeTransformer):
     def visit_If(self,node):
         test=ast.unparse(node.test)
-        if test in ("self.acceptance_trace is not None", "getattr(self.r, 'acceptance_trace', None) is not None", "getattr(r, 'acceptance_trace', None) is not None", "getattr(runtime, 'acceptance_trace', None) is not None", "event is not None"):
+        if test in ("self.acceptance_trace is not None", "getattr(self.r, 'acceptance_trace', None) is not None", "getattr(r, 'acceptance_trace', None) is not None", "getattr(runtime, 'acceptance_trace', None) is not None", "event is not None", "trace is not None"):
             if node.orelse:raise ValueError('UNREVIEWED_ACCEPTANCE_ELSE')
             return None
         return self.generic_visit(node)
@@ -21,6 +21,17 @@ def function(raw,klass,method):
     tree=ast.parse(raw)
     node=next(c for c in tree.body if isinstance(c,ast.ClassDef) and c.name==klass) if klass else tree
     node=next(m for m in node.body if isinstance(m,ast.FunctionDef) and m.name==method)
+    if not klass and method=='reduce':
+        assignments=[n for n in ast.walk(node) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='trace' for t in n.targets)]
+        if len(assignments)!=1 or ast.unparse(assignments[0].value)!="getattr(r, 'acceptance_trace', None)":raise ValueError('COMM_TRACE_GUARD_CHANGED')
+    if not klass and method=='call':
+        # Only an already-computed scalar is passed into an acceptance helper
+        # whose first statement returns before reading it in daily mode.
+        calls=[n for n in ast.walk(node) if isinstance(n,ast.Call) and ast.unparse(n.func)=='misdirect_trace.prepare']
+        if len(calls)!=1:raise ValueError('MISDIRECT_TRACE_CALL_COUNT')
+        if calls[0].keywords:
+            if len(calls[0].keywords)!=1 or calls[0].keywords[0].arg!='valid' or ast.unparse(calls[0].keywords[0].value)!='valid':raise ValueError('MISDIRECT_DAILY_ARGUMENT_CHANGED')
+            calls[0].keywords=[]
     if klass=='Runtime' and method=='replace':
         # A nested reference closure is passed only to _trace_replacement;
         # its first statement returns immediately in daily mode. Verify the
@@ -44,6 +55,10 @@ def prove(root,manifest):
         p=root/name;actual=hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
         records.append(dict(path=name,c22_sha256=old,candidate_sha256=actual,unchanged=old==actual))
     checks=[]
+    trace_tree=ast.parse((root/'fault_injection/b3/misdirect_trace.py').read_bytes())
+    prepare=next(n for n in trace_tree.body if isinstance(n,ast.FunctionDef) and n.name=='prepare')
+    enabled=next(n for n in trace_tree.body if isinstance(n,ast.FunctionDef) and n.name=='enabled')
+    if ast.unparse(prepare.body[0])!='if not enabled(r):\n    return ([], True)' or ast.unparse(enabled.body[0])!="return getattr(r, 'acceptance_trace', None) is not None":raise ValueError('MISDIRECT_DAILY_GUARD_CHANGED')
     for path,klass,method in (
         ('fault_injection/b3/runtime.py','Runtime','_install_kv_dispatchers'),
         ('fault_injection/b3/runtime.py','Runtime','replace'),
@@ -51,6 +66,8 @@ def prove(root,manifest):
         ('fault_injection/b3/vision.py','VisionMode','__torch_dispatch__'),
         ('fault_injection/b3/row26.py','ResidualMode','__torch_dispatch__'),
         ('fault_injection/b3/matmul.py','HeadMode','__torch_dispatch__'),
+        ('fault_injection/b3/communication.py',None,'reduce'),
+        ('fault_injection/b3/kv_misdirect.py',None,'call'),
         ('fault_injection/b3/weights.py',None,'activate')):
         old=subprocess.check_output(['git','show',BASE+':'+path],cwd=root)
         if hashlib.sha256(old).hexdigest()!=manifest[path]:raise ValueError('C22_GIT_BASE_MISMATCH:'+path)

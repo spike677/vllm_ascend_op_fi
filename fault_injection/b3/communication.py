@@ -81,9 +81,12 @@ def reduce(runtime,value,original):
         if trace is not None:
             from .quant_trace import prepare
             try:
-                expected=quant2(value.detach().cpu(),1)
-                if r.recipe['route']=='entry':events=prepare(r,'@tp',[('send_buffer',value,operand,expected)])
+                if r.recipe['route']=='entry':
+                    from .acceptance_reference import communication_reference
+                    expected=communication_reference(value,evidence=True)
+                    events=prepare(r,'@tp',[('send_buffer',value,operand,expected)])
                 else:
+                    expected=quant2(value.detach().cpu(),1)
                     native_event=trace.begin(site='@tp/send_buffer',frame=r.sequence,request_ids=r.request_ids,eligible=True)
                     trace.prepare(native_event,value,expected,expected)
                 for event,_ in events:

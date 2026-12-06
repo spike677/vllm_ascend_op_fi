@@ -19,7 +19,7 @@ L3 必须同时列设备参考实现 SHA、固定软件栈/算子链身份、严
 
 第 21 行以主 scale 的一次真实读操作为逻辑计数单位。FP32 镜像作为附属物理区域，记录独立预期、实际写入、原字节与恢复字节，明确 consumed=false；主 scale 没有消费者时整项不通过。镜像缺失、写入不符、恢复不符均不能通过独立审查。
 
-LM-head 与 KV misdirect 在 c23 诊断中各保留首个真实失败输入及差异位置，按原始字节编码，不用有限值结论替代故障证明。微型 BF16 where 对照观察到 NaN payload 改写，目前只是定位线索；仍须与现场失败输入对应后才能定性。不会修改 c22，也不会擅自更改日常故障路径。
+LM-head 与 KV misdirect 已在 a07 保存首个真实失败输入及差异位置。8份KV样本的where链逐位重现现场NaN位模式，两个rank的完整LM-head输入复放也已定位CPU/设备参考差异；详见 actual-failure-analysis.md。最终c23日常逐位对照与L3仍未完成。
 
 均匀整数格点的语义审查实现为 experiments/b3_full_20261205/semantic_quantization_review.py。A2 无模型校准覆盖 INT8 max=7/63/127/128，各1048576元素；设备独立参考四组全部逐字节匹配，CPU float64 语义均通过。详见 where-precision-diagnostic-a04.json。它不涵盖 FP8 多阶段链，也不代替最终 c23 模型验收。
 
@@ -30,3 +30,7 @@ LM-head 与 KV misdirect 在 c23 诊断中各保留首个真实失败输入及�
 最终 L3 工具 rc1_semantic_review.py 对上述 c23 项强制要求同次 trace 的语义记录和固定上限；缺失、越界、借用整数记录给 FP8、或者声称语义检查替代字节门禁，均拒绝。c22 摸底按原记录处理，不倒填这些字段。
 
 视觉 operand/input 三值量化新增同样的双层参考：scale=真实生产者 max(abs)/16，量化码范围[-1,1]，CPU float64 的 scale 2 ULP、归一化4 ULP、仅舍入边界允许1级、最终输出1个dtype ULP；设备参考与实际替换仍严格字节相等。只修验收分支，185项CPU通过，真实NPU输入尚待c23复核。
+
+21:55补充：LM-head采用独立设备reverse-32点积参考。语义上每块160项BF16乘积以FP32累加，CPU float64核对gamma_k*sum(abs(products))界（u=2^-24，gamma_k=k*u/(1-k*u)），区间两端BF16最近偶数舍入；累加BF16加法、部分积截尾及结果截尾要求精确位模式。初版最终输出1 ULP口径会误拒强抵消样本，原始拒绝日志保留。语义界仅适用于参考计算，不能替代实际写入、消费、恢复及完整reference/replacement字节门禁。L3强制校验这些字段和固定k=160。
+
+KV的参考补齐已存在的where阶段；独立CPU选点/位操作不调用生产transform，按uint8传递到设备再执行固定where链。key的prepare已在where后；value在trace中额外计算计划写入值，日常实际where位置不变。块内/跨块错写trace验证实际valid，然后对原始source与fallback重算where预期。所有NaN仍按具体位模式严格比较。通信入口的三值参考新增同样的uniform语义（scale=max(abs)，码[-1,1]），Native通信参考不改。真实样本12/12校准通过，CPU189/189通过；最终资格尚未授予。
