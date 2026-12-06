@@ -7,10 +7,10 @@
 |C01 库行1 RoPE配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |C08 库行8 PCP/DCP配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |L3 rc1 65公开名 / 67内部配方登记|C23_DAILY_COMPARISON_RUNNING_L3_PENDING|rc1-registration-state.json|
-|V01 StackAdapter|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|cpu-v11-a03.json|
-|V02 只读普查|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|cpu-v11-a03.json|
-|V03 Qwen角色层与65/67等价|CPU_PASSED_CURRENT_NO_DEVICE_PENDING|cpu-adapters-current.json|
-|V04 V2-Lite 18/22/39|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|cpu-v11-a03.json|
+|V01 StackAdapter|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
+|V02 只读普查|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
+|V03 Qwen角色层与65/67等价|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
+|V04 V2-Lite 18/22/39|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
 |V06_STATIC V4静态草稿|T0_T7_AND_CORRECTION_REVIEWED|v4-feature-profile-draft.md|
 |V4_ONSITE 第三批V4/0.30现场注入|WAIT_EVIDENCE||
 |V07_BUILD 公开A3 CANN9.2.1无设备Native构建|NO_DEVICE_BUILD_PASSED_YELLOW_A3_PENDING|native030/build.json|
@@ -22,3 +22,5 @@ a07 只用于修复诊断，4 项完整采集通过、5 项失败、16 项未运
 修复候选 full-c23-r1（源码提交 34f482ba，源码清单 dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78）已完成 CPU 189/189 和无设备检查。a08 与 a06 保持相同 30 项、8 题及 4/8 token、顺序、图片和部署，比较故障与恢复完整 logits；通过后同一身份重跑全部 65 公开名 / 67 内部配方 L3。c22 和旧诊断结果均不迁移。
 
 V4 三路径 post-prepare 契约和黄区下一窗口观测单已完成（v4-post-prepare-contract.md、v4-next-window-observation.md）。NaN 归因已用真实位模式复放完成；实际写入及恢复继续严格比字节。配置第 1、8 行实测已完成，V01–V04 A2 排在 c23 L3 之后。当前不打标签、不切 LATEST。
+
+2026-12-06T22:09:51.278094+08:00：V01–V04 当前 a04 候选本地 CPU 与无设备独立安装均 235/235 通过，安装路径全部来自 wheel。源码清单 28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4。该候选尚未 A2、不授予资格，不进入 c23 发行。
