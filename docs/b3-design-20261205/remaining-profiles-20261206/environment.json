@@ -1,0 +1,98 @@
+{
+  "native": {
+    "libb3_hccl_quant.so": {
+      "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/candidates/full-c22/native/libb3_hccl_quant.so",
+      "sha256": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17"
+    },
+    "libb3_quant_cpu.so": {
+      "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/candidates/full-c22/native/libb3_quant_cpu.so",
+      "sha256": "7dc98cfe05c5e8aa4cc24950c84da28277b4dba9f362c3dbf9602e68e77b2627"
+    }
+  },
+  "images": [
+    {
+      "path": "/home/dcat-q38-full-20261201/b2-screenshot-r2-20261205/release/demo/image.png",
+      "sha256": "ff724b9768113616b5f6265d58b92706c19ab397dcd6128f08b682074e3c66b8",
+      "bytes": 201
+    }
+  ],
+  "source": [
+    {
+      "path": "/vllm-workspace/vllm/vllm/multimodal/registry.py",
+      "hits": [
+        {
+          "line": 278,
+          "text": "        # Check if the cache is disabled.\n        mm_config = model_config.get_multimodal_config()\n        if mm_config.mm_processor_cache_gb <= 0:\n            return None\n\n        # Check if IPC caching is supported."
+        }
+      ]
+    },
+    {
+      "path": "/vllm-workspace/vllm/vllm/multimodal/cache.py",
+      "hits": [
+        {
+          "line": 343,
+          "text": "\n        self._cache = MultiModalCache.get_lru_cache(\n            mm_config.mm_processor_cache_gb,\n            MultiModalProcessorCacheItem,\n        )\n"
+        },
+        {
+          "line": 401,
+          "text": "\n        self._cache = MultiModalCache.get_lru_cache(\n            mm_config.mm_processor_cache_gb,\n            MultiModalProcessorCacheItemMetadata,\n        )\n"
+        },
+        {
+          "line": 456,
+          "text": "\n        ring_buffer = SingleWriterShmRingBuffer(\n            data_buffer_size=int(mm_config.mm_processor_cache_gb * GiB_bytes),\n            name=envs.VLLM_OBJECT_STORAGE_SHM_BUFFER_NAME,\n            create=True,  # sender is the writer\n        )"
+        },
+        {
+          "line": 647,
+          "text": "\n        self._cache = MultiModalCache.get_lru_cache(\n            mm_config.mm_processor_cache_gb,\n            MultiModalKwargsItem,\n        )\n"
+        },
+        {
+          "line": 699,
+          "text": "\n        ring_buffer = SingleWriterShmRingBuffer(\n            data_buffer_size=int(mm_config.mm_processor_cache_gb * GiB_bytes),\n            name=envs.VLLM_OBJECT_STORAGE_SHM_BUFFER_NAME,\n            create=False,  # Server is a reader\n        )"
+        }
+      ]
+    },
+    {
+      "path": "/vllm-workspace/vllm/vllm/config/multimodal.py",
+      "hits": [
+        {
+          "line": 123,
+          "text": "    For example, for Phi-3-Vision:\n    `{\"num_crops\": 4}`.\"\"\"\n    mm_processor_cache_gb: float = Field(default=4, ge=0)\n    \"\"\"The size (in GiB) of the multi-modal processor cache, which is used to\n    avoid re-processing past multi-modal inputs.\n"
+        },
+        {
+          "line": 129,
+          "text": "    This cache is duplicated for each API process and engine core process,\n    resulting in a total memory usage of\n    `mm_processor_cache_gb * (api_server_count + data_parallel_size)`.\n\n    Set to `0` to disable this cache completely (not recommended).\"\"\"\n    mm_processor_cache_type: MMCacheType = \"lru\""
+        }
+      ]
+    },
+    {
+      "path": "/vllm-workspace/vllm/vllm/config/model.py",
+      "hits": [
+        {
+          "line": 362,
+          "text": "    media_io_kwargs: InitVar[dict[str, dict[str, Any]] | None] = None\n    mm_processor_kwargs: InitVar[dict[str, Any] | None] = None\n    mm_processor_cache_gb: InitVar[float | None] = None\n    mm_processor_cache_type: InitVar[MMCacheType | None] = None\n    mm_shm_cache_max_object_size_mb: InitVar[int | None] = None\n    mm_encoder_only: InitVar[bool | None] = None"
+        },
+        {
+          "line": 417,
+          "text": "            \"media_io_kwargs\",\n            \"mm_processor_kwargs\",\n            \"mm_processor_cache_gb\",\n            \"mm_processor_cache_type\",\n            \"mm_shm_cache_max_object_size_mb\",\n            \"mm_encoder_tp_mode\","
+        },
+        {
+          "line": 490,
+          "text": "        media_io_kwargs: dict[str, dict[str, Any]] | None,\n        mm_processor_kwargs: dict[str, Any] | None,\n        mm_processor_cache_gb: float | None,\n        mm_processor_cache_type: MMCacheType | None,\n        mm_shm_cache_max_object_size_mb: int | None,\n        mm_encoder_only: bool | None,"
+        },
+        {
+          "line": 697,
+          "text": "\n        if self.is_encoder_decoder:\n            mm_processor_cache_gb = 0\n            logger.info(\"Encoder-decoder model detected, disabling mm processor cache.\")\n\n        # Init multimodal config if needed"
+        },
+        {
+          "line": 718,
+          "text": "                media_io_kwargs=media_io_kwargs,\n                mm_processor_kwargs=mm_processor_kwargs,\n                mm_processor_cache_gb=mm_processor_cache_gb,\n                mm_processor_cache_type=mm_processor_cache_type,\n                mm_shm_cache_max_object_size_mb=mm_shm_cache_max_object_size_mb,\n                mm_encoder_only=mm_encoder_only,"
+        },
+        {
+          "line": 743,
+          "text": "            if (\n                self.renderer_num_workers > 1\n                and self.multimodal_config.mm_processor_cache_gb > 0\n            ):\n                raise ValueError(\n                    \"Cannot use --renderer-num-workers > 1 with the \""
+        }
+      ]
+    }
+  ],
+  "home_free": 145400246272
+}
