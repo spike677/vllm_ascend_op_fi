@@ -80,6 +80,7 @@ def _render(values,result):
         metadata=PUBLIC.get(name,{})
         sources=metadata.get('source_rows',[])
         suffix=('（库行 '+','.join(map(str,sources))+'）') if sources else ('（通用能力）' if metadata else '')
+        if metadata.get('limits'):effect+='；最多 '+str(metadata['limits']['max_actual_token_rows'])+' 个有效 token 行，超出整次拒绝'
         return [name+' · '+title+suffix,'作用：'+effect,'位置：'+location(first['recipe'],rows),state]
     if values.verb=='query':
         rows=[r['value'] for r in result['ranks']];first=rows[0]

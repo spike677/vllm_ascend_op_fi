@@ -73,53 +73,7 @@ def tensor_geometry(value):
     return dict(shape=list(value.shape),dtype=str(value.dtype),stride=list(value.stride()))
 
 
-class ResidualMode(TorchDispatchMode):
-    def __init__(self,runtime,site,source,residual):
-        super().__init__();self.r,self.site,self.source,self.residual=runtime,site,source,residual;self.calls=0
-
-    def __torch_dispatch__(self,func,types,args=(),kwargs=None):
-        kwargs=kwargs or {};name=func._schema.name.split('::')[-1]
-        if name not in ('npu_add_rms_norm','npu_add_rms_norm_bias'):return func(*args,**kwargs)
-        from .runtime import tensors
-        source,target=self.source,self.residual[-1:]
-        index=self.r.indices[self.site]
-        matching=[f for f,v in zip(func._schema.arguments,args) if isinstance(v,torch.Tensor) and
-                  v.data_ptr()==self.residual.data_ptr() and v.shape==self.residual.shape]
-        if (len(matching)!=1 or matching[0].alias_info is not None or source.shape!=target.shape or
-                any(f.alias_info and f.alias_info.is_write for f in func._schema.arguments)):
-            mapping_diagnostic(self.r,self.site,source,target,operator=str(func._schema),
-                               matching_arguments=[f.name for f in matching],
-                               residual_full=tensor_geometry(self.residual),
-                               fia_output=getattr(self.r,'native_fia_shapes',{}).get(self.site))
-            self.r.failure=self.r.failure or 'B3_FIA_WHOLE_RESIDUAL_ROW_MAPPING_UNPROVEN'
-            self.r.counts[index,2].add_(1)
-            return func(*args,**kwargs)
-        with _disable_current_modes():
-            saved=target.clone();pairs=owned_copy(self.r.native,target,source)
-        result=func(*args,**kwargs)
-        if any(t.untyped_storage().data_ptr()==self.residual.untyped_storage().data_ptr() for t in tensors(result)):
-            raise RuntimeError('B3_FIA_CONSUMER_LEGAL_WRITE_NO_OLD_RESTORE')
-        with _disable_current_modes():
-            complete_copy(self.r.native,pairs)
-            valid=(saved.view(torch.int16)==target.view(torch.int16)).all()
-            self.r.counts[index,0].add_(1);self.r.counts[index,1].add_(1)
-            self.r.counts[index,2].add_((~valid).to(torch.int64))
-        self.calls+=1
-        return result
-
-
-class FIACapture(TorchDispatchMode):
-    def __init__(self,runtime,site):super().__init__();self.r,self.site=runtime,site
-    def __torch_dispatch__(self,func,types,args=(),kwargs=None):
-        result=func(*args,**(kwargs or {}))
-        if func._schema.name.split('::')[-1] in ('npu_fused_infer_attention_score','npu_fused_infer_attention_score_v2'):
-            output=result[0]
-            if not hasattr(self.r,'native_fia_shapes'):self.r.native_fia_shapes={}
-            self.r.native_fia_shapes[self.site]=dict(tensor_geometry(output),
-                operator=str(func._schema),sequence=getattr(self.r,'sequence',None),
-                request_ids=list(getattr(self.r,'request_ids',[])))
-            self.r.native_fia_sources[self.site]=output.reshape(output.shape[0],-1)[-1:]
-        return result
+from .row26 import ResidualMode,FIACapture
 
 
 class KVTail(TorchDispatchMode):

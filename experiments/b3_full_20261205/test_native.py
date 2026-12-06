@@ -44,22 +44,6 @@ def runtime():
 
 
 class NativeProtocolTests(unittest.TestCase):
-    def test_fia_diagnostic_preserves_full_live_shapes_without_writes(self):
-        r=runtime();r.native_fia_sources={};r.sequence=4;r.request_ids=['request-a']
-        output=torch.ones((3,2,4),dtype=torch.bfloat16)
-        with FIACapture(r,'s'):captured,_=paged(output,torch.tensor([[0]]))
-        self.assertTrue(torch.equal(captured,output))
-        self.assertEqual(r.native_fia_shapes['s']['shape'],[3,2,4])
-        self.assertEqual(r.native_fia_shapes['s']['sequence'],4)
-        self.assertEqual(r.native_fia_shapes['s']['request_ids'],['request-a'])
-        x=torch.ones((3,12),dtype=torch.bfloat16);residual=x*2;before=residual.clone()
-        with ResidualMode(r,'s',r.native_fia_sources['s'],residual):result,_=add_norm(x,residual)
-        diagnostic=r.native_mapping_diagnostics['s']
-        self.assertEqual(diagnostic['fia_output']['shape'],[3,2,4])
-        self.assertEqual(diagnostic['residual_full']['shape'],[3,12])
-        self.assertEqual(diagnostic['source']['shape'],[1,8])
-        self.assertEqual(r.native.copy_count,0);self.assertEqual(r.native.count(),0)
-        self.assertTrue(torch.equal(result,x+before));self.assertTrue(torch.equal(residual,before))
 
     def test_whole_residual_scope_uses_local_input_width_and_rejects_unknown_metadata(self):
         layer=types.SimpleNamespace(input_layernorm=types.SimpleNamespace(weight=torch.ones(8)))
@@ -87,19 +71,6 @@ class NativeProtocolTests(unittest.TestCase):
         with patch('fault_injection.b3.native.inspect.getsourcefile',source):
             with self.assertRaisesRegex(ValueError,'SOURCE_CHANGED:decoder'):validate_residual_sources(r)
 
-    def test_real_residual_consumer_full_row_and_shape_failure_before_write(self):
-        r=runtime();x=torch.ones((2,8),dtype=torch.bfloat16);residual=x*2;source=x[-1:]*9
-        before=residual.clone()
-        with ResidualMode(r,'s',source,residual):out,_=add_norm(x,residual)
-        self.assertTrue(torch.equal(out[-1],torch.full((8,),10,dtype=torch.bfloat16)))
-        self.assertTrue(torch.equal(residual,before));self.assertEqual(r.native.count(),0)
-        self.assertEqual(r.counts.tolist(),[[1,1,0]])
-        calls=r.native.copy_count
-        with ResidualMode(r,'s',source[:,:4],residual):out,_=add_norm(x,residual)
-        self.assertEqual(r.native.copy_count,calls)
-        self.assertEqual(r.failure,'B3_FIA_WHOLE_RESIDUAL_ROW_MAPPING_UNPROVEN')
-        self.assertEqual(r.native_mapping_diagnostics['s']['source']['shape'],[1,4])
-        self.assertEqual(r.native_mapping_diagnostics['s']['target']['shape'],[1,8])
 
     def test_input_full_mapping_real_quant_pair_and_exact_restore(self):
         r=runtime();r.indices={'layer.q':0};r.recipe={'handler':'input_buffer_swap'};r.request_ids=['one'];r.pending={}

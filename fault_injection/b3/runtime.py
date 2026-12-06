@@ -786,7 +786,7 @@ class Runtime:
             def consumer(*args, _original=original_consumer, _site=site, _impl=impl, **kwargs):
                 if self.owner is not None and self.recipe['kind'] in ('native_attention','native_kv') and _site in self.indices:
                     from .native import FIACapture,KVTail
-                    mode=FIACapture(self,_site) if self.recipe['kind']=='native_attention' else KVTail(self,_site,_impl)
+                    mode=FIACapture(self,_site,_original,args,kwargs) if self.recipe['kind']=='native_attention' else KVTail(self,_site,_impl)
                     with _disable_current_modes(),mode:return _original(*args,**kwargs)
                 if self.owner is not None and self.recipe['kind']=='attention' and _site in self.indices:
                     from .attention import AttentionMode
