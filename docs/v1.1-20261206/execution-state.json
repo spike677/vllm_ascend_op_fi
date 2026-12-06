@@ -1,72 +1,52 @@
 {
-  "updated_at": "2026-12-06T22:59:05.894770+08:00",
+  "updated_at": "2026-12-06T23:02:07.159840+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "rc1-acceptance-20261206/a08",
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a08",
+    "name": "rc1-acceptance-20261206/a09",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a09",
     "cards": [
       2,
       5
     ],
     "server": "npu-dual",
     "max_seconds": 7200,
-    "state": "C23_DAILY_COMPARISON_RUNNING",
+    "state": "C23_L3_RUNNING",
     "candidate": "full-c23-r1",
     "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-    "items": 30,
+    "items": 12,
     "release": "release-cards.sh",
+    "start_receipt": {
+      "pid": 139291,
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a09",
+      "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+      "daily_review_sha256": "3e31d32cdfa08aada710034057ed16ccedd8f560c94e44869453c5c38cb3146e",
+      "started_epoch": 1796569357.273099,
+      "home_free_bytes": 113948016640
+    },
+    "window": "a09",
+    "phase": "VLLM_STARTING",
     "live": {
-      "phase": "READY",
-      "heartbeat": "2026-12-06T14:59:41.392253+00:00",
+      "window": "a09",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T15:02:48.506263+00:00",
       "current": {
-        "phase": "RUNNING",
-        "item": "comm.allreduce_quant.native",
+        "phase": null,
+        "item": null,
         "question": null,
-        "step": "0-8",
-        "active": true
+        "step": null,
+        "active": null,
+        "reason": null
       },
-      "stage_files": {
-        "baseline": 16,
-        "fault": 1,
-        "restored": 0
-      },
-      "completed": [
-        "quant.activation_requant",
-        "lm_head.accumulation_precision",
-        "weight.scale_corruption",
-        "quant.requant_path",
-        "quant.rounding_bias",
-        "kv.misdirect.in_block",
-        "kv.misdirect.cross_block",
-        "weight.precision",
-        "activation.precision",
-        "kv.bitflip_sign",
-        "kv.bitflip_exponent",
-        "kv.zero",
-        "kv.nan",
-        "kv.random",
-        "kv.precision",
-        "vision.operand_quant",
-        "vision.input_quant",
-        "quant.batch_scale_crowding",
-        "kv.key_quant.int4.head_post",
-        "kv.key_quant.fp8_coarse.token_post",
-        "kv.key_quant.fp8_coarse.head_post",
-        "kv.key_quant.int4.token_pre",
-        "kv.key_quant.int4.head_pre",
-        "kv.key_quant.fp8_coarse.token_pre",
-        "kv.key_quant.fp8_coarse.head_pre",
-        "attention.destination_misdirect",
-        "kv.key_quant.int4.token_post",
-        "quant.saturation",
-        "comm.allreduce_quant.entry"
-      ],
+      "completed": [],
       "failed": {},
-      "elapsed_seconds": 3391.7219319343567,
+      "total": 12,
+      "elapsed_seconds": 11.342419624328613,
+      "environment_captured": false,
+      "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null
@@ -90,10 +70,10 @@
     {
       "id": "L3",
       "name": "rc1 65公开名 / 67内部配方登记",
-      "status": "C23_DAILY_COMPARISON_RUNNING_L3_PENDING",
+      "status": "C23_L3_RUNNING",
       "registered": 0,
       "candidate": "full-c23-r1",
-      "evidence": "rc1-registration-state.json",
+      "evidence": "c23-registration-state.json",
       "evidence_collected": 0,
       "c22_reviewed": 40,
       "final_registration_candidate": "c23",
@@ -872,19 +852,36 @@
     "build": "c23-r1-build.json"
   },
   "c23_daily_comparison": {
-    "updated_at": "2026-12-06T22:59:05.894770+08:00",
-    "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-    "collected": 29,
+    "status": "ALL_30_DAILY_BITWISE_EQUAL",
+    "collected": 30,
     "total": 30,
-    "preliminary_matches": 29,
-    "formal_review": "PENDING_SEALED_WINDOW",
-    "current": {
-      "phase": "RUNNING",
-      "item": "comm.allreduce_quant.native",
-      "question": null,
-      "step": "0-8",
-      "active": true
-    },
+    "formal_review": "PASSED",
+    "original_review_sha256": "3e31d32cdfa08aada710034057ed16ccedd8f560c94e44869453c5c38cb3146e",
+    "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
     "qualification_granted": false
+  },
+  "c23_l3_windows": {
+    "a09": {
+      "window": "a09",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T15:02:48.506263+00:00",
+      "current": {
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
+        "reason": null
+      },
+      "completed": [],
+      "failed": {},
+      "total": 12,
+      "elapsed_seconds": 11.342419624328613,
+      "environment_captured": false,
+      "negative_status": null,
+      "cleanup": null,
+      "isolation_removed": null,
+      "error": null
+    }
   }
 }

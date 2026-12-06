@@ -1,12 +1,12 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-06T22:59:05.894770+08:00。当前窗口：rc1-acceptance-20261206/a08。
+更新时间：2026-12-06T23:02:06.042297+08:00。当前窗口：rc1-acceptance-20261206/a09。
 
 |任务|状态|依据|
 |---|---|---|
 |C01 库行1 RoPE配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |C08 库行8 PCP/DCP配置故障|A2_REVIEW_PASSED|configuration-review.json|
-|L3 rc1 65公开名 / 67内部配方登记|C23_DAILY_COMPARISON_RUNNING_L3_PENDING|rc1-registration-state.json|
+|L3 rc1 65公开名 / 67内部配方登记|C23_L3_RUNNING|c23-registration-state.json|
 |V01 StackAdapter|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
 |V02 只读普查|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
 |V03 Qwen角色层与65/67等价|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
@@ -25,4 +25,4 @@ V4 三路径 post-prepare 契约和黄区下一窗口观测单已完成（v4-pos
 
 2026-12-06T22:09:51.278094+08:00：V01–V04 当前 a04 候选本地 CPU 与无设备独立安装均 235/235 通过，安装路径全部来自 wheel。源码清单 28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4。该候选尚未 A2、不授予资格，不进入 c23 发行。
 
-日常对照进度：29/30 项采集完成，29 项原件初步逐位一致；当前 comm.allreduce_quant.native。窗口封存后正式复审，登记仍为 0。
+日常对照正式复审：30/30 全部逐位一致；a08 已关闭、审计归零、隔离撤销。a09 已启动同一 c23 身份的首组 12 项 L3，正式登记仍为 0。
