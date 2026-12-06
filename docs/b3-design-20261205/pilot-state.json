@@ -1,5 +1,5 @@
 {
-  "stage": "C16_LINUX_PRECHECK_AUTHORIZED_TEXT_RC1_PREPARATION",
+  "stage": "C19_SHARED_CONSUMER_FIX_A2_TEXT_REGRESSION",
   "authority_attachment": "2b171b8a-756c-4649-84c4-369e189e4b94",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -9,20 +9,20 @@
     14,
     23
   ],
-  "cpu_tests": 135,
+  "cpu_tests": 149,
   "a2_completed": false,
   "card_release_confirmed": false,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w17",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w18",
     "phase": "READY",
-    "source_manifest_sha256": "b3fabdce92fe39193a9274f80074796b887d59af2514a6278ce83ca814330a33",
+    "source_manifest_sha256": "b434837a16c887f2240e3add3fb6424a3251f3943e005d53954e3df4eda6bdd4",
     "queue_phase": "RUNNING",
-    "current_item": "b3.row22.position_row_swap"
+    "current_item": "b3.row39.accumulation_range"
   },
   "published": false,
-  "updated_utc": "2026-12-06T02:13:17.756124+00:00",
-  "no_device": "C16_PASSED",
+  "updated_utc": "2026-12-06T02:28:45.580824+00:00",
+  "no_device": "C19_PASSED",
   "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
   "remote_upload_authorized": true,
   "startup_attempts": [
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "w17 c16八项文本回归运行中；c18只增17不对称padding和26只读完整shape观测，先Linux无设备检查。截图前关闭logits采集做日常正式检查；新范围未实测不得标为截图就绪。",
+  "next_step": "c19先证明row39各层in_proj_ba计数完整且故障/恢复与c16一致，补跑row22及余6项；关闭logits采集做日常CFE检查后冻结文本rc1并释放2/5，其他profile等截图结束通知。",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -110,6 +110,12 @@
       "status": "CLOSED_BEFORE_MODEL_START",
       "reason": "Idle mixed-device container was conservatively treated as occupancy; read-only /proc proved no2/5 holders. w17 preserves it and checks actual handles.",
       "isolation_removed": true
+    },
+    {
+      "window": "w17",
+      "status": "ROW22_PASSED_ROW39_CONSUMER_PROOF_FAILED",
+      "isolation_removed": true,
+      "evidence": "w17-closed-c19-preflight.json"
     }
   ],
   "total_library_recipes": 47,
@@ -1326,22 +1332,22 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "CPU 通过",
-      "implementation_scope": "保留各层fused RoPE调用点；共享缓存不按对象去重。已修复并通过CPU；新候选尚未上卡",
+      "status": "代表项实测通过",
+      "implementation_scope": "c16日常模式经dcat/CFE，16组4/8token；完整logits恢复检查开启，非最终冻结身份",
       "result": {
-        "effect": "短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零",
-        "inject_seconds": 0.22210593800991774,
-        "clean_seconds": 0.2211480000987649,
-        "inject_control_seconds": 0.0030074878595769405,
-        "clean_control_seconds": 0.0018301550298929214,
-        "baseline_tokens_per_second": 3.5951787820304704,
-        "fault_tokens_per_second": 2.1565964812597302
+        "effect": "2/16组回答变化；两rank真实消费者通过，完整logits精确恢复，审计零",
+        "measurement_enabled": true,
+        "inject_seconds": 0.38803465524688363,
+        "clean_seconds": 0.3819643883034587,
+        "baseline_tokens_per_second": 3.227254633420856,
+        "fault_tokens_per_second": 2.093059958174808
       },
-      "blocked_reason": "旧候选只覆盖一个去重后的RoPE调用点；不满足全部匹配位置。新候选实测等待增量上传授权。",
+      "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w11-progress.json",
-        "rope-shared-cache-review.md"
+        "rope-shared-cache-review.md",
+        "a2-w17-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F29",
@@ -1357,12 +1363,11 @@
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
       },
-      "evidence_hold": "ALL_FUSED_ROPE_PARENTS_REQUIRED",
       "latest_candidate_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w17/text-representatives-r1/b3_row22_position_row_swap/review.json",
+        "sha256": "85b8499e4e06f635bef2834697080f23e722bf38f77e8436db1722d415a773cc",
         "status": "PASSED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r2/b3_row22_position_row_swap/review.json",
-        "sha256": "75faddc726ec1e2023d6c79d04de6b596ba507f0176e8a183049d9d4367f28ae",
-        "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
+        "source_manifest_sha256": "b3fabdce92fe39193a9274f80074796b887d59af2514a6278ce83ca814330a33"
       }
     },
     {
@@ -1932,12 +1937,12 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
+      "status": "CPU 通过",
       "implementation_scope": "仅已审本地列分片QMM，末行全部列、K/64、整数参考CPU；实机待测",
       "result": {
         "effect": "16组回答变化；消费门禁未通过；恢复逐位一致、审计零"
       },
-      "blocked_reason": "in_proj_ba prefill消费证明不足；16组回答变化，恢复逐位一致、审计零；待修复复验",
+      "blocked_reason": "c16 prefill复制链消费关联缺失；c19修复CPU通过，A2待验证",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json"
@@ -1961,6 +1966,18 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row39_accumulation_range/review.json",
         "sha256": "44976915bdb7c94949e5c45158df9d2fb2b6788e922af0854747aa776c4bedd4",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
+      },
+      "latest_failure": {
+        "window": "w17",
+        "review_sha256": "bb45f50f9d576e69149dc5852ea8ecc546cdb8bdf10e4bc2b699ede31f57cd4d",
+        "reason": "B3_CONSUMER_UNPROVEN",
+        "per_rank": {
+          "applied": 16896,
+          "consumed": 16128,
+          "failed": 768
+        },
+        "full_logits_recovery": true,
+        "audit_zero": true
       }
     },
     {
@@ -3128,9 +3145,9 @@
     }
   ],
   "task_counts": {
-    "代表项实测通过": 55,
+    "代表项实测通过": 56,
     "CPU 通过": 7,
-    "已实现": 13,
+    "已实现": 12,
     "阻塞": 1
   },
   "auto_freeze_allowed": false,
@@ -3339,9 +3356,9 @@
   },
   "task_counts_by_kind": {
     "library": {
-      "代表项实测通过": 32,
+      "代表项实测通过": 33,
       "CPU 通过": 3,
-      "已实现": 11,
+      "已实现": 10,
       "阻塞": 1
     },
     "generic": {
@@ -3723,7 +3740,9 @@
       "configure/list/inject/clean and baseline/fault token/s"
     ],
     "registration_required_for_screenshots": false,
-    "other_profiles": "WAIT_SCREENSHOT_COMPLETION_NOTICE"
+    "other_profiles": "WAIT_SCREENSHOT_COMPLETION_NOTICE",
+    "latest_attachment": "6950102b-86dd-4df5-88fd-637f8dc9c95e",
+    "candidate": "full-c19"
   },
   "decisions": [
     {
@@ -3731,5 +3750,13 @@
       "authority": "5ddff154 + da850fa4",
       "decision": "Upload c16/c17 and same B3 branch revisions authorized. Conditional text rc1 freeze permitted; no LATEST switch. Latest row17 asymmetric15 supersedes symmetric7. Row26 all valid rows legal3072 prefix after live shape proof."
     }
-  ]
+  ],
+  "current_candidate": {
+    "id": "full-c19",
+    "source_manifest_sha256": "b434837a16c887f2240e3add3fb6424a3251f3943e005d53954e3df4eda6bdd4",
+    "archive_sha256": "4b92064f846194825fbc7183bc833597da0d566b7c146882c00817fca18c9805",
+    "wheel_sha256": "4b0ded354b85ba4d6f15ad85ae78540bd70dfa4f7ba8d176a6385e27abde04fc",
+    "cpu_tests": 149,
+    "no_device": "PASSED"
+  }
 }

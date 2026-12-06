@@ -14,7 +14,7 @@ from queue_policy import target_counts_valid
 
 class DailySpeed(Executor):
     def generate(self,path,label,prompt,tokens,temperature):
-        rid=self.output.name+'-'+path.parent.name+'-'+label
+        rid=self.output.name+'-'+path.parent.name+'-'+path.name+'-'+label
         body=dict(model='acceptance',prompt=prompt,max_tokens=tokens,temperature=temperature,
                   seed=42,return_token_ids=True,request_id=rid)
         self.begin(label);start=time.monotonic()
@@ -23,7 +23,7 @@ class DailySpeed(Executor):
         write(path/(label+'.json'),dict(request=body,response=result,response_sha256=sha,seconds=seconds))
         count=result.get('usage',{}).get('completion_tokens')
         return dict(choices=result.get('choices',[]),nonfinite=result.get('status')=='NONFINITE_RESULT',
-                    seconds=seconds,completion_tokens=count,tokens_per_second=count/seconds if count else None)
+                    seconds=seconds,completion_tokens=count,tokens_per_second=count/seconds if count and seconds>0 else None)
 
     def run_item(self,item):
         proof=(self.root/item['prior_review']).resolve();proof.relative_to(self.root)

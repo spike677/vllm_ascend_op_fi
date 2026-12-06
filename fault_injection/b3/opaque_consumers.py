@@ -15,10 +15,8 @@ def observe(runtime,original,arguments,call):
     result=call()  # Exactly once. A failure must not become a consumer receipt.
     with _disable_current_modes():
         for pointer,index in touched.items():
-            if pointer not in runtime.pending:continue  # A nested real reader already proved it.
-            runtime.counts[index,1].add_(1)
-            if runtime.acceptance_trace is not None:runtime._trace_consumed(pointer,READER)
-            runtime.pending.pop(pointer)
+            from .consumer_aliases import consumed
+            consumed(runtime,pointer,READER)
         if touched and runtime.measurement:
             runtime.consumer_operations.append(dict(operator=READER,sites=[runtime.targets[i] for i in touched.values()],
                 copy=False,numeric_consumer=True,aliased_return=False,source_sha256=GATING_SHA))

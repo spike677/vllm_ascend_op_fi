@@ -71,7 +71,7 @@ class Consumption(TorchDispatchMode):
         used = {pointer(t) for t in tensors((args, kwargs))}
         pending = [(p, r.pending[p][0]) for p in used if p in r.pending]
         touched=list(pending)
-        copies = pending if func._schema.name in ('aten::clone', 'aten::_to_copy', 'aten::copy_') else []
+        copies = pending if func._schema.name in ('aten::clone', 'aten::_to_copy', 'aten::copy_', 'aten::contiguous') else []
         if copies or any(ret.alias_info is not None for ret in func._schema.returns) or not reads_numeric_values(func._schema.name):
             pending = []
         result = func(*args, **kwargs)
@@ -82,24 +82,11 @@ class Consumption(TorchDispatchMode):
                     aliased_return=any(ret.alias_info is not None for ret in func._schema.returns)))
                 r.consumer_operations=r.consumer_operations[-64:]
             if copies:
-                indices={index for _,index in copies}
-                if len(indices)!=1:
-                    r.failure=r.failure or 'B3_CONSUMER_COPY_ATTRIBUTION_AMBIGUOUS'
-                else:
-                    index=next(iter(indices))
-                    trace_entries=([r.trace_pending.pop(p) for p,_ in copies if p in r.trace_pending]
-                                   if getattr(r,'acceptance_trace',None) is not None else [])
-                    for p,_ in copies:r.pending.pop(p,None)
-                    for output in tensors(result):
-                        r.pending[pointer(output)]=(index,output)
-                        if trace_entries:
-                            if len({e[0] for e in trace_entries})==1:r.trace_pending[pointer(output)]=trace_entries[0]
-                            else:r.failure=r.failure or 'B3_TRACE_COPY_JOIN_AMBIGUOUS'
+                from .consumer_aliases import copy_edges
+                copy_edges(r,copies,tensors(result))
             for p, index in pending:
-                if p not in r.pending:continue  # Nested opaque reader may have consumed it.
-                r.counts[index, 1].add_(1)
-                if getattr(r,'acceptance_trace',None) is not None:r._trace_consumed(p,func._schema.name)
-                del r.pending[p]
+                from .consumer_aliases import consumed
+                consumed(r,p,func._schema.name)
             name = func._schema.name
             if 'quant_matmul' in name or name in ('aten::linear', 'aten::mm', 'aten::addmm'):
                 for p in used.intersection(r.weight_pointers):
@@ -155,6 +142,7 @@ class Runtime:
         self.targets = []
         self.parents = []
         self.pending = {}
+        self.pending_origins = {}
         self.acceptance_trace = None
         self.trace_pending = {}
         self.weight_trace_regions=[];self.weight_trace_readers={}
@@ -373,6 +361,7 @@ class Runtime:
                     self._record_unconsumed()
                     self._trace_unconsumed()
                     self.pending.clear()
+                    self.pending_origins.clear()
             except BaseException as exc:
                 # No legal result to return: never replay an operator or fake output.
                 self.quarantined = True
@@ -404,6 +393,7 @@ class Runtime:
                     self._record_unconsumed()
                     self._trace_unconsumed()
                     self.pending.clear()
+                    self.pending_origins.clear()
                 return result
             self._pin(self.runner, 'sample_tokens', sample, permanent=True)
         logits_original = self.model.compute_logits
@@ -629,6 +619,7 @@ class Runtime:
         from .frame_evidence import FrameEvidence
         self.frame_evidence=FrameEvidence(capacity=8192 if self.mode=='acceptance' else 256)
         self.acceptance_trace=None;self.trace_pending.clear()
+        self.pending_origins.clear()
         self.weight_trace_regions=[];self.weight_trace_readers={}
         self.kv_trace_events={};self.misdirect_trace_events={}
         if self.mode=='acceptance' and acceptance_supported(definition):
@@ -863,6 +854,7 @@ class Runtime:
         self.hooks.clear()
         self.snapshots.clear()
         self.pending.clear()
+        self.pending_origins.clear()
         self.trace_pending.clear()
         self.weight_trace_regions.clear();self.weight_trace_readers.clear()
         self.weight_pointers.clear()
