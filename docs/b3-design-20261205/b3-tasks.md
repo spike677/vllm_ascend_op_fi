@@ -1,8 +1,8 @@
 # B.3 逐项任务表
 
-更新：2026-12-06T11:48:55+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w21`；状态：WINDOW_CLOSED。
+更新：2026-12-06T11:51:24+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w21`；状态：WINDOW_CLOSED。
 队列：COMPLETED；当前项：None。
-下一步：提交并推送文本rc1；随后等待负责人安排截图，其他profile和登记按后续通知继续。
+下一步：等待负责人通知启动56项文本截图服务；其他profile、验收登记和rc2参数按截图后的安排继续。
 
 47项库配方、20项通用能力、9项框架任务。状态直接来自 pilot-state.json；开发试点通过不等于最终身份登记。
 c21/c22 分工及回退规则：[决策日志](decisions-20261206-rc1.md)。第26行整块写入，c22补跑20/41；失败用c21。
