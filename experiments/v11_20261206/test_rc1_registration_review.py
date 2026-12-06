@@ -42,7 +42,7 @@ class RegistrationReviewTests(unittest.TestCase):
             with self.subTest(kind=kind),self.assertRaises(ValueError):environment(doc,installed,launch,source)
 
     def test_incomplete_or_changed_source_cannot_enter_combined_review(self):
-        daily=dict(status='ALL_30_DAILY_BITWISE_EQUAL',records=[{}]*30,source_manifest_sha256='a'*64)
+        daily=dict(status='ALL_30_DAILY_BITWISE_EQUAL',records=[dict(name=str(i),status='BITWISE_DAILY_EQUIVALENCE_PASSED',c23_source_manifest_sha256='a'*64,full_logits_compared=True,normalization_used=False) for i in range(30)],source_manifest_sha256='a'*64)
         mapping=dict(public_count=65,internal_count=67,records=[dict(public_name='missing')])
         window=dict(status='WINDOW_REVIEW_PASSED',source_manifest_sha256='a'*64,environment=dict(identity={}),deployment={},records=[])
         with self.assertRaisesRegex(ValueError,'PUBLIC_COVERAGE'):combine([window],mapping,daily,'a'*64)
@@ -50,6 +50,8 @@ class RegistrationReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'WINDOW_IDENTITY'):combine([wrong],mapping,daily,'a'*64)
         drift=copy.deepcopy(window);drift['environment']['identity']['image']='other'
         with self.assertRaisesRegex(ValueError,'DEPLOYMENT_IDENTITY_CHANGED'):combine([window,drift],mapping,daily,'a'*64)
+        changed=copy.deepcopy(daily);changed['records'][0]['normalization_used']=True
+        with self.assertRaisesRegex(ValueError,'DAILY_ITEM'):combine([window],mapping,changed,'a'*64)
 
 
 if __name__=='__main__':unittest.main()

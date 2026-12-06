@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T22:46:28.450634+08:00",
+  "updated_at": "2026-12-06T22:59:05.894770+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -21,17 +21,17 @@
     "release": "release-cards.sh",
     "live": {
       "phase": "READY",
-      "heartbeat": "2026-12-06T14:47:05.782110+00:00",
+      "heartbeat": "2026-12-06T14:59:41.392253+00:00",
       "current": {
         "phase": "RUNNING",
-        "item": "kv.key_quant.int4.head_pre",
+        "item": "comm.allreduce_quant.native",
         "question": null,
-        "step": "3-8",
+        "step": "0-8",
         "active": true
       },
       "stage_files": {
         "baseline": 16,
-        "fault": 7,
+        "fault": 1,
         "restored": 0
       },
       "completed": [
@@ -56,10 +56,17 @@
         "kv.key_quant.int4.head_post",
         "kv.key_quant.fp8_coarse.token_post",
         "kv.key_quant.fp8_coarse.head_post",
-        "kv.key_quant.int4.token_pre"
+        "kv.key_quant.int4.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "attention.destination_misdirect",
+        "kv.key_quant.int4.token_post",
+        "quant.saturation",
+        "comm.allreduce_quant.entry"
       ],
       "failed": {},
-      "elapsed_seconds": 2634.4042463302612,
+      "elapsed_seconds": 3391.7219319343567,
       "cleanup": null,
       "isolation_removed": null,
       "error": null
@@ -865,17 +872,17 @@
     "build": "c23-r1-build.json"
   },
   "c23_daily_comparison": {
-    "updated_at": "2026-12-06T22:46:28.450634+08:00",
+    "updated_at": "2026-12-06T22:59:05.894770+08:00",
     "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-    "collected": 22,
+    "collected": 29,
     "total": 30,
-    "preliminary_matches": 22,
+    "preliminary_matches": 29,
     "formal_review": "PENDING_SEALED_WINDOW",
     "current": {
       "phase": "RUNNING",
-      "item": "kv.key_quant.int4.head_pre",
+      "item": "comm.allreduce_quant.native",
       "question": null,
-      "step": "3-8",
+      "step": "0-8",
       "active": true
     },
     "qualification_granted": false

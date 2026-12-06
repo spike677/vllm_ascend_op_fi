@@ -79,6 +79,10 @@ def review_window(window,negative_window,candidate):
 
 def combine(windows,mapping,daily,source):
     need(daily['status']=='ALL_30_DAILY_BITWISE_EQUAL' and len(daily['records'])==30 and daily['source_manifest_sha256']==source,'DAILY_EQUIVALENCE')
+    for r in daily['records']:
+        need(r.get('status')=='BITWISE_DAILY_EQUIVALENCE_PASSED' and r.get('c23_source_manifest_sha256')==source and
+             r.get('full_logits_compared') is True and r.get('normalization_used') is False,'DAILY_ITEM')
+    need(len({r['name'] for r in daily['records']})==30,'DAILY_DUPLICATE')
     need(mapping['public_count']==65 and mapping['internal_count']==67,'PUBLIC_MAPPING')
     need(windows,'WINDOWS_MISSING')
     reference=windows[0];records={}
@@ -92,6 +96,7 @@ def combine(windows,mapping,daily,source):
             need(record['status']=='REVIEW_PASSED' and record['source_manifest_sha256']==source,'ITEM_REVIEW')
             records[name]=record
     need(len(records)==65 and set(records)=={r['public_name'] for r in mapping['records']},'PUBLIC_COVERAGE')
+    need({r['name'] for r in daily['records']}<=set(records),'DAILY_PUBLIC_NAMES')
     entries=[]
     for m in mapping['records']:
         r=records[m['public_name']]

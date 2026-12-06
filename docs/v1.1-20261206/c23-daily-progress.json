@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-06T22:46:28.450634+08:00",
+  "updated_at": "2026-12-06T22:59:05.894770+08:00",
   "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-  "collected": 22,
+  "collected": 29,
   "total": 30,
-  "preliminary_matches": 22,
+  "preliminary_matches": 29,
   "formal_review": "PENDING_SEALED_WINDOW",
   "current": {
     "phase": "RUNNING",
-    "item": "kv.key_quant.int4.head_pre",
+    "item": "comm.allreduce_quant.native",
     "question": null,
-    "step": "3-8",
+    "step": "0-8",
     "active": true
   },
   "records": [
@@ -125,31 +125,38 @@
     },
     {
       "name": "kv.key_quant.int4.head_pre",
-      "status": "PENDING"
+      "status": "PRELIMINARY_BYTE_MATCH",
+      "requests_per_stage": 16
     },
     {
       "name": "kv.key_quant.fp8_coarse.token_pre",
-      "status": "PENDING"
+      "status": "PRELIMINARY_BYTE_MATCH",
+      "requests_per_stage": 16
     },
     {
       "name": "kv.key_quant.fp8_coarse.head_pre",
-      "status": "PENDING"
+      "status": "PRELIMINARY_BYTE_MATCH",
+      "requests_per_stage": 16
     },
     {
       "name": "attention.destination_misdirect",
-      "status": "PENDING"
+      "status": "PRELIMINARY_BYTE_MATCH",
+      "requests_per_stage": 16
     },
     {
       "name": "kv.key_quant.int4.token_post",
-      "status": "PENDING"
+      "status": "PRELIMINARY_BYTE_MATCH",
+      "requests_per_stage": 16
     },
     {
       "name": "quant.saturation",
-      "status": "PENDING"
+      "status": "PRELIMINARY_BYTE_MATCH",
+      "requests_per_stage": 16
     },
     {
       "name": "comm.allreduce_quant.entry",
-      "status": "PENDING"
+      "status": "PRELIMINARY_BYTE_MATCH",
+      "requests_per_stage": 16
     },
     {
       "name": "comm.allreduce_quant.native",
