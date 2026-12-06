@@ -10,7 +10,7 @@
 
 五层用于描述首个受控边界，而不是宣称五层都实现了注入。用户模型层覆盖存活权重及语义模块；应用使能层负责运行配置与模型制品选择；AI框架层负责调度、hook、张量和缓存；CANN层指向真实算子操作数或Native区域；硬件层仅列BIOS方法和特定硬件不适用项。Python改写CANN操作数不等于修改CANN内核。
 
-逐个公开名的层次、对象、原语、scope、配置和状态见本文附录A；中文作用与B.2旧名见使用说明第4章。catalogue-65.json提供完整配方、内部名及SHA，作为机器可核对目录。通用原语仍受目标布局与归属限制。
+逐个公开名的层次、对象、原语、scope、配置和状态见本文附录A；中文作用见使用说明第4章，B.2旧名对照见集成说明第5章。catalogue-65.json提供完整配方、内部名及SHA，作为机器可核对目录。通用原语仍受目标布局与归属限制。
 
 |配置模式|层次与对象|原语和范围|支持状态|
 |---|---|---|---|
@@ -18,12 +18,12 @@
 |推理库行8|AI框架；PCP/DCP并行配置|PCP=2或DCP=2，TP2/KV heads4；启动阶段|日常实测：两者启动失败；无运行时写入|
 |推理库行4|应用使能；量化校准数据和制品|失配校准集重新量化；独立模型副本|仅方法说明，未实测|
 |推理库行36|硬件；BIOS设置|按厂商规则变更专用机配置并重启|仅方法说明，未实测|
-|训练seed|应用使能；数据缓存身份|改变seed并生成对应缓存；训练数据顺序|仅方法说明，待实际绑定版本复核|
+|训练seed|应用使能；数据缓存身份|改变seed并生成对应缓存；训练数据顺序|shuffle函数级实测；完整训练未测，见6.2.8|
 |训练shuffle|AI框架；样本shuffle index|独立cache内改为恒等索引；不取消文档级打乱|仅方法说明|
-|训练拓扑|AI框架；TP/PP/CP及推导DP|构造不合法分组；进程组初始化|仅方法说明|
-|训练heads/groups/层数|用户模型；结构分片|构造违反具体布局约束的配置|仅方法说明|
-|训练GBS/MBS|应用使能；梯度累计|改变整除关系并核对实际GBS|仅方法说明|
-|训练序列位置|用户模型；位置编码|缩小位置上限；结果取决于编码与版本|仅方法说明|
+|训练拓扑|AI框架；TP/PP/CP及推导DP|构造不合法分组；进程组初始化|参数校验级实测；未运行实际进程组，见6.2.8|
+|训练heads/groups/层数|用户模型；结构分片|构造违反具体布局约束的配置|参数校验实测；groups前向异常引用公开证据，见6.2.8|
+|训练GBS/MBS|应用使能；梯度累计|改变整除关系并核对实际GBS|参数校验与批量计算器实测，见6.2.8|
+|训练序列位置|用户模型；位置编码|缩小位置上限；结果取决于编码与版本|参数校验级实测，见6.2.8|
 |训练学习率/优化器|应用使能；更新规则|配对改变lr/min-lr或独立优化器参数|仅方法说明|
 |训练内存/设备/路径|AI框架；启动资源|专用环境构造非法映射或过大负载|仅方法说明|
 |训练checkpoint|应用使能；恢复状态|副本缺分片或拓扑/优化器/RNG不匹配|仅方法说明|
@@ -116,13 +116,30 @@ row14/40截图每rank16站点，4+8共12步，applied=192；缓存消费为16×[
 
 CATEye自动关联、总体误报率/漏报率及统计置信区间未实现或未研究。守卫拒绝是有效负例结果，不是故障效果成功。
 
-## 6.2.8 训练配置故障〔新增，运行时注入未实现〕
+## 6.2.8 训练配置故障方法
 
-将使用说明第6章或training-configuration.md全文作为本子节的方法附录，保留每条公开源码链接和固定commit。内容为构造方法→预期效果→检测方法，分类为启动失败/运行异常/效果偏离；没有训练实测通过项。实际MindSpeed绑定的Megatron版本未取得，待按安装版本复核。
+复制官方脚本，每次只改一项，日志和--data-cache-path使用独立目录，不写checkpoint；恢复时用原脚本重新运行。
 
-关键修正：seed改变缓存MD5身份；独立缓存内恒等shuffle index仅取消样本索引打乱；no-shuffle是指令微调路径；常规DP由world/(TP×PP×CP)推导；heads需整除TP，groups还需整除heads并满足TP倍数/约数；自动下调GBS可能有日志；非均匀PP布局不能套均匀整除式；max_position_embeddings硬门禁取决于编码及版本。lr/min-lr按同倍率改变是实验设计，不是框架必需。上述依据见upstream-source-index.json。
+|序号|故障|构造方法|效果|怎么看|
+|---|---|---|---|---|
+|1|TP和注意力头数不整除|Qwen3-8B（32头）用3卡，TP=3|启动参数校验失败：num_attention_heads (32) must be a multiple of tensor_model_parallel_size (3)|启动日志报错|
+|2|卡数和并行规模不整除|4卡，TP=1、PP=3|启动参数校验失败：world size (4) is not divisible by total_model_size|启动日志报错|
+|3|层数和PP不整除|num_layers=5、PP=2，使用均匀切分|启动参数校验失败：Number of layers should be divisible by the pipeline-model-parallel size；合法的num_layer_list非均匀切分不受此均分条件限制|启动日志报错|
+|4|GBS和MBS×DP不整除|GBS=63、MBS=1、DP=2；分别不加和加--decrease-batch-size-if-needed|不加开关时参数校验失败；加开关时通过，实际GBS调整为62，改变训练批量。日志原文见表后|报错，或日志里的实际GBS|
+|5|序列长度超过位置上限|seq_length=4096、max_position_embeddings=2048|启动参数校验失败；当前版本用RoPE也报错：max_position_embeddings (2048) must be greater than or equal to seq_length (4096)|启动日志报错|
+|6|query groups和头数不匹配|32头，num_query_groups=12、TP=1|能通过参数校验；同类不整除配置在首次前向的注意力层出现shape错误（公开issue依据）。本版本只要求groups % TP == 0，TP大于groups时会被拒绝|首次前向报错位置：attention.py的mixed_qkv.view(...)|
+|7|并行切分合法但改变了|4卡，TP1 PP2 DP2改为TP2 PP2 DP1|两种配置都通过参数校验；切分方式改变，训练时观察数值和速度是否偏离基线|对比loss、grad_norm、step时间|
+|8|学习率异常|--lr和--min-lr同时放大10倍：1.25e-6→1.25e-5，1.25e-7→1.25e-6|可能出现loss和grad_norm偏离，严重时NaN或震荡|每步learning rate、loss、grad_norm|
+|9|数据顺序改变|改--seed生成新shuffle缓存；或在独立缓存目录将shuffle_index.npy改为保持格式与有效索引的顺序排列。GPT预训练的--no-shuffle不控制这条shuffle构建路径|样本顺序改变，观察前几步loss差异|shuffle_index.npy的SHA、前若干样本ID、第一步loss|
+|10|环境和checkpoint配置错误|设备不可见、MASTER端口冲突、HCCL超时过小；checkpoint路径不存在或分片与当前拓扑不一致|启动失败或运行异常，如HCCL超时、rank退出、加载失败|退出码和各rank报错|
 
-训练运行时权重/梯度/优化器注入、混合精度loss-scale故障、跨step恢复及训练通信注入未实现。checkpoint副本实验与推理clean不共用生命周期，不写成在线可恢复。
+第4条日志原文（保留原拼写）：
+
+```text
+decreasing batch size from 63 to 62to keep divisiblity by micro_batch_size=1 * data_parallel_size=2
+```
+
+依据与适用版本：MindSpeed-LLM 95cebe91、torch 2.1.0、CANN 9.3.0-rt。第1–5、7条做过参数校验级实测，不表示完成训练；第6条为参数校验实测加[Megatron-LM issue #5755](https://github.com/NVIDIA/Megatron-LM/issues/5755)的首次前向错误证据，本环境未实跑前向；第8–10条为方法，未实测，其中第9条“改seed会改变shuffle”已做函数级实测。较新的上游版本中，第5条仅对learned_absolute检查位置上限，第6条会在参数校验时直接拒绝头数与groups不整除。
 
 ## 6.2.9 量化、CANN与融合算子〔新增〕
 

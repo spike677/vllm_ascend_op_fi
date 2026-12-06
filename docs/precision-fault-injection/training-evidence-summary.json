@@ -1,0 +1,50 @@
+{
+  "schema": "training-summary-v1",
+  "date": "2026-12-06",
+  "evidence_label": "实际安装版本核对（两轮文字摘要）",
+  "source_received": "text_summary_only",
+  "claimed_zip_sha256": "645b29176d3d8e5f5a541f3759198abc6b24dbf2b5797a1c671f784957bbf6eb",
+  "zip_received": false,
+  "zip_verified": false,
+  "mindspeed_llm": {
+    "commit": "95cebe91b4244e449bb9082c6930378e17aa4c40",
+    "branch": "uce_inject",
+    "local_changes": true
+  },
+  "mindspeed_core": {
+    "commit": "241431d43e02a89556d2d2b3eacc7e24448adee5",
+    "local_changes": true
+  },
+  "megatron": "same MindSpeed-LLM repository snapshot",
+  "torch": "2.1.0",
+  "cann": "9.3.0-rt",
+  "patches_active_in_B": "CONFIRMED_IN_ISOLATED_IMPORT_B1_B8_RERUN",
+  "complete_torchrun": false,
+  "model_forward_tested": false,
+  "training_effects_tested": false,
+  "A5": "shuffle_function_only; full GPTDataset cache-hit logs absent",
+  "B": {
+    "B1": "PARAMETER_REJECTED_HEADS_TP",
+    "B2": "PARAMETER_REJECTED_WORLD4_TP1_PP3",
+    "B3": "PARAMETER_REJECTED_GBS63_MBS1_DP2",
+    "B4": "CALCULATOR_PASSED_RUNNING_GBS62",
+    "B5": "PARAMETER_REJECTED_LAYERS5_PP2",
+    "B6": "PARAMETER_REJECTED_ROPE_SEQ4096_POSITION2048",
+    "B7": "PARAMETER_PASSED_TWO_TOPOLOGIES",
+    "B8": "PARAMETER_PASSED_HEADS32_GROUPS12_TP1"
+  },
+  "pending": [
+    "Original ZIP not received or verified",
+    "Full local model forward and GPTDataset cache-hit run not performed; missing dependencies"
+  ],
+  "query_group_rule": "num_query_groups % TP == 0",
+  "B4_log": "decreasing batch size from 63 to 62to keep divisiblity by micro_batch_size=1 * data_parallel_size=2",
+  "second_round": {
+    "validate_args_source": "mindspeed_llm/training/arguments.py",
+    "transformer_post_init_source": "mindspeed_llm/core/transformer/moe/router.py",
+    "reviewed_files_locally_modified": false,
+    "acl_python_path": "8.1.RC1 (not active training CANN version)",
+    "B9_source": "https://github.com/NVIDIA/Megatron-LM/issues/5755",
+    "B9_local_forward": false
+  }
+}
