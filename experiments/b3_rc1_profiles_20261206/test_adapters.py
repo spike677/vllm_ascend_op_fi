@@ -5,7 +5,7 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch
-from campaign import audit_clean
+from campaign import audit_clean,require_transport
 from profile_executor import ProfileBoundary
 
 
@@ -18,6 +18,11 @@ class Adapter(ProfileBoundary,Next):pass
 
 
 class Tests(unittest.TestCase):
+    def test_transport_rejects_default_port_for_different_service(self):
+        require_transport('http://127.0.0.1:18951\n','http://127.0.0.1:18951')
+        with self.assertRaisesRegex(ValueError,'CFE_CONTROL_URL_MISMATCH'):
+            require_transport('http://127.0.0.1:18949','http://127.0.0.1:18951')
+
     def test_names_keep_explicit_mapping(self):
         x=Adapter();x.plan={'public_names':{'b3.row17.spatial_padding':'vision.spatial_padding'}}
         self.assertEqual(x.cli(None,None,'inject','b3.row17.spatial_padding'),'vision.spatial_padding')

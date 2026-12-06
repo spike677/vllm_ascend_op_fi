@@ -14,28 +14,28 @@
   "card_release_confirmed": false,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24",
     "phase": "VLLM_STARTING",
-    "started_utc": "2026-12-06T04:04:26.797756+00:00",
-    "pid": 1521782,
-    "container": "dcat-b3-full-c22-w22-20261206",
+    "started_utc": "2026-12-06T04:22:48.456493+00:00",
+    "pid": 1597562,
+    "container": "dcat-b3-full-c22-w24-20261206",
     "cards": [
       2,
       5
     ],
-    "port": 18950,
+    "port": 18952,
     "max_window_seconds": 7200,
-    "home_free_bytes": 145399578624,
+    "home_free_bytes": 145345257472,
     "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
-    "cards_taken_epoch": 1796529866.8066971,
-    "stop_new_work_epoch": 1796536766.8066983,
-    "hard_end_epoch": 1796537066.8067,
-    "updated_utc": "2026-12-06T04:04:32.401423+00:00",
+    "cards_taken_epoch": 1796530968.4654195,
+    "stop_new_work_epoch": 1796537868.4654205,
+    "hard_end_epoch": 1796538168.4654222,
+    "updated_utc": "2026-12-06T04:23:31.504051+00:00",
     "last_startup_error": "<urlopen error [Errno 111] Connection refused>",
-    "heartbeat_utc": "2026-12-06T04:04:32.401409+00:00"
+    "heartbeat_utc": "2026-12-06T04:23:31.504040+00:00"
   },
   "published": true,
-  "updated_utc": "2026-12-06T04:04:16.661582+00:00",
+  "updated_utc": "2026-12-06T04:23:22.633096+00:00",
   "no_device": "C22_PASSED",
   "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
   "remote_upload_authorized": true,
@@ -70,7 +70,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "w22同实例先视觉、B8，再8K、通信；每项完整回归后采集关闭日常检查；失败另候选修复。",
+  "next_step": "w24同实例先视觉、B8，再8K、通信；每项完整回归后采集关闭日常检查；失败另候选修复。",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -130,6 +130,25 @@
       "status": "ROW22_PASSED_ROW39_CONSUMER_PROOF_FAILED",
       "isolation_removed": true,
       "evidence": "w17-closed-c19-preflight.json"
+    },
+    {
+      "window": "w22",
+      "status": "NO_INJECTION_TOOL_TRANSPORT_ERROR",
+      "reason": "docker exec CLI default URL18949 mismatched API18950; all show refused before injection",
+      "final_audit_zero": true,
+      "isolation_removed": true,
+      "ended_utc": "2026-12-06T04:09:41.398051+00:00"
+    },
+    {
+      "window": "w23",
+      "status": "ONE_PASSED_THEN_ISOLATION_ENUMERATION_RACE",
+      "passed": [
+        "vision.compute_precision"
+      ],
+      "interrupted": "vision.spatial_padding",
+      "reason": "External container disappeared between docker ps and batch inspect; own controller exited then stopped service during restored inference.",
+      "isolation_removed": true,
+      "ended_utc": "2026-12-06T04:20:08.749269+00:00"
     }
   ],
   "total_library_recipes": 47,
@@ -1738,15 +1757,24 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测",
-      "result": {},
+      "status": "本组已铺开",
+      "implementation_scope": "c22 w23完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "result": {
+        "effect": "回答变化",
+        "answer_changed": 14,
+        "requests": 16,
+        "inject_seconds": 0.29494722187519073,
+        "clean_seconds": 0.29578635888174176,
+        "fault_tokens_per_second": 2.029736542247057,
+        "measurement_enabled": false
+      },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "full-c17-review.md"
+        "full-c17-review.md",
+        "remaining-profiles-20261206/w23-reviewed-latest.json"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F21",
       "acceptance_development": {
         "proof_adapter": true,
@@ -1754,7 +1782,20 @@
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
       },
-      "public_name": "vision.compute_precision"
+      "public_name": "vision.compute_precision",
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-full/b3_row16_visual_compute_precision/review.json",
+        "sha256": "5559869d5f35e6b3f4ae7924561aa69800daf6f77338ec22bd5f09c238766679",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "daily_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-daily/b3_row16_visual_compute_precision/review.json",
+        "sha256": "32ac5336437a8968661dc0558f45b38b66b19db36bfa3f6a3d6f7c0e191a34b2",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1"
     },
     {
       "name": "b3.row17.spatial_padding",
@@ -1765,7 +1806,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "CPU 通过",
-      "implementation_scope": "140项CPU回归通过；实际Conv3d单侧补15输出1×1、参数/原输入字节不变；视觉实机待截图后",
+      "implementation_scope": "c22 w23完整回归/日常检查进行中；尚未判定通过",
       "result": {},
       "blocked_reason": "",
       "evidence": [
@@ -2993,15 +3034,24 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测",
-      "result": {},
+      "status": "本组已铺开",
+      "implementation_scope": "c22 w23完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "result": {
+        "effect": "回答变化",
+        "answer_changed": 14,
+        "requests": 16,
+        "inject_seconds": 0.29494722187519073,
+        "clean_seconds": 0.29578635888174176,
+        "fault_tokens_per_second": 2.029736542247057,
+        "measurement_enabled": false
+      },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "full-c17-review.md"
+        "full-c17-review.md",
+        "remaining-profiles-20261206/w23-reviewed-latest.json"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F39",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3009,7 +3059,20 @@
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
       },
-      "public_name": "vision.compute_precision"
+      "public_name": "vision.compute_precision",
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-full/b3_row16_visual_compute_precision/review.json",
+        "sha256": "5559869d5f35e6b3f4ae7924561aa69800daf6f77338ec22bd5f09c238766679",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "daily_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-daily/b3_row16_visual_compute_precision/review.json",
+        "sha256": "32ac5336437a8968661dc0558f45b38b66b19db36bfa3f6a3d6f7c0e191a34b2",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1"
     },
     {
       "name": "b3.row37.rounding_bias",
@@ -3546,15 +3609,24 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测",
-      "result": {},
+      "status": "本组已铺开",
+      "implementation_scope": "c22 w23完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "result": {
+        "effect": "回答变化",
+        "answer_changed": 14,
+        "requests": 16,
+        "inject_seconds": 0.29494722187519073,
+        "clean_seconds": 0.29578635888174176,
+        "fault_tokens_per_second": 2.029736542247057,
+        "measurement_enabled": false
+      },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "full-c17-review.md"
+        "full-c17-review.md",
+        "remaining-profiles-20261206/w23-reviewed-latest.json"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F47",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3562,7 +3634,20 @@
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
       },
-      "public_name": "vision.compute_precision"
+      "public_name": "vision.compute_precision",
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-full/b3_row16_visual_compute_precision/review.json",
+        "sha256": "5559869d5f35e6b3f4ae7924561aa69800daf6f77338ec22bd5f09c238766679",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "daily_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-daily/b3_row16_visual_compute_precision/review.json",
+        "sha256": "32ac5336437a8968661dc0558f45b38b66b19db36bfa3f6a3d6f7c0e191a34b2",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1"
     },
     {
       "name": "generic.weight.bitflip_sign",
@@ -5344,9 +5429,9 @@
     }
   ],
   "task_counts": {
-    "本组已铺开": 56,
+    "本组已铺开": 59,
     "CPU 通过": 4,
-    "已实现": 8,
+    "已实现": 5,
     "代表项实测通过": 8
   },
   "auto_freeze_allowed": false,
@@ -5462,19 +5547,19 @@
     "qualification_count": 0
   },
   "task_counts_by_kind": {
-    "library": {
-      "本组已铺开": 36,
-      "CPU 通过": 2,
-      "已实现": 7,
-      "代表项实测通过": 2
-    },
-    "generic": {
-      "本组已铺开": 20
-    },
     "framework": {
       "代表项实测通过": 6,
       "CPU 通过": 2,
       "已实现": 1
+    },
+    "generic": {
+      "本组已铺开": 20
+    },
+    "library": {
+      "本组已铺开": 39,
+      "CPU 通过": 2,
+      "已实现": 4,
+      "代表项实测通过": 2
     }
   },
   "profile_preflight_development": {
@@ -6069,8 +6154,12 @@
     "acceptance_registration": false,
     "parameter_opening": false,
     "latest_switch": false,
-    "window": "w22",
-    "started_utc": "2026-12-06T04:04:26.797756+00:00",
-    "items": []
+    "window": "w24",
+    "started_utc": "2026-12-06T04:22:48.456493+00:00",
+    "items": [],
+    "prior_passed": [
+      "vision.compute_precision"
+    ],
+    "product_fix_attempts": 0
   }
 }

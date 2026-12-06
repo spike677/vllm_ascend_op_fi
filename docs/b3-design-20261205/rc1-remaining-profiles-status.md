@@ -1,12 +1,12 @@
 # rc1 其余 profile 闭环状态
 
-更新时间：2026-12-06T04:04:16.661582+00:00。窗口 w22：VLLM_STARTING。c22 源码清单 SHA：`72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458`。
+更新时间：2026-12-06T04:23:22.544602+00:00。窗口 w24：VLLM_STARTING。c22 源码清单 SHA：`72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458`。
 
 授权：附件 1d322ecc；取消75分钟总时限，每窗口最多2小时，失败最多修两轮，范围或语义变更先请负责人决定。
 
 |公开名|组|完整回归|日常 CFE|状态|
 |---|---|---|---|---|
-|vision.compute_precision|vision|待执行|待执行|未开始|
+|vision.compute_precision|vision|PASSED|PASSED|PASSED|
 |vision.spatial_padding|vision|待执行|待执行|未开始|
 |vision.output_gain|vision|待执行|待执行|未开始|
 |vision.operand_quant|vision|待执行|待执行|未开始|

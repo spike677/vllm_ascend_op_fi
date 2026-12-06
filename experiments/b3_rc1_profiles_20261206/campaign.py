@@ -21,6 +21,11 @@ def audit_clean(audit):
                                                        'native_regions','hccl_state','hccl_buffer_bytes')) for r in rows))
 
 
+def require_transport(actual, expected):
+    if actual.strip()!=expected:
+        raise ValueError('CFE_CONTROL_URL_MISMATCH:'+actual.strip()+' expected '+expected)
+
+
 def main(root):
     root=Path(root); config=json.loads((root/'campaign-plan.json').read_bytes())
     state=dict(status='WAITING_FOR_SERVICE',candidate='c22',items=[],started_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
@@ -41,6 +46,10 @@ def main(root):
         time.sleep(3)
     url='http://127.0.0.1:'+str(ws['port']);state['status']='RUNNING';save()
     try:
+        actual=subprocess.check_output(['docker','exec',ws['container'],'python','-c',
+            'import os;print(os.environ.get("DCAT_B3_URL","http://127.0.0.1:18949"))'],text=True)
+        require_transport(actual,url)
+        write(root/'cfe-transport-preflight.json',dict(status='PASSED',configured=actual.strip(),expected=url))
         audit('campaign-start')
         boot=json.loads((root/'bootstrap.json').read_bytes())
         for index,entry in enumerate(config['items']):

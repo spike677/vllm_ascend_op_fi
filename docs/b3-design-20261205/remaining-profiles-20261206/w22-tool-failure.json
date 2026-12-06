@@ -1,0 +1,206 @@
+{
+  "classification": "TEST_HARNESS_STARTUP_CONFIGURATION",
+  "product_source_unchanged": true,
+  "functional_tests_run": 0,
+  "product_fix_attempts": 0,
+  "evidence": {
+    "window-state.json": {
+      "phase": "WINDOW_CLOSED",
+      "started_utc": "2026-12-06T04:04:26.797756+00:00",
+      "pid": 1521782,
+      "container": "dcat-b3-full-c22-w22-20261206",
+      "cards": [
+        2,
+        5
+      ],
+      "port": 18950,
+      "max_window_seconds": 7200,
+      "home_free_bytes": 145399578624,
+      "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+      "cards_taken_epoch": 1796529866.8066971,
+      "stop_new_work_epoch": 1796536766.8066983,
+      "hard_end_epoch": 1796537066.8067,
+      "updated_utc": "2026-12-06T04:09:41.398087+00:00",
+      "last_startup_error": "<urlopen error [Errno 111] Connection refused>",
+      "heartbeat_utc": "2026-12-06T04:09:34.530692+00:00",
+      "configure_seconds": 0.9899637610651553,
+      "stop_reason": "OWNER_STOP",
+      "isolation_removed": true,
+      "ended_utc": "2026-12-06T04:09:41.398051+00:00"
+    },
+    "campaign-state.json": {
+      "status": "COMPLETED",
+      "candidate": "c22",
+      "items": [
+        {
+          "public_name": "vision.compute_precision",
+          "internal_name": "b3.row16.visual_compute_precision",
+          "profile": "vision",
+          "status": "FAILED",
+          "phases": {
+            "full": {
+              "status": "FAILED",
+              "seconds": 1.9542500972747803,
+              "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/00-full",
+              "review": null,
+              "returncode": 1,
+              "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.compute_precision\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.compute_precision\", \"source_metadata\": {\"internal_name\": \"b3.row16.visual_compute_precision\", \"kind\": \"library\", \"source_rows\": [16, 20, 32], \"b2_old_names\": [\"20.operator_input_precision_transform.to_fp16\", \"external.conv3d_compute_downcast\", \"external.conv3d_internal_recompute\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row16.visual_compute_precision\", \"b3.row32.visual_compute_precision\", \"b3.row20.visual_operand_cast\"]}}\n"
+            }
+          },
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.compute_precision\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.compute_precision\", \"source_metadata\": {\"internal_name\": \"b3.row16.visual_compute_precision\", \"kind\": \"library\", \"source_rows\": [16, 20, 32], \"b2_old_names\": [\"20.operator_input_precision_transform.to_fp16\", \"external.conv3d_compute_downcast\", \"external.conv3d_internal_recompute\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row16.visual_compute_precision\", \"b3.row32.visual_compute_precision\", \"b3.row20.visual_operand_cast\"]}}\n"
+        },
+        {
+          "public_name": "vision.spatial_padding",
+          "internal_name": "b3.row17.spatial_padding",
+          "profile": "vision",
+          "status": "FAILED",
+          "phases": {
+            "full": {
+              "status": "FAILED",
+              "seconds": 1.875525951385498,
+              "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/01-full",
+              "review": null,
+              "returncode": 1,
+              "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.spatial_padding\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.spatial_padding\", \"source_metadata\": {\"internal_name\": \"b3.row17.spatial_padding\", \"kind\": \"library\", \"source_rows\": [17], \"b2_old_names\": [\"17.spatial_padding\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row17.spatial_padding\"]}}\n"
+            }
+          },
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.spatial_padding\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.spatial_padding\", \"source_metadata\": {\"internal_name\": \"b3.row17.spatial_padding\", \"kind\": \"library\", \"source_rows\": [17], \"b2_old_names\": [\"17.spatial_padding\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row17.spatial_padding\"]}}\n"
+        },
+        {
+          "public_name": "vision.output_gain",
+          "internal_name": "b3.row17.visual_output_gain",
+          "profile": "vision",
+          "status": "FAILED",
+          "phases": {
+            "full": {
+              "status": "FAILED",
+              "seconds": 1.878321647644043,
+              "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/02-full",
+              "review": null,
+              "returncode": 1,
+              "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.output_gain\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.output_gain\", \"source_metadata\": {\"internal_name\": \"b3.row17.visual_output_gain\", \"kind\": \"library\", \"source_rows\": [17], \"b2_old_names\": [\"external.conv3d_output_gain\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row17.visual_output_gain\"]}}\n"
+            }
+          },
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.output_gain\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.output_gain\", \"source_metadata\": {\"internal_name\": \"b3.row17.visual_output_gain\", \"kind\": \"library\", \"source_rows\": [17], \"b2_old_names\": [\"external.conv3d_output_gain\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row17.visual_output_gain\"]}}\n"
+        },
+        {
+          "public_name": "vision.operand_quant",
+          "internal_name": "b3.row20.visual_operand_quant",
+          "profile": "vision",
+          "status": "FAILED",
+          "phases": {
+            "full": {
+              "status": "FAILED",
+              "seconds": 1.914720058441162,
+              "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/03-full",
+              "review": null,
+              "returncode": 1,
+              "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.operand_quant\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.operand_quant\", \"source_metadata\": {\"internal_name\": \"b3.row20.visual_operand_quant\", \"kind\": \"library\", \"source_rows\": [20], \"b2_old_names\": [\"20.operator_input_precision_transform\", \"20.operator_input_precision_transform.bits2\", \"20.operator_input_precision_transform.bits4\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row20.visual_operand_quant\"]}}\n"
+            }
+          },
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.operand_quant\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.operand_quant\", \"source_metadata\": {\"internal_name\": \"b3.row20.visual_operand_quant\", \"kind\": \"library\", \"source_rows\": [20], \"b2_old_names\": [\"20.operator_input_precision_transform\", \"20.operator_input_precision_transform.bits2\", \"20.operator_input_precision_transform.bits4\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row20.visual_operand_quant\"]}}\n"
+        },
+        {
+          "public_name": "vision.input_quant",
+          "internal_name": "b3.row32.visual_input_quant",
+          "profile": "vision",
+          "status": "FAILED",
+          "phases": {
+            "full": {
+              "status": "FAILED",
+              "seconds": 1.8780198097229004,
+              "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/04-full",
+              "review": null,
+              "returncode": 1,
+              "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.input_quant\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.input_quant\", \"source_metadata\": {\"internal_name\": \"b3.row32.visual_input_quant\", \"kind\": \"library\", \"source_rows\": [32], \"b2_old_names\": [\"32.conv3d_input_e4m3range_fakequant\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row32.visual_input_quant\"]}}\n"
+            }
+          },
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"vision.input_quant\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"vision.input_quant\", \"source_metadata\": {\"internal_name\": \"b3.row32.visual_input_quant\", \"kind\": \"library\", \"source_rows\": [32], \"b2_old_names\": [\"32.conv3d_input_e4m3range_fakequant\"], \"group\": \"\\u89c6\\u89c9\", \"internal_names\": [\"b3.row32.visual_input_quant\"]}}\n"
+        },
+        {
+          "public_name": "quant.batch_scale_crowding",
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "profile": "b8",
+          "status": "FAILED",
+          "phases": {
+            "full": {
+              "status": "FAILED",
+              "seconds": 2.019873857498169,
+              "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/05-full",
+              "review": null,
+              "returncode": 1,
+              "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"quant.batch_scale_crowding\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"quant.batch_scale_crowding\", \"source_metadata\": {\"internal_name\": \"b3.row10.batch_scale_crowding\", \"kind\": \"library\", \"source_rows\": [10], \"b2_old_names\": [\"quant.batch_shared_scale\"], \"group\": \"B8\", \"internal_names\": [\"b3.row10.batch_scale_crowding\"]}}\n"
+            }
+          },
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"quant.batch_scale_crowding\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"quant.batch_scale_crowding\", \"source_metadata\": {\"internal_name\": \"b3.row10.batch_scale_crowding\", \"kind\": \"library\", \"source_rows\": [10], \"b2_old_names\": [\"quant.batch_shared_scale\"], \"group\": \"B8\", \"internal_names\": [\"b3.row10.batch_scale_crowding\"]}}\n"
+        },
+        {
+          "public_name": "rope.position_clip",
+          "internal_name": "b3.row6.position_clip",
+          "profile": "8k",
+          "status": "FAILED",
+          "phases": {
+            "full": {
+              "status": "FAILED",
+              "seconds": 1.8857879638671875,
+              "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/06-full",
+              "review": null,
+              "returncode": 1,
+              "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"rope.position_clip\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"rope.position_clip\", \"source_metadata\": {\"internal_name\": \"b3.row6.position_clip\", \"kind\": \"library\", \"source_rows\": [6], \"b2_old_names\": [\"external.row6_rope_clip4096\"], \"group\": \"8K\", \"internal_names\": [\"b3.row6.position_clip\"]}}\n"
+            }
+          },
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"rope.position_clip\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"rope.position_clip\", \"source_metadata\": {\"internal_name\": \"b3.row6.position_clip\", \"kind\": \"library\", \"source_rows\": [6], \"b2_old_names\": [\"external.row6_rope_clip4096\"], \"group\": \"8K\", \"internal_names\": [\"b3.row6.position_clip\"]}}\n"
+        },
+        {
+          "public_name": "comm.allreduce_quant.entry",
+          "internal_name": "b3.row38.communication_quant.entry",
+          "profile": "communication",
+          "status": "FAILED",
+          "phases": {
+            "full": {
+              "status": "FAILED",
+              "seconds": 1.8776602745056152,
+              "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/07-full",
+              "review": null,
+              "returncode": 1,
+              "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"comm.allreduce_quant.entry\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"comm.allreduce_quant.entry\", \"source_metadata\": {\"internal_name\": \"b3.row38.communication_quant.entry\", \"kind\": \"library\", \"source_rows\": [38], \"b2_old_names\": [\"external.row38_entry_int8\"], \"group\": \"\\u901a\\u4fe1\", \"internal_names\": [\"b3.row38.communication_quant.entry\"]}}\n"
+            }
+          },
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"comm.allreduce_quant.entry\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"comm.allreduce_quant.entry\", \"source_metadata\": {\"internal_name\": \"b3.row38.communication_quant.entry\", \"kind\": \"library\", \"source_rows\": [38], \"b2_old_names\": [\"external.row38_entry_int8\"], \"group\": \"\\u901a\\u4fe1\", \"internal_names\": [\"b3.row38.communication_quant.entry\"]}}\n"
+        },
+        {
+          "public_name": "comm.allreduce_quant.native",
+          "internal_name": "b3.row38.communication_quant.native",
+          "profile": "communication",
+          "status": "FAILED",
+          "phases": {
+            "full": {
+              "status": "FAILED",
+              "seconds": 1.869758129119873,
+              "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/08-full",
+              "review": null,
+              "returncode": 1,
+              "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"comm.allreduce_quant.native\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"comm.allreduce_quant.native\", \"source_metadata\": {\"internal_name\": \"b3.row38.communication_quant.native\", \"kind\": \"library\", \"source_rows\": [38], \"b2_old_names\": [\"external.row38_hccl_int8\"], \"group\": \"\\u901a\\u4fe1\", \"internal_names\": [\"b3.row38.communication_quant.native\"]}}\n"
+            }
+          },
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"comm.allreduce_quant.native\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"comm.allreduce_quant.native\", \"source_metadata\": {\"internal_name\": \"b3.row38.communication_quant.native\", \"kind\": \"library\", \"source_rows\": [38], \"b2_old_names\": [\"external.row38_hccl_int8\"], \"group\": \"\\u901a\\u4fe1\", \"internal_names\": [\"b3.row38.communication_quant.native\"]}}\n"
+        }
+      ],
+      "started_utc": "2026-12-06T04:04:26.796063+00:00",
+      "updated_utc": "2026-12-06T04:09:38.204549+00:00",
+      "current_item": null,
+      "final_audit_zero": true
+    },
+    "executor-state.json": {
+      "phase": "PAUSED",
+      "item": "b3.row38.communication_quant.native",
+      "step": "show",
+      "step_started_utc": "2026-12-06T04:09:36.417013+00:00",
+      "updated_utc": "2026-12-06T04:09:36.705686+00:00",
+      "active": false,
+      "failure": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 140, in run_item\n    self.cli(path,'show','show',name)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/profile-tools/profile_executor.py\", line 30, in cli\n    return super().cli(path, label, verb, public or 'fault')\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w22/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"comm.allreduce_quant.native\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"comm.allreduce_quant.native\", \"source_metadata\": {\"internal_name\": \"b3.row38.communication_quant.native\", \"kind\": \"library\", \"source_rows\": [38], \"b2_old_names\": [\"external.row38_hccl_int8\"], \"group\": \"\\u901a\\u4fe1\", \"internal_names\": [\"b3.row38.communication_quant.native\"]}}\n"
+    },
+    "service_tail": "most recent call last):\n(APIServer pid=1) ERROR 12-06 04:09:39 [async_llm.py:704]   File \"/vllm-workspace/vllm/vllm/v1/engine/async_llm.py\", line 660, in output_handler\n(APIServer pid=1) ERROR 12-06 04:09:39 [async_llm.py:704]     outputs = await engine_core.get_output_async()\n(APIServer pid=1) ERROR 12-06 04:09:39 [async_llm.py:704]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n(APIServer pid=1) ERROR 12-06 04:09:39 [async_llm.py:704]   File \"/vllm-workspace/vllm/vllm/v1/engine/core_client.py\", line 1061, in get_output_async\n(APIServer pid=1) ERROR 12-06 04:09:39 [async_llm.py:704]     raise self._format_exception(outputs) from None\n(APIServer pid=1) ERROR 12-06 04:09:39 [async_llm.py:704] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause.\n(APIServer pid=1) INFO 12-06 04:09:39 [launcher.py:125] [shutdown] API server: engine client stopped\n(APIServer pid=1) INFO 12-06 04:09:39 [launcher.py:128] [shutdown] API server: signalling HTTP server shutdown\n(APIServer pid=1) INFO 12-06 04:09:39 [launcher.py:149] [shutdown] API server: shutting down FastAPI HTTP server\n(APIServer pid=1) INFO:     Shutting down\n(APIServer pid=1) INFO:     Waiting for application shutdown.\n(APIServer pid=1) INFO:     Application shutdown complete.\n/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 62 leaked semaphore objects to clean up at shutdown\n  warnings.warn('resource_tracker: There appear to be %d '\n/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown\n  warnings.warn('resource_tracker: There appear to be %d '\n",
+    "campaign_tail": ""
+  }
+}
