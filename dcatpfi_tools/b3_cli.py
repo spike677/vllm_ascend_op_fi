@@ -10,6 +10,7 @@ import urllib.request
 import urllib.error
 import uuid
 from .b3_display import description,location
+from .b3_public_names import PUBLIC,internal_name,row_filter
 
 
 def parse(argv):
@@ -17,8 +18,10 @@ def parse(argv):
     parser=argparse.ArgumentParser(prog='dcat')
     parser.add_argument('verb',choices=('list','show','inject','query','clean'))
     parser.add_argument('name',nargs='?')
+    parser.add_argument('--row',type=int)
     values=parser.parse_args(words)
     if values.verb in ('show','inject','clean') and not values.name:parser.error('此命令需要机制名')
+    if values.row is not None and values.verb!='list':parser.error("--row 只用于 list")
     return values
 
 
@@ -57,11 +60,14 @@ def _render(values,result):
                 '未改动状态，服务可继续' if result.get('state_unchanged') and result.get('service_healthy',True) else '请查看服务状态']
     if values.verb=='list':
         rows=result['ranks'];recipes=rows[0]['value']['recipes'];lines=[]
-        for title,prefix in (('故障库配方','b3.'),('通用能力（不对应故障库行）','generic.')):
+        for title,kind in (('故障库配方','library'),('通用能力（不对应故障库行）','generic')):
             lines.append(title)
-            for name in sorted(n for n in recipes if n.startswith(prefix)):
-                good=all(r['value']['recipes'][name].get('supported') for r in rows)
-                unverified=any(r['value']['recipes'][name].get('applicability',{}).get('environment')=='UNVERIFIED_ENVIRONMENT' for r in rows)
+            for name,e in sorted(PUBLIC.items()):
+                key=e['internal_name']
+                if e['kind']!=kind or key not in recipes:continue
+                if values.row is not None and values.row not in e['source_rows']:continue
+                good=all(r['value']['recipes'].get(key,{}).get('supported') for r in rows)
+                unverified=any(r['value']['recipes'].get(key,{}).get('applicability',{}).get('environment')=='UNVERIFIED_ENVIRONMENT' for r in rows)
                 label=('可用；当前 TP 组合未验证' if unverified else '可用') if good else '当前环境不适用'
                 lines.append(name+'  '+label)
         return lines
@@ -71,7 +77,10 @@ def _render(values,result):
         title,effect=description(first['recipe'])
         unverified=any(r.get('applicability',{}).get('environment')=='UNVERIFIED_ENVIRONMENT' for r in rows)
         state='状态：可用；警告：当前 TP 组合未验证' if unverified else '状态：可用'
-        return [name+' · '+title,'作用：'+effect,'位置：'+location(first['recipe'],rows),state]
+        metadata=PUBLIC.get(name,{})
+        sources=metadata.get('source_rows',[])
+        suffix=('（库行 '+','.join(map(str,sources))+'）') if sources else ('（通用能力）' if metadata else '')
+        return [name+' · '+title+suffix,'作用：'+effect,'位置：'+location(first['recipe'],rows),state]
     if values.verb=='query':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
         return [name+' · '+('已开启' if first.get('owner') else '未开启'),
@@ -86,8 +95,18 @@ def _render(values,result):
 def main(argv=None):
     values=parse(sys.argv[1:] if argv is None else argv)
     base=os.environ.get('DCAT_B3_URL','http://127.0.0.1:18949')
-    try:result=execute(values,lambda action,payload:call(base,action,payload))
-    except Exception as error:result=dict(exit_code=5,code=str(error),control_transport_error=True)
+    try:
+        if values.row is not None:row_filter('row'+str(values.row))
+        routed=argparse.Namespace(**vars(values))
+        if values.name:routed.name=internal_name(values.name)
+    except ValueError as error:
+        result=dict(exit_code=4,code=str(error),state_unchanged=True)
+    else:
+        try:result=execute(routed,lambda action,payload:call(base,action,payload))
+        except Exception as error:result=dict(exit_code=5,code=str(error),control_transport_error=True)
+        result['public_name']=values.name
+        result['source_metadata']=PUBLIC.get(values.name)
+        if values.verb=='list':result['public_catalogue']={n:e for n,e in PUBLIC.items() if values.row is None or values.row in e['source_rows']}
     root=Path(os.environ.get('DCAT_B3_OPERATIONS',str(Path.home()/'.local/state/dcatpfi-b3/operations')))
     root.mkdir(parents=True,exist_ok=True)
     path=root/(datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S')+'-'+values.verb+'-'+uuid.uuid4().hex+'.json')

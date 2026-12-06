@@ -1,6 +1,6 @@
 {
-  "status": "AWAITING_OWNER_NAME_CONFIRMATION",
-  "implementation_changed": false,
+  "status": "APPROVED_65_PUBLIC_NAMES",
+  "implementation_changed": true,
   "rows": [
     {
       "id": "F01",
@@ -252,7 +252,7 @@
         "external.conv3d_compute_downcast"
       ],
       "group": "视觉",
-      "note": "三条沿用当前相同FP16＋0位尾数变换；区分来源，不声称新增算法"
+      "note": "同一 vision.patch_conv3d 及同一 FP16/尾数截断变换，合并公开名；来源 16/20/32"
     },
     {
       "id": "F22",
@@ -465,12 +465,12 @@
       "source_row": 32,
       "kind": "library",
       "old_name": "b3.row32.visual_compute_precision",
-      "new_name": "vision.compute_precision.format_proxy",
+      "new_name": "vision.compute_precision",
       "b2_old_names": [
         "external.conv3d_internal_recompute"
       ],
       "group": "视觉",
-      "note": "三条沿用当前相同FP16＋0位尾数变换；区分来源，不声称新增算法"
+      "note": "同一 vision.patch_conv3d 及同一 FP16/尾数截断变换，合并公开名；来源 16/20/32"
     },
     {
       "id": "F40",
@@ -561,12 +561,12 @@
       "source_row": 20,
       "kind": "library",
       "old_name": "b3.row20.visual_operand_cast",
-      "new_name": "vision.operand_cast",
+      "new_name": "vision.compute_precision",
       "b2_old_names": [
         "20.operator_input_precision_transform.to_fp16"
       ],
       "group": "视觉",
-      "note": "三条沿用当前相同FP16＋0位尾数变换；区分来源，不声称新增算法"
+      "note": "同一 vision.patch_conv3d 及同一 FP16/尾数截断变换，合并公开名；来源 16/20/32"
     },
     {
       "id": "F48",

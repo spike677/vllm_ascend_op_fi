@@ -10,6 +10,7 @@ import time
 import urllib.request
 import uuid
 from .b3_registry import NAMES
+from .b3_public_names import internal_name
 
 QUESTIONS=('What is 2 + 2? Reply with only the number.',
            'Sort 3, 1, 2 in ascending order. Reply with only the numbers.',
@@ -42,6 +43,7 @@ class Measure:
         if not url.startswith('http://127.0.0.1:'):raise ValueError('B3_EFFECT_PRIVATE_URL_REQUIRED')
         if name not in NAMES:raise ValueError('B3_EFFECT_UNKNOWN_RECIPE')
         self.url,self.root,self.name=url,Path(root),name
+        self.internal_name=internal_name(name)
         self.root.mkdir(parents=True,exist_ok=True)
         self.references=self.root/'references.json';self.serial=0
 
@@ -65,7 +67,7 @@ class Measure:
         if len(ranks)!=len(set(ranks)) or not all(r['ok'] for r in rows):raise ValueError('B3_EFFECT_RANK_IDENTITY')
         identities=[]
         for r in sorted(rows,key=lambda x:x['rank']):
-            row=r['value'];spec=row['recipes'][self.name]
+            row=r['value'];spec=row['recipes'][self.internal_name]
             if not spec.get('supported') or not row.get('boot_id'):raise ValueError('B3_EFFECT_BOOT_PROOF_REQUIRED')
             identities.append(dict(rank=r['rank'],boot_id=row['boot_id'],mode=row['mode'],recipe_sha256=spec['recipe_sha256']))
         status=self.control('status')['ranks']
@@ -74,7 +76,7 @@ class Measure:
             value=r['value']
             if not r['ok'] or value['audit']['recovery_required']:raise ValueError('B3_EFFECT_SERVICE_UNHEALTHY')
             if active:
-                if value['owner'] is None or value['recipe']['name']!=self.name:raise ValueError('B3_EFFECT_EXPECTS_NAMED_INJECTION')
+                if value['owner'] is None or value['recipe']['name']!=self.internal_name:raise ValueError('B3_EFFECT_EXPECTS_NAMED_INJECTION')
             elif value['owner'] is not None:raise ValueError('B3_EFFECT_EXPECTS_CLEAN_SERVICE')
         return identities
 
@@ -114,7 +116,7 @@ class Measure:
 
     def run(self,action):
         identity=self.identity(action=='measure')
-        kv=self.name.startswith(('b3.row14.','b3.row40.','b3.row41.','generic.kv.'))
+        kv=self.internal_name.startswith(('b3.row14.','b3.row40.','b3.row41.','generic.kv.'))
         try:
             if action=='baseline':
                 if self.references.exists():raise ValueError('B3_EFFECT_REFERENCE_ALREADY_EXISTS')

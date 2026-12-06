@@ -9,14 +9,13 @@ from pathlib import Path
 import sys
 from .b3_cli import main as cli_main
 from .records import section,unsection
-from fault_injection.b3.catalogue import LIBRARY
-from fault_injection.b3.generic_catalogue import MODES
+from .b3_public_names import PUBLIC,row_filter
 
-NAMES=frozenset(LIBRARY)|{f'generic.{target}.{mode}' for target,modes in MODES.items() for mode in modes}
+NAMES=frozenset(PUBLIC)
 
 
 def cfe_text():
-    lines=['# B.3 candidate; 47 library recipes + 20 generic capabilities; no qualification grant','']
+    lines=['# B.3 candidate; 45 public library recipes + 20 generic capabilities (67 source entries); no qualification grant','']
     for name in sorted(NAMES):
         lines.extend(['['+section(name)+']','mechanism = '+name,
                       '+ = dcatpfi-registry enable #mechanism#',
@@ -31,7 +30,8 @@ def main(argv=None):
         q=commands.add_parser(action)
         if action in ('show','enable','disable'):q.add_argument('mechanism')
         if action=='status':q.add_argument('mechanism',nargs='?')
-        if action=='list':q.add_argument('--all',action='store_true')
+        if action=='list':
+            q.add_argument('--all',action='store_true');q.add_argument('--class',dest='row_class')
     q=commands.add_parser('export-cfe');q.add_argument('--output',required=True)
     a=p.parse_args(argv)
     if a.action=='export-cfe':
@@ -43,7 +43,12 @@ def main(argv=None):
     if name is not None and name not in NAMES:
         print('未知 B.3 机制，请先执行 list');return 4
     verb={'list':'list','show':'show','enable':'inject','status':'query','disable':'clean'}[a.action]
-    return cli_main([verb]+([name] if name else []))
+    filters=[]
+    if getattr(a,'row_class',None):
+        try:row=row_filter(a.row_class)
+        except ValueError as error:print(str(error));return 4
+        filters=['--row',str(row)]
+    return cli_main([verb]+([name] if name else [])+filters)
 
 
 if __name__=='__main__':raise SystemExit(main())

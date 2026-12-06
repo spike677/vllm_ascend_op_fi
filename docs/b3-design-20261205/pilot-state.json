@@ -1,5 +1,5 @@
 {
-  "stage": "C20_SAMPLER_COPY_FIX_AND_NAME_PROPOSAL",
+  "stage": "C20_REGRESSION_AND_C21_PUBLIC_NAMES",
   "authority_attachment": "6950102b-86dd-4df5-88fd-637f8dc9c95e",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -15,13 +15,13 @@
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
     "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19",
-    "phase": "VLLM_STARTING",
-    "queue_phase": "WAIT_SERVICE_READY",
-    "current_item": "generic.logits.nan",
+    "phase": "READY",
+    "queue_phase": "RUNNING",
+    "current_item": "c20 remaining seven (resumed)",
     "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
   },
   "published": false,
-  "updated_utc": "2026-12-06T02:43:22.682781+00:00",
+  "updated_utc": "2026-12-06T02:51:13.766458+00:00",
   "no_device": "C20_PASSED",
   "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f",
   "remote_upload_authorized": true,
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "c20先验证to转换后真实sampler消费并重跑八项；67项公开名待负责人确认，之后仅改注册/显示，55项日常CFE检查使用新名。未通过不冻结；LATEST不切换。",
+  "next_step": "完成c20八项；c21五项+55项日常；c22第26行整块映射及20/41补跑；依规则冻结",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -171,7 +171,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r2/b3_row2_weight_requant/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "weight.requant_bias"
     },
     {
       "name": "b3.row2.weight_bit_corruption",
@@ -217,7 +218,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row2_weight_bit_corruption/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "weight.sign_corruption"
     },
     {
       "name": "b3.row3.activation_precision",
@@ -269,7 +271,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r2/b3_row3_activation_precision/review.json",
         "sha256": "66a38a229b9ba938137708a2fb256c1f7c73662a5ade5dc3b48e8517c8f3b41a",
         "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
-      }
+      },
+      "public_name": "activation.swiglu_precision"
     },
     {
       "name": "b3.row6.position_clip",
@@ -359,7 +362,8 @@
         ],
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r3/b3_row6_position_clip/review.json"
       },
-      "evidence_hold": "ALL_FUSED_ROPE_PARENTS_REQUIRED"
+      "evidence_hold": "ALL_FUSED_ROPE_PARENTS_REQUIRED",
+      "public_name": "rope.position_clip"
     },
     {
       "name": "b3.row7.projection_input_loss",
@@ -405,7 +409,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row7_projection_input_loss/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "projection.input_attenuation"
     },
     {
       "name": "b3.row7.mlp_contribution_loss",
@@ -451,7 +456,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row7_mlp_contribution_loss/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "mlp.contribution_loss"
     },
     {
       "name": "b3.row9.quant_saturation",
@@ -496,7 +502,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r2/b3_row9_quant_saturation/review.json",
         "sha256": "90c395bad7f2f22565b4dc2e825ac558d62a807967805704872bbd422dbf31df",
         "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
-      }
+      },
+      "public_name": "quant.saturation"
     },
     {
       "name": "b3.row10.batch_scale_crowding",
@@ -520,7 +527,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "quant.batch_scale_crowding"
     },
     {
       "name": "b3.row10.scale_overestimate",
@@ -566,7 +574,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row10_scale_overestimate/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "quant.scale_overestimate"
     },
     {
       "name": "b3.row11.activation_requant",
@@ -612,7 +621,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row11_activation_requant/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "quant.activation_requant"
     },
     {
       "name": "b3.row12.vocabulary_collapse",
@@ -636,7 +646,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "lm_head.vocabulary_collapse"
     },
     {
       "name": "b3.row14.key_integer_quant.token_post",
@@ -684,7 +695,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r2/b3_row14_key_integer_quant_token_post/review.json",
         "sha256": "0ba3ae498079561ccfa7df9eaaed0b8cd1c59a9055913902c330f3d075e43978",
         "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
-      }
+      },
+      "public_name": "kv.key_quant.int4.token_post"
     },
     {
       "name": "b3.row14.key_integer_quant.head_post",
@@ -730,7 +742,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_integer_quant_head_post/review.json",
         "sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.key_quant.int4.head_post"
     },
     {
       "name": "b3.row14.key_floating_quant.token_post",
@@ -776,7 +789,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_token_post/review.json",
         "sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.key_quant.fp8_coarse.token_post"
     },
     {
       "name": "b3.row14.key_floating_quant.head_post",
@@ -822,7 +836,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_head_post/review.json",
         "sha256": "c22e1c8adaf6f32f9d038fdbbacf01b749670d76d31e3a1f7cc7c9e10e06eae6",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.key_quant.fp8_coarse.head_post"
     },
     {
       "name": "b3.row14.key_integer_quant.token_pre",
@@ -868,7 +883,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_integer_quant_token_pre/review.json",
         "sha256": "96f02d9f0d99228ed8a46b2bc8db62cd121524df7f0b5ea94a377d44c3c6bfdc",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.key_quant.int4.token_pre"
     },
     {
       "name": "b3.row14.key_integer_quant.head_pre",
@@ -914,7 +930,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_integer_quant_head_pre/review.json",
         "sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.key_quant.int4.head_pre"
     },
     {
       "name": "b3.row14.key_floating_quant.token_pre",
@@ -960,7 +977,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_token_pre/review.json",
         "sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.key_quant.fp8_coarse.token_pre"
     },
     {
       "name": "b3.row14.key_floating_quant.head_pre",
@@ -1006,7 +1024,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_head_pre/review.json",
         "sha256": "a2bc55a98afc2ffc75e1ca44be9b673c3f38d5dff1fab9f679e94fa97c563c03",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.key_quant.fp8_coarse.head_pre"
     },
     {
       "name": "b3.row15.alias_write_loss",
@@ -1052,7 +1071,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row15_alias_write_loss/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "attention.alias_write_loss"
     },
     {
       "name": "b3.row16.visual_compute_precision",
@@ -1077,7 +1097,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "vision.compute_precision"
     },
     {
       "name": "b3.row17.spatial_padding",
@@ -1103,7 +1124,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "vision.spatial_padding"
     },
     {
       "name": "b3.row17.visual_output_gain",
@@ -1128,7 +1150,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "vision.output_gain"
     },
     {
       "name": "b3.row18.norm_output",
@@ -1178,7 +1201,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r2/b3_row18_norm_output/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "norm.output_gain"
     },
     {
       "name": "b3.row19.accumulation_precision",
@@ -1234,7 +1258,8 @@
         "reason": "需排除logits观察统计后重验真实消费者；旧效果/恢复原件保留",
         "resolved_by": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w18/text-representatives-r1/b3_row19_accumulation_precision/review.json",
         "sha256": "c7aa5ebac1d85566bb30412cff482d793b42b24aa157ec3e8945b2dfd7744646"
-      }
+      },
+      "public_name": "lm_head.accumulation_precision"
     },
     {
       "name": "b3.row20.input_buffer_swap",
@@ -1258,7 +1283,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "projection.input_buffer_swap"
     },
     {
       "name": "b3.row20.visual_operand_quant",
@@ -1285,7 +1311,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "vision.operand_quant"
     },
     {
       "name": "b3.row21.weight_scale_corruption",
@@ -1331,7 +1358,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r4/b3_row21_weight_scale_corruption/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "weight.scale_corruption"
     },
     {
       "name": "b3.row22.position_row_swap",
@@ -1384,7 +1412,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w18/text-representatives-r1/b3_row22_position_row_swap/review.json",
         "sha256": "19e38f5dd6e81cf6ea8fa79435545f9458a904a06f91b6a3f6e9b2150d8719c6",
         "source_manifest_sha256": "b434837a16c887f2240e3add3fb6424a3251f3943e005d53954e3df4eda6bdd4"
-      }
+      },
+      "public_name": "rope.position_row_swap"
     },
     {
       "name": "b3.row23.nonfinite_projection",
@@ -1432,7 +1461,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r2/b3_row23_nonfinite_projection/review.json",
         "sha256": "f7a0c04637d53832f5f0b50a16ba59117bf4e498029925d0c73af469c62379fd",
         "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
-      }
+      },
+      "public_name": "projection.nonfinite"
     },
     {
       "name": "b3.row24.sampling_noise_bias",
@@ -1482,7 +1512,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row24_sampling_noise_bias/review.json",
         "sha256": "8891fe5ef4edbde4a35e9231895eafa7d14e65870420e9bfed3f28f486d14899",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "sampling.noise_bias"
     },
     {
       "name": "b3.row26.attention_destination",
@@ -1493,7 +1524,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "阻塞",
-      "implementation_scope": "源码身份修正后实际路径已触发；两个rank均写前拒绝，clean和完整logits恢复通过",
+      "implementation_scope": "c22整块映射待实现；3276行上限；独立A2验证，失败回退c21",
       "result": {
         "effect": "未产生效果；applied=consumed=0、failed=1472/rank；审计零"
       },
@@ -1501,7 +1532,8 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w18-row26-shapes.json"
+        "a2-w18-row26-shapes.json",
+        "decisions-20261206-rc1.md"
       ],
       "screenshot_ready": false,
       "id": "F32",
@@ -1540,7 +1572,8 @@
           5120
         ],
         "writes": 0
-      }
+      },
+      "public_name": "attention.destination_misdirect"
     },
     {
       "name": "b3.row28.attention_denominator_proxy",
@@ -1586,7 +1619,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/b3_row28_attention_denominator_proxy/review.json",
         "sha256": "b059658795072088c6f1af126e2fc835927ce77bd2ceae8d9fa6980801f6382b",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "attention.denominator_proxy"
     },
     {
       "name": "b3.row30.norm_variance_over",
@@ -1632,7 +1666,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row30_norm_variance_over/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "norm.variance_over"
     },
     {
       "name": "b3.row30.norm_variance_under",
@@ -1678,7 +1713,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row30_norm_variance_under/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "norm.variance_under"
     },
     {
       "name": "b3.row31.scale_transfer_corruption",
@@ -1724,7 +1760,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row31_scale_transfer_corruption/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "quant.scale_transfer_corruption"
     },
     {
       "name": "b3.row31.requant_path",
@@ -1770,7 +1807,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row31_requant_path/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "quant.requant_path"
     },
     {
       "name": "b3.row32.visual_input_quant",
@@ -1795,7 +1833,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "vision.input_quant"
     },
     {
       "name": "b3.row32.visual_compute_precision",
@@ -1820,7 +1859,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "vision.compute_precision"
     },
     {
       "name": "b3.row37.rounding_bias",
@@ -1866,7 +1906,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row37_rounding_bias/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "quant.rounding_bias"
     },
     {
       "name": "b3.row38.communication_quant.entry",
@@ -1914,7 +1955,8 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "group_elapsed_seconds": 410.343893
+      "group_elapsed_seconds": 410.343893,
+      "public_name": "comm.allreduce_quant.entry"
     },
     {
       "name": "b3.row38.communication_quant.native",
@@ -1962,7 +2004,8 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "group_elapsed_seconds": 410.343893
+      "group_elapsed_seconds": 410.343893,
+      "public_name": "comm.allreduce_quant.native"
     },
     {
       "name": "b3.row39.accumulation_range",
@@ -2026,7 +2069,8 @@
         },
         "full_logits_recovery": true,
         "audit_zero": true
-      }
+      },
+      "public_name": "matmul.accumulation_range"
     },
     {
       "name": "b3.row40.kv_misdirect.in_block",
@@ -2072,7 +2116,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/b3_row40_kv_misdirect_in_block/review.json",
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.misdirect.in_block"
     },
     {
       "name": "b3.row40.kv_misdirect.cross_block",
@@ -2118,7 +2163,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w14/text-representatives-r2/b3_row40_kv_misdirect_cross_block/review.json",
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.misdirect.cross_block"
     },
     {
       "name": "b3.row41.kv_tail_corruption",
@@ -2164,7 +2210,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/b3_row41_kv_tail_corruption/review.json",
         "sha256": "7257c625c7183b767579c0dc950420164061f4a59a5da7d974295e05e33c4a38",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.tail_corruption"
     },
     {
       "name": "b3.row20.visual_operand_cast",
@@ -2189,7 +2236,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "vision.compute_precision"
     },
     {
       "name": "generic.weight.bitflip_sign",
@@ -2233,7 +2281,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r3/generic_weight_bitflip_sign/review.json",
         "sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "weight.bitflip_sign"
     },
     {
       "name": "generic.weight.zero",
@@ -2277,7 +2326,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_weight_zero/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "weight.zero"
     },
     {
       "name": "generic.weight.random",
@@ -2321,7 +2371,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r1/generic_weight_random/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "weight.random"
     },
     {
       "name": "generic.weight.precision",
@@ -2365,7 +2416,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r1/generic_weight_precision/review.json",
         "sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "weight.precision"
     },
     {
       "name": "generic.activation.bitflip_sign",
@@ -2409,7 +2461,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_bitflip_sign/review.json",
         "sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "activation.bitflip_sign"
     },
     {
       "name": "generic.activation.bitflip_exponent",
@@ -2453,7 +2506,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_bitflip_exponent/review.json",
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "activation.bitflip_exponent"
     },
     {
       "name": "generic.activation.zero",
@@ -2497,7 +2551,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/generic_activation_zero/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "activation.zero"
     },
     {
       "name": "generic.activation.nan",
@@ -2541,7 +2596,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r1/generic_activation_nan/review.json",
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "activation.nan"
     },
     {
       "name": "generic.activation.inf",
@@ -2585,7 +2641,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r1/generic_activation_inf/review.json",
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "activation.inf"
     },
     {
       "name": "generic.activation.random",
@@ -2629,7 +2686,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_random/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "activation.random"
     },
     {
       "name": "generic.activation.precision",
@@ -2673,7 +2731,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_precision/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "activation.precision"
     },
     {
       "name": "generic.kv.bitflip_sign",
@@ -2717,7 +2776,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r3/generic_kv_bitflip_sign/review.json",
         "sha256": "7257c625c7183b767579c0dc950420164061f4a59a5da7d974295e05e33c4a38",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.bitflip_sign"
     },
     {
       "name": "generic.kv.bitflip_exponent",
@@ -2761,7 +2821,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r1/generic_kv_bitflip_exponent/review.json",
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.bitflip_exponent"
     },
     {
       "name": "generic.kv.zero",
@@ -2805,7 +2866,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r1/generic_kv_zero/review.json",
         "sha256": "14c6c8c04ef004e2d91784600f682221355bea19fb8beb91600e0135e7ab3ee0",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.zero"
     },
     {
       "name": "generic.kv.nan",
@@ -2849,7 +2911,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r1/generic_kv_nan/review.json",
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.nan"
     },
     {
       "name": "generic.kv.random",
@@ -2893,7 +2956,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r1/generic_kv_random/review.json",
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.random"
     },
     {
       "name": "generic.kv.precision",
@@ -2937,7 +3001,8 @@
         "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w13/text-representatives-r1/generic_kv_precision/review.json",
         "sha256": "d49c8346ab7b10988c71afda449cfd5ae68e3809232ea20bd32d64b86e65f551",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
-      }
+      },
+      "public_name": "kv.precision"
     },
     {
       "name": "generic.logits.nan",
@@ -2993,7 +3058,8 @@
         "failed_per_rank": 96,
         "restore_exact": true,
         "audit_zero": true
-      }
+      },
+      "public_name": "logits.nan"
     },
     {
       "name": "generic.logits.inf",
@@ -3015,7 +3081,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "logits.inf"
     },
     {
       "name": "generic.logits.random",
@@ -3037,7 +3104,8 @@
         "source_manifest_sha256": "c0f2b29f2865706e85d5eb37e11952f320501540ab296074468da929e4f44a81",
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
-      }
+      },
+      "public_name": "logits.random"
     },
     {
       "id": "P01",
@@ -3774,5 +3842,28 @@
     "row17": "已批准左上15、右下0，不裁剪；c19 CPU通过，视觉A2等截图结束",
     "row26": "已批准实际FIA本地3072列→residual前3072列全部有效行；形状取证/实现后续进行；不进入文本rc1可截图清单"
   },
-  "legacy_candidate_source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
+  "legacy_candidate_source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
+  "c22_plan": {
+    "scope": "row26 contiguous residual[:T] buffer, prefix3072 replacement",
+    "max_rows_bf16_width5120": 3276,
+    "shared_helpers_unchanged": true,
+    "regression": [
+      "row26 full16 requests",
+      "row26 daily",
+      "row20 daily",
+      "row41 daily"
+    ],
+    "freeze": "all pass c22; any row26 failure c21 without26",
+    "decision": "decisions-20261206-rc1.md"
+  },
+  "public_names": {
+    "status": "APPROVED",
+    "public_count": 65,
+    "internal_count": 67,
+    "visual_sources": [
+      16,
+      20,
+      32
+    ]
+  }
 }

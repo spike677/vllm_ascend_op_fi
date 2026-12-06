@@ -20,8 +20,8 @@ class CliTests(unittest.TestCase):
         listed=dict(exit_code=0,ranks=[dict(rank=i,value=dict(recipes={
             name:values[i],kv:dict(supported=False,applicability=Group((8,10,12,14),i).applicability('kv_head'))})) for i in range(4)])
         lines=render(parse(['list']),listed)
-        self.assertIn(name+'  可用；当前 TP 组合未验证',lines)
-        self.assertIn(kv+'  当前环境不适用',lines)
+        self.assertIn('norm.output_gain  可用；当前 TP 组合未验证',lines)
+        self.assertIn('kv.key_quant.int4.token_post  当前环境不适用',lines)
 
     def test_all_67_descriptions_use_live_locations_and_short_output(self):
         self.assertEqual(len(RECIPES),67)

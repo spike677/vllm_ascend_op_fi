@@ -9,7 +9,7 @@ from unittest.mock import patch
 from dcatpfi_tools.b3_registry import cfe_text,main
 from dcatpfi_tools.dcat_compat import _run
 from dcatpfi_tools.records import unsection
-from fault_injection.b3.recipes import RECIPES
+from dcatpfi_tools.b3_registry import NAMES
 
 
 class CFETests(unittest.TestCase):
@@ -25,17 +25,17 @@ def guarded(name,*args,**kwargs):
 builtins.__import__=guarded
 from dcatpfi_tools.b3_registry import cfe_text,NAMES
 from dcatpfi_tools.dcat_compat import rewrite
-assert len(NAMES)==67 and cfe_text() and rewrite('show b3.row18.norm_output')
+assert len(NAMES)==65 and cfe_text() and rewrite('show norm.output_gain')
 '''.replace('ROOTS',repr([str(root),str(root/'src')]))
         result=subprocess.run([sys.executable,'-I','-c',script],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
 
-    def test_all_67_names_roundtrip_existing_frontend_and_three_templates(self):
+    def test_all_65_names_roundtrip_existing_frontend_and_three_templates(self):
         cfg=configparser.ConfigParser(interpolation=None);cfg.read_string(cfe_text())
-        self.assertEqual({unsection(n) for n in cfg.sections()},set(RECIPES))
+        self.assertEqual({unsection(n) for n in cfg.sections()},set(NAMES))
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'cfe.cnf';path.write_text(cfe_text(),encoding='utf8')
-            for name in RECIPES:
+            for name in NAMES:
                 for verb,action in (('inject','enable'),('query','status'),('clean','disable')):
                     with patch('subprocess.run',return_value=types.SimpleNamespace(returncode=0)) as run:
                         self.assertEqual(_run([verb+' '+name,'--cfe',str(path),'--registry-cli','dcatpfi-b3-registry']),0)
@@ -44,11 +44,11 @@ assert len(NAMES)==67 and cfe_text() and rewrite('show b3.row18.norm_output')
     def test_old_names_not_silently_aliased_and_fixed_recipe_has_no_parameters(self):
         with patch('dcatpfi_tools.b3_registry.cli_main') as call:
             self.assertEqual(main(['enable','18.api_half']),4);call.assert_not_called()
-            with self.assertRaises(SystemExit):main(['enable','b3.row18.norm_output','--param','factor=1'])
+            with self.assertRaises(SystemExit):main(['enable','norm.output_gain','--param','factor=1'])
             call.assert_not_called()
             call.return_value=0
-            self.assertEqual(main(['disable','b3.row18.norm_output']),0)
-            call.assert_called_once_with(['clean','b3.row18.norm_output'])
+            self.assertEqual(main(['disable','norm.output_gain']),0)
+            call.assert_called_once_with(['clean','norm.output_gain'])
 
 
 if __name__=='__main__':unittest.main()
