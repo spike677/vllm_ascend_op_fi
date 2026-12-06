@@ -2,7 +2,7 @@ import types
 import unittest
 from unittest.mock import patch
 import torch
-from fault_injection.b3.native import ResidualMode,KVTail,owned_copy,validate_residual_sources
+from fault_injection.b3.native import ResidualMode,KVTail,FIACapture,owned_copy,validate_residual_sources
 from fault_injection.b3.quant import QuantMode
 from test_quant import dynamic_quant,qmm
 from fault_injection.b3.recipes import native_projection_width
@@ -44,6 +44,23 @@ def runtime():
 
 
 class NativeProtocolTests(unittest.TestCase):
+    def test_fia_diagnostic_preserves_full_live_shapes_without_writes(self):
+        r=runtime();r.native_fia_sources={};r.sequence=4;r.request_ids=['request-a']
+        output=torch.ones((3,2,4),dtype=torch.bfloat16)
+        with FIACapture(r,'s'):captured,_=paged(output,torch.tensor([[0]]))
+        self.assertTrue(torch.equal(captured,output))
+        self.assertEqual(r.native_fia_shapes['s']['shape'],[3,2,4])
+        self.assertEqual(r.native_fia_shapes['s']['sequence'],4)
+        self.assertEqual(r.native_fia_shapes['s']['request_ids'],['request-a'])
+        x=torch.ones((3,12),dtype=torch.bfloat16);residual=x*2;before=residual.clone()
+        with ResidualMode(r,'s',r.native_fia_sources['s'],residual):result,_=add_norm(x,residual)
+        diagnostic=r.native_mapping_diagnostics['s']
+        self.assertEqual(diagnostic['fia_output']['shape'],[3,2,4])
+        self.assertEqual(diagnostic['residual_full']['shape'],[3,12])
+        self.assertEqual(diagnostic['source']['shape'],[1,8])
+        self.assertEqual(r.native.copy_count,0);self.assertEqual(r.native.count(),0)
+        self.assertTrue(torch.equal(result,x+before));self.assertTrue(torch.equal(residual,before))
+
     def test_whole_residual_scope_uses_local_input_width_and_rejects_unknown_metadata(self):
         layer=types.SimpleNamespace(input_layernorm=types.SimpleNamespace(weight=torch.ones(8)))
         self.assertTrue(native_projection_width(types.SimpleNamespace(input_size_per_partition=8),layer)['legal'])

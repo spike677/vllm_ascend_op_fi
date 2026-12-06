@@ -69,6 +69,10 @@ def mapping_diagnostic(runtime,site,source,target,**details):
     runtime.native_mapping_diagnostics[site]=dict(source=meta(source),target=meta(target),**details)
 
 
+def tensor_geometry(value):
+    return dict(shape=list(value.shape),dtype=str(value.dtype),stride=list(value.stride()))
+
+
 class ResidualMode(TorchDispatchMode):
     def __init__(self,runtime,site,source,residual):
         super().__init__();self.r,self.site,self.source,self.residual=runtime,site,source,residual;self.calls=0
@@ -84,7 +88,9 @@ class ResidualMode(TorchDispatchMode):
         if (len(matching)!=1 or matching[0].alias_info is not None or source.shape!=target.shape or
                 any(f.alias_info and f.alias_info.is_write for f in func._schema.arguments)):
             mapping_diagnostic(self.r,self.site,source,target,operator=str(func._schema),
-                               matching_arguments=[f.name for f in matching])
+                               matching_arguments=[f.name for f in matching],
+                               residual_full=tensor_geometry(self.residual),
+                               fia_output=getattr(self.r,'native_fia_shapes',{}).get(self.site))
             self.r.failure=self.r.failure or 'B3_FIA_WHOLE_RESIDUAL_ROW_MAPPING_UNPROVEN'
             self.r.counts[index,2].add_(1)
             return func(*args,**kwargs)
@@ -108,6 +114,10 @@ class FIACapture(TorchDispatchMode):
         result=func(*args,**(kwargs or {}))
         if func._schema.name.split('::')[-1] in ('npu_fused_infer_attention_score','npu_fused_infer_attention_score_v2'):
             output=result[0]
+            if not hasattr(self.r,'native_fia_shapes'):self.r.native_fia_shapes={}
+            self.r.native_fia_shapes[self.site]=dict(tensor_geometry(output),
+                operator=str(func._schema),sequence=getattr(self.r,'sequence',None),
+                request_ids=list(getattr(self.r,'request_ids',[])))
             self.r.native_fia_sources[self.site]=output.reshape(output.shape[0],-1)[-1:]
         return result
 

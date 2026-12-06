@@ -14,7 +14,7 @@ COUNTERS=('observed','eligible','attempted','applied','changed','consumed','rest
 def supported(definition):
     """An implemented proof adapter, not a qualification or live-site verdict."""
     return (definition['kind'] in ('transient','logits','weight','input','attention','sampling','rope','matmul','native_input','native_kv','alias') or
-        (definition['kind']=='vision' and definition['handler']!='padding') or
+        definition['kind']=='vision' or
         (definition['kind']=='communication' and definition['route'] in ('entry','native')) or
         (definition['kind']=='kv' and definition['handler'] in ('key_quant','generic','misdirect')) or
         (definition['kind']=='quant' and definition['handler'] in

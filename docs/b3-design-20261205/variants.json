@@ -975,7 +975,7 @@
       "target": "视觉Conv3d空间边界",
       "primitive": "index.padding",
       "b2_implementation": "真实Conv3d padding从[0,0,0]改为[0,7,7]",
-      "b3_fixed_parameters": "padding=[0,15,15]，stride/kernel=[2,16,16]；保持返回网格",
+      "b3_fixed_parameters": "左15/右0/上15/下0；时间轴0；私有输入16×16→31×31，原Conv3d kernel/stride16和padding0不变；输出1×1，不裁剪",
       "b3_scope": "视觉 patch Conv3d 边界（原 patch 为2×16×16时输出仍1×1×1）",
       "expected_effect": "大幅边界错位，图像回答变化",
       "semantic_relation": "仅空间 padding 错误；先由真实 shape 算输出，不能靠裁剪伪装",
@@ -983,7 +983,7 @@
         "fault_injection/sites/vision17.py"
       ],
       "short_request_limit": "图片；实际 geometry 证明输出 shape 不变，否则写前拒绝",
-      "status": "APPROVED_DESIGN_PILOT_PREPARATION_NO_DEVICE_VALIDATION",
+      "status": "CPU_PASSED_A2_VISUAL_PENDING",
       "source_sha256": {
         "fault_injection/sites/vision17.py": "7e3a514193e74acb09b1f13910a6c82f57d325ce2a3fd54aecd70a43f8e2db4e"
       },
@@ -994,7 +994,7 @@
           "type": "phenomenon"
         }
       ],
-      "strengthening": "空间 padding 7 → 15；保持真实几何约束；范围按本表全census选择",
+      "strengthening": "对称7→左/上15、右/下0；保持真实1×1网格，不裁剪",
       "resource_class": "E",
       "snapshot_formula_per_rank": "0（私有替换；不改共享存储）",
       "snapshot_bytes_per_rank": null,
@@ -1010,7 +1010,8 @@
       "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
       "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
-      "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
+      "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED",
+      "decision_attachment": "da850fa4-5c81-4767-8195-ba02faad116a"
     },
     {
       "mechanism": "external.conv3d_output_gain",
@@ -1425,15 +1426,15 @@
       "target": "live residual目标",
       "primitive": "index.copy_from_live",
       "b2_implementation": "实际FIA输出复制到末行64个residual元素",
-      "b3_fixed_parameters": "FIA输出覆盖合法 residual 的整个末有效行",
-      "b3_scope": "全部已审16层 FIA output→residual 目的区的末有效行",
+      "b3_fixed_parameters": "先证明实际shape；FIA每rank全部3072列写residual前3072列，所有有效token行；不填充不重复，原生消费后精确恢复",
+      "b3_scope": "全部已审全注意力层：FIA输出全部有效token行、本地3072列→同一token residual前3072列",
       "expected_effect": "残差目的内容错写",
       "semantic_relation": "内容/目的区域代理；不写任意地址",
       "source_paths": [
         "fault_injection/sites/native_fia26.py"
       ],
       "short_request_limit": "文本；4/8 token 输出，固定 prompt/seed",
-      "status": "APPROVED_DESIGN_PILOT_PREPARATION_NO_DEVICE_VALIDATION",
+      "status": "APPROVED_LEGAL_PREFIX_AWAIT_LIVE_SHAPE",
       "source_sha256": {
         "fault_injection/sites/native_fia26.py": "25d80c030feafc849392c56c334103e02b557cb31e99d62de99f79a54666f6f2"
       },
@@ -1460,7 +1461,8 @@
       "scope_policy": "默认全部匹配语义角色；模型适配层解析实际位置。局部故障保持局部，特殊触发条件不变。只有实测全部范围导致服务错误，才在恢复后修订比例范围及 recipe SHA，记录原因。",
       "recipe_revision": "semantic-all-r4",
       "b2_identity_policy": "HISTORICAL_ONLY_NO_ALIAS_OR_QUALIFICATION_INHERITANCE",
-      "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED"
+      "nonfinite_api_gate": "REQUIRED_IF_NONFINITE_OBSERVED",
+      "decision_attachment": "da850fa4-5c81-4767-8195-ba02faad116a"
     },
     {
       "mechanism": "28.fia.query_partition_proxy",

@@ -1,5 +1,5 @@
 {
-  "stage": "DEVELOPMENT_COMMUNICATION_PASSED_NEW_CANDIDATE_UPLOAD_PENDING",
+  "stage": "C16_LINUX_PRECHECK_AUTHORIZED_TEXT_RC1_PREPARATION",
   "authority_attachment": "2b171b8a-756c-4649-84c4-369e189e4b94",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -9,22 +9,22 @@
     14,
     23
   ],
-  "cpu_tests": 62,
+  "cpu_tests": 135,
   "a2_completed": false,
-  "card_release_confirmed": true,
+  "card_release_confirmed": false,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15",
-    "phase": "WINDOW_CLOSED",
-    "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
-    "queue_phase": "COMPLETED",
-    "current_item": "b3.row38.communication_quant.native"
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w17",
+    "phase": "READY",
+    "source_manifest_sha256": "b3fabdce92fe39193a9274f80074796b887d59af2514a6278ce83ca814330a33",
+    "queue_phase": "RUNNING",
+    "current_item": "b3.row22.position_row_swap"
   },
   "published": false,
-  "updated_utc": "2026-12-05T23:40:09.008574+00:00",
-  "no_device": "C04_PASSED_ACTUAL_WORKER_IMPORT_IN_A2_PREFLIGHT",
+  "updated_utc": "2026-12-06T02:13:17.756124+00:00",
+  "no_device": "C16_PASSED",
   "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3",
-  "remote_upload_authorized": false,
+  "remote_upload_authorized": true,
   "startup_attempts": [
     {
       "window": "initial",
@@ -44,7 +44,7 @@
       "source_manifest_sha256": "c8b64bfa393b6507302391cce92077e5b49b4dd56da3bcdef097706bbda778ee"
     }
   ],
-  "scope_authority": "f0e63623-3531-4deb-bcff-5531d00ed429",
+  "scope_authority": "5ddff154-5287-4fc4-a444-bc156104c759 + da850fa4-5c81-4767-8195-ba02faad116a",
   "first_window_cases": [
     18,
     2
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "晨报已生成。等待增量源码上传授权；获准后用c16先完成Linux无设备安装，再重测受影响文本项、B8、8K和视觉；第17padding/26全行映射待决定。不自动冻结。",
+  "next_step": "w17 c16八项文本回归运行中；c18只增17不对称padding和26只读完整shape观测，先Linux无设备检查。截图前关闭logits采集做日常正式检查；新范围未实测不得标为截图就绪。",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -103,6 +103,12 @@
       "window": "w10",
       "status": "STARTUP_CONFIGURATION_FAILED_BEFORE_INJECTION",
       "reason": "CANN set_env后清空PYTHONPATH误删acl路径；w11改为先清空再source；产品wheel不变",
+      "isolation_removed": true
+    },
+    {
+      "window": "w16",
+      "status": "CLOSED_BEFORE_MODEL_START",
+      "reason": "Idle mixed-device container was conservatively treated as occupancy; read-only /proc proved no2/5 holders. w17 preserves it and checks actual handles.",
       "isolation_removed": true
     }
   ],
@@ -1075,10 +1081,10 @@
       "group": "视觉",
       "kind": "library",
       "screenshot": "是",
-      "status": "阻塞",
-      "implementation_scope": "真实Conv3d CPU确认参数/网格冲突；configure写前拒绝",
+      "status": "CPU 通过",
+      "implementation_scope": "140项CPU回归通过；实际Conv3d单侧补15输出1×1、参数/原输入字节不变；视觉实机待截图后",
       "result": {},
-      "blocked_reason": "padding15导致2×2，批准范围要求1×1；待负责人决定，不自行裁剪或改参数",
+      "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
         "../../experiments/b3_full_20261205/test_vision.py",
@@ -1470,7 +1476,7 @@
       "result": {
         "effect": "未产生效果；applied=consumed=0、failed=1472/rank；审计零"
       },
-      "blocked_reason": "完整末行映射未成立；待范围决定，未改写",
+      "blocked_reason": "新范围已批准；先补两个rank实际shape，再实现全部有效token行前3072列，不填充不拼接",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json"
@@ -3123,9 +3129,9 @@
   ],
   "task_counts": {
     "代表项实测通过": 55,
-    "CPU 通过": 6,
+    "CPU 通过": 7,
     "已实现": 13,
-    "阻塞": 2
+    "阻塞": 1
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
@@ -3334,9 +3340,9 @@
   "task_counts_by_kind": {
     "library": {
       "代表项实测通过": 32,
-      "CPU 通过": 2,
+      "CPU 通过": 3,
       "已实现": 11,
-      "阻塞": 2
+      "阻塞": 1
     },
     "generic": {
       "代表项实测通过": 17,
@@ -3699,5 +3705,31 @@
     "actual_ingress": "/v1/chat/completions",
     "request_join": "chatcmpl ID, both ranks",
     "source": "experiments/b3_full_20261205/visual_executor.py"
-  }
+  },
+  "upload_authority": {
+    "attachment": "5ddff154-5287-4fc4-a444-bc156104c759",
+    "lines": [
+      61,
+      62
+    ],
+    "scope": "c16/c17 and same B3 branch incremental source to npu-dual B3 pilot; no model or credentials",
+    "c16_upload": "SUCCEEDED_AFTER_AUTHORITY_VERIFICATION"
+  },
+  "freeze_authority": {
+    "version": "B.3-rc1 text only",
+    "requires": [
+      "affected text candidate regressions",
+      "daily CFE checks with measurement off",
+      "configure/list/inject/clean and baseline/fault token/s"
+    ],
+    "registration_required_for_screenshots": false,
+    "other_profiles": "WAIT_SCREENSHOT_COMPLETION_NOTICE"
+  },
+  "decisions": [
+    {
+      "date": "2026-12-06",
+      "authority": "5ddff154 + da850fa4",
+      "decision": "Upload c16/c17 and same B3 branch revisions authorized. Conditional text rc1 freeze permitted; no LATEST switch. Latest row17 asymmetric15 supersedes symmetric7. Row26 all valid rows legal3072 prefix after live shape proof."
+    }
+  ]
 }

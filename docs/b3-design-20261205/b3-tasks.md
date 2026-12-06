@@ -1,12 +1,12 @@
 # B.3 逐项任务表
 
-更新：2026-12-06T07:40:09+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15`；状态：WINDOW_CLOSED。
-队列：COMPLETED；当前项：b3.row38.communication_quant.native。
-下一步：晨报已生成。等待增量源码上传授权；获准后用c16先完成Linux无设备安装，再重测受影响文本项、B8、8K和视觉；第17padding/26全行映射待决定。不自动冻结。
+更新：2026-12-06T10:13:17+08:00。窗口：`/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w17`；状态：VLLM_STARTING。
+队列：WAIT_SERVICE；当前项：b3.row22.position_row_swap。
+下一步：c16 Linux无设备检查、受影响文本实测、关闭logits采集的日常正式检查；满足后冻结文本rc1并释放卡。17按最新不对称padding，26先采实际shape再合法子区写入。其余profile等截图结束通知。
 
 47项库配方、20项通用能力、9项框架任务。状态直接来自 pilot-state.json；开发试点通过不等于最终身份登记。
-分类统计：{"library": {"代表项实测通过": 32, "CPU 通过": 2, "已实现": 11, "阻塞": 2}, "generic": {"代表项实测通过": 17, "已实现": 1, "CPU 通过": 2}, "framework": {"代表项实测通过": 6, "CPU 通过": 2, "已实现": 1}}。
-今晚不自动冻结、不打标签、不切LATEST。截图需要正式入口和演示资料就绪；当前 screenshot_ready 逐项记录。
+分类统计：{"library": {"代表项实测通过": 32, "CPU 通过": 3, "已实现": 11, "阻塞": 1}, "generic": {"代表项实测通过": 17, "已实现": 1, "CPU 通过": 2}, "framework": {"代表项实测通过": 6, "CPU 通过": 2, "已实现": 1}}。
+负责人已批准满足检查后冻结文本 B.3-rc1；不切 LATEST。截图条件：冻结身份、日常模式经 dcat/CFE 实测通过；验收登记另行补做。
 
 | 编号 | 新名 / B.2旧名 | 组 | 截图需要 | 状态 / 实现范围 | 实测结果 | 阻塞原因 | 证据 |
 |---|---|---|---|---|---|---|---|
@@ -31,7 +31,7 @@
 | F19 | b3.row14.key_floating_quant.head_pre<br>external.row14_fp8_head_pre_saturating | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化11组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.479；clean=8.516；基线token/s=3.418；故障token/s=1.868 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F20 | b3.row15.alias_write_loss<br>15.alias_detach | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.919；clean=8.108；基线token/s=3.635；故障token/s=2.071 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F21 | b3.row16.visual_compute_precision<br>external.conv3d_compute_downcast | 视觉 | 是 | 已实现；真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[full-c17-review.md](full-c17-review.md) |
-| F22 | b3.row17.spatial_padding<br>17.spatial_padding | 视觉 | 是 | 阻塞；真实Conv3d CPU确认参数/网格冲突；configure写前拒绝 | 未取得 | padding15导致2×2，批准范围要求1×1；待负责人决定，不自行裁剪或改参数 | [full-cpu-progress.json](full-cpu-progress.json)<br>[test_vision.py](../../experiments/b3_full_20261205/test_vision.py)<br>[full-c17-review.md](full-c17-review.md) |
+| F22 | b3.row17.spatial_padding<br>17.spatial_padding | 视觉 | 是 | CPU 通过；140项CPU回归通过；实际Conv3d单侧补15输出1×1、参数/原输入字节不变；视觉实机待截图后 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[test_vision.py](../../experiments/b3_full_20261205/test_vision.py)<br>[full-c17-review.md](full-c17-review.md) |
 | F23 | b3.row17.visual_output_gain<br>external.conv3d_output_gain | 视觉 | 是 | 已实现；真实Conv3d私有操作数/输出接线，几何及参数字节CPU；A2视觉实例待测 | 未取得 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[full-c17-review.md](full-c17-review.md) |
 | F24 | b3.row18.norm_output<br>18.api_half | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.932；clean=8.085；基线token/s=3.667；故障token/s=1.907 | — | [first-window-review.json](first-window-review.json)<br>[range-comparison.json](range-comparison.json)<br>[pilot-originals.json](pilot-originals.json)<br>[pilot-nll-review.json](pilot-nll-review.json)<br>[windows-w05-w09-originals.json](windows-w05-w09-originals.json)<br>[a2-w13-progress.json](a2-w13-progress.json) |
 | F25 | b3.row19.accumulation_precision<br>external.row19_bf16_reverse_splitk | 文本 | 是 | 已实现；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.915；clean=8.076；基线token/s=3.632；故障token/s=1.930 | 真实消费者证据待修复版复验 | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
@@ -41,7 +41,7 @@
 | F29 | b3.row22.position_row_swap<br>22.wrong_row | 文本 | 是 | CPU 通过；保留各层fused RoPE调用点；共享缓存不按对象去重。已修复并通过CPU；新候选尚未上卡 | 短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零；inject=0.222；clean=0.221；基线token/s=3.595；故障token/s=2.157 | 旧候选只覆盖一个去重后的RoPE调用点；不满足全部匹配位置。新候选实测等待增量上传授权。 | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w11-progress.json](a2-w11-progress.json)<br>[rope-shared-cache-review.md](rope-shared-cache-review.md) |
 | F30 | b3.row23.nonfinite_projection<br>39.output_proxy | 文本 | 是 | 代表项实测通过；c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格 | 短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零；inject=0.220；clean=0.218；基线token/s=3.333 | — | [second-window-review.json](second-window-review.json)<br>[short-answer-search-review.json](short-answer-search-review.json)<br>[pilot-nll-review.json](pilot-nll-review.json)<br>[windows-w05-w09-originals.json](windows-w05-w09-originals.json)<br>[a2-w11-progress.json](a2-w11-progress.json) |
 | F31 | b3.row24.sampling_noise_bias<br>external.row24_exponential_noise | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.082；clean=7.911；基线token/s=3.665；故障token/s=2.130 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
-| F32 | b3.row26.attention_destination<br>26.fia_destination | 文本 | 是 | 阻塞；源码身份修正后实际路径已触发；两个rank均写前拒绝，clean和完整logits恢复通过 | 未产生效果；applied=consumed=0、failed=1472/rank；审计零 | 完整末行映射未成立；待范围决定，未改写 | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
+| F32 | b3.row26.attention_destination<br>26.fia_destination | 文本 | 是 | 阻塞；源码身份修正后实际路径已触发；两个rank均写前拒绝，clean和完整logits恢复通过 | 未产生效果；applied=consumed=0、failed=1472/rank；审计零 | 新范围已批准；先补两个rank实际shape，再实现全部有效token行前3072列，不填充不拼接 | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F33 | b3.row28.attention_denominator_proxy<br>28.fia.query_partition_proxy | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.944；clean=8.096；基线token/s=3.635；故障token/s=2.113 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F34 | b3.row30.norm_variance_over<br>18.variance_over4 | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=8.088；clean=7.925；基线token/s=3.663；故障token/s=2.037 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |
 | F35 | b3.row30.norm_variance_under<br>18.variance_under4 | 文本 | 是 | 代表项实测通过；候选 CFE 前端链；日常模式、未取得验收资格 | 16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零；下列速率含完整logits采集；inject=7.910；clean=7.943；基线token/s=3.286；故障token/s=1.889 | — | [full-cpu-progress.json](full-cpu-progress.json)<br>[a2-w12-progress.json](a2-w12-progress.json) |

@@ -23,10 +23,12 @@ def validate(module, handler=None):
         if (oot is None or getattr(actual,'__func__',actual) is not getattr(oot,'__func__',oot) or
                 getattr(actual,'__self__',module) is not module):
             raise ValueError('B3_CONV3D_REAL_FORWARD_OOT_UNPROVEN')
-    if handler=='padding':
-        # Approved padding=15 contradicts the approved unchanged 1x1 grid.
-        # Keep the recipe closed until the owner selects the intended geometry.
-        raise ValueError('B3_PADDING15_CHANGES_GRID_1_TO_2_OWNER_DECISION_REQUIRED')
+
+
+def asymmetric_patch_padding(value):
+    # F.pad order is left/right, top/bottom, front/back. The temporal axis
+    # and Conv3d parameters stay unchanged; 16 + 15 = 31 still yields 1 cell.
+    return torch.nn.functional.pad(value,(15,0,15,0,0,0),mode='constant',value=0)
 
 
 class VisionMode(TorchDispatchMode):
@@ -46,7 +48,7 @@ class VisionMode(TorchDispatchMode):
             return func(*args,**kwargs)
         with _disable_current_modes():
             handler=r.recipe['handler'];changes={}
-            if handler=='padding':changes['padding']=[0,15,15]
+            if handler=='padding':changes['input']=asymmetric_patch_padding(x)
             elif handler in ('compute_precision','operand_cast'):
                 changes={n:None if t is None else mantissa(t.to(torch.float16),0)
                          for n,t in (('input',x),('weight',w),('bias',b))}
@@ -60,7 +62,8 @@ class VisionMode(TorchDispatchMode):
                 for name,value in changes.items():
                     if value is None:continue
                     original=values[name]
-                    oracle=(mantissa(original.detach().cpu().to(torch.float16),0)
+                    oracle=(asymmetric_patch_padding(original.detach().cpu()) if handler=='padding' else
+                        mantissa(original.detach().cpu().to(torch.float16),0)
                         if handler in ('compute_precision','operand_cast') else quant2(original.detach().cpu()))
                     regions.append((name,original,value,oracle))
                 try:events=prepare(r,self.site,regions)

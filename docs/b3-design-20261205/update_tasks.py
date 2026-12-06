@@ -96,7 +96,9 @@ def update():
         f'下一步：{state.get("next_step", "待更新").rstrip("。")}。', '',
         '47项库配方、20项通用能力、9项框架任务。状态直接来自 pilot-state.json；开发试点通过不等于最终身份登记。',
         '分类统计：'+json.dumps(state['task_counts_by_kind'],ensure_ascii=False)+'。',
-        '今晚不自动冻结、不打标签、不切LATEST。截图需要正式入口和演示资料就绪；当前 screenshot_ready 逐项记录。', '',
+        ('负责人已批准满足检查后冻结文本 B.3-rc1；不切 LATEST。截图条件：冻结身份、日常模式经 dcat/CFE 实测通过；验收登记另行补做。'
+         if state.get('freeze_authority', {}).get('version') == 'B.3-rc1 text only' else
+         '不自动冻结、不打标签、不切LATEST。截图需要正式入口和演示资料就绪；当前 screenshot_ready 逐项记录。'), '',
         '| 编号 | 新名 / B.2旧名 | 组 | 截图需要 | 状态 / 实现范围 | 实测结果 | 阻塞原因 | 证据 |',
         '|---|---|---|---|---|---|---|---|']
     for r in rows:
