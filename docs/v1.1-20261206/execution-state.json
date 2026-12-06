@@ -1,63 +1,40 @@
 {
-  "updated_at": "2026-12-06T21:55:40.363269+08:00",
+  "updated_at": "2026-12-06T22:03:54.660487+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "rc1-acceptance-20261206/a07",
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a07",
+    "name": "rc1-acceptance-20261206/a08",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a08",
     "cards": [
       2,
       5
     ],
     "server": "npu-dual",
     "max_seconds": 7200,
-    "state": "C23_DIAGNOSTIC_RUNNING",
-    "candidate": "full-c23-diag2",
-    "source_manifest_sha256": "5082a02c6e6300564129a3242c1262f1c887f965f25e7b5b0bbea3bdb2ef0e09",
-    "items": 25,
+    "state": "C23_DAILY_COMPARISON_RUNNING",
+    "candidate": "full-c23-r1",
+    "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+    "items": 30,
     "release": "release-cards.sh",
     "live": {
-      "phase": "READY",
-      "heartbeat": "2026-12-06T13:55:26.222682+00:00",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T14:04:07.276034+00:00",
       "current": {
-        "phase": "RUNNING",
-        "item": "quant.saturation",
-        "question": 6,
-        "step": "query",
-        "active": true
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null
       },
-      "stage_files": {
-        "baseline": 2,
-        "fault": 2,
-        "restored": 0
-      },
-      "completed": [
-        "attention.destination_misdirect",
-        "kv.key_quant.int4.token_post"
-      ],
-      "failed": {
-        "lm_head.accumulation_precision": [
-          "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
-        ],
-        "kv.bitflip_exponent": [
-          "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
-        ],
-        "kv.nan": [
-          "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
-        ],
-        "kv.misdirect.in_block": [
-          "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
-        ],
-        "comm.allreduce_quant.entry": [
-          "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
-        ]
-      },
-      "elapsed_seconds": 1491.1359751224518,
+      "completed": [],
+      "failed": {},
+      "elapsed_seconds": 58.77984142303467,
       "cleanup": null,
-      "isolation_removed": null
+      "isolation_removed": null,
+      "error": null
     }
   },
   "tasks": [
@@ -78,9 +55,9 @@
     {
       "id": "L3",
       "name": "rc1 65公开名 / 67内部配方登记",
-      "status": "C22_SURVEY_COMPLETE_C23_PENDING",
+      "status": "C23_DAILY_COMPARISON_RUNNING_L3_PENDING",
       "registered": 0,
-      "candidate": "c22 survey only; final c23 pending",
+      "candidate": "full-c23-r1",
       "evidence": "rc1-registration-state.json",
       "evidence_collected": 40,
       "blocked": [
@@ -214,7 +191,8 @@
       "final_registration_candidate": "c23",
       "c22_records_migrated": false,
       "survey_passed": 40,
-      "survey_failed": 25
+      "survey_failed": 25,
+      "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78"
     },
     {
       "id": "V01",
@@ -802,5 +780,52 @@
     "report": "actual-input-calibration-a07.json",
     "sha256": "eca2308d945c29e634e725d18a85104ff272e838ef07c95b8e50d6e3dc8c1b6d",
     "formal_l3": 0
+  },
+  "closed_diagnostic_windows": {
+    "a07": {
+      "status": "CLOSED_CLEAN_DIAGNOSTIC_ONLY",
+      "manifest_sha256": "002053488cb3a803729d4cf1b88c215a06114992e6e3fe17c1bd2d87b5943433",
+      "completed": [
+        "attention.destination_misdirect",
+        "kv.key_quant.int4.token_post",
+        "quant.saturation",
+        "quant.activation_requant"
+      ],
+      "failed": {
+        "lm_head.accumulation_precision": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+        "kv.bitflip_exponent": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+        "kv.nan": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+        "kv.misdirect.in_block": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+        "comm.allreduce_quant.entry": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
+      },
+      "not_run": [
+        "weight.scale_corruption",
+        "quant.requant_path",
+        "kv.misdirect.cross_block",
+        "weight.precision",
+        "activation.precision",
+        "kv.precision",
+        "vision.operand_quant",
+        "vision.input_quant",
+        "quant.batch_scale_crowding",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.fp8_coarse.head_pre"
+      ],
+      "cleanup": true,
+      "isolation_removed": true,
+      "ended_utc": "2026-12-06T14:01:55.919134+00:00",
+      "qualification_granted": false
+    }
+  },
+  "candidate_cpu": {
+    "local": 189,
+    "container": 189,
+    "no_device": "PASSED",
+    "build": "c23-r1-build.json"
   }
 }
