@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T21:09:45.640387+08:00",
+  "updated_at": "2026-12-06T21:18:56.022451+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -19,9 +19,9 @@
     "items": 30,
     "current": {
       "phase": "RUNNING",
-      "item": "kv.key_quant.fp8_coarse.head_post",
-      "step": "2-8",
-      "active": false
+      "item": "attention.destination_misdirect",
+      "step": "0-4",
+      "active": true
     },
     "completed": [
       "quant.activation_requant",
@@ -43,10 +43,15 @@
       "vision.input_quant",
       "quant.batch_scale_crowding",
       "kv.key_quant.int4.head_post",
-      "kv.key_quant.fp8_coarse.token_post"
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.fp8_coarse.head_pre"
     ],
     "failed": {},
-    "elapsed_seconds": 2450.4345638751984
+    "elapsed_seconds": 3008.5312464237213
   },
   "tasks": [
     {
@@ -772,15 +777,15 @@
   },
   "c22_daily_comparison_originals": {
     "phase": "READY",
-    "heartbeat": "2026-12-06T13:10:15.592388+00:00",
+    "heartbeat": "2026-12-06T13:19:34.679361+00:00",
     "current": {
       "phase": "RUNNING",
-      "item": "kv.key_quant.fp8_coarse.head_post",
-      "step": "2-8",
-      "active": false
+      "item": "attention.destination_misdirect",
+      "step": "0-4",
+      "active": true
     },
     "stage_files": {
-      "baseline": 5,
+      "baseline": 16,
       "fault": 0,
       "restored": 0
     },
@@ -804,10 +809,15 @@
       "vision.input_quant",
       "quant.batch_scale_crowding",
       "kv.key_quant.int4.head_post",
-      "kv.key_quant.fp8_coarse.token_post"
+      "kv.key_quant.fp8_coarse.token_post",
+      "kv.key_quant.fp8_coarse.head_post",
+      "kv.key_quant.int4.token_pre",
+      "kv.key_quant.int4.head_pre",
+      "kv.key_quant.fp8_coarse.token_pre",
+      "kv.key_quant.fp8_coarse.head_pre"
     ],
     "failed": {},
-    "elapsed_seconds": 2450.4345638751984,
+    "elapsed_seconds": 3008.5312464237213,
     "cleanup": null,
     "isolation_removed": null
   },
