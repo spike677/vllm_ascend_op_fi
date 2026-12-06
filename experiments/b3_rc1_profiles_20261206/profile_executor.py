@@ -12,7 +12,7 @@ if ROOT is not None:
 from server_executor import Executor, write
 from visual_executor import VisualExecutor
 from visual_request import fixture, body
-from batch_executor import BatchExecutor
+from batch_v026 import Batch026Executor
 from batch_review import choices_by_index
 from daily_formal_executor import DailyFormal
 
@@ -57,7 +57,7 @@ class FullVision(ProfileBoundary, VisualExecutor):
     pass
 
 
-class FullBatch(ProfileBoundary, BatchExecutor):
+class FullBatch(ProfileBoundary, Batch026Executor):
     pass
 
 
