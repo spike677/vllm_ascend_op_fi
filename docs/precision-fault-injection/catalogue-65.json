@@ -1,0 +1,2120 @@
+[
+  {
+    "public_name": "weight.requant_bias",
+    "title": "权重量化偏移",
+    "source_rows": [
+      2
+    ],
+    "b2_old_names": [
+      "external.row2_faulty_requant"
+    ],
+    "group": "权重",
+    "scope": "attention.output_projection",
+    "location": "全注意力输出投影",
+    "effect": "改写量化权重值",
+    "profile": "text",
+    "layer": "用户模型",
+    "primitive": "weight_requant",
+    "status": "日常实测",
+    "recipe_sha256": "d2507cd1d84c1d9df301ce30e193efe169abfd3a8bb46bfa98a6b042e6ddbbe1",
+    "recipe": {
+      "name": "b3.row2.weight_requant",
+      "revision": 4,
+      "row": 2,
+      "kind": "weight",
+      "scope": "attention.output_projection",
+      "handler": "weight_requant",
+      "sharding": "row_sharded",
+      "snapshot_cap_bytes": 1073741824
+    },
+    "internal_names": [
+      "b3.row2.weight_requant"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "weight.sign_corruption",
+    "title": "权重符号翻转",
+    "source_rows": [
+      2
+    ],
+    "b2_old_names": [
+      "external.row2_param_perturb"
+    ],
+    "group": "权重",
+    "scope": "attention.output_projection",
+    "location": "全注意力输出投影",
+    "effect": "翻转选中权重的符号位",
+    "profile": "text",
+    "layer": "用户模型",
+    "primitive": "weight_sign",
+    "status": "日常实测",
+    "recipe_sha256": "38215d3f0fa0eeb978562f79873a530ad2860d1bd5fe0f86d8295b3f34e15485",
+    "recipe": {
+      "name": "b3.row2.weight_bit_corruption",
+      "revision": 4,
+      "row": 2,
+      "kind": "weight",
+      "scope": "attention.output_projection",
+      "handler": "weight_sign",
+      "sharding": "row_sharded",
+      "snapshot_cap_bytes": 1073741824
+    },
+    "internal_names": [
+      "b3.row2.weight_bit_corruption"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "activation.swiglu_precision",
+    "title": "激活精度降低",
+    "source_rows": [
+      3
+    ],
+    "b2_old_names": [
+      "3.act_fn_output_mantissa3_round"
+    ],
+    "group": "激活",
+    "scope": "decoder.swiglu_output",
+    "location": "SwiGLU 输出",
+    "effect": "截去 SwiGLU 输出的尾数位",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "mantissa0",
+    "status": "日常实测",
+    "recipe_sha256": "ecf03d372992d220f66a00ed2e57e1f7766038a20c8227f5da8cb372f609efd3",
+    "recipe": {
+      "name": "b3.row3.activation_precision",
+      "revision": 4,
+      "row": 3,
+      "kind": "transient",
+      "scope": "decoder.swiglu_output",
+      "handler": "mantissa0",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row3.activation_precision"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "rope.position_clip",
+    "title": "位置索引截断",
+    "source_rows": [
+      6
+    ],
+    "b2_old_names": [
+      "external.row6_rope_clip4096"
+    ],
+    "group": "RoPE",
+    "scope": "attention.rope",
+    "location": "旋转位置编码调用点",
+    "effect": "将超出阈值的位置索引截断",
+    "profile": "8k",
+    "layer": "AI框架",
+    "primitive": "position_clip",
+    "status": "日常实测",
+    "recipe_sha256": "7b8646726cca43e979e14977206193e5c3e69620ba5827d28043d648139dff5f",
+    "recipe": {
+      "name": "b3.row6.position_clip",
+      "revision": 4,
+      "row": 6,
+      "kind": "rope",
+      "scope": "attention.rope",
+      "handler": "position_clip",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row6.position_clip"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "projection.input_attenuation",
+    "title": "投影输入衰减",
+    "source_rows": [
+      7
+    ],
+    "b2_old_names": [
+      "external.module_input_gain"
+    ],
+    "group": "投影",
+    "scope": "decoder.dynamic_quant_projection",
+    "location": "动态量化投影",
+    "effect": "缩小投影算子的输入",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "input_gain",
+    "status": "日常实测",
+    "recipe_sha256": "feebab7c5d528851f790fd0d0be426e332ff28f891872b6dc507f3b6384d69da",
+    "recipe": {
+      "name": "b3.row7.projection_input_loss",
+      "revision": 4,
+      "row": 7,
+      "kind": "input",
+      "scope": "decoder.dynamic_quant_projection",
+      "handler": "input_gain",
+      "sharding": "column_sharded"
+    },
+    "internal_names": [
+      "b3.row7.projection_input_loss"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "mlp.contribution_loss",
+    "title": "MLP 贡献丢失",
+    "source_rows": [
+      7
+    ],
+    "b2_old_names": [
+      "external.mlp_output_rows"
+    ],
+    "group": "激活",
+    "scope": "decoder.mlp_output",
+    "location": "MLP 输出",
+    "effect": "将 MLP 输出置零",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "zero",
+    "status": "日常实测",
+    "recipe_sha256": "fe193155b306002250ce758eed0d25a9e63a7e72373649c0b8f3c3c0496079e0",
+    "recipe": {
+      "name": "b3.row7.mlp_contribution_loss",
+      "revision": 4,
+      "row": 7,
+      "kind": "transient",
+      "scope": "decoder.mlp_output",
+      "handler": "zero",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row7.mlp_contribution_loss"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "quant.saturation",
+    "title": "量化饱和",
+    "source_rows": [
+      9
+    ],
+    "b2_old_names": [
+      "external.quant_result_saturation"
+    ],
+    "group": "量化",
+    "scope": "decoder.dynamic_quant_projection",
+    "location": "动态量化投影",
+    "effect": "缩小量化尺度，使大值饱和",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "saturation",
+    "status": "日常实测",
+    "recipe_sha256": "04083cddf04cba30880992b62d0daaff7c50cd3761f79202e1f82e08cb313627",
+    "recipe": {
+      "name": "b3.row9.quant_saturation",
+      "revision": 4,
+      "row": 9,
+      "kind": "quant",
+      "scope": "decoder.dynamic_quant_projection",
+      "handler": "saturation",
+      "sharding": "column_sharded"
+    },
+    "internal_names": [
+      "b3.row9.quant_saturation"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "quant.batch_scale_crowding",
+    "title": "批内尺度挤压",
+    "source_rows": [
+      10
+    ],
+    "b2_old_names": [
+      "quant.batch_shared_scale"
+    ],
+    "group": "量化",
+    "scope": "decoder.dynamic_quant_projection",
+    "location": "动态量化投影",
+    "effect": "批内共享量化尺度",
+    "profile": "b8",
+    "layer": "CANN",
+    "primitive": "batch",
+    "status": "日常实测",
+    "recipe_sha256": "93b850a1ce170215fc49c525cdae6843f312aa0d35c13f2aad9abd4d9ca053b6",
+    "recipe": {
+      "name": "b3.row10.batch_scale_crowding",
+      "revision": 4,
+      "row": 10,
+      "kind": "quant",
+      "scope": "decoder.dynamic_quant_projection",
+      "handler": "batch",
+      "sharding": "batch_shared"
+    },
+    "internal_names": [
+      "b3.row10.batch_scale_crowding"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "quant.scale_overestimate",
+    "title": "量化尺度偏大",
+    "source_rows": [
+      10
+    ],
+    "b2_old_names": [
+      "10.qmm_pertoken_scale_gain"
+    ],
+    "group": "量化",
+    "scope": "decoder.dynamic_quant_projection",
+    "location": "动态量化投影",
+    "effect": "增大量化尺度，降低数值分辨率",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "scale_over",
+    "status": "日常实测",
+    "recipe_sha256": "863a8f0950920d89beb27f0ea71c2f0c9877a72ec9b284c538b75fea9de87f71",
+    "recipe": {
+      "name": "b3.row10.scale_overestimate",
+      "revision": 4,
+      "row": 10,
+      "kind": "quant",
+      "scope": "decoder.dynamic_quant_projection",
+      "handler": "scale_over",
+      "sharding": "column_sharded"
+    },
+    "internal_names": [
+      "b3.row10.scale_overestimate"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "quant.activation_requant",
+    "title": "激活重量化",
+    "source_rows": [
+      11
+    ],
+    "b2_old_names": [
+      "11.faulty_requant_half"
+    ],
+    "group": "量化",
+    "scope": "decoder.dynamic_quant_projection",
+    "location": "动态量化投影",
+    "effect": "改写激活量化结果",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "requant",
+    "status": "日常实测",
+    "recipe_sha256": "db899fa075dfd0f1f08c3e1194a5f852f95b59628ee2caa39646a8614b2b352f",
+    "recipe": {
+      "name": "b3.row11.activation_requant",
+      "revision": 4,
+      "row": 11,
+      "kind": "quant",
+      "scope": "decoder.dynamic_quant_projection",
+      "handler": "requant",
+      "sharding": "column_sharded"
+    },
+    "internal_names": [
+      "b3.row11.activation_requant"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "lm_head.vocabulary_collapse",
+    "title": "词表权重坍塌",
+    "source_rows": [
+      12
+    ],
+    "b2_old_names": [
+      "external.row12_lm_head_weight"
+    ],
+    "group": "权重 / LM-head",
+    "scope": "decoder.lm_head",
+    "location": "词表投影",
+    "effect": "将指定 token 对应的权重行置零",
+    "profile": "text",
+    "layer": "用户模型",
+    "primitive": "vocabulary_zero",
+    "status": "日常实测",
+    "recipe_sha256": "5cfc0af14a6783cff8fe5a65883c760ab3918797c8fcfb6703ad41a656b0a887",
+    "recipe": {
+      "name": "b3.row12.vocabulary_collapse",
+      "revision": 4,
+      "row": 12,
+      "kind": "weight",
+      "scope": "decoder.lm_head",
+      "handler": "vocabulary_zero",
+      "sharding": "vocabulary",
+      "snapshot_cap_bytes": 1073741824,
+      "token_ids": [
+        10,
+        11,
+        12
+      ]
+    },
+    "internal_names": [
+      "b3.row12.vocabulary_collapse"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "kv.key_quant.int4.token_post",
+    "title": "Key 整数量化 int4.token_post",
+    "source_rows": [
+      14
+    ],
+    "b2_old_names": [
+      "external.row14_int8_token_post"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "按 token量化新 Key，使用旋转后尺度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "key_quant",
+    "status": "日常实测",
+    "recipe_sha256": "b87b71f3fa6a9a7c5ad7ce744c607433367a09dd1740013c6e22f715a48003f1",
+    "recipe": {
+      "name": "b3.row14.key_integer_quant.token_post",
+      "revision": 4,
+      "row": 14,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "sharding": "kv_head",
+      "granularity": "token",
+      "scale_source": "post",
+      "format": "integer"
+    },
+    "internal_names": [
+      "b3.row14.key_integer_quant.token_post"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.key_quant.int4.head_post",
+    "title": "Key 整数量化 int4.head_post",
+    "source_rows": [
+      14
+    ],
+    "b2_old_names": [
+      "external.row14_int8_head_post"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "按 head量化新 Key，使用旋转后尺度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "key_quant",
+    "status": "日常实测",
+    "recipe_sha256": "34325f4109a19b74af1527c9945fe29e9507eb39d2c740937a73f9600a4a2a7c",
+    "recipe": {
+      "name": "b3.row14.key_integer_quant.head_post",
+      "revision": 4,
+      "row": 14,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "sharding": "kv_head",
+      "granularity": "head",
+      "scale_source": "post",
+      "format": "integer"
+    },
+    "internal_names": [
+      "b3.row14.key_integer_quant.head_post"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.key_quant.fp8_coarse.token_post",
+    "title": "Key 浮点量化 fp8_coarse.token_post",
+    "source_rows": [
+      14
+    ],
+    "b2_old_names": [
+      "external.row14_fp8_token_post"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "按 token量化新 Key，使用旋转后尺度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "key_quant",
+    "status": "日常实测",
+    "recipe_sha256": "967078c7c381bfb8fcd9e4216d8e249e20d767c0d179fbb7d827ac59475cd277",
+    "recipe": {
+      "name": "b3.row14.key_floating_quant.token_post",
+      "revision": 4,
+      "row": 14,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "sharding": "kv_head",
+      "granularity": "token",
+      "scale_source": "post",
+      "format": "floating"
+    },
+    "internal_names": [
+      "b3.row14.key_floating_quant.token_post"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.key_quant.fp8_coarse.head_post",
+    "title": "Key 浮点量化 fp8_coarse.head_post",
+    "source_rows": [
+      14
+    ],
+    "b2_old_names": [
+      "external.row14_fp8_head_post"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "按 head量化新 Key，使用旋转后尺度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "key_quant",
+    "status": "日常实测",
+    "recipe_sha256": "d157993d04c41d2c49c46c19674b206303da1d07946299720de6356f05d2bb58",
+    "recipe": {
+      "name": "b3.row14.key_floating_quant.head_post",
+      "revision": 4,
+      "row": 14,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "sharding": "kv_head",
+      "granularity": "head",
+      "scale_source": "post",
+      "format": "floating"
+    },
+    "internal_names": [
+      "b3.row14.key_floating_quant.head_post"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "kv.key_quant.int4.token_pre",
+    "title": "Key 整数量化 int4.token_pre",
+    "source_rows": [
+      14
+    ],
+    "b2_old_names": [
+      "external.row14_int8_token_pre_saturating"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "按 token量化新 Key，使用旋转前尺度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "key_quant",
+    "status": "日常实测",
+    "recipe_sha256": "7f985c160961a51f3ea5d999fa897bd18a7c2e282aacbf03500664752109c4a5",
+    "recipe": {
+      "name": "b3.row14.key_integer_quant.token_pre",
+      "revision": 4,
+      "row": 14,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "sharding": "kv_head",
+      "granularity": "token",
+      "scale_source": "pre",
+      "format": "integer"
+    },
+    "internal_names": [
+      "b3.row14.key_integer_quant.token_pre"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.key_quant.int4.head_pre",
+    "title": "Key 整数量化 int4.head_pre",
+    "source_rows": [
+      14
+    ],
+    "b2_old_names": [
+      "external.row14_int8_head_pre_saturating"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "按 head量化新 Key，使用旋转前尺度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "key_quant",
+    "status": "日常实测",
+    "recipe_sha256": "01212d1205f202b0cbbe761fecbe8fd3cfd75ab4dd197dc4ac4132da17f5eff8",
+    "recipe": {
+      "name": "b3.row14.key_integer_quant.head_pre",
+      "revision": 4,
+      "row": 14,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "sharding": "kv_head",
+      "granularity": "head",
+      "scale_source": "pre",
+      "format": "integer"
+    },
+    "internal_names": [
+      "b3.row14.key_integer_quant.head_pre"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.key_quant.fp8_coarse.token_pre",
+    "title": "Key 浮点量化 fp8_coarse.token_pre",
+    "source_rows": [
+      14
+    ],
+    "b2_old_names": [
+      "external.row14_fp8_token_pre_saturating"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "按 token量化新 Key，使用旋转前尺度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "key_quant",
+    "status": "日常实测",
+    "recipe_sha256": "2438828f8feba46c7e9b43ade558ceda1d03a9a0cd702502eef3e08fe708b3a8",
+    "recipe": {
+      "name": "b3.row14.key_floating_quant.token_pre",
+      "revision": 4,
+      "row": 14,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "sharding": "kv_head",
+      "granularity": "token",
+      "scale_source": "pre",
+      "format": "floating"
+    },
+    "internal_names": [
+      "b3.row14.key_floating_quant.token_pre"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.key_quant.fp8_coarse.head_pre",
+    "title": "Key 浮点量化 fp8_coarse.head_pre",
+    "source_rows": [
+      14
+    ],
+    "b2_old_names": [
+      "external.row14_fp8_head_pre_saturating"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "按 head量化新 Key，使用旋转前尺度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "key_quant",
+    "status": "日常实测",
+    "recipe_sha256": "7ca2f4305051b035d065a2814dd977566a4b4305f6f0957aa3b3966b5de389c7",
+    "recipe": {
+      "name": "b3.row14.key_floating_quant.head_pre",
+      "revision": 4,
+      "row": 14,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "key_quant",
+      "sharding": "kv_head",
+      "granularity": "head",
+      "scale_source": "pre",
+      "format": "floating"
+    },
+    "internal_names": [
+      "b3.row14.key_floating_quant.head_pre"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "attention.alias_write_loss",
+    "title": "别名写入丢失",
+    "source_rows": [
+      15
+    ],
+    "b2_old_names": [
+      "15.alias_detach"
+    ],
+    "group": "Attention",
+    "scope": "attention.full_attention_backend",
+    "location": "全注意力后端",
+    "effect": "将写入转到私有副本，使原缓冲区保留旧值",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "alias",
+    "status": "日常实测",
+    "recipe_sha256": "6436c09a49dd07b030d9b199daf14673ea9a1d00428b1265278852728354b3e2",
+    "recipe": {
+      "name": "b3.row15.alias_write_loss",
+      "revision": 4,
+      "row": 15,
+      "kind": "alias",
+      "scope": "attention.full_attention_backend",
+      "handler": "alias",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row15.alias_write_loss"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "vision.compute_precision",
+    "title": "视觉计算精度降低",
+    "source_rows": [
+      16,
+      20,
+      32
+    ],
+    "b2_old_names": [
+      "20.operator_input_precision_transform.to_fp16",
+      "external.conv3d_compute_downcast",
+      "external.conv3d_internal_recompute"
+    ],
+    "group": "视觉",
+    "scope": "vision.patch_conv3d",
+    "location": "视觉 Conv3d",
+    "effect": "降低视觉卷积的计算精度",
+    "profile": "vision",
+    "layer": "AI框架",
+    "primitive": "compute_precision",
+    "status": "日常实测",
+    "recipe_sha256": "042a31a9d5a9fdd92f83cf9761ba8436ca4da9122e401c696a7c29f88a002a43",
+    "recipe": {
+      "name": "b3.row16.visual_compute_precision",
+      "revision": 4,
+      "row": 16,
+      "kind": "vision",
+      "scope": "vision.patch_conv3d",
+      "handler": "compute_precision",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row16.visual_compute_precision",
+      "b3.row32.visual_compute_precision",
+      "b3.row20.visual_operand_cast"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "vision.spatial_padding",
+    "title": "视觉填充偏移",
+    "source_rows": [
+      17
+    ],
+    "b2_old_names": [
+      "17.spatial_padding"
+    ],
+    "group": "视觉",
+    "scope": "vision.patch_conv3d",
+    "location": "视觉 Conv3d",
+    "effect": "改变视觉卷积的空间填充",
+    "profile": "vision",
+    "layer": "AI框架",
+    "primitive": "padding",
+    "status": "日常实测",
+    "recipe_sha256": "62e8b507d229d1272e132012d432038a60c50507987970867cf7b836ffb8be6a",
+    "recipe": {
+      "name": "b3.row17.spatial_padding",
+      "revision": 4,
+      "row": 17,
+      "kind": "vision",
+      "scope": "vision.patch_conv3d",
+      "handler": "padding",
+      "padding_lrtbfb": [
+        15,
+        0,
+        15,
+        0,
+        0,
+        0
+      ],
+      "output_grid": [
+        1,
+        1,
+        1
+      ],
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row17.spatial_padding"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "vision.output_gain",
+    "title": "输出放大",
+    "source_rows": [
+      17
+    ],
+    "b2_old_names": [
+      "external.conv3d_output_gain"
+    ],
+    "group": "视觉",
+    "scope": "vision.patch_conv3d",
+    "location": "视觉 Conv3d",
+    "effect": "放大选定模块的输出",
+    "profile": "vision",
+    "layer": "AI框架",
+    "primitive": "gain256",
+    "status": "日常实测",
+    "recipe_sha256": "6ee7f36fce903baa97bcb1eaee9263e71926aa9a6820feda8157097b38c888f5",
+    "recipe": {
+      "name": "b3.row17.visual_output_gain",
+      "revision": 4,
+      "row": 17,
+      "kind": "transient",
+      "scope": "vision.patch_conv3d",
+      "handler": "gain256",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row17.visual_output_gain"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "norm.output_gain",
+    "title": "输出放大",
+    "source_rows": [
+      18
+    ],
+    "b2_old_names": [
+      "18.api_half"
+    ],
+    "group": "Norm",
+    "scope": "decoder.input_and_post_attention_norm",
+    "location": "注意力前后归一化",
+    "effect": "放大选定模块的输出",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "gain256",
+    "status": "日常实测",
+    "recipe_sha256": "0eb79477a95728c2ded91474748b44e2fe84a2c0548724bc57dde578a9e2a90f",
+    "recipe": {
+      "name": "b3.row18.norm_output",
+      "revision": 4,
+      "row": 18,
+      "kind": "transient",
+      "scope": "decoder.input_and_post_attention_norm",
+      "handler": "gain256",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row18.norm_output"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "lm_head.accumulation_precision",
+    "title": "累加精度降低",
+    "source_rows": [
+      19
+    ],
+    "b2_old_names": [
+      "external.row19_bf16_reverse_splitk"
+    ],
+    "group": "权重 / LM-head",
+    "scope": "decoder.lm_head",
+    "location": "词表投影",
+    "effect": "降低词表投影的累加精度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "accumulation_precision",
+    "status": "日常实测",
+    "recipe_sha256": "1f733e55c04d8ba402f072f03f9921503ee49eb459f4afd9f4865624d68c842f",
+    "recipe": {
+      "name": "b3.row19.accumulation_precision",
+      "revision": 4,
+      "row": 19,
+      "kind": "matmul",
+      "scope": "decoder.lm_head",
+      "handler": "accumulation_precision",
+      "sharding": "vocabulary"
+    },
+    "internal_names": [
+      "b3.row19.accumulation_precision"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "projection.input_buffer_swap",
+    "title": "输入缓冲区替换",
+    "source_rows": [
+      20
+    ],
+    "b2_old_names": [
+      "20.buffer_substitute"
+    ],
+    "group": "投影",
+    "scope": "decoder.native_residual_projection",
+    "location": "残差输入投影",
+    "effect": "替换量化矩阵乘实际读取的输入",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "input_buffer_swap",
+    "status": "日常实测",
+    "recipe_sha256": "9f7a559a22d951d69281d70025e86804e19b3dee6ffced3c740180d9295bd258",
+    "recipe": {
+      "name": "b3.row20.input_buffer_swap",
+      "revision": 4,
+      "row": 20,
+      "kind": "native_input",
+      "scope": "decoder.native_residual_projection",
+      "handler": "input_buffer_swap",
+      "sharding": "column_sharded"
+    },
+    "internal_names": [
+      "b3.row20.input_buffer_swap"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "vision.operand_quant",
+    "title": "视觉操作数量化",
+    "source_rows": [
+      20
+    ],
+    "b2_old_names": [
+      "20.operator_input_precision_transform",
+      "20.operator_input_precision_transform.bits2",
+      "20.operator_input_precision_transform.bits4"
+    ],
+    "group": "视觉",
+    "scope": "vision.patch_conv3d",
+    "location": "视觉 Conv3d",
+    "effect": "量化视觉卷积的操作数",
+    "profile": "vision",
+    "layer": "AI框架",
+    "primitive": "operand_quant",
+    "status": "日常实测",
+    "recipe_sha256": "1508fa809af9a521a284055b76ec6898b49d422ca65816408fd4e09e9f8f0273",
+    "recipe": {
+      "name": "b3.row20.visual_operand_quant",
+      "revision": 4,
+      "row": 20,
+      "kind": "vision",
+      "scope": "vision.patch_conv3d",
+      "handler": "operand_quant",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row20.visual_operand_quant"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "weight.scale_corruption",
+    "title": "权重尺度损坏",
+    "source_rows": [
+      21
+    ],
+    "b2_old_names": [
+      "external.row21_param_perturb"
+    ],
+    "group": "权重",
+    "scope": "attention.output_projection",
+    "location": "全注意力输出投影",
+    "effect": "改写量化权重的尺度",
+    "profile": "text",
+    "layer": "用户模型",
+    "primitive": "weight_scale",
+    "status": "日常实测",
+    "recipe_sha256": "47e7988d751c237a9319460ab535af4c556a49256d10841d1440a37ee2365d2f",
+    "recipe": {
+      "name": "b3.row21.weight_scale_corruption",
+      "revision": 4,
+      "row": 21,
+      "kind": "weight",
+      "scope": "attention.output_projection",
+      "handler": "weight_scale",
+      "sharding": "row_sharded",
+      "snapshot_cap_bytes": 1073741824
+    },
+    "internal_names": [
+      "b3.row21.weight_scale_corruption"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "rope.position_row_swap",
+    "title": "位置行错位",
+    "source_rows": [
+      22
+    ],
+    "b2_old_names": [
+      "22.wrong_row"
+    ],
+    "group": "RoPE",
+    "scope": "attention.rope",
+    "location": "旋转位置编码调用点",
+    "effect": "替换旋转位置编码使用的索引行",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "position_row_swap",
+    "status": "日常实测",
+    "recipe_sha256": "1d0d23b3a6cc237ecc28ca4f0d975e24f4c208e5a047809133aee95ff906bf9d",
+    "recipe": {
+      "name": "b3.row22.position_row_swap",
+      "revision": 4,
+      "row": 22,
+      "kind": "rope",
+      "scope": "attention.rope",
+      "handler": "position_row_swap",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row22.position_row_swap"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "projection.nonfinite",
+    "title": "投影非有限值",
+    "source_rows": [
+      23
+    ],
+    "b2_old_names": [
+      "39.output_proxy"
+    ],
+    "group": "投影",
+    "scope": "decoder.final_mlp_output_projection.last_valid_token",
+    "location": "末层 MLP 输出投影",
+    "effect": "将末个有效 token 的投影输出写为正无穷",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "inf_last",
+    "status": "日常实测",
+    "recipe_sha256": "4c687b0cab3ffd9ce88ba80af2a3a5d590430e65d9085697331a54b470a9e77d",
+    "recipe": {
+      "name": "b3.row23.nonfinite_projection",
+      "revision": 4,
+      "row": 23,
+      "kind": "transient",
+      "scope": "decoder.final_mlp_output_projection.last_valid_token",
+      "handler": "inf_last",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row23.nonfinite_projection"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "sampling.noise_bias",
+    "title": "采样噪声偏置",
+    "source_rows": [
+      24
+    ],
+    "b2_old_names": [
+      "external.row24_exponential_noise"
+    ],
+    "group": "采样",
+    "scope": "sampler.exponential_noise",
+    "location": "采样器",
+    "effect": "改变采样器使用的指数噪声",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "noise_bias",
+    "status": "日常实测",
+    "recipe_sha256": "4c20d45baf640c19476255eb7c95fe33a4d154b6d12b250c75a276d7dfd4a028",
+    "recipe": {
+      "name": "b3.row24.sampling_noise_bias",
+      "revision": 4,
+      "row": 24,
+      "kind": "sampling",
+      "scope": "sampler.exponential_noise",
+      "handler": "noise_bias",
+      "sharding": "vocabulary"
+    },
+    "internal_names": [
+      "b3.row24.sampling_noise_bias"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "attention.destination_misdirect",
+    "title": "注意力目标缓冲区错误",
+    "source_rows": [
+      26
+    ],
+    "b2_old_names": [
+      "26.fia_destination"
+    ],
+    "group": "Attention",
+    "scope": "attention.full_attention_backend",
+    "location": "全注意力后端",
+    "effect": "改写注意力输出的目标缓冲区",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "attention_destination",
+    "status": "日常实测",
+    "recipe_sha256": "1ed2fca4b9496dc0a68feaf544070e1fb51f85f33beb13e58a3e85979ab07e2d",
+    "recipe": {
+      "name": "b3.row26.attention_destination",
+      "revision": 4,
+      "row": 26,
+      "kind": "native_attention",
+      "scope": "attention.full_attention_backend",
+      "handler": "attention_destination",
+      "sharding": "kv_head"
+    },
+    "internal_names": [
+      "b3.row26.attention_destination"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "attention.denominator_proxy",
+    "title": "注意力输出衰减",
+    "source_rows": [
+      28
+    ],
+    "b2_old_names": [
+      "28.fia.query_partition_proxy"
+    ],
+    "group": "Attention",
+    "scope": "attention.full_attention_backend",
+    "location": "全注意力后端",
+    "effect": "缩小注意力后端输出",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "denominator64",
+    "status": "日常实测",
+    "recipe_sha256": "2d9a388435a3b65939c66b423840b332e102f87c06bc28c3d0679d542b8d9a0a",
+    "recipe": {
+      "name": "b3.row28.attention_denominator_proxy",
+      "revision": 4,
+      "row": 28,
+      "kind": "attention",
+      "scope": "attention.full_attention_backend",
+      "handler": "denominator64",
+      "sharding": "kv_head"
+    },
+    "internal_names": [
+      "b3.row28.attention_denominator_proxy"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "norm.variance_over",
+    "title": "归一化方差偏大",
+    "source_rows": [
+      30
+    ],
+    "b2_old_names": [
+      "18.variance_over4"
+    ],
+    "group": "Norm",
+    "scope": "decoder.input_and_post_attention_norm",
+    "location": "注意力前后归一化",
+    "effect": "缩小归一化输出",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "gain_eighth",
+    "status": "日常实测",
+    "recipe_sha256": "b647366f5d11b0d17d54fc40613ed7660c29e72092724b00de57356cf8033968",
+    "recipe": {
+      "name": "b3.row30.norm_variance_over",
+      "revision": 4,
+      "row": 30,
+      "kind": "transient",
+      "scope": "decoder.input_and_post_attention_norm",
+      "handler": "gain_eighth",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row30.norm_variance_over"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "norm.variance_under",
+    "title": "归一化方差偏小",
+    "source_rows": [
+      30
+    ],
+    "b2_old_names": [
+      "18.variance_under4"
+    ],
+    "group": "Norm",
+    "scope": "decoder.input_and_post_attention_norm",
+    "location": "注意力前后归一化",
+    "effect": "放大归一化输出",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "gain8",
+    "status": "日常实测",
+    "recipe_sha256": "2e966bd5de18e3a94173c1c9cc00c0437f9b0017950127ec315dc70c046c7ee0",
+    "recipe": {
+      "name": "b3.row30.norm_variance_under",
+      "revision": 4,
+      "row": 30,
+      "kind": "transient",
+      "scope": "decoder.input_and_post_attention_norm",
+      "handler": "gain8",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row30.norm_variance_under"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "quant.scale_transfer_corruption",
+    "title": "量化尺度传递错误",
+    "source_rows": [
+      31
+    ],
+    "b2_old_names": [
+      "31.scale_transfer_break"
+    ],
+    "group": "量化",
+    "scope": "decoder.dynamic_quant_projection",
+    "location": "动态量化投影",
+    "effect": "改变传给量化消费者的尺度",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "scale_transfer",
+    "status": "日常实测",
+    "recipe_sha256": "cb7764447266feee437a6b00b36cf3be62fa1ceaa745b26ed7e71f245f04887a",
+    "recipe": {
+      "name": "b3.row31.scale_transfer_corruption",
+      "revision": 4,
+      "row": 31,
+      "kind": "quant",
+      "scope": "decoder.dynamic_quant_projection",
+      "handler": "scale_transfer",
+      "sharding": "column_sharded"
+    },
+    "internal_names": [
+      "b3.row31.scale_transfer_corruption"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "quant.requant_path",
+    "title": "重量化路径错误",
+    "source_rows": [
+      31
+    ],
+    "b2_old_names": [
+      "31.dequant_requant_path"
+    ],
+    "group": "量化",
+    "scope": "decoder.dynamic_quant_projection",
+    "location": "动态量化投影",
+    "effect": "改变量化结果的重量化路径",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "requant_output",
+    "status": "日常实测",
+    "recipe_sha256": "ed5d270521c64ca3a6889b9a2835f57a03d697c093cef58bd98b7236a98bc4d9",
+    "recipe": {
+      "name": "b3.row31.requant_path",
+      "revision": 4,
+      "row": 31,
+      "kind": "quant",
+      "scope": "decoder.dynamic_quant_projection",
+      "handler": "requant_output",
+      "sharding": "column_sharded"
+    },
+    "internal_names": [
+      "b3.row31.requant_path"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "vision.input_quant",
+    "title": "视觉输入量化",
+    "source_rows": [
+      32
+    ],
+    "b2_old_names": [
+      "32.conv3d_input_e4m3range_fakequant"
+    ],
+    "group": "视觉",
+    "scope": "vision.patch_conv3d",
+    "location": "视觉 Conv3d",
+    "effect": "量化视觉卷积的输入",
+    "profile": "vision",
+    "layer": "AI框架",
+    "primitive": "input_quant",
+    "status": "日常实测",
+    "recipe_sha256": "53d1009ef33e7b7e1801d3f199cd163e331fdd8d963e49ad449cf91fee496589",
+    "recipe": {
+      "name": "b3.row32.visual_input_quant",
+      "revision": 4,
+      "row": 32,
+      "kind": "vision",
+      "scope": "vision.patch_conv3d",
+      "handler": "input_quant",
+      "sharding": "replicated"
+    },
+    "internal_names": [
+      "b3.row32.visual_input_quant"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "quant.rounding_bias",
+    "title": "舍入偏置",
+    "source_rows": [
+      37
+    ],
+    "b2_old_names": [
+      "external.row37_rounding_trunc"
+    ],
+    "group": "量化",
+    "scope": "decoder.dynamic_quant_projection",
+    "location": "动态量化投影",
+    "effect": "对量化值使用向下舍入",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "floor",
+    "status": "日常实测",
+    "recipe_sha256": "a0c69f87fdaa09c555bb5dd01f6b421c0e76b9d31da6df5ed46b82f0540335f3",
+    "recipe": {
+      "name": "b3.row37.rounding_bias",
+      "revision": 4,
+      "row": 37,
+      "kind": "quant",
+      "scope": "decoder.dynamic_quant_projection",
+      "handler": "floor",
+      "sharding": "column_sharded"
+    },
+    "internal_names": [
+      "b3.row37.rounding_bias"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "comm.allreduce_quant.entry",
+    "title": "通信精度降低（通信入口）",
+    "source_rows": [
+      38
+    ],
+    "b2_old_names": [
+      "external.row38_entry_int8"
+    ],
+    "group": "通信",
+    "scope": "tp.collective_buffers",
+    "location": "TP 通信缓冲区",
+    "effect": "量化真实通信操作读取的发送缓冲区",
+    "profile": "communication",
+    "layer": "AI框架",
+    "primitive": "communication_quant",
+    "status": "日常实测",
+    "recipe_sha256": "39002689c9e55a40fdad72c55df8cea457c17b9fb05358aefcf34cb0bc302e0b",
+    "recipe": {
+      "name": "b3.row38.communication_quant.entry",
+      "revision": 4,
+      "row": 38,
+      "kind": "communication",
+      "scope": "tp.collective_buffers",
+      "handler": "communication_quant",
+      "sharding": "communication",
+      "route": "entry"
+    },
+    "internal_names": [
+      "b3.row38.communication_quant.entry"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "comm.allreduce_quant.native",
+    "title": "通信精度降低（原生HCCL）",
+    "source_rows": [
+      38
+    ],
+    "b2_old_names": [
+      "external.row38_hccl_int8"
+    ],
+    "group": "通信",
+    "scope": "tp.collective_buffers",
+    "location": "TP 通信缓冲区",
+    "effect": "量化真实通信操作读取的发送缓冲区",
+    "profile": "communication",
+    "layer": "AI框架",
+    "primitive": "communication_quant",
+    "status": "日常实测",
+    "recipe_sha256": "f9636608762efab116207fce8474de501e1ad50e6b311b7285ef855d37f4723b",
+    "recipe": {
+      "name": "b3.row38.communication_quant.native",
+      "revision": 4,
+      "row": 38,
+      "kind": "communication",
+      "scope": "tp.collective_buffers",
+      "handler": "communication_quant",
+      "sharding": "communication",
+      "route": "native"
+    },
+    "internal_names": [
+      "b3.row38.communication_quant.native"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "matmul.accumulation_range",
+    "title": "累加范围受限",
+    "source_rows": [
+      39
+    ],
+    "b2_old_names": [
+      "39.matmul_range"
+    ],
+    "group": "投影",
+    "scope": "decoder.local_column_projection",
+    "location": "本地列切分投影",
+    "effect": "限制量化矩阵乘的累加范围",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "accumulation_range",
+    "status": "日常实测",
+    "recipe_sha256": "301dc2c32db8425bbd213760282651c45f19e41c8868bdca5ff76e45c2361809",
+    "recipe": {
+      "name": "b3.row39.accumulation_range",
+      "revision": 4,
+      "row": 39,
+      "kind": "quant",
+      "scope": "decoder.local_column_projection",
+      "handler": "accumulation_range",
+      "sharding": "column_sharded"
+    },
+    "internal_names": [
+      "b3.row39.accumulation_range"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "kv.misdirect.in_block",
+    "title": "KV 写入错位",
+    "source_rows": [
+      40
+    ],
+    "b2_old_names": [
+      "external.row40_in_block"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "将新 Key 写入其他受控槽位",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "misdirect",
+    "status": "日常实测",
+    "recipe_sha256": "5d3f87b50cc29043b58f2a30567c8d669184ebd0f0513de22a5a6c129b332a07",
+    "recipe": {
+      "name": "b3.row40.kv_misdirect.in_block",
+      "revision": 4,
+      "row": 40,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "misdirect",
+      "sharding": "kv_head",
+      "block_relation": "in_block"
+    },
+    "internal_names": [
+      "b3.row40.kv_misdirect.in_block"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "kv.misdirect.cross_block",
+    "title": "KV 写入错位",
+    "source_rows": [
+      40
+    ],
+    "b2_old_names": [
+      "external.row40_cross_block"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "将新 Key 写入其他受控槽位",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "misdirect",
+    "status": "日常实测",
+    "recipe_sha256": "45150e113f6b0ecabb07e55852092666bbb9f4b64b880ccf1e587f2dff630c67",
+    "recipe": {
+      "name": "b3.row40.kv_misdirect.cross_block",
+      "revision": 4,
+      "row": 40,
+      "kind": "kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "misdirect",
+      "sharding": "kv_head",
+      "block_relation": "cross_block"
+    },
+    "internal_names": [
+      "b3.row40.kv_misdirect.cross_block"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.tail_corruption",
+    "title": "KV 尾部损坏",
+    "source_rows": [
+      41
+    ],
+    "b2_old_names": [
+      "41.tail_column"
+    ],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "将新 Value 的尾部元素置零",
+    "profile": "text",
+    "layer": "CANN",
+    "primitive": "kv_tail",
+    "status": "日常实测",
+    "recipe_sha256": "a00fdb079c8a5dcd3cff94dcaff51c4a006e8a085fbc3805e78112df5e4a4239",
+    "recipe": {
+      "name": "b3.row41.kv_tail_corruption",
+      "revision": 4,
+      "row": 41,
+      "kind": "native_kv",
+      "scope": "attention.new_key_all_layers",
+      "handler": "kv_tail",
+      "sharding": "kv_head"
+    },
+    "internal_names": [
+      "b3.row41.kv_tail_corruption"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "weight.bitflip_sign",
+    "title": "权重符号位翻转",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "权重",
+    "scope": "attention.output_projection",
+    "location": "全注意力输出投影",
+    "effect": "翻转选中值的符号位",
+    "profile": "text",
+    "layer": "用户模型",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "39621032923740dac9c4beb4142d56eb34bbdea8a47eb54c61ae9ea8265a1739",
+    "recipe": {
+      "name": "generic.weight.bitflip_sign",
+      "revision": 4,
+      "row": 0,
+      "kind": "weight",
+      "handler": "generic",
+      "generic_target": "weight",
+      "scope": "attention.output_projection",
+      "sharding": "row_sharded",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "f876360a91c782383e01d536879c4f4bb8e0f0548a2a8fd54af887e49a91c4c9"
+    },
+    "internal_names": [
+      "generic.weight.bitflip_sign"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "weight.zero",
+    "title": "权重置零",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "权重",
+    "scope": "attention.output_projection",
+    "location": "全注意力输出投影",
+    "effect": "将作用范围内的值置零",
+    "profile": "text",
+    "layer": "用户模型",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "5170c66302b025a5021538732e70e8c61ec88dccca87284d8d018a2e9bd04bc2",
+    "recipe": {
+      "name": "generic.weight.zero",
+      "revision": 4,
+      "row": 0,
+      "kind": "weight",
+      "handler": "generic",
+      "generic_target": "weight",
+      "scope": "attention.output_projection",
+      "sharding": "row_sharded",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "bd6a57c410cdcef610cec3904ffe23bd9f0dc3ec9fcadb95d9dcf308bf705d27"
+    },
+    "internal_names": [
+      "generic.weight.zero"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "weight.random",
+    "title": "权重随机值",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "权重",
+    "scope": "attention.output_projection",
+    "location": "全注意力输出投影",
+    "effect": "使用独立且可重现的随机值替换",
+    "profile": "text",
+    "layer": "用户模型",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "b7453d4b42e07f517cde2a97375d54e02381e5c7f1d48f9a75e1c261b0b61f04",
+    "recipe": {
+      "name": "generic.weight.random",
+      "revision": 4,
+      "row": 0,
+      "kind": "weight",
+      "handler": "generic",
+      "generic_target": "weight",
+      "scope": "attention.output_projection",
+      "sharding": "row_sharded",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "a17e67916d28daf27e6d5a553510b30e710bd8032a4c4189e1d1483b9ecefc3e"
+    },
+    "internal_names": [
+      "generic.weight.random"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "weight.precision",
+    "title": "权重精度降低",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "权重",
+    "scope": "attention.output_projection",
+    "location": "全注意力输出投影",
+    "effect": "降低作用范围内数值的精度",
+    "profile": "text",
+    "layer": "用户模型",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "a322d849a5fbbb4f08ecd15941ee1eca53712633ea7f157bad9838eb43c0dd23",
+    "recipe": {
+      "name": "generic.weight.precision",
+      "revision": 4,
+      "row": 0,
+      "kind": "weight",
+      "handler": "generic",
+      "generic_target": "weight",
+      "scope": "attention.output_projection",
+      "sharding": "row_sharded",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "4b7b7a5cae76f1a10d4a0da6a750aa50e5ab6be21f3e54fba08152339aa995c5"
+    },
+    "internal_names": [
+      "generic.weight.precision"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "activation.bitflip_sign",
+    "title": "激活符号位翻转",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "激活",
+    "scope": "decoder.generic_activation",
+    "location": "归一化与 SwiGLU 激活",
+    "effect": "翻转选中值的符号位",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "f38803f8532d836075d95616f4ab9933c89375a14ade59dd69ce6d25a74564e4",
+    "recipe": {
+      "name": "generic.activation.bitflip_sign",
+      "revision": 4,
+      "row": 0,
+      "kind": "transient",
+      "handler": "generic",
+      "generic_target": "activation",
+      "scope": "decoder.generic_activation",
+      "sharding": "replicated",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "0d84667e92b6e9788d83311536ec59a4b4f2364e60bd36e21c3efda35a8e7a1f"
+    },
+    "internal_names": [
+      "generic.activation.bitflip_sign"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "activation.bitflip_exponent",
+    "title": "激活指数位翻转",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "激活",
+    "scope": "decoder.generic_activation",
+    "location": "归一化与 SwiGLU 激活",
+    "effect": "翻转选中值的最高指数位",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "27a0d64cde039e60cb1b20d0363548364ebfc9f30580ed5c5b03c2ce4228445d",
+    "recipe": {
+      "name": "generic.activation.bitflip_exponent",
+      "revision": 4,
+      "row": 0,
+      "kind": "transient",
+      "handler": "generic",
+      "generic_target": "activation",
+      "scope": "decoder.generic_activation",
+      "sharding": "replicated",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "7084045049677d826598ed4a100cad8eb7f7beb412852cadc6d28be82ebdf27f"
+    },
+    "internal_names": [
+      "generic.activation.bitflip_exponent"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "activation.zero",
+    "title": "激活置零",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "激活",
+    "scope": "decoder.generic_activation",
+    "location": "归一化与 SwiGLU 激活",
+    "effect": "将作用范围内的值置零",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "3a84dae273cdb970e4b2857ab45671975fb19f553af16c2241d194f2df47dcd9",
+    "recipe": {
+      "name": "generic.activation.zero",
+      "revision": 4,
+      "row": 0,
+      "kind": "transient",
+      "handler": "generic",
+      "generic_target": "activation",
+      "scope": "decoder.generic_activation",
+      "sharding": "replicated",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "dafcbdaddaf51a7d1f8731beb6fc57ae2099e698d69de0af30ee4ca8834a221d"
+    },
+    "internal_names": [
+      "generic.activation.zero"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "activation.nan",
+    "title": "激活NaN",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "激活",
+    "scope": "decoder.generic_activation",
+    "location": "归一化与 SwiGLU 激活",
+    "effect": "将选中值写为 NaN",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "edb3a70a74875d3fd9d8ebe7c8300d8a439e19a914a8def2dd5c29234710f7ff",
+    "recipe": {
+      "name": "generic.activation.nan",
+      "revision": 4,
+      "row": 0,
+      "kind": "transient",
+      "handler": "generic",
+      "generic_target": "activation",
+      "scope": "decoder.generic_activation",
+      "sharding": "replicated",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "8e338e026c251a928f9bf3f9c86c4d1305e6c109808e713c5f718f1141e89310"
+    },
+    "internal_names": [
+      "generic.activation.nan"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "activation.inf",
+    "title": "激活正无穷",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "激活",
+    "scope": "decoder.generic_activation",
+    "location": "归一化与 SwiGLU 激活",
+    "effect": "将选中值写为正无穷",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "7163e47a8092f05a59d99ddbc97d47e936b87737a7d81ceb301c1292b809e511",
+    "recipe": {
+      "name": "generic.activation.inf",
+      "revision": 4,
+      "row": 0,
+      "kind": "transient",
+      "handler": "generic",
+      "generic_target": "activation",
+      "scope": "decoder.generic_activation",
+      "sharding": "replicated",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "3d986315d893849ebe05aab6003f2dc34e45230dc50aeb758ccf4cf57486e60c"
+    },
+    "internal_names": [
+      "generic.activation.inf"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "activation.random",
+    "title": "激活随机值",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "激活",
+    "scope": "decoder.generic_activation",
+    "location": "归一化与 SwiGLU 激活",
+    "effect": "使用独立且可重现的随机值替换",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "3b765e000ee77520bed4d2760c826b809d30d5031a17677eeabdf32881570f03",
+    "recipe": {
+      "name": "generic.activation.random",
+      "revision": 4,
+      "row": 0,
+      "kind": "transient",
+      "handler": "generic",
+      "generic_target": "activation",
+      "scope": "decoder.generic_activation",
+      "sharding": "replicated",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "0cc32a267bdecfb0fdc728561231ef4d788879f59c2f570ac48fee3d341e9694"
+    },
+    "internal_names": [
+      "generic.activation.random"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "activation.precision",
+    "title": "激活精度降低",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "激活",
+    "scope": "decoder.generic_activation",
+    "location": "归一化与 SwiGLU 激活",
+    "effect": "降低作用范围内数值的精度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "fcf80d415911502e5c5d2cb8b3f731dbdf8a853e08ced12d05181fba39b80dbd",
+    "recipe": {
+      "name": "generic.activation.precision",
+      "revision": 4,
+      "row": 0,
+      "kind": "transient",
+      "handler": "generic",
+      "generic_target": "activation",
+      "scope": "decoder.generic_activation",
+      "sharding": "replicated",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "9bbd224dbddcf9c7b294f5a4e121c84d14da9e0c936628b4792c2a5e2292ad08"
+    },
+    "internal_names": [
+      "generic.activation.precision"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.bitflip_sign",
+    "title": "Key符号位翻转",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "翻转选中值的符号位",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "442f25441ef2162394ddfdfe9d65e21c47d068fb5487f1170fc885e846493535",
+    "recipe": {
+      "name": "generic.kv.bitflip_sign",
+      "revision": 4,
+      "row": 0,
+      "kind": "kv",
+      "handler": "generic",
+      "generic_target": "kv",
+      "scope": "attention.new_key_all_layers",
+      "sharding": "kv_head",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "0e1de2058c6a578ef80aafd1bf9c05f7a81feb13bfd8b4c3b8f70a317cfe87b3"
+    },
+    "internal_names": [
+      "generic.kv.bitflip_sign"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.bitflip_exponent",
+    "title": "Key指数位翻转",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "翻转选中值的最高指数位",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "e63c6c67546d947167595e35ef04bda5e13caff234a96c5db095f021c29db4f4",
+    "recipe": {
+      "name": "generic.kv.bitflip_exponent",
+      "revision": 4,
+      "row": 0,
+      "kind": "kv",
+      "handler": "generic",
+      "generic_target": "kv",
+      "scope": "attention.new_key_all_layers",
+      "sharding": "kv_head",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "5df9a6fc4fd2ba20acbb4385ffd71954e60bd147c3499b90869aa6db1b57a627"
+    },
+    "internal_names": [
+      "generic.kv.bitflip_exponent"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.zero",
+    "title": "Key置零",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "将作用范围内的值置零",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "0d2bba198ecc85ae960bbd8ffbe8135efdda6038cb1d77506cc2a490538699b6",
+    "recipe": {
+      "name": "generic.kv.zero",
+      "revision": 4,
+      "row": 0,
+      "kind": "kv",
+      "handler": "generic",
+      "generic_target": "kv",
+      "scope": "attention.new_key_all_layers",
+      "sharding": "kv_head",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "96fb112377a400c95c71f495d57d55905af491606c5840c1ecc2d258cc5e2a68"
+    },
+    "internal_names": [
+      "generic.kv.zero"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.nan",
+    "title": "KeyNaN",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "将选中值写为 NaN",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "aa26b208e79e3bb9d953b8dc53e9645dbdfb1fc3cd3cb6c3b3f9be37050c1c06",
+    "recipe": {
+      "name": "generic.kv.nan",
+      "revision": 4,
+      "row": 0,
+      "kind": "kv",
+      "handler": "generic",
+      "generic_target": "kv",
+      "scope": "attention.new_key_all_layers",
+      "sharding": "kv_head",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "15c6fa30f9404f5612447da8b5199a2d251e650ed8728cf04ea5122b71d5e53a"
+    },
+    "internal_names": [
+      "generic.kv.nan"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "kv.random",
+    "title": "Key随机值",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "使用独立且可重现的随机值替换",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "e13b4667e31ddaad536fc40596f9f9a9a75f1cd793cd70c5254e6e4a26614f29",
+    "recipe": {
+      "name": "generic.kv.random",
+      "revision": 4,
+      "row": 0,
+      "kind": "kv",
+      "handler": "generic",
+      "generic_target": "kv",
+      "scope": "attention.new_key_all_layers",
+      "sharding": "kv_head",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "75268f45e7fac4886779f1e968a9e1d6ac6d20e7f839197e6b853eca8b87d855"
+    },
+    "internal_names": [
+      "generic.kv.random"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "kv.precision",
+    "title": "Key精度降低",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "KV",
+    "scope": "attention.new_key_all_layers",
+    "location": "全注意力缓存",
+    "effect": "降低作用范围内数值的精度",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "dd114c50dd0be92391dfc8532d7ffa3ec4c7f52aa0d8117f651dd0a4a59b9ba8",
+    "recipe": {
+      "name": "generic.kv.precision",
+      "revision": 4,
+      "row": 0,
+      "kind": "kv",
+      "handler": "generic",
+      "generic_target": "kv",
+      "scope": "attention.new_key_all_layers",
+      "sharding": "kv_head",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "b95726abf41182b25871c5d07e82f6c4295a25849c3a9ee227cf112465266cf9"
+    },
+    "internal_names": [
+      "generic.kv.precision"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "logits.nan",
+    "title": "logitsNaN",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "Logits",
+    "scope": "decoder.logits",
+    "location": "logits",
+    "effect": "将选中值写为 NaN",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "b86121f35db1804b2753cd013e01bab460d3a927c9d27333a329278476f4681b",
+    "recipe": {
+      "name": "generic.logits.nan",
+      "revision": 4,
+      "row": 0,
+      "kind": "logits",
+      "handler": "generic",
+      "generic_target": "logits",
+      "scope": "decoder.logits",
+      "sharding": "vocabulary",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "9ad7c94056d766ff45477f798c9eeb5f0ea24b9b68166f463722abe8d1c348f7"
+    },
+    "internal_names": [
+      "generic.logits.nan"
+    ],
+    "screenshot": false
+  },
+  {
+    "public_name": "logits.inf",
+    "title": "logits正无穷",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "Logits",
+    "scope": "decoder.logits",
+    "location": "logits",
+    "effect": "将选中值写为正无穷",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "0d2a946b11872622d4300be6938f36bd100c369f4266f850a54b7ab80dd384eb",
+    "recipe": {
+      "name": "generic.logits.inf",
+      "revision": 4,
+      "row": 0,
+      "kind": "logits",
+      "handler": "generic",
+      "generic_target": "logits",
+      "scope": "decoder.logits",
+      "sharding": "vocabulary",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "73e8e3fe566708d62fbb24af5d3f1c0803fae1325ca0111cedabe6a346d94848"
+    },
+    "internal_names": [
+      "generic.logits.inf"
+    ],
+    "screenshot": true
+  },
+  {
+    "public_name": "logits.random",
+    "title": "logits随机值",
+    "source_rows": [],
+    "b2_old_names": [],
+    "group": "Logits",
+    "scope": "decoder.logits",
+    "location": "logits",
+    "effect": "使用独立且可重现的随机值替换",
+    "profile": "text",
+    "layer": "AI框架",
+    "primitive": "generic",
+    "status": "日常实测",
+    "recipe_sha256": "d892c2d8b98dcfda4ee1ab3076f738d3fecd11e693b3914d16e12f1ce64ec19f",
+    "recipe": {
+      "name": "generic.logits.random",
+      "revision": 4,
+      "row": 0,
+      "kind": "logits",
+      "handler": "generic",
+      "generic_target": "logits",
+      "scope": "decoder.logits",
+      "sharding": "vocabulary",
+      "snapshot_cap_bytes": 1073741824,
+      "generic_recipe_sha256": "e386cbfebfa3bd0c17368ac9badc0ac5a489021e9e937374a12318f374492056"
+    },
+    "internal_names": [
+      "generic.logits.random"
+    ],
+    "screenshot": false
+  }
+]
