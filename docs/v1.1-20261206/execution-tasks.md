@@ -1,6 +1,6 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-06T21:18:56.022451+08:00。当前窗口：rc1-acceptance-20261206/a06。
+更新时间：2026-12-06T21:30:32.340151+08:00。当前窗口：rc1-acceptance-20261206/a07。
 
 |任务|状态|依据|
 |---|---|---|
@@ -29,6 +29,6 @@
 
 
 
-<!-- a06-progress -->
-a06 c22日常补采：25/30，通过项 quant.activation_requant, lm_head.accumulation_precision, weight.scale_corruption, quant.requant_path, quant.rounding_bias, kv.misdirect.in_block, kv.misdirect.cross_block, weight.precision, activation.precision, kv.bitflip_sign, kv.bitflip_exponent, kv.zero, kv.nan, kv.random, kv.precision, vision.operand_quant, vision.input_quant, quant.batch_scale_crowding, kv.key_quant.int4.head_post, kv.key_quant.fp8_coarse.token_post, kv.key_quant.fp8_coarse.head_post, kv.key_quant.int4.token_pre, kv.key_quant.int4.head_pre, kv.key_quant.fp8_coarse.token_pre, kv.key_quant.fp8_coarse.head_pre；当前 attention.destination_misdirect / 0-4。失败 0。c23 a07 已准备，候选 full-c23-diag2 (0800f6c0)，不占卡。
-<!-- /a06-progress -->
+
+
+a06补采30/30通过并关闭，详见c22-daily-originals-review.md。a07已启动c23诊断候选full-c23-diag2，25项固定计划；先取LM-head、KV位模式与通信失败输入。未发布、未登记、未切LATEST。
