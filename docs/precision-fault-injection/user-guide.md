@@ -2,69 +2,56 @@
 
 ## 1 5分钟上手
 
-服务已启动、dcat已配置时，用本节完成一次权重量化偏移。尚未安装的用户先看第2章。这里的“5分钟”表示最短操作路径，不是耗时承诺。
+先由管理员完成第2章的安装与启动。需要dcat、curl、jq及Python 3.10以上；Python还须满足配套产品依赖。“5分钟”表示操作路径，不保证运行时长。rank是并行Worker的编号，本组合有0、1两个rank；audit用于核对会话和资源清理状态；owner表示注入会话的归属。
 
-准备同一服务的业务地址 SERVICE_URL、示例请求包的解压目录EXAMPLE_REQUESTS，以及新的输出目录 OUT。下列命令在已配置dcat的终端执行；控制地址必须指向这台推理实例，检查方法见2.2节。
+开始前：服务须为文本配置、TP2（两卡张量并行）、eager（逐算子执行）；非流式，max_tokens只能为1、4或8。token是模型生成的序列单位；一次仅开启一个故障。本例发送同一题目的4 token、8 token请求。设置USAGE_DIR为本使用包解压目录的绝对路径，SERVICE_PORT为管理员提供的实际端口。控制请求和业务请求在能访问同一回环地址的环境中执行。
+
+下列完整命令与包内scripts/quickstart.sh逐字一致。可整块复制，或设置变量后运行该脚本。失败会停止，保留输出目录；若已注入，按第8章处理，不要重跑整段覆盖状态。
 
 ```bash
-export SERVICE_URL="http://127.0.0.1:${SERVICE_PORT:?请先设置服务端口}"
+#!/usr/bin/env bash
+set -euo pipefail
+: "${USAGE_DIR:?请设置使用包解压目录的绝对路径}"
+: "${SERVICE_PORT:?请设置管理员提供的服务端口}"
+export SERVICE_URL="http://127.0.0.1:$SERVICE_PORT"
 export DCAT_B3_URL="$SERVICE_URL"
-: "${EXAMPLE_REQUESTS:?请设置已解压的示例请求包目录}"
+EXAMPLE_REQUESTS="$USAGE_DIR/examples"
 NAME=weight.requant_bias
-OUT="$PWD/demo-weight-$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$OUT"
+OUT="$PWD/demo-weight-$(date +%Y%m%d-%H%M%S)-$$"
+mkdir "$OUT"
+trap 'printf "操作中止，原件保留在 %s；若已注入，请按文档检查并 clean，不要重跑整个脚本。\n" "$OUT" >&2' ERR
+for tool in dcat curl jq python; do command -v "$tool" >/dev/null; done
+curl -fsS --max-time 30 "$SERVICE_URL/b3/readiness"
+curl -fsS --max-time 30 -H 'Content-Type: application/json' \
+  "$SERVICE_URL/b3/control" -d '{"action":"audit"}' > "$OUT/audit-before.json"
+python "$USAGE_DIR/scripts/check_audit.py" "$OUT/audit-before.json"
 dcat "list fault"
 dcat "show $NAME"
-```
-
-预期：list中能找到weight.requant_bias；show显示“权重量化偏移”、作用位置和状态。请先确认没有其他人正在注入。[服务与列表示例](https://github.com/spike677/vllm_ascend_op_fi/blob/4ee9c840f59a56526f2b7f6ea9605f3ec99d88c9/releases/b3-screenshots-report-20261206/originals/3-h6.png)。
-
-定义一次请求函数，后续三个阶段使用完全相同的请求文件：
-
-```bash
 infer_stage() {
   local stage="$1" k
   for k in 4 8; do
-    curl -sS -H 'Content-Type: application/json' \
+    curl -fsS --max-time 300 -H 'Content-Type: application/json' \
       "$SERVICE_URL/v1/completions" \
       --data-binary @"$EXAMPLE_REQUESTS/requests/$NAME-$k.json" \
-      -o "$OUT/$stage-$k.json" -w 'HTTP=%{http_code}\n' || return
-    jq '{status,reason,choices:[.choices[]? | {index,text,finish_reason}]}' \
-      "$OUT/$stage-$k.json" || return
+      -o "$OUT/$stage-$k.json" -w 'HTTP=%{http_code}\n'
+    jq -e '.choices | type == "array" and length > 0' "$OUT/$stage-$k.json" >/dev/null
+    jq '{status,reason,choices:[.choices[] | {index,text,finish_reason}]}' "$OUT/$stage-$k.json"
   done
 }
 infer_stage baseline
-```
-
-预期：返回HTTP成功、正常回答。题目为“解释天空为什么蓝”，4和8 token输出较短，finish_reason=length属于正常截断。[基线示例](https://github.com/spike677/vllm_ascend_op_fi/blob/4ee9c840f59a56526f2b7f6ea9605f3ec99d88c9/releases/b3-screenshots-report-20261206/originals/3-i6.png)。保留完整JSON。
-
-```bash
 dcat "inject $NAME"
-```
-
-预期：显示注入成功和位置，退出码0。成功后再执行下一块。[注入示例](https://github.com/spike677/vllm_ascend_op_fi/blob/4ee9c840f59a56526f2b7f6ea9605f3ec99d88c9/releases/b3-screenshots-report-20261206/originals/m7.png)。
-
-```bash
 infer_stage fault
 dcat "query $NAME"
-```
-
-预期：固定演示题的回答相对基线发生变化，query中的请求/调用计数增加、失败数为0。已归档实测为16条中16条回答变化；这不表示任意问题都必然答错。[故障推理与query示例](https://github.com/spike677/vllm_ascend_op_fi/blob/4ee9c840f59a56526f2b7f6ea9605f3ec99d88c9/releases/b3-screenshots-report-20261206/originals/n7.png)。
-
-```bash
 dcat "clean $NAME"
-```
-
-预期：清除成功、“已恢复，可以继续服务”、退出码0。随后执行：
-
-```bash
 infer_stage restored
-curl -fsS -H 'Content-Type: application/json' \
+python "$USAGE_DIR/scripts/compare_restored.py" "$OUT"
+curl -fsS --max-time 30 -H 'Content-Type: application/json' \
   "$SERVICE_URL/b3/control" -d '{"action":"audit"}' > "$OUT/audit.json"
-jq . "$OUT/audit.json"
+python "$USAGE_DIR/scripts/check_audit.py" "$OUT/audit.json"
+printf '操作完成，原件目录：%s\n' "$OUT"
 ```
 
-预期：恢复回答与基线相同；两个rank均报告清理完成，owner为空、资源归零、recovery_required=false。第3.3节给出自动比较片段。clean与恢复的完整原件见[测试报告](https://github.com/spike677/vllm_ascend_op_fi/tree/4ee9c840f59a56526f2b7f6ea9605f3ec99d88c9/releases/b3-screenshots-report-20261206)。clean失败时按第8章处理，不继续下一项。
+预期顺序：readiness就绪、audit通过→list找到65个名字、show显示“权重量化偏移”→基线回答→inject退出0→故障回答变化、query计数增加→clean退出0→恢复核对两档均equal=true、audit通过。短回答finish_reason=length是正常截断。固定请求的16条实测全部发生回答变化，不表示任意问题必然答错。比较检查的是响应文字、finish_reason及返回的token_ids，不是完整logits。
 
 ## 2 使用范围、安装与连接
 
@@ -74,7 +61,7 @@ jq . "$OUT/audit.json"
 |---|---|
 |硬件与软件|A2 910B4、Qwen3.8 W8A8；配套软件版本见附录|
 |并行与执行|实机只验证TP2、eager；图模式、TP4实机、PP/DP/EP、MoE未验证|
-|文本并发|文本实例max-num-seqs=1；组合实例为8。KV故障遇到多请求调度帧会跳过，不能据此承诺任意并发流量都命中|
+|文本并发|文本实例max-num-seqs=1；组合实例为8。KV（注意力键值缓存）故障遇到多请求调度帧会跳过，不能据此承诺任意并发流量都命中|
 |请求长度|本版本业务API仅接受非流式、max_tokens为1、4或8的请求；上下文容量由启动参数与机制共同约束|
 |复现报告|同一机制先4 token、再8 token，保持题目、参数及调用顺序；稀疏选点与调用顺序有关|
 |日常使用|可以换自己的题目，不要求每次先4后8；仍受上述API和容量限制|
@@ -82,12 +69,19 @@ jq . "$OUT/audit.json"
 
 ### 2.2 安装与连接
 
-1. 安装与服务配套的产品包。获取第9章列出的产品包和示例请求包，由管理员按配套依赖完成安装并启动测试服务。已安装时直接进入下一步；不要把其他版本的wheel混入当前环境。
+1. 使用包与代码包配套交付。两个ZIP和各自.sha256文件从同一发布目录下载（入口见第9章），先执行sha256sum -c对应.sha256，再解压到新目录；各目录内执行sha256sum -c SHA256SUMS。使用包包含文档、固定请求和辅助脚本；管理员还需要代码包安装服务与命令。详细安装和启动顺序见代码包README及docs/merge-note。
+
+安装需要与附录一致的推理环境，产品wheel不会自动提供torch、torch_npu、vLLM、CANN、模型或正式dcat。先检查Python、pip、curl、jq、unzip和sha256sum；缺少命令由管理员按操作系统安装。模型使用只读目录。缺少Python依赖时，按代码包runtime-requirements.json准备同版本离线依赖或使用已验证镜像，不能随意升级到最新版本。
+
+产品原件包含三个基础wheel和一个覆盖wheel，必须先装基础，再装覆盖；不要把四个wheel放一起无序安装。管理员设置CODE_DIR为代码包解压目录、INSTALL_WORK为尚不存在的解压目录，执行：
 
 ```bash
-: "${PRODUCT_WHEELS:?请设置配套产品wheel目录}"
-python -m pip install --no-index --no-deps --no-compile "$PRODUCT_WHEELS"/*.whl
+: "${CODE_DIR:?请设置代码包解压目录的绝对路径}"
+: "${INSTALL_WORK:?请设置新的产品解压目录}"
+bash "$CODE_DIR/scripts/install_product.sh"
 ```
+
+安装通过后，管理员按合入说明接入dcat，选择文本或组合服务。文本用于目录标为text的项；组合用于vision、b8、8k和communication。两类服务都用TP2、eager、8192上下文；文本最多同时调度1个序列，组合为8个并启用视觉塔。不同配置使用独立端口，所有控制和请求必须连到本次服务。需要自行启动时按代码包合入说明第4章填写变量并执行命令；不要直接照搬端口或模型路径。
 
 2. 确认dcat已经包含本功能。执行以下命令，列表中应能找到第4章的全部65个名字；dcat还可以包含其他功能。没有这些名字时联系产品集成者完成安装。
 
@@ -113,9 +107,11 @@ curl -fsS -H 'Content-Type: application/json' \
 
 ### 3.1 用自己的题目
 
-先保存一份请求JSON，再用同一文件跑baseline、fault和restored。不要每个阶段重写prompt。日常请求可以直接选择8 token；只有复现报告时才必须按4→8顺序。以下以已经启动的文本服务为例：
+先用新的OUT目录保存一份请求JSON，再用同一文件跑baseline、fault和restored。SERVICE_URL沿用第2章；请求model必须与服务的served-model-name一致，配套示例为acceptance。不要每个阶段重写prompt。日常请求可以直接选择8 token；只有复现报告时才必须按4→8顺序。以下以已经启动的文本服务为例：
 
 ```bash
+: "${OUT:?请设置新的结果目录}"
+mkdir -p "$OUT"
 cat > "$OUT/my-request.json" <<'JSON'
 {"model":"acceptance","prompt":"Sort these integers: 91, 17, 63, 4, 28. Reply only with the sorted list.","max_tokens":8,"temperature":0,"seed":42,"stream":false,"return_token_ids":true}
 JSON
@@ -131,7 +127,7 @@ jq '{status,reason,choices}' "$OUT/my-$STAGE.json"
 第4章的“瞬时”指在算子调用中作用、随后按生命周期还原，不表示只作用一次。开关仍保持到clean；“持久”指权重或KV区域需要追踪原字节、真实消费者与恢复，不能用简单卸载hook代替clean。
 ### 3.2 特殊服务配置
 
-视觉：用示例请求包图片请求，调用 /v1/chat/completions，显示choices[].message.content。每次curl之前调用POST /reset_encoder_cache；三个阶段的4/8共六次请求都要重置，不能只在首次重置。若重置失败停止该项。
+视觉：先设置NAME为已选的视觉公开名，USAGE_DIR为使用包解压目录，EXAMPLE_REQUESTS="$USAGE_DIR/examples"，OUT为新的结果目录。用示例请求包图片请求，调用 /v1/chat/completions，显示choices[].message.content。每次curl之前调用POST /reset_encoder_cache；三个阶段的4/8共六次请求都要重置，不能只在首次重置。若重置失败停止该项。
 
 ```bash
 REQUEST4="$EXAMPLE_REQUESTS/requests/$NAME-4.json"
@@ -147,23 +143,12 @@ jq '{status,reason,choices:[.choices[]? | {index,text:.message.content,finish_re
 
 ### 3.3 恢复核对与审计
 
-clean后按choice index比较baseline/restored的text（视觉为message.content）、finish_reason以及接口实际提供的token_ids。4与8两档分别比较，B8每档八题逐条比较。视觉未返回token_ids时不宣称token-ID逐位一致。可将以下脚本保存为核对片段，正常应得到两个True：
+clean后按choice index比较baseline/restored的text（视觉为message.content）、finish_reason以及接口实际提供的token_ids。4与8两档分别比较，B8每档八题逐条比较。视觉未返回token_ids时不宣称token-ID逐位一致。使用包中的离线脚本执行恢复核对与审计；缺字段、缺rank或结果不一致均返回非零退出码：
 
 ```bash
-python - "$OUT" <<'PY'
-import json,pathlib,sys
-p=pathlib.Path(sys.argv[1])
-def choices(stage,k):
-    d=json.loads((p/f'{stage}-{k}.json').read_text())
-    assert d.get('status')!='NONFINITE_RESULT'
-    return sorted([(c['index'],c.get('text',c.get('message',{}).get('content')),
-                    c.get('token_ids'),c.get('finish_reason')) for c in d['choices']])
-for k in (4,8):
-    ok=choices('baseline',k)==choices('restored',k)
-    print(k,'token恢复一致=',ok)
-    assert ok
-PY
-curl -fsS -H 'Content-Type: application/json' "$SERVICE_URL/b3/control" -d '{"action":"audit"}' > "$OUT/audit.json"
+python "$USAGE_DIR/scripts/compare_restored.py" "$OUT"
+curl -fsS --max-time 30 -H 'Content-Type: application/json' "$SERVICE_URL/b3/control" -d '{"action":"audit"}' > "$OUT/audit.json"
+python "$USAGE_DIR/scripts/check_audit.py" "$OUT/audit.json"
 ```
 
 audit须两rank都有结果，owner为空、active_hooks/kv_leases/method_pins/snapshots/native_regions/hccl_state/hccl_buffer_bytes/pending归零，recovery_required=false。常驻dispatcher安装不算活跃故障残留。用clean回执顶层audit判断清理后状态，不能误用清理前快照。此响应比较不等于完整logits逐位恢复；后者需独立测量原件，所列响应验证没有执行。
@@ -177,7 +162,7 @@ audit须两rank都有结果，owner为空、active_hooks/kv_leases/method_pins/s
 |5|内部错误或恢复未证实|保留JSON、服务日志、rank审计；查看recovery_required和暂停原因|
 |recovery_required=true|状态不再可信，服务隔离|停止业务流量，不重复inject；按产品提示进行安全clean，无法完成则重启专用实例；重启另记，不能记为clean通过|
 
-超时或卡死不自动重放算子、不改原件，不凭health存活推断权重或KV已恢复。仅停止本任务实例；设备释放和隔离撤销由窗口控制者执行。配置启动进程exit1与上述dcat返回码不同。
+超时或卡死不自动重放算子、不改原件，不凭health存活推断权重或KV已恢复。仅停止本任务实例；设备释放和隔离撤销由服务管理员执行。配置启动进程exit1与上述dcat返回码不同。
 
 
 ## 4 按现象选择故障
@@ -426,6 +411,8 @@ decreasing batch size from 63 to 62to keep divisiblity by micro_batch_size=1 * d
 训练适用版本：MindSpeed-LLM 95cebe91、torch 2.1.0、CANN 9.3.0-rt。
 
 ### 9.3 下载与证据
+
+[配套代码包与使用包下载目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/b3-docs-20261206/releases/demoncat-pfi-rc1-20261206)。下载两个ZIP及各自的.sha256文件，校验与目录结构见使用包README。视觉图片以data URI内嵌在固定请求中，无需另配图片路径；B8八题和8K长前缀也已包含在原始请求文件中。
 
 [产品包](https://github.com/spike677/vllm_ascend_op_fi/raw/54c8512545b602322204b4bf88ada03124653781/releases/blue-b3-text-rc1-20261206/blue-b3-text-rc1.zip)，SHA256：a2462170b2a73f9eebb02591f51bb2739669409a7b81cb8659b31b5eb99c790a。
 

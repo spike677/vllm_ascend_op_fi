@@ -189,7 +189,7 @@ CPU验证数学变换、布局/边界、owner/代际、缺rank/单rank拒绝、�
 
 33截图代表项=29库行+4通用原语。28项出现有限回答变化，5项为非有限效果；66组4/8规范化响应恢复检查通过，控制调用exit0、两rank清理审计归零。B8每阶段两次8题批量请求；非有限HTTP响应保留原件。截图数量和单元格映射见报告，流程图仅展示基线→注入→故障→清理→恢复，不包含组网图。
 
-65日常检查=文本56（53审查迁移+3新测）、视觉5、B8 1、8K 1、通信2；公开名与实际证据逐条见[regression-evidence-index.json](https://github.com/spike677/vllm_ascend_op_fi/tree/4ee9c840f59a56526f2b7f6ea9605f3ec99d88c9/releases/b3-screenshots-report-20261206/regression-evidence-index.json)。不能写成65项都在同一新窗口重跑。L3逐请求/位置/owner资格与正式负例证据尚未完成；本说明不代替登记表。
+65日常检查=文本56（53审查迁移+3新测）、视觉5、B8 1、8K 1、通信2；公开名与实际证据逐条见[测试报告压缩包内的regression-evidence-index.json](https://github.com/spike677/vllm_ascend_op_fi/raw/4ee9c840f59a56526f2b7f6ea9605f3ec99d88c9/releases/b3-screenshots-report-20261206/b3-screenshots-report-20261206-r2.zip)。不能写成65项都在同一新窗口重跑。L3逐请求/位置/owner资格与正式负例证据尚未完成；本说明不代替登记表。
 
 配置实测独立归档：第1行效果偏离，第8行启动失败；原件SHA见测试报告配置章节。训练仅源码方法。后续验收至少核对安装与模型身份、实际模块、配方、两个owner、各rank消费、故障效果、clean/恢复、负例与资源归零，再按精确组合登记。
 

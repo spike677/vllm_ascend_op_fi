@@ -10,6 +10,9 @@
 
 ## 2 集成步骤
 
+先按代码包README校验、解压并执行scripts/install_product.sh。产品ZIP保留原字节，内含的历史检查资料不用重新执行。安装在与产品配套的环境中进行；runtime-requirements.json是环境要求，不是自动下载依赖的脚本。原生库仅支持本包核对的aarch64环境，不能在x86上声称完成Native运行验证。
+
+
 ### 2.1 先确定registry入口方案
 
 CFE模板固定调用dcatpfi-registry，而现有B.2也占用这个名字；新实现入口为dcatpfi-b3-registry。以下两种方案由黄区选择并记录，当前未替其修改任何入口：
@@ -23,7 +26,7 @@ CFE模板固定调用dcatpfi-registry，而现有B.2也占用这个名字；新�
 
 ### 2.2 CFE生成、检查、追加和回退
 
-在装有产品wheel的环境中执行。DCAT_DIR是本次专用目录，MERGE_CFE是冻结源码tools/merge_cfe.py的路径。首次接入时把现有ELF和cfe.cnf复制到专用目录；不要直接覆盖正在使用的配置。没有旧配置的模拟器场景可创建空cfe.cnf。先指定路径，再执行：
+在装有产品wheel的环境中执行。设置MERGE_CFE="$CODE_DIR/scripts/merge_cfe.py"；DCAT_DIR是本次专用目录，MERGE_CFE是冻结源码tools/merge_cfe.py的路径。首次接入时把现有ELF和cfe.cnf复制到专用目录；不要直接覆盖正在使用的配置。没有旧配置的模拟器场景可创建空cfe.cnf。先指定路径，再执行：
 
 ```bash
 : "${DCAT_DIR:?请设置专用dcat目录}"
@@ -101,9 +104,19 @@ exec dcatpfi-b3-registry "$@"
 
 ### 4.1 安装与启动环境
 
-模型只读挂载。产品和KIT的下载与SHA在附录。按candidate/dependencies.json准备匹配的依赖wheel，所有产品导入来自安装目录。下列路径变量由部署者指定，没有默认路径：MODEL_DIR（模型）、DEPENDENCY_WHEELS（依赖）、CANDIDATE_DIR（产品wheel）、NATIVE_DIR（Native库）、CANN_ENV（镜像CANN环境脚本）、EVIDENCE_DIR（本次输出）。SERVICE_PORT须选空闲端口，LOOPBACK_HOST设为127.0.0.1。
+模型只读挂载。产品和示例请求包的下载与SHA见使用说明附录。按代码包dependencies.json校验三个基础wheel，按runtime-requirements.json准备框架环境，所有产品导入来自安装目录。下列路径变量由部署者指定，没有默认路径：MODEL_DIR（管理员提供的只读Qwen3.8 W8A8模型目录）、DEPENDENCY_WHEELS（INSTALL_WORK/baseline/wheels）、CANDIDATE_DIR（INSTALL_WORK/candidate）、NATIVE_DIR（CODE_DIR/native）、CANN_ENV（当前镜像的CANN环境脚本，通常/usr/local/Ascend/cann/set_env.sh）、EVIDENCE_DIR（新的可写输出目录）。SERVICE_PORT须选空闲端口，LOOPBACK_HOST设为127.0.0.1。
 
 ```bash
+ : "${CODE_DIR:?请设置代码包绝对路径}"
+: "${INSTALL_WORK:?请设置已完成安装的产品解压目录}"
+: "${MODEL_DIR:?请设置模型只读目录}"
+: "${SERVICE_PORT:?请设置本次服务端口}"
+: "${EVIDENCE_DIR:?请设置新的证据输出目录}"
+DEPENDENCY_WHEELS="$INSTALL_WORK/baseline/wheels"
+CANDIDATE_DIR="$INSTALL_WORK/candidate"
+NATIVE_DIR="$CODE_DIR/native"
+CANN_ENV="${CANN_ENV:-/usr/local/Ascend/cann/set_env.sh}"
+mkdir -p "$EVIDENCE_DIR"
 unset PYTHONPATH
 source "$CANN_ENV"
 python -m pip install --no-index --no-deps --no-compile "$DEPENDENCY_WHEELS"/*.whl
