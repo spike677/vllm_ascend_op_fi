@@ -64,7 +64,10 @@ def run(root):
                     state['configure_seconds']=boot['configure_seconds'];ready=True;save('READY')
                     if config.get('capture_environment'):
                         from rc1_environment_identity import collect
-                        (root/'actual-environment.json').write_text(json.dumps(collect(root),indent=2)+'\n')
+                        try:
+                            (root/'actual-environment.json').write_text(json.dumps(collect(root),indent=2)+'\n')
+                        except Exception as error:
+                            raise RuntimeError('ENVIRONMENT_CAPTURE_FAILED:'+repr(error)) from error
                     if config.get('negative_controls'):
                         from rc1_negatives import run as run_negatives
                         run_negatives(root)
