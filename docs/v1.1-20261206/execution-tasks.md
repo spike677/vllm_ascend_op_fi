@@ -1,6 +1,6 @@
 # v1.1 第一批执行任务表
 
-2026-12-06T19:43:29.726471+08:00；当前窗口 rc1-acceptance-20261206/a04
+更新时间：2026-12-06T19:53:42.679134+08:00。当前窗口：rc1-acceptance-20261206/a04。
 
 |任务|状态|依据|
 |---|---|---|
@@ -15,4 +15,4 @@
 |V4_ONSITE 第三批V4/0.30现场注入|WAIT_EVIDENCE||
 |V07_BUILD 公开A3 CANN9.2.1无设备Native构建|NO_DEVICE_BUILD_PASSED_YELLOW_A3_PENDING|native030/build.json|
 
-卡序：c22摸底→c23日常逐位对照→c23全部65项L3→v1.1 A2；第1/8配置已完成。标准A3镜像Native无设备检查已通过，现场注入和资格未开放。
+配置实验①已完成。c22②作为验收路径摸底，统计见 rc1-registration-tasks.md；c23 统一重跑 65 项 L3，旧记录不迁移。v1.1 A2 等 c23 完成后开始。当前不打标签、不切 LATEST。

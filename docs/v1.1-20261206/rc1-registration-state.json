@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-06T19:31:04.096710+08:00",
+  "updated_at": "2026-12-06T19:53:42.679134+08:00",
   "candidate": "frozen c22",
   "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
   "public_names": 65,
   "internal_recipes": 67,
   "counts": {
     "C22_REVIEW_PASSED_SURVEY_ONLY": 4,
-    "EVIDENCE_COLLECTED": 20,
-    "PENDING": 24,
-    "FAILED_UNREGISTERED": 10,
+    "EVIDENCE_COLLECTED": 26,
+    "PENDING": 16,
+    "FAILED_UNREGISTERED": 12,
     "WAIT_REFERENCE_DIAGNOSIS": 7
   },
   "records": [
@@ -700,16 +700,10 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": [],
-      "current": {
-        "phase": "RUNNING",
-        "item": "activation.bitflip_exponent",
-        "question": 2,
-        "step": "page-4",
-        "active": false,
-        "updated_utc": "2026-12-06T11:31:43.984660+00:00"
-      }
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/activation_bitflip_exponent"
+      ]
     },
     {
       "public_name": "activation.zero",
@@ -718,8 +712,10 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/activation_zero"
+      ]
     },
     {
       "public_name": "activation.nan",
@@ -728,8 +724,10 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/activation_nan"
+      ]
     },
     {
       "public_name": "activation.inf",
@@ -738,8 +736,10 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/activation_inf"
+      ]
     },
     {
       "public_name": "activation.random",
@@ -748,8 +748,10 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/activation_random"
+      ]
     },
     {
       "public_name": "activation.precision",
@@ -758,8 +760,11 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/activation_precision"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "kv.bitflip_sign",
@@ -768,8 +773,10 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/kv_bitflip_sign"
+      ]
     },
     {
       "public_name": "kv.bitflip_exponent",
@@ -778,8 +785,11 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/kv_bitflip_exponent"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "kv.zero",
@@ -789,7 +799,15 @@
       "source_rows": [],
       "group": "文本",
       "progress_state": "PENDING",
-      "evidence": []
+      "evidence": [],
+      "current": {
+        "phase": "RUNNING",
+        "item": "kv.zero",
+        "question": 6,
+        "step": "0-4",
+        "active": false,
+        "updated_utc": "2026-12-06T11:54:23.814417+00:00"
+      }
     },
     {
       "public_name": "kv.nan",
@@ -1011,15 +1029,17 @@
         "cards_taken_epoch": 1796552475.5232382,
         "stop_new_work_epoch": 1796559075.523239,
         "hard_end_epoch": 1796559675.5232399,
-        "updated_utc": "2026-12-06T11:31:42.029022+00:00",
+        "updated_utc": "2026-12-06T11:54:19.683496+00:00",
         "last_startup_error": "URLError(ConnectionRefusedError(111, 'Connection refused'))",
-        "heartbeat_utc": "2026-12-06T11:31:42.028993+00:00",
+        "heartbeat_utc": "2026-12-06T11:54:19.683470+00:00",
         "configure_seconds": 0.9222130668349564,
         "executor_returncode": 1,
-        "failure_sha256": "c75a1c86a3fee13a7342abfd24cc7131ad837d67daff7fb5d8d494d34596f31f",
-        "failed_item": "weight.precision",
-        "review_decision_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/continue-6.json",
+        "failure_sha256": "ebbaec664f1a0c1f7bc3969d292aee461792b641fcd94a0fbbd0692a7e95ad06",
+        "failed_item": "kv.bitflip_exponent",
+        "review_decision_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/continue-8.json",
         "reviewed_blocked_names": [
+          "activation.precision",
+          "kv.bitflip_exponent",
           "kv.misdirect.cross_block",
           "kv.misdirect.in_block",
           "lm_head.accumulation_precision",
@@ -1117,15 +1137,41 @@
         },
         "activation.bitflip_sign": {
           "status": "COMPLETE"
+        },
+        "activation.bitflip_exponent": {
+          "status": "COMPLETE"
+        },
+        "activation.zero": {
+          "status": "COMPLETE"
+        },
+        "activation.nan": {
+          "status": "COMPLETE"
+        },
+        "activation.inf": {
+          "status": "COMPLETE"
+        },
+        "activation.random": {
+          "status": "COMPLETE"
+        },
+        "activation.precision": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/rc1_acceptance_executor.py\", line 76, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "kv.bitflip_sign": {
+          "status": "COMPLETE"
+        },
+        "kv.bitflip_exponent": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/rc1_acceptance_executor.py\", line 76, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
         }
       },
       "current": {
         "phase": "RUNNING",
-        "item": "activation.bitflip_exponent",
-        "question": 2,
-        "step": "page-4",
+        "item": "kv.zero",
+        "question": 6,
+        "step": "0-4",
         "active": false,
-        "updated_utc": "2026-12-06T11:31:43.984660+00:00"
+        "updated_utc": "2026-12-06T11:54:23.814417+00:00"
       }
     },
     {

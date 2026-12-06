@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T19:43:29.726471+08:00",
+  "updated_at": "2026-12-06T19:59:10.755044+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -39,7 +39,7 @@
       "registered": 0,
       "candidate": "c22",
       "evidence": "rc1-registration-state.json",
-      "evidence_collected": 20,
+      "evidence_collected": 26,
       "blocked": [
         {
           "name": "quant.saturation",
@@ -125,6 +125,16 @@
           "name": "weight.precision",
           "reason": "RuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"inject\", \"name\": \"weight.precision\", \"row\": null}, \"exit_code\": 4, \"ranks\": [{\"ok\": false, \"rank\": 0, \"code\": \"B3_TRACE_REFERENCE_MISMATCH\", \"type\": \"ValueError\", \"audit\": {\"rank\": 0, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 449, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": null, \"pending\": 0, \"recovery_required\": false}}, {\"ok\": false, \"rank\": 1, \"code\": \"B3_TRACE_REFERENCE_MISMATCH\", \"type\": \"ValueError\", \"audit\": {\"rank\": 1, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 449, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": null, \"pending\": 0, \"recovery_required\": false}}], \"elapsed_seconds\": 0.7581852972507477, \"service_healthy\": true, \"state_unchanged\": true, \"scheduler_paused\": false, \"mode\": \"acceptance\", \"public_name\": \"weight.precision\", \"source_metadata\": {\"internal_name\": \"generic.weight.precision\", \"kind\": \"generic\", \"source_rows\": [], \"b2_old_names\": [], \"group\": \"\\u6587\\u672c\", \"internal_names\": [\"generic.weight.precision\"]}}",
           "state": "FAILED_UNREGISTERED"
+        },
+        {
+          "name": "activation.precision",
+          "reason": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+          "state": "FAILED_UNREGISTERED"
+        },
+        {
+          "name": "kv.bitflip_exponent",
+          "reason": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+          "state": "FAILED_UNREGISTERED"
         }
       ],
       "c22_reviewed": 4,
@@ -172,7 +182,7 @@
       "no_device": "no-device-a03.json",
       "candidate": "v11-a03",
       "previous_a03_no_device": "no-device-v11-a03.json",
-      "cpu_tests": 215
+      "cpu_tests": 218
     },
     {
       "id": "V04",
@@ -256,5 +266,26 @@
     "a8751481-1291-42a5-8b3c-a61b191d5328",
     "842ad015-629e-4884-8a3b-cb15b9a9d78a",
     "f2531720-d080-4f5c-b8ff-fb02764b28fe"
-  ]
+  ],
+  "c23_draft": {
+    "branch": "codex/blue-b3-rc11-20261206",
+    "commit": "f171d5f8",
+    "cpu_tests": 183,
+    "model_npu_verified": false,
+    "packaged": false,
+    "device_semantics_calibration": {
+      "passed": 46,
+      "total": 46,
+      "scope": "no-model reference and semantic stages only"
+    },
+    "daily_ast_equal": true,
+    "final_daily_logits_comparison": false,
+    "source_manifest_sha256": "71ebe0f3ba10c437951d019460c805d2749b955ebb07c04433b249b02e98c497"
+  },
+  "current_local_cpu": {
+    "tests": 218,
+    "status": "PASSED",
+    "evidence": "cpu-adapters-current.json",
+    "current_candidate_no_device": false
+  }
 }

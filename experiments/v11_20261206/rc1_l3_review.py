@@ -71,6 +71,8 @@ def review(window,negative_window,candidate,name):
     for p,h in manifest.items():require(sha(window/p)==h,'ORIGINAL_CHANGED:'+p)
     require(load(window/'window-state.json')['final_cleanup_proven'],'WINDOW_CLEANUP')
     source_sha=sha(candidate/'source-manifest.json');source=load(candidate/'source-manifest.json')
+    semantic_module='fault_injection/b3/acceptance_semantics.py'
+    semantics_required=semantic_module in source
     plan=load(window/'plan.json');members=plan['members'];installed=load(window/'installed-identity.json')
     require(plan['source_manifest_sha256']==installed['source_manifest_sha256']==source_sha,'SOURCE_IDENTITY')
     for path,h in source.items():
@@ -133,9 +135,14 @@ def review(window,negative_window,candidate,name):
             require({t['name'] for t in q['targets']}==targets and target_counts_valid(q) and not q['failure'],'QUERY_COUNTS')
             require(set(q['requests'])==fault_ids,'REQUEST_CONSUMPTION')
             require(clean[rank]['value'].get('restored') is True,'CLEAN_NOT_PROVEN')
+            semantic_checks=[]
+            from rc1_semantic_review import check as check_semantics
             for page in proof['pages'][rank]:
-                for event in page['events']:event_requests(event,fault_ids,value['recipe']['kind'])
-            owners.add(value['owner']);ranks.append(dict(rank=rank,boot_id=e['contract']['boot_id'],owner=value['owner'],generation=value['generation'],recipe_sha256=value['recipe_sha256'],targets=actual['targets'],trace=proof['review']['ranks'][rank]))
+                for event in page['events']:
+                    event_requests(event,fault_ids,value['recipe']['kind'])
+                    semantic=check_semantics(name,event,required=semantics_required)
+                    if semantic is not None:semantic_checks.append(dict(sequence=event['sequence'],**semantic))
+            owners.add(value['owner']);ranks.append(dict(rank=rank,boot_id=e['contract']['boot_id'],owner=value['owner'],generation=value['generation'],recipe_sha256=value['recipe_sha256'],targets=actual['targets'],trace=proof['review']['ranks'][rank],semantic_checks=semantic_checks))
         require(audit_zero(response(unit/'audit.json'),members),'AUDIT_NOT_ZERO')
         cycles.append(dict(question=index,ranks=ranks,effects=effects,batch_proof=batch_proof,inject_seconds=load(unit/'inject.json')['seconds'],clean_seconds=load(unit/'clean.json')['seconds']))
     require(len(owners)>=2 and changed>0,'OWNERS_OR_EFFECT')
@@ -143,6 +150,8 @@ def review(window,negative_window,candidate,name):
                 source_manifest_sha256=source_sha,model_manifest_sha256=installed['model_artifact_manifest_sha256'],software=installed['software'],
                 members=members,profile=profile,mode='acceptance',cycles=cycles,
                 changed_request_sets=changed,total_requests=total_requests,qualification_granted=False,
+                semantic_reference=dict(required=semantics_required,implementation_sha256=source.get(semantic_module),
+                                        device_reference_sha256=source.get('fault_injection/b3/acceptance_reference.py')),
                 remaining=['hardware/image/deployment review','reviewer registration decision'],
                 originals=dict(window=str(window),manifest_sha256=sha(window/'SHA256SUMS.json'),negative_window=str(negative_window),negative_sha256=sha(negative_window/'negative-controls.json')))
 
