@@ -1,7 +1,7 @@
 # 冻结 c22 验收登记逐项表
 
-更新时间：2026-12-06T18:49:03.960206+08:00。所有统计从 JSON 逐项状态汇总。
-公开名 65，内部配方 67；C22_REVIEW_PASSED_SURVEY_ONLY 4；EVIDENCE_COLLECTED 8；PENDING 40；FAILED_UNREGISTERED 6；WAIT_REFERENCE_DIAGNOSIS 7。
+更新时间：2026-12-06T19:20:34.074204+08:00。所有统计从 JSON 逐项状态汇总。
+公开名 65，内部配方 67；C22_REVIEW_PASSED_SURVEY_ONLY 4；EVIDENCE_COLLECTED 17；PENDING 28；FAILED_UNREGISTERED 9；WAIT_REFERENCE_DIAGNOSIS 7。
 
 |公开名|内部配方|组|进度|原因/依据|
 |---|---|---|---|---|
@@ -35,22 +35,22 @@
 |weight.scale_corruption|b3.row21.weight_scale_corruption|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |rope.position_row_swap|b3.row22.position_row_swap|文本|EVIDENCE_COLLECTED||
 |projection.nonfinite|b3.row23.nonfinite_projection|文本|EVIDENCE_COLLECTED||
-|sampling.noise_bias|b3.row24.sampling_noise_bias|文本|PENDING||
+|sampling.noise_bias|b3.row24.sampling_noise_bias|文本|EVIDENCE_COLLECTED||
 |attention.destination_misdirect|b3.row26.attention_destination|文本|FAILED_UNREGISTERED|B3_ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING; approved c23 acceptance-only repair after survey|
-|attention.denominator_proxy|b3.row28.attention_denominator_proxy|文本|PENDING||
-|norm.variance_over|b3.row30.norm_variance_over|文本|PENDING||
-|norm.variance_under|b3.row30.norm_variance_under|文本|PENDING||
-|quant.scale_transfer_corruption|b3.row31.scale_transfer_corruption|文本|PENDING||
-|quant.requant_path|b3.row31.requant_path|文本|PENDING||
+|attention.denominator_proxy|b3.row28.attention_denominator_proxy|文本|EVIDENCE_COLLECTED||
+|norm.variance_over|b3.row30.norm_variance_over|文本|EVIDENCE_COLLECTED||
+|norm.variance_under|b3.row30.norm_variance_under|文本|EVIDENCE_COLLECTED||
+|quant.scale_transfer_corruption|b3.row31.scale_transfer_corruption|文本|EVIDENCE_COLLECTED||
+|quant.requant_path|b3.row31.requant_path|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |vision.input_quant|b3.row32.visual_input_quant|视觉|PENDING||
-|quant.rounding_bias|b3.row37.rounding_bias|文本|PENDING||
+|quant.rounding_bias|b3.row37.rounding_bias|文本|EVIDENCE_COLLECTED||
 |comm.allreduce_quant.entry|b3.row38.communication_quant.entry|通信|PENDING||
 |comm.allreduce_quant.native|b3.row38.communication_quant.native|通信|PENDING||
-|matmul.accumulation_range|b3.row39.accumulation_range|文本|PENDING||
-|kv.misdirect.in_block|b3.row40.kv_misdirect.in_block|文本|PENDING||
-|kv.misdirect.cross_block|b3.row40.kv_misdirect.cross_block|文本|PENDING||
-|kv.tail_corruption|b3.row41.kv_tail_corruption|文本|PENDING||
-|weight.bitflip_sign|generic.weight.bitflip_sign|文本|PENDING||
+|matmul.accumulation_range|b3.row39.accumulation_range|文本|EVIDENCE_COLLECTED||
+|kv.misdirect.in_block|b3.row40.kv_misdirect.in_block|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|kv.misdirect.cross_block|b3.row40.kv_misdirect.cross_block|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_GROUP_NO_CHANGE|
+|kv.tail_corruption|b3.row41.kv_tail_corruption|文本|EVIDENCE_COLLECTED||
+|weight.bitflip_sign|generic.weight.bitflip_sign|文本|EVIDENCE_COLLECTED||
 |weight.zero|generic.weight.zero|文本|PENDING||
 |weight.random|generic.weight.random|文本|PENDING||
 |weight.precision|generic.weight.precision|文本|PENDING||

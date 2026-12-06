@@ -47,6 +47,26 @@ def module_metadata(path, module):
                 active_forward=binding_observation(module,'_forward_method'))
 
 
+def quantization_profile(resolver):
+    """Actual method identities, including unquantized and unknown projections.
+
+    Do not infer W8A8 from a model name, INT8 weight, or an outer adapter.
+    The existing resolver retains its per-scheme selection requirements.
+    """
+    rows=[]
+    for path,module in sorted(resolver.modules.items()):
+        outer=stored(module,'quant_method')
+        if outer is None:continue
+        inner=stored(outer,'quant_method')
+        scheme=outer if inner is None else inner
+        rows.append(dict(path=path,outer=class_name(outer),inner=None if inner is None else class_name(inner),
+                         scheme=class_name(scheme),weight=tensor_metadata(stored(module,'weight')),
+                         apply=binding_observation(scheme,'apply'),
+                         type_label=stored(scheme,'quant_type') if isinstance(stored(scheme,'quant_type'),str) else None))
+    return dict(source='actual module quant_method and nested scheme',layers=rows,
+                model_artifact_identity=None,qualification_granted=False)
+
+
 def feature_profile(resolver, *, group=None, ep=None, cp=None):
     rows=[]
     for layer in resolver.layers:
@@ -70,6 +90,7 @@ def feature_profile(resolver, *, group=None, ep=None, cp=None):
     model=resolver.model;config=stored(model,'config');text=stored(config,'text_config',config)
     return dict(schema='dcat.model-features.v1',model_type=class_name(model),
                 layers=rows,vision=stored(model,'visual') is not None,
+                quantization=quantization_profile(resolver),
                 vocabulary=stored(text,'vocab_size'),
                 rope_parameters=stored(text,'rope_parameters'),
                 rope_scaling=stored(text,'rope_scaling'),

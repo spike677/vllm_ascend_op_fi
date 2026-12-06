@@ -1,0 +1,142 @@
+{
+  "schema": "dcat.stack-profile.v1",
+  "version": "030",
+  "origin": "public immutable commits; T1 subset verified",
+  "entries": [
+    {
+      "key": "attention.backend",
+      "path": "vllm_ascend/attention/attention_v1.py",
+      "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "rope.attention",
+      "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "rope.kernel",
+      "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+      "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+      "review_status": "MATCH"
+    },
+    {
+      "key": "quant.dynamic",
+      "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "native.decoder",
+      "path": "vllm/model_executor/models/qwen3_next.py",
+      "sha256": "4fa5112ac2bf7886d41d9e1f6c3da8793620d1ec49c961b31e9609459a6a7f7a",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "native.norm",
+      "path": "vllm_ascend/ops/layernorm.py",
+      "sha256": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "sampling.exponential",
+      "path": "vllm_ascend/sample/sampler.py",
+      "sha256": "867f1770614bb594baf5ecfb858aa4a20dc413cbfbe4f94e06b3786900b581ee",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "gdn.device",
+      "path": "vllm_ascend/device/device_op.py",
+      "sha256": "f4392f346816c85f138d7e033a924c6b628ae684cd4fcd7a6d8818518351b5c9",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "gdn.kernel",
+      "path": "vllm_ascend/ops/triton/fused_gdn_gating.py",
+      "sha256": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+      "review_status": "MATCH"
+    },
+    {
+      "key": "tp.parallel_state",
+      "path": "vllm/distributed/parallel_state.py",
+      "sha256": "d9b10ad56833ebc08a753e1a050ef0989c30d4134021b7b7b00150b7bd01adc6",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "tp.communicator",
+      "path": "vllm/distributed/device_communicators/base_device_communicator.py",
+      "sha256": "4a7670f12ed7c7621b25d476e2687c24ca01f3be183fff4a6a25337596fe506b",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "runner.actual_binding",
+      "path": "vllm_ascend/worker/model_runner_v1.py",
+      "sha256": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "sampler.actual_binding",
+      "path": "vllm/v1/sample/sampler.py",
+      "sha256": "f95805b2c6d06218c724826aa5f881a606e8d0a534a566aee7c85948520dd216",
+      "review_status": "DRIFT"
+    },
+    {
+      "key": "gdn.actual_binding",
+      "path": "vllm_ascend/ops/gdn.py",
+      "sha256": "5e3b0fb0d9fd71bdcf64fdd5f0e182f12041e291b0122b638613ada2f53224ed",
+      "review_status": "DRIFT"
+    }
+  ],
+  "qualification_granted": false,
+  "injection_admission_enabled": false,
+  "public_common_tree_status": "WAIT_FILTERED_INSTALL_MANIFEST_DIGEST",
+  "expected_common_manifests": [
+    {
+      "repository": "vllm",
+      "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+      "tag": "v0.30.0",
+      "count": 2479,
+      "archive_sha256": "5309f930285a26629e3e49a8d022f81c0f99b2490e24fa86dddbd2cd4986dfee",
+      "manifest": "vllm-v0.30.0-python.SHA256SUMS",
+      "manifest_sha256": "99d616d7bff80920fa5a708a63aa8645b100716094f01226e99953c56088db74"
+    },
+    {
+      "repository": "vllm-ascend",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "tag": "v0.30.0",
+      "count": 714,
+      "archive_sha256": "8d3a91782da1120681624a79fdc3c38b93d0a20f13cf88b966e8a47e8437b35a",
+      "manifest": "vllm-ascend-v0.30.0-python.SHA256SUMS",
+      "manifest_sha256": "4cf275c9bc16c14daea0933ee7dcff40a491c48e86eb992e620c2aafdd0332b1"
+    }
+  ],
+  "additional_install_identities": [
+    {
+      "kind": "generated_version_metadata",
+      "paths": [
+        "vllm/_version.py",
+        "vllm_ascend/_build_info.py",
+        "vllm_ascend/_version.py"
+      ],
+      "sha256": null,
+      "status": "UNKNOWN"
+    },
+    {
+      "kind": "build_generated_tbe_python",
+      "count": 52,
+      "path_prefix": "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/dynamic/",
+      "filenames": null,
+      "sha256": null,
+      "build_provenance": null,
+      "status": "UNKNOWN",
+      "candidate_consumers": [
+        "DSA/indexer sparse fusion",
+        "MLA/attention fusion",
+        "MoE/gating and grouped matmul fusion"
+      ],
+      "operator_to_generated_file_join": "WAIT_FILE_LIST_SHA_AND_BUILD_SOURCE",
+      "note": "Public callers do not prove which of the 52 generated files they load; torch_npu MC2 dispatch_v2/combine_v2 is not automatically assigned to this class."
+    }
+  ]
+}

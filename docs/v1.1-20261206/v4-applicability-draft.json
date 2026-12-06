@@ -16,9 +16,15 @@
       "role": "attention输出投影权重/scale",
       "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "weight.sign_corruption",
@@ -32,9 +38,15 @@
       "role": "attention输出投影权重/scale",
       "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "activation.swiglu_precision",
@@ -48,9 +60,14 @@
       "role": "shared/routed专家或普通激活",
       "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "rope.position_clip",
@@ -64,9 +81,14 @@
       "role": "RoPE真实position",
       "reason": "旧4096容量无法合法达到零基4096；扩容后还需RoPE适配，不是模型永久不适用",
       "missing": "R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "projection.input_attenuation",
@@ -80,9 +102,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "mlp.contribution_loss",
@@ -96,9 +124,14 @@
       "role": "shared/routed专家或普通激活",
       "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "quant.saturation",
@@ -112,9 +145,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "quant.batch_scale_crowding",
@@ -128,9 +167,15 @@
       "role": "真实多请求decode帧",
       "reason": "旧max_num_seqs=1不能跨请求共享；扩大容量后仍需专家/普通量化分开审查",
       "missing": "R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "quant.scale_overestimate",
@@ -144,9 +189,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "quant.activation_requant",
@@ -160,9 +211,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "lm_head.vocabulary_collapse",
@@ -176,9 +233,14 @@
       "role": "ParallelLMHead",
       "reason": "TP8持有rank/局部词表与gather消费者、恢复区域，不能沿用TP2",
       "missing": "R1/R2/R3",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "kv.key_quant.int4.token_post",
@@ -192,9 +254,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.key_quant.int4.head_post",
@@ -208,9 +276,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.token_post",
@@ -224,9 +298,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.head_post",
@@ -240,9 +320,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.key_quant.int4.token_pre",
@@ -256,9 +342,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.key_quant.int4.head_pre",
@@ -272,9 +364,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.token_pre",
@@ -288,9 +386,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.head_pre",
@@ -304,9 +408,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "attention.alias_write_loss",
@@ -320,9 +430,14 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "vision.compute_precision",
@@ -340,9 +455,14 @@
       "role": "视觉patch卷积（存在性未知）",
       "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
       "missing": "R2",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "vision.spatial_padding",
@@ -356,9 +476,14 @@
       "role": "视觉patch卷积（存在性未知）",
       "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
       "missing": "R2",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "vision.output_gain",
@@ -372,9 +497,14 @@
       "role": "视觉patch卷积（存在性未知）",
       "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
       "missing": "R2",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "norm.output_gain",
@@ -388,9 +518,14 @@
       "role": "norm返回值",
       "reason": "公开模型有RMSNorm；实装对象/融合分支与下游消费仍待确认，不是可直接开启",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "lm_head.accumulation_precision",
@@ -404,9 +539,14 @@
       "role": "ParallelLMHead",
       "reason": "TP8持有rank/局部词表与gather消费者、恢复区域，不能沿用TP2",
       "missing": "R1/R2/R3",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "projection.input_buffer_swap",
@@ -420,9 +560,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "vision.operand_quant",
@@ -436,9 +582,14 @@
       "role": "视觉patch卷积（存在性未知）",
       "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
       "missing": "R2",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "weight.scale_corruption",
@@ -452,9 +603,15 @@
       "role": "attention输出投影权重/scale",
       "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "rope.position_row_swap",
@@ -468,9 +625,14 @@
       "role": "DSA/MLA旋转输入",
       "reason": "Qwen融合mRoPE与V4实际rotary/indexer链不同",
       "missing": "R1/R2/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "projection.nonfinite",
@@ -484,9 +646,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "sampling.noise_bias",
@@ -500,9 +668,14 @@
       "role": "真实采样器",
       "reason": "与模型角色关联较弱；仍须核0.30采样源码、随机输入、TP8消费者与实测效果",
       "missing": "R1/R3",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "attention.destination_misdirect",
@@ -516,9 +689,14 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "attention.denominator_proxy",
@@ -532,9 +710,14 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "norm.variance_over",
@@ -548,9 +731,14 @@
       "role": "norm返回值",
       "reason": "公开模型有RMSNorm；实装对象/融合分支与下游消费仍待确认，不是可直接开启",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "norm.variance_under",
@@ -564,9 +752,14 @@
       "role": "norm返回值",
       "reason": "公开模型有RMSNorm；实装对象/融合分支与下游消费仍待确认，不是可直接开启",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "quant.scale_transfer_corruption",
@@ -580,9 +773,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "quant.requant_path",
@@ -596,9 +795,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "vision.input_quant",
@@ -612,9 +817,14 @@
       "role": "视觉patch卷积（存在性未知）",
       "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
       "missing": "R2",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "quant.rounding_bias",
@@ -628,9 +838,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "comm.allreduce_quant.entry",
@@ -644,9 +860,14 @@
       "role": "TP collective（不是EP combine）",
       "reason": "TP8实际组/张量/调用序号、入口或Native9.2.1身份待齐；rc1该类别只放行TP2",
       "missing": "R1/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "comm.allreduce_quant.native",
@@ -660,9 +881,14 @@
       "role": "TP collective（不是EP combine）",
       "reason": "TP8实际组/张量/调用序号、入口或Native9.2.1身份待齐；rc1该类别只放行TP2",
       "missing": "R1/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "matmul.accumulation_range",
@@ -676,9 +902,15 @@
       "role": "量化投影/算子输入输出",
       "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
       "missing": "R1/R2/R3/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "kv.misdirect.in_block",
@@ -692,9 +924,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.misdirect.cross_block",
@@ -708,9 +946,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.tail_corruption",
@@ -724,9 +968,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "weight.bitflip_sign",
@@ -738,9 +988,15 @@
       "role": "attention输出投影权重/scale",
       "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "weight.zero",
@@ -752,9 +1008,15 @@
       "role": "attention输出投影权重/scale",
       "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "weight.random",
@@ -766,9 +1028,15 @@
       "role": "attention输出投影权重/scale",
       "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "weight.precision",
@@ -780,9 +1048,15 @@
       "role": "attention输出投影权重/scale",
       "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "pending_quantization": "T10 actual inner scheme, dtype/scale and local partition"
     },
     {
       "public_name": "activation.bitflip_sign",
@@ -794,9 +1068,14 @@
       "role": "shared/routed专家或普通激活",
       "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "activation.bitflip_exponent",
@@ -808,9 +1087,14 @@
       "role": "shared/routed专家或普通激活",
       "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "activation.zero",
@@ -822,9 +1106,14 @@
       "role": "shared/routed专家或普通激活",
       "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "activation.nan",
@@ -836,9 +1125,14 @@
       "role": "shared/routed专家或普通激活",
       "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "activation.inf",
@@ -850,9 +1144,14 @@
       "role": "shared/routed专家或普通激活",
       "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "activation.random",
@@ -864,9 +1163,14 @@
       "role": "shared/routed专家或普通激活",
       "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "activation.precision",
@@ -878,9 +1182,14 @@
       "role": "shared/routed专家或普通激活",
       "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
       "missing": "R1/R2/R4",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "kv.bitflip_sign",
@@ -892,9 +1201,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.bitflip_exponent",
@@ -906,9 +1221,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.zero",
@@ -920,9 +1241,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.nan",
@@ -934,9 +1261,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.random",
@@ -948,9 +1281,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "kv.precision",
@@ -962,9 +1301,15 @@
       "role": "稀疏/压缩attention与cache",
       "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
       "missing": "R1/R2/R3/R5",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ],
+      "cache_contract": "T5 role/shape observed; actual writer/reader/page generation not proved"
     },
     {
       "public_name": "logits.nan",
@@ -976,9 +1321,14 @@
       "role": "logits→采样",
       "reason": "角色候选存在；TP8词表/采样join及实装源未证，rc1词表类别不放行TP8",
       "missing": "R1/R2/R3",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "logits.inf",
@@ -990,9 +1340,14 @@
       "role": "logits→采样",
       "reason": "角色候选存在；TP8词表/采样join及实装源未证，rc1词表类别不放行TP8",
       "missing": "R1/R2/R3",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     },
     {
       "public_name": "logits.random",
@@ -1004,9 +1359,23 @@
       "role": "logits→采样",
       "reason": "角色候选存在；TP8词表/采样join及实装源未证，rc1词表类别不放行TP8",
       "missing": "R1/R2/R3",
-      "evidence_status": "未经现场证实",
+      "evidence_status": "结构已有T5文字证据；该配方注入与消费未验证",
       "injection_enabled": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "field_evidence_sources": [
+        "T0",
+        "T1",
+        "T5"
+      ]
     }
-  ]
+  ],
+  "t0_t7_sha256": "ce8e493abd30cdf90416d19739fa7aa4d2668f7e2032dc38e2aafe641575f836",
+  "source_review": "public030/public-stack-review.json",
+  "correction_evidence": {
+    "path": "D:\\CodexArchives\\20261206\\黄区87_0.30重点源码公开tag对照与S13_B5证据更正.md",
+    "sha256": "27d1e680fc6208432fefb08d193bf99f7cba4f943ce5c7390e431439d10f86d5"
+  },
+  "mc2_internal_shape": null,
+  "old_48_row_claim": "WITHDRAWN",
+  "padding_rule": null
 }

@@ -1,0 +1,52 @@
+{
+  "schema": "dcat.qwen030.field-profile.v1",
+  "evidence": [
+    "T2",
+    "T3",
+    "T4",
+    {
+      "path": "D:\\CodexArchives\\20261206\\黄区87_0.30重点源码公开tag对照与S13_B5证据更正.md",
+      "sha256": "27d1e680fc6208432fefb08d193bf99f7cba4f943ce5c7390e431439d10f86d5"
+    }
+  ],
+  "tp4": {
+    "kv_heads": {
+      "value": 1,
+      "status": "OBSERVED",
+      "cache_shape": [
+        20111,
+        128,
+        1,
+        256
+      ]
+    },
+    "q_heads": {
+      "value": 6,
+      "status": "INFERRED_FROM_LOCAL_WIDTH",
+      "o_proj_input": 1536,
+      "head_dim": 256
+    },
+    "linear_key_heads": {
+      "value": 4,
+      "status": "INFERRED"
+    },
+    "linear_value_heads": {
+      "value": 12,
+      "status": "INFERRED"
+    },
+    "vocabulary_range": null
+  },
+  "quantization": {
+    "observed_unquantized": [
+      "linear_attn.in_proj_ba",
+      "linear_attn.out_proj",
+      "linear_attn.conv1d"
+    ],
+    "actual_inner_schemes": null,
+    "model_artifact_identity": null,
+    "cause": "WAIT_T9",
+    "selection": "actual inner scheme required; no W8A8 model-name assumption"
+  },
+  "injection_enabled": false,
+  "qualification_granted": false
+}

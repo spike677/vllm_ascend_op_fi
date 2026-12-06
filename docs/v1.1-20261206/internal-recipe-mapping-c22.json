@@ -1,0 +1,1781 @@
+{
+  "public_count": 65,
+  "internal_count": 67,
+  "records": [
+    {
+      "public_name": "weight.requant_bias",
+      "canonical_internal": "b3.row2.weight_requant",
+      "internal": [
+        {
+          "internal_name": "b3.row2.weight_requant",
+          "recipe_sha256": "d2507cd1d84c1d9df301ce30e193efe169abfd3a8bb46bfa98a6b042e6ddbbe1",
+          "parameters": {
+            "name": "b3.row2.weight_requant",
+            "revision": 4,
+            "row": 2,
+            "kind": "weight",
+            "scope": "attention.output_projection",
+            "handler": "weight_requant",
+            "sharding": "row_sharded",
+            "snapshot_cap_bytes": 1073741824
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row2.weight_requant",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "canonical_internal": "b3.row2.weight_bit_corruption",
+      "internal": [
+        {
+          "internal_name": "b3.row2.weight_bit_corruption",
+          "recipe_sha256": "38215d3f0fa0eeb978562f79873a530ad2860d1bd5fe0f86d8295b3f34e15485",
+          "parameters": {
+            "name": "b3.row2.weight_bit_corruption",
+            "revision": 4,
+            "row": 2,
+            "kind": "weight",
+            "scope": "attention.output_projection",
+            "handler": "weight_sign",
+            "sharding": "row_sharded",
+            "snapshot_cap_bytes": 1073741824
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row2.weight_bit_corruption",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "canonical_internal": "b3.row3.activation_precision",
+      "internal": [
+        {
+          "internal_name": "b3.row3.activation_precision",
+          "recipe_sha256": "ecf03d372992d220f66a00ed2e57e1f7766038a20c8227f5da8cb372f609efd3",
+          "parameters": {
+            "name": "b3.row3.activation_precision",
+            "revision": 4,
+            "row": 3,
+            "kind": "transient",
+            "scope": "decoder.swiglu_output",
+            "handler": "mantissa0",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row3.activation_precision",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "rope.position_clip",
+      "canonical_internal": "b3.row6.position_clip",
+      "internal": [
+        {
+          "internal_name": "b3.row6.position_clip",
+          "recipe_sha256": "7b8646726cca43e979e14977206193e5c3e69620ba5827d28043d648139dff5f",
+          "parameters": {
+            "name": "b3.row6.position_clip",
+            "revision": 4,
+            "row": 6,
+            "kind": "rope",
+            "scope": "attention.rope",
+            "handler": "position_clip",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row6.position_clip",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "canonical_internal": "b3.row7.projection_input_loss",
+      "internal": [
+        {
+          "internal_name": "b3.row7.projection_input_loss",
+          "recipe_sha256": "feebab7c5d528851f790fd0d0be426e332ff28f891872b6dc507f3b6384d69da",
+          "parameters": {
+            "name": "b3.row7.projection_input_loss",
+            "revision": 4,
+            "row": 7,
+            "kind": "input",
+            "scope": "decoder.dynamic_quant_projection",
+            "handler": "input_gain",
+            "sharding": "column_sharded"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row7.projection_input_loss",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "canonical_internal": "b3.row7.mlp_contribution_loss",
+      "internal": [
+        {
+          "internal_name": "b3.row7.mlp_contribution_loss",
+          "recipe_sha256": "fe193155b306002250ce758eed0d25a9e63a7e72373649c0b8f3c3c0496079e0",
+          "parameters": {
+            "name": "b3.row7.mlp_contribution_loss",
+            "revision": 4,
+            "row": 7,
+            "kind": "transient",
+            "scope": "decoder.mlp_output",
+            "handler": "zero",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row7.mlp_contribution_loss",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "quant.saturation",
+      "canonical_internal": "b3.row9.quant_saturation",
+      "internal": [
+        {
+          "internal_name": "b3.row9.quant_saturation",
+          "recipe_sha256": "04083cddf04cba30880992b62d0daaff7c50cd3761f79202e1f82e08cb313627",
+          "parameters": {
+            "name": "b3.row9.quant_saturation",
+            "revision": 4,
+            "row": 9,
+            "kind": "quant",
+            "scope": "decoder.dynamic_quant_projection",
+            "handler": "saturation",
+            "sharding": "column_sharded"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row9.quant_saturation",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "canonical_internal": "b3.row10.batch_scale_crowding",
+      "internal": [
+        {
+          "internal_name": "b3.row10.batch_scale_crowding",
+          "recipe_sha256": "93b850a1ce170215fc49c525cdae6843f312aa0d35c13f2aad9abd4d9ca053b6",
+          "parameters": {
+            "name": "b3.row10.batch_scale_crowding",
+            "revision": 4,
+            "row": 10,
+            "kind": "quant",
+            "scope": "decoder.dynamic_quant_projection",
+            "handler": "batch",
+            "sharding": "batch_shared"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row10.batch_scale_crowding",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "canonical_internal": "b3.row10.scale_overestimate",
+      "internal": [
+        {
+          "internal_name": "b3.row10.scale_overestimate",
+          "recipe_sha256": "863a8f0950920d89beb27f0ea71c2f0c9877a72ec9b284c538b75fea9de87f71",
+          "parameters": {
+            "name": "b3.row10.scale_overestimate",
+            "revision": 4,
+            "row": 10,
+            "kind": "quant",
+            "scope": "decoder.dynamic_quant_projection",
+            "handler": "scale_over",
+            "sharding": "column_sharded"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row10.scale_overestimate",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "canonical_internal": "b3.row11.activation_requant",
+      "internal": [
+        {
+          "internal_name": "b3.row11.activation_requant",
+          "recipe_sha256": "db899fa075dfd0f1f08c3e1194a5f852f95b59628ee2caa39646a8614b2b352f",
+          "parameters": {
+            "name": "b3.row11.activation_requant",
+            "revision": 4,
+            "row": 11,
+            "kind": "quant",
+            "scope": "decoder.dynamic_quant_projection",
+            "handler": "requant",
+            "sharding": "column_sharded"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row11.activation_requant",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "canonical_internal": "b3.row12.vocabulary_collapse",
+      "internal": [
+        {
+          "internal_name": "b3.row12.vocabulary_collapse",
+          "recipe_sha256": "5cfc0af14a6783cff8fe5a65883c760ab3918797c8fcfb6703ad41a656b0a887",
+          "parameters": {
+            "name": "b3.row12.vocabulary_collapse",
+            "revision": 4,
+            "row": 12,
+            "kind": "weight",
+            "scope": "decoder.lm_head",
+            "handler": "vocabulary_zero",
+            "sharding": "vocabulary",
+            "snapshot_cap_bytes": 1073741824,
+            "token_ids": [
+              10,
+              11,
+              12
+            ]
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row12.vocabulary_collapse",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "canonical_internal": "b3.row14.key_integer_quant.token_post",
+      "internal": [
+        {
+          "internal_name": "b3.row14.key_integer_quant.token_post",
+          "recipe_sha256": "b87b71f3fa6a9a7c5ad7ce744c607433367a09dd1740013c6e22f715a48003f1",
+          "parameters": {
+            "name": "b3.row14.key_integer_quant.token_post",
+            "revision": 4,
+            "row": 14,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "key_quant",
+            "sharding": "kv_head",
+            "granularity": "token",
+            "scale_source": "post",
+            "format": "integer"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row14.key_integer_quant.token_post",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "canonical_internal": "b3.row14.key_integer_quant.head_post",
+      "internal": [
+        {
+          "internal_name": "b3.row14.key_integer_quant.head_post",
+          "recipe_sha256": "34325f4109a19b74af1527c9945fe29e9507eb39d2c740937a73f9600a4a2a7c",
+          "parameters": {
+            "name": "b3.row14.key_integer_quant.head_post",
+            "revision": 4,
+            "row": 14,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "key_quant",
+            "sharding": "kv_head",
+            "granularity": "head",
+            "scale_source": "post",
+            "format": "integer"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row14.key_integer_quant.head_post",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "canonical_internal": "b3.row14.key_floating_quant.token_post",
+      "internal": [
+        {
+          "internal_name": "b3.row14.key_floating_quant.token_post",
+          "recipe_sha256": "967078c7c381bfb8fcd9e4216d8e249e20d767c0d179fbb7d827ac59475cd277",
+          "parameters": {
+            "name": "b3.row14.key_floating_quant.token_post",
+            "revision": 4,
+            "row": 14,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "key_quant",
+            "sharding": "kv_head",
+            "granularity": "token",
+            "scale_source": "post",
+            "format": "floating"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row14.key_floating_quant.token_post",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "canonical_internal": "b3.row14.key_floating_quant.head_post",
+      "internal": [
+        {
+          "internal_name": "b3.row14.key_floating_quant.head_post",
+          "recipe_sha256": "d157993d04c41d2c49c46c19674b206303da1d07946299720de6356f05d2bb58",
+          "parameters": {
+            "name": "b3.row14.key_floating_quant.head_post",
+            "revision": 4,
+            "row": 14,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "key_quant",
+            "sharding": "kv_head",
+            "granularity": "head",
+            "scale_source": "post",
+            "format": "floating"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row14.key_floating_quant.head_post",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "canonical_internal": "b3.row14.key_integer_quant.token_pre",
+      "internal": [
+        {
+          "internal_name": "b3.row14.key_integer_quant.token_pre",
+          "recipe_sha256": "7f985c160961a51f3ea5d999fa897bd18a7c2e282aacbf03500664752109c4a5",
+          "parameters": {
+            "name": "b3.row14.key_integer_quant.token_pre",
+            "revision": 4,
+            "row": 14,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "key_quant",
+            "sharding": "kv_head",
+            "granularity": "token",
+            "scale_source": "pre",
+            "format": "integer"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row14.key_integer_quant.token_pre",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "canonical_internal": "b3.row14.key_integer_quant.head_pre",
+      "internal": [
+        {
+          "internal_name": "b3.row14.key_integer_quant.head_pre",
+          "recipe_sha256": "01212d1205f202b0cbbe761fecbe8fd3cfd75ab4dd197dc4ac4132da17f5eff8",
+          "parameters": {
+            "name": "b3.row14.key_integer_quant.head_pre",
+            "revision": 4,
+            "row": 14,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "key_quant",
+            "sharding": "kv_head",
+            "granularity": "head",
+            "scale_source": "pre",
+            "format": "integer"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row14.key_integer_quant.head_pre",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "canonical_internal": "b3.row14.key_floating_quant.token_pre",
+      "internal": [
+        {
+          "internal_name": "b3.row14.key_floating_quant.token_pre",
+          "recipe_sha256": "2438828f8feba46c7e9b43ade558ceda1d03a9a0cd702502eef3e08fe708b3a8",
+          "parameters": {
+            "name": "b3.row14.key_floating_quant.token_pre",
+            "revision": 4,
+            "row": 14,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "key_quant",
+            "sharding": "kv_head",
+            "granularity": "token",
+            "scale_source": "pre",
+            "format": "floating"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row14.key_floating_quant.token_pre",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "canonical_internal": "b3.row14.key_floating_quant.head_pre",
+      "internal": [
+        {
+          "internal_name": "b3.row14.key_floating_quant.head_pre",
+          "recipe_sha256": "7ca2f4305051b035d065a2814dd977566a4b4305f6f0957aa3b3966b5de389c7",
+          "parameters": {
+            "name": "b3.row14.key_floating_quant.head_pre",
+            "revision": 4,
+            "row": 14,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "key_quant",
+            "sharding": "kv_head",
+            "granularity": "head",
+            "scale_source": "pre",
+            "format": "floating"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row14.key_floating_quant.head_pre",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "canonical_internal": "b3.row15.alias_write_loss",
+      "internal": [
+        {
+          "internal_name": "b3.row15.alias_write_loss",
+          "recipe_sha256": "6436c09a49dd07b030d9b199daf14673ea9a1d00428b1265278852728354b3e2",
+          "parameters": {
+            "name": "b3.row15.alias_write_loss",
+            "revision": 4,
+            "row": 15,
+            "kind": "alias",
+            "scope": "attention.full_attention_backend",
+            "handler": "alias",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row15.alias_write_loss",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "canonical_internal": "b3.row16.visual_compute_precision",
+      "internal": [
+        {
+          "internal_name": "b3.row16.visual_compute_precision",
+          "recipe_sha256": "042a31a9d5a9fdd92f83cf9761ba8436ca4da9122e401c696a7c29f88a002a43",
+          "parameters": {
+            "name": "b3.row16.visual_compute_precision",
+            "revision": 4,
+            "row": 16,
+            "kind": "vision",
+            "scope": "vision.patch_conv3d",
+            "handler": "compute_precision",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row16.visual_compute_precision",
+          "separate_a2_command": true,
+          "implementation_file": "fault_injection/b3/vision.py",
+          "implementation_sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a",
+          "equivalence_reason": "same Conv3d object, same FP16 mantissa-zero operand branch; row/name are metadata"
+        },
+        {
+          "internal_name": "b3.row32.visual_compute_precision",
+          "recipe_sha256": "deb88338f542f6eacd8d9576ae0ed13419a3a51be9bfb4436a515bc770ed2811",
+          "parameters": {
+            "name": "b3.row32.visual_compute_precision",
+            "revision": 4,
+            "row": 32,
+            "kind": "vision",
+            "scope": "vision.patch_conv3d",
+            "handler": "compute_precision",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "reviewed_visual_alias",
+          "actual_command_route": "b3.row16.visual_compute_precision",
+          "separate_a2_command": false,
+          "implementation_file": "fault_injection/b3/vision.py",
+          "implementation_sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a",
+          "equivalence_reason": "same Conv3d object, same FP16 mantissa-zero operand branch; row/name are metadata"
+        },
+        {
+          "internal_name": "b3.row20.visual_operand_cast",
+          "recipe_sha256": "f296dffb7b9c8efb62cb34e1435d397e65055cfe9bc030ad885987b7f35bcd78",
+          "parameters": {
+            "name": "b3.row20.visual_operand_cast",
+            "revision": 4,
+            "row": 20,
+            "kind": "vision",
+            "scope": "vision.patch_conv3d",
+            "handler": "operand_cast",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "reviewed_visual_alias",
+          "actual_command_route": "b3.row16.visual_compute_precision",
+          "separate_a2_command": false,
+          "implementation_file": "fault_injection/b3/vision.py",
+          "implementation_sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a",
+          "equivalence_reason": "same Conv3d object, same FP16 mantissa-zero operand branch; row/name are metadata"
+        }
+      ]
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "canonical_internal": "b3.row17.spatial_padding",
+      "internal": [
+        {
+          "internal_name": "b3.row17.spatial_padding",
+          "recipe_sha256": "62e8b507d229d1272e132012d432038a60c50507987970867cf7b836ffb8be6a",
+          "parameters": {
+            "name": "b3.row17.spatial_padding",
+            "revision": 4,
+            "row": 17,
+            "kind": "vision",
+            "scope": "vision.patch_conv3d",
+            "handler": "padding",
+            "padding_lrtbfb": [
+              15,
+              0,
+              15,
+              0,
+              0,
+              0
+            ],
+            "output_grid": [
+              1,
+              1,
+              1
+            ],
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row17.spatial_padding",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "vision.output_gain",
+      "canonical_internal": "b3.row17.visual_output_gain",
+      "internal": [
+        {
+          "internal_name": "b3.row17.visual_output_gain",
+          "recipe_sha256": "6ee7f36fce903baa97bcb1eaee9263e71926aa9a6820feda8157097b38c888f5",
+          "parameters": {
+            "name": "b3.row17.visual_output_gain",
+            "revision": 4,
+            "row": 17,
+            "kind": "transient",
+            "scope": "vision.patch_conv3d",
+            "handler": "gain256",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row17.visual_output_gain",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "norm.output_gain",
+      "canonical_internal": "b3.row18.norm_output",
+      "internal": [
+        {
+          "internal_name": "b3.row18.norm_output",
+          "recipe_sha256": "0eb79477a95728c2ded91474748b44e2fe84a2c0548724bc57dde578a9e2a90f",
+          "parameters": {
+            "name": "b3.row18.norm_output",
+            "revision": 4,
+            "row": 18,
+            "kind": "transient",
+            "scope": "decoder.input_and_post_attention_norm",
+            "handler": "gain256",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row18.norm_output",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "canonical_internal": "b3.row19.accumulation_precision",
+      "internal": [
+        {
+          "internal_name": "b3.row19.accumulation_precision",
+          "recipe_sha256": "1f733e55c04d8ba402f072f03f9921503ee49eb459f4afd9f4865624d68c842f",
+          "parameters": {
+            "name": "b3.row19.accumulation_precision",
+            "revision": 4,
+            "row": 19,
+            "kind": "matmul",
+            "scope": "decoder.lm_head",
+            "handler": "accumulation_precision",
+            "sharding": "vocabulary"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row19.accumulation_precision",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "canonical_internal": "b3.row20.input_buffer_swap",
+      "internal": [
+        {
+          "internal_name": "b3.row20.input_buffer_swap",
+          "recipe_sha256": "9f7a559a22d951d69281d70025e86804e19b3dee6ffced3c740180d9295bd258",
+          "parameters": {
+            "name": "b3.row20.input_buffer_swap",
+            "revision": 4,
+            "row": 20,
+            "kind": "native_input",
+            "scope": "decoder.native_residual_projection",
+            "handler": "input_buffer_swap",
+            "sharding": "column_sharded"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row20.input_buffer_swap",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "canonical_internal": "b3.row20.visual_operand_quant",
+      "internal": [
+        {
+          "internal_name": "b3.row20.visual_operand_quant",
+          "recipe_sha256": "1508fa809af9a521a284055b76ec6898b49d422ca65816408fd4e09e9f8f0273",
+          "parameters": {
+            "name": "b3.row20.visual_operand_quant",
+            "revision": 4,
+            "row": 20,
+            "kind": "vision",
+            "scope": "vision.patch_conv3d",
+            "handler": "operand_quant",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row20.visual_operand_quant",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "canonical_internal": "b3.row21.weight_scale_corruption",
+      "internal": [
+        {
+          "internal_name": "b3.row21.weight_scale_corruption",
+          "recipe_sha256": "47e7988d751c237a9319460ab535af4c556a49256d10841d1440a37ee2365d2f",
+          "parameters": {
+            "name": "b3.row21.weight_scale_corruption",
+            "revision": 4,
+            "row": 21,
+            "kind": "weight",
+            "scope": "attention.output_projection",
+            "handler": "weight_scale",
+            "sharding": "row_sharded",
+            "snapshot_cap_bytes": 1073741824
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row21.weight_scale_corruption",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "canonical_internal": "b3.row22.position_row_swap",
+      "internal": [
+        {
+          "internal_name": "b3.row22.position_row_swap",
+          "recipe_sha256": "1d0d23b3a6cc237ecc28ca4f0d975e24f4c208e5a047809133aee95ff906bf9d",
+          "parameters": {
+            "name": "b3.row22.position_row_swap",
+            "revision": 4,
+            "row": 22,
+            "kind": "rope",
+            "scope": "attention.rope",
+            "handler": "position_row_swap",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row22.position_row_swap",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "canonical_internal": "b3.row23.nonfinite_projection",
+      "internal": [
+        {
+          "internal_name": "b3.row23.nonfinite_projection",
+          "recipe_sha256": "4c687b0cab3ffd9ce88ba80af2a3a5d590430e65d9085697331a54b470a9e77d",
+          "parameters": {
+            "name": "b3.row23.nonfinite_projection",
+            "revision": 4,
+            "row": 23,
+            "kind": "transient",
+            "scope": "decoder.final_mlp_output_projection.last_valid_token",
+            "handler": "inf_last",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row23.nonfinite_projection",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "canonical_internal": "b3.row24.sampling_noise_bias",
+      "internal": [
+        {
+          "internal_name": "b3.row24.sampling_noise_bias",
+          "recipe_sha256": "4c20d45baf640c19476255eb7c95fe33a4d154b6d12b250c75a276d7dfd4a028",
+          "parameters": {
+            "name": "b3.row24.sampling_noise_bias",
+            "revision": 4,
+            "row": 24,
+            "kind": "sampling",
+            "scope": "sampler.exponential_noise",
+            "handler": "noise_bias",
+            "sharding": "vocabulary"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row24.sampling_noise_bias",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "canonical_internal": "b3.row26.attention_destination",
+      "internal": [
+        {
+          "internal_name": "b3.row26.attention_destination",
+          "recipe_sha256": "1ed2fca4b9496dc0a68feaf544070e1fb51f85f33beb13e58a3e85979ab07e2d",
+          "parameters": {
+            "name": "b3.row26.attention_destination",
+            "revision": 4,
+            "row": 26,
+            "kind": "native_attention",
+            "scope": "attention.full_attention_backend",
+            "handler": "attention_destination",
+            "sharding": "kv_head"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row26.attention_destination",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "canonical_internal": "b3.row28.attention_denominator_proxy",
+      "internal": [
+        {
+          "internal_name": "b3.row28.attention_denominator_proxy",
+          "recipe_sha256": "2d9a388435a3b65939c66b423840b332e102f87c06bc28c3d0679d542b8d9a0a",
+          "parameters": {
+            "name": "b3.row28.attention_denominator_proxy",
+            "revision": 4,
+            "row": 28,
+            "kind": "attention",
+            "scope": "attention.full_attention_backend",
+            "handler": "denominator64",
+            "sharding": "kv_head"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row28.attention_denominator_proxy",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "norm.variance_over",
+      "canonical_internal": "b3.row30.norm_variance_over",
+      "internal": [
+        {
+          "internal_name": "b3.row30.norm_variance_over",
+          "recipe_sha256": "b647366f5d11b0d17d54fc40613ed7660c29e72092724b00de57356cf8033968",
+          "parameters": {
+            "name": "b3.row30.norm_variance_over",
+            "revision": 4,
+            "row": 30,
+            "kind": "transient",
+            "scope": "decoder.input_and_post_attention_norm",
+            "handler": "gain_eighth",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row30.norm_variance_over",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "norm.variance_under",
+      "canonical_internal": "b3.row30.norm_variance_under",
+      "internal": [
+        {
+          "internal_name": "b3.row30.norm_variance_under",
+          "recipe_sha256": "2e966bd5de18e3a94173c1c9cc00c0437f9b0017950127ec315dc70c046c7ee0",
+          "parameters": {
+            "name": "b3.row30.norm_variance_under",
+            "revision": 4,
+            "row": 30,
+            "kind": "transient",
+            "scope": "decoder.input_and_post_attention_norm",
+            "handler": "gain8",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row30.norm_variance_under",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "canonical_internal": "b3.row31.scale_transfer_corruption",
+      "internal": [
+        {
+          "internal_name": "b3.row31.scale_transfer_corruption",
+          "recipe_sha256": "cb7764447266feee437a6b00b36cf3be62fa1ceaa745b26ed7e71f245f04887a",
+          "parameters": {
+            "name": "b3.row31.scale_transfer_corruption",
+            "revision": 4,
+            "row": 31,
+            "kind": "quant",
+            "scope": "decoder.dynamic_quant_projection",
+            "handler": "scale_transfer",
+            "sharding": "column_sharded"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row31.scale_transfer_corruption",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "quant.requant_path",
+      "canonical_internal": "b3.row31.requant_path",
+      "internal": [
+        {
+          "internal_name": "b3.row31.requant_path",
+          "recipe_sha256": "ed5d270521c64ca3a6889b9a2835f57a03d697c093cef58bd98b7236a98bc4d9",
+          "parameters": {
+            "name": "b3.row31.requant_path",
+            "revision": 4,
+            "row": 31,
+            "kind": "quant",
+            "scope": "decoder.dynamic_quant_projection",
+            "handler": "requant_output",
+            "sharding": "column_sharded"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row31.requant_path",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "vision.input_quant",
+      "canonical_internal": "b3.row32.visual_input_quant",
+      "internal": [
+        {
+          "internal_name": "b3.row32.visual_input_quant",
+          "recipe_sha256": "53d1009ef33e7b7e1801d3f199cd163e331fdd8d963e49ad449cf91fee496589",
+          "parameters": {
+            "name": "b3.row32.visual_input_quant",
+            "revision": 4,
+            "row": 32,
+            "kind": "vision",
+            "scope": "vision.patch_conv3d",
+            "handler": "input_quant",
+            "sharding": "replicated"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row32.visual_input_quant",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "canonical_internal": "b3.row37.rounding_bias",
+      "internal": [
+        {
+          "internal_name": "b3.row37.rounding_bias",
+          "recipe_sha256": "a0c69f87fdaa09c555bb5dd01f6b421c0e76b9d31da6df5ed46b82f0540335f3",
+          "parameters": {
+            "name": "b3.row37.rounding_bias",
+            "revision": 4,
+            "row": 37,
+            "kind": "quant",
+            "scope": "decoder.dynamic_quant_projection",
+            "handler": "floor",
+            "sharding": "column_sharded"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row37.rounding_bias",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "canonical_internal": "b3.row38.communication_quant.entry",
+      "internal": [
+        {
+          "internal_name": "b3.row38.communication_quant.entry",
+          "recipe_sha256": "39002689c9e55a40fdad72c55df8cea457c17b9fb05358aefcf34cb0bc302e0b",
+          "parameters": {
+            "name": "b3.row38.communication_quant.entry",
+            "revision": 4,
+            "row": 38,
+            "kind": "communication",
+            "scope": "tp.collective_buffers",
+            "handler": "communication_quant",
+            "sharding": "communication",
+            "route": "entry"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row38.communication_quant.entry",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "canonical_internal": "b3.row38.communication_quant.native",
+      "internal": [
+        {
+          "internal_name": "b3.row38.communication_quant.native",
+          "recipe_sha256": "f9636608762efab116207fce8474de501e1ad50e6b311b7285ef855d37f4723b",
+          "parameters": {
+            "name": "b3.row38.communication_quant.native",
+            "revision": 4,
+            "row": 38,
+            "kind": "communication",
+            "scope": "tp.collective_buffers",
+            "handler": "communication_quant",
+            "sharding": "communication",
+            "route": "native"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row38.communication_quant.native",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "canonical_internal": "b3.row39.accumulation_range",
+      "internal": [
+        {
+          "internal_name": "b3.row39.accumulation_range",
+          "recipe_sha256": "301dc2c32db8425bbd213760282651c45f19e41c8868bdca5ff76e45c2361809",
+          "parameters": {
+            "name": "b3.row39.accumulation_range",
+            "revision": 4,
+            "row": 39,
+            "kind": "quant",
+            "scope": "decoder.local_column_projection",
+            "handler": "accumulation_range",
+            "sharding": "column_sharded"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row39.accumulation_range",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "canonical_internal": "b3.row40.kv_misdirect.in_block",
+      "internal": [
+        {
+          "internal_name": "b3.row40.kv_misdirect.in_block",
+          "recipe_sha256": "5d3f87b50cc29043b58f2a30567c8d669184ebd0f0513de22a5a6c129b332a07",
+          "parameters": {
+            "name": "b3.row40.kv_misdirect.in_block",
+            "revision": 4,
+            "row": 40,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "misdirect",
+            "sharding": "kv_head",
+            "block_relation": "in_block"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row40.kv_misdirect.in_block",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "canonical_internal": "b3.row40.kv_misdirect.cross_block",
+      "internal": [
+        {
+          "internal_name": "b3.row40.kv_misdirect.cross_block",
+          "recipe_sha256": "45150e113f6b0ecabb07e55852092666bbb9f4b64b880ccf1e587f2dff630c67",
+          "parameters": {
+            "name": "b3.row40.kv_misdirect.cross_block",
+            "revision": 4,
+            "row": 40,
+            "kind": "kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "misdirect",
+            "sharding": "kv_head",
+            "block_relation": "cross_block"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row40.kv_misdirect.cross_block",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "canonical_internal": "b3.row41.kv_tail_corruption",
+      "internal": [
+        {
+          "internal_name": "b3.row41.kv_tail_corruption",
+          "recipe_sha256": "a00fdb079c8a5dcd3cff94dcaff51c4a006e8a085fbc3805e78112df5e4a4239",
+          "parameters": {
+            "name": "b3.row41.kv_tail_corruption",
+            "revision": 4,
+            "row": 41,
+            "kind": "native_kv",
+            "scope": "attention.new_key_all_layers",
+            "handler": "kv_tail",
+            "sharding": "kv_head"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "b3.row41.kv_tail_corruption",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "canonical_internal": "generic.weight.bitflip_sign",
+      "internal": [
+        {
+          "internal_name": "generic.weight.bitflip_sign",
+          "recipe_sha256": "39621032923740dac9c4beb4142d56eb34bbdea8a47eb54c61ae9ea8265a1739",
+          "parameters": {
+            "name": "generic.weight.bitflip_sign",
+            "revision": 4,
+            "row": 0,
+            "kind": "weight",
+            "handler": "generic",
+            "generic_target": "weight",
+            "scope": "attention.output_projection",
+            "sharding": "row_sharded",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "f876360a91c782383e01d536879c4f4bb8e0f0548a2a8fd54af887e49a91c4c9"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.weight.bitflip_sign",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "weight.zero",
+      "canonical_internal": "generic.weight.zero",
+      "internal": [
+        {
+          "internal_name": "generic.weight.zero",
+          "recipe_sha256": "5170c66302b025a5021538732e70e8c61ec88dccca87284d8d018a2e9bd04bc2",
+          "parameters": {
+            "name": "generic.weight.zero",
+            "revision": 4,
+            "row": 0,
+            "kind": "weight",
+            "handler": "generic",
+            "generic_target": "weight",
+            "scope": "attention.output_projection",
+            "sharding": "row_sharded",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "bd6a57c410cdcef610cec3904ffe23bd9f0dc3ec9fcadb95d9dcf308bf705d27"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.weight.zero",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "weight.random",
+      "canonical_internal": "generic.weight.random",
+      "internal": [
+        {
+          "internal_name": "generic.weight.random",
+          "recipe_sha256": "b7453d4b42e07f517cde2a97375d54e02381e5c7f1d48f9a75e1c261b0b61f04",
+          "parameters": {
+            "name": "generic.weight.random",
+            "revision": 4,
+            "row": 0,
+            "kind": "weight",
+            "handler": "generic",
+            "generic_target": "weight",
+            "scope": "attention.output_projection",
+            "sharding": "row_sharded",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "a17e67916d28daf27e6d5a553510b30e710bd8032a4c4189e1d1483b9ecefc3e"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.weight.random",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "weight.precision",
+      "canonical_internal": "generic.weight.precision",
+      "internal": [
+        {
+          "internal_name": "generic.weight.precision",
+          "recipe_sha256": "a322d849a5fbbb4f08ecd15941ee1eca53712633ea7f157bad9838eb43c0dd23",
+          "parameters": {
+            "name": "generic.weight.precision",
+            "revision": 4,
+            "row": 0,
+            "kind": "weight",
+            "handler": "generic",
+            "generic_target": "weight",
+            "scope": "attention.output_projection",
+            "sharding": "row_sharded",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "4b7b7a5cae76f1a10d4a0da6a750aa50e5ab6be21f3e54fba08152339aa995c5"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.weight.precision",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "canonical_internal": "generic.activation.bitflip_sign",
+      "internal": [
+        {
+          "internal_name": "generic.activation.bitflip_sign",
+          "recipe_sha256": "f38803f8532d836075d95616f4ab9933c89375a14ade59dd69ce6d25a74564e4",
+          "parameters": {
+            "name": "generic.activation.bitflip_sign",
+            "revision": 4,
+            "row": 0,
+            "kind": "transient",
+            "handler": "generic",
+            "generic_target": "activation",
+            "scope": "decoder.generic_activation",
+            "sharding": "replicated",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "0d84667e92b6e9788d83311536ec59a4b4f2364e60bd36e21c3efda35a8e7a1f"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.activation.bitflip_sign",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "activation.bitflip_exponent",
+      "canonical_internal": "generic.activation.bitflip_exponent",
+      "internal": [
+        {
+          "internal_name": "generic.activation.bitflip_exponent",
+          "recipe_sha256": "27a0d64cde039e60cb1b20d0363548364ebfc9f30580ed5c5b03c2ce4228445d",
+          "parameters": {
+            "name": "generic.activation.bitflip_exponent",
+            "revision": 4,
+            "row": 0,
+            "kind": "transient",
+            "handler": "generic",
+            "generic_target": "activation",
+            "scope": "decoder.generic_activation",
+            "sharding": "replicated",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "7084045049677d826598ed4a100cad8eb7f7beb412852cadc6d28be82ebdf27f"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.activation.bitflip_exponent",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "activation.zero",
+      "canonical_internal": "generic.activation.zero",
+      "internal": [
+        {
+          "internal_name": "generic.activation.zero",
+          "recipe_sha256": "3a84dae273cdb970e4b2857ab45671975fb19f553af16c2241d194f2df47dcd9",
+          "parameters": {
+            "name": "generic.activation.zero",
+            "revision": 4,
+            "row": 0,
+            "kind": "transient",
+            "handler": "generic",
+            "generic_target": "activation",
+            "scope": "decoder.generic_activation",
+            "sharding": "replicated",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "dafcbdaddaf51a7d1f8731beb6fc57ae2099e698d69de0af30ee4ca8834a221d"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.activation.zero",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "activation.nan",
+      "canonical_internal": "generic.activation.nan",
+      "internal": [
+        {
+          "internal_name": "generic.activation.nan",
+          "recipe_sha256": "edb3a70a74875d3fd9d8ebe7c8300d8a439e19a914a8def2dd5c29234710f7ff",
+          "parameters": {
+            "name": "generic.activation.nan",
+            "revision": 4,
+            "row": 0,
+            "kind": "transient",
+            "handler": "generic",
+            "generic_target": "activation",
+            "scope": "decoder.generic_activation",
+            "sharding": "replicated",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "8e338e026c251a928f9bf3f9c86c4d1305e6c109808e713c5f718f1141e89310"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.activation.nan",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "activation.inf",
+      "canonical_internal": "generic.activation.inf",
+      "internal": [
+        {
+          "internal_name": "generic.activation.inf",
+          "recipe_sha256": "7163e47a8092f05a59d99ddbc97d47e936b87737a7d81ceb301c1292b809e511",
+          "parameters": {
+            "name": "generic.activation.inf",
+            "revision": 4,
+            "row": 0,
+            "kind": "transient",
+            "handler": "generic",
+            "generic_target": "activation",
+            "scope": "decoder.generic_activation",
+            "sharding": "replicated",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "3d986315d893849ebe05aab6003f2dc34e45230dc50aeb758ccf4cf57486e60c"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.activation.inf",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "activation.random",
+      "canonical_internal": "generic.activation.random",
+      "internal": [
+        {
+          "internal_name": "generic.activation.random",
+          "recipe_sha256": "3b765e000ee77520bed4d2760c826b809d30d5031a17677eeabdf32881570f03",
+          "parameters": {
+            "name": "generic.activation.random",
+            "revision": 4,
+            "row": 0,
+            "kind": "transient",
+            "handler": "generic",
+            "generic_target": "activation",
+            "scope": "decoder.generic_activation",
+            "sharding": "replicated",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "0cc32a267bdecfb0fdc728561231ef4d788879f59c2f570ac48fee3d341e9694"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.activation.random",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "activation.precision",
+      "canonical_internal": "generic.activation.precision",
+      "internal": [
+        {
+          "internal_name": "generic.activation.precision",
+          "recipe_sha256": "fcf80d415911502e5c5d2cb8b3f731dbdf8a853e08ced12d05181fba39b80dbd",
+          "parameters": {
+            "name": "generic.activation.precision",
+            "revision": 4,
+            "row": 0,
+            "kind": "transient",
+            "handler": "generic",
+            "generic_target": "activation",
+            "scope": "decoder.generic_activation",
+            "sharding": "replicated",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "9bbd224dbddcf9c7b294f5a4e121c84d14da9e0c936628b4792c2a5e2292ad08"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.activation.precision",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "canonical_internal": "generic.kv.bitflip_sign",
+      "internal": [
+        {
+          "internal_name": "generic.kv.bitflip_sign",
+          "recipe_sha256": "442f25441ef2162394ddfdfe9d65e21c47d068fb5487f1170fc885e846493535",
+          "parameters": {
+            "name": "generic.kv.bitflip_sign",
+            "revision": 4,
+            "row": 0,
+            "kind": "kv",
+            "handler": "generic",
+            "generic_target": "kv",
+            "scope": "attention.new_key_all_layers",
+            "sharding": "kv_head",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "0e1de2058c6a578ef80aafd1bf9c05f7a81feb13bfd8b4c3b8f70a317cfe87b3"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.kv.bitflip_sign",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "canonical_internal": "generic.kv.bitflip_exponent",
+      "internal": [
+        {
+          "internal_name": "generic.kv.bitflip_exponent",
+          "recipe_sha256": "e63c6c67546d947167595e35ef04bda5e13caff234a96c5db095f021c29db4f4",
+          "parameters": {
+            "name": "generic.kv.bitflip_exponent",
+            "revision": 4,
+            "row": 0,
+            "kind": "kv",
+            "handler": "generic",
+            "generic_target": "kv",
+            "scope": "attention.new_key_all_layers",
+            "sharding": "kv_head",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "5df9a6fc4fd2ba20acbb4385ffd71954e60bd147c3499b90869aa6db1b57a627"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.kv.bitflip_exponent",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.zero",
+      "canonical_internal": "generic.kv.zero",
+      "internal": [
+        {
+          "internal_name": "generic.kv.zero",
+          "recipe_sha256": "0d2bba198ecc85ae960bbd8ffbe8135efdda6038cb1d77506cc2a490538699b6",
+          "parameters": {
+            "name": "generic.kv.zero",
+            "revision": 4,
+            "row": 0,
+            "kind": "kv",
+            "handler": "generic",
+            "generic_target": "kv",
+            "scope": "attention.new_key_all_layers",
+            "sharding": "kv_head",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "96fb112377a400c95c71f495d57d55905af491606c5840c1ecc2d258cc5e2a68"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.kv.zero",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.nan",
+      "canonical_internal": "generic.kv.nan",
+      "internal": [
+        {
+          "internal_name": "generic.kv.nan",
+          "recipe_sha256": "aa26b208e79e3bb9d953b8dc53e9645dbdfb1fc3cd3cb6c3b3f9be37050c1c06",
+          "parameters": {
+            "name": "generic.kv.nan",
+            "revision": 4,
+            "row": 0,
+            "kind": "kv",
+            "handler": "generic",
+            "generic_target": "kv",
+            "scope": "attention.new_key_all_layers",
+            "sharding": "kv_head",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "15c6fa30f9404f5612447da8b5199a2d251e650ed8728cf04ea5122b71d5e53a"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.kv.nan",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.random",
+      "canonical_internal": "generic.kv.random",
+      "internal": [
+        {
+          "internal_name": "generic.kv.random",
+          "recipe_sha256": "e13b4667e31ddaad536fc40596f9f9a9a75f1cd793cd70c5254e6e4a26614f29",
+          "parameters": {
+            "name": "generic.kv.random",
+            "revision": 4,
+            "row": 0,
+            "kind": "kv",
+            "handler": "generic",
+            "generic_target": "kv",
+            "scope": "attention.new_key_all_layers",
+            "sharding": "kv_head",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "75268f45e7fac4886779f1e968a9e1d6ac6d20e7f839197e6b853eca8b87d855"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.kv.random",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "kv.precision",
+      "canonical_internal": "generic.kv.precision",
+      "internal": [
+        {
+          "internal_name": "generic.kv.precision",
+          "recipe_sha256": "dd114c50dd0be92391dfc8532d7ffa3ec4c7f52aa0d8117f651dd0a4a59b9ba8",
+          "parameters": {
+            "name": "generic.kv.precision",
+            "revision": 4,
+            "row": 0,
+            "kind": "kv",
+            "handler": "generic",
+            "generic_target": "kv",
+            "scope": "attention.new_key_all_layers",
+            "sharding": "kv_head",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "b95726abf41182b25871c5d07e82f6c4295a25849c3a9ee227cf112465266cf9"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.kv.precision",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "logits.nan",
+      "canonical_internal": "generic.logits.nan",
+      "internal": [
+        {
+          "internal_name": "generic.logits.nan",
+          "recipe_sha256": "b86121f35db1804b2753cd013e01bab460d3a927c9d27333a329278476f4681b",
+          "parameters": {
+            "name": "generic.logits.nan",
+            "revision": 4,
+            "row": 0,
+            "kind": "logits",
+            "handler": "generic",
+            "generic_target": "logits",
+            "scope": "decoder.logits",
+            "sharding": "vocabulary",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "9ad7c94056d766ff45477f798c9eeb5f0ea24b9b68166f463722abe8d1c348f7"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.logits.nan",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "logits.inf",
+      "canonical_internal": "generic.logits.inf",
+      "internal": [
+        {
+          "internal_name": "generic.logits.inf",
+          "recipe_sha256": "0d2a946b11872622d4300be6938f36bd100c369f4266f850a54b7ab80dd384eb",
+          "parameters": {
+            "name": "generic.logits.inf",
+            "revision": 4,
+            "row": 0,
+            "kind": "logits",
+            "handler": "generic",
+            "generic_target": "logits",
+            "scope": "decoder.logits",
+            "sharding": "vocabulary",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "73e8e3fe566708d62fbb24af5d3f1c0803fae1325ca0111cedabe6a346d94848"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.logits.inf",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    },
+    {
+      "public_name": "logits.random",
+      "canonical_internal": "generic.logits.random",
+      "internal": [
+        {
+          "internal_name": "generic.logits.random",
+          "recipe_sha256": "d892c2d8b98dcfda4ee1ab3076f738d3fecd11e693b3914d16e12f1ce64ec19f",
+          "parameters": {
+            "name": "generic.logits.random",
+            "revision": 4,
+            "row": 0,
+            "kind": "logits",
+            "handler": "generic",
+            "generic_target": "logits",
+            "scope": "decoder.logits",
+            "sharding": "vocabulary",
+            "snapshot_cap_bytes": 1073741824,
+            "generic_recipe_sha256": "e386cbfebfa3bd0c17368ac9badc0ac5a489021e9e937374a12318f374492056"
+          },
+          "evidence_basis": "direct_public_route",
+          "actual_command_route": "generic.logits.random",
+          "separate_a2_command": true,
+          "implementation_file": null,
+          "implementation_sha256": null,
+          "equivalence_reason": null
+        }
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "visual_condition": "runtime target path/object, source SHA and canonical acceptance evidence must also pass"
+}

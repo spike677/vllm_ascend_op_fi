@@ -1,0 +1,1603 @@
+{
+  "schema": "dcat.public-stack-review.v1",
+  "source_profiles": [
+    {
+      "repository": "vllm",
+      "commit": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+      "tag": "v0.30.0",
+      "count": 2479,
+      "archive_sha256": "5309f930285a26629e3e49a8d022f81c0f99b2490e24fa86dddbd2cd4986dfee",
+      "manifest": "vllm-v0.30.0-python.SHA256SUMS",
+      "manifest_sha256": "99d616d7bff80920fa5a708a63aa8645b100716094f01226e99953c56088db74"
+    },
+    {
+      "repository": "vllm-ascend",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "tag": "v0.30.0",
+      "count": 714,
+      "archive_sha256": "8d3a91782da1120681624a79fdc3c38b93d0a20f13cf88b966e8a47e8437b35a",
+      "manifest": "vllm-ascend-v0.30.0-python.SHA256SUMS",
+      "manifest_sha256": "4cf275c9bc16c14daea0933ee7dcff40a491c48e86eb992e620c2aafdd0332b1"
+    }
+  ],
+  "yellow_t0_t7_sha256": "ce8e493abd30cdf90416d19739fa7aa4d2668f7e2032dc38e2aafe641575f836",
+  "yellow_t1_checks": [
+    {
+      "path": "vllm/model_executor/layers/attention/mla_attention.py",
+      "source_section": "T1",
+      "reported_sha256": "4ec101d7c882910bd09ec677e2c42df5d9fe33f99417172136adb312761cb42e",
+      "public_sha256": "4ec101d7c882910bd09ec677e2c42df5d9fe33f99417172136adb312761cb42e",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/attention/sparse_mla_attention.py",
+      "source_section": "T1",
+      "reported_sha256": "ae0aa4fee580a5fcb22f912078d2df142dd7e576c790383211e5c06e484c0e27",
+      "public_sha256": "ae0aa4fee580a5fcb22f912078d2df142dd7e576c790383211e5c06e484c0e27",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/fused_moe/all2all_utils.py",
+      "source_section": "T1",
+      "reported_sha256": "dc4750a446f7de31d09a46034da5fdf479bc169af90f47aa9af8ae15e67b0828",
+      "public_sha256": "dc4750a446f7de31d09a46034da5fdf479bc169af90f47aa9af8ae15e67b0828",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/fused_moe/fused_moe.py",
+      "source_section": "T1",
+      "reported_sha256": "7072eb06237be9d33dcb0ef7101410f886a6363c98cbee70a014c68b70f639cb",
+      "public_sha256": "7072eb06237be9d33dcb0ef7101410f886a6363c98cbee70a014c68b70f639cb",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/fused_moe/moe_permute_unpermute.py",
+      "source_section": "T1",
+      "reported_sha256": "1adc592c6254d0c877d66be5406afbc822459c18a838f4bbd094a992e7609d06",
+      "public_sha256": "1adc592c6254d0c877d66be5406afbc822459c18a838f4bbd094a992e7609d06",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/fused_moe/routed_experts.py",
+      "source_section": "T1",
+      "reported_sha256": "68c48e5df0ea4a7cc1f04436b7b9153eb53802ecd9bb55d38db8738508daac6d",
+      "public_sha256": "68c48e5df0ea4a7cc1f04436b7b9153eb53802ecd9bb55d38db8738508daac6d",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/fused_moe/topk_weight_and_reduce.py",
+      "source_section": "T1",
+      "reported_sha256": "3dfede72d52bf99af40997994704e6c502ee3bab2bd39bfaa8a68d7dae440203",
+      "public_sha256": "3dfede72d52bf99af40997994704e6c502ee3bab2bd39bfaa8a68d7dae440203",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/layernorm.py",
+      "source_section": "T1",
+      "reported_sha256": "4126258bf85aa3af54c78cfbf2a0f32000491e42be37661f2d1ac9f0beea00f3",
+      "public_sha256": "4126258bf85aa3af54c78cfbf2a0f32000491e42be37661f2d1ac9f0beea00f3",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/linear.py",
+      "source_section": "T1",
+      "reported_sha256": "094fdf956c35bcfcb44b924a4ff60bb1768285963e4e1ae27f3022dd7e1e852d",
+      "public_sha256": "094fdf956c35bcfcb44b924a4ff60bb1768285963e4e1ae27f3022dd7e1e852d",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/mamba/gdn/base.py",
+      "source_section": "T1",
+      "reported_sha256": "7fec748fc74131f5a45bcaf2644b3fa3a0598fd437d7347f8207ea3644a951c5",
+      "public_sha256": "7fec748fc74131f5a45bcaf2644b3fa3a0598fd437d7347f8207ea3644a951c5",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py",
+      "source_section": "T1",
+      "reported_sha256": "b80f8e6f3fff442fb880aebb3209c52f814f66490009f4ac4003de603576d10a",
+      "public_sha256": "b80f8e6f3fff442fb880aebb3209c52f814f66490009f4ac4003de603576d10a",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/layers/quantization/__init__.py",
+      "source_section": "T1",
+      "reported_sha256": "55f1d9d309d9caee6b0d47a95004dfa380e504c6cca061a6766c92c2654e11e4",
+      "public_sha256": "55f1d9d309d9caee6b0d47a95004dfa380e504c6cca061a6766c92c2654e11e4",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/models/colqwen3_5.py",
+      "source_section": "T1",
+      "reported_sha256": "f644ee908b53c71bf4601b21eeaa9b3950fc1106ce527c539277b6a24305f119",
+      "public_sha256": "f644ee908b53c71bf4601b21eeaa9b3950fc1106ce527c539277b6a24305f119",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/models/qwen2_5_vl.py",
+      "source_section": "T1",
+      "reported_sha256": "7a5edc446623f48798e630497e287cf0c7ef9a5b94f2480c5c8ba5c180569b3c",
+      "public_sha256": "7a5edc446623f48798e630497e287cf0c7ef9a5b94f2480c5c8ba5c180569b3c",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/models/qwen3_5.py",
+      "source_section": "T1",
+      "reported_sha256": "3abeac36180df7bd1bd96b1a7c698a8f212d92c063026420cbdd16d1980e90e6",
+      "public_sha256": "3abeac36180df7bd1bd96b1a7c698a8f212d92c063026420cbdd16d1980e90e6",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/models/qwen3_5_mtp.py",
+      "source_section": "T1",
+      "reported_sha256": "a7550c4954899b38cecc536633c0fffd04820ed802610fb28cd4d79971b4f1f1",
+      "public_sha256": "a7550c4954899b38cecc536633c0fffd04820ed802610fb28cd4d79971b4f1f1",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/models/qwen3_next.py",
+      "source_section": "T1",
+      "reported_sha256": "4fa5112ac2bf7886d41d9e1f6c3da8793620d1ec49c961b31e9609459a6a7f7a",
+      "public_sha256": "4fa5112ac2bf7886d41d9e1f6c3da8793620d1ec49c961b31e9609459a6a7f7a",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/models/qwen3_next_mtp.py",
+      "source_section": "T1",
+      "reported_sha256": "4e7a677133ca90706e32a3e796d53b1f1a5c3c20746d4fc480b7adf0770fa9b9",
+      "public_sha256": "4e7a677133ca90706e32a3e796d53b1f1a5c3c20746d4fc480b7adf0770fa9b9",
+      "match": true
+    },
+    {
+      "path": "vllm/v1/attention/backends/gdn_attn.py",
+      "source_section": "T1",
+      "reported_sha256": "3831019404a92200a38b43571c040cffeb6638bbdc71e4cb5e680dbc6c93d054",
+      "public_sha256": "3831019404a92200a38b43571c040cffeb6638bbdc71e4cb5e680dbc6c93d054",
+      "match": true
+    },
+    {
+      "path": "vllm/v1/kv_cache_interface.py",
+      "source_section": "T1",
+      "reported_sha256": "1cf202f1a44d5bc5c3832b70b41507687ecceea3784e67a4f003bc0210d6eecb",
+      "public_sha256": "1cf202f1a44d5bc5c3832b70b41507687ecceea3784e67a4f003bc0210d6eecb",
+      "match": true
+    },
+    {
+      "path": "vllm/v1/sample/sampler.py",
+      "source_section": "T1",
+      "reported_sha256": "f95805b2c6d06218c724826aa5f881a606e8d0a534a566aee7c85948520dd216",
+      "public_sha256": "f95805b2c6d06218c724826aa5f881a606e8d0a534a566aee7c85948520dd216",
+      "match": true
+    },
+    {
+      "path": "vllm/v1/worker/gpu_model_runner.py",
+      "source_section": "T1",
+      "reported_sha256": "87c29d08c0bbf66993d8b984811e7325e35e6436242a773feb55ec88f16b2c51",
+      "public_sha256": "87c29d08c0bbf66993d8b984811e7325e35e6436242a773feb55ec88f16b2c51",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/_310p/ops/gdn_attn_builder_310.py",
+      "source_section": "T1",
+      "reported_sha256": "5c72bac8c3a5b8e88a514d5b98cd476de867bf50472f9ee75e0f9652fd3cfaaf",
+      "public_sha256": "5c72bac8c3a5b8e88a514d5b98cd476de867bf50472f9ee75e0f9652fd3cfaaf",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/attention/attention_v1.py",
+      "source_section": "T1",
+      "reported_sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+      "public_sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/attention/dsa_v1.py",
+      "source_section": "T1",
+      "reported_sha256": "555c7589a6af0b790d4da15fba99c15ba70064404420c01baf2af27dd4d79ef2",
+      "public_sha256": "555c7589a6af0b790d4da15fba99c15ba70064404420c01baf2af27dd4d79ef2",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/core/kv_cache_interface.py",
+      "source_section": "T1",
+      "reported_sha256": "9eb012b6582654000185467b58221dd2628176dc6661d6af1e6d3070a2bc0d03",
+      "public_sha256": "9eb012b6582654000185467b58221dd2628176dc6661d6af1e6d3070a2bc0d03",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/__init__.py",
+      "source_section": "T1",
+      "reported_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/compressor.py",
+      "source_section": "T1",
+      "reported_sha256": "9d190ff5544423b41aaa976057e46ffdcb9ac3c87f5b5d7567565612be108523",
+      "public_sha256": "9d190ff5544423b41aaa976057e46ffdcb9ac3c87f5b5d7567565612be108523",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/dspark.py",
+      "source_section": "T1",
+      "reported_sha256": "24ab8bc1437ff69b6f80ed0624d032da0bb182d7e281a0d6026a072e97486dba",
+      "public_sha256": "24ab8bc1437ff69b6f80ed0624d032da0bb182d7e281a0d6026a072e97486dba",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/indexer.py",
+      "source_section": "T1",
+      "reported_sha256": "624196fd48f1f85321ddea05952ab9b493b693ee3cf1a88201737217a6cd3ad8",
+      "public_sha256": "624196fd48f1f85321ddea05952ab9b493b693ee3cf1a88201737217a6cd3ad8",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/mm_preprocess.py",
+      "source_section": "T1",
+      "reported_sha256": "d97af9cd0503afd0557c59bd13d1fbd762a36251676136f12ad58c3ba2d93420",
+      "public_sha256": "d97af9cd0503afd0557c59bd13d1fbd762a36251676136f12ad58c3ba2d93420",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/model.py",
+      "source_section": "T1",
+      "reported_sha256": "e834918a8c9f9458452a437e8c4a66d25e76c816758358edf3eef06dc0588c71",
+      "public_sha256": "e834918a8c9f9458452a437e8c4a66d25e76c816758358edf3eef06dc0588c71",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/mtp.py",
+      "source_section": "T1",
+      "reported_sha256": "65683ca8affc6a11f92c4c460eae588a108dabd871d7ecb8df764dfea3839cbe",
+      "public_sha256": "65683ca8affc6a11f92c4c460eae588a108dabd871d7ecb8df764dfea3839cbe",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/vision.py",
+      "source_section": "T1",
+      "reported_sha256": "582fbf58044de13908e75fb3faca6365ad5c792e3da80af697b92be9dc4c314b",
+      "public_sha256": "582fbf58044de13908e75fb3faca6365ad5c792e3da80af697b92be9dc4c314b",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/vl_model.py",
+      "source_section": "T1",
+      "reported_sha256": "df5bc528a5cdb3ced27c8c1ec52d71d4267023accd039d118c4bf8273a9e13ca",
+      "public_sha256": "df5bc528a5cdb3ced27c8c1ec52d71d4267023accd039d118c4bf8273a9e13ca",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/models/qwen3_5_vl.py",
+      "source_section": "T1",
+      "reported_sha256": "7ce7d2a168c00445ea04898b8ee968609c904bf9789aa858627733c72e2e9bcd",
+      "public_sha256": "7ce7d2a168c00445ea04898b8ee968609c904bf9789aa858627733c72e2e9bcd",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/ops/dsa.py",
+      "source_section": "T1",
+      "reported_sha256": "b2b9c56ab8dbb873eb38470aceb777877d0cada6cf610136add8c16e5089b278",
+      "public_sha256": "b2b9c56ab8dbb873eb38470aceb777877d0cada6cf610136add8c16e5089b278",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/ops/gdn.py",
+      "source_section": "T1",
+      "reported_sha256": "5e3b0fb0d9fd71bdcf64fdd5f0e182f12041e291b0122b638613ada2f53224ed",
+      "public_sha256": "5e3b0fb0d9fd71bdcf64fdd5f0e182f12041e291b0122b638613ada2f53224ed",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/ops/gdn_attn_builder.py",
+      "source_section": "T1",
+      "reported_sha256": "66c1475836292660b6502cfcfc08f8a0dcd3e25f4941dcec11d6db0baa96987a",
+      "public_sha256": "66c1475836292660b6502cfcfc08f8a0dcd3e25f4941dcec11d6db0baa96987a",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/ops/mm_encoder_attention.py",
+      "source_section": "T1",
+      "reported_sha256": "09c6edef638109ffae8d4563bd911ef6620dc26cd77a238ea1a2f815cff13ae7",
+      "public_sha256": "09c6edef638109ffae8d4563bd911ef6620dc26cd77a238ea1a2f815cff13ae7",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+      "source_section": "T1",
+      "reported_sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+      "public_sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "source_section": "T1",
+      "reported_sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+      "public_sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/sample/sampler.py",
+      "source_section": "T1",
+      "reported_sha256": "867f1770614bb594baf5ecfb858aa4a20dc413cbfbe4f94e06b3786900b581ee",
+      "public_sha256": "867f1770614bb594baf5ecfb858aa4a20dc413cbfbe4f94e06b3786900b581ee",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/worker/model_runner_v1.py",
+      "source_section": "T1",
+      "reported_sha256": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e",
+      "public_sha256": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e",
+      "match": true
+    },
+    {
+      "path": "vllm_ascend/worker/worker.py",
+      "source_section": "T1",
+      "reported_sha256": "9d938de914cb6a8c6366a11ec63b3d3487204bf3d216884e307650e2e2d0c608",
+      "public_sha256": "9d938de914cb6a8c6366a11ec63b3d3487204bf3d216884e307650e2e2d0c608",
+      "match": true
+    }
+  ],
+  "yellow_t3_extra_checks": [
+    {
+      "path": "vllm/distributed/communication_op.py",
+      "source_section": "T3",
+      "reported_sha256": "3c3f8ac60db38ece891d39dc1e2f6f1947ad438685893d2e5777d072320bd1b8",
+      "public_sha256": "3c3f8ac60db38ece891d39dc1e2f6f1947ad438685893d2e5777d072320bd1b8",
+      "match": true
+    },
+    {
+      "path": "vllm/model_executor/models/qwen3_vl.py",
+      "source_section": "T3",
+      "reported_sha256": "22f02a1ee1faba276a93243d23ecada1094484e39e5bde79452d8a44f32238ba",
+      "public_sha256": "22f02a1ee1faba276a93243d23ecada1094484e39e5bde79452d8a44f32238ba",
+      "match": true
+    }
+  ],
+  "source_entries": [
+    {
+      "key": "attention.backend",
+      "path_026": "vllm_ascend/attention/attention_v1.py",
+      "path_030": "vllm_ascend/attention/attention_v1.py",
+      "sha256_026": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+      "sha256_030": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+      "hardcoded_sha": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "AscendAttentionBackendImpl.forward",
+          "resolved_old_name": "AscendAttentionBackendImpl.forward",
+          "resolved_new_name": "AscendAttentionBackendImpl.forward",
+          "before": {
+            "line": 1608,
+            "signature": "self, layer: AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: AscendMetadata, output: torch.Tensor | None=None, output_scale: torch.Tensor | None=None, output_block_scale: torch.Tensor | None=None",
+            "ast_sha256": "1a168df891c23963c26c78c2e698be463e5d550fa4e708c3c920c57f9545e306",
+            "calls": [
+              "NotImplementedError",
+              "isinstance",
+              "kv_cache.dim",
+              "len",
+              "output.fill_",
+              "self._forward_encoder_attention",
+              "self.forward_impl",
+              "self.reshape_and_cache"
+            ]
+          },
+          "after": {
+            "line": 1271,
+            "signature": "self, layer: AttentionLayer, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: AscendMetadata, output: torch.Tensor | None=None, output_scale: torch.Tensor | None=None, output_block_scale: torch.Tensor | None=None",
+            "ast_sha256": "1fe1660d6365cf80be2b171c03bcdcd33a8b5bdd775542a921c72b4c96cfada2",
+            "calls": [
+              "NotImplementedError",
+              "isinstance",
+              "kv_cache.dim",
+              "len",
+              "output.fill_",
+              "self._forward_encoder_attention",
+              "self._reshape_and_cache_pcp",
+              "self.forward_impl",
+              "self.reshape_and_cache"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [
+            "self._reshape_and_cache_pcp"
+          ],
+          "calls_removed": []
+        },
+        {
+          "name": "AscendAttentionBackendImpl.forward_impl",
+          "resolved_old_name": "AscendAttentionBackendImpl.forward_impl",
+          "resolved_new_name": "AscendAttentionBackendImpl.forward_impl",
+          "before": {
+            "line": 1585,
+            "signature": "self, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: AscendMetadata, output: torch.Tensor",
+            "ast_sha256": "7f38870be23bd636f3a59c882b1bfceb1886c2f25522b879594a068fbf2c7fe3",
+            "calls": [
+              "record_attention_compute_start",
+              "self.forward_fused_infer_attention",
+              "self.forward_paged_attention",
+              "using_paged_attention"
+            ]
+          },
+          "after": {
+            "line": 1248,
+            "signature": "self, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, kv_cache: tuple[torch.Tensor], attn_metadata: AscendMetadata, output: torch.Tensor",
+            "ast_sha256": "1474807b26ee87dd04191495aeddc49c9a6f43dee0ae1bbc73c93a8af56971ed",
+            "calls": [
+              "attention_transfer_window",
+              "self.forward_fused_infer_attention",
+              "self.forward_paged_attention",
+              "using_paged_attention"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [
+            "attention_transfer_window"
+          ],
+          "calls_removed": [
+            "record_attention_compute_start"
+          ]
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "rope.attention",
+      "path_026": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "path_030": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "sha256_026": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+      "sha256_030": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+      "hardcoded_sha": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "AscendQwen3NextAttention.forward",
+          "resolved_old_name": "AscendQwen3NextAttention.forward",
+          "resolved_new_name": "AscendQwen3NextAttention.forward",
+          "before": {
+            "line": 66,
+            "signature": "self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor=None",
+            "ast_sha256": "ca916011914b21a0cd637138e6c317fa5a44563ca69836c8a5f2c96ff2fa6a54",
+            "calls": [
+              "cos_sin.to",
+              "gate.reshape",
+              "k.view",
+              "q.reshape",
+              "q.view",
+              "q_gate.view",
+              "qkv.split",
+              "self.attn",
+              "self.k_norm",
+              "self.k_norm(k.view(-1, self.num_kv_heads, self.head_dim)).view",
+              "self.o_proj",
+              "self.q_norm",
+              "self.q_norm(q.view(-1, self.num_heads, self.head_dim)).view",
+              "self.qkv_proj",
+              "self.rotary_emb",
+              "torch.chunk",
+              "torch.ops.vllm.triton_split_qkv_rmsnorm_mrope",
+              "torch.sigmoid"
+            ]
+          },
+          "after": {
+            "line": 52,
+            "signature": "self, positions: torch.Tensor, hidden_states: torch.Tensor, output: torch.Tensor=None",
+            "ast_sha256": "ff0964f260e89f47169d4d2317ab5b4e55e156aa208c9f2f381ce8416e60fc4f",
+            "calls": [
+              "_uses_multimodal_rope",
+              "cos_sin.to",
+              "gate.reshape",
+              "k.view",
+              "positions.unsqueeze",
+              "positions.unsqueeze(0).expand",
+              "q.reshape",
+              "q.view",
+              "q_gate.view",
+              "qkv.split",
+              "self.attn",
+              "self.k_norm",
+              "self.k_norm(k.view(-1, self.num_kv_heads, self.head_dim)).view",
+              "self.o_proj",
+              "self.q_norm",
+              "self.q_norm(q.view(-1, self.num_heads, self.head_dim)).view",
+              "self.qkv_proj",
+              "self.rotary_emb",
+              "torch.chunk",
+              "torch.ops.vllm.triton_split_qkv_rmsnorm_mrope",
+              "torch.sigmoid"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [
+            "_uses_multimodal_rope",
+            "positions.unsqueeze",
+            "positions.unsqueeze(0).expand"
+          ],
+          "calls_removed": []
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "rope.kernel",
+      "path_026": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+      "path_030": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+      "sha256_026": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+      "sha256_030": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+      "hardcoded_sha": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+      "status": "MATCH",
+      "functions": [
+        {
+          "name": "triton_split_qkv_rmsnorm_mrope",
+          "resolved_old_name": "triton_split_qkv_rmsnorm_mrope",
+          "resolved_new_name": "triton_split_qkv_rmsnorm_mrope",
+          "before": {
+            "line": 282,
+            "signature": "qkv: torch.Tensor, q_weight: torch.Tensor, k_weight: torch.Tensor, cos_sin: torch.Tensor, num_q_heads: int, num_kv_heads: int, head_size: int, eps: float, mrope_section: list[int], is_interleaved: bool, rope_dim: int | None=None, q_bias: torch.Tensor | None=None, k_bias: torch.Tensor | None=None, has_gate: bool=False",
+            "ast_sha256": "451ba63bad791fbf67929ec876761eac22bbedc7b3ad7eebbfa0588c1f3fc202",
+            "calls": [
+              "get_vectorcore_num",
+              "split_qkv_rmsnorm_mrope_kernel[block_dim,]",
+              "torch.empty"
+            ]
+          },
+          "after": {
+            "line": 282,
+            "signature": "qkv: torch.Tensor, q_weight: torch.Tensor, k_weight: torch.Tensor, cos_sin: torch.Tensor, num_q_heads: int, num_kv_heads: int, head_size: int, eps: float, mrope_section: list[int], is_interleaved: bool, rope_dim: int | None=None, q_bias: torch.Tensor | None=None, k_bias: torch.Tensor | None=None, has_gate: bool=False",
+            "ast_sha256": "451ba63bad791fbf67929ec876761eac22bbedc7b3ad7eebbfa0588c1f3fc202",
+            "calls": [
+              "get_vectorcore_num",
+              "split_qkv_rmsnorm_mrope_kernel[block_dim,]",
+              "torch.empty"
+            ]
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "quant.dynamic",
+      "path_026": "vllm_ascend/quantization/methods/w8a8_dynamic.py",
+      "path_030": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "sha256_026": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+      "sha256_030": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+      "hardcoded_sha": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "AscendW8A8DynamicLinearMethod.apply",
+          "resolved_old_name": "AscendW8A8DynamicLinearMethod.apply",
+          "resolved_new_name": "AscendW8A8DynamicLinearMethod.apply",
+          "before": {
+            "line": 74,
+            "signature": "self, layer: torch.nn.Module, x: torch.Tensor, bias: torch.Tensor | None=None, tp_rank: int | None=0",
+            "ast_sha256": "47bc8b4d10cec6f666c7bf8a5c2de599085331117b272c4e36766c68345449f5",
+            "calls": [
+              "getattr",
+              "isinstance",
+              "output.unsqueeze",
+              "pertoken_scale.dim",
+              "pertoken_scale.squeeze",
+              "quantized_x.squeeze",
+              "torch.cat",
+              "torch_npu.npu_dynamic_quant",
+              "torch_npu.npu_quant_matmul"
+            ]
+          },
+          "after": {
+            "line": 104,
+            "signature": "self, layer: torch.nn.Module, x: torch.Tensor | PreparedLinearInput, bias: torch.Tensor | None=None, tp_rank: int | None=0",
+            "ast_sha256": "98f3e2922e22e04cd8a421ef8d7d63cd4b736db45fd5459e2eff4ec79aede7af",
+            "calls": [
+              "isinstance",
+              "output.unsqueeze",
+              "pertoken_scale.dim",
+              "pertoken_scale.squeeze",
+              "quantized_x.squeeze",
+              "torch_npu.npu_dynamic_quant",
+              "torch_npu.npu_quant_matmul"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [],
+          "calls_removed": [
+            "getattr",
+            "torch.cat"
+          ]
+        },
+        {
+          "name": "AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "resolved_old_name": "AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "resolved_new_name": "AscendW8A8DynamicLinearMethod.process_weights_after_loading",
+          "before": {
+            "line": 126,
+            "signature": "self, layer",
+            "ast_sha256": "77cf65f40c438108dd68ba767525b0dc5b0ef7a157742defc93bf3cafc6f6997",
+            "calls": [
+              "enable_dsa_cp",
+              "getattr",
+              "layer.weight.data.transpose",
+              "layer.weight.data.transpose(0, 1).contiguous",
+              "layer.weight.data[:, :chunk_size].contiguous",
+              "layer.weight.data[:, chunk_size:].contiguous",
+              "layer.weight_1_scale.to",
+              "layer.weight_2_scale.to",
+              "layer.weight_offset.data.flatten",
+              "layer.weight_offset.data[:chunk_size].flatten",
+              "layer.weight_offset.data[:chunk_size].flatten().contiguous",
+              "layer.weight_offset.data[chunk_size:].flatten",
+              "layer.weight_offset.data[chunk_size:].flatten().contiguous",
+              "layer.weight_scale.data.flatten",
+              "layer.weight_scale.data.to",
+              "layer.weight_scale.data[:chunk_size].flatten",
+              "layer.weight_scale.data[:chunk_size].flatten().contiguous",
+              "layer.weight_scale.data[chunk_size:].flatten",
+              "layer.weight_scale.data[chunk_size:].flatten().contiguous",
+              "maybe_trans_nz"
+            ]
+          },
+          "after": {
+            "line": 136,
+            "signature": "self, layer",
+            "ast_sha256": "0b73b53e0c864212a69c758a8d4b09ca1a858225af1c3bbf100472e668216c0f",
+            "calls": [
+              "layer.weight.data.transpose",
+              "layer.weight.data.transpose(0, 1).contiguous",
+              "layer.weight_offset.data.flatten",
+              "layer.weight_scale.data.flatten",
+              "layer.weight_scale.data.to",
+              "maybe_trans_nz"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [],
+          "calls_removed": [
+            "enable_dsa_cp",
+            "getattr",
+            "layer.weight.data[:, :chunk_size].contiguous",
+            "layer.weight.data[:, chunk_size:].contiguous",
+            "layer.weight_1_scale.to",
+            "layer.weight_2_scale.to",
+            "layer.weight_offset.data[:chunk_size].flatten",
+            "layer.weight_offset.data[:chunk_size].flatten().contiguous",
+            "layer.weight_offset.data[chunk_size:].flatten",
+            "layer.weight_offset.data[chunk_size:].flatten().contiguous",
+            "layer.weight_scale.data[:chunk_size].flatten",
+            "layer.weight_scale.data[:chunk_size].flatten().contiguous",
+            "layer.weight_scale.data[chunk_size:].flatten",
+            "layer.weight_scale.data[chunk_size:].flatten().contiguous"
+          ]
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "native.decoder",
+      "path_026": "vllm/model_executor/models/qwen3_next.py",
+      "path_030": "vllm/model_executor/models/qwen3_next.py",
+      "sha256_026": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+      "sha256_030": "4fa5112ac2bf7886d41d9e1f6c3da8793620d1ec49c961b31e9609459a6a7f7a",
+      "hardcoded_sha": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "Qwen3NextDecoderLayer.forward",
+          "resolved_old_name": "Qwen3NextDecoderLayer.forward",
+          "resolved_new_name": "Qwen3NextDecoderLayer.forward",
+          "before": {
+            "line": 492,
+            "signature": "self, hidden_states: torch.Tensor, residual: torch.Tensor | None, positions: torch.Tensor=None, **kwargs: object",
+            "ast_sha256": "71949e115f790337ae1ae35be07c9b3d14e1713137731af5da041d8df53c339e",
+            "calls": [
+              "ValueError",
+              "get_tensor_model_parallel_world_size",
+              "len",
+              "self.attn_layer_scale.to",
+              "self.ffn_layer_scale.to",
+              "self.input_layernorm",
+              "self.linear_attn",
+              "self.mlp",
+              "self.post_attention_layernorm",
+              "self.self_attn",
+              "sequence_parallel_chunk",
+              "tensor_model_parallel_all_gather",
+              "tensor_model_parallel_reduce_scatter",
+              "torch.nn.functional.pad"
+            ]
+          },
+          "after": {
+            "line": 548,
+            "signature": "self, hidden_states: torch.Tensor, residual: torch.Tensor | None, positions: torch.Tensor, **kwargs: object",
+            "ast_sha256": "2655f2045fcac846fb6707e0a1438a8c0d535b0aa16f5b5ea9938178c698cd84",
+            "calls": [
+              "ValueError",
+              "get_tensor_model_parallel_world_size",
+              "len",
+              "self.attn_layer_scale.to",
+              "self.ffn_layer_scale.to",
+              "self.input_layernorm",
+              "self.linear_attn",
+              "self.mlp",
+              "self.post_attention_layernorm",
+              "self.self_attn",
+              "tensor_model_parallel_all_gather",
+              "tensor_model_parallel_reduce_scatter",
+              "torch.nn.functional.pad"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [],
+          "calls_removed": [
+            "sequence_parallel_chunk"
+          ]
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "native.norm",
+      "path_026": "vllm_ascend/ops/layernorm.py",
+      "path_030": "vllm_ascend/ops/layernorm.py",
+      "sha256_026": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+      "sha256_030": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6",
+      "hardcoded_sha": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "AscendRMSNorm.forward_oot",
+          "resolved_old_name": "AscendRMSNorm.forward_oot",
+          "resolved_new_name": "AscendRMSNorm.forward_oot",
+          "before": {
+            "line": 63,
+            "signature": "self, x: torch.Tensor, residual: torch.Tensor | None=None",
+            "ast_sha256": "4f512c3c969a1145665c92269267da6947b9f93e3fa4d7ca5eb5d4f2d6cece23",
+            "calls": [
+              "enable_custom_op",
+              "torch.ops._C_ascend.npu_add_rms_norm_bias",
+              "torch.ops.vllm.maybe_chunk_residual",
+              "torch_npu.npu_add_rms_norm",
+              "torch_npu.npu_rms_norm",
+              "x.add_"
+            ]
+          },
+          "after": {
+            "line": 81,
+            "signature": "self, x: torch.Tensor, residual: torch.Tensor | None=None",
+            "ast_sha256": "a5aeba027c57fa35fa0e1c3d4fe3dd8a3b352b71ea8f5647a062ebebe6d51723",
+            "calls": [
+              "enable_custom_op",
+              "torch.ops._C_ascend.npu_add_rms_norm_bias",
+              "torch_npu.npu_rms_norm",
+              "x.add_"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [],
+          "calls_removed": [
+            "torch.ops.vllm.maybe_chunk_residual",
+            "torch_npu.npu_add_rms_norm"
+          ]
+        },
+        {
+          "name": "AscendGemmaRMSNorm.forward_oot",
+          "resolved_old_name": "AscendGemmaRMSNorm.forward_oot",
+          "resolved_new_name": "AscendGemmaRMSNorm.forward_oot",
+          "before": {
+            "line": 90,
+            "signature": "self, x: torch.Tensor, residual: torch.Tensor | None=None",
+            "ast_sha256": "1435dcc4fd683db61a2b5988135d7db228d4bf6785a61c22dd6f492624c3966d",
+            "calls": [
+              "DeviceOperator.npu_gemma_rms_norm",
+              "enable_custom_op",
+              "torch.ops._C_ascend.npu_add_rms_norm_bias",
+              "torch.ops.vllm.maybe_chunk_residual",
+              "torch_npu.npu_add_rms_norm"
+            ]
+          },
+          "after": {
+            "line": 105,
+            "signature": "self, x: torch.Tensor, residual: torch.Tensor | None=None",
+            "ast_sha256": "e3d46de2343153fb291eb7eb98867540c1ab4d3deb10d610004781523477b2b9",
+            "calls": [
+              "DeviceOperator.npu_gemma_rms_norm",
+              "enable_custom_op",
+              "torch.ops._C_ascend.npu_add_rms_norm_bias",
+              "torch_npu.npu_add_rms_norm"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [],
+          "calls_removed": [
+            "torch.ops.vllm.maybe_chunk_residual"
+          ]
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "sampling.exponential",
+      "path_026": "vllm_ascend/sample/sampler.py",
+      "path_030": "vllm_ascend/sample/sampler.py",
+      "sha256_026": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+      "sha256_030": "867f1770614bb594baf5ecfb858aa4a20dc413cbfbe4f94e06b3786900b581ee",
+      "hardcoded_sha": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "random_sample",
+          "resolved_old_name": "random_sample",
+          "resolved_new_name": "random_sample",
+          "before": {
+            "line": 20,
+            "signature": "probs: torch.Tensor, generators: dict[int, torch.Generator]",
+            "ast_sha256": "3d593f30019d6689032c75d1b6474ecbde256ed88bc9ca63446a93e7a6f1ea44",
+            "calls": [
+              "generators.items",
+              "global_stream",
+              "len",
+              "npu_stream_switch",
+              "probs.div_",
+              "probs.div_(q).argmax",
+              "probs.div_(q).argmax(dim=-1).view",
+              "q.exponential_",
+              "q.record_stream",
+              "q[i].exponential_",
+              "torch.empty_like",
+              "torch.npu.current_stream",
+              "torch.npu.current_stream().wait_stream"
+            ]
+          },
+          "after": {
+            "line": 18,
+            "signature": "probs: torch.Tensor, generators: dict[int, torch.Generator]",
+            "ast_sha256": "3d593f30019d6689032c75d1b6474ecbde256ed88bc9ca63446a93e7a6f1ea44",
+            "calls": [
+              "generators.items",
+              "global_stream",
+              "len",
+              "npu_stream_switch",
+              "probs.div_",
+              "probs.div_(q).argmax",
+              "probs.div_(q).argmax(dim=-1).view",
+              "q.exponential_",
+              "q.record_stream",
+              "q[i].exponential_",
+              "torch.empty_like",
+              "torch.npu.current_stream",
+              "torch.npu.current_stream().wait_stream"
+            ]
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "gdn.device",
+      "path_026": "vllm_ascend/device/device_op.py",
+      "path_030": "vllm_ascend/device/device_op.py",
+      "sha256_026": "9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827",
+      "sha256_030": "f4392f346816c85f138d7e033a924c6b628ae684cd4fcd7a6d8818518351b5c9",
+      "hardcoded_sha": "9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827",
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "DeviceOperator.fused_gdn_gating",
+          "resolved_old_name": "BaseDeviceAdaptor.fused_gdn_gating",
+          "resolved_new_name": "BaseDeviceAdaptor.fused_gdn_gating",
+          "before": {
+            "line": 936,
+            "signature": "A_log: torch.Tensor, a: torch.Tensor, b: torch.Tensor, dt_bias: torch.Tensor",
+            "ast_sha256": "ac3716e042959d33413c1a8355e64955cd20f3d474bdc1b76da91cf784bc849c",
+            "calls": [
+              "fused_gdn_gating_patch"
+            ]
+          },
+          "after": {
+            "line": 941,
+            "signature": "A_log: torch.Tensor, a: torch.Tensor, b: torch.Tensor, dt_bias: torch.Tensor",
+            "ast_sha256": "ac3716e042959d33413c1a8355e64955cd20f3d474bdc1b76da91cf784bc849c",
+            "calls": [
+              "fused_gdn_gating_patch"
+            ]
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "gdn.kernel",
+      "path_026": "vllm_ascend/ops/triton/fused_gdn_gating.py",
+      "path_030": "vllm_ascend/ops/triton/fused_gdn_gating.py",
+      "sha256_026": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+      "sha256_030": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+      "hardcoded_sha": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+      "status": "MATCH",
+      "functions": [
+        {
+          "name": "fused_gdn_gating_patch",
+          "resolved_old_name": "fused_gdn_gating_patch",
+          "resolved_new_name": "fused_gdn_gating_patch",
+          "before": {
+            "line": 59,
+            "signature": "A_log: torch.Tensor, a: torch.Tensor, b: torch.Tensor, dt_bias: torch.Tensor, beta: float=1.0, threshold: float=20.0",
+            "ast_sha256": "e38bb5f76542247bf1382bc936e6be04d15158b1c148bbd67e0437d3f8565686",
+            "calls": [
+              "fused_gdn_gating_kernel[grid]",
+              "get_vectorcore_num",
+              "torch.empty",
+              "triton.cdiv"
+            ]
+          },
+          "after": {
+            "line": 59,
+            "signature": "A_log: torch.Tensor, a: torch.Tensor, b: torch.Tensor, dt_bias: torch.Tensor, beta: float=1.0, threshold: float=20.0",
+            "ast_sha256": "e38bb5f76542247bf1382bc936e6be04d15158b1c148bbd67e0437d3f8565686",
+            "calls": [
+              "fused_gdn_gating_kernel[grid]",
+              "get_vectorcore_num",
+              "torch.empty",
+              "triton.cdiv"
+            ]
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "tp.parallel_state",
+      "path_026": "vllm/distributed/parallel_state.py",
+      "path_030": "vllm/distributed/parallel_state.py",
+      "sha256_026": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+      "sha256_030": "d9b10ad56833ebc08a753e1a050ef0989c30d4134021b7b7b00150b7bd01adc6",
+      "hardcoded_sha": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "GroupCoordinator.all_reduce",
+          "resolved_old_name": "GroupCoordinator.all_reduce",
+          "resolved_new_name": "GroupCoordinator.all_reduce",
+          "before": {
+            "line": 641,
+            "signature": "self, input_: torch.Tensor",
+            "ast_sha256": "deafa2bfb503f10ce2fab4d1124e5531d68211379e26410e5ffd62ceb20ff704",
+            "calls": [
+              "self._all_reduce_out_place",
+              "torch.ops.vllm.all_reduce"
+            ]
+          },
+          "after": {
+            "line": 721,
+            "signature": "self, input_: torch.Tensor",
+            "ast_sha256": "deafa2bfb503f10ce2fab4d1124e5531d68211379e26410e5ffd62ceb20ff704",
+            "calls": [
+              "self._all_reduce_out_place",
+              "torch.ops.vllm.all_reduce"
+            ]
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        },
+        {
+          "name": "get_tp_group",
+          "resolved_old_name": "get_tp_group",
+          "resolved_new_name": "get_tp_group",
+          "before": {
+            "line": 1368,
+            "signature": "",
+            "ast_sha256": "1d06d582f8213cebf1235a88fb322dc8d5238ebfc1d06880208e05d6b38c281b",
+            "calls": []
+          },
+          "after": {
+            "line": 1548,
+            "signature": "",
+            "ast_sha256": "1d06d582f8213cebf1235a88fb322dc8d5238ebfc1d06880208e05d6b38c281b",
+            "calls": []
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "tp.communicator",
+      "path_026": "vllm/distributed/device_communicators/base_device_communicator.py",
+      "path_030": "vllm/distributed/device_communicators/base_device_communicator.py",
+      "sha256_026": "c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221",
+      "sha256_030": "4a7670f12ed7c7621b25d476e2687c24ca01f3be183fff4a6a25337596fe506b",
+      "hardcoded_sha": "c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221",
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "DeviceCommunicatorBase.all_reduce",
+          "resolved_old_name": "DeviceCommunicatorBase.all_reduce",
+          "resolved_new_name": "DeviceCommunicatorBase.all_reduce",
+          "before": {
+            "line": 195,
+            "signature": "self, input_: torch.Tensor",
+            "ast_sha256": "fc8e1670b742233016f8eca19d640df5196177a5333f791751c3590750690474",
+            "calls": [
+              "dist.all_reduce"
+            ]
+          },
+          "after": {
+            "line": 231,
+            "signature": "self, input_: torch.Tensor",
+            "ast_sha256": "fc8e1670b742233016f8eca19d640df5196177a5333f791751c3590750690474",
+            "calls": [
+              "dist.all_reduce"
+            ]
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "runner.actual_binding",
+      "path_026": "vllm_ascend/worker/model_runner_v1.py",
+      "path_030": "vllm_ascend/worker/model_runner_v1.py",
+      "sha256_026": "4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a",
+      "sha256_030": "7fdd01b9e77c69a93282a7ca8e63bd80f30b3781e85a62369264efd5c312f75e",
+      "hardcoded_sha": null,
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "NPUModelRunner.execute_model",
+          "resolved_old_name": "NPUModelRunner.execute_model",
+          "resolved_new_name": "NPUModelRunner.execute_model",
+          "before": {
+            "line": 1792,
+            "signature": "self, scheduler_output: 'SchedulerOutput', intermediate_tensors: IntermediateTensors | None=None",
+            "ast_sha256": "d361f776051497786be2bf0aaaaa8839c67c25e1ee61448a937bcc6cccb18978",
+            "calls": [
+              "ExecuteModelState",
+              "RuntimeError",
+              "all",
+              "deepcopy",
+              "deferred_state_corrections_fn",
+              "enable_sp",
+              "get_ec_transfer",
+              "get_kv_transfer_group",
+              "get_kv_transfer_group().handle_preemptions",
+              "get_pp_group",
+              "get_pp_group().broadcast_tensor_dict",
+              "get_pp_group().send_tensor_dict",
+              "get_tp_group",
+              "getattr",
+              "has_ec_transfer",
+              "has_kv_transfer_group",
+              "int",
+              "isinstance",
+              "len",
+              "logger.debug",
+              "logger.isEnabledFor",
+              "logits.contiguous",
+              "make_empty_encoder_model_runner_output",
+              "mamba_utils.do_mamba_copy_block",
+              "mamba_utils.preprocess_mamba",
+              "mamba_utils.stage_postprocess_inputs_to_gpu",
+              "maybe_create_ubatch_slices",
+              "np.add",
+              "np.array",
+              "np.repeat",
+              "num_scheduled_tokens_np.max",
+              "record_function_or_nullcontext",
+              "replace",
+              "scheduler_output.num_scheduled_tokens.copy",
+              "scheduler_output.scheduled_spec_decode_tokens.copy",
+              "self._build_attention_metadata",
+              "self._compute_cascade_attn_prefix_lens",
+              "self._determine_batch_execution_and_padding",
+              "self._dummy_run",
+              "self._execute_mm_encoder",
+              "self._finalize_dump_data",
+              "self._get_mamba_bufs",
+              "self._model_forward",
+              "self._pad_query_start_loc_for_fia",
+              "self._pool",
+              "self._prepare_inputs",
+              "self._preprocess",
+              "self._sanitize_placeholder_input_ids_for_forward",
+              "self._start_dump_data",
+              "self._sync_device",
+              "self._update_states",
+              "self.eplb_updator.forward_before",
+              "self.eplb_updator.forward_end",
+              "self.kv_connector_no_forward",
+              "self.maybe_get_ec_connector_output",
+              "self.maybe_get_kv_connector_output",
+              "self.model.compute_logits",
+              "self.model.get_mamba_state_copy_func",
+              "self.num_accepted_tokens.copy_to_gpu",
+              "self.requests.get",
+              "self.routed_experts_capturer.clear_buffer",
+              "self.speculative_config.use_ngram_gpu",
+              "self.synchronize_input_prep",
+              "self.update_eplb_heat_collection_status",
+              "set_ascend_forward_context",
+              "sum",
+              "time.perf_counter",
+              "torch.inference_mode",
+              "update_cos_sin"
+            ]
+          },
+          "after": {
+            "line": 2227,
+            "signature": "self, scheduler_output: 'SchedulerOutput', intermediate_tensors: IntermediateTensors | None=None",
+            "ast_sha256": "a739a3c0c9f5729f44f1ab52f91965658b90cf9124c8627fff0cb71e0c348c2c",
+            "calls": [
+              "ExecuteModelState",
+              "RuntimeError",
+              "_finish_profiling_chunk_timing",
+              "_start_profiling_chunk_timing",
+              "active_device_metadata_executor.release",
+              "all",
+              "bool",
+              "callable",
+              "deferred_state_corrections_fn",
+              "enable_sp",
+              "get_ec_transfer",
+              "get_kv_transfer_group",
+              "get_kv_transfer_group().handle_preemptions",
+              "get_pp_group",
+              "get_pp_group().broadcast_tensor_dict",
+              "get_pp_group().send_tensor_dict",
+              "get_tp_group",
+              "getattr",
+              "has_ec_transfer",
+              "has_kv_transfer_group",
+              "int",
+              "isinstance",
+              "len",
+              "logger.debug",
+              "logger.isEnabledFor",
+              "logits.contiguous",
+              "make_empty_encoder_model_runner_output",
+              "mamba_copy_connector.finish_mamba_state_copy",
+              "mamba_utils.do_mamba_copy_block",
+              "mamba_utils.preprocess_mamba",
+              "mamba_utils.stage_postprocess_inputs_to_gpu",
+              "maybe_create_ubatch_slices",
+              "np.add",
+              "np.any",
+              "np.array",
+              "np.repeat",
+              "num_scheduled_tokens_np.max",
+              "prepare_mamba_state_copy",
+              "record_function_or_nullcontext",
+              "replace",
+              "scheduler_output.num_scheduled_tokens.copy",
+              "scheduler_output.scheduled_spec_decode_tokens.copy",
+              "self._build_attention_metadata",
+              "self._compute_cascade_attn_prefix_lens",
+              "self._determine_batch_execution_and_padding",
+              "self._dummy_run",
+              "self._execute_mm_encoder",
+              "self._finalize_dump_data",
+              "self._get_ascend_mamba_state_copy_funcs",
+              "self._get_mamba_bufs",
+              "self._model_forward",
+              "self._pad_query_start_loc_for_fia",
+              "self._pool",
+              "self._prepare_device_metadata_for_forward",
+              "self._prepare_inputs",
+              "self._preprocess",
+              "self._restore_c8_mxfp_loaded_v_scales",
+              "self._sanitize_placeholder_input_ids_for_forward",
+              "self._start_dump_data",
+              "self._update_states",
+              "self.eplb_updator.forward_before",
+              "self.eplb_updator.forward_end",
+              "self.kv_connector_no_forward",
+              "self.kvpp.complete_forward",
+              "self.kvpp.prepare_forward",
+              "self.maybe_get_ec_connector_output",
+              "self.maybe_get_kv_connector_output",
+              "self.model.compute_logits",
+              "self.num_accepted_tokens.copy_to_gpu",
+              "self.requests.get",
+              "self.speculative_config.use_ngram_gpu",
+              "self.synchronize_input_prep",
+              "self.update_eplb_heat_collection_status",
+              "set_ascend_forward_context",
+              "sum",
+              "torch.inference_mode",
+              "update_cos_sin"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [
+            "_finish_profiling_chunk_timing",
+            "_start_profiling_chunk_timing",
+            "active_device_metadata_executor.release",
+            "bool",
+            "callable",
+            "mamba_copy_connector.finish_mamba_state_copy",
+            "np.any",
+            "prepare_mamba_state_copy",
+            "self._get_ascend_mamba_state_copy_funcs",
+            "self._prepare_device_metadata_for_forward",
+            "self._restore_c8_mxfp_loaded_v_scales",
+            "self.kvpp.complete_forward",
+            "self.kvpp.prepare_forward"
+          ],
+          "calls_removed": [
+            "deepcopy",
+            "self._sync_device",
+            "self.model.get_mamba_state_copy_func",
+            "self.routed_experts_capturer.clear_buffer",
+            "time.perf_counter"
+          ]
+        },
+        {
+          "name": "NPUModelRunner.sample_tokens",
+          "resolved_old_name": "NPUModelRunner.sample_tokens",
+          "resolved_new_name": "NPUModelRunner.sample_tokens",
+          "before": {
+            "line": 2218,
+            "signature": "self, grammar_output: 'GrammarOutput | None'",
+            "ast_sha256": "e4f8a8fdbb6290775eecc14db9b78daa580c2bd06d976e4497da65fa346c04ff",
+            "calls": [
+              "AsyncGPUModelRunnerOutput",
+              "ModelRunnerOutput",
+              "RoutedExpertsLists",
+              "RoutedExpertsTensors",
+              "apply_grammar_bitmask",
+              "buf[:total].clone",
+              "copy",
+              "dict",
+              "draft_by_req_id.get",
+              "draft_token_ids[:num_reqs].cpu",
+              "draft_token_ids[:num_reqs].cpu().tolist",
+              "get_pp_group",
+              "global_stream",
+              "global_stream().wait_event",
+              "hasattr",
+              "isinstance",
+              "kv_connector_output.is_empty",
+              "logits.to",
+              "logits.to('cpu').float",
+              "logits.to(self.device).to",
+              "propose_draft_token_ids",
+              "record_function_or_nullcontext",
+              "self._bookkeeping_sync",
+              "self._copy_draft_token_ids_to_cpu",
+              "self._finalize_dump_data",
+              "self._sample",
+              "self._sync_device",
+              "self._update_states_after_model_execute",
+              "self.eplb_updator.forward_end",
+              "self.finalize_kv_connector",
+              "self.input_batch.set_async_sampled_token_ids",
+              "self.propose_draft_token_ids",
+              "self.routed_experts_capturer.get_device_buffer",
+              "self.routed_experts_cpu[:total].numpy",
+              "self.routed_experts_slot_mapping_cpu[:total].numpy",
+              "self.routed_experts_slot_mapping_device[:total].clone",
+              "self.sampling_done_event.record",
+              "self.speculative_config.use_eagle",
+              "self.speculative_config.use_ngram_gpu",
+              "self.speculative_config.uses_draft_model",
+              "self.speculative_config.uses_extract_hidden_states",
+              "time.perf_counter",
+              "torch.inference_mode",
+              "torch.npu.Event",
+              "torch.npu.stream",
+              "zip"
+            ]
+          },
+          "after": {
+            "line": 2763,
+            "signature": "self, grammar_output: 'GrammarOutput | None'",
+            "ast_sha256": "479feca660bdfcafb95550981cb236e62585967790618c210cb88f20774b85dc",
+            "calls": [
+              "AsyncGPUModelRunnerOutput",
+              "ModelRunnerOutput",
+              "apply_grammar_bitmask",
+              "copy",
+              "dict",
+              "draft_by_req_id.get",
+              "draft_token_ids[:num_reqs].cpu",
+              "draft_token_ids[:num_reqs].cpu().tolist",
+              "get_pp_group",
+              "global_stream",
+              "global_stream().wait_event",
+              "isinstance",
+              "kv_connector_output.is_empty",
+              "logits.to",
+              "logits.to('cpu').float",
+              "logits.to(self.device).to",
+              "propose_draft_token_ids",
+              "record_function_or_nullcontext",
+              "self._bookkeeping_sync",
+              "self._copy_draft_token_ids_to_cpu",
+              "self._finalize_dump_data",
+              "self._input_fits_in_drafter",
+              "self._sample",
+              "self._skip_drafting",
+              "self._update_states_after_model_execute",
+              "self.eplb_updator.forward_end",
+              "self.finalize_kv_connector",
+              "self.input_batch.set_async_sampled_token_ids",
+              "self.propose_draft_token_ids",
+              "self.sampling_done_event.record",
+              "self.speculative_config.use_eagle",
+              "self.speculative_config.use_ngram_gpu",
+              "self.speculative_config.uses_draft_model",
+              "self.speculative_config.uses_extract_hidden_states",
+              "torch.inference_mode",
+              "torch.npu.Event",
+              "torch.npu.stream",
+              "zip"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [
+            "self._input_fits_in_drafter",
+            "self._skip_drafting"
+          ],
+          "calls_removed": [
+            "RoutedExpertsLists",
+            "RoutedExpertsTensors",
+            "buf[:total].clone",
+            "hasattr",
+            "self._sync_device",
+            "self.routed_experts_capturer.get_device_buffer",
+            "self.routed_experts_cpu[:total].numpy",
+            "self.routed_experts_slot_mapping_cpu[:total].numpy",
+            "self.routed_experts_slot_mapping_device[:total].clone",
+            "time.perf_counter"
+          ]
+        },
+        {
+          "name": "NPUModelRunner._model_forward",
+          "resolved_old_name": "NPUModelRunner._model_forward",
+          "resolved_new_name": "NPUModelRunner._model_forward",
+          "before": {
+            "line": 2685,
+            "signature": "self, num_tokens_padded: int, input_ids: torch.Tensor | None=None, positions: torch.Tensor | None=None, intermediate_tensors: IntermediateTensors | None=None, inputs_embeds: torch.Tensor | None=None, **model_kwargs: dict[str, Any]",
+            "ast_sha256": "7fd92acf8ed5b754381130d8bbaccb5039bc414959d6a61bac85d23527f7498a",
+            "calls": [
+              "get_forward_context",
+              "isinstance",
+              "partial",
+              "run_model",
+              "self._all_gather_hidden_states_and_aux",
+              "self._update_full_graph_params_if_needed"
+            ]
+          },
+          "after": {
+            "line": 3191,
+            "signature": "self, num_tokens_padded: int, input_ids: torch.Tensor | None=None, positions: torch.Tensor | None=None, intermediate_tensors: IntermediateTensors | None=None, inputs_embeds: torch.Tensor | None=None, **model_kwargs: dict[str, Any]",
+            "ast_sha256": "8d3c3e44f534c0a04e108ecfd37d0cf26f3284acb158ef3fb8349f27f1910ca6",
+            "calls": [
+              "executor.release",
+              "get_forward_context",
+              "getattr",
+              "hasattr",
+              "model_inputs.update",
+              "model_kwargs.get",
+              "partial",
+              "prepare_engram",
+              "run_model",
+              "self._get_engram_device_inputs",
+              "self._update_full_graph_params_if_needed",
+              "self.model.prepare_engram_graph_inputs",
+              "self.model.set_attn_backend",
+              "torch.npu.is_current_stream_capturing"
+            ]
+          },
+          "status": "DRIFT",
+          "calls_added": [
+            "executor.release",
+            "getattr",
+            "hasattr",
+            "model_inputs.update",
+            "model_kwargs.get",
+            "prepare_engram",
+            "self._get_engram_device_inputs",
+            "self.model.prepare_engram_graph_inputs",
+            "self.model.set_attn_backend",
+            "torch.npu.is_current_stream_capturing"
+          ],
+          "calls_removed": [
+            "isinstance",
+            "self._all_gather_hidden_states_and_aux"
+          ]
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "sampler.actual_binding",
+      "path_026": "vllm/v1/sample/sampler.py",
+      "path_030": "vllm/v1/sample/sampler.py",
+      "sha256_026": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+      "sha256_030": "f95805b2c6d06218c724826aa5f881a606e8d0a534a566aee7c85948520dd216",
+      "hardcoded_sha": null,
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "Sampler.forward",
+          "resolved_old_name": "Sampler.forward",
+          "resolved_new_name": "Sampler.forward",
+          "before": {
+            "line": 72,
+            "signature": "self, logits: torch.Tensor, sampling_metadata: SamplingMetadata, predict_bonus_token: bool=False, logprobs_mode_override: LogprobsMode | None=None",
+            "ast_sha256": "ca91aa2e0c75d839bba811eaa0b13a9fcf145273208b4d07c6ad4502ab366b1b",
+            "calls": [
+              "LogprobsTensors",
+              "SamplerOutput",
+              "logits.clone",
+              "logits.to",
+              "sampled.long",
+              "sampled.to",
+              "sampled.unsqueeze",
+              "self.apply_logits_processors",
+              "self.compute_logprobs",
+              "self.gather_logprobs",
+              "self.gather_specific_token_logprobs",
+              "self.sample",
+              "torch.empty"
+            ]
+          },
+          "after": {
+            "line": 73,
+            "signature": "self, logits: torch.Tensor, sampling_metadata: SamplingMetadata, predict_bonus_token: bool=False, logprobs_mode_override: LogprobsMode | None=None",
+            "ast_sha256": "ca91aa2e0c75d839bba811eaa0b13a9fcf145273208b4d07c6ad4502ab366b1b",
+            "calls": [
+              "LogprobsTensors",
+              "SamplerOutput",
+              "logits.clone",
+              "logits.to",
+              "sampled.long",
+              "sampled.to",
+              "sampled.unsqueeze",
+              "self.apply_logits_processors",
+              "self.compute_logprobs",
+              "self.gather_logprobs",
+              "self.gather_specific_token_logprobs",
+              "self.sample",
+              "torch.empty"
+            ]
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        },
+        {
+          "name": "Sampler.sample",
+          "resolved_old_name": "Sampler.sample",
+          "resolved_new_name": "Sampler.sample",
+          "before": {
+            "line": 243,
+            "signature": "self, logits: torch.Tensor, sampling_metadata: SamplingMetadata, logprobs_mode_override: LogprobsMode | None=None",
+            "ast_sha256": "467a1d51c2a481eff0e453da844df6939264be96a6ff686610daf506b74d3afd",
+            "calls": [
+              "processor.apply",
+              "self.apply_temperature",
+              "self.compute_logprobs",
+              "self.greedy_sample",
+              "self.topk_topp_sampler",
+              "torch.where"
+            ]
+          },
+          "after": {
+            "line": 244,
+            "signature": "self, logits: torch.Tensor, sampling_metadata: SamplingMetadata, logprobs_mode_override: LogprobsMode | None=None",
+            "ast_sha256": "467a1d51c2a481eff0e453da844df6939264be96a6ff686610daf506b74d3afd",
+            "calls": [
+              "processor.apply",
+              "self.apply_temperature",
+              "self.compute_logprobs",
+              "self.greedy_sample",
+              "self.topk_topp_sampler",
+              "torch.where"
+            ]
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        }
+      ],
+      "qualification_granted": false
+    },
+    {
+      "key": "gdn.actual_binding",
+      "path_026": "vllm_ascend/ops/gdn.py",
+      "path_030": "vllm_ascend/ops/gdn.py",
+      "sha256_026": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+      "sha256_030": "5e3b0fb0d9fd71bdcf64fdd5f0e182f12041e291b0122b638613ada2f53224ed",
+      "hardcoded_sha": null,
+      "status": "DRIFT",
+      "functions": [
+        {
+          "name": "AscendGatedDeltaNetAttention.forward",
+          "resolved_old_name": "AscendGatedDeltaNetAttention.forward",
+          "resolved_new_name": "AscendGatedDeltaNetAttention.forward",
+          "before": {
+            "line": 67,
+            "signature": "self, hidden_states: torch.Tensor, output: torch.Tensor=None",
+            "ast_sha256": "9937714bb2ef647020a816e966dae24759c517e1ea3be1db3e692b505bdec532",
+            "calls": [
+              "a.contiguous",
+              "b.contiguous",
+              "core_attn_out.reshape",
+              "fused_qkvzba_split_reshape_cat",
+              "hasattr",
+              "hidden_states.size",
+              "mixed_qkvz.size",
+              "mixed_qkvz.split",
+              "projected_states_qkvz.size",
+              "rearrange",
+              "self._split_ba_for_tp",
+              "self.in_proj_ba",
+              "self.in_proj_qkv",
+              "self.in_proj_qkvz",
+              "self.in_proj_z",
+              "self.norm",
+              "self.out_proj",
+              "torch.ops.vllm.qwen_gdn_attention_core",
+              "torch.zeros",
+              "triton.cdiv",
+              "z.reshape",
+              "z.size"
+            ]
+          },
+          "after": {
+            "line": 370,
+            "signature": "self, hidden_states: torch.Tensor, output: torch.Tensor=None",
+            "ast_sha256": "9937714bb2ef647020a816e966dae24759c517e1ea3be1db3e692b505bdec532",
+            "calls": [
+              "a.contiguous",
+              "b.contiguous",
+              "core_attn_out.reshape",
+              "fused_qkvzba_split_reshape_cat",
+              "hasattr",
+              "hidden_states.size",
+              "mixed_qkvz.size",
+              "mixed_qkvz.split",
+              "projected_states_qkvz.size",
+              "rearrange",
+              "self._split_ba_for_tp",
+              "self.in_proj_ba",
+              "self.in_proj_qkv",
+              "self.in_proj_qkvz",
+              "self.in_proj_z",
+              "self.norm",
+              "self.out_proj",
+              "torch.ops.vllm.qwen_gdn_attention_core",
+              "torch.zeros",
+              "triton.cdiv",
+              "z.reshape",
+              "z.size"
+            ]
+          },
+          "status": "MATCH",
+          "calls_added": [],
+          "calls_removed": []
+        }
+      ],
+      "qualification_granted": false
+    }
+  ],
+  "qualification_granted": false
+}

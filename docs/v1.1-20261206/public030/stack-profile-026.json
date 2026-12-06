@@ -1,0 +1,93 @@
+{
+  "schema": "dcat.stack-profile.v1",
+  "version": "026",
+  "origin": "rc1 source-pinned + actual a04 container",
+  "entries": [
+    {
+      "key": "attention.backend",
+      "path": "vllm_ascend/attention/attention_v1.py",
+      "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "rope.attention",
+      "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "rope.kernel",
+      "path": "vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py",
+      "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "quant.dynamic",
+      "path": "vllm_ascend/quantization/methods/w8a8_dynamic.py",
+      "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "native.decoder",
+      "path": "vllm/model_executor/models/qwen3_next.py",
+      "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "native.norm",
+      "path": "vllm_ascend/ops/layernorm.py",
+      "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "sampling.exponential",
+      "path": "vllm_ascend/sample/sampler.py",
+      "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "gdn.device",
+      "path": "vllm_ascend/device/device_op.py",
+      "sha256": "9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "gdn.kernel",
+      "path": "vllm_ascend/ops/triton/fused_gdn_gating.py",
+      "sha256": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "tp.parallel_state",
+      "path": "vllm/distributed/parallel_state.py",
+      "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "tp.communicator",
+      "path": "vllm/distributed/device_communicators/base_device_communicator.py",
+      "sha256": "c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "runner.actual_binding",
+      "path": "vllm_ascend/worker/model_runner_v1.py",
+      "sha256": "4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "sampler.actual_binding",
+      "path": "vllm/v1/sample/sampler.py",
+      "sha256": "315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2",
+      "review_status": "BASELINE"
+    },
+    {
+      "key": "gdn.actual_binding",
+      "path": "vllm_ascend/ops/gdn.py",
+      "sha256": "4e0663d014503b49ce68e36b95a4dd728e33671983d4d8788db0dbfb9cea64f6",
+      "review_status": "BASELINE"
+    }
+  ],
+  "qualification_granted": false,
+  "injection_admission_enabled": false
+}
