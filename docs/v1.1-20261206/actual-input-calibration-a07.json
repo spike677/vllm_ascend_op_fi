@@ -1,0 +1,175 @@
+{
+  "rows": [
+    {
+      "item": "kv.bitflip_exponent",
+      "rank": 0,
+      "sequence": 6,
+      "stage": "REFERENCE",
+      "reference_sha256": "ecd294183c2eb6b2e292ee74f4cc55c1156d3559c41bd2f33178f451a407326a",
+      "actual_sha256": "ecd294183c2eb6b2e292ee74f4cc55c1156d3559c41bd2f33178f451a407326a",
+      "passed": true
+    },
+    {
+      "item": "kv.bitflip_exponent",
+      "rank": 0,
+      "sequence": 14,
+      "stage": "ACTUAL_WRITE",
+      "reference_sha256": "d094afc5ef0dddac830a8d039e4d5efaf702b96d9d788eb98e381fc464a4ee4f",
+      "actual_sha256": "d094afc5ef0dddac830a8d039e4d5efaf702b96d9d788eb98e381fc464a4ee4f",
+      "passed": true
+    },
+    {
+      "item": "kv.bitflip_exponent",
+      "rank": 1,
+      "sequence": 0,
+      "stage": "REFERENCE",
+      "reference_sha256": "5d8b4b891fd8d917dcfc99d99c6bf34b96baa00d93ca7fc1cef5b0591344ef09",
+      "actual_sha256": "5d8b4b891fd8d917dcfc99d99c6bf34b96baa00d93ca7fc1cef5b0591344ef09",
+      "passed": true
+    },
+    {
+      "item": "kv.bitflip_exponent",
+      "rank": 1,
+      "sequence": 6,
+      "stage": "ACTUAL_WRITE",
+      "reference_sha256": "523a76df5029cb65b0e99486abe6866395b976ba26b43d6bb41be3c7f5cbc63e",
+      "actual_sha256": "523a76df5029cb65b0e99486abe6866395b976ba26b43d6bb41be3c7f5cbc63e",
+      "passed": true
+    },
+    {
+      "item": "kv.nan",
+      "rank": 0,
+      "sequence": 0,
+      "stage": "REFERENCE",
+      "reference_sha256": "bf353c7d4c1e7e395cdc29e2148075b2163b4b50c3297fc3f86fc08c5fc62741",
+      "actual_sha256": "bf353c7d4c1e7e395cdc29e2148075b2163b4b50c3297fc3f86fc08c5fc62741",
+      "passed": true
+    },
+    {
+      "item": "kv.nan",
+      "rank": 1,
+      "sequence": 0,
+      "stage": "REFERENCE",
+      "reference_sha256": "5d8b4b891fd8d917dcfc99d99c6bf34b96baa00d93ca7fc1cef5b0591344ef09",
+      "actual_sha256": "5d8b4b891fd8d917dcfc99d99c6bf34b96baa00d93ca7fc1cef5b0591344ef09",
+      "passed": true
+    },
+    {
+      "item": "kv.misdirect.in_block",
+      "rank": 0,
+      "sequence": 4,
+      "stage": "ACTUAL_WRITE",
+      "reference_sha256": "405c06f4aac80b5ee0655829fb4b3da9737e3f2b8a4a053408cc00a3d6cedb9f",
+      "actual_sha256": "405c06f4aac80b5ee0655829fb4b3da9737e3f2b8a4a053408cc00a3d6cedb9f",
+      "passed": true
+    },
+    {
+      "item": "kv.misdirect.in_block",
+      "rank": 1,
+      "sequence": 4,
+      "stage": "ACTUAL_WRITE",
+      "reference_sha256": "cce0c148de59e672e302449f051df2c6ed194295ca2b3209ffd9398dbe8c4941",
+      "actual_sha256": "cce0c148de59e672e302449f051df2c6ed194295ca2b3209ffd9398dbe8c4941",
+      "passed": true
+    },
+    {
+      "item": "comm.allreduce_quant.entry",
+      "rank": 0,
+      "reference_sha256": "59cf45c9e9a6ea65ba3e35d74391c7d4a39cf45c752630c81b6e9317c8d80b1b",
+      "actual_sha256": "59cf45c9e9a6ea65ba3e35d74391c7d4a39cf45c752630c81b6e9317c8d80b1b",
+      "semantics": {
+        "status": "SEMANTIC_SCOPE_PASSED",
+        "schema": "dcat.b3.semantic.v1",
+        "scope": "uniform_integer",
+        "reference_dtype": "CPU_float64",
+        "scale_ulp_limit": 2,
+        "normalized_ulp_limit": 4,
+        "quantization_level_limit": 1,
+        "rounding": "nearest",
+        "lo": -1,
+        "hi": 1,
+        "elements": 117760,
+        "boundary_differences": 0,
+        "byte_gate_satisfied": false,
+        "output_scope": "torch.bfloat16",
+        "output_ulp_limit": 1
+      },
+      "passed": true
+    },
+    {
+      "item": "comm.allreduce_quant.entry",
+      "rank": 1,
+      "reference_sha256": "e3daf61571b870955fc3f848bb116ab5876dc65c8a2fe64a31a3717661e17843",
+      "actual_sha256": "e3daf61571b870955fc3f848bb116ab5876dc65c8a2fe64a31a3717661e17843",
+      "semantics": {
+        "status": "SEMANTIC_SCOPE_PASSED",
+        "schema": "dcat.b3.semantic.v1",
+        "scope": "uniform_integer",
+        "reference_dtype": "CPU_float64",
+        "scale_ulp_limit": 2,
+        "normalized_ulp_limit": 4,
+        "quantization_level_limit": 1,
+        "rounding": "nearest",
+        "lo": -1,
+        "hi": 1,
+        "elements": 117760,
+        "boundary_differences": 0,
+        "byte_gate_satisfied": false,
+        "output_scope": "torch.bfloat16",
+        "output_ulp_limit": 1
+      },
+      "passed": true
+    },
+    {
+      "item": "lm_head.accumulation_precision",
+      "rank": 0,
+      "reference_sha256": "fefe9da3a285852f9bf2e1e652bb455bef3d4a99e296e0d8573ae2016b8674cc",
+      "actual_sha256": "fefe9da3a285852f9bf2e1e652bb455bef3d4a99e296e0d8573ae2016b8674cc",
+      "semantics": {
+        "schema": "dcat.b3.semantic.v1",
+        "status": "SEMANTIC_SCOPE_PASSED",
+        "scope": "head_reverse32",
+        "reference_dtype": "CPU_float64",
+        "dot_accumulator_unit_roundoff": 5.960464477539063e-08,
+        "dot_gamma": "k*u/(1-k*u)",
+        "dot_final_rounding": "BF16_RNE_INTERVAL",
+        "dot_max_terms": 160,
+        "dot_max_bound_ratio": 1.0,
+        "addition": "EXACT_BF16_BITS",
+        "mantissa": "EXACT_SIGN_EXPONENT_BITS",
+        "parts": 32,
+        "order": "reverse",
+        "elements": 3973120,
+        "byte_gate_satisfied": false
+      },
+      "passed": true
+    },
+    {
+      "item": "lm_head.accumulation_precision",
+      "rank": 1,
+      "reference_sha256": "f211db567aa38687d4c6fddcf70040b42d1fd2cfe753f7306935e63668161f08",
+      "actual_sha256": "f211db567aa38687d4c6fddcf70040b42d1fd2cfe753f7306935e63668161f08",
+      "semantics": {
+        "schema": "dcat.b3.semantic.v1",
+        "status": "SEMANTIC_SCOPE_PASSED",
+        "scope": "head_reverse32",
+        "reference_dtype": "CPU_float64",
+        "dot_accumulator_unit_roundoff": 5.960464477539063e-08,
+        "dot_gamma": "k*u/(1-k*u)",
+        "dot_final_rounding": "BF16_RNE_INTERVAL",
+        "dot_max_terms": 160,
+        "dot_max_bound_ratio": 1.0,
+        "addition": "EXACT_BF16_BITS",
+        "mantissa": "EXACT_SIGN_EXPONENT_BITS",
+        "parts": 32,
+        "order": "reverse",
+        "elements": 3973120,
+        "byte_gate_satisfied": false
+      },
+      "passed": true
+    }
+  ],
+  "seconds": 6.320986603852361,
+  "qualification_granted": false,
+  "product_changed": false
+}
