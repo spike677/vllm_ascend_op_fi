@@ -1,0 +1,80 @@
+{
+  "status": "FINAL_C22_FAILURE_CLASSIFICATION",
+  "updated_utc": "2026-12-06T22:40:26.854601+00:00",
+  "original_summary_sha256": "53bdf9452e43aa6d04c3005a1ae97f2c23099f14b66d38b09805b7f52b379b14",
+  "unique_failed": 25,
+  "passed": 40,
+  "registered": 0,
+  "grouping": "按每项主问题互斥归类，3项KV同时有写入前差异；不是按事件计数相加",
+  "classes": [
+    {
+      "category": "写入前参考不一致",
+      "names": [
+        "kv.key_quant.int4.token_post",
+        "quant.saturation",
+        "quant.activation_requant",
+        "quant.requant_path",
+        "weight.precision",
+        "activation.precision",
+        "kv.precision",
+        "vision.operand_quant",
+        "vision.input_quant",
+        "quant.batch_scale_crowding",
+        "comm.allreduce_quant.entry",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.fp8_coarse.token_pre",
+        "kv.key_quant.fp8_coarse.head_pre",
+        "lm_head.accumulation_precision"
+      ],
+      "count": 19,
+      "root_cause": "固定NPU算术与原独立参考的舍入、饱和、dtype、scale顺序及LM-head分块累加差异；r2另修NZ权重参考布局。",
+      "resolution": "双层参考校准；12份实际输入复放和r2完整L3复核通过"
+    },
+    {
+      "category": "写入后取证不一致（同时含写入前差异）",
+      "names": [
+        "kv.misdirect.in_block",
+        "kv.bitflip_exponent",
+        "kv.nan"
+      ],
+      "count": 3,
+      "root_cause": "8份真实样本证明既有where链把部分NaN位模式变成0x7fff；uint8上传与clone本身保持位模式。",
+      "resolution": "参考执行同一既有链；写入、真实消费和恢复仍逐字节比较"
+    },
+    {
+      "category": "证据口径",
+      "names": [
+        "weight.scale_corruption",
+        "kv.misdirect.cross_block"
+      ],
+      "count": 2,
+      "root_cause": "主scale消费与FP32镜像写入职责混合；短请求未跨实际1536-token块。",
+      "resolution": "镜像不伪造消费；用真实超过4096-token请求和页映射证明跨块"
+    },
+    {
+      "category": "未接线",
+      "names": [
+        "attention.destination_misdirect"
+      ],
+      "count": 1,
+      "root_cause": "row26整块写入缺验收trace。",
+      "resolution": "仅验收模式补写入、真实消费与恢复记录"
+    },
+    {
+      "category": "未定",
+      "names": [],
+      "count": 0,
+      "root_cause": null,
+      "resolution": null
+    }
+  ],
+  "all_original_failures_reviewed_passed_on_r2": true,
+  "new_r2_failure": "matmul.accumulation_range visual QMM association",
+  "new_failure_is_daily_path": true,
+  "new_failure_repair_applied": false,
+  "qualification_granted": false
+}
