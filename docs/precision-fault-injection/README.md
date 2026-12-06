@@ -1,0 +1,18 @@
+# B.3 rc1 文档审阅包
+
+本目录从blue-b3-text-20261206-rc1开出的文档分支维护，产品代码不变。正式在线地址待负责人确认。
+
+|文件|用途|
+|---|---|
+|appendix-v050.md / .docx|一页使用说明附录|
+|user-guide.md / .docx|完整在线使用说明与65公开名|
+|training-configuration.md / .docx|训练配置方法独立副本|
+|design-supplement.md / .docx|12类设计缺口与65项映射|
+|merge-note.md / .docx|一页黄区合入说明|
+|catalogue-65.json|逐项固定配方、语义范围和SHA|
+|internal-recipes-67.json|全部67个内部配方及各自SHA|
+|upstream-source-index.json|训练上游固定commit、逐文件SHA和链接|
+|stage2-review.json / stage3-review.json|内容、排版与范围检查|
+|SHA256SUMS|发布文件完整SHA256，文本按Git中的LF字节|
+
+下载同一提交的文件后执行 sha256sum -c SHA256SUMS。Word渲染用PDF为本地检查中间件，不作为本次交付格式。在线地址未确定、实际训练绑定版本待复核、L3资格未完成，均已在正文中说明。图模式、MoE、PP/DP/EP、TP4实机与训练运行时注入不在本次实测结论内。
