@@ -7,7 +7,7 @@ BASE='fcab96a0413c7250b45d8c85bc9a0907b138ae4a'
 class Daily(ast.NodeTransformer):
     def visit_If(self,node):
         test=ast.unparse(node.test)
-        if test in ("self.acceptance_trace is not None", "getattr(self.r, 'acceptance_trace', None) is not None", "getattr(runtime, 'acceptance_trace', None) is not None", "event is not None"):
+        if test in ("self.acceptance_trace is not None", "getattr(self.r, 'acceptance_trace', None) is not None", "getattr(r, 'acceptance_trace', None) is not None", "getattr(runtime, 'acceptance_trace', None) is not None", "event is not None"):
             if node.orelse:raise ValueError('UNREVIEWED_ACCEPTANCE_ELSE')
             return None
         return self.generic_visit(node)
@@ -48,6 +48,7 @@ def prove(root,manifest):
         ('fault_injection/b3/runtime.py','Runtime','_install_kv_dispatchers'),
         ('fault_injection/b3/runtime.py','Runtime','replace'),
         ('fault_injection/b3/quant.py','QuantMode','__torch_dispatch__'),
+        ('fault_injection/b3/vision.py','VisionMode','__torch_dispatch__'),
         ('fault_injection/b3/row26.py','ResidualMode','__torch_dispatch__'),
         ('fault_injection/b3/matmul.py','HeadMode','__torch_dispatch__'),
         ('fault_injection/b3/weights.py',None,'activate')):

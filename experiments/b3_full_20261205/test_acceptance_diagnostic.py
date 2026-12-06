@@ -5,6 +5,16 @@ from fault_injection.b3 import acceptance_diagnostic as diagnostic
 
 
 class DiagnosticTests(unittest.TestCase):
+    def test_failed_reference_preserves_producer_words_and_failure_verdict(self):
+        r=self.runtime();trace=r.acceptance_trace
+        i=trace.begin(site='comm',frame=2,request_ids=['r'],eligible=True)
+        original=torch.tensor([32705],dtype=torch.int16).view(torch.bfloat16)
+        other=torch.tensor([32767],dtype=torch.int16).view(torch.bfloat16)
+        with self.assertRaisesRegex(ValueError,'REFERENCE_MISMATCH'):trace.prepare(i,original,other,original)
+        event=trace.events[i];proof=event['reference_input_diagnostic']
+        self.assertEqual(base64.b64decode(proof['producer']['raw_base64']),original.view(torch.uint8).numpy().tobytes())
+        self.assertEqual(event['first_failure'],'REFERENCE_MISMATCH');self.assertEqual(event['counts']['applied'],0)
+
     def runtime(self):
         return types.SimpleNamespace(acceptance_trace=AcceptanceTrace(mode='acceptance',rank=0,owner='o',generation=1,recipe_sha256='a'*64),sequence=2,request_ids=['r'])
 

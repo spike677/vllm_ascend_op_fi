@@ -5,6 +5,16 @@ from fault_injection.b3.acceptance_trace import AcceptanceTrace
 
 
 class AcceptanceReferenceTests(unittest.TestCase):
+    def test_visual_ternary_reference_has_independent_float64_semantics(self):
+        for dtype in (torch.float32,torch.float16,torch.bfloat16):
+            x=torch.tensor([-16.,-.5,0.,.5,16.],dtype=dtype)
+            result=ref.visual_ternary_reference(x,evidence=True)
+            self.assertEqual(result.value.tolist(),[-1.,-0.,0.,0.,1.])
+            self.assertEqual(result.semantics['scope'],'uniform_integer')
+            self.assertEqual((result.semantics['lo'],result.semantics['hi']),(-1,1))
+            self.assertFalse(result.semantics['byte_gate_satisfied'])
+            self.assertEqual(x.tolist(),[-16.,-.5,0.,.5,16.])
+
     def test_reference_has_no_replacement_input_or_production_math_dependency(self):
         source=inspect.getsource(ref)
         self.assertNotIn('import primitives',source);self.assertNotIn('from .primitives',source)

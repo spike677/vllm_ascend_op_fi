@@ -20,6 +20,21 @@ def differences(left,right,limit=16):
     return torch.nonzero(mask).flatten()[:limit].tolist(),int(mask.sum())
 
 
+def reference_failure(trace,event,producer,expected,actual):
+    if getattr(trace,'reference_input_diagnostic_taken',False):return
+    positions,count=differences(actual,expected)
+    if not count:return
+    trace.reference_input_diagnostic_taken=True
+    def bounded(value):
+        if value.numel()*value.element_size()<=512*1024:return raw(value)
+        selected=[i for i in positions if i<value.numel()]
+        return dict(**tensor_record(value),capture_scope='DIFFERENCE_ELEMENTS',positions=selected,
+                    selected=raw(value.detach().reshape(-1)[selected]))
+    trace.events[event]['reference_input_diagnostic']=dict(kind='ACTUAL_REFERENCE_FAILED_INPUT',stage='REFERENCE',
+        producer=bounded(producer),expected_write=bounded(expected),actual_write=bounded(actual),
+        difference_positions=positions,different_elements=count,root_cause='UNCLASSIFIED')
+
+
 def head(runtime,site,x,weight,bias,actual,reference,operator):
     trace=runtime.acceptance_trace
     if trace is None or getattr(trace,'head_diagnostic_taken',False):return

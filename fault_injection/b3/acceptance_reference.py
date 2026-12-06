@@ -99,3 +99,18 @@ def precision_reference(value,*,evidence=False):
             report=dequantized(report,code.reshape(-1)[start:start+1024*1024],factor,result.reshape(-1)[start:start+1024*1024])
         return ReferenceValue(result,report)
     return result
+
+
+def visual_ternary_reference(value,*,evidence=False):
+    producer=value.detach().clone()
+    factor=torch.div(torch.amax(torch.abs(producer.float())),16)
+    divisor=torch.where(factor.eq(0),torch.ones_like(factor),factor)
+    normalized=torch.div(producer.float(),divisor)
+    code=torch.clamp(torch.round(normalized),-1,1)
+    result=torch.mul(code,factor).to(producer.dtype)
+    if evidence:
+        from .acceptance_semantics import ReferenceValue,uniform,dequantized
+        ideal=producer.detach().cpu().double().abs().amax()/16
+        report=uniform(producer,ideal,factor,normalized,code,lo=-1,hi=1)
+        return ReferenceValue(result,dequantized(report,code,factor,result))
+    return result

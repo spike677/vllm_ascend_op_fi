@@ -73,7 +73,12 @@ class AcceptanceTrace:
         event.update(original=before,replacement=after,reference=oracle)
         if (after['shape']!=oracle['shape'] or after['dtype']!=oracle['dtype'] or
                 after['logical_sha256']!=oracle['logical_sha256']):
-            self.fail(index,'REFERENCE_MISMATCH');raise ValueError('B3_TRACE_REFERENCE_MISMATCH')
+            self.fail(index,'REFERENCE_MISMATCH')
+            try:
+                from .acceptance_diagnostic import reference_failure
+                reference_failure(self,index,original,reference,replacement)
+            except Exception as error:event['reference_input_diagnostic_error']=type(error).__name__+':'+str(error)
+            raise ValueError('B3_TRACE_REFERENCE_MISMATCH')
         counts['changed']=int((before['shape'],before['dtype'],before['logical_sha256'])!=
                               (after['shape'],after['dtype'],after['logical_sha256']))
 

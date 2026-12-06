@@ -58,13 +58,14 @@ class VisionMode(TorchDispatchMode):
             events=[]
             if getattr(r,'acceptance_trace',None) is not None:
                 from .quant_trace import prepare
+                from .acceptance_reference import visual_ternary_reference
                 regions=[]
                 for name,value in changes.items():
                     if value is None:continue
                     original=values[name]
                     oracle=(asymmetric_patch_padding(original.detach().cpu()) if handler=='padding' else
                         mantissa(original.detach().cpu().to(torch.float16),0)
-                        if handler in ('compute_precision','operand_cast') else quant2(original.detach().cpu()))
+                        if handler in ('compute_precision','operand_cast') else visual_ternary_reference(original,evidence=True))
                     regions.append((name,original,value,oracle))
                 try:events=prepare(r,self.site,regions)
                 except ValueError as error:
