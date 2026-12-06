@@ -1,0 +1,3037 @@
+{
+  "status": "PASSED",
+  "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
+  "source_contracts": 11,
+  "source_constants_exact": true,
+  "original_static_predicates": 561,
+  "missing_predicates": [],
+  "files": [
+    {
+      "path": "fault_injection/b3/__init__.py",
+      "before_sha256": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+      "after_sha256": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "before_sha256": "07a342a7d6d3cb88d3c1a97222da609fcf6cae6d4be2f4e3badcd2cc08b71964",
+      "after_sha256": "07a342a7d6d3cb88d3c1a97222da609fcf6cae6d4be2f4e3badcd2cc08b71964",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "before_sha256": "625063c6fd172896a257a4b833c9753d1cf9ac5a5547b3dc6a28719250ae3014",
+      "after_sha256": "625063c6fd172896a257a4b833c9753d1cf9ac5a5547b3dc6a28719250ae3014",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "before_sha256": "8878ca4d9021935d8a733445519e56e1bf9f1db22ec800a758a24aed21ca43e2",
+      "after_sha256": "62b0015c3e8ece5a4d620aa8fb97d422ced09f52291b9563627c67406b6b9125",
+      "unchanged": false
+    },
+    {
+      "path": "fault_injection/b3/catalogue.py",
+      "before_sha256": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+      "after_sha256": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "before_sha256": "da7002a918d6efafe0a84f3931c2210efdc243c92c6428990c7562d32a97b19b",
+      "after_sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d",
+      "unchanged": false
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "before_sha256": "5ee5b43493f0ff64b1bef8cbd3dab57214cf5664c4f8990f9b0c2ef862b7dc0d",
+      "after_sha256": "5ee5b43493f0ff64b1bef8cbd3dab57214cf5664c4f8990f9b0c2ef862b7dc0d",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/control_contract.py",
+      "before_sha256": "2edad21a91364d46043565f234d179bf9ce42544e88034d1b82170f01e630078",
+      "after_sha256": "2edad21a91364d46043565f234d179bf9ce42544e88034d1b82170f01e630078",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/frame_evidence.py",
+      "before_sha256": "9bbc010e20c5712170f0e781a2e0a6d9c96d8ab6cb43abcad1ae60967d542b5c",
+      "after_sha256": "9bbc010e20c5712170f0e781a2e0a6d9c96d8ab6cb43abcad1ae60967d542b5c",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "before_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+      "after_sha256": "df93e160d120e487d858aa1f66af7da233164bb68bc47ee6a445c961bed43906",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/generic_catalogue.py",
+      "before_sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c",
+      "after_sha256": "c965ba20946d106a114fbb26e07f4302005d482636df2d71c707f166551e812c",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "before_sha256": "06696ac8cede08dd305d8cad58e391df004e599d90a5479a3aadbb7bf588d591",
+      "after_sha256": "06696ac8cede08dd305d8cad58e391df004e599d90a5479a3aadbb7bf588d591",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect.py",
+      "before_sha256": "f6e5ed48c91a47cdafb62e8de0cdfe216371c37fdbf3cb9a32e652b43dc4bca7",
+      "after_sha256": "f6e5ed48c91a47cdafb62e8de0cdfe216371c37fdbf3cb9a32e652b43dc4bca7",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/kv_trace.py",
+      "before_sha256": "8fed70497f38d6d03a9af88c832e12eea67f6c7b3257a44501877c886ec0344c",
+      "after_sha256": "8fed70497f38d6d03a9af88c832e12eea67f6c7b3257a44501877c886ec0344c",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "before_sha256": "c051e6af46825d981ceb44ae26163e016ed3d8afd6dc80c3ba0efa9bdd621e59",
+      "after_sha256": "c051e6af46825d981ceb44ae26163e016ed3d8afd6dc80c3ba0efa9bdd621e59",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/measurement.py",
+      "before_sha256": "e9c9cdc83d504f66366cdb313fe44d1df33375b70a08a0815fe2a93dca0b3974",
+      "after_sha256": "e9c9cdc83d504f66366cdb313fe44d1df33375b70a08a0815fe2a93dca0b3974",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "before_sha256": "6eb2b645006b73ac835ee6da93f4ff4645688431747b2659ce12738a5c640066",
+      "after_sha256": "6eb2b645006b73ac835ee6da93f4ff4645688431747b2659ce12738a5c640066",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "before_sha256": "34b1ff96320813c1374388f64c02d0569a786077a561dc187f5c0d687cedf9d8",
+      "after_sha256": "ca6c0b0239fc0da15f85d85e58934f0856bcf27c8c12225c8be77f905891d7a6",
+      "unchanged": false
+    },
+    {
+      "path": "fault_injection/b3/native_trace.py",
+      "before_sha256": "7f7923d90c081329f7c5c175094ca3f8e179b0ac8c4b3cba36d278d9adb3f500",
+      "after_sha256": "7f7923d90c081329f7c5c175094ca3f8e179b0ac8c4b3cba36d278d9adb3f500",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/opaque_consumers.py",
+      "before_sha256": "9ac584178405096fce5491e9b7c86d2b21cfe1abbadaf6aea9280e182fbf0914",
+      "after_sha256": "fc67b753a5cdf8241336fe69b7d937777bec0dd39f8d23010af279cc4d39d58a",
+      "unchanged": false
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "before_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+      "after_sha256": "f7ebe0a92337b8925e092f3da0905d88ce8de43d2deb3ece0da0fae8a87c89ae",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "before_sha256": "aac8f650ebb3d7dc2a96396887bcd25f64500e0186e1d1847481ec9f22db5355",
+      "after_sha256": "a7540ff1b6c1cc0c6f0e89891e6c92f8f501d2d3adeecf520e4f089b419d453f",
+      "unchanged": false
+    },
+    {
+      "path": "fault_injection/b3/quant_trace.py",
+      "before_sha256": "c4d5029f065ed21d6d726375038e7ce46676635c93fe873c2660741e56eae04f",
+      "after_sha256": "c4d5029f065ed21d6d726375038e7ce46676635c93fe873c2660741e56eae04f",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "before_sha256": "b06b2452ddc89b9174b9e16db9b0651d0a62a8816d11e687e585cd40e489d707",
+      "after_sha256": "0af34fa3a26ea4c910cc570c82db13ead2fcf54ad3fdbcd8be7c3cbcadc9041f",
+      "unchanged": false
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "before_sha256": "531e00d141915c9de1fa3c6d7d4dc0db6d7535baffce00e1fb2daec8c2d80587",
+      "after_sha256": "328ab51f8c9841365575b6ccec2562b607805834f46360c4633a19a7d49412f6",
+      "unchanged": false
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "before_sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b",
+      "after_sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "before_sha256": "ed3e613e2bfb18deb80de0270573838da0b83815a40538fe74590dc9ade25697",
+      "after_sha256": "4d98d964efe591fd24165e4130edf333c90f005893c259d0af27582846954314",
+      "unchanged": false
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "before_sha256": "cd316f3e6b315b40e76c1f8c373bc89dc90613bbccc75e03c8f9d60d36394f18",
+      "after_sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e",
+      "unchanged": false
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "before_sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+      "after_sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "before_sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a",
+      "after_sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "before_sha256": "d911958aae2fa5afc759a15a51f9e7beeea30ca9e1e84a8c475ab3c7cc1078ad",
+      "after_sha256": "d911958aae2fa5afc759a15a51f9e7beeea30ca9e1e84a8c475ab3c7cc1078ad",
+      "unchanged": true
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "before_sha256": "6a72803d15dc9009dbdc030f0e2da955fb59e8b23370c327ec43b16c06d51271",
+      "after_sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae",
+      "unchanged": false
+    }
+  ],
+  "imported_validation_files": [
+    {
+      "path": "fault_injection/conv3d_natural.py",
+      "sha256": "8608f9eebe7bef6c3a429dc0a51ab1b6ce299f0ada610200ed9c70cda84715e1",
+      "unchanged": true,
+      "static_predicate_count": 10
+    },
+    {
+      "path": "fault_injection/engines/native_regions.py",
+      "sha256": "e39dc9286a9efb45b4c5883ff3945663e80228c9702554c77bfe546432391e73",
+      "unchanged": true,
+      "static_predicate_count": 14
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_provider.py",
+      "sha256": "02318e73c2bcfb397b80af2a89f26ebc077f64097fbf03780159443b42219c60",
+      "unchanged": true,
+      "static_predicate_count": 31
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/qwen38/physical_storage_witness.py",
+      "sha256": "45cc527866fd2cb32c9ccb04dd19b0192e8f0f65e7de58e1e58ffd169a280122",
+      "unchanged": true,
+      "static_predicate_count": 6
+    }
+  ],
+  "predicates": [
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 25,
+      "condition": "not isinstance(value, torch.Tensor)"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 34,
+      "condition": "mode != 'acceptance'"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 35,
+      "condition": "type(rank) is not int or rank < 0 or (not owner) or (type(generation) is not int) or (generation < 1)"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 37,
+      "condition": "len(recipe_sha256) != 64 or any((c not in '0123456789abcdef' for c in recipe_sha256))"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 39,
+      "condition": "type(capacity) is not int or not 1 <= capacity <= 65536"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 44,
+      "condition": "len(self.events) >= self.capacity"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 47,
+      "condition": "not site or type(frame) is not int or frame < 0 or (type(eligible) is not bool) or (not request_ids) or (len(set(request_ids)) != len(request_ids)) or any((not isinstance(r, str) or not r for r in request_ids))"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 51,
+      "condition": "not eligible and (not reason)"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 58,
+      "condition": "type(index) is not int or not 0 <= index < len(self.events)"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 63,
+      "condition": "counts['eligible'] != 1 or counts['attempted']"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 67,
+      "condition": "after['shape'] != oracle['shape'] or after['dtype'] != oracle['dtype'] or after['logical_sha256'] != oracle['logical_sha256']"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 75,
+      "condition": "c['attempted'] != 1 or c['applied'] or c['failed']"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 80,
+      "condition": "c['applied'] != 1 or c['restored'] or (not reader)"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 82,
+      "condition": "reader not in event['readers']"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 86,
+      "condition": "c['consumed'] != 1 or c['restored'] or (not boundary)"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 89,
+      "condition": "(before['shape'], before['dtype'], before['logical_sha256']) != (after['shape'], after['dtype'], after['logical_sha256'])"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 95,
+      "condition": "not event.get('first_failure')"
+    },
+    {
+      "path": "fault_injection/b3/acceptance_trace.py",
+      "line": 114,
+      "condition": "type(cursor) is not int or not 0 <= cursor <= len(self.events) or type(limit) is not int or (not 1 <= limit <= 128)"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 15,
+      "condition": "func._schema.name == 'aten::empty' and isinstance(result, torch.Tensor)"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 27,
+      "condition": "r.owner is None or r.recipe['handler'] != 'alias'"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 28,
+      "condition": "r.alias_context is not None"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 58,
+      "condition": "r.owner is None or r.recipe['handler'] != 'alias'"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 60,
+      "condition": "context is None or context['site'] != _site"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 65,
+      "condition": "len(candidates) != 1 or view.dtype != torch.bfloat16"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 73,
+      "condition": "not isinstance(result, torch.Tensor) or storage(result) != storage(private)"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 34,
+      "condition": "base is None or not isinstance(result, torch.Tensor) or storage(result) != storage(base)"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 37,
+      "condition": "getattr(r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/alias.py",
+      "line": 44,
+      "condition": "result is completed"
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "line": 8,
+      "condition": "type(impl).__name__ != 'AscendAttentionBackendImpl' or getattr(impl, 'sliding_window', None) is not None or getattr(impl, 'sinks', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "line": 10,
+      "condition": "runtime.model_device.type != 'cpu'"
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "line": 22,
+      "condition": "func._schema.name.split('::')[-1] not in ('npu_fused_infer_attention_score', 'npu_fused_infer_attention_score_v2')"
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "line": 29,
+      "condition": "not fresh"
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "line": 32,
+      "condition": "values.get('actual_seq_lengths') != [q.shape[0]] or values.get('actual_seq_lengths_kv') != [q.shape[0]] or values.get('sparse_mode') != 3 or (not isinstance(result, (tuple, list))) or (result[0].shape[0] != q.shape[0])"
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "line": 39,
+      "condition": "getattr(self.r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "line": 43,
+      "condition": "changed is result[0]"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 12,
+      "condition": "runtime.model_device.type == 'cpu'"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 19,
+      "condition": "tuple(group.ranks) != runtime.group.members or group.rank_in_group != runtime.group.local_rank"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 72,
+      "condition": "any((row['shape'] != state['shape'] or row['dtype'] != state['dtype'] or row['recipe'] != state['recipe'] for row in rows))"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 76,
+      "condition": "any((row.get('layout_ok') is not True for row in rows))"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 96,
+      "condition": "refused or r.recipe['route'] == 'entry'"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 99,
+      "condition": "result.shape != value.shape or result.dtype != value.dtype"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 123,
+      "condition": "not any((runtime.catalogue[n]['recipe']['kind'] == 'communication' for n in runtime.target_cache))"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 27,
+      "condition": "not path.is_absolute() or not path.is_file() or len(sha) != 64 or (hashlib.sha256(path.read_bytes()).hexdigest() != sha)"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 38,
+      "condition": "self.lib.b3_hccl_state() != 0"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 45,
+      "condition": "lib.b3_hccl_arm(ctypes.c_void_p(operand.data_ptr()), operand.numel()) != 0"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 81,
+      "condition": "trace is not None"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 97,
+      "condition": "trace is None"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 102,
+      "condition": "native_proof is not None"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 113,
+      "condition": "events"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 116,
+      "condition": "not refused"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 126,
+      "condition": "runtime.owner is None or runtime.recipe['kind'] != 'communication' or (not runtime.in_step)"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 49,
+      "condition": "lib.b3_hccl_state() != 3 or lib.b3_hccl_error() != 0"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 51,
+      "condition": "capture"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 59,
+      "condition": "lib.b3_hccl_disarm() != 0 or lib.b3_hccl_buffer_bytes() != 0"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 109,
+      "condition": "record is None or any((record[k] != row['reference'][k] for k in ('shape', 'dtype', 'logical_sha256')))"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 85,
+      "condition": "r.recipe['route'] == 'entry'"
+    },
+    {
+      "path": "fault_injection/b3/communication.py",
+      "line": 92,
+      "condition": "native_event is not None"
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "line": 5,
+      "condition": "not hasattr(runtime, 'pending_origins')"
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "line": 13,
+      "condition": "len(sources) != 1 or len(indices) != 1"
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "line": 19,
+      "condition": "entries and len({e[0] for e in entries}) != 1"
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "line": 33,
+      "condition": "pointer not in runtime.pending"
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "line": 37,
+      "condition": "getattr(runtime, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "line": 26,
+      "condition": "p in runtime.pending and roots.get(p, p) != root"
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "line": 29,
+      "condition": "entries"
+    },
+    {
+      "path": "fault_injection/b3/consumer_aliases.py",
+      "line": 39,
+      "condition": "roots.get(p, p) == root"
+    },
+    {
+      "path": "fault_injection/b3/control_contract.py",
+      "line": 6,
+      "condition": "not isinstance(contract, dict) or set(contract) != required"
+    },
+    {
+      "path": "fault_injection/b3/control_contract.py",
+      "line": 8,
+      "condition": "not isinstance(contract['call_id'], str) or len(contract['call_id']) != 32 or any((c not in '0123456789abcdef' for c in contract['call_id']))"
+    },
+    {
+      "path": "fault_injection/b3/control_contract.py",
+      "line": 11,
+      "condition": "contract['mode'] != runtime.mode or contract['recipe_sha256'] != digest"
+    },
+    {
+      "path": "fault_injection/b3/control_contract.py",
+      "line": 13,
+      "condition": "contract['members'] != list(runtime.group.members) or set(contract['boot_ids']) != {str(r) for r in runtime.group.members}"
+    },
+    {
+      "path": "fault_injection/b3/control_contract.py",
+      "line": 15,
+      "condition": "contract['boot_ids'][str(runtime.rank)] != runtime.boot_id"
+    },
+    {
+      "path": "fault_injection/b3/frame_evidence.py",
+      "line": 8,
+      "condition": "type(capacity) is not int or not 1 <= capacity <= 8192"
+    },
+    {
+      "path": "fault_injection/b3/frame_evidence.py",
+      "line": 12,
+      "condition": "not scheduled or any((not isinstance(k, str) or not k or type(v) is not int or (v < 1) for k, v in scheduled.items()))"
+    },
+    {
+      "path": "fault_injection/b3/frame_evidence.py",
+      "line": 21,
+      "condition": "len(self.rows) == self.capacity"
+    },
+    {
+      "path": "fault_injection/b3/frame_evidence.py",
+      "line": 25,
+      "condition": "type(cursor) is not int or not 0 <= cursor <= len(self.rows) or type(limit) is not int or (not 1 <= limit <= 32)"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 55,
+      "condition": "not isinstance(site, str) or not site"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 66,
+      "condition": "count < 1"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 68,
+      "condition": "call_index < 0 or (recipe.target == 'weight' and call_index != 0)"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 86,
+      "condition": "not isinstance(value, torch.Tensor) or value.numel() == 0 or value.dtype not in BIT_LAYOUT or (chunk_elements < 1)"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 89,
+      "condition": "recipe.target == 'weight' and value.dtype != torch.int8"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 91,
+      "condition": "recipe.target != 'weight' and value.dtype == torch.int8"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 98,
+      "condition": "recipe.mode in SPARSE and recipe.element_count is not None"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 115,
+      "condition": "recipe.mode == 'precision'"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 155,
+      "condition": "recipe.target != 'logits' or value.ndim != 2 or (not 0 < valid_columns <= value.shape[1])"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 34,
+      "condition": "self.target not in MODES or self.mode not in MODES[self.target]"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 36,
+      "condition": "not 1 <= self.basis_points <= 10000 or self.seed != 42 or self.revision < 1"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 38,
+      "condition": "self.element_count not in (None, 1, 4, 16)"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 106,
+      "condition": "recipe.mode in ('nan', 'inf')"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 124,
+      "condition": "recipe.mode == 'zero'"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 111,
+      "condition": "bit is None"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 126,
+      "condition": "recipe.mode == 'precision'"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 128,
+      "condition": "value.dtype == torch.int8"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 133,
+      "condition": "recipe.mode == 'random'"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 140,
+      "condition": "recipe.mode in ('nan', 'inf')"
+    },
+    {
+      "path": "fault_injection/b3/generic.py",
+      "line": 145,
+      "condition": "bit is None"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 49,
+      "condition": "mode not in ('daily', 'acceptance') or kind not in GENERAL | TP2_ONLY"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 51,
+      "condition": "not requests"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 53,
+      "condition": "len(set(requests)) != len(requests)"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 55,
+      "condition": "len(requests) > 1 and kind in ('kv_head', 'vocabulary')"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 65,
+      "condition": "worker.rank != group.rank or dist.get_world_size(live.cpu_group) != len(group.members)"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 15,
+      "condition": "not self.members or len(set(self.members)) != len(self.members) or any((type(x) is not int or x < 0 for x in self.members)) or (not 0 <= self.local_rank < len(self.members))"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 25,
+      "condition": "mode not in ('daily', 'acceptance') or kind not in GENERAL | TP2_ONLY"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 27,
+      "condition": "len(self.members) == 2"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 29,
+      "condition": "kind in GENERAL"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 35,
+      "condition": "len(replies) != len(self.members) or {r.get('rank') for r in replies} != set(self.members)"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 40,
+      "condition": "tuple(r.get('members', ())) != self.members or r.get('sequence') != sequence or r.get('owner') != owner"
+    },
+    {
+      "path": "fault_injection/b3/group.py",
+      "line": 43,
+      "condition": "binding is not None and (r.get('mode'), r.get('generation'), r.get('recipe_sha256')) != binding"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect.py",
+      "line": 19,
+      "condition": "key is None or value is None or key.shape != value.shape or (not key.is_contiguous()) or (not value.is_contiguous())"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect.py",
+      "line": 29,
+      "condition": "destination is None"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect.py",
+      "line": 37,
+      "condition": "ledger.bytes + size > ledger.budget"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect.py",
+      "line": 50,
+      "condition": "not allowed"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect.py",
+      "line": 12,
+      "condition": "match and slot not in held and (slot != source)"
+    },
+    {
+      "path": "fault_injection/b3/kv_trace.py",
+      "line": 8,
+      "condition": "trace is None"
+    },
+    {
+      "path": "fault_injection/b3/kv_trace.py",
+      "line": 25,
+      "condition": "event is None"
+    },
+    {
+      "path": "fault_injection/b3/kv_trace.py",
+      "line": 33,
+      "condition": "(actual['shape'], actual['dtype'], actual['logical_sha256']) != (expected['shape'], expected['dtype'], expected['logical_sha256'])"
+    },
+    {
+      "path": "fault_injection/b3/kv_trace.py",
+      "line": 39,
+      "condition": "runtime.acceptance_trace is None"
+    },
+    {
+      "path": "fault_injection/b3/kv_trace.py",
+      "line": 49,
+      "condition": "runtime.acceptance_trace is None"
+    },
+    {
+      "path": "fault_injection/b3/kv_trace.py",
+      "line": 43,
+      "condition": "runtime.acceptance_trace.events[event]['counts']['applied']"
+    },
+    {
+      "path": "fault_injection/b3/kv_trace.py",
+      "line": 54,
+      "condition": "not runtime.acceptance_trace.events[event]['counts']['applied']"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 8,
+      "condition": "x.ndim != 2 or weight.ndim != 2 or x.shape[1] != weight.shape[1] or (x.shape[1] < 32) or (x.dtype != weight.dtype) or (x.dtype != torch.bfloat16)"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 17,
+      "condition": "bias is not None"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 23,
+      "condition": "q.ndim != 2 or weight.ndim != 2 or q.dtype != torch.int8 or (weight.dtype != torch.int8) or (q.shape[1] != weight.shape[0]) or (scale.numel() != weight.shape[1]) or (pertoken_scale.numel() != q.shape[0])"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 29,
+      "condition": "included * 128 * 128 > 2 ** 24"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 33,
+      "condition": "bias is not None"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 34,
+      "condition": "bias.dtype not in (torch.float32, torch.float16, torch.bfloat16) or bias.numel() != weight.shape[1]"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 49,
+      "condition": "op == 'aten::linear' and values.get('weight') is weight"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 59,
+      "condition": "x is None"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 51,
+      "condition": "op in ('aten::mm', 'aten::addmm')"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 63,
+      "condition": "getattr(self.r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 53,
+      "condition": "isinstance(right, torch.Tensor) and right.data_ptr() == weight.data_ptr() and (right.shape == weight.T.shape) and (right.stride() == weight.T.stride())"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 70,
+      "condition": "output is result"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 55,
+      "condition": "op == 'aten::mm'"
+    },
+    {
+      "path": "fault_injection/b3/matmul.py",
+      "line": 56,
+      "condition": "values.get('alpha', 1) == 1 and values.get('beta', 1) == 1"
+    },
+    {
+      "path": "fault_injection/b3/measurement.py",
+      "line": 7,
+      "condition": "not isinstance(request_id, str) or not request_id or type(position) is not int or (position < 0) or (type(token_id) is not int) or (type(vocabulary) is not int) or (not 0 <= token_id < vocabulary)"
+    },
+    {
+      "path": "fault_injection/b3/measurement.py",
+      "line": 12,
+      "condition": "len(matched) != 1"
+    },
+    {
+      "path": "fault_injection/b3/measurement.py",
+      "line": 14,
+      "condition": "position >= len(steps)"
+    },
+    {
+      "path": "fault_injection/b3/measurement.py",
+      "line": 16,
+      "condition": "record.get('request_row_join') is not True"
+    },
+    {
+      "path": "fault_injection/b3/measurement.py",
+      "line": 18,
+      "condition": "not isinstance(full, torch.Tensor)"
+    },
+    {
+      "path": "fault_injection/b3/measurement.py",
+      "line": 19,
+      "condition": "full.ndim != 2 or full.shape[0] != 1 or full.shape[1] < vocabulary"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 16,
+      "condition": "not enabled(r)"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 41,
+      "condition": "not enabled(r)"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 62,
+      "condition": "not enabled(r)"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 72,
+      "condition": "not enabled(r)"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 73,
+      "condition": "not hasattr(r, 'misdirect_trace_events')"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 36,
+      "condition": "remaining"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 78,
+      "condition": "any((actual[k] != record['reference'][k] for k in ('shape', 'dtype', 'logical_sha256')))"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 21,
+      "condition": "row['slot'] not in slots"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 24,
+      "condition": "not bool(mapping_valid.item()) or c['consumed'] != 1 or c['restored'] or (record['request_generation'] != notice['request_generation'])"
+    },
+    {
+      "path": "fault_injection/b3/misdirect_trace.py",
+      "line": 29,
+      "condition": "any((actual[k] != expected[k] for k in ('shape', 'dtype', 'logical_sha256')))"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 11,
+      "condition": "runtime.model_device.type == 'cpu'"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 15,
+      "condition": "not layers"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 26,
+      "condition": "not path.is_absolute() or not path.is_file() or len(expected) != 64"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 28,
+      "condition": "hashlib.sha256(path.read_bytes()).hexdigest() != expected"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 39,
+      "condition": "target.shape != source.shape or target.dtype != source.dtype or target.dtype != torch.bfloat16 or (not target.is_contiguous()) or (not source.is_contiguous()) or (target.untyped_storage().data_ptr() == source.untyped_storage().data_ptr())"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 48,
+      "condition": "(flat.numel() + chunk - 1) // chunk * 2 > 256 or flat.numel() * target.element_size() * 2 > 64 * 1024 * 1024"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 64,
+      "condition": "not hasattr(runtime, 'native_mapping_diagnostics')"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 65,
+      "condition": "site in runtime.native_mapping_diagnostics or len(runtime.native_mapping_diagnostics) >= 512"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 83,
+      "condition": "func._schema.name.split('::')[-1] not in ('npu_fused_infer_attention_score', 'npu_fused_infer_attention_score_v2')"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 86,
+      "condition": "proof is None"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 89,
+      "condition": "isinstance(argument, (tuple, list)) and len(argument) == 1"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 90,
+      "condition": "not isinstance(argument, torch.Tensor) or argument.data_ptr() != cache.data_ptr() or argument.numel() != cache.numel() or (values.get('block_table') is None)"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 98,
+      "condition": "not bool(proof['valid'].item())"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 101,
+      "condition": "cache.shape[-1] < 32"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 150,
+      "condition": "site in dict(runtime.target_cache.get('b3.row26.attention_destination', []))"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 105,
+      "condition": "getattr(r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 113,
+      "condition": "event is not None"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 119,
+      "condition": "event is not None"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 130,
+      "condition": "r.owner is not None and r.recipe['kind'] in ('native_input', 'native_attention')"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 137,
+      "condition": "r.owner is None or r.recipe['kind'] != 'native_attention' or _site not in r.indices"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 140,
+      "condition": "len(r.request_ids) != 1"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 142,
+      "condition": "source is None or len(args) != 2 or args[1] is not residual"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 147,
+      "condition": "mode.calls != 1"
+    },
+    {
+      "path": "fault_injection/b3/native.py",
+      "line": 109,
+      "condition": "not allowed"
+    },
+    {
+      "path": "fault_injection/b3/native_trace.py",
+      "line": 23,
+      "condition": "any((actual[k] != expected[k] for k in ('shape', 'dtype', 'logical_sha256')))"
+    },
+    {
+      "path": "fault_injection/b3/native_trace.py",
+      "line": 14,
+      "condition": "event is not None"
+    },
+    {
+      "path": "fault_injection/b3/opaque_consumers.py",
+      "line": 28,
+      "condition": "runtime.model_device.type != 'npu'"
+    },
+    {
+      "path": "fault_injection/b3/opaque_consumers.py",
+      "line": 31,
+      "condition": "not isinstance(descriptor, staticmethod)"
+    },
+    {
+      "path": "fault_injection/b3/opaque_consumers.py",
+      "line": 20,
+      "condition": "touched and runtime.measurement"
+    },
+    {
+      "path": "fault_injection/b3/opaque_consumers.py",
+      "line": 40,
+      "condition": "runtime.owner is None or not runtime.pending"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 11,
+      "condition": "not isinstance(value, torch.Tensor) or value.dtype != dtype or value.numel() == 0 or (ndim is not None and value.ndim != ndim)"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 43,
+      "condition": "value.ndim != 2"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 74,
+      "condition": "value.dtype not in layouts"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 77,
+      "condition": "not 0 <= bits <= total"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 86,
+      "condition": "value.ndim != 3 or value.dtype not in (torch.bfloat16, torch.float16, torch.float32)"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 89,
+      "condition": "source.shape != value.shape or source.dtype != value.dtype or source.device != value.device"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 91,
+      "condition": "granularity not in ('token', 'head') or format not in ('integer', 'floating')"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 98,
+      "condition": "format == 'integer'"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 115,
+      "condition": "value.ndim != 2 or scale.numel() != value.shape[0]"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 118,
+      "condition": "mode == 'saturation'"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 121,
+      "condition": "mode == 'requant'"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 123,
+      "condition": "mode == 'floor'"
+    },
+    {
+      "path": "fault_injection/b3/primitives.py",
+      "line": 126,
+      "condition": "mode == 'batch'"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 20,
+      "condition": "index < len(args)"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 40,
+      "condition": "name == 'npu_dynamic_quant'"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 92,
+      "condition": "name == 'npu_quant_matmul'"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 165,
+      "condition": "definition['kind'] in ('quant', 'input', 'native_input')"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 170,
+      "condition": "id(scheme) in seen"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 172,
+      "condition": "type(scheme).__name__ != 'AscendW8A8DynamicLinearMethod' or getattr(module, '_chunk_size', 0) != 0"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 42,
+      "condition": "handler == 'input_buffer_swap'"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 64,
+      "condition": "pairs"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 179,
+      "condition": "r.owner is None or _site not in r.indices or r.recipe['kind'] not in ('quant', 'input', 'native_input')"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 181,
+      "condition": "layer is not _module"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 182,
+      "condition": "r.recipe['kind'] == 'input'"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 194,
+      "condition": "mode.calls != 1"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 46,
+      "condition": "len(self.r.request_ids) != 1"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 72,
+      "condition": "self.pair is not None or not same(values.get('x', args[0] if args else None), self.source)"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 74,
+      "condition": "not isinstance(result, (tuple, list)) or len(result) != 2"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 78,
+      "condition": "handler in ('saturation', 'requant', 'floor', 'batch')"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 94,
+      "condition": "self.pair is None or not same(values.get('x1'), self.pair[0]) or (not same(values.get('pertoken_scale'), self.pair[1]))"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 99,
+      "condition": "handler == 'scale_over'"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 100,
+      "condition": "handler == 'scale_transfer'"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 101,
+      "condition": "changes and getattr(self.r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 112,
+      "condition": "self.trace_refused"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 113,
+      "condition": "handler == 'input_buffer_swap' and (not self.native_applied)"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 114,
+      "condition": "handler == 'batch' and len(self.r.request_ids) < 2"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 115,
+      "condition": "self.trace_events"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 120,
+      "condition": "handler == 'accumulation_range'"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 48,
+      "condition": "not isinstance(residual, torch.Tensor) or residual.shape != self.source.shape or residual.dtype != self.source.dtype or (not residual.is_contiguous()) or (not self.source.is_contiguous()) or (residual.untyped_storage().data_ptr() == self.source.untyped_storage().data_ptr())"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 70,
+      "condition": "native_event is not None"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 79,
+      "condition": "handler == 'batch' and len(self.r.request_ids) < 2"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 124,
+      "condition": "getattr(self.r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 141,
+      "condition": "handler == 'requant_output'"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 186,
+      "condition": "r.acceptance_trace is not None"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 83,
+      "condition": "getattr(self.r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 136,
+      "condition": "replacement is original"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 146,
+      "condition": "getattr(self.r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 188,
+      "condition": "x is original"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 56,
+      "condition": "getattr(self.r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 62,
+      "condition": "native_event is not None"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 132,
+      "condition": "bias is not None"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 152,
+      "condition": "result is original"
+    },
+    {
+      "path": "fault_injection/b3/quant.py",
+      "line": 59,
+      "condition": "not allowed"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 36,
+      "condition": "name not in RECIPES"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 45,
+      "condition": "weight is None or weight.ndim != 1 or type(width) is not int or (width < 1)"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 67,
+      "condition": "not self.layers"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 81,
+      "condition": "role == 'sampler.exponential_noise'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 85,
+      "condition": "role == 'decoder.mlp_output'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 87,
+      "condition": "role == 'decoder.generic_activation'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 94,
+      "condition": "role in ('decoder.lm_head', 'decoder.logits')"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 97,
+      "condition": "role in ('decoder.dynamic_quant_projection', 'decoder.local_column_projection', 'decoder.native_residual_projection')"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 117,
+      "condition": "role in ('decoder.input_and_post_attention_norm', 'decoder.input_and_post_attention_norm.last_four_comparison')"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 121,
+      "condition": "role == 'decoder.swiglu_output'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 137,
+      "condition": "role == 'attention.rope'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 148,
+      "condition": "role == 'attention.full_attention_backend'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 150,
+      "condition": "role == 'vision.patch_conv3d'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 154,
+      "condition": "role == 'attention.output_projection'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 156,
+      "condition": "role == 'attention.new_key_all_layers'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 158,
+      "condition": "role == 'decoder.final_mlp_output_projection.last_valid_token'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 73,
+      "condition": "module is None or id(module) not in self.names"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 75,
+      "condition": "id(module) not in seen"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 83,
+      "condition": "sampler is None"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 105,
+      "condition": "role == 'decoder.native_residual_projection'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 107,
+      "condition": "type(scheme).__name__ == 'AscendW8A8DynamicLinearMethod' and selected_role"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 125,
+      "condition": "hasattr(mlp, 'act_fn')"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 144,
+      "condition": "rotary is None or id(parent) not in self.names or id(rotary) not in self.names"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 108,
+      "condition": "role == 'decoder.native_residual_projection'"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 130,
+      "condition": "shared is not None"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 132,
+      "condition": "not experts"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 110,
+      "condition": "len(parents) != 1"
+    },
+    {
+      "path": "fault_injection/b3/recipes.py",
+      "line": 112,
+      "condition": "not geometry['legal']"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 12,
+      "condition": "not hasattr(getattr(module, 'rotary_emb', None), 'cos_sin_cache')"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 14,
+      "condition": "runtime.model_device.type != 'cpu'"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 22,
+      "condition": "cache.ndim != 2 or cache.shape[0] < 2 or cache.shape[-1] % 2"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 17,
+      "condition": "pre"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 34,
+      "condition": "func._schema.name.split('::')[-1] != 'triton_split_qkv_rmsnorm_mrope'"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 41,
+      "condition": "self.pre"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 116,
+      "condition": "definition['kind'] == 'rope' or (definition['kind'] == 'kv' and definition.get('scale_source') == 'pre')"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 42,
+      "condition": "any((f.alias_info and f.alias_info.is_write for f in func._schema.arguments))"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 62,
+      "condition": "not isinstance(positions, torch.Tensor) or positions.ndim != 2 or positions.shape[0] != 3 or (positions.dtype not in (torch.int32, torch.int64)) or (not cos.is_contiguous())"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 70,
+      "condition": "expected.shape != cos.shape"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 75,
+      "condition": "self.r.recipe['handler'] == 'position_clip'"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 84,
+      "condition": "getattr(self.r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 102,
+      "condition": "events"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 125,
+      "condition": "pre and len(r.request_ids) != 1"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 129,
+      "condition": "not active or site not in r.indices"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 135,
+      "condition": "mode.calls != 1 or site in r.pre_rope"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 53,
+      "condition": "key.shape != pre.shape or key.dtype != pre.dtype or key.device != pre.device"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 87,
+      "condition": "not bool(valid.item())"
+    },
+    {
+      "path": "fault_injection/b3/rope.py",
+      "line": 88,
+      "condition": "not bool(changed.item())"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 19,
+      "condition": "not isinstance(proof, dict)"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 21,
+      "condition": "proof.get('site') != site or proof.get('sequence') != runtime.sequence or proof.get('request_ids') != list(runtime.request_ids)"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 24,
+      "condition": "type(count) is not int or count < 1 or (not isinstance(source, torch.Tensor)) or (not isinstance(residual, torch.Tensor)) or (source.ndim != 2) or (residual.ndim != 2) or (source.shape[0] != count) or (residual.shape[0] != count)"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 28,
+      "condition": "source.shape[1] != SOURCE_COLUMNS or residual.shape[1] != RESIDUAL_COLUMNS or source.dtype != torch.bfloat16 or (residual.dtype != torch.bfloat16) or (source.device != residual.device) or (not residual.is_contiguous()) or (source.untyped_storage().data_ptr() == residual.untyped_storage().data_ptr())"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 33,
+      "condition": "count > maximum_rows(residual.shape[1], residual.element_size()) or runtime.native.count() != 0"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 45,
+      "condition": "original is not None"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 55,
+      "condition": "func._schema.name.split('::')[-1] in ('npu_fused_infer_attention_score', 'npu_fused_infer_attention_score_v2')"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 74,
+      "condition": "name not in ('npu_add_rms_norm', 'npu_add_rms_norm_bias')"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 97,
+      "condition": "any((t.untyped_storage().data_ptr() == self.residual.untyped_storage().data_ptr() for t in tensors(result)))"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 58,
+      "condition": "not hasattr(self.r, 'native_fia_shapes')"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 82,
+      "condition": "len(matching) != 1 or matching[0].alias_info is not None or any((f.alias_info and f.alias_info.is_write for f in func._schema.arguments))"
+    },
+    {
+      "path": "fault_injection/b3/row26.py",
+      "line": 50,
+      "condition": "type(value) is int and value > 0"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 27,
+      "condition": "not ok"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 32,
+      "condition": "isinstance(value, torch.Tensor)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 34,
+      "condition": "isinstance(value, (list, tuple))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 75,
+      "condition": "copies or any((ret.alias_info is not None for ret in func._schema.returns)) or (not reads_numeric_values(func._schema.name))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 128,
+      "condition": "exchange is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 309,
+      "condition": "self.model_device.type == 'npu'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 320,
+      "condition": "permanent"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 384,
+      "condition": "callable(getattr(self.runner, 'sample_tokens', None))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 488,
+      "condition": "path is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 490,
+      "condition": "path not in self.file_hash_cache"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 565,
+      "condition": "self.acceptance_trace is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 582,
+      "condition": "entry is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 599,
+      "condition": "self.consumer_failure_diagnostics is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 609,
+      "condition": "definition['kind'] in ('kv', 'native_kv')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 625,
+      "condition": "self.mode == 'acceptance' and acceptance_supported(definition)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 808,
+      "condition": "action == 'before_execute'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 835,
+      "condition": "self.hccl_native is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 841,
+      "condition": "self.acceptance_trace is not None and self.recipe['kind'] == 'weight'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 937,
+      "condition": "not hasattr(self, '_b3_pilot')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 949,
+      "condition": "not hasattr(self, '_b3_pilot')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 37,
+      "condition": "isinstance(value, dict)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 79,
+      "condition": "touched and getattr(r, 'measurement', False)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 84,
+      "condition": "copies"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 91,
+      "condition": "'quant_matmul' in name or name in ('aten::linear', 'aten::mm', 'aten::addmm')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 97,
+      "condition": "kv_read_operator(name)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 124,
+      "condition": "mode in ('daily', 'acceptance')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 130,
+      "condition": "group is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 282,
+      "condition": "RECIPES[name]['kind'] == 'transient'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 295,
+      "condition": "self.worker.model_runner is self.runner and self.runner.model is self.model"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 297,
+      "condition": "all((getattr(obj, name) is wrapper for obj, name, wrapper in self.global_bindings))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 299,
+      "condition": "all((vars(obj).get(name) is wrapper for obj, name, wrapper in self.permanent_bindings))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 316,
+      "condition": "existing is None or (isinstance(existing, types.MethodType) and existing.__self__ is obj and (existing.__func__ is getattr(type(obj), name)))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 332,
+      "condition": "not scheduler.num_scheduled_tokens"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 342,
+      "condition": "any((r['quarantined'] for r in rows)) or any((r['sequence'] != self.sequence or r['ids'] != ids or r['owner'] != self.owner for r in rows))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 349,
+      "condition": "self.owner is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 351,
+      "condition": "self.owner is not None and self.measurement"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 377,
+      "condition": "any((r['quarantined'] for r in rows))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 379,
+      "condition": "any((r['failure'] for r in rows))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 402,
+      "condition": "self.owner is not None and self.recipe['kind'] == 'matmul'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 412,
+      "condition": "out is not None and self.request_ids"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 468,
+      "condition": "name in self.target_cache"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 472,
+      "condition": "path == '@tp'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 484,
+      "condition": "name in self.catalogue"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 507,
+      "condition": "actual is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 511,
+      "condition": "definition['kind'] == 'rope'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 520,
+      "condition": "definition['row'] == 14"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 538,
+      "condition": "handler == 'generic'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 559,
+      "condition": "result is not value"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 590,
+      "condition": "value[0] == event"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 604,
+      "condition": "not self.quarantined"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 605,
+      "condition": "self.owner is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 606,
+      "condition": "isinstance(owner, str) and owner and (type(generation) is int) and (generation > self.generation)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 613,
+      "condition": "names and len(set(names)) == len(names)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 637,
+      "condition": "definition['kind'] in ('transient', 'logits', 'quant', 'input', 'rope', 'matmul', 'attention', 'sampling', 'vision', 'alias', 'communication')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 656,
+      "condition": "not self.kv_ledger or not self.kv_ledger.entries"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 664,
+      "condition": "t.device.type == 'npu'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 669,
+      "condition": "self.recipe['handler'] in ('generic', 'misdirect')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 812,
+      "condition": "action == 'before_free'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 830,
+      "condition": "self.owner == owner and self.generation == generation"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 831,
+      "condition": "not self.in_step"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 833,
+      "condition": "not self.kv_ledger or not self.kv_ledger.entries"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 834,
+      "condition": "self.native is None or self.native.count() == 0"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 845,
+      "condition": "previous is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 916,
+      "condition": "request_id is not None and rid != request_id and (not rid.startswith(request_id + '-'))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 935,
+      "condition": "os.environ.get('DCAT_B3_PILOT_AUTHORITY') == 'dedicated-development-only' and os.environ.get('DCAT_B3_KV_ENGINE') == '1'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 947,
+      "condition": "os.environ.get('DCAT_B3_PILOT_AUTHORITY') == 'dedicated-development-only'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 953,
+      "condition": "action == 'bootstrap'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 94,
+      "condition": "getattr(r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 197,
+      "condition": "definition['kind'] == 'logits'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 204,
+      "condition": "definition['kind'] == 'communication'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 212,
+      "condition": "definition['kind'].startswith('native_')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 216,
+      "condition": "definition['kind'] == 'sampling'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 219,
+      "condition": "definition['kind'] == 'vision' or definition['scope'] == 'vision.patch_conv3d'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 222,
+      "condition": "definition['kind'] == 'rope' or (definition['kind'] == 'kv' and definition.get('scale_source') == 'pre')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 226,
+      "condition": "definition['handler'] == 'weight_scale'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 231,
+      "condition": "definition['handler'] == 'vocabulary_zero'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 238,
+      "condition": "definition['handler'] == 'accumulation_precision'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 241,
+      "condition": "definition['kind'] in ('attention', 'alias', 'native_attention', 'native_kv')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 246,
+      "condition": "definition['kind'] == 'kv'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 249,
+      "condition": "definition['kind'] in ('native_input', 'native_attention')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 254,
+      "condition": "definition['scope'] in resolver.exclusions"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 287,
+      "condition": "self.owner is None or self.recipe['kind'] != 'transient' or site not in self.indices"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 359,
+      "condition": "self.pending and (not (self.owner is not None and self.recipe['kind'] == 'logits'))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 372,
+      "condition": "frame_record is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 387,
+      "condition": "self.owner is None or self.recipe['kind'] != 'logits'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 391,
+      "condition": "self.pending"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 407,
+      "condition": "mode.calls != 1"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 413,
+      "condition": "self.owner is not None and self.recipe['kind'] == 'logits'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 479,
+      "condition": "actual is module"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 522,
+      "condition": "cache is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 541,
+      "condition": "handler == 'mantissa0'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 551,
+      "condition": "handler == 'generic'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 553,
+      "condition": "handler == 'mantissa0'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 554,
+      "condition": "handler == 'inf_last'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 555,
+      "condition": "handler == 'zero'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 575,
+      "condition": "event is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 610,
+      "condition": "self.barrier_seen and (not self.kv_notices)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 639,
+      "condition": "definition['kind'].startswith('native_')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 661,
+      "condition": "isinstance(t, torch.Tensor) and t.dtype == torch.bfloat16 and (t.ndim == 4) and t.is_contiguous()"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 663,
+      "condition": "getattr(impl, 'kv_sharing_target_layer_name', None) is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 675,
+      "condition": "vars(obj).get(name) is wrapper"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 787,
+      "condition": "self.owner is not None and self.recipe['kind'] in ('native_attention', 'native_kv') and (_site in self.indices)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 791,
+      "condition": "self.owner is not None and self.recipe['kind'] == 'attention' and (_site in self.indices)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 795,
+      "condition": "self.owner is None or self.recipe['kind'] != 'kv'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 810,
+      "condition": "previous is None or previous['request_generation'] == payload['request_generation']"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 815,
+      "condition": "self.kv_ledger is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 837,
+      "condition": "hccl['state'] == 0 and hccl['buffer_bytes'] == 0"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 839,
+      "condition": "vars(obj).get(name) is wrapper"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 922,
+      "condition": "step['full'] is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 955,
+      "condition": "action == 'enable'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 984,
+      "condition": "action == 'clean'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 105,
+      "condition": "index not in counted"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 108,
+      "condition": "r.kv_ledger is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 194,
+      "condition": "definition['handler'] in ready_handlers"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 195,
+      "condition": "self.mode != 'acceptance' or acceptance_supported(definition)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 203,
+      "condition": "applicability['applicable']"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 206,
+      "condition": "self.comm_group is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 207,
+      "condition": "definition['route'] == 'native' and self.hccl_native is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 211,
+      "condition": "bool(pairs)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 214,
+      "condition": "self.native_config is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 215,
+      "condition": "self.native_factory is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 233,
+      "condition": "self.model_device.type != 'cpu'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 244,
+      "condition": "definition['kind'] == 'alias'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 417,
+      "condition": "vocabulary is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 427,
+      "condition": "out is not original_logits"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 433,
+      "condition": "self.measurement or self.owner is not None or self.row is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 473,
+      "condition": "module is self.comm_group"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 525,
+      "condition": "cache.device.type == 'npu'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 543,
+      "condition": "handler == 'inf_last'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 641,
+      "condition": "definition['kind'] == 'weight'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 666,
+      "condition": "int(torch_npu.get_npu_format(t)) == 2"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 671,
+      "condition": "value is not None and value.shape == t.shape and (value.dtype == t.dtype) and value.is_contiguous()"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 685,
+      "condition": "self.owner is None or self.recipe['kind'] not in ('kv', 'native_kv')"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 687,
+      "condition": "len(self.request_ids) != 1"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 708,
+      "condition": "self.recipe['kind'] == 'native_kv'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 717,
+      "condition": "self.recipe['handler'] == 'misdirect'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 720,
+      "condition": "self.recipe['handler'] == 'generic'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 742,
+      "condition": "self.recipe['handler'] == 'generic'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 745,
+      "condition": "self.acceptance_trace is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 764,
+      "condition": "self.recipe['handler'] == 'generic'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 774,
+      "condition": "self.acceptance_trace is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 780,
+      "condition": "_method == 'reshape_and_cache'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 813,
+      "condition": "rid in self.kv_notices and self.kv_notices[rid]['request_generation'] == payload['request_generation']"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 817,
+      "condition": "self.acceptance_trace is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 957,
+      "condition": "action == 'clean'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 198,
+      "condition": "callable(getattr(self.runner, 'sample_tokens', None))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 201,
+      "condition": "type(vocabulary) is int and vocabulary > 0"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 229,
+      "condition": "len(metadata) == len(pairs)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 239,
+      "condition": "all((m.weight.dtype == torch.bfloat16 and m.weight.ndim == 2 and (m.weight.shape[1] >= 32) for _, m in pairs))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 247,
+      "condition": "all((type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl' for _, m in pairs))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 419,
+      "condition": "type(vocabulary) is int and 0 < vocabulary <= out.shape[-1]"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 545,
+      "condition": "handler == 'zero'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 691,
+      "condition": "notice is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 692,
+      "condition": "sorted(notice['full_attention_layers']) == sorted(self.targets)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 699,
+      "condition": "slots.numel() == count and key.shape[0] >= count"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 703,
+      "condition": "notice['token_start'] >= 0 and max(positions) // allocation < len(pages)"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 710,
+      "condition": "count == 1 and notice['token_start'] > 0"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 728,
+      "condition": "self.recipe.get('scale_source') == 'pre'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 740,
+      "condition": "cache is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 743,
+      "condition": "self.kv_ledger.bytes + required <= self.kv_ledger.budget"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 959,
+      "condition": "action == 'rollback_if_owner'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 111,
+      "condition": "getattr(r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 245,
+      "condition": "all((callable(getattr(m.impl, 'forward', None)) for _, m in pairs))"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 442,
+      "condition": "len(entry) >= 32"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 448,
+      "condition": "self.measurement"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 730,
+      "condition": "pair is None or pair[0].data_ptr() != key.data_ptr() or pair[0].numel() != key.numel()"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 777,
+      "condition": "trace_value is not None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 960,
+      "condition": "r.owner is None"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 964,
+      "condition": "action == 'quarantine'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 449,
+      "condition": "retained + selected.numel() * selected.element_size() <= 32 * 1024 * 1024"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 749,
+      "condition": "not bool(valid.item())"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 750,
+      "condition": "self.recipe['handler'] == 'generic'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 757,
+      "condition": "self.recipe['handler'] == 'generic'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 968,
+      "condition": "action == 'status'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 970,
+      "condition": "action == 'inspect'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 972,
+      "condition": "action == 'audit'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 974,
+      "condition": "action == 'evidence'"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "line": 976,
+      "condition": "action == 'measurement'"
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "line": 53,
+      "condition": "name not in runtime.target_cache"
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "line": 64,
+      "condition": "module.random_sample is not original"
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "line": 24,
+      "condition": "func is not torch.ops.aten.div_.Tensor or not args or args[0] is not self.probs"
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "line": 27,
+      "condition": "q.dtype != torch.float32 or q.shape != self.probs.shape or q.ndim != 2 or (not q.is_contiguous())"
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "line": 57,
+      "condition": "r.owner is None or r.recipe['kind'] != 'sampling'"
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "line": 60,
+      "condition": "mode.calls != 1"
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "line": 34,
+      "condition": "getattr(r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/sampling.py",
+      "line": 43,
+      "condition": "events"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 13,
+      "condition": "type(proof_limit) is not int or not 1 <= proof_limit <= 8192"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 31,
+      "condition": "cache.ndim != 4 or not cache.is_contiguous() or cache.dtype != torch.bfloat16"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 33,
+      "condition": "not slot_ids or len(set(slot_ids)) != len(slot_ids) or min(slot_ids) < 0 or (max(slot_ids) >= cache.shape[0] * cache.shape[1])"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 37,
+      "condition": "any((slot // allocation not in owned for slot in slot_ids))"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 41,
+      "condition": "entry is not None and (entry['generation'] != generation or entry['identity'] != self.identity(cache))"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 43,
+      "condition": "entry is not None and entry['slots'].intersection(slot_ids)"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 46,
+      "condition": "self.bytes + size > self.budget"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 51,
+      "condition": "entry is None"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 69,
+      "condition": "entry is None"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 70,
+      "condition": "entry['generation'] != notice['request_generation']"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 86,
+      "condition": "not entry['slots']"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 90,
+      "condition": "entry is not None"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 129,
+      "condition": "excess"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 139,
+      "condition": "not tensor.is_contiguous() or tensor.requires_grad"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 141,
+      "condition": "tensor.device.type == 'npu'"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 148,
+      "condition": "self.size > budget"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 155,
+      "condition": "SlotLedger.identity(self.tensor) != self.identity"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 164,
+      "condition": "after != self.before_sha256"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 176,
+      "condition": "self.cpu"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 193,
+      "condition": "self._identity() != self.identity or self.tensor.untyped_storage().data_ptr() != self.storage.data_ptr()"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 198,
+      "condition": "self.cpu"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 206,
+      "condition": "self.cpu"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 217,
+      "condition": "after != self.before_sha256"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 75,
+      "condition": "len(keep) == len(ids)"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 80,
+      "condition": "keep"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 100,
+      "condition": "e['generation'] != notice['request_generation'] or e['identity'] != self.identity(e['cache'])"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 102,
+      "condition": "any((slot // notice['allocation_block_size'] not in owned for slot in e['slots']))"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 104,
+      "condition": "any((not bool(valid.item()) for _, _, valid, _ in e['writes']))"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 106,
+      "condition": "int(e['read_count'].item()) <= 0"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 143,
+      "condition": "int(torch_npu.get_npu_format(tensor)) != 2"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 178,
+      "condition": "self.size > budget"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 213,
+      "condition": "code"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 115,
+      "condition": "not torch.equal(saved.view(torch.int16), restored.view(torch.int16))"
+    },
+    {
+      "path": "fault_injection/b3/storage.py",
+      "line": 119,
+      "condition": "raw != after"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 17,
+      "condition": "not isinstance(weight, torch.Tensor) or weight.ndim != 5 or tuple(weight.shape[2:]) != (2, 16, 16) or module.training"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 21,
+      "condition": "actual is not None"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 23,
+      "condition": "oot is None or getattr(actual, '__func__', actual) is not getattr(oot, '__func__', oot) or getattr(actual, '__self__', module) is not module"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 40,
+      "condition": "values is None"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 46,
+      "condition": "not valid"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 89,
+      "condition": "runtime.catalogue[name]['recipe']['kind'] == 'vision'"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 51,
+      "condition": "handler == 'padding'"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 59,
+      "condition": "getattr(r, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 76,
+      "condition": "events"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 79,
+      "condition": "tuple(result.shape) != (x.shape[0], w.shape[0], 1, 1, 1)"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 94,
+      "condition": "r.owner is None or r.recipe['kind'] != 'vision' or _site not in r.indices"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 98,
+      "condition": "mode.calls != 1"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 52,
+      "condition": "handler in ('compute_precision', 'operand_cast')"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 55,
+      "condition": "handler == 'operand_quant'"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 63,
+      "condition": "value is None"
+    },
+    {
+      "path": "fault_injection/b3/vision.py",
+      "line": 56,
+      "condition": "handler == 'input_quant'"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 9,
+      "condition": "handler == 'generic'"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 11,
+      "condition": "handler == 'weight_sign'"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 12,
+      "condition": "handler == 'weight_requant'"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 13,
+      "condition": "handler == 'vocabulary_zero'"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 14,
+      "condition": "handler == 'weight_scale'"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 27,
+      "condition": "trace is None"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 41,
+      "condition": "trace is None"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 42,
+      "condition": "not runtime.request_ids"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 57,
+      "condition": "trace is None"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 47,
+      "condition": "len(row['request_reads']) >= trace.capacity"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 60,
+      "condition": "not row['counts']['applied']"
+    },
+    {
+      "path": "fault_injection/b3/weight_trace.py",
+      "line": 61,
+      "condition": "not row['counts']['consumed']"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 10,
+      "condition": "not ok"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 95,
+      "condition": "getattr(runtime, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 16,
+      "condition": "weight.dtype in (torch.bfloat16, torch.float16, torch.float32) and weight.ndim == 2 and weight.is_contiguous() and (not weight.requires_grad)"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 19,
+      "condition": "type(module.quant_method).__name__ == 'UnquantizedEmbeddingMethod'"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 23,
+      "condition": "type(start) is int and type(end) is int and (0 <= start < end) and (end - start <= weight.shape[0])"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 25,
+      "condition": "len(set(token_ids)) == len(token_ids) and all((type(t) is int and t >= 0 for t in token_ids))"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 27,
+      "condition": "not any((p.untyped_storage().data_ptr() == weight.untyped_storage().data_ptr() for name, m in modules.items() if 'embed_tokens' in name for p in m.parameters(recurse=False)))"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 31,
+      "condition": "not local or local == list(range(local[0], local[-1] + 1))"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 41,
+      "condition": "scale is None or derived is None"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 50,
+      "condition": "scale.device.type != 'cpu'"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 67,
+      "condition": "handler == 'weight_scale'"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 109,
+      "condition": "getattr(runtime, 'acceptance_trace', None) is not None"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 43,
+      "condition": "scale.dtype == torch.bfloat16 and scale.is_contiguous() and (not scale.requires_grad)"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 45,
+      "condition": "derived.dtype == torch.float32 and derived.is_contiguous() and torch.equal(derived, scale.float())"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 48,
+      "condition": "type(scheme).__name__ == 'AscendW8A8DynamicLinearMethod' and getattr(module, '_chunk_size', 0) == 0"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 54,
+      "condition": "bool(torch.isfinite(maximum)) and float(maximum) > 0"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 76,
+      "condition": "handler == 'vocabulary_zero'"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 69,
+      "condition": "meta is not None and module.weight_scale is meta['scale'] and (module.weight_scale_fp32 is meta['derived'])"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 71,
+      "condition": "torch.equal(meta['derived'], meta['scale'].float())"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 78,
+      "condition": "weight.device.type != 'cpu'"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 81,
+      "condition": "local"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 88,
+      "condition": "weight.dtype == torch.int8 and (not weight.requires_grad)"
+    },
+    {
+      "path": "fault_injection/b3/weights.py",
+      "line": 80,
+      "condition": "int(torch_npu.get_npu_format(weight)) == 2"
+    }
+  ],
+  "note": "Static preservation check, not executed-guard coverage or NPU evidence; source comparisons reviewed via explicit contract migration.",
+  "qualification_granted": false
+}

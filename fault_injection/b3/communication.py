@@ -1,5 +1,6 @@
 """Private full-buffer INT2 at the actual TP entry or pinned Native HCCL ABI."""
 import ctypes
+from .stack import source_matches
 import hashlib
 import os
 from pathlib import Path
@@ -12,9 +13,8 @@ def actual(runtime):
     if runtime.model_device.type=='cpu':raise ValueError('B3_REAL_TP_COLLECTIVE_CONTEXT_REQUIRED')
     import vllm.distributed.parallel_state as ps
     import vllm.distributed.device_communicators.base_device_communicator as bc
-    for module,sha in ((ps,'ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f'),
-                      (bc,'c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221')):
-        if runtime._source_sha(module.__file__)!=sha:raise ValueError('B3_TP_ENTRY_SOURCE_CHANGED')
+    for module,key in ((ps,'tp.parallel_state'),(bc,'tp.communicator')):
+        if not source_matches(runtime,key,module.__file__):raise ValueError('B3_TP_ENTRY_SOURCE_CHANGED')
     group=ps.get_tp_group()
     if tuple(group.ranks)!=runtime.group.members or group.rank_in_group!=runtime.group.local_rank:
         raise ValueError('B3_TP_COLLECTIVE_GROUP_CHANGED')

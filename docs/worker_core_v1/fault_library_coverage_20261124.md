@@ -74,3 +74,7 @@ A公共交付10行；B黄区已有原语17行；C现象复现8行（新纳入30�
 - `354bdfe7b8014d97c77d36ff9adec577c7da854f66f987c8404411b858730acb` — 故障库原始描述_新增设计与A3复核清单_原文.txt
 - `8528a76700c010db5a1c8202c363d6b921feee65357d48d151f530de6748b4f4` — 已粘贴的文本.txt
 - `02cbb487ab11226ad96266b2fb45ac43175b2baa8abc36ddd486bf8e5b130665` — 已粘贴的文本.txt
+
+## 2026-12-06 配置故障增补
+
+第1行：实际字段 `text_config.rope_parameters`，YaRN factor=4；16条8K请求4条回答变化。第8行：PCP2不受支持、DCP2不满足TP/KV-head条件，均启动拒绝。换回原配置后两次恢复各16条choices与基线精确一致。产品未修改；不计新L3。逐行JSON已附组合证据，原A–F分类保持。见[审查原件](../v1.1-20261206/configuration-review.json)。

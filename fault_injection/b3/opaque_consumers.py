@@ -1,11 +1,12 @@
 """Observe a source-pinned Triton GDN reader invisible to Torch dispatch."""
 import functools
 import inspect
+from .stack import SOURCES, source_matches
 import torch
 from torch.utils._python_dispatch import _disable_current_modes
 
-DEVICE_SHA='9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827'
-GATING_SHA='5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058'
+DEVICE_SHA=SOURCES['gdn.device']
+GATING_SHA=SOURCES['gdn.kernel']
 READER='vllm_ascend.ops.triton.fused_gdn_gating.fused_gdn_gating_patch'
 
 
@@ -24,16 +25,23 @@ def observe(runtime,original,arguments,call):
     return result
 
 
-def install(runtime):
+def validated_reader(runtime):
     if runtime.model_device.type!='npu':return
     from vllm_ascend.device.device_op import DeviceOperator,fused_gdn_gating_patch
     descriptor=inspect.getattr_static(DeviceOperator,'fused_gdn_gating')
     if not isinstance(descriptor,staticmethod):raise ValueError('B3_GDN_GATING_STATIC_BINDING_CHANGED')
     original=descriptor.__func__
-    if (runtime._source_sha(inspect.getsourcefile(original))!=DEVICE_SHA or
-            runtime._source_sha(inspect.getsourcefile(fused_gdn_gating_patch))!=GATING_SHA or
+    if (not source_matches(runtime,'gdn.device',inspect.getsourcefile(original)) or
+            not source_matches(runtime,'gdn.kernel',inspect.getsourcefile(fused_gdn_gating_patch)) or
             list(inspect.signature(original).parameters)!=['A_log','a','b','dt_bias']):
         raise ValueError('B3_GDN_GATING_SOURCE_CHANGED')
+    return DeviceOperator,original
+
+
+def install(runtime):
+    validated=validated_reader(runtime)
+    if validated is None:return
+    DeviceOperator,original=validated
     signature=inspect.signature(original)
     @functools.wraps(original)
     def wrapper(*args,**kwargs):

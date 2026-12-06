@@ -20,6 +20,7 @@ from . import primitives, generic
 from .group import Group, actual_group
 from .recipes import recipe, SemanticTargets, RECIPES
 from .storage import Snapshot, SlotLedger
+from .stack import StackAdapter
 from .acceptance_trace import supported as acceptance_supported
 
 
@@ -115,8 +116,9 @@ class Consumption(TorchDispatchMode):
 
 
 class Runtime:
-    def __init__(self, worker, *, exchange=None, group=None, mode='daily', native_config=None, native_factory=None):
+    def __init__(self, worker, *, exchange=None, group=None, mode='daily', native_config=None, native_factory=None, readonly=False):
         started = time.monotonic()
+        self.readonly = readonly
         self.worker = worker
         self.runner = worker.model_runner
         self.model = self.runner.model
@@ -167,6 +169,7 @@ class Runtime:
         resolver = SemanticTargets(self.model, self.modules, self.runner)
         self.target_cache, self.catalogue, self.dispatch_hooks = {}, {}, []
         self.file_hash_cache = {}
+        self.stack_adapter = StackAdapter(self._source_sha)
         self.weight_metadata = {}
         self.vocabulary_guards = {}
         self.pre_rope = {}
@@ -204,7 +207,11 @@ class Runtime:
                 if definition['kind']=='communication':
                     from .communication import actual,NativeHCCL
                     if self.comm_group is None:self.comm_group=actual(self)
-                    if definition['route']=='native' and self.hccl_native is None:self.hccl_native=NativeHCCL()
+                    if definition['route']=='native' and self.hccl_native is None:
+                        if readonly:
+                            from .stack_probe import readonly_hccl
+                            self.hccl_native=readonly_hccl()
+                        else:self.hccl_native=NativeHCCL()
                     pairs=[('@tp',self.comm_group)]
                 else:
                     pairs = resolver.resolve(definition['scope'])
@@ -255,6 +262,12 @@ class Runtime:
                     self.catalogue[name]['excluded_targets']=resolver.exclusions[definition['scope']]
             except ValueError as exc:
                 self.catalogue[name] = dict(name=name, supported=False, reason=str(exc))
+        if readonly:
+            from .quant import validated_sites
+            from .opaque_consumers import validated_reader
+            validated_sites(self);validated_reader(self)
+            self.configure_seconds=time.monotonic()-started
+            return
         self._install_dispatchers()
         self._install_kv_dispatchers()
         from .quant import install as install_quant
@@ -601,6 +614,7 @@ class Runtime:
                 sites=[self.targets[i] for i in indices],operations=list(self.consumer_operations))
 
     def enable(self, name, owner, generation):
+        require(not self.readonly, 'V11_READONLY_SURVEY_CANNOT_ENABLE')
         require(not self.quarantined, 'B3_RECOVERY_REQUIRED')
         require(self.owner is None, 'B3_ALREADY_ENABLED')
         require(isinstance(owner, str) and owner and type(generation) is int and generation > self.generation,

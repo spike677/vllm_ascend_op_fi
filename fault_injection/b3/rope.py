@@ -1,22 +1,23 @@
 """Fused RoPE input routing and derived pre-RoPE references at real parents."""
 import inspect
+from .stack import SOURCES, source_matches
 import torch
 from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_modes
 from .quant import substitute
 
-ATTENTION_SHA = 'cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127'
-KERNEL_SHA = 'ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d'
+ATTENTION_SHA = SOURCES['rope.attention']
+KERNEL_SHA = SOURCES['rope.kernel']
 
 
 def validate(runtime, module, pre=False):
     if not hasattr(getattr(module, 'rotary_emb', None), 'cos_sin_cache'):
         raise ValueError('B3_FUSED_ROPE_PARENT_REQUIRED')
     if runtime.model_device.type != 'cpu':
-        if runtime._source_sha(inspect.getsourcefile(module.forward)) != ATTENTION_SHA:
+        if not source_matches(runtime,'rope.attention',inspect.getsourcefile(module.forward)):
             raise ValueError('B3_FUSED_ROPE_SOURCE_CHANGED')
         if pre:
             from vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope import triton_split_qkv_rmsnorm_mrope
-            if runtime._source_sha(inspect.getsourcefile(triton_split_qkv_rmsnorm_mrope)) != KERNEL_SHA:
+            if not source_matches(runtime,'rope.kernel',inspect.getsourcefile(triton_split_qkv_rmsnorm_mrope)):
                 raise ValueError('B3_PRE_ROPE_KERNEL_CHANGED')
     cache = module.rotary_emb.cos_sin_cache
     if cache.ndim != 2 or cache.shape[0] < 2 or cache.shape[-1] % 2:

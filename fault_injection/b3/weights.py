@@ -4,6 +4,7 @@ import torch
 from . import generic, primitives
 from .storage import Snapshot, DenseRegionSnapshot
 from .quant import SCHEME_SHA
+from .stack import source_matches
 
 
 def require(ok, code):
@@ -48,7 +49,7 @@ def prepare_metadata(runtime, pairs):
         require(type(scheme).__name__ == 'AscendW8A8DynamicLinearMethod' and getattr(module, '_chunk_size', 0) == 0,
                 'B3_WEIGHT_SCALE_SCHEME_CHANGED')
         if scale.device.type != 'cpu':
-            require(runtime._source_sha(inspect.getsourcefile(type(scheme))) == SCHEME_SHA,
+            require(source_matches(runtime,'quant.dynamic',inspect.getsourcefile(type(scheme))),
                     'B3_WEIGHT_SCALE_SOURCE_CHANGED')
         maximum = scale.detach().float().abs().amax()
         require(bool(torch.isfinite(maximum)) and float(maximum) > 0, 'B3_WEIGHT_SCALE_EMPTY_OR_NONFINITE')

@@ -1,16 +1,17 @@
 """Bias real exponential noise at its division consumer; preserve RNG and q."""
 import inspect
+from .stack import SOURCES, source_matches
 import torch
 from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_modes
 
-SOURCE_SHA='59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d'
+SOURCE_SHA=SOURCES['sampling.exponential']
 
 
 def validate(runtime):
     import vllm_ascend.sample.sampler as module
     if (type(runtime.runner.sampler).__name__!='AscendSampler' or
             type(runtime.runner.sampler).__module__!=module.__name__ or
-            runtime._source_sha(inspect.getsourcefile(module.random_sample))!=SOURCE_SHA):
+            not source_matches(runtime,'sampling.exponential',inspect.getsourcefile(module.random_sample))):
         raise ValueError('B3_SAMPLER_SOURCE_CHANGED')
     return module
 

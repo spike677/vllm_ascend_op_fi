@@ -1,5 +1,6 @@
 """FIA denominator effect proxy; last fresh-prefill row, original consumer."""
 import inspect
+from .stack import source_matches
 import torch
 from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_modes
 
@@ -8,8 +9,7 @@ def validate(runtime,impl):
     if type(impl).__name__!='AscendAttentionBackendImpl' or getattr(impl,'sliding_window',None) is not None or getattr(impl,'sinks',None) is not None:
         raise ValueError('B3_FULL_CAUSAL_ATTENTION_REQUIRED')
     if runtime.model_device.type!='cpu':
-        expected='4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076'
-        if runtime._source_sha(inspect.getsourcefile(type(impl)))!=expected:
+        if not source_matches(runtime,'attention.backend',inspect.getsourcefile(type(impl))):
             raise ValueError('B3_ATTENTION_SOURCE_CHANGED')
 
 

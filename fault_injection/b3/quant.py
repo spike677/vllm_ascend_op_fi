@@ -1,11 +1,12 @@
 """Real DynamicQuant -> QMM argument routing, with private replacements only."""
 import inspect
+from .stack import SOURCES, source_matches
 import torch
 from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_modes
 from .primitives import activation_quant
 
 
-SCHEME_SHA='ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de'
+SCHEME_SHA=SOURCES['quant.dynamic']
 
 
 def same(a,b):
@@ -158,7 +159,7 @@ class QuantMode(TorchDispatchMode):
         return func(*args,**kwargs)
 
 
-def install(runtime):
+def validated_sites(runtime):
     sites={}
     for name,pairs in runtime.target_cache.items():
         definition=runtime.catalogue[name]['recipe']
@@ -171,8 +172,14 @@ def install(runtime):
         seen.add(id(scheme))
         if type(scheme).__name__!='AscendW8A8DynamicLinearMethod' or getattr(module,'_chunk_size',0)!=0:
             raise ValueError('B3_QUANT_SCHEME_LAYOUT_CHANGED')
-        if runtime.model_device.type!='cpu' and runtime._source_sha(inspect.getsourcefile(type(scheme)))!=SCHEME_SHA:
+        if runtime.model_device.type!='cpu' and not source_matches(runtime,'quant.dynamic',inspect.getsourcefile(type(scheme))):
             raise ValueError('B3_QUANT_SCHEME_SOURCE_CHANGED')
+    return sites
+
+
+def install(runtime):
+    for site,module in validated_sites(runtime).items():
+        scheme=module.quant_method.quant_method
         original=scheme.apply
         def apply(layer,x,*args,_site=site,_module=module,_original=original,**kwargs):
             r=runtime
