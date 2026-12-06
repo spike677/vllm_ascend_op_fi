@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-07T00:15:55.439886+08:00",
+  "updated_at": "2026-12-07T00:38:54.253993+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "rc1-acceptance-20261206/a10",
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a10",
+    "name": "rc1-acceptance-20261206/a11",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a11",
     "cards": [
       2,
       5
@@ -20,48 +20,47 @@
     "items": 18,
     "release": "release-cards.sh",
     "start_receipt": {
-      "pid": 348460,
-      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a10",
+      "pid": 614536,
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a11",
       "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
       "previous_reviews": [
         {
           "window": "a09",
           "review_sha256": "14c387e67934bd0d5cf01557058f8253c8c86a073cbd5e2d2c7a981d4ada112b"
+        },
+        {
+          "window": "a10",
+          "review_sha256": "275583a081764511d420bcde8bbd62e0a8e174f7e20a96c1edda391cd37f0a6c"
         }
       ],
-      "started_epoch": 1796571901.2726033,
-      "home_free_bytes": 112651362304
+      "started_epoch": 1796575164.0212529,
+      "home_free_bytes": 110619246592
     },
-    "window": "a10",
-    "phase": "READY",
+    "window": "a11",
+    "phase": "VLLM_STARTING",
     "live": {
-      "window": "a10",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T16:16:36.404080+00:00",
-      "startup_tail": [],
+      "window": "a11",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T16:39:35.217898+00:00",
+      "startup_tail": [
+        "INFO 12-06 16:39:33 [__init__.py:54] - ascend -> vllm_ascend:register",
+        "INFO 12-06 16:39:33 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
+        "INFO 12-06 16:39:33 [__init__.py:237] Platform plugin ascend is activated",
+        "INFO 12-06 16:39:33 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
+      ],
       "current": {
-        "phase": "RUNNING",
-        "item": "lm_head.vocabulary_collapse",
-        "question": 3,
-        "step": "0-4",
-        "active": true,
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
         "reason": null
       },
-      "completed": [
-        "norm.output_gain",
-        "weight.requant_bias",
-        "activation.swiglu_precision",
-        "mlp.contribution_loss",
-        "rope.position_row_swap",
-        "weight.sign_corruption",
-        "projection.input_attenuation",
-        "quant.scale_overestimate",
-        "quant.activation_requant"
-      ],
+      "completed": [],
       "failed": {},
       "total": 18,
-      "elapsed_seconds": 1895.6756918430328,
-      "environment_captured": true,
+      "elapsed_seconds": 11.74919843673706,
+      "environment_captured": false,
       "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,
@@ -90,7 +89,7 @@
       "registered": 0,
       "candidate": "full-c23-r1",
       "evidence": "c23-registration-state.json",
-      "evidence_collected": 21,
+      "evidence_collected": 30,
       "c22_reviewed": 40,
       "final_registration_candidate": "c23",
       "c22_records_migrated": false,
@@ -225,7 +224,7 @@
         }
       ],
       "c22_survey_evidence_collected": 40,
-      "independently_reviewed": 12
+      "independently_reviewed": 30
     },
     {
       "id": "V01",
@@ -802,7 +801,7 @@
   },
   "next_window": {
     "phase": "AFTER_CURRENT_WINDOW_REVIEW",
-    "name": "a11"
+    "name": "a12"
   },
   "c23_diagnostic_candidate": {
     "name": "full-c23-diag2",
@@ -932,15 +931,15 @@
     },
     "a10": {
       "window": "a10",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T16:16:36.404080+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T16:36:31.868424+00:00",
       "startup_tail": [],
       "current": {
-        "phase": "RUNNING",
-        "item": "lm_head.vocabulary_collapse",
-        "question": 3,
-        "step": "0-4",
-        "active": true,
+        "phase": "COMPLETED",
+        "item": "quant.scale_transfer_corruption",
+        "question": 7,
+        "step": "audit",
+        "active": false,
         "reason": null
       },
       "completed": [
@@ -952,12 +951,49 @@
         "weight.sign_corruption",
         "projection.input_attenuation",
         "quant.scale_overestimate",
-        "quant.activation_requant"
+        "quant.activation_requant",
+        "lm_head.vocabulary_collapse",
+        "attention.alias_write_loss",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "sampling.noise_bias",
+        "attention.denominator_proxy",
+        "norm.variance_over",
+        "norm.variance_under",
+        "quant.scale_transfer_corruption"
       ],
       "failed": {},
       "total": 18,
-      "elapsed_seconds": 1895.6756918430328,
+      "elapsed_seconds": 3140.8879222869873,
       "environment_captured": true,
+      "negative_status": null,
+      "cleanup": true,
+      "isolation_removed": true,
+      "error": null
+    },
+    "a11": {
+      "window": "a11",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T16:39:35.217898+00:00",
+      "startup_tail": [
+        "INFO 12-06 16:39:33 [__init__.py:54] - ascend -> vllm_ascend:register",
+        "INFO 12-06 16:39:33 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
+        "INFO 12-06 16:39:33 [__init__.py:237] Platform plugin ascend is activated",
+        "INFO 12-06 16:39:33 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
+      ],
+      "current": {
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
+        "reason": null
+      },
+      "completed": [],
+      "failed": {},
+      "total": 18,
+      "elapsed_seconds": 11.74919843673706,
+      "environment_captured": false,
       "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,
@@ -1155,6 +1191,205 @@
           "status": "REVIEW_PASSED",
           "owners": 8,
           "changed_request_sets": 10,
+          "total_requests": 16
+        }
+      ]
+    },
+    "a10": {
+      "status": "WINDOW_REVIEW_PASSED",
+      "window": "a10",
+      "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a10-registration-review.json",
+      "sha256": "275583a081764511d420bcde8bbd62e0a8e174f7e20a96c1edda391cd37f0a6c",
+      "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+      "identity": {
+        "identity": {
+          "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+          "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+          "hardware": "Ascend 910B4",
+          "driver": {
+            "sha256": "4a5c25e112d6ccaaa07de36a7880291103c4c937fb223eba2159d64145065b2a",
+            "text": "Version=25.5.0.b060\nascendhal_version=7.35.23\naicpu_version=1.0\ntdt_version=1.0\nlog_version=1.0\nprof_version=2.0\ndvppkernels_version=1.1\ntsfw_version=1.0\nInnerversion=V100R001C23SPC003B219\ncompatible_version=[V100R001C19],[V100R001C20],[V100R001C21],[V100R001C22],[V100R001C23]\ncompatible_version_fw=[7.0.0,8.9.9]\npackage_version=25.5.0.b060\n"
+          },
+          "firmware_file": {
+            "sha256": "a751313248e41f0169cc5e7a41562f3a2b2af2bf89d65c44e6007314d5070ad6",
+            "text": "Version=7.8.0.5.201\nfirmware_version=1.0\npackage_version=25.5.0.b060\ncompatible_version_drv=[23.0.0,23.0.0.],[24.0,24.0.],[24.1,24.1.],[25.0,25.5.]\n"
+          },
+          "boards": [
+            {
+              "NPU ID": "2",
+              "Chip Type": "Ascend",
+              "Chip Name": "910B4",
+              "Chip Version": "V1",
+              "Board ID": "0x11",
+              "Firmware Version": "7.8.0.5.201"
+            },
+            {
+              "NPU ID": "5",
+              "Chip Type": "Ascend",
+              "Chip Name": "910B4",
+              "Chip Version": "V1",
+              "Board ID": "0x11",
+              "Firmware Version": "7.8.0.5.201"
+            }
+          ],
+          "physical_devices": [
+            "/dev/davinci2",
+            "/dev/davinci5"
+          ],
+          "tp_members": [
+            0,
+            1
+          ],
+          "native": {
+            "NATIVE": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "HCCL": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17"
+          },
+          "cann_mapped_files": {
+            "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libruntime.so": "7bc2b610dff552df2f114c95701156b4aba43ffcba24e06e3c249e1cf57bbc21",
+            "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so": "123d67c313f743e5d6f2e856f40c24d5edac376975cf0a7a1019e079b4171480"
+          },
+          "model_manifest_sha256": "57adeec8e8be9b18ac5bff1374479a28e925a2d5e91e2424fa2c58c2ff62eed5",
+          "software": {
+            "torch": "2.10.0+cpu",
+            "torch-npu": "2.10.0.post4",
+            "vllm": "0.26.0+empty",
+            "vllm-ascend": "0.26.0rc1",
+            "transformers": "5.14.1"
+          },
+          "python": "3.12.13 (main, Aug  3 2026, 03:44:26) [GCC 11.4.0]",
+          "platform": "Linux-4.19.90-2112.8.0.0131.oe1.aarch64-aarch64-with-glibc2.35"
+        },
+        "identity_sha256": "413c916ed3d2ff6604d78d183923b5de11e4a238313fa947f121d6387c6d52fb",
+        "qualification_granted": false
+      },
+      "items": 18,
+      "review_seconds": 90.38441802700981,
+      "qualification_granted": false,
+      "records": [
+        {
+          "name": "norm.output_gain",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "weight.requant_bias",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "activation.swiglu_precision",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 6,
+          "total_requests": 16
+        },
+        {
+          "name": "mlp.contribution_loss",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "rope.position_row_swap",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 2,
+          "total_requests": 16
+        },
+        {
+          "name": "weight.sign_corruption",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "projection.input_attenuation",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "quant.scale_overestimate",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "quant.activation_requant",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "lm_head.vocabulary_collapse",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 3,
+          "total_requests": 16
+        },
+        {
+          "name": "attention.alias_write_loss",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "projection.input_buffer_swap",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "projection.nonfinite",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "sampling.noise_bias",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 10,
+          "total_requests": 16
+        },
+        {
+          "name": "attention.denominator_proxy",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 10,
+          "total_requests": 16
+        },
+        {
+          "name": "norm.variance_over",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "norm.variance_under",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "quant.scale_transfer_corruption",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
           "total_requests": 16
         }
       ]
