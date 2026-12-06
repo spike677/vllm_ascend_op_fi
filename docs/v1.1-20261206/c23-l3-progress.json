@@ -1,24 +1,29 @@
 {
-  "updated_at": "2026-12-06T23:02:07.159840+08:00",
+  "updated_at": "2026-12-06T23:18:13.293490+08:00",
   "windows": {
     "a09": {
       "window": "a09",
-      "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-06T15:02:48.506263+00:00",
+      "phase": "READY",
+      "heartbeat": "2026-12-06T15:18:53.816659+00:00",
+      "startup_tail": [],
       "current": {
-        "phase": null,
-        "item": null,
-        "question": null,
-        "step": null,
-        "active": null,
+        "phase": "RUNNING",
+        "item": "kv.misdirect.in_block",
+        "question": 2,
+        "step": "0-8-observe",
+        "active": false,
         "reason": null
       },
-      "completed": [],
+      "completed": [
+        "lm_head.accumulation_precision",
+        "kv.bitflip_exponent",
+        "kv.nan"
+      ],
       "failed": {},
       "total": 12,
-      "elapsed_seconds": 11.342419624328613,
-      "environment_captured": false,
-      "negative_status": null,
+      "elapsed_seconds": 977.4885277748108,
+      "environment_captured": true,
+      "negative_status": "PASSED",
       "cleanup": null,
       "isolation_removed": null,
       "error": null
