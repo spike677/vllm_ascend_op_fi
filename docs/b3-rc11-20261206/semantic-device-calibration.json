@@ -1,0 +1,3475 @@
+{
+  "source": "124 A2 a04 no-model diagnostic subdirectories",
+  "model_qualification": false,
+  "source_files": {
+    "fault_injection/b3/acceptance_reference.py": "eaccb7d8c7f05fb3d6282f85bef9e0c8c47498086b723c2fc781dca54488917b",
+    "fault_injection/b3/acceptance_semantics.py": "f9d1927ddd1ed73fc9306a0fb5f58d572fbf8e40da454cd91954816e65c85024",
+    "experiments/b3_full_20261205/reference_semantics_diagnostic.py": "eca4c1e1de16e4f1397aa33f6190478625a4fc2d3c5f509e87eaff0dc5123682"
+  },
+  "local_receipts": {
+    "reference-semantics-device.json": "f0a7c79afcdba6d9efcd7fc5a3c61035a4813ace28c891da811dc9d7b69bbe63",
+    "reference-semantics-device-r2.json": "880f180e779d514cdbf789fa9d9c609635ef28327b50deb397f72ba13e46f8a2",
+    "fp8-stage-diagnostic.json": "6d8f7e5d7a7ffa36ca11be0c89d3a4f7626ebfd1cea29ff85ac67ac817c8bc04",
+    "rc1-kv-exponent-review.json": "d6c9ff6e4a33846cc8b2f59ddf9ff696ff52b4bd5e296098ead10bc17895aa64"
+  },
+  "records": {
+    "reference-semantics-device.json": {
+      "returncode": 0,
+      "result": {
+        "status": "FAILED",
+        "model_loaded": false,
+        "product_changed": false,
+        "qualification_granted": false,
+        "cases": [
+          {
+            "name": "key/torch.float16/token/integer/pre=False",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "04276f1b3d8b1a612a4f95bf19b496b8cc8a613783428776ab05c4a352298303",
+                "reference": "04276f1b3d8b1a612a4f95bf19b496b8cc8a613783428776ab05c4a352298303",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/token/integer/pre=True",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "72dd95f3e77ba8f4a4a36f7f2966079819aa762eb6c1537bd77ad4f8e5b9abae",
+                "reference": "72dd95f3e77ba8f4a4a36f7f2966079819aa762eb6c1537bd77ad4f8e5b9abae",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/token/floating/pre=False",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "key/torch.float16/token/floating/pre=True",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "key/torch.float16/head/integer/pre=False",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "3d1e53bc3f98083758d3cb2279b5258199ffcac4e427d699bae6557c436759d8",
+                "reference": "3d1e53bc3f98083758d3cb2279b5258199ffcac4e427d699bae6557c436759d8",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/head/integer/pre=True",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "017b6af9ab8f5044634fb77eb545c663ab417bcbae5420d998c378aabd572ef7",
+                "reference": "017b6af9ab8f5044634fb77eb545c663ab417bcbae5420d998c378aabd572ef7",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/head/floating/pre=False",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "key/torch.float16/head/floating/pre=True",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "quant/torch.float16/saturation",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "1421c421c6e1a90d1700b7d79890b67b93083ea462bdbe13a737dc8b3e5493cd",
+                "reference": "1421c421c6e1a90d1700b7d79890b67b93083ea462bdbe13a737dc8b3e5493cd",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "reference": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float16/requant",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "1421c421c6e1a90d1700b7d79890b67b93083ea462bdbe13a737dc8b3e5493cd",
+                "reference": "1421c421c6e1a90d1700b7d79890b67b93083ea462bdbe13a737dc8b3e5493cd",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "reference": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float16/floor",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "bab63088c528215da2a4c12a3eebcebbcca814ece357b93103193937e8621de9",
+                "reference": "bab63088c528215da2a4c12a3eebcebbcca814ece357b93103193937e8621de9",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "reference": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float16/batch",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "06bb4fbe8c6581edd5c7e59dfe419f93413630ea096d218a55fb8eb1d0257a10",
+                "reference": "06bb4fbe8c6581edd5c7e59dfe419f93413630ea096d218a55fb8eb1d0257a10",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "5d4f27b760ee71604019e5d7514bb7fd605f9ca40a2eb051735466e7aebefddf",
+                "reference": "5d4f27b760ee71604019e5d7514bb7fd605f9ca40a2eb051735466e7aebefddf",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/torch.float16",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "9f7d3cc9a608fa770362b9ef3a2f7c755a98c6aec6dc9a9000b88a2dc1a0092f",
+                "reference": "9f7d3cc9a608fa770362b9ef3a2f7c755a98c6aec6dc9a9000b88a2dc1a0092f",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "output/torch.float16",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "3d612f0c3c721afd2ef38f18b9cbd45b8f4cd92196cee4f9fc3ef542def4217f",
+                "reference": "3d612f0c3c721afd2ef38f18b9cbd45b8f4cd92196cee4f9fc3ef542def4217f",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/token/integer/pre=False",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "2eb08fc10d17d1ba02eee1ee2db70beb6a43aced859cc428ec28888049e21920",
+                "reference": "2eb08fc10d17d1ba02eee1ee2db70beb6a43aced859cc428ec28888049e21920",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/token/integer/pre=True",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "bc61bc348071ff5f8b0fc8d48f5ce3ce42c9b8e89f5183e075bfb20d0fb82f6c",
+                "reference": "bc61bc348071ff5f8b0fc8d48f5ce3ce42c9b8e89f5183e075bfb20d0fb82f6c",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/token/floating/pre=False",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "key/torch.bfloat16/token/floating/pre=True",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "key/torch.bfloat16/head/integer/pre=False",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "0a36ea88b23c855ef32395f48a828403fce49482aeb0f10935ffde08ff6b52ea",
+                "reference": "0a36ea88b23c855ef32395f48a828403fce49482aeb0f10935ffde08ff6b52ea",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/head/integer/pre=True",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "99aadf240290333e1ad2787c4826189f058ea18f30adfa18e474436c7c225f3f",
+                "reference": "99aadf240290333e1ad2787c4826189f058ea18f30adfa18e474436c7c225f3f",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/head/floating/pre=False",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "key/torch.bfloat16/head/floating/pre=True",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "quant/torch.bfloat16/saturation",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "792f34746968b3a53a5ef53182735b13e0743b3731183333eb3f6b8a6d59f328",
+                "reference": "792f34746968b3a53a5ef53182735b13e0743b3731183333eb3f6b8a6d59f328",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "reference": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.bfloat16/requant",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "792f34746968b3a53a5ef53182735b13e0743b3731183333eb3f6b8a6d59f328",
+                "reference": "792f34746968b3a53a5ef53182735b13e0743b3731183333eb3f6b8a6d59f328",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "reference": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.bfloat16/floor",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "bbaeeb26f92cb3e1045c88200f3c48b33f0af7fe86a224da7bbdfdecb18d583a",
+                "reference": "bbaeeb26f92cb3e1045c88200f3c48b33f0af7fe86a224da7bbdfdecb18d583a",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "reference": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.bfloat16/batch",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "c6ee9e274ac1d3ee0c3a2575c32209e2646f0299ea521bee9ee683862f86f33d",
+                "reference": "c6ee9e274ac1d3ee0c3a2575c32209e2646f0299ea521bee9ee683862f86f33d",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "97e5e85aec77a596115dca483c9b68a7a7c5b3b59fa3911ae62f8c35959cd250",
+                "reference": "97e5e85aec77a596115dca483c9b68a7a7c5b3b59fa3911ae62f8c35959cd250",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/torch.bfloat16",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "a080b74ade3494cff7aaa6fc0bf3c4e8175b636e6c02288604f439dde3f56fd3",
+                "reference": "a080b74ade3494cff7aaa6fc0bf3c4e8175b636e6c02288604f439dde3f56fd3",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "output/torch.bfloat16",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "b262e479a73320591a6f6799d51c10e42b5231c7e6acf9962cc0003a32a1ea43",
+                "reference": "b262e479a73320591a6f6799d51c10e42b5231c7e6acf9962cc0003a32a1ea43",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/token/integer/pre=False",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "4b68b628ea897115aebfbe3231f530cd5380cb863239e096ac2928d4524b8bc2",
+                "reference": "4b68b628ea897115aebfbe3231f530cd5380cb863239e096ac2928d4524b8bc2",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/token/integer/pre=True",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "584b5f3684f367fae5c1b395b5c4f46712f6c4b558bc592af7992812cdcdbac2",
+                "reference": "584b5f3684f367fae5c1b395b5c4f46712f6c4b558bc592af7992812cdcdbac2",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/token/floating/pre=False",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "key/torch.float32/token/floating/pre=True",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "key/torch.float32/head/integer/pre=False",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "7da7c6b8b59b928257acf29cec93fdaea50fd50fc6dbe2352ff98ea76f1b866c",
+                "reference": "7da7c6b8b59b928257acf29cec93fdaea50fd50fc6dbe2352ff98ea76f1b866c",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/head/integer/pre=True",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "fb78e921aa158d2eb5e973a5d01f9da0e3a31717cded46c09bb2390721d7fded",
+                "reference": "fb78e921aa158d2eb5e973a5d01f9da0e3a31717cded46c09bb2390721d7fded",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/head/floating/pre=False",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "key/torch.float32/head/floating/pre=True",
+            "status": "FAILED",
+            "error": "ValueError('B3_SEMANTIC_FP8_NEAREST_LATTICE')"
+          },
+          {
+            "name": "quant/torch.float32/saturation",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "b6f81d96ee491e4bca3ff46207a2721f7d0a594f2a3406d74fd2c1e09cb13768",
+                "reference": "b6f81d96ee491e4bca3ff46207a2721f7d0a594f2a3406d74fd2c1e09cb13768",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "reference": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float32/requant",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "b6f81d96ee491e4bca3ff46207a2721f7d0a594f2a3406d74fd2c1e09cb13768",
+                "reference": "b6f81d96ee491e4bca3ff46207a2721f7d0a594f2a3406d74fd2c1e09cb13768",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "reference": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float32/floor",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "cc5c6dea1c4238721accf44270b775eccec5d6a89a28492457a02dca31bb8ba6",
+                "reference": "cc5c6dea1c4238721accf44270b775eccec5d6a89a28492457a02dca31bb8ba6",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "reference": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float32/batch",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "a1046cc27af54baff33e39e745a6d5fb37b48a264a26ea7e38501fd2012ff330",
+                "reference": "a1046cc27af54baff33e39e745a6d5fb37b48a264a26ea7e38501fd2012ff330",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "b4cc80e5ac387f8818cae5125e748955e55d4a8670f349ad03e813892f5b115d",
+                "reference": "b4cc80e5ac387f8818cae5125e748955e55d4a8670f349ad03e813892f5b115d",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/torch.float32",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "93242346280673b5b5356f190f94e8c8e80cba0fbb7d2bbba6a46e9d8cf99f28",
+                "reference": "93242346280673b5b5356f190f94e8c8e80cba0fbb7d2bbba6a46e9d8cf99f28",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "output/torch.float32",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "c578f8d1f3518b0c92be6438546820b1b38f6818d18a49481c4d388ff7edd207",
+                "reference": "c578f8d1f3518b0c92be6438546820b1b38f6818d18a49481c4d388ff7edd207",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/int8/max7",
+            "input_sha256": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+                "reference": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1048576,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "int8_final_round_clamp",
+                  "multiply_fp32_ulp_limit": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/int8/max63",
+            "input_sha256": "de15892bf4653f0f5c7f6d56fda2bd0af6e0b524f6746952e460db0e030a78e4",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "9ca220ef63dc63f61c41f306313472f2b9c0aa8461a15d080662e550b66caa3a",
+                "reference": "9ca220ef63dc63f61c41f306313472f2b9c0aa8461a15d080662e550b66caa3a",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1048576,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "int8_final_round_clamp",
+                  "multiply_fp32_ulp_limit": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/int8/max127",
+            "input_sha256": "ad9394263a7502431f62d070173665cb613d4328c7f260ce1d52a5d6461b9a14",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "cc1d00828072dcef4b6bdb9038a08137856f108748242062df62db8571004f59",
+                "reference": "cc1d00828072dcef4b6bdb9038a08137856f108748242062df62db8571004f59",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1048576,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "int8_final_round_clamp",
+                  "multiply_fp32_ulp_limit": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/int8/max128",
+            "input_sha256": "6ef8222166b5dcb6f700faa13b5d33608b6314a00b4b41f42977352f56163fd7",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "0bc75c017bc1222bc3ad5777f6a6d0a14c4909bc1bc93b56596fd1874087da0b",
+                "reference": "0bc75c017bc1222bc3ad5777f6a6d0a14c4909bc1bc93b56596fd1874087da0b",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1048576,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "int8_final_round_clamp",
+                  "multiply_fp32_ulp_limit": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "stderr": "can not use command: npu-smi info\n[W1206 11:54:08.564102509 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())\n"
+    },
+    "reference-semantics-device-r2.json": {
+      "returncode": 0,
+      "result": {
+        "status": "PASSED",
+        "model_loaded": false,
+        "product_changed": false,
+        "qualification_granted": false,
+        "cases": [
+          {
+            "name": "key/torch.float16/token/integer/pre=False",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "04276f1b3d8b1a612a4f95bf19b496b8cc8a613783428776ab05c4a352298303",
+                "reference": "04276f1b3d8b1a612a4f95bf19b496b8cc8a613783428776ab05c4a352298303",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/token/integer/pre=True",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "72dd95f3e77ba8f4a4a36f7f2966079819aa762eb6c1537bd77ad4f8e5b9abae",
+                "reference": "72dd95f3e77ba8f4a4a36f7f2966079819aa762eb6c1537bd77ad4f8e5b9abae",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/token/floating/pre=False",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "307d9627a12d75371a7bdec79aab8f9a8e122a075b77342135fcc0f7d2aba717",
+                "reference": "307d9627a12d75371a7bdec79aab8f9a8e122a075b77342135fcc0f7d2aba717",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.1400467436760664
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.4933035671710968
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.375
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.1115580555051565
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.0625000037252903
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.25
+                    }
+                  },
+                  "rounding_boundary_events": 2,
+                  "boundary_differences": 2,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/token/floating/pre=True",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "58d421637d790723d39d101cd9b10d8350da1aed4e789aa7381de152a11659fe",
+                "reference": "58d421637d790723d39d101cd9b10d8350da1aed4e789aa7381de152a11659fe",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.2239827141165733
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.35413469932973385
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.375
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.3750000223517418
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    }
+                  },
+                  "rounding_boundary_events": 0,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/head/integer/pre=False",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "3d1e53bc3f98083758d3cb2279b5258199ffcac4e427d699bae6557c436759d8",
+                "reference": "3d1e53bc3f98083758d3cb2279b5258199ffcac4e427d699bae6557c436759d8",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/head/integer/pre=True",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "017b6af9ab8f5044634fb77eb545c663ab417bcbae5420d998c378aabd572ef7",
+                "reference": "017b6af9ab8f5044634fb77eb545c663ab417bcbae5420d998c378aabd572ef7",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/head/floating/pre=False",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "da4159907d900bfc0996a0fe0865bd80f3ea9e35a90afb97e30d45b0ecb24883",
+                "reference": "da4159907d900bfc0996a0fe0865bd80f3ea9e35a90afb97e30d45b0ecb24883",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.1400467436760664
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.4933035671710968
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.375
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.3750000223517418
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    }
+                  },
+                  "rounding_boundary_events": 2,
+                  "boundary_differences": 2,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float16/head/floating/pre=True",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "b82499b0e235b9e749e765c7361c2498d685ad35fbd4a9a894e56ae500590d29",
+                "reference": "b82499b0e235b9e749e765c7361c2498d685ad35fbd4a9a894e56ae500590d29",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.2239827141165733
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.3388617243617773
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.3125
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.1250000074505806
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.25
+                    }
+                  },
+                  "rounding_boundary_events": 0,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float16/saturation",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "1421c421c6e1a90d1700b7d79890b67b93083ea462bdbe13a737dc8b3e5493cd",
+                "reference": "1421c421c6e1a90d1700b7d79890b67b93083ea462bdbe13a737dc8b3e5493cd",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "reference": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float16/requant",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "1421c421c6e1a90d1700b7d79890b67b93083ea462bdbe13a737dc8b3e5493cd",
+                "reference": "1421c421c6e1a90d1700b7d79890b67b93083ea462bdbe13a737dc8b3e5493cd",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "reference": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float16/floor",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "bab63088c528215da2a4c12a3eebcebbcca814ece357b93103193937e8621de9",
+                "reference": "bab63088c528215da2a4c12a3eebcebbcca814ece357b93103193937e8621de9",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "reference": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float16/batch",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "06bb4fbe8c6581edd5c7e59dfe419f93413630ea096d218a55fb8eb1d0257a10",
+                "reference": "06bb4fbe8c6581edd5c7e59dfe419f93413630ea096d218a55fb8eb1d0257a10",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "5d4f27b760ee71604019e5d7514bb7fd605f9ca40a2eb051735466e7aebefddf",
+                "reference": "5d4f27b760ee71604019e5d7514bb7fd605f9ca40a2eb051735466e7aebefddf",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/torch.float16",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "9f7d3cc9a608fa770362b9ef3a2f7c755a98c6aec6dc9a9000b88a2dc1a0092f",
+                "reference": "9f7d3cc9a608fa770362b9ef3a2f7c755a98c6aec6dc9a9000b88a2dc1a0092f",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "output/torch.float16",
+            "input_sha256": "d682b099b431173d07e63eb7d65563b77a2157036bf545aed48306cbce67025c",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "3d612f0c3c721afd2ef38f18b9cbd45b8f4cd92196cee4f9fc3ef542def4217f",
+                "reference": "3d612f0c3c721afd2ef38f18b9cbd45b8f4cd92196cee4f9fc3ef542def4217f",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/token/integer/pre=False",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "2eb08fc10d17d1ba02eee1ee2db70beb6a43aced859cc428ec28888049e21920",
+                "reference": "2eb08fc10d17d1ba02eee1ee2db70beb6a43aced859cc428ec28888049e21920",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/token/integer/pre=True",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "bc61bc348071ff5f8b0fc8d48f5ce3ce42c9b8e89f5183e075bfb20d0fb82f6c",
+                "reference": "bc61bc348071ff5f8b0fc8d48f5ce3ce42c9b8e89f5183e075bfb20d0fb82f6c",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/token/floating/pre=False",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "f00e03e9d18b40198b21ba47112c5b9df403bda5caaf63a92a106c58810f6d0f",
+                "reference": "f00e03e9d18b40198b21ba47112c5b9df403bda5caaf63a92a106c58810f6d0f",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.2614935114979744
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.39782300032675266
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.375
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    }
+                  },
+                  "rounding_boundary_events": 0,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/token/floating/pre=True",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "4f8fcf37381aae6f3acb61a2bbe25a81b898ce0333a1cf4fa60fd74bb7ec4a7f",
+                "reference": "4f8fcf37381aae6f3acb61a2bbe25a81b898ce0333a1cf4fa60fd74bb7ec4a7f",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.1338871661573648
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.18797345086932182
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.1875
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    }
+                  },
+                  "rounding_boundary_events": 0,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/head/integer/pre=False",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "0a36ea88b23c855ef32395f48a828403fce49482aeb0f10935ffde08ff6b52ea",
+                "reference": "0a36ea88b23c855ef32395f48a828403fce49482aeb0f10935ffde08ff6b52ea",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/head/integer/pre=True",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "99aadf240290333e1ad2787c4826189f058ea18f30adfa18e474436c7c225f3f",
+                "reference": "99aadf240290333e1ad2787c4826189f058ea18f30adfa18e474436c7c225f3f",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/head/floating/pre=False",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "ae6f5621905f440da6e289b0e32f148fe167291d19141df3331f5c8db43bc5c2",
+                "reference": "ae6f5621905f440da6e289b0e32f148fe167291d19141df3331f5c8db43bc5c2",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.2614935114979744
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.2994280643761158
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.3125
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    }
+                  },
+                  "rounding_boundary_events": 0,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.bfloat16/head/floating/pre=True",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "e70c31e89bc8e89183eabef2d9c593c5116822be167324416d86529541ac0cd7",
+                "reference": "e70c31e89bc8e89183eabef2d9c593c5116822be167324416d86529541ac0cd7",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.0029220972210169
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.05143797770142555
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0625
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    }
+                  },
+                  "rounding_boundary_events": 0,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.bfloat16/saturation",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "792f34746968b3a53a5ef53182735b13e0743b3731183333eb3f6b8a6d59f328",
+                "reference": "792f34746968b3a53a5ef53182735b13e0743b3731183333eb3f6b8a6d59f328",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "reference": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.bfloat16/requant",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "792f34746968b3a53a5ef53182735b13e0743b3731183333eb3f6b8a6d59f328",
+                "reference": "792f34746968b3a53a5ef53182735b13e0743b3731183333eb3f6b8a6d59f328",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "reference": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.bfloat16/floor",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "bbaeeb26f92cb3e1045c88200f3c48b33f0af7fe86a224da7bbdfdecb18d583a",
+                "reference": "bbaeeb26f92cb3e1045c88200f3c48b33f0af7fe86a224da7bbdfdecb18d583a",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "reference": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.bfloat16/batch",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "c6ee9e274ac1d3ee0c3a2575c32209e2646f0299ea521bee9ee683862f86f33d",
+                "reference": "c6ee9e274ac1d3ee0c3a2575c32209e2646f0299ea521bee9ee683862f86f33d",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "97e5e85aec77a596115dca483c9b68a7a7c5b3b59fa3911ae62f8c35959cd250",
+                "reference": "97e5e85aec77a596115dca483c9b68a7a7c5b3b59fa3911ae62f8c35959cd250",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/torch.bfloat16",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "a080b74ade3494cff7aaa6fc0bf3c4e8175b636e6c02288604f439dde3f56fd3",
+                "reference": "a080b74ade3494cff7aaa6fc0bf3c4e8175b636e6c02288604f439dde3f56fd3",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "output/torch.bfloat16",
+            "input_sha256": "4080a883ecc617f2c28bdf9e27ecb9e9314fad16e7163c7f3174c9f9f7930b9b",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "b262e479a73320591a6f6799d51c10e42b5231c7e6acf9962cc0003a32a1ea43",
+                "reference": "b262e479a73320591a6f6799d51c10e42b5231c7e6acf9962cc0003a32a1ea43",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.bfloat16",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/token/integer/pre=False",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "4b68b628ea897115aebfbe3231f530cd5380cb863239e096ac2928d4524b8bc2",
+                "reference": "4b68b628ea897115aebfbe3231f530cd5380cb863239e096ac2928d4524b8bc2",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/token/integer/pre=True",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "584b5f3684f367fae5c1b395b5c4f46712f6c4b558bc592af7992812cdcdbac2",
+                "reference": "584b5f3684f367fae5c1b395b5c4f46712f6c4b558bc592af7992812cdcdbac2",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/token/floating/pre=False",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "76f839a2141925ba6d8e498a042855280a8b2643c4e88cb681dc4fdf53c2ff19",
+                "reference": "76f839a2141925ba6d8e498a042855280a8b2643c4e88cb681dc4fdf53c2ff19",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.2346029058098793
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.3488724436610937
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.375
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.3750000223517418
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    }
+                  },
+                  "rounding_boundary_events": 0,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/token/floating/pre=True",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "1e96afdfe235462ec9914b3bfa9447f7c670c9679c8daae76b7ea47912ddbd14",
+                "reference": "1e96afdfe235462ec9914b3bfa9447f7c670c9679c8daae76b7ea47912ddbd14",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9823708329349756
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.12009794265031815
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.125
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    }
+                  },
+                  "rounding_boundary_events": 0,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/head/integer/pre=False",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "7da7c6b8b59b928257acf29cec93fdaea50fd50fc6dbe2352ff98ea76f1b866c",
+                "reference": "7da7c6b8b59b928257acf29cec93fdaea50fd50fc6dbe2352ff98ea76f1b866c",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/head/integer/pre=True",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "fb78e921aa158d2eb5e973a5d01f9da0e3a31717cded46c09bb2390721d7fded",
+                "reference": "fb78e921aa158d2eb5e973a5d01f9da0e3a31717cded46c09bb2390721d7fded",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/head/floating/pre=False",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "bad8fcfcbbac58312a17a66d35966c0c8943f96cdc880f5db659211207d102ce",
+                "reference": "bad8fcfcbbac58312a17a66d35966c0c8943f96cdc880f5db659211207d102ce",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 1.2346029058098793
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.2162682544440031
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.1875
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.1875000111758709
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.25
+                    }
+                  },
+                  "rounding_boundary_events": 0,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "key/torch.float32/head/floating/pre=True",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "b5def03e8fff11c88b09cd23be999931c8016bcefd7f8a005eb36e4c1e4f92da",
+                "reference": "b5def03e8fff11c88b09cd23be999931c8016bcefd7f8a005eb36e4c1e4f92da",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "fp8_coarse",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "stage_ulp_limit": 4,
+                  "stage_lattice_neighbors": 1,
+                  "elements": 1152,
+                  "stage_reviews": {
+                    "LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9936099462211132
+                    },
+                    "POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.5
+                    },
+                    "DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.47045150212943554
+                    },
+                    "NEAREST_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_LOG2": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.9895029477775097
+                    },
+                    "COARSE_POW": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_DIV": {
+                      "ulp_limit": 4,
+                      "max_ulp": 0.0
+                    },
+                    "COARSE_MUL": {
+                      "ulp_limit": 2,
+                      "max_ulp": 0.0
+                    }
+                  },
+                  "rounding_boundary_events": 1,
+                  "boundary_differences": 1,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float32/saturation",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "b6f81d96ee491e4bca3ff46207a2721f7d0a594f2a3406d74fd2c1e09cb13768",
+                "reference": "b6f81d96ee491e4bca3ff46207a2721f7d0a594f2a3406d74fd2c1e09cb13768",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "reference": "85b96948b33e831d7300b9b42ba0f77fd7843fc5c5a2ca8cdae9122fcd21df1b",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float32/requant",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "b6f81d96ee491e4bca3ff46207a2721f7d0a594f2a3406d74fd2c1e09cb13768",
+                "reference": "b6f81d96ee491e4bca3ff46207a2721f7d0a594f2a3406d74fd2c1e09cb13768",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "reference": "273f9a897bdf59205a3e75fde49d929b9e9e127a86842bd22f7a8c06c8910ac6",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float32/floor",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "cc5c6dea1c4238721accf44270b775eccec5d6a89a28492457a02dca31bb8ba6",
+                "reference": "cc5c6dea1c4238721accf44270b775eccec5d6a89a28492457a02dca31bb8ba6",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "reference": "54690d0ff3f551de856da0d37fd8371ce81623d7490c109be150c6e9d1931aa3",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "floor",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "quant/torch.float32/batch",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "a1046cc27af54baff33e39e745a6d5fb37b48a264a26ea7e38501fd2012ff330",
+                "reference": "a1046cc27af54baff33e39e745a6d5fb37b48a264a26ea7e38501fd2012ff330",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              },
+              {
+                "actual": "b4cc80e5ac387f8818cae5125e748955e55d4a8670f349ad03e813892f5b115d",
+                "reference": "b4cc80e5ac387f8818cae5125e748955e55d4a8670f349ad03e813892f5b115d",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/torch.float32",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "93242346280673b5b5356f190f94e8c8e80cba0fbb7d2bbba6a46e9d8cf99f28",
+                "reference": "93242346280673b5b5356f190f94e8c8e80cba0fbb7d2bbba6a46e9d8cf99f28",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "output/torch.float32",
+            "input_sha256": "9f269381ae2d2e5834349feb88019b363aa3941933ac2b12e6a8413d706cce8d",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "c578f8d1f3518b0c92be6438546820b1b38f6818d18a49481c4d388ff7edd207",
+                "reference": "c578f8d1f3518b0c92be6438546820b1b38f6818d18a49481c4d388ff7edd207",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "uniform_integer",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -128,
+                  "hi": 127,
+                  "elements": 1152,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "output_scope": "torch.float32",
+                  "output_ulp_limit": 1
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/int8/max7",
+            "input_sha256": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+                "reference": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1048576,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "int8_final_round_clamp",
+                  "multiply_fp32_ulp_limit": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/int8/max63",
+            "input_sha256": "de15892bf4653f0f5c7f6d56fda2bd0af6e0b524f6746952e460db0e030a78e4",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "9ca220ef63dc63f61c41f306313472f2b9c0aa8461a15d080662e550b66caa3a",
+                "reference": "9ca220ef63dc63f61c41f306313472f2b9c0aa8461a15d080662e550b66caa3a",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1048576,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "int8_final_round_clamp",
+                  "multiply_fp32_ulp_limit": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/int8/max127",
+            "input_sha256": "ad9394263a7502431f62d070173665cb613d4328c7f260ce1d52a5d6461b9a14",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "cc1d00828072dcef4b6bdb9038a08137856f108748242062df62db8571004f59",
+                "reference": "cc1d00828072dcef4b6bdb9038a08137856f108748242062df62db8571004f59",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1048576,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "int8_final_round_clamp",
+                  "multiply_fp32_ulp_limit": 2
+                }
+              }
+            ]
+          },
+          {
+            "name": "precision/int8/max128",
+            "input_sha256": "6ef8222166b5dcb6f700faa13b5d33608b6314a00b4b41f42977352f56163fd7",
+            "status": "PASSED",
+            "pairs": [
+              {
+                "actual": "0bc75c017bc1222bc3ad5777f6a6d0a14c4909bc1bc93b56596fd1874087da0b",
+                "reference": "0bc75c017bc1222bc3ad5777f6a6d0a14c4909bc1bc93b56596fd1874087da0b",
+                "equal": true,
+                "semantic": {
+                  "status": "SEMANTIC_SCOPE_PASSED",
+                  "schema": "dcat.b3.semantic.v1",
+                  "scope": "generic_precision",
+                  "reference_dtype": "CPU_float64",
+                  "scale_ulp_limit": 2,
+                  "normalized_ulp_limit": 4,
+                  "quantization_level_limit": 1,
+                  "rounding": "nearest",
+                  "lo": -7,
+                  "hi": 7,
+                  "elements": 1048576,
+                  "boundary_differences": 0,
+                  "byte_gate_satisfied": false,
+                  "chunk_elements": 1048576,
+                  "output_scope": "int8_final_round_clamp",
+                  "multiply_fp32_ulp_limit": 2
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "stderr": "can not use command: npu-smi info\n[W1206 11:56:46.453348586 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())\n"
+    },
+    "fp8-stage-diagnostic.json": {
+      "returncode": 0,
+      "result": {
+        "stages": {
+          "l": {
+            "max_abs": 7.898189515742615e-07,
+            "max_fp32_ulp": 1.278402054682374,
+            "nonzero": 1152
+          },
+          "q": {
+            "max_abs": 2.9802322387695312e-08,
+            "max_fp32_ulp": 0.5,
+            "nonzero": 6
+          },
+          "z": {
+            "max_abs": 4.722521396161028e-07,
+            "max_fp32_ulp": 0.4951922595500946,
+            "nonzero": 6
+          },
+          "near": {
+            "max_abs": 8.940696716308594e-08,
+            "max_fp32_ulp": 0.375,
+            "nonzero": 3
+          },
+          "l2": {
+            "max_abs": 4.718317736518429e-07,
+            "max_fp32_ulp": 1.1115580555051565,
+            "nonzero": 1133
+          },
+          "q2": {
+            "max_abs": 2.9802322387695312e-08,
+            "max_fp32_ulp": 0.5,
+            "nonzero": 2
+          },
+          "z2": {
+            "max_abs": 1.4901162082026076e-08,
+            "max_fp32_ulp": 0.0625000037252903,
+            "nonzero": 1
+          },
+          "out": {
+            "max_abs": 7.450580596923828e-09,
+            "max_fp32_ulp": 0.25,
+            "nonzero": 1
+          }
+        },
+        "samples": {
+          "n": [
+            -3.7391304969787598,
+            -1.9627071619033813,
+            -2.3814432621002197,
+            7.809045314788818,
+            -0.47709277272224426,
+            4.038461685180664
+          ],
+          "m": [
+            3.7391304969787598,
+            1.9627071619033813,
+            2.3814432621002197,
+            7.809045314788818,
+            0.47709277272224426,
+            4.038461685180664
+          ],
+          "l": [
+            1.902702808380127,
+            0.9728449583053589,
+            1.2518361806869507,
+            2.96514630317688,
+            -1.0676581859588623,
+            2.013805866241455
+          ],
+          "e": [
+            1.0,
+            0.0,
+            1.0,
+            2.0,
+            -2.0,
+            2.0
+          ],
+          "q": [
+            0.2499999850988388,
+            0.1249999925494194,
+            0.2499999850988388,
+            0.4999999701976776,
+            0.03124999813735485,
+            0.4999999701976776
+          ],
+          "z": [
+            14.956522941589355,
+            15.701658248901367,
+            9.525774002075195,
+            15.618091583251953,
+            15.266969680786133,
+            8.076924324035645
+          ],
+          "c": [
+            15.0,
+            16.0,
+            10.0,
+            16.0,
+            15.0,
+            8.0
+          ],
+          "near": [
+            3.749999761581421,
+            1.9999998807907104,
+            2.499999761581421,
+            7.999999523162842,
+            0.4687499701976776,
+            3.999999761581421
+          ],
+          "l2": [
+            1.9068905115127563,
+            0.9999998807907104,
+            1.3219279050827026,
+            3.0,
+            -1.0931094884872437,
+            2.0
+          ],
+          "e2": [
+            1.0,
+            0.0,
+            1.0,
+            3.0,
+            -2.0,
+            2.0
+          ],
+          "q2": [
+            1.0,
+            0.4999999701976776,
+            1.0,
+            4.0,
+            0.1249999925494194,
+            2.0
+          ],
+          "z2": [
+            3.749999761581421,
+            4.0,
+            2.499999761581421,
+            1.9999998807907104,
+            3.75,
+            1.9999998807907104
+          ],
+          "c2": [
+            3.0,
+            4.0,
+            2.0,
+            1.0,
+            3.0,
+            1.0
+          ],
+          "out": [
+            -3.0,
+            -1.9999998807907104,
+            -2.0,
+            4.0,
+            -0.3749999701976776,
+            2.0
+          ]
+        },
+        "qualified": false
+      },
+      "stderr": "can not use command: npu-smi info\n[W1206 11:55:03.416728957 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())\n"
+    },
+    "rc1-kv-exponent-review.json": {
+      "item": "kv.bitflip_exponent",
+      "classification": "ITEM_KV_REFERENCE_AND_ACTUAL_WRITE_PROOF_MISMATCH",
+      "ranks": {
+        "0": {
+          "counts": {
+            "observed": 375,
+            "eligible": 375,
+            "attempted": 375,
+            "applied": 366,
+            "changed": 366,
+            "consumed": 366,
+            "restored": 366,
+            "failed": 14
+          },
+          "failures": {
+            "REFERENCE_MISMATCH": 9,
+            "B3_KV_ACTUAL_WRITE_REFERENCE_MISMATCH": 5
+          },
+          "all_applied_slots_consumed_and_bitwise_restored": true
+        },
+        "1": {
+          "counts": {
+            "observed": 376,
+            "eligible": 376,
+            "attempted": 376,
+            "applied": 368,
+            "changed": 368,
+            "consumed": 368,
+            "restored": 368,
+            "failed": 18
+          },
+          "failures": {
+            "REFERENCE_MISMATCH": 8,
+            "B3_KV_ACTUAL_WRITE_REFERENCE_MISMATCH": 10
+          },
+          "all_applied_slots_consumed_and_bitwise_restored": true
+        }
+      },
+      "root_cause": "UNKNOWN_PENDING_ACTUAL_INPUT_CAPTURE",
+      "note": "No write for reference-rejected events; all applied events have real reads and exact original recovery. No shared restore/dispatch/capacity failure observed.",
+      "evidence": {
+        "acceptance-text/kv_bitflip_exponent/kv_bitflip_exponent-q0/acceptance-trace/raw-0.json": "2920385d2485472fc0cefc2a28231bc6c899e5683438b0a0aacfa0c60b6520c3",
+        "acceptance-text/kv_bitflip_exponent/kv_bitflip_exponent-q0/acceptance-trace/raw-2.json": "25e0ddbfb5924034f8b89cf53f36407fbe6d1033eaec29fefad25e9be62a516d",
+        "acceptance-text/kv_bitflip_exponent/kv_bitflip_exponent-q0/acceptance-trace/raw-1.json": "d5ae2d61f526a2d12d40a97c2c3982943da645c8d3d4fdc3e5645dce4e2a5376",
+        "acceptance-text/kv_bitflip_exponent/kv_bitflip_exponent-q0/clean.json": "86c527b8bd87049a46db4e0b1fe34571d65782b25b083c3c67c050705d84fb26",
+        "pause-8-audit.json": "8fdd0252d844ecd9bf17420d1ded45bcbafccb96f2cfa20ae1e7a6b712996bd8"
+      }
+    }
+  }
+}

@@ -10,7 +10,7 @@ CPU float64 语义检查与上述字节门禁分开记录。允许的差异只�
 |---|---|---|
 |activation saturation / activation_requant / output requant，已确认二维 token-scale 布局|独立重算 scale、归一化、round/clamp 量化级、反量化|离散码最多差 1 级，且必须位于scale 2 FP32 ULP、归一化 4 FP32 ULP 的误差区间内的半整数边界；区间外必须一致。裁剪范围必须一致，不把误差用于越界或不同饱和方向。|
 |KV int4，token/head、pre/post|尺度来自规定的 pre/post 生产者，按同一轴计算；检查 [-7,7] 格点与饱和|离散码最多差 1 级，仅限归一化值的半整数边界；pre_rope 饱和仍按已批准变体，不套一步输入误差上限。|
-|KV fp8_coarse|分开核对 FP8 nearest 阶段与 coarse floor 阶段、符号与饱和|每阶段最多相邻 1 个该阶段格点，且只能跨相应舍入边界；不能统一给所有值固定 atol。逐阶段量级和边界证据尚待收齐。|
+|KV fp8_coarse|分开核对 log2、floor、pow、division、round、乘法及 coarse 阶段|log2、division 最多 4 FP32 ULP，pow、乘法最多 2 FP32 ULP；每个离散阶段最多相邻 1 个量化级，且只允许跨对应的舍入边界。对实际设备阶段值逐项记录，不要求 pow 的浮点近似结果恰好等于数学格点。|
 |weight.precision / 通用 precision|float64 max/7、7级离散码及 INT8 最后一次 round/clamp|第一轮最多相邻 1 个量化级且限半整数边界；最终 INT8 差值必须由这两个候选码独立反量化解释，不能误写成最多差 1 个 INT8 数值。|
 |lm_head.accumulation_precision|待实际失败 hidden、权重行身份和差异列定位|暂不设容差，不归因为普通量化除法。|
 |kv.misdirect / row26 / scale 主副本|字节搬移或区域恢复，不属于数值容差范围|0 字节差异。NaN payload 也按位比较；未知原因保留失败。|
@@ -22,3 +22,9 @@ L3 必须同时列设备参考实现 SHA、固定软件栈/算子链身份、严
 LM-head 与 KV misdirect 在 c23 诊断中各保留首个真实失败输入及差异位置，按原始字节编码，不用有限值结论替代故障证明。微型 BF16 where 对照观察到 NaN payload 改写，目前只是定位线索；仍须与现场失败输入对应后才能定性。不会修改 c22，也不会擅自更改日常故障路径。
 
 均匀整数格点的语义审查实现为 experiments/b3_full_20261205/semantic_quantization_review.py。A2 无模型校准覆盖 INT8 max=7/63/127/128，各1048576元素；设备独立参考四组全部逐字节匹配，CPU float64 语义均通过。详见 where-precision-diagnostic-a04.json。它不涵盖 FP8 多阶段链，也不代替最终 c23 模型验收。
+
+后续接线：acceptance_semantics.py 在验收模式对真实生产者输入和独立设备计算的阶段值做 CPU float64 核对，记录到同一个 trace 事件的 semantic_reference。涉及整数码和反量化的最终乘法/转换另审：浮点输出不超过 1 个目标 dtype ULP；INT8 的最后一次 round/clamp 必须在乘法 2 FP32 ULP 区间允许的两个边界结果内。上述数值界限不作用于字节门禁、真实消费、恢复或身份。
+
+2026-12-06 19:56 的 A2 无模型校准：46/46 通过，包括三种浮点 dtype 的 24 个 KV 组合、12 个激活量化组合、3 个通用激活 precision、3 个输出 requant 和4个 INT8 precision。最终设备参考与生产路径全部逐字节一致，独立语义检查也通过；仍不是模型 L3。首轮12个 FP8 失败原件保留：审查器误把 pow 中间浮点值当精确格点；阶段对照测得 log2 最大约1.28 ULP、pow最大0.5 ULP，已按上表逐阶段口径修正审查器。没有修改生产配方。
+
+最终 L3 工具 rc1_semantic_review.py 对上述 c23 项强制要求同次 trace 的语义记录和固定上限；缺失、越界、借用整数记录给 FP8、或者声称语义检查替代字节门禁，均拒绝。c22 摸底按原记录处理，不倒填这些字段。

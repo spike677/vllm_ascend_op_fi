@@ -18,8 +18,10 @@
 
 完整摸底结束后再确定最终文件清单。当前可能涉及 acceptance_trace.py、row26.py、新的独立参考模块及仅在 acceptance 模式调用它的接线；上述表不是提前授权扩大日常执行路径。
 
-当前草案：row26_trace.py 从原始 residual 与 FIA 生产者独立构造参考，接现有 Native 写入/消费/恢复记录；key_quant、activation quant、output requant 的参考改为独立固定设备算术。CPU 178 项通过，receipt 位于本机 .codex-tmp/c23-reference-cpu.json。未做 A2、未冻结。scale 主消费/镜像写入恢复已分开；LM-head 与错写已加入首个实际失败输入取证，待 c23 诊断。
+当前草案：row26_trace.py 从原始 residual 与 FIA 生产者独立构造参考，接现有 Native 写入/消费/恢复记录；key_quant、activation quant、output requant 和 generic precision 的参考改为独立固定设备算术。CPU 183 项通过，receipt 为本目录 cpu-draft.json。未做 c23 模型 A2、未冻结。scale 主消费/镜像写入恢复已分开；LM-head 与错写已加入首个实际失败输入取证，待 c23 诊断。
 
 发布门槛：CPU、无设备安装、c22→c23 逐文件字节对比、受影响项日常故障/恢复完整 logits 与 c22 原件逐位一致、c23 全 65 项 L3、原件及发行 SHA。完成后发布 rc1.1，不切 LATEST，截图和测试报告仍用 c22。
 
 最新授权 f2531720：两层验收参考见 reference-contract.md。新增 weight.precision 无模型对照已复现 max=128 时 CPU/NPU 在 ±64 的量化级差异；设备参考草案保持独立实现与严格字节门禁。kv.misdirect 的 BF16 where NaN 位模式改写只是线索，需抓实际输入再定性。最终日常逐位对照、c23 实机与 L3 均未完成。
+
+摸底新增：activation.precision 两 rank 各3072次在写入前参考拒绝；KV bitflip_exponent 有参考与实际写入取证两类不一致，但所有已经应用的366/368个事件均消费且逐字节恢复。前者使用独立 precision 参考，后者在 c23 分开捕获写入前和写入后样本后再定性，不改实际日常写入。KV 取证大张量保存完整 SHA 和差异位置的原始字节，明确标为采样，不能伪称完整输入。
