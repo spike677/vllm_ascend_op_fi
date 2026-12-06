@@ -1,0 +1,1012 @@
+{
+  "schema": "dcat.v11.v4.applicability-draft.v1",
+  "base_commit": "cf6dc0ace9641661fad41982645acf390dadb2ca",
+  "public_catalogue_sha256": "82a2a3b0866e9764f56d481407b55eede896c33d429209407bd320c3af8a4213",
+  "count": 65,
+  "items": [
+    {
+      "public_name": "weight.requant_bias",
+      "internal_names": [
+        "b3.row2.weight_requant"
+      ],
+      "source_rows": [
+        2
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "attention输出投影权重/scale",
+      "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "internal_names": [
+        "b3.row2.weight_bit_corruption"
+      ],
+      "source_rows": [
+        2
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "attention输出投影权重/scale",
+      "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "internal_names": [
+        "b3.row3.activation_precision"
+      ],
+      "source_rows": [
+        3
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "shared/routed专家或普通激活",
+      "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "rope.position_clip",
+      "internal_names": [
+        "b3.row6.position_clip"
+      ],
+      "source_rows": [
+        6
+      ],
+      "static_disposition": "当前范围不适用",
+      "role": "RoPE真实position",
+      "reason": "旧4096容量无法合法达到零基4096；扩容后还需RoPE适配，不是模型永久不适用",
+      "missing": "R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "internal_names": [
+        "b3.row7.projection_input_loss"
+      ],
+      "source_rows": [
+        7
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "internal_names": [
+        "b3.row7.mlp_contribution_loss"
+      ],
+      "source_rows": [
+        7
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "shared/routed专家或普通激活",
+      "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "quant.saturation",
+      "internal_names": [
+        "b3.row9.quant_saturation"
+      ],
+      "source_rows": [
+        9
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "internal_names": [
+        "b3.row10.batch_scale_crowding"
+      ],
+      "source_rows": [
+        10
+      ],
+      "static_disposition": "当前范围不适用",
+      "role": "真实多请求decode帧",
+      "reason": "旧max_num_seqs=1不能跨请求共享；扩大容量后仍需专家/普通量化分开审查",
+      "missing": "R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "internal_names": [
+        "b3.row10.scale_overestimate"
+      ],
+      "source_rows": [
+        10
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "internal_names": [
+        "b3.row11.activation_requant"
+      ],
+      "source_rows": [
+        11
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "internal_names": [
+        "b3.row12.vocabulary_collapse"
+      ],
+      "source_rows": [
+        12
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "ParallelLMHead",
+      "reason": "TP8持有rank/局部词表与gather消费者、恢复区域，不能沿用TP2",
+      "missing": "R1/R2/R3",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_post"
+      ],
+      "source_rows": [
+        14
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_post"
+      ],
+      "source_rows": [
+        14
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_post"
+      ],
+      "source_rows": [
+        14
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_post"
+      ],
+      "source_rows": [
+        14
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_pre"
+      ],
+      "source_rows": [
+        14
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_pre"
+      ],
+      "source_rows": [
+        14
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_pre"
+      ],
+      "source_rows": [
+        14
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_pre"
+      ],
+      "source_rows": [
+        14
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "internal_names": [
+        "b3.row15.alias_write_loss"
+      ],
+      "source_rows": [
+        15
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "internal_names": [
+        "b3.row16.visual_compute_precision",
+        "b3.row32.visual_compute_precision",
+        "b3.row20.visual_operand_cast"
+      ],
+      "source_rows": [
+        16,
+        20,
+        32
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "视觉patch卷积（存在性未知）",
+      "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
+      "missing": "R2",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "internal_names": [
+        "b3.row17.spatial_padding"
+      ],
+      "source_rows": [
+        17
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "视觉patch卷积（存在性未知）",
+      "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
+      "missing": "R2",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "vision.output_gain",
+      "internal_names": [
+        "b3.row17.visual_output_gain"
+      ],
+      "source_rows": [
+        17
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "视觉patch卷积（存在性未知）",
+      "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
+      "missing": "R2",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "norm.output_gain",
+      "internal_names": [
+        "b3.row18.norm_output"
+      ],
+      "source_rows": [
+        18
+      ],
+      "static_disposition": "适用（语义候选）",
+      "role": "norm返回值",
+      "reason": "公开模型有RMSNorm；实装对象/融合分支与下游消费仍待确认，不是可直接开启",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "internal_names": [
+        "b3.row19.accumulation_precision"
+      ],
+      "source_rows": [
+        19
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "ParallelLMHead",
+      "reason": "TP8持有rank/局部词表与gather消费者、恢复区域，不能沿用TP2",
+      "missing": "R1/R2/R3",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "internal_names": [
+        "b3.row20.input_buffer_swap"
+      ],
+      "source_rows": [
+        20
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "internal_names": [
+        "b3.row20.visual_operand_quant"
+      ],
+      "source_rows": [
+        20
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "视觉patch卷积（存在性未知）",
+      "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
+      "missing": "R2",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "internal_names": [
+        "b3.row21.weight_scale_corruption"
+      ],
+      "source_rows": [
+        21
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "attention输出投影权重/scale",
+      "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "internal_names": [
+        "b3.row22.position_row_swap"
+      ],
+      "source_rows": [
+        22
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "DSA/MLA旋转输入",
+      "reason": "Qwen融合mRoPE与V4实际rotary/indexer链不同",
+      "missing": "R1/R2/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "internal_names": [
+        "b3.row23.nonfinite_projection"
+      ],
+      "source_rows": [
+        23
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "internal_names": [
+        "b3.row24.sampling_noise_bias"
+      ],
+      "source_rows": [
+        24
+      ],
+      "static_disposition": "适用（语义候选）",
+      "role": "真实采样器",
+      "reason": "与模型角色关联较弱；仍须核0.30采样源码、随机输入、TP8消费者与实测效果",
+      "missing": "R1/R3",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "internal_names": [
+        "b3.row26.attention_destination"
+      ],
+      "source_rows": [
+        26
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "internal_names": [
+        "b3.row28.attention_denominator_proxy"
+      ],
+      "source_rows": [
+        28
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "norm.variance_over",
+      "internal_names": [
+        "b3.row30.norm_variance_over"
+      ],
+      "source_rows": [
+        30
+      ],
+      "static_disposition": "适用（语义候选）",
+      "role": "norm返回值",
+      "reason": "公开模型有RMSNorm；实装对象/融合分支与下游消费仍待确认，不是可直接开启",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "norm.variance_under",
+      "internal_names": [
+        "b3.row30.norm_variance_under"
+      ],
+      "source_rows": [
+        30
+      ],
+      "static_disposition": "适用（语义候选）",
+      "role": "norm返回值",
+      "reason": "公开模型有RMSNorm；实装对象/融合分支与下游消费仍待确认，不是可直接开启",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "internal_names": [
+        "b3.row31.scale_transfer_corruption"
+      ],
+      "source_rows": [
+        31
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "quant.requant_path",
+      "internal_names": [
+        "b3.row31.requant_path"
+      ],
+      "source_rows": [
+        31
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "vision.input_quant",
+      "internal_names": [
+        "b3.row32.visual_input_quant"
+      ],
+      "source_rows": [
+        32
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "视觉patch卷积（存在性未知）",
+      "reason": "完整config和模块表未到；不据模型名断言无视觉；有塔再核forward_oot及真实消费者",
+      "missing": "R2",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "internal_names": [
+        "b3.row37.rounding_bias"
+      ],
+      "source_rows": [
+        37
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "internal_names": [
+        "b3.row38.communication_quant.entry"
+      ],
+      "source_rows": [
+        38
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "TP collective（不是EP combine）",
+      "reason": "TP8实际组/张量/调用序号、入口或Native9.2.1身份待齐；rc1该类别只放行TP2",
+      "missing": "R1/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "internal_names": [
+        "b3.row38.communication_quant.native"
+      ],
+      "source_rows": [
+        38
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "TP collective（不是EP combine）",
+      "reason": "TP8实际组/张量/调用序号、入口或Native9.2.1身份待齐；rc1该类别只放行TP2",
+      "missing": "R1/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "internal_names": [
+        "b3.row39.accumulation_range"
+      ],
+      "source_rows": [
+        39
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "量化投影/算子输入输出",
+      "reason": "普通W8A8与专家GMM区分；schema/形状/消费者/恢复及Native依赖待齐",
+      "missing": "R1/R2/R3/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "internal_names": [
+        "b3.row40.kv_misdirect.in_block"
+      ],
+      "source_rows": [
+        40
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "internal_names": [
+        "b3.row40.kv_misdirect.cross_block"
+      ],
+      "source_rows": [
+        40
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "internal_names": [
+        "b3.row41.kv_tail_corruption"
+      ],
+      "source_rows": [
+        41
+      ],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "internal_names": [
+        "generic.weight.bitflip_sign"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "attention输出投影权重/scale",
+      "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "weight.zero",
+      "internal_names": [
+        "generic.weight.zero"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "attention输出投影权重/scale",
+      "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "weight.random",
+      "internal_names": [
+        "generic.weight.random"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "attention输出投影权重/scale",
+      "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "weight.precision",
+      "internal_names": [
+        "generic.weight.precision"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "attention输出投影权重/scale",
+      "reason": "实际量化方法、派生副本、分片与读取路径待证；不能只改原始权重",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "internal_names": [
+        "generic.activation.bitflip_sign"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "shared/routed专家或普通激活",
+      "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "activation.bitflip_exponent",
+      "internal_names": [
+        "generic.activation.bitflip_exponent"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "shared/routed专家或普通激活",
+      "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "activation.zero",
+      "internal_names": [
+        "generic.activation.zero"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "shared/routed专家或普通激活",
+      "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "activation.nan",
+      "internal_names": [
+        "generic.activation.nan"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "shared/routed专家或普通激活",
+      "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "activation.inf",
+      "internal_names": [
+        "generic.activation.inf"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "shared/routed专家或普通激活",
+      "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "activation.random",
+      "internal_names": [
+        "generic.activation.random"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "shared/routed专家或普通激活",
+      "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "activation.precision",
+      "internal_names": [
+        "generic.activation.precision"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "shared/routed专家或普通激活",
+      "reason": "dense SwiGLU范围不可套专家GMM/融合激活；shared/routed、有效行/padding需分开",
+      "missing": "R1/R2/R4",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "internal_names": [
+        "generic.kv.bitflip_sign"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "internal_names": [
+        "generic.kv.bitflip_exponent"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.zero",
+      "internal_names": [
+        "generic.kv.zero"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.nan",
+      "internal_names": [
+        "generic.kv.nan"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.random",
+      "internal_names": [
+        "generic.kv.random"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "kv.precision",
+      "internal_names": [
+        "generic.kv.precision"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "稀疏/压缩attention与cache",
+      "reason": "latent/indexer/SWA/state布局、真实consumer及页归属缺件；Qwen写入区域不可套用",
+      "missing": "R1/R2/R3/R5",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "logits.nan",
+      "internal_names": [
+        "generic.logits.nan"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "logits→采样",
+      "reason": "角色候选存在；TP8词表/采样join及实装源未证，rc1词表类别不放行TP8",
+      "missing": "R1/R2/R3",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "logits.inf",
+      "internal_names": [
+        "generic.logits.inf"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "logits→采样",
+      "reason": "角色候选存在；TP8词表/采样join及实装源未证，rc1词表类别不放行TP8",
+      "missing": "R1/R2/R3",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    },
+    {
+      "public_name": "logits.random",
+      "internal_names": [
+        "generic.logits.random"
+      ],
+      "source_rows": [],
+      "static_disposition": "需要专门适配",
+      "role": "logits→采样",
+      "reason": "角色候选存在；TP8词表/采样join及实装源未证，rc1词表类别不放行TP8",
+      "missing": "R1/R2/R3",
+      "evidence_status": "未经现场证实",
+      "injection_enabled": false,
+      "qualification_granted": false
+    }
+  ]
+}

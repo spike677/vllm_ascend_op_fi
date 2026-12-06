@@ -1,5 +1,7 @@
 # v1.1 计划依据索引
 
+本次V4补充：12-02角色层方案、11-25 D0/D1、11-26 P2/G0、11-30 S3/S13及新附件的原件路径/SHA见 [v4-evidence-review.json](v4-evidence-review.json)。同文件记录公开v0.30.0固定提交的8个审查文件、Git blob核验和SHA256；黄区实装匹配仍为NOT_AVAILABLE。对应 [特征档案](v4-feature-profile-draft.md)、[65项矩阵](v4-applicability-draft.md)、[黄区补充清单](yellow-v4-readonly-supplement.md)。
+
 只读核对；SHA 为提交对象原始字节，存档文件为本地原件字节。完整路径与 SHA 见 [source-review.json](source-review.json)。
 
 |编号|依据|固定提交|

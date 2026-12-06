@@ -1,0 +1,505 @@
+{
+  "schema": "dcat.v11.v4.static-plan-review.v1",
+  "updated_at": "2026-12-06T17:16:19.190058+08:00",
+  "status": "STATIC_DRAFT_NOT_ONSITE_VERIFIED",
+  "public_repository": "vllm-project/vllm-ascend",
+  "public_tag": "v0.30.0",
+  "public_commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+  "public_sources": [
+    {
+      "path": "vllm_ascend/models/deepseek_v4/model.py",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "git_blob_sha": "298f73931ffd5cf1f80980f020529f46ff415b70",
+      "blob_verified": true,
+      "sha256": "e834918a8c9f9458452a437e8c4a66d25e76c816758358edf3eef06dc0588c71",
+      "bytes": 58528,
+      "anchors": [
+        {
+          "symbol": "AscendDeepseekV4SWACache",
+          "line": 113
+        },
+        {
+          "symbol": "DeepseekV4MoE",
+          "line": 269
+        },
+        {
+          "symbol": "DeepseekV4Attention",
+          "line": 464
+        },
+        {
+          "symbol": "get_kv_cache_spec",
+          "line": 129
+        },
+        {
+          "symbol": "extract_moe_parameters",
+          "line": 1009
+        },
+        {
+          "symbol": "set_moe_parameters",
+          "line": 1072
+        },
+        {
+          "symbol": "compute_logits",
+          "line": 1106
+        },
+        {
+          "symbol": "compute_logits_local",
+          "line": 1113
+        }
+      ],
+      "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/models/deepseek_v4/model.py",
+      "installed_sha256": null,
+      "installed_match": "NOT_AVAILABLE",
+      "onsite_verified": false
+    },
+    {
+      "path": "vllm_ascend/ops/dsa.py",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "git_blob_sha": "3b35cb0ac18ddcd29782b223c71fa66f0f256592",
+      "blob_verified": true,
+      "sha256": "b2b9c56ab8dbb873eb38470aceb777877d0cada6cf610136add8c16e5089b278",
+      "bytes": 10193,
+      "anchors": [
+        {
+          "symbol": "AscendDeepseekSparseAttention",
+          "line": 57
+        },
+        {
+          "symbol": "_build_kv_cache",
+          "line": 232
+        },
+        {
+          "symbol": "unfold_kvcache",
+          "line": 287
+        }
+      ],
+      "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/dsa.py",
+      "installed_sha256": null,
+      "installed_match": "NOT_AVAILABLE",
+      "onsite_verified": false
+    },
+    {
+      "path": "vllm_ascend/models/deepseek_v4/indexer.py",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "git_blob_sha": "b2af97efd24c749a450171ab871eb031845b0f24",
+      "blob_verified": true,
+      "sha256": "624196fd48f1f85321ddea05952ab9b493b693ee3cf1a88201737217a6cd3ad8",
+      "bytes": 28784,
+      "anchors": [
+        {
+          "symbol": "get_indexer_k_dtype",
+          "line": 98
+        },
+        {
+          "symbol": "AscendDeepseekV4IndexerCache",
+          "line": 128
+        },
+        {
+          "symbol": "AscendIndexerMetadata",
+          "line": 177
+        },
+        {
+          "symbol": "IndexerOverlapPlan",
+          "line": 182
+        },
+        {
+          "symbol": "AscendIndexerOps",
+          "line": 190
+        },
+        {
+          "symbol": "DeepseekV4Indexer",
+          "line": 289
+        },
+        {
+          "symbol": "get_kv_cache_spec",
+          "line": 139
+        },
+        {
+          "symbol": "unpack_dsa_indexer_kv_cache",
+          "line": 197
+        },
+        {
+          "symbol": "quantize_key_and_update_cache",
+          "line": 203
+        },
+        {
+          "symbol": "update_scale_cache",
+          "line": 217
+        },
+        {
+          "symbol": "quantize_update_cache_and_select_topk",
+          "line": 260
+        },
+        {
+          "symbol": "_get_indexer_cache_metadata",
+          "line": 362
+        },
+        {
+          "symbol": "update_cache",
+          "line": 372
+        },
+        {
+          "symbol": "_get_cached_topk_indices",
+          "line": 408
+        },
+        {
+          "symbol": "_update_cached_topk_indices",
+          "line": 416
+        },
+        {
+          "symbol": "_cv_compute_query_and_update_cache_multistream",
+          "line": 491
+        },
+        {
+          "symbol": "_indexer_qkv_prepare",
+          "line": 649
+        }
+      ],
+      "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/models/deepseek_v4/indexer.py",
+      "installed_sha256": null,
+      "installed_match": "NOT_AVAILABLE",
+      "onsite_verified": false
+    },
+    {
+      "path": "vllm_ascend/attention/dsa_v1.py",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "git_blob_sha": "cc6bdd03a38a2d8ec35b0c463815850a60853763",
+      "blob_verified": true,
+      "sha256": "555c7589a6af0b790d4da15fba99c15ba70064404420c01baf2af27dd4d79ef2",
+      "bytes": 102502,
+      "anchors": [
+        {
+          "symbol": "reset_compressor_metadata_cache",
+          "line": 90
+        },
+        {
+          "symbol": "get_kv_cache_shape",
+          "line": 248
+        },
+        {
+          "symbol": "_write_kv_cache",
+          "line": 1662
+        },
+        {
+          "symbol": "_prepare_caches_before_attention",
+          "line": 1837
+        },
+        {
+          "symbol": "_maybe_update_compressed_caches_and_select_topk",
+          "line": 2157
+        },
+        {
+          "symbol": "_forward_attention",
+          "line": 2238
+        },
+        {
+          "symbol": "build_attention_metadata",
+          "line": 1483
+        },
+        {
+          "symbol": "run_attention_metadata",
+          "line": 1523
+        },
+        {
+          "symbol": "compute_attention_compressed_kv",
+          "line": 2179
+        },
+        {
+          "symbol": "scatter_attention_compressed_kv",
+          "line": 2190
+        }
+      ],
+      "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/attention/dsa_v1.py",
+      "installed_sha256": null,
+      "installed_match": "NOT_AVAILABLE",
+      "onsite_verified": false
+    },
+    {
+      "path": "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "git_blob_sha": "22fc9633b02ce6a8e9421009f727d4e27766f271",
+      "blob_verified": true,
+      "sha256": "1dcfd8181cb2d34c584d8336c3379dbeefba75c0bf664f924063701b93295cbb",
+      "bytes": 31387,
+      "anchors": [
+        {
+          "symbol": "MoETokenDispatcher",
+          "line": 67
+        },
+        {
+          "symbol": "TokenDispatcherWithMC2",
+          "line": 109
+        },
+        {
+          "symbol": "TokenDispatcherWithAllGather",
+          "line": 336
+        },
+        {
+          "symbol": "TokenDispatcherWithAll2AllV",
+          "line": 442
+        },
+        {
+          "symbol": "token_dispatch",
+          "line": 93
+        },
+        {
+          "symbol": "token_combine",
+          "line": 100
+        },
+        {
+          "symbol": "get_dispatch_mc2_kwargs",
+          "line": 153
+        },
+        {
+          "symbol": "token_dispatch",
+          "line": 227
+        },
+        {
+          "symbol": "get_combine_mc_kwargs",
+          "line": 263
+        },
+        {
+          "symbol": "token_combine",
+          "line": 327
+        },
+        {
+          "symbol": "token_dispatch",
+          "line": 345
+        },
+        {
+          "symbol": "token_combine",
+          "line": 429
+        },
+        {
+          "symbol": "token_dispatch",
+          "line": 475
+        },
+        {
+          "symbol": "token_combine",
+          "line": 559
+        },
+        {
+          "symbol": "_dispatch_preprocess",
+          "line": 580
+        },
+        {
+          "symbol": "_dispatch_postprocess",
+          "line": 661
+        },
+        {
+          "symbol": "_combine_preprocess",
+          "line": 700
+        },
+        {
+          "symbol": "_combine_postprocess",
+          "line": 709
+        }
+      ],
+      "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/fused_moe/token_dispatcher.py",
+      "installed_sha256": null,
+      "installed_match": "NOT_AVAILABLE",
+      "onsite_verified": false
+    },
+    {
+      "path": "vllm_ascend/ops/fused_moe/fused_moe.py",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "git_blob_sha": "415c221f6cbbcc28918cfa5d5e2da505a21fa2cf",
+      "blob_verified": true,
+      "sha256": "6b4fd51a3fbd872fa5fcd306ed3d48add6bbe24f2922c59350e518d7ff18abaa",
+      "bytes": 24891,
+      "anchors": [
+        {
+          "symbol": "_ascend_moe_forward_shared_sp_fake",
+          "line": 46
+        },
+        {
+          "symbol": "AscendMoERunner",
+          "line": 85
+        },
+        {
+          "symbol": "is_internal_router",
+          "line": 248
+        },
+        {
+          "symbol": "_should_reduce_routed_before_combine",
+          "line": 304
+        },
+        {
+          "symbol": "_prepare_router_input",
+          "line": 388
+        },
+        {
+          "symbol": "_apply_router_linear",
+          "line": 400
+        },
+        {
+          "symbol": "_compute_router_logits",
+          "line": 411
+        },
+        {
+          "symbol": "_prepare_shared_for_router_overlap",
+          "line": 424
+        },
+        {
+          "symbol": "_prepare_router_and_milestones",
+          "line": 438
+        }
+      ],
+      "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/fused_moe/fused_moe.py",
+      "installed_sha256": null,
+      "installed_match": "NOT_AVAILABLE",
+      "onsite_verified": false
+    },
+    {
+      "path": "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "git_blob_sha": "fb907e3d93c73d4441aab4e968a86aca6b8a6f63",
+      "blob_verified": true,
+      "sha256": "7040f691355bd9acb3c668e698de3f7d3854edbc22e3f979f9b03d99800364d7",
+      "bytes": 28226,
+      "anchors": [
+        {
+          "symbol": "_moe_config_key",
+          "line": 53
+        },
+        {
+          "symbol": "get_moe_comm_method",
+          "line": 61
+        },
+        {
+          "symbol": "setup_moe_comm_method",
+          "line": 68
+        },
+        {
+          "symbol": "MoECommMethod",
+          "line": 93
+        },
+        {
+          "symbol": "_get_token_dispatcher",
+          "line": 203
+        },
+        {
+          "symbol": "_get_token_dispatcher",
+          "line": 230
+        },
+        {
+          "symbol": "_get_token_dispatcher",
+          "line": 256
+        },
+        {
+          "symbol": "_get_token_dispatcher",
+          "line": 278
+        },
+        {
+          "symbol": "_get_token_dispatcher",
+          "line": 329
+        },
+        {
+          "symbol": "_init_mega_moe_symm_buffer",
+          "line": 386
+        },
+        {
+          "symbol": "_apply_cann_mega_moe",
+          "line": 469
+        }
+      ],
+      "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/fused_moe/moe_comm_method.py",
+      "installed_sha256": null,
+      "installed_match": "NOT_AVAILABLE",
+      "onsite_verified": false
+    },
+    {
+      "path": "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+      "commit": "c09d3e20b9c45c80b34ae3781440d90904a44023",
+      "git_blob_sha": "a90cfafa9810d4af8637f48bc849bd8fa08dd924",
+      "blob_verified": true,
+      "sha256": "06c47fd91e8c36f6f5465cea0b32a184280f842833c2bff27a18fc6d17fcb838",
+      "bytes": 10951,
+      "anchors": [
+        {
+          "symbol": "AscendFusedTopKRouter",
+          "line": 80
+        },
+        {
+          "symbol": "_compute_routing",
+          "line": 140
+        }
+      ],
+      "url": "https://github.com/vllm-project/vllm-ascend/blob/c09d3e20b9c45c80b34ae3781440d90904a44023/vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+      "installed_sha256": null,
+      "installed_match": "NOT_AVAILABLE",
+      "onsite_verified": false
+    }
+  ],
+  "archives": [
+    {
+      "path": "D:\\CodexArchives\\20261202\\decision-log\\DemonCATPFI_后续方案_角色适配层与注入效果评估_20261202.md",
+      "sha256": "de99736ce8990ed1598e949f2e47894df5004cc7e89446ff84500677a6839a9d",
+      "bytes": 23051,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    },
+    {
+      "path": "D:\\CodexArchives\\20261125\\decision-log\\DemonCATPFI_决策与判断存档_20261125.md",
+      "sha256": "e8fd66032a225a41c28534af61e991f22f968f035c4d3e769e45b5f8b62c3c61",
+      "bytes": 23135,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    },
+    {
+      "path": "D:\\CodexArchives\\20261125\\decision-log\\DemonCATPFI_决策与判断存档_20261125_晚间.md",
+      "sha256": "a40c461ac98c664e6c46c65978fc824db4a09625c8333a43f878303111327f41",
+      "bytes": 14243,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    },
+    {
+      "path": "D:\\CodexArchives\\20261125\\yellow-fault33-container-startup-502ce243\\故障33容器启动排查记录_原文.txt",
+      "sha256": "20b3e62c0a3dfe8595b62c9bdfbfe319ea97ea2d927966d2f17e74766febf18c",
+      "bytes": 10978,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    },
+    {
+      "path": "D:\\CodexArchives\\20261126\\yellow-p0-p2-p3-coverage-blocker\\P0_P2结果与P3覆盖缺口_G0待决事项_原文.txt",
+      "sha256": "b723176784b02a4cdd6c2c74fcde3097d7f0620ddccf659697dd26774bd6b3b7",
+      "bytes": 2216,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    },
+    {
+      "path": "D:\\CodexArchives\\20261126\\yellow-g0-complete-r8-install-pending\\G0完成记录_候选目标层与r8安装待决事项_原文.txt",
+      "sha256": "20e132307686e998f7a5a471a08f9dba97990a2983d7c829e6eac2ebeb6b0463",
+      "bytes": 2116,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    },
+    {
+      "path": "D:\\CodexArchives\\20261130\\yellow-vline-cpu-row13-s3-s13\\V线CPU准备_row13开发与F档状态记录.txt",
+      "sha256": "e76fa23adedc932748feb375255666c8e7c5d1152d31af33acbd146c37784d20",
+      "bytes": 8194,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    },
+    {
+      "path": "D:\\CodexArchives\\20261130\\yellow-vline-cpu-row13-s3-s13\\V线CPU与row13回传原文.txt",
+      "sha256": "47397719bb8eb9f5bbf70f734816983dbc7f8efa51aa94b36dd9c73512d807b8",
+      "bytes": 10247,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    },
+    {
+      "path": "D:\\CodexArchives\\20261201\\decision-log\\DemonCATPFI_决策与判断存档_20261201_黄区主线.md",
+      "sha256": "8256f78935ca7e883f9ada16ba5bca80a1dc913363ffa43ae59124520f52bfa9",
+      "bytes": 17520,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    },
+    {
+      "path": "C:\\Users\\admin\\.codex\\attachments\\fc2ca89d-3f3e-483c-a5a5-35ba513b8d79\\已粘贴的文本.txt",
+      "sha256": "06d94fae79ff8292c064438197e230b9570341a3d0992ce75941142b9e677bb1",
+      "bytes": 26660,
+      "kind": "LOCAL_TEXT_ARCHIVE_NOT_REMOTE_ORIGINAL"
+    }
+  ],
+  "coverage_note": "8个公开文件的静态审查；不是完整upstream vLLM/Native依赖闭包审查。黄区原件未传入本地，未连接服务器。",
+  "installed_source_identity_proven": false,
+  "model_config_original_available": false,
+  "modules_original_available": false,
+  "ep_members": null,
+  "cache_role_join": null,
+  "implementation_started": false,
+  "injection_enabled": false,
+  "qualification_granted": false
+}
