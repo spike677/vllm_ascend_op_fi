@@ -9,10 +9,12 @@
 |training-configuration.md / .docx|训练配置方法独立副本|
 |design-supplement.md / .docx|12类设计缺口与65项映射|
 |merge-note.md / .docx|一页黄区合入说明|
+|user-guide-evidence-65.json|65项实测分母、效果、日常吞吐与来源SHA|
+|user-guide-review.json|修订2内容与页面检查结果|
 |catalogue-65.json|逐项固定配方、语义范围和SHA|
 |internal-recipes-67.json|全部67个内部配方及各自SHA|
 |upstream-source-index.json|训练上游固定commit、逐文件SHA和链接|
-|stage2-review.json / stage3-review.json|内容、排版与范围检查|
+|stage2-review.json / stage3-review.json|原始交付的历史检查；使用说明修订2见user-guide-review.json|
 |SHA256SUMS|发布文件完整SHA256，文本按Git中的LF字节|
 
 下载同一提交的文件后执行 sha256sum -c SHA256SUMS。Word渲染用PDF为本地检查中间件，不作为本次交付格式。在线地址未确定、实际训练绑定版本待复核、L3资格未完成，均已在正文中说明。图模式、MoE、PP/DP/EP、TP4实机与训练运行时注入不在本次实测结论内。

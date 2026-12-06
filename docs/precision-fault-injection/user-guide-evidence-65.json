@@ -1,0 +1,3699 @@
+{
+  "schema": "user-guide-review-v2",
+  "entries": [
+    {
+      "name": "weight.requant_bias",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-weight.requant_bias.json",
+        "sha256": "84b5a900e36c41c46ae0d022ab06c5f6640f1e98fed3682061c411fe9d1298da",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2847099592909217,
+          "tokens": 12,
+          "tokens_per_second": 3.6532905945188747,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.447647159919143,
+          "tokens": 12,
+          "tokens_per_second": 2.2027858353767007,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2244450631551445,
+          "tokens": 12,
+          "tokens_per_second": 3.7215706160172277,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "b3_row2_weight_requant",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 2.0056531853042543,
+          "clean": 0.9754181080497801,
+          "list": 0.6591708678752184,
+          "show": 0.2905295928940177
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久权重",
+      "request_paths": [
+        "requests/weight.requant_bias-4.json",
+        "requests/weight.requant_bias-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "weight.sign_corruption",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-weight.sign_corruption.json",
+        "sha256": "c4b29c5150dc7fa458c215cfef91e7fd718dcf7564594010273951f4d208002b",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.204355825204402,
+          "tokens": 12,
+          "tokens_per_second": 3.74490245609179,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.494000765960664,
+          "tokens": 12,
+          "tokens_per_second": 2.184200641970919,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2292609070427716,
+          "tokens": 12,
+          "tokens_per_second": 3.716020583480547,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row2_weight_bit_corruption",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 1.4614780438132584,
+          "clean": 0.9737563659437001,
+          "list": 0.6627539959736168,
+          "show": 0.29313942324370146
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久权重",
+      "request_paths": [
+        "requests/weight.sign_corruption-4.json",
+        "requests/weight.sign_corruption-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "activation.swiglu_precision",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-activation.swiglu_precision.json",
+        "sha256": "67ccdc834bd48e39882d042e31dffe4e13bbe787c685238ca99fc8b94e4b8e4c",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2635571099817753,
+          "tokens": 12,
+          "tokens_per_second": 3.6769695138158656,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.948074704967439,
+          "tokens": 12,
+          "tokens_per_second": 2.0174595302204916,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.184695743955672,
+          "tokens": 12,
+          "tokens_per_second": 3.768020861262855,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 6,
+        "finite_answer_changed": 6,
+        "source": "docs/b3-design-20261205/a2-w11-progress.json",
+        "record_key": "b3_row3_activation_precision",
+        "source_sha256": "3baf3ee97aff5de7d81a395a55ad3daf4d9d27c388f16ef721b7f5140b0f119d",
+        "review_sha256": "66a38a229b9ba938137708a2fb256c1f7c73662a5ade5dc3b48e8517c8f3b41a"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3083709483034909,
+          "clean": 0.30946653010323644,
+          "list": 0.66847790684551,
+          "show": 0.2945541702210903
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/activation.swiglu_precision-4.json",
+        "requests/activation.swiglu_precision-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "rope.position_clip",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/rope.position_clip-daily.json",
+        "sha256": "968fe83a4d9b183aa9bcc2fa27e34404e0fe44a70fdbb9c8f70797a9874e7c16",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 4.462042072787881,
+          "tokens": 12,
+          "tokens_per_second": 2.689351602752237,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.63288993621245,
+          "tokens": 12,
+          "tokens_per_second": 1.8091661576480653,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 4.529230241198093,
+          "tokens": 12,
+          "tokens_per_second": 2.649456830621555,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 2,
+        "finite_answer_changed": 2,
+        "source": "checks/rope.position_clip-full.json",
+        "record_key": null,
+        "source_sha256": "0cc26ada87b674ab288feb7fee66beab9891d0b23fc50298df6ac94a269a7a51",
+        "review_sha256": "0cc26ada87b674ab288feb7fee66beab9891d0b23fc50298df6ac94a269a7a51"
+      },
+      "control_timing": null,
+      "life": "瞬时",
+      "request_paths": [
+        "requests/rope.position_clip-4.json",
+        "requests/rope.position_clip-8.json"
+      ],
+      "request_sha256": [
+        "cfffd8a15777421ea20a6e94074516f96e46b59d284800a52f6324d6fa831f73",
+        "cc19b21ae2eba4c338568bdd3462b792f72c874f1a8af73f1f1aacf9d2a7e89e"
+      ]
+    },
+    {
+      "name": "projection.input_attenuation",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-projection.input_attenuation.json",
+        "sha256": "7e44cd4d2f1efbbeb79f6b89db7c71393373ab12ff15deea26601fde43ced00c",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2131732255220413,
+          "tokens": 12,
+          "tokens_per_second": 3.734625915803332,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.194604935590178,
+          "tokens": 12,
+          "tokens_per_second": 1.9371695410397831,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.224133416544646,
+          "tokens": 12,
+          "tokens_per_second": 3.7219303451966286,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row7_projection_input_loss",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3142412807792425,
+          "clean": 0.3360907742753625,
+          "list": 0.6512051629833877,
+          "show": 0.30017448868602514
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/projection.input_attenuation-4.json",
+        "requests/projection.input_attenuation-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "mlp.contribution_loss",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-mlp.contribution_loss.json",
+        "sha256": "7651b1e36f574f9a3d868573b4d8a8f7d91dd745864815a72e714f7c066b65b9",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2075795070268214,
+          "tokens": 12,
+          "tokens_per_second": 3.7411387539144974,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.625233406201005,
+          "tokens": 12,
+          "tokens_per_second": 2.1332448155434296,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2654904583469033,
+          "tokens": 12,
+          "tokens_per_second": 3.674792547418677,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row7_mlp_contribution_loss",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.30430783005431294,
+          "clean": 0.3068254878744483,
+          "list": 0.6581158959306777,
+          "show": 0.29268148401752114
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/mlp.contribution_loss-4.json",
+        "requests/mlp.contribution_loss-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "quant.saturation",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-quant.saturation.json",
+        "sha256": "f492d2bb2a1a4e564b7d1d4adb034054545a4564aac23a8facbebf681c3a4455",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2567628286778927,
+          "tokens": 12,
+          "tokens_per_second": 3.68464043323397,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.01682022633031,
+          "tokens": 10,
+          "tokens_per_second": 1.662007443107379,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2403579717502,
+          "tokens": 12,
+          "tokens_per_second": 3.703294544805645,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w11-progress.json",
+        "record_key": "b3_row9_quant_saturation",
+        "source_sha256": "3baf3ee97aff5de7d81a395a55ad3daf4d9d27c388f16ef721b7f5140b0f119d",
+        "review_sha256": "90c395bad7f2f22565b4dc2e825ac558d62a807967805704872bbd422dbf31df"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3164413343183696,
+          "clean": 0.32766096107661724,
+          "list": 0.6506610419601202,
+          "show": 0.30479090893641114
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/quant.saturation-4.json",
+        "requests/quant.saturation-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "quant.batch_scale_crowding",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/quant.batch_scale_crowding-daily.json",
+        "sha256": "58eabe928e0f80faa59c7934de352c87368290676a8da24148b42cb7f2fe406b",
+        "total": 16,
+        "answer_changed": 16,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 4.14051408180967,
+          "tokens": 92,
+          "tokens_per_second": 22.219463134826512,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 8.793385352008045,
+          "tokens": 92,
+          "tokens_per_second": 10.462409676950074,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 4.122257112059742,
+          "tokens": 92,
+          "tokens_per_second": 22.31787040426281,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "checks/quant.batch_scale_crowding-full.json",
+        "record_key": null,
+        "source_sha256": "833e3598897ee1419eff41a843650ed12cffb5494d1777744979a6108b399341",
+        "review_sha256": "833e3598897ee1419eff41a843650ed12cffb5494d1777744979a6108b399341"
+      },
+      "control_timing": null,
+      "life": "瞬时",
+      "request_paths": [
+        "requests/quant.batch_scale_crowding-4.json",
+        "requests/quant.batch_scale_crowding-8.json"
+      ],
+      "request_sha256": [
+        "0bed46e3c04663ea6d371a695cc1deee22a067ab22c523390ac55fec124af166",
+        "3a70738f35251b91c949789638610d6fc536165969cb997f16b9eccf2b5d7e41"
+      ]
+    },
+    {
+      "name": "quant.scale_overestimate",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-quant.scale_overestimate.json",
+        "sha256": "b85330516c6c7c9382445e95a0c0caed2f55f007bbaee01bfa144082d87a8ea6",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.246047702152282,
+          "tokens": 12,
+          "tokens_per_second": 3.696803343969171,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.484224570915103,
+          "tokens": 12,
+          "tokens_per_second": 1.850645342208817,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.261625333223492,
+          "tokens": 12,
+          "tokens_per_second": 3.679147288244876,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row10_scale_overestimate",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.31629367219284177,
+          "clean": 0.3272720738314092,
+          "list": 0.6521491808816791,
+          "show": 0.3083861880004406
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/quant.scale_overestimate-4.json",
+        "requests/quant.scale_overestimate-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "quant.activation_requant",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-quant.activation_requant.json",
+        "sha256": "a3fc70873294efe714b4b925752eddfbe8126b104d989c2deb13032930e12a1d",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.476092542987317,
+          "tokens": 12,
+          "tokens_per_second": 3.45215205049959,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.052738774102181,
+          "tokens": 12,
+          "tokens_per_second": 1.7014666761888695,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.260441309772432,
+          "tokens": 12,
+          "tokens_per_second": 3.680483364025823,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row11_activation_requant",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.31490189395844936,
+          "clean": 0.32365527376532555,
+          "list": 0.6573534617200494,
+          "show": 0.30715616419911385
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/quant.activation_requant-4.json",
+        "requests/quant.activation_requant-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "lm_head.vocabulary_collapse",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-lm_head.vocabulary_collapse.json",
+        "sha256": "537e7db0848ed1c681d0aa0c8491bf3548a791cf6cd5836b0a48f1fc4646b57e",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.255092336330563,
+          "tokens": 12,
+          "tokens_per_second": 3.686531366888196,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 2.0675632036291063,
+          "tokens": 4,
+          "tokens_per_second": 1.9346446062586957,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2715426455251873,
+          "tokens": 12,
+          "tokens_per_second": 3.667994368471274,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 3,
+        "finite_answer_changed": 3,
+        "source": "docs/b3-design-20261205/a2-w20-progress.json",
+        "record_key": "lm_head_vocabulary_collapse",
+        "source_sha256": "38c6a5415f42fecf1d829413f2cb9a46e05920a35d0dfebd55bccc21f60323e8",
+        "review_sha256": "d31b432af81e5d848099c377c58296801f46359634d52a04bb78c205a717a389"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6361044202931225,
+          "clean": 0.6529712779447436,
+          "list": 0.6596904671750963,
+          "show": 0.2914045387879014
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久权重",
+      "request_paths": [
+        "requests/lm_head.vocabulary_collapse-4.json",
+        "requests/lm_head.vocabulary_collapse-8.json"
+      ],
+      "request_sha256": [
+        "e04f164159f88af944baf2ae6fdb555ac3e1ddbc3c56cd5be42c118d4df4b265",
+        "2628da925abb79f7a8278f22387971548b2eff58aa9d2b4b246aee9dee92f0ce"
+      ]
+    },
+    {
+      "name": "kv.key_quant.int4.token_post",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.key_quant.int4.token_post.json",
+        "sha256": "49536592a7a68f3b98562eff5c81cdcc523a195aab86a91c190e4805589c0e26",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.242857948411256,
+          "tokens": 12,
+          "tokens_per_second": 3.700439609412756,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.046025920193642,
+          "tokens": 12,
+          "tokens_per_second": 1.9847748187648628,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2684666053391993,
+          "tokens": 12,
+          "tokens_per_second": 3.6714464147797674,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 9,
+        "finite_answer_changed": 9,
+        "source": "docs/b3-design-20261205/a2-w11-progress.json",
+        "record_key": "b3_row14_key_integer_quant_token_post",
+        "source_sha256": "3baf3ee97aff5de7d81a395a55ad3daf4d9d27c388f16ef721b7f5140b0f119d",
+        "review_sha256": "0ba3ae498079561ccfa7df9eaaed0b8cd1c59a9055913902c330f3d075e43978"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6385966092348099,
+          "clean": 0.6899055917747319,
+          "list": 0.6491542430594563,
+          "show": 0.29128768714144826
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.key_quant.int4.token_post-4.json",
+        "requests/kv.key_quant.int4.token_post-8.json"
+      ],
+      "request_sha256": [
+        "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+        "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+      ]
+    },
+    {
+      "name": "kv.key_quant.int4.head_post",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.key_quant.int4.head_post.json",
+        "sha256": "d38b4744c58aaa017b4b10a1c45bb1e41a63f874d2bbaafa9dfa6ff610fa7fd5",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.25983049813658,
+          "tokens": 12,
+          "tokens_per_second": 3.6811729956080756,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.978202797472477,
+          "tokens": 12,
+          "tokens_per_second": 2.007292225863177,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2367206909693778,
+          "tokens": 12,
+          "tokens_per_second": 3.70745614024733,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 8,
+        "finite_answer_changed": 8,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row14_key_integer_quant_head_post",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6376960221678019,
+          "clean": 0.7038243906572461,
+          "list": 0.652532909065485,
+          "show": 0.2961865421384573
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.key_quant.int4.head_post-4.json",
+        "requests/kv.key_quant.int4.head_post-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.key_quant.fp8_coarse.token_post",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.key_quant.fp8_coarse.token_post.json",
+        "sha256": "d09ffe913710e04e63216b4b242bfa696f03d1fa7b10ecc77c559e43935507e5",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.241546595003456,
+          "tokens": 12,
+          "tokens_per_second": 3.701936605969783,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.156843733973801,
+          "tokens": 12,
+          "tokens_per_second": 1.9490506042541478,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2685179570689797,
+          "tokens": 12,
+          "tokens_per_second": 3.671388732635544,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 8,
+        "finite_answer_changed": 8,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row14_key_floating_quant_token_post",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6370834703557193,
+          "clean": 0.6901254961267114,
+          "list": 0.656315912026912,
+          "show": 0.2902704467996955
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.key_quant.fp8_coarse.token_post-4.json",
+        "requests/kv.key_quant.fp8_coarse.token_post-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.key_quant.fp8_coarse.head_post",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.key_quant.fp8_coarse.head_post.json",
+        "sha256": "52e01412796118b8ea6a90094b318fd29eb0db97b93a6d1c5e820baf27426be4",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.253318211995065,
+          "tokens": 12,
+          "tokens_per_second": 3.688541734330107,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.084195169154555,
+          "tokens": 12,
+          "tokens_per_second": 1.9723233174433967,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.250917935743928,
+          "tokens": 12,
+          "tokens_per_second": 3.691265124862023,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 12,
+        "finite_answer_changed": 12,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row14_key_floating_quant_head_post",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "c22e1c8adaf6f32f9d038fdbbacf01b749670d76d31e3a1f7cc7c9e10e06eae6"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6374129657633603,
+          "clean": 0.6956549528986216,
+          "list": 0.6567650907672942,
+          "show": 0.2928631971590221
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.key_quant.fp8_coarse.head_post-4.json",
+        "requests/kv.key_quant.fp8_coarse.head_post-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.key_quant.int4.token_pre",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.key_quant.int4.token_pre.json",
+        "sha256": "be98f7f82bdb9e02230608659cec34866b5540ed55c589b09f8ee078b43e3aa6",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.23070410406217,
+          "tokens": 12,
+          "tokens_per_second": 3.714360589356245,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.191953395493329,
+          "tokens": 12,
+          "tokens_per_second": 1.9379990826051638,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.3492520195432007,
+          "tokens": 12,
+          "tokens_per_second": 3.5828895317458556,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 6,
+        "finite_answer_changed": 6,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row14_key_integer_quant_token_pre",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "96f02d9f0d99228ed8a46b2bc8db62cd121524df7f0b5ea94a377d44c3c6bfdc"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6356903929263353,
+          "clean": 0.6922047561965883,
+          "list": 0.6479701800271869,
+          "show": 0.2924882099032402
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.key_quant.int4.token_pre-4.json",
+        "requests/kv.key_quant.int4.token_pre-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.key_quant.int4.head_pre",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.key_quant.int4.head_pre.json",
+        "sha256": "5bf8b5ea103ab8017216688ccb92d1288a5cb6852a1e1477983a604dc90fdaeb",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.249234752729535,
+          "tokens": 12,
+          "tokens_per_second": 3.6931772904125633,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.14029278466478,
+          "tokens": 12,
+          "tokens_per_second": 1.9543042035340212,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.273200466763228,
+          "tokens": 12,
+          "tokens_per_second": 3.6661365907314707,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 10,
+        "finite_answer_changed": 10,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row14_key_integer_quant_head_pre",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6362758041359484,
+          "clean": 0.6932688769884408,
+          "list": 0.6556604192592204,
+          "show": 0.29018495604395866
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.key_quant.int4.head_pre-4.json",
+        "requests/kv.key_quant.int4.head_pre-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.key_quant.fp8_coarse.token_pre",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.key_quant.fp8_coarse.token_pre.json",
+        "sha256": "eae992602c6db9799d3bca6eb53d9598ea4f9b294be269a6019b768c4adc2c1b",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2181403916329145,
+          "tokens": 12,
+          "tokens_per_second": 3.7288615596758,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.218421416822821,
+          "tokens": 12,
+          "tokens_per_second": 1.9297502043744024,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.260976559948176,
+          "tokens": 12,
+          "tokens_per_second": 3.6798792568416085,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 10,
+        "finite_answer_changed": 10,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row14_key_floating_quant_token_pre",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6397400409914553,
+          "clean": 0.6990195880644023,
+          "list": 0.6547952820546925,
+          "show": 0.29256555205211043
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.key_quant.fp8_coarse.token_pre-4.json",
+        "requests/kv.key_quant.fp8_coarse.token_pre-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.key_quant.fp8_coarse.head_pre",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.key_quant.fp8_coarse.head_pre.json",
+        "sha256": "db346e870fbee7d898256e3fa5946477438a13c164261c7a81d1d3c2080717a9",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2230914272367954,
+          "tokens": 12,
+          "tokens_per_second": 3.723133603531619,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.261364066973329,
+          "tokens": 12,
+          "tokens_per_second": 1.9165152946937107,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.232143681962043,
+          "tokens": 12,
+          "tokens_per_second": 3.7127062348650015,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 11,
+        "finite_answer_changed": 11,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row14_key_floating_quant_head_pre",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a2bc55a98afc2ffc75e1ca44be9b673c3f38d5dff1fab9f679e94fa97c563c03"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6464584809727967,
+          "clean": 0.6947760861366987,
+          "list": 0.6504839290864766,
+          "show": 0.28901679441332817
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.key_quant.fp8_coarse.head_pre-4.json",
+        "requests/kv.key_quant.fp8_coarse.head_pre-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "attention.alias_write_loss",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-attention.alias_write_loss.json",
+        "sha256": "0fab8681d5995afe6a3f702dcb08ca5361a3ac0f1b54c5793fcf841570d7da59",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2466716757044196,
+          "tokens": 12,
+          "tokens_per_second": 3.69609286020472,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.605276491027325,
+          "tokens": 12,
+          "tokens_per_second": 2.1408399780473024,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.209652026183903,
+          "tokens": 12,
+          "tokens_per_second": 3.7387230460204526,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row15_alias_write_loss",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3004312142729759,
+          "clean": 0.297970165964216,
+          "list": 0.6494664289057255,
+          "show": 0.29508244106546044
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/attention.alias_write_loss-4.json",
+        "requests/attention.alias_write_loss-8.json"
+      ],
+      "request_sha256": [
+        "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+        "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+      ]
+    },
+    {
+      "name": "vision.compute_precision",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/vision.compute_precision-daily.json",
+        "sha256": "32ac5336437a8968661dc0558f45b38b66b19db36bfa3f6a3d6f7c0e191a34b2",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.354407595936209,
+          "tokens": 12,
+          "tokens_per_second": 3.5773827887039538,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.912097333930433,
+          "tokens": 12,
+          "tokens_per_second": 2.029736542247057,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.3691610284149647,
+          "tokens": 12,
+          "tokens_per_second": 3.5617175607796483,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 14,
+        "finite_answer_changed": 14,
+        "source": "checks/vision.compute_precision-full.json",
+        "record_key": null,
+        "source_sha256": "5559869d5f35e6b3f4ae7924561aa69800daf6f77338ec22bd5f09c238766679",
+        "review_sha256": "5559869d5f35e6b3f4ae7924561aa69800daf6f77338ec22bd5f09c238766679"
+      },
+      "control_timing": null,
+      "life": "瞬时",
+      "request_paths": [
+        "requests/vision.compute_precision-4.json",
+        "requests/vision.compute_precision-8.json"
+      ],
+      "request_sha256": [
+        "d888b571bcbab0690b61425de274bbfba27da7e4f1efae2d354f45359ca87ff9",
+        "7ef0bf1f1d9bac0e2f5f4dc2ab67fa48d8790eef7667d524b612a580e6409f02"
+      ]
+    },
+    {
+      "name": "vision.spatial_padding",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/vision.spatial_padding-daily.json",
+        "sha256": "3d636d1b497ed4689286cef5fece14b43b6eea88892b551fd7cab236ce26c7fc",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.4223434077575803,
+          "tokens": 12,
+          "tokens_per_second": 3.506369341194416,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 2.4858669308014214,
+          "tokens": 4,
+          "tokens_per_second": 1.60909658937795,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.391456436365843,
+          "tokens": 12,
+          "tokens_per_second": 3.5383028575353745,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "checks/vision.spatial_padding-full.json",
+        "record_key": null,
+        "source_sha256": "9c1c8e7c3a081a8c22f15ab605ffbc9504879c2c7c038ec05a08b8d0baf60e43",
+        "review_sha256": "9c1c8e7c3a081a8c22f15ab605ffbc9504879c2c7c038ec05a08b8d0baf60e43"
+      },
+      "control_timing": null,
+      "life": "瞬时",
+      "request_paths": [
+        "requests/vision.spatial_padding-4.json",
+        "requests/vision.spatial_padding-8.json"
+      ],
+      "request_sha256": [
+        "d888b571bcbab0690b61425de274bbfba27da7e4f1efae2d354f45359ca87ff9",
+        "7ef0bf1f1d9bac0e2f5f4dc2ab67fa48d8790eef7667d524b612a580e6409f02"
+      ]
+    },
+    {
+      "name": "vision.output_gain",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/vision.output_gain-daily.json",
+        "sha256": "6823da557393001a700a5d4f7606d6a5808a215a598e61ad4f082f512be6286c",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.488265091087669,
+          "tokens": 12,
+          "tokens_per_second": 3.4401055214121654,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.011316578835249,
+          "tokens": 10,
+          "tokens_per_second": 1.995483590526672,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.3663267833180726,
+          "tokens": 12,
+          "tokens_per_second": 3.5647163131833604,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 14,
+        "finite_answer_changed": 14,
+        "source": "checks/vision.output_gain-full.json",
+        "record_key": null,
+        "source_sha256": "5559869d5f35e6b3f4ae7924561aa69800daf6f77338ec22bd5f09c238766679",
+        "review_sha256": "5559869d5f35e6b3f4ae7924561aa69800daf6f77338ec22bd5f09c238766679"
+      },
+      "control_timing": null,
+      "life": "瞬时",
+      "request_paths": [
+        "requests/vision.output_gain-4.json",
+        "requests/vision.output_gain-8.json"
+      ],
+      "request_sha256": [
+        "d888b571bcbab0690b61425de274bbfba27da7e4f1efae2d354f45359ca87ff9",
+        "7ef0bf1f1d9bac0e2f5f4dc2ab67fa48d8790eef7667d524b612a580e6409f02"
+      ]
+    },
+    {
+      "name": "norm.output_gain",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-norm.output_gain.json",
+        "sha256": "c25a24245500e932377e3f0a7763ef78c0865a9dadbaf759e987d46362b86e70",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2490779599174857,
+          "tokens": 12,
+          "tokens_per_second": 3.6933555144071564,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.844180343206972,
+          "tokens": 12,
+          "tokens_per_second": 2.053324725673172,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.206681729760021,
+          "tokens": 12,
+          "tokens_per_second": 3.742186163544845,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "b3_row18_norm_output",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.31201436929404736,
+          "clean": 0.3236694037914276,
+          "list": 0.655484635848552,
+          "show": 0.30196779407560825
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/norm.output_gain-4.json",
+        "requests/norm.output_gain-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "lm_head.accumulation_precision",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-lm_head.accumulation_precision.json",
+        "sha256": "761b501d37f74cbcd49c6c2914a1b0644e92a6e72384526e8058019504be6bef",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2191613810136914,
+          "tokens": 12,
+          "tokens_per_second": 3.7276789137614728,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.18233205890283,
+          "tokens": 12,
+          "tokens_per_second": 1.9410151194838319,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.189569178968668,
+          "tokens": 12,
+          "tokens_per_second": 3.7622635931916495,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w19-progress.json",
+        "record_key": "b3_row19_accumulation_precision",
+        "source_sha256": "0f46f942da6e2a17c4cb8b237dc3f9915b66b4bddfb0e06aa122db0282d53750",
+        "review_sha256": "66b8a63eccd26c08de0bb4ee79176a45ce81dccd34ae841d9980e536064d5aa3"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.2981933611445129,
+          "clean": 0.3013162110000849,
+          "list": 0.6552285510115325,
+          "show": 0.28894998179748654
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/lm_head.accumulation_precision-4.json",
+        "requests/lm_head.accumulation_precision-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "projection.input_buffer_swap",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-projection.input_buffer_swap.json",
+        "sha256": "944201f77a86cf564717b25ef754fa7586d2ca03c99560600f4094f552f62caf",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.3677941230125725,
+          "tokens": 12,
+          "tokens_per_second": 3.5631631749703607,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 11.657619882375002,
+          "tokens": 12,
+          "tokens_per_second": 1.0293696415803228,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.366289208177477,
+          "tokens": 12,
+          "tokens_per_second": 3.564756103203875,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 2,
+        "answer_changed": 14,
+        "finite_answer_changed": 14,
+        "source": "docs/b3-design-20261205/a2-w20-progress.json",
+        "record_key": "projection_input_buffer_swap",
+        "source_sha256": "38c6a5415f42fecf1d829413f2cb9a46e05920a35d0dfebd55bccc21f60323e8",
+        "review_sha256": "cfe26253b59334b547c1d33b431dc140de6e618f4e862f95240c091c62ed68ed"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3273351709358394,
+          "clean": 0.32751727383583784,
+          "list": 0.6598132341168821,
+          "show": 0.3023251900449395
+        },
+        "source": "docs/b3-design-20261205/a2-w21-daily-progress.json",
+        "source_sha256": "a46cddeee0c3f89af16c8c068b5b23f4142705d3dc153bd3e2d169cd287ec0b1"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/projection.input_buffer_swap-4.json",
+        "requests/projection.input_buffer_swap-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "vision.operand_quant",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/vision.operand_quant-daily.json",
+        "sha256": "0e094dd021dec85e45b7133f7d13880fdbfe9f2fc86206f3d04520e60a510d95",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.4593804073520005,
+          "tokens": 12,
+          "tokens_per_second": 3.4688292662169116,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.920651957858354,
+          "tokens": 12,
+          "tokens_per_second": 2.0268038191423594,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.436636412050575,
+          "tokens": 12,
+          "tokens_per_second": 3.49178631697027,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 12,
+        "finite_answer_changed": 12,
+        "source": "checks/vision.operand_quant-full.json",
+        "record_key": null,
+        "source_sha256": "a00b93f860afb86581f2f8e4fb4c238431a4056e598b416f04bd63d15c12ee2d",
+        "review_sha256": "a00b93f860afb86581f2f8e4fb4c238431a4056e598b416f04bd63d15c12ee2d"
+      },
+      "control_timing": null,
+      "life": "瞬时",
+      "request_paths": [
+        "requests/vision.operand_quant-4.json",
+        "requests/vision.operand_quant-8.json"
+      ],
+      "request_sha256": [
+        "d888b571bcbab0690b61425de274bbfba27da7e4f1efae2d354f45359ca87ff9",
+        "7ef0bf1f1d9bac0e2f5f4dc2ab67fa48d8790eef7667d524b612a580e6409f02"
+      ]
+    },
+    {
+      "name": "weight.scale_corruption",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-weight.scale_corruption.json",
+        "sha256": "d8c14f7febb260c122b01f76bdc7b7697d9f0df39f5a7954a632353c4ffe5ece",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.281572259031236,
+          "tokens": 12,
+          "tokens_per_second": 3.656783716090579,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.519251896068454,
+          "tokens": 12,
+          "tokens_per_second": 2.1742077053138305,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2312154839746654,
+          "tokens": 12,
+          "tokens_per_second": 3.7137727457405583,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row21_weight_scale_corruption",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6555339968763292,
+          "clean": 0.6670409799553454,
+          "list": 0.6522287223488092,
+          "show": 0.2895557340234518
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久权重",
+      "request_paths": [
+        "requests/weight.scale_corruption-4.json",
+        "requests/weight.scale_corruption-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "rope.position_row_swap",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-rope.position_row_swap.json",
+        "sha256": "5812022e4076dd3dba614c36e0573317ce5a196a647bf345d3e65fc8fb688097",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.0023390860296786,
+          "tokens": 11,
+          "tokens_per_second": 3.6638100110625755,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.740184901282191,
+          "tokens": 12,
+          "tokens_per_second": 2.090524992900411,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 2.9997794260270894,
+          "tokens": 11,
+          "tokens_per_second": 3.666936276901002,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 2,
+        "finite_answer_changed": 2,
+        "source": "docs/b3-design-20261205/a2-w19-progress.json",
+        "record_key": "b3_row22_position_row_swap",
+        "source_sha256": "0f46f942da6e2a17c4cb8b237dc3f9915b66b4bddfb0e06aa122db0282d53750",
+        "review_sha256": "eba5cc9ebb80748c2810504d1a22d7b95d0ed2c50db174249449a288faa56d44"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3008475131355226,
+          "clean": 0.3018495417200029,
+          "list": 0.6538824448361993,
+          "show": 0.2972396519035101
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/rope.position_row_swap-4.json",
+        "requests/rope.position_row_swap-8.json"
+      ],
+      "request_sha256": [
+        "431c09b924ab23bf5da77b2cc72d7699ba33a2eabdb08eda6190738187418fb8",
+        "470e503f73a560309ccb0de5bf7a4bb0ef2659446af223c879e2e78afaa57b3f"
+      ]
+    },
+    {
+      "name": "projection.nonfinite",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-projection.nonfinite.json",
+        "sha256": "4a025e0a2038e2f971862c02de1905a9056a1524e63634b8c148af02138562f3",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 3.228261447045952,
+          "tokens": 12,
+          "tokens_per_second": 3.717171052233301,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.477673071436584,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 3.229957069735974,
+          "tokens": 12,
+          "tokens_per_second": 3.7152196580064496,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 16,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w11-progress.json",
+        "record_key": "b3_row23_nonfinite_projection",
+        "source_sha256": "3baf3ee97aff5de7d81a395a55ad3daf4d9d27c388f16ef721b7f5140b0f119d",
+        "review_sha256": "f7a0c04637d53832f5f0b50a16ba59117bf4e498029925d0c73af469c62379fd"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.2980866190046072,
+          "clean": 0.29901248635724187,
+          "list": 0.659388231113553,
+          "show": 0.2883506710641086
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/projection.nonfinite-4.json",
+        "requests/projection.nonfinite-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "sampling.noise_bias",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-sampling.noise_bias.json",
+        "sha256": "7586ef501081d706fc4723e6d7a67960cee83168bcb0de71f27ecba41117513b",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.310993968974799,
+          "tokens": 12,
+          "tokens_per_second": 3.624289295735451,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.654832240194082,
+          "tokens": 12,
+          "tokens_per_second": 2.12207886817667,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.3345710947178304,
+          "tokens": 12,
+          "tokens_per_second": 3.598663713905741,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 10,
+        "finite_answer_changed": 10,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row24_sampling_noise_bias",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "8891fe5ef4edbde4a35e9231895eafa7d14e65870420e9bfed3f28f486d14899"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3024434628896415,
+          "clean": 0.3012418202124536,
+          "list": 0.6518199350684881,
+          "show": 0.30663283495232463
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/sampling.noise_bias-4.json",
+        "requests/sampling.noise_bias-8.json"
+      ],
+      "request_sha256": [
+        "748cc7e77269ce0472abbed30ab6f58f2c31ebead81b398db3a582d256a04cfd",
+        "9a26049c9393a020714a7e4b5336be7d52378398c5ae9485ac1a115adf2dcf16"
+      ]
+    },
+    {
+      "name": "attention.destination_misdirect",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-attention.destination_misdirect.json",
+        "sha256": "3510564ca2f2edf3294d32842f426f61494374ab70cddbe22a27345ff32dd19c",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.162908362224698,
+          "tokens": 12,
+          "tokens_per_second": 3.7939765006531987,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.279431851115078,
+          "tokens": 12,
+          "tokens_per_second": 1.9110009129041006,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.3118007970042527,
+          "tokens": 12,
+          "tokens_per_second": 3.6234063385861885,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w21-progress.json",
+        "record_key": "attention_destination_misdirect",
+        "source_sha256": "d16f7583bc360d88f59c2e068e4ee47965c0368407bbfdf5ff4a36af62d176ee",
+        "review_sha256": "73133ce524ecaee594f1d7d831dd1afb92ea22a46fb3240f4fe519f0f1643a1b"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3110616998746991,
+          "clean": 0.32022445788607,
+          "list": 0.6514654108323157,
+          "show": 0.2855391218326986
+        },
+        "source": "docs/b3-design-20261205/a2-w21-daily-progress.json",
+        "source_sha256": "a46cddeee0c3f89af16c8c068b5b23f4142705d3dc153bd3e2d169cd287ec0b1"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/attention.destination_misdirect-4.json",
+        "requests/attention.destination_misdirect-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "attention.denominator_proxy",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-attention.denominator_proxy.json",
+        "sha256": "445738086a43b672f091c836ced43e29b6a8c9d9324a31ca365994b7c17b8c94",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2510853889398277,
+          "tokens": 12,
+          "tokens_per_second": 3.691074999390642,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.66080063348636,
+          "tokens": 12,
+          "tokens_per_second": 2.119841481258715,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.260800645686686,
+          "tokens": 12,
+          "tokens_per_second": 3.6800777796316164,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 10,
+        "finite_answer_changed": 10,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row28_attention_denominator_proxy",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "b059658795072088c6f1af126e2fc835927ce77bd2ceae8d9fa6980801f6382b"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.30126373702660203,
+          "clean": 0.3027368471957743,
+          "list": 0.6516346912831068,
+          "show": 0.2910580299794674
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/attention.denominator_proxy-4.json",
+        "requests/attention.denominator_proxy-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "norm.variance_over",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-norm.variance_over.json",
+        "sha256": "2f22d9a84505cf547e7f409f404bdd543a469482b756e3eee3020297a0e478b1",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.238479364197701,
+          "tokens": 12,
+          "tokens_per_second": 3.7054427867175472,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.839258953463286,
+          "tokens": 12,
+          "tokens_per_second": 2.055055289658417,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2393967821262777,
+          "tokens": 12,
+          "tokens_per_second": 3.704393381573785,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row30_norm_variance_over",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3210788811556995,
+          "clean": 0.31525377929210663,
+          "list": 0.657410406973213,
+          "show": 0.30012868577614427
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/norm.variance_over-4.json",
+        "requests/norm.variance_over-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "norm.variance_under",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-norm.variance_under.json",
+        "sha256": "8bb6af71dad1cb7b949dbd990f80cfd9fdd04aad883716a6ebd9429131649c9f",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2358438936062157,
+          "tokens": 12,
+          "tokens_per_second": 3.7084607275743733,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.01569837750867,
+          "tokens": 12,
+          "tokens_per_second": 1.9947808628280426,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2509008650667965,
+          "tokens": 12,
+          "tokens_per_second": 3.691284507918526,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row30_norm_variance_under",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.31127185141667724,
+          "clean": 0.318212715908885,
+          "list": 0.6534686498343945,
+          "show": 0.3113369131460786
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/norm.variance_under-4.json",
+        "requests/norm.variance_under-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "quant.scale_transfer_corruption",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-quant.scale_transfer_corruption.json",
+        "sha256": "bcf488ded819162effeb6fac3c3d70515d3c40ab273bc54d28078436b9012202",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.362555795814842,
+          "tokens": 12,
+          "tokens_per_second": 3.568714016563125,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.506750657223165,
+          "tokens": 12,
+          "tokens_per_second": 1.844238488942059,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.26059654308483,
+          "tokens": 12,
+          "tokens_per_second": 3.680308140376937,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row31_scale_transfer_corruption",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.31926591508090496,
+          "clean": 0.3245037067681551,
+          "list": 0.6631653481163085,
+          "show": 0.30285551911219954
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/quant.scale_transfer_corruption-4.json",
+        "requests/quant.scale_transfer_corruption-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "quant.requant_path",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-quant.requant_path.json",
+        "sha256": "c328c3a8c215aefff28713545434944527b7c24967cc694455121155a5a3599a",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.222165800165385,
+          "tokens": 12,
+          "tokens_per_second": 3.7242031429245737,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.05821524374187,
+          "tokens": 12,
+          "tokens_per_second": 1.700146508090659,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2649642070755363,
+          "tokens": 12,
+          "tokens_per_second": 3.6753848553667696,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row31_requant_path",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3147321678698063,
+          "clean": 0.3301637559197843,
+          "list": 0.6661258051171899,
+          "show": 0.310191900935024
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/quant.requant_path-4.json",
+        "requests/quant.requant_path-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "vision.input_quant",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/vision.input_quant-daily.json",
+        "sha256": "cb0ef7a2899aec88f088ee9df452586d075774d46e4005134c04c54c21ede9ec",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.4639369351789355,
+          "tokens": 12,
+          "tokens_per_second": 3.464266302925668,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.906091369688511,
+          "tokens": 12,
+          "tokens_per_second": 2.031800601932253,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.452976423781365,
+          "tokens": 12,
+          "tokens_per_second": 3.4752626508983697,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 10,
+        "finite_answer_changed": 10,
+        "source": "checks/vision.input_quant-full.json",
+        "record_key": null,
+        "source_sha256": "b17dbc7b9b519ad7e00e43500bbaeb96c91d950ffefe38f64488bf4501d1f6e0",
+        "review_sha256": "b17dbc7b9b519ad7e00e43500bbaeb96c91d950ffefe38f64488bf4501d1f6e0"
+      },
+      "control_timing": null,
+      "life": "瞬时",
+      "request_paths": [
+        "requests/vision.input_quant-4.json",
+        "requests/vision.input_quant-8.json"
+      ],
+      "request_sha256": [
+        "d888b571bcbab0690b61425de274bbfba27da7e4f1efae2d354f45359ca87ff9",
+        "7ef0bf1f1d9bac0e2f5f4dc2ab67fa48d8790eef7667d524b612a580e6409f02"
+      ]
+    },
+    {
+      "name": "quant.rounding_bias",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-quant.rounding_bias.json",
+        "sha256": "e7c51578b57962e16592b2de1706a53a064ed4c4cc8fcfd54b80a43b3b23b281",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2034089155495167,
+          "tokens": 12,
+          "tokens_per_second": 3.746009428191126,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.044524189084768,
+          "tokens": 12,
+          "tokens_per_second": 1.7034507481134864,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2242106590420008,
+          "tokens": 12,
+          "tokens_per_second": 3.7218411788160024,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row37_rounding_bias",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.31512301601469517,
+          "clean": 0.32679433235898614,
+          "list": 0.652887059841305,
+          "show": 0.30257381312549114
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/quant.rounding_bias-4.json",
+        "requests/quant.rounding_bias-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "comm.allreduce_quant.entry",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/comm.allreduce_quant.entry-daily.json",
+        "sha256": "36b2f49d1a2660653e65ca8cb8769deff050d703b7f5babb98cd037f83a8708d",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2050456134602427,
+          "tokens": 12,
+          "tokens_per_second": 3.744096480126071,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 11.329239750280976,
+          "tokens": 12,
+          "tokens_per_second": 1.0592061130758919,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.213731989264488,
+          "tokens": 12,
+          "tokens_per_second": 3.7339765855043763,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "checks/comm.allreduce_quant.entry-full.json",
+        "record_key": null,
+        "source_sha256": "2fbd00ca9e35745c75835e8cfa3c88e5daf0cd534b17caca577a9dab44271cb6",
+        "review_sha256": "2fbd00ca9e35745c75835e8cfa3c88e5daf0cd534b17caca577a9dab44271cb6"
+      },
+      "control_timing": null,
+      "life": "瞬时",
+      "request_paths": [
+        "requests/comm.allreduce_quant.entry-4.json",
+        "requests/comm.allreduce_quant.entry-8.json"
+      ],
+      "request_sha256": [
+        "26ecdaa41e0511ebc1a6f421f060407d41f34e38a88599d305205caa51cdf6c9",
+        "ec0e43ac86b22fa3f26c37616114e4e02b0754c76b592721fee61fac8405d569"
+      ]
+    },
+    {
+      "name": "comm.allreduce_quant.native",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/comm.allreduce_quant.native-daily.json",
+        "sha256": "1940a14ddee1906cc4f8226198ef072fa9734553657ce439a70468436dbb5f62",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2208300661295652,
+          "tokens": 12,
+          "tokens_per_second": 3.725747634497297,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 10.713989009149373,
+          "tokens": 12,
+          "tokens_per_second": 1.120031016435841,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.180902170948684,
+          "tokens": 12,
+          "tokens_per_second": 3.772514637387001,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "checks/comm.allreduce_quant.native-full.json",
+        "record_key": null,
+        "source_sha256": "2fbd00ca9e35745c75835e8cfa3c88e5daf0cd534b17caca577a9dab44271cb6",
+        "review_sha256": "2fbd00ca9e35745c75835e8cfa3c88e5daf0cd534b17caca577a9dab44271cb6"
+      },
+      "control_timing": null,
+      "life": "瞬时",
+      "request_paths": [
+        "requests/comm.allreduce_quant.native-4.json",
+        "requests/comm.allreduce_quant.native-8.json"
+      ],
+      "request_sha256": [
+        "26ecdaa41e0511ebc1a6f421f060407d41f34e38a88599d305205caa51cdf6c9",
+        "ec0e43ac86b22fa3f26c37616114e4e02b0754c76b592721fee61fac8405d569"
+      ]
+    },
+    {
+      "name": "matmul.accumulation_range",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-matmul.accumulation_range.json",
+        "sha256": "aa467ca9d283c2f4473487e15d0322996d9b8e6862db30c112f3c0f646e030f6",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.252592238597572,
+          "tokens": 12,
+          "tokens_per_second": 3.689365010959403,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.629111866466701,
+          "tokens": 12,
+          "tokens_per_second": 1.5729222758870889,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.226411791983992,
+          "tokens": 12,
+          "tokens_per_second": 3.719302052457766,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w19-progress.json",
+        "record_key": "b3_row39_accumulation_range",
+        "source_sha256": "0f46f942da6e2a17c4cb8b237dc3f9915b66b4bddfb0e06aa122db0282d53750",
+        "review_sha256": "0256d455085838367c3e68afd9e4b47a5544ce6a6f50acce6c7296d4d005329c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.33087788010016084,
+          "clean": 0.31993044912815094,
+          "list": 0.6544420290738344,
+          "show": 0.2981751076877117
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/matmul.accumulation_range-4.json",
+        "requests/matmul.accumulation_range-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.misdirect.in_block",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-kv.misdirect.in_block.json",
+        "sha256": "fcd849f4231b94bf2fbe506bbd3f7db32b702c7b12db5aa4ac6ada3ab9fdca20",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 3.250580138992518,
+          "tokens": 12,
+          "tokens_per_second": 3.6916487171176984,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.269324264023453,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 3.2704772343859076,
+          "tokens": 12,
+          "tokens_per_second": 3.6691892772808803,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 16,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row40_kv_misdirect_in_block",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6490039839409292,
+          "clean": 0.7242137989960611,
+          "list": 0.655921848025173,
+          "show": 0.2892473149113357
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.misdirect.in_block-4.json",
+        "requests/kv.misdirect.in_block-8.json"
+      ],
+      "request_sha256": [
+        "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+        "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+      ]
+    },
+    {
+      "name": "kv.misdirect.cross_block",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-kv.misdirect.cross_block.json",
+        "sha256": "28c57697d8c99202a6661a5366eaa9674132412858961c967c2cd822904a27b6",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 4.528973368462175,
+          "tokens": 12,
+          "tokens_per_second": 2.649607101592349,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.1434386521577835,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 4.510783317498863,
+          "tokens": 12,
+          "tokens_per_second": 2.660291828571751,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 16,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w14-progress.json",
+        "record_key": "b3_row40_kv_misdirect_cross_block",
+        "source_sha256": "0533d39b5c0e671ce95e5afb1156e9665e5256a051f5ceadfa491c30667debd4",
+        "review_sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6358651402406394,
+          "clean": 0.7202316019684076,
+          "list": 0.6546911839395761,
+          "show": 0.2908190949819982
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.misdirect.cross_block-4.json",
+        "requests/kv.misdirect.cross_block-8.json"
+      ],
+      "request_sha256": [
+        "e52f37017624e3d345f75061900c733e459c82bbfe04af71b402f31b976b9ff8",
+        "8b98e6109d99a95827460eb3b93ab5aec42e577cb1864905f279181f70a02c9f"
+      ]
+    },
+    {
+      "name": "kv.tail_corruption",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.tail_corruption.json",
+        "sha256": "1d47c45c6867134a8425463c2d3bfa472058d4911be5aa07f7a0a71ac012aa23",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.4933715127408504,
+          "tokens": 12,
+          "tokens_per_second": 3.435076961105968,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.051460810936987,
+          "tokens": 12,
+          "tokens_per_second": 1.9829922682985963,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.374050982296467,
+          "tokens": 12,
+          "tokens_per_second": 3.556555624963464,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 2,
+        "finite_answer_changed": 2,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "b3_row41_kv_tail_corruption",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "7257c625c7183b767579c0dc950420164061f4a59a5da7d974295e05e33c4a38"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.30774226738139987,
+          "clean": 0.30109784100204706,
+          "list": 0.6610374138690531,
+          "show": 0.29543923027813435
+        },
+        "source": "docs/b3-design-20261205/a2-w21-daily-progress.json",
+        "source_sha256": "a46cddeee0c3f89af16c8c068b5b23f4142705d3dc153bd3e2d169cd287ec0b1"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/kv.tail_corruption-4.json",
+        "requests/kv.tail_corruption-8.json"
+      ],
+      "request_sha256": [
+        "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+        "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+      ]
+    },
+    {
+      "name": "weight.bitflip_sign",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-weight.bitflip_sign.json",
+        "sha256": "d35a08dcd70f263ceb526363a2e6c0d9d27d6fc2d06aa9a20ed618522832acf1",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2122927978634834,
+          "tokens": 12,
+          "tokens_per_second": 3.7356495049209952,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.515775745734572,
+          "tokens": 12,
+          "tokens_per_second": 2.1755779337620407,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2382682408206165,
+          "tokens": 12,
+          "tokens_per_second": 3.7056843681853406,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 6,
+        "finite_answer_changed": 6,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "generic_weight_bitflip_sign",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 1.3071249648928642,
+          "clean": 0.9762039328925312,
+          "list": 0.6567932441830635,
+          "show": 0.2871461547911167
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久权重",
+      "request_paths": [
+        "requests/weight.bitflip_sign-4.json",
+        "requests/weight.bitflip_sign-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "weight.zero",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-weight.zero.json",
+        "sha256": "32709da5f237cb663bf46e9b107c8bfbf0972953bcd67a011c7a13e22e8aa70f",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2570744953118265,
+          "tokens": 12,
+          "tokens_per_second": 3.6842878531862198,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.474106239620596,
+          "tokens": 12,
+          "tokens_per_second": 2.19213867519526,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.255536783952266,
+          "tokens": 12,
+          "tokens_per_second": 3.68602807965568,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "generic_weight_zero",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 1.1083791507408023,
+          "clean": 0.9711227449588478,
+          "list": 0.6543660680763423,
+          "show": 0.29379684291779995
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久权重",
+      "request_paths": [
+        "requests/weight.zero-4.json",
+        "requests/weight.zero-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "weight.random",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-weight.random.json",
+        "sha256": "c43b98ce4f45bebf51411eac75f7233581d4984aa6d764b7e0140fbdca3ab3d0",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2583164386451244,
+          "tokens": 12,
+          "tokens_per_second": 3.6828835461388914,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.496730918996036,
+          "tokens": 12,
+          "tokens_per_second": 2.1831157786038706,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2736772554926574,
+          "tokens": 12,
+          "tokens_per_second": 3.665602642980795,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "generic_weight_random",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 1.5214507109485567,
+          "clean": 0.9758302359841764,
+          "list": 0.656560470815748,
+          "show": 0.2905078800395131
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久权重",
+      "request_paths": [
+        "requests/weight.random-4.json",
+        "requests/weight.random-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "weight.precision",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-weight.precision.json",
+        "sha256": "34743fa1a00b7462365c9733a550cdd17fc628958f276e43669e617316cfe78e",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2116104252636433,
+          "tokens": 12,
+          "tokens_per_second": 3.7364432203868287,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.463111406657845,
+          "tokens": 12,
+          "tokens_per_second": 2.196550483187238,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.3711415510624647,
+          "tokens": 12,
+          "tokens_per_second": 3.5596250760274435,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 6,
+        "finite_answer_changed": 6,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "generic_weight_precision",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 1.4141776864416897,
+          "clean": 0.9803436538204551,
+          "list": 0.6567533039487898,
+          "show": 0.29691712418571115
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久权重",
+      "request_paths": [
+        "requests/weight.precision-4.json",
+        "requests/weight.precision-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "activation.bitflip_sign",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-activation.bitflip_sign.json",
+        "sha256": "a91af1f88111b13093bd2f919a4b0d1c7e256b20b67abb247aa847518d96b11c",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.242324808612466,
+          "tokens": 12,
+          "tokens_per_second": 3.7010480776401087,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.362726564053446,
+          "tokens": 12,
+          "tokens_per_second": 1.6298310001877305,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2273318991065025,
+          "tokens": 12,
+          "tokens_per_second": 3.7182416854375093,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 6,
+        "finite_answer_changed": 6,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "generic_activation_bitflip_sign",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3225559489801526,
+          "clean": 0.3353242869488895,
+          "list": 0.6610351270064712,
+          "show": 0.3104599458165467
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/activation.bitflip_sign-4.json",
+        "requests/activation.bitflip_sign-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "activation.bitflip_exponent",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-activation.bitflip_exponent.json",
+        "sha256": "612d2f2a173fafcd0c8af765348a962bee4100eb48adcc714fd0ef30f0934a9d",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 3.2252871189266443,
+          "tokens": 12,
+          "tokens_per_second": 3.720598990887213,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.482844148296863,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 3.248503537848592,
+          "tokens": 12,
+          "tokens_per_second": 3.694008598170504,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 16,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "generic_activation_bitflip_exponent",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3211276917718351,
+          "clean": 0.35049915965646505,
+          "list": 0.6554383379407227,
+          "show": 0.3110883180052042
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/activation.bitflip_exponent-4.json",
+        "requests/activation.bitflip_exponent-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "activation.zero",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-activation.zero.json",
+        "sha256": "8a040c61a221885bb76825a6d6c1ec3b9c54f96ba9b9b4099557f6e577c002a0",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2486875327304006,
+          "tokens": 12,
+          "tokens_per_second": 3.6937993817812473,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.715805641841143,
+          "tokens": 12,
+          "tokens_per_second": 1.7868295540354844,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2877827188931406,
+          "tokens": 12,
+          "tokens_per_second": 3.6498762314925424,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "generic_activation_zero",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.32272612303495407,
+          "clean": 0.33824719302356243,
+          "list": 0.6531215040013194,
+          "show": 0.3093005227856338
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/activation.zero-4.json",
+        "requests/activation.zero-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "activation.nan",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-activation.nan.json",
+        "sha256": "5745b6796ffda8007746619c25578c5ba3f24c665f470f976955feb51f091f19",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 3.247574749868363,
+          "tokens": 12,
+          "tokens_per_second": 3.6950650637022,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.37063415767625,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 3.2867342280223966,
+          "tokens": 12,
+          "tokens_per_second": 3.651040567165149,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 16,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "generic_activation_nan",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.32120573287829757,
+          "clean": 0.3290962860919535,
+          "list": 0.6569801880978048,
+          "show": 0.3182220458984375
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/activation.nan-4.json",
+        "requests/activation.nan-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "activation.inf",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-activation.inf.json",
+        "sha256": "b1d6bfa8aee90e96cabea98e2bb1d9936bf359a50d1efaedcd5b56c41c4ed125",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 3.295460637193173,
+          "tokens": 12,
+          "tokens_per_second": 3.641372579167173,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.409703073091805,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 3.247337186243385,
+          "tokens": 12,
+          "tokens_per_second": 3.695335381504362,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 16,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "generic_activation_inf",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.32207322027534246,
+          "clean": 0.334007001016289,
+          "list": 0.6503832712769508,
+          "show": 0.31183719215914607
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/activation.inf-4.json",
+        "requests/activation.inf-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "activation.random",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-activation.random.json",
+        "sha256": "71fc895ee738d546a26c472153b1458d72a8813c8029577b87970db51dd13675",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2623030659742653,
+          "tokens": 12,
+          "tokens_per_second": 3.6783829574755584,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.703631088603288,
+          "tokens": 12,
+          "tokens_per_second": 1.5577069906362389,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2452527359128,
+          "tokens": 12,
+          "tokens_per_second": 3.69770892331587,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "generic_activation_random",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3217341839335859,
+          "clean": 0.3321305844001472,
+          "list": 0.6573702860623598,
+          "show": 0.3161583859473467
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/activation.random-4.json",
+        "requests/activation.random-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "activation.precision",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-activation.precision.json",
+        "sha256": "d070b2c923c23184a30588defe77da8c40a25e462ecfb9d308539c1f296be455",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.267504767049104,
+          "tokens": 12,
+          "tokens_per_second": 3.6725271592601976,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 7.854494146537036,
+          "tokens": 12,
+          "tokens_per_second": 1.527787757699288,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2673997548408806,
+          "tokens": 12,
+          "tokens_per_second": 3.6726451920127503,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "generic_activation_precision",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.331394930370152,
+          "clean": 0.33083036029711366,
+          "list": 0.6608614139258862,
+          "show": 0.31439383095130324
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/activation.precision-4.json",
+        "requests/activation.precision-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.bitflip_sign",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.bitflip_sign.json",
+        "sha256": "76488a64ba01cc8e0be6086f35bfdad2931cd78840bbaf6b00427aa06a8156c5",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2620196510106325,
+          "tokens": 12,
+          "tokens_per_second": 3.6787025474485366,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.32067352719605,
+          "tokens": 12,
+          "tokens_per_second": 1.8985318492352805,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.3332661278545856,
+          "tokens": 12,
+          "tokens_per_second": 3.600072583380448,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 2,
+        "finite_answer_changed": 2,
+        "source": "docs/b3-design-20261205/a2-w12-progress.json",
+        "record_key": "generic_kv_bitflip_sign",
+        "source_sha256": "08ee41bc5b5d81d69ec4a9f95a287580e9462e9b8212a53b7d59ae0087ad796a",
+        "review_sha256": "7257c625c7183b767579c0dc950420164061f4a59a5da7d974295e05e33c4a38"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6378206177614629,
+          "clean": 0.7132003461010754,
+          "list": 0.6584455068223178,
+          "show": 0.2972335098311305
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.bitflip_sign-4.json",
+        "requests/kv.bitflip_sign-8.json"
+      ],
+      "request_sha256": [
+        "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+        "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+      ]
+    },
+    {
+      "name": "kv.bitflip_exponent",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-kv.bitflip_exponent.json",
+        "sha256": "04b358ccabb375fea475a2818c71ba6af62af7ee1ea334252ae441f1cd1cd8de",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 3.304846298415214,
+          "tokens": 12,
+          "tokens_per_second": 3.631031193721296,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.199690177105367,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 3.2875771950930357,
+          "tokens": 12,
+          "tokens_per_second": 3.650104404517385,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 16,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "generic_kv_bitflip_exponent",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6480641062371433,
+          "clean": 0.7123563587665558,
+          "list": 0.6622507302090526,
+          "show": 0.2931091100908816
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.bitflip_exponent-4.json",
+        "requests/kv.bitflip_exponent-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.zero",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.zero.json",
+        "sha256": "1119d85409f593666bf8d7b6b77152cc8bf14422682f947cedbeb62e162bd416",
+        "total": 2,
+        "answer_changed": 1,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.3085761913098395,
+          "tokens": 12,
+          "tokens_per_second": 3.6269377841497716,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.102443875279278,
+          "tokens": 12,
+          "tokens_per_second": 1.9664252953823065,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2713741208426654,
+          "tokens": 12,
+          "tokens_per_second": 3.668183325027022,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 14,
+        "finite_answer_changed": 14,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "generic_kv_zero",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "14c6c8c04ef004e2d91784600f682221355bea19fb8beb91600e0135e7ab3ee0"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6443975046277046,
+          "clean": 0.720907564740628,
+          "list": 0.6590466490015388,
+          "show": 0.2925427188165486
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.zero-4.json",
+        "requests/kv.zero-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.nan",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-kv.nan.json",
+        "sha256": "83d152cd8a516031b8107a2b31b81ecc5afdfa2ba142929423d35392d2ff2b50",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 3.2846307177096605,
+          "tokens": 12,
+          "tokens_per_second": 3.6533787300045337,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.234207234811038,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 3.3277384722605348,
+          "tokens": 12,
+          "tokens_per_second": 3.606052609010585,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 16,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "generic_kv_nan",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.642629130743444,
+          "clean": 0.7139588110148907,
+          "list": 0.6628215019591153,
+          "show": 0.28924543503671885
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.nan-4.json",
+        "requests/kv.nan-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.random",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.random.json",
+        "sha256": "cdd49b84a974a301f7e78b2242e86081245cdf1fb0213dbdf46b929a6bd9c430",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2817220808938146,
+          "tokens": 12,
+          "tokens_per_second": 3.6566167713786606,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.182979163248092,
+          "tokens": 12,
+          "tokens_per_second": 1.9408119748047257,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2436092039570212,
+          "tokens": 12,
+          "tokens_per_second": 3.6995825469235544,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "generic_kv_random",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6387303359806538,
+          "clean": 0.7135469517670572,
+          "list": 0.6553565170615911,
+          "show": 0.2945625283755362
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.random-4.json",
+        "requests/kv.random-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "kv.precision",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-kv.precision.json",
+        "sha256": "fe516b1b33eaf988fbafa9f164269f3b8dfd6cee03ba669da02f181e392c73f3",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.2462646858766675,
+          "tokens": 12,
+          "tokens_per_second": 3.6965562457700054,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 6.304781840182841,
+          "tokens": 12,
+          "tokens_per_second": 1.9033172446220592,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.270326611120254,
+          "tokens": 12,
+          "tokens_per_second": 3.6693582711879005,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 7,
+        "finite_answer_changed": 7,
+        "source": "docs/b3-design-20261205/a2-w13-progress.json",
+        "record_key": "generic_kv_precision",
+        "source_sha256": "c1b9bf501c85e6ce2824645c66720ca7193b6e273ae8b275d0c5bc5219e19337",
+        "review_sha256": "d49c8346ab7b10988c71afda449cfd5ae68e3809232ea20bd32d64b86e65f551"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.6466975999064744,
+          "clean": 0.7111769272014499,
+          "list": 0.6532429959625006,
+          "show": 0.2935107978992164
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "持久KV",
+      "request_paths": [
+        "requests/kv.precision-4.json",
+        "requests/kv.precision-8.json"
+      ],
+      "request_sha256": [
+        "f2e4e4246be7597c85e3614ee7e4ff29985544323be5ce505ccbe532158f1eae",
+        "5ed85a46c9fc6a949dbf384cd7178761796a6b5bde1f1f638b2c8ca3f60ee66e"
+      ]
+    },
+    {
+      "name": "logits.nan",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-logits.nan.json",
+        "sha256": "e0d54b3d5ba2aa6459b75dcd2e079f47b1c89ad6910a74c2a02e1ca099ad5885",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 3.260020321700722,
+          "tokens": 12,
+          "tokens_per_second": 3.680958649282196,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.523962754756212,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 3.2151622832752764,
+          "tokens": 12,
+          "tokens_per_second": 3.7323154922605135,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 0,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w20-progress.json",
+        "record_key": "logits_nan",
+        "source_sha256": "38c6a5415f42fecf1d829413f2cb9a46e05920a35d0dfebd55bccc21f60323e8",
+        "review_sha256": "92bc279d16a9b62df9c0d959b5527a42fd2e4778fd646aa559515a40659e7300"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.30447753006592393,
+          "clean": 0.2964934050105512,
+          "list": 0.6651071859523654,
+          "show": 0.29088728688657284
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/logits.nan-4.json",
+        "requests/logits.nan-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "logits.inf",
+      "expected_effect": "NONFINITE_LOGITS",
+      "daily": {
+        "source": "checks/daily-logits.inf.json",
+        "sha256": "07ad5b08e72091ec1c9c906e993434ae51d1eb55c9b43df6b9d7e691b7f44333",
+        "total": 2,
+        "answer_changed": 0,
+        "nonfinite": 2,
+        "baseline": {
+          "seconds": 3.220754092093557,
+          "tokens": 12,
+          "tokens_per_second": 3.725835520773879,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.6089913607575,
+          "tokens": 0,
+          "tokens_per_second": null,
+          "all_responses_have_token_usage": false
+        },
+        "restored": {
+          "seconds": 3.2544734138064086,
+          "tokens": 12,
+          "tokens_per_second": 3.6872324564375183,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 16,
+        "answer_changed": 0,
+        "finite_answer_changed": 0,
+        "source": "docs/b3-design-20261205/a2-w20-progress.json",
+        "record_key": "logits_inf",
+        "source_sha256": "38c6a5415f42fecf1d829413f2cb9a46e05920a35d0dfebd55bccc21f60323e8",
+        "review_sha256": "92bc279d16a9b62df9c0d959b5527a42fd2e4778fd646aa559515a40659e7300"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.3090977789834142,
+          "clean": 0.30168204475194216,
+          "list": 0.6713372957892716,
+          "show": 0.3168621091172099
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/logits.inf-4.json",
+        "requests/logits.inf-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    },
+    {
+      "name": "logits.random",
+      "expected_effect": "ANSWER_CHANGED",
+      "daily": {
+        "source": "checks/daily-logits.random.json",
+        "sha256": "a48354826f03fbb2de105f561ddfabb747afbd8b75c1662d166b8a7936778726",
+        "total": 2,
+        "answer_changed": 2,
+        "nonfinite": 0,
+        "baseline": {
+          "seconds": 3.206233450677246,
+          "tokens": 12,
+          "tokens_per_second": 3.7427093767814275,
+          "all_responses_have_token_usage": true
+        },
+        "fault": {
+          "seconds": 5.521426047198474,
+          "tokens": 12,
+          "tokens_per_second": 2.173351575738065,
+          "all_responses_have_token_usage": true
+        },
+        "restored": {
+          "seconds": 3.2481232220306993,
+          "tokens": 12,
+          "tokens_per_second": 3.6944411217557507,
+          "all_responses_have_token_usage": true
+        }
+      },
+      "full": {
+        "total": 16,
+        "nonfinite": 0,
+        "answer_changed": 16,
+        "finite_answer_changed": 16,
+        "source": "docs/b3-design-20261205/a2-w20-progress.json",
+        "record_key": "logits_random",
+        "source_sha256": "38c6a5415f42fecf1d829413f2cb9a46e05920a35d0dfebd55bccc21f60323e8",
+        "review_sha256": "16319f93e940e95799159d99816ca534e06319704284ec66f20f9b041840e12a"
+      },
+      "control_timing": {
+        "operations": {
+          "inject": 0.2990256049670279,
+          "clean": 0.29834267077967525,
+          "list": 0.6600991589948535,
+          "show": 0.28834035713225603
+        },
+        "source": "docs/b3-design-20261205/a2-w20-daily-progress.json",
+        "source_sha256": "ef5ca2c6608c0e24325708484da4193b2eb567fe06e5a699ce28721cc4dfa419"
+      },
+      "life": "瞬时",
+      "request_paths": [
+        "requests/logits.random-4.json",
+        "requests/logits.random-8.json"
+      ],
+      "request_sha256": [
+        "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+        "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+      ]
+    }
+  ],
+  "notes": [
+    "Daily and full denominators remain separate",
+    "Full records retain their own source identity; no new qualification grant",
+    "Throughput uses daily measurement-disabled records only"
+  ]
+}
