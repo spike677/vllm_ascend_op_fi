@@ -89,9 +89,14 @@ def review(window,negative_window,candidate,name):
     for p,h in negative['originals'].items():require(sha(negative_window/'negative-controls'/p)==h,'NEGATIVE_ORIGINAL_CHANGED')
     require({c['name'] for c in negative['checks']}=={'missing_rank','duplicate_rank','wrong_boot','wrong_mode','extra_recipe_parameter','unknown_name','old_name','extra_cli_parameter','native_wrong_path','native_wrong_sha'},'NEGATIVE_COVERAGE')
     boot=rows(load(window/'bootstrap.json'),members);path=window/plan['output']/name.replace('.','_')
+    item=next(i for i in plan['items'] if i['name']==name)
+    profile=item.get('profile',plan.get('profile','text'))
+    require(profile in ('text','vision','b8','8k','communication'),'PROFILE')
+    questions=item.get('questions',plan['questions'])
     shown=rows(response(path/'show.json'),members);cycles=[];owners=set();changed=0
-    require(len(plan['questions'])==8,'SUITE_SCOPE')
-    for index in range(8):
+    require(len(questions)==8,'SUITE_SCOPE')
+    total_requests=0
+    for index in range(2 if profile=='b8' else 8):
         unit=path/(name.replace('.','_')+'-q'+str(index));enabled=response(unit/'inject.json');enabled_rows=rows(enabled,members)
         query=rows(response(unit/'query.json'),members);clean=rows(response(unit/'clean.json'),members)
         require(load(unit/'inject.json')['returncode']==load(unit/'clean.json')['returncode']==0,'CLI_SUCCESS')
@@ -101,15 +106,23 @@ def review(window,negative_window,candidate,name):
             original=load(next(cursor));require(original['payload']==payload,'TRACE_PAYLOAD');return original['response']
         proof=extract(enabled,members=members,rpc=rpc,save=lambda *args:None)
         require(next(cursor,None) is None,'EXTRA_TRACE_PAGES')
-        fault_ids=set();effects=[]
+        fault_ids=set();effects=[];batch_sets=[]
         for tokens in (4,8):
-            label='0-'+str(tokens)
-            base=request_proof(unit/'baseline',label,members);fault=request_proof(unit/'fault',label,members);off=request_proof(unit/'restored',label,members)
+            label=str(tokens) if profile=='b8' else '0-'+str(tokens)
+            from rc1_profile_review import request as profile_request,batch_frames,expected_inputs
+            options=dict(image_sha256=plan.get('image',{}).get('sha256'))
+            base=profile_request(unit/'baseline',label,members,profile,**options)
+            fault=profile_request(unit/'fault',label,members,profile,**options)
+            off=profile_request(unit/'restored',label,members,profile,**options)
+            expected_inputs(base['request'],profile,questions,index,item.get('prefix',''))
             require(equivalent_requests(base['request'],fault['request']) and equivalent_requests(base['request'],off['request']),'REQUEST_CHANGED')
             require(base['request']['max_tokens']==tokens and base['request']['seed']==42,'REQUEST_RANGE')
             require(base['choices']==off['choices'] and base['hashes']==off['hashes'] and not base['nonfinite'] and not off['nonfinite'],'RESTORATION')
             effect=fault['nonfinite'] or [c.get('text') for c in base['choices']]!=[c.get('text') for c in fault['choices']]
-            changed+=int(effect);fault_ids|=fault['ids'];effects.append(dict(tokens=tokens,answer_changed=effect and not fault['nonfinite'],nonfinite=fault['nonfinite'],full_logits_restored=True))
+            changed+=int(effect);fault_ids|=fault['ids'];total_requests+=base['request_count']
+            batch_sets.append(list(sorted(fault['ids'])))
+            effects.append(dict(tokens=tokens,answer_changed=effect and not fault['nonfinite'],nonfinite=fault['nonfinite'],full_logits_restored=True,requests=base['request_count']))
+        batch_proof=batch_frames(unit/'fault',members,enabled_rows,batch_sets) if profile=='b8' else None
         ranks=[]
         for rank in members:
             e=enabled_rows[rank];value=e['value'];internal=value['recipe']['name'];actual=shown[rank]['value'];q=query[rank]['value']
@@ -124,12 +137,12 @@ def review(window,negative_window,candidate,name):
                 for event in page['events']:event_requests(event,fault_ids,value['recipe']['kind'])
             owners.add(value['owner']);ranks.append(dict(rank=rank,boot_id=e['contract']['boot_id'],owner=value['owner'],generation=value['generation'],recipe_sha256=value['recipe_sha256'],targets=actual['targets'],trace=proof['review']['ranks'][rank]))
         require(audit_zero(response(unit/'audit.json'),members),'AUDIT_NOT_ZERO')
-        cycles.append(dict(question=index,ranks=ranks,effects=effects,inject_seconds=load(unit/'inject.json')['seconds'],clean_seconds=load(unit/'clean.json')['seconds']))
+        cycles.append(dict(question=index,ranks=ranks,effects=effects,batch_proof=batch_proof,inject_seconds=load(unit/'inject.json')['seconds'],clean_seconds=load(unit/'clean.json')['seconds']))
     require(len(owners)>=2 and changed>0,'OWNERS_OR_EFFECT')
     return dict(schema='dcat.b3.l3.review.v1',status='REVIEW_PASSED',public_name=name,internal_name=internal,
                 source_manifest_sha256=source_sha,model_manifest_sha256=installed['model_artifact_manifest_sha256'],software=installed['software'],
-                members=members,profile='text_8192_single_request_4_8_tokens',mode='acceptance',cycles=cycles,
-                changed_requests=changed,total_requests=16,qualification_granted=False,
+                members=members,profile=profile,mode='acceptance',cycles=cycles,
+                changed_request_sets=changed,total_requests=total_requests,qualification_granted=False,
                 remaining=['hardware/image/deployment review','reviewer registration decision'],
                 originals=dict(window=str(window),manifest_sha256=sha(window/'SHA256SUMS.json'),negative_window=str(negative_window),negative_sha256=sha(negative_window/'negative-controls.json')))
 

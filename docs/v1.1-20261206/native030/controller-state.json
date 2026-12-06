@@ -1,0 +1,29 @@
+{
+  "status": "PASSED",
+  "devices": [],
+  "model_mounts": [],
+  "image": "quay.io/ascend/vllm-ascend@sha256:fae1284bda31842e712d203964f4dcefea9afe4deab20c5c4f6ae7a41ab5968c",
+  "image_id": "sha256:77aea90962507771cfaf5304c926ee3f3539907eb59d37edb560177e7e7b4033",
+  "command": [
+    "docker",
+    "run",
+    "--name",
+    "dcat-v11-native030-nodevice",
+    "--network",
+    "none",
+    "--cpus",
+    "2",
+    "--memory",
+    "4g",
+    "--security-opt",
+    "no-new-privileges",
+    "-e",
+    "TORCH_DEVICE_BACKEND_AUTOLOAD=0",
+    "-v",
+    "/home/dcat-q38-full-20261201/v11-native030-20261206:/work:rw",
+    "quay.io/ascend/vllm-ascend@sha256:fae1284bda31842e712d203964f4dcefea9afe4deab20c5c4f6ae7a41ab5968c",
+    "python3",
+    "/work/native030_build.py"
+  ],
+  "returncode": 0
+}

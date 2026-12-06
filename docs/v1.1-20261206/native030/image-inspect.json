@@ -1,0 +1,135 @@
+[
+  {
+    "Id": "sha256:77aea90962507771cfaf5304c926ee3f3539907eb59d37edb560177e7e7b4033",
+    "RepoTags": [],
+    "RepoDigests": [
+      "quay.io/ascend/vllm-ascend@sha256:fae1284bda31842e712d203964f4dcefea9afe4deab20c5c4f6ae7a41ab5968c"
+    ],
+    "Parent": "",
+    "Comment": "buildkit.dockerfile.v0",
+    "Created": "2026-10-29T14:41:46.648222286Z",
+    "Loaded": "2026-12-06T11:39:13.651427651Z",
+    "Container": "",
+    "ContainerConfig": {
+      "Hostname": "",
+      "Domainname": "",
+      "User": "",
+      "AttachStdin": false,
+      "AttachStdout": false,
+      "AttachStderr": false,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": null,
+      "Cmd": null,
+      "Image": "",
+      "Volumes": null,
+      "WorkingDir": "",
+      "Entrypoint": null,
+      "OnBuild": null,
+      "Labels": null,
+      "Annotations": null
+    },
+    "DockerVersion": "",
+    "Author": "",
+    "Config": {
+      "Hostname": "",
+      "Domainname": "",
+      "User": "",
+      "AttachStdin": false,
+      "AttachStdout": false,
+      "AttachStderr": false,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "PATH=/root/.cargo/bin:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/bin:/usr/local/Ascend/ascend-toolkit/latest/bin:/usr/local/Ascend/ascend-toolkit/latest/compiler/ccec_compiler/bin:/usr/local/Ascend/ascend-toolkit/latest/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.2.1/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.2.1/tools/msobjdump:/usr/local/Ascend/cann-9.2.1/bin:/usr/local/Ascend/cann-9.2.1/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.2.1/tools/profiler/bin:/usr/local/Ascend/cann-9.2.1/tools/ascend_system_advisor/asys:/usr/local/python3.12.16/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LD_LIBRARY_PATH=/usr/local/Ascend/cann-9.2.1/lib64:/usr/local/Ascend/cann-9.2.1/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.2.1/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.2.1/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/python3.12.16/lib:",
+        "ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.2.1",
+        "ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest",
+        "PYTHONPATH=/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:/usr/local/Ascend/cann-9.2.1/python/site-packages:/usr/local/Ascend/cann-9.2.1/opp/built-in/op_impl/ai_core/tbe:",
+        "ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.2.1",
+        "ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.2.1/opp",
+        "TOOLCHAIN_HOME=/usr/local/Ascend/cann-9.2.1/toolkit",
+        "ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.2.1",
+        "CMAKE_PREFIX_PATH=/usr/local/Ascend/cann-9.2.1/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.2.1/lib64/cmake",
+        "ATB_HOME_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1",
+        "ATB_STREAM_SYNC_EVERY_KERNEL_ENABLE=0",
+        "ATB_STREAM_SYNC_EVERY_RUNNER_ENABLE=0",
+        "ATB_STREAM_SYNC_EVERY_OPERATION_ENABLE=0",
+        "ATB_OPSRUNNER_KERNEL_CACHE_LOCAL_COUNT=1",
+        "ATB_OPSRUNNER_KERNEL_CACHE_GLOABL_COUNT=5",
+        "ATB_WORKSPACE_MEM_ALLOC_ALG_TYPE=1",
+        "ATB_COMPARE_TILING_EVERY_KERNEL=0",
+        "ATB_SHARE_MEMORY_NAME_SUFFIX=",
+        "ATB_MATMUL_SHUFFLE_K_ENABLE=1",
+        "LCCL_DETERMINISTIC=0",
+        "LCCL_PARALLEL=0",
+        "ATB_CXX_ABI=1",
+        "DEBIAN_FRONTEND=noninteractive",
+        "SOC_VERSION=ascend910_9391",
+        "TASK_QUEUE_ENABLE=1",
+        "OMP_NUM_THREADS=1"
+      ],
+      "Cmd": [
+        "/bin/bash"
+      ],
+      "ArgsEscaped": true,
+      "Image": "",
+      "Volumes": null,
+      "WorkingDir": "/workspace",
+      "Entrypoint": [
+        "/bin/bash",
+        "-c",
+        "    source /usr/local/Ascend/ascend-toolkit/set_env.sh &&     source /usr/local/Ascend/cann-9.2.1/share/info/ascendnpu-ir/bin/set_env.sh &&     source /usr/local/Ascend/nnal/atb/set_env.sh --cxx_abi=${ATB_CXX_ABI:-1}&&     exec \"$@\"",
+        "--"
+      ],
+      "OnBuild": null,
+      "Labels": {
+        "org.opencontainers.image.version": "22.04"
+      },
+      "Annotations": null,
+      "Shell": [
+        "/bin/bash",
+        "-c"
+      ]
+    },
+    "Architecture": "arm64",
+    "Os": "linux",
+    "Size": 23882916028,
+    "VirtualSize": 23882916028,
+    "GraphDriver": {
+      "Data": {
+        "LowerDir": "/home/docker-system/overlay2/3106aade3c59558874e91228e981b69ae6ef475d08784636fd371a7b4c4e9b9b/diff:/home/docker-system/overlay2/50af94727c581ed021e7db44d8ddc1d3bd4ddb5c3f95c70a6938ece596fc143b/diff:/home/docker-system/overlay2/0d442617b76992a5e7ab4b133bccb13d58dd6fa7b07976c794b6a8f153af6740/diff:/home/docker-system/overlay2/d08f26bb70550d2b7987acef0f40d2da72e6fe5eaf76c546860755976747802d/diff:/home/docker-system/overlay2/506986b6d10cbf09f60034be74223462eb69b0fe145a4f882672cdc4d10615b7/diff:/home/docker-system/overlay2/8faedb6fe711e58cc8d99b6a10c686c334e922d5362efe1d53d8e7d04a870fed/diff:/home/docker-system/overlay2/db5393a042bc8de2f51225f244e8330cd286e86c06a3a47615ff8a92688af152/diff:/home/docker-system/overlay2/dd7e51516b2cb33922b53baf284045f2e746ea0cdb51781a06418bf5fca29d96/diff:/home/docker-system/overlay2/c41804a1dd8f9be9d6875764d1a142562659ce32be76ffe28bf81e879806af1a/diff:/home/docker-system/overlay2/c8da74d3df8dd92fc1e60526cfca955f51001aabba63d16c5f9e3c7df32ce93b/diff:/home/docker-system/overlay2/f5c9afa57514d117b5b7b4677f134ec1b392cfe596b246544033172001fc06d0/diff:/home/docker-system/overlay2/9cb179bd8d9ac02239fee3bf8a8257c88fa6c1fa7e006caa0c1300d39d0be2ea/diff:/home/docker-system/overlay2/98ab8e914258a2ca9eb9b5b656f4cc34f741ec565001026a1e7b021ccb612128/diff:/home/docker-system/overlay2/8f7b8d38422054a9ea73377ea14b665d25703002b127907142536091f640a17e/diff:/home/docker-system/overlay2/3c453168e5e4c33cf2bf480af9bba862c8976467e560d362565917de2564e6b6/diff",
+        "MergedDir": "/home/docker-system/overlay2/a0bf0ee48e42c7f63475327c52fbbd04b4482d4fe367f0f212848aee36e036f5/merged",
+        "UpperDir": "/home/docker-system/overlay2/a0bf0ee48e42c7f63475327c52fbbd04b4482d4fe367f0f212848aee36e036f5/diff",
+        "WorkDir": "/home/docker-system/overlay2/a0bf0ee48e42c7f63475327c52fbbd04b4482d4fe367f0f212848aee36e036f5/work"
+      },
+      "Name": "overlay2"
+    },
+    "RootFS": {
+      "Type": "layers",
+      "Layers": [
+        "sha256:244b24abb260690ae90ebdff115f11f95949aba6794a095c369c95b0dffebbea",
+        "sha256:e4f4fcff07a8d20610184333558429f4b4f54aa761df7b515c1364a14a47e7a9",
+        "sha256:e866565f3bfc42a7bfa470f88c4ec7bfb688ed02d4225017d834c47aa405c4a9",
+        "sha256:7db9b33b047daeaf99c1f2c9d447d5ae2f34c11683b4f2b5759f77b2217b797b",
+        "sha256:ba3dd8add20a7eabc529c7902e7fd5e4aad825a9c159f372a4a9f6b535980628",
+        "sha256:73167f49794e1d6f69250369500d58475cd4bb4de362b9fa403b6b8d55db35f2",
+        "sha256:12c1bc0e40d513d235925cec85e30193ed019641b779d7fb565b487179765215",
+        "sha256:def97248df34e5e5e64e55784f3808839fce7808a309606a7eaf795ebf3e395d",
+        "sha256:ac601d17927de006efbd1ac7027b0a67c46aa6dbd3b3809ec2c1227f292615f6",
+        "sha256:f1a0975ed431bc0750f6bac80ad68509ae1926220eaac6451b3fa8c25818c732",
+        "sha256:a9754b6418618c19e478df30fc2efeb57c50c77658f65125bb0b34dd1d242914",
+        "sha256:1e0521fab3e9da740630433e2faf6df735c1cebc9b1b39dd8b67a1758051e00f",
+        "sha256:19733850303aa4722b022188dc79c62156e90daf89b17a2329cd03eaaffae9cb",
+        "sha256:db96393ea16ef0a530e7db1c4d268e5ee1d1c2df09e72b250bc93906b1aad1a9",
+        "sha256:f8813acd20df5d380ebc241408a9bbbbf7d5952650b1696c1cd4132841b4eb3c",
+        "sha256:a02c3d1e737f79961336d6446704ad07a18d310611b56a3a030a45b213ae4aee"
+      ]
+    },
+    "Metadata": {
+      "LastTagTime": "0001-01-01T00:00:00Z"
+    }
+  }
+]
