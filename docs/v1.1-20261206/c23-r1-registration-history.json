@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T01:26:35.224106+08:00",
+  "updated_at": "2026-12-07T01:55:10.629171+08:00",
   "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
   "candidate": "full-c23-r1",
   "public_count": 65,
@@ -374,19 +374,19 @@
     {
       "name": "quant.requant_path",
       "window": "a11",
-      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "quant.rounding_bias",
       "window": "a11",
-      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "matmul.accumulation_range",
       "window": "a13",
-      "status": "FAILED_UNREGISTERED_FULL_RECOLLECTION_PREPARED",
+      "status": "R1_FAILED_UNREGISTERED",
       "qualification_granted": false,
       "reason": [
         "                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
@@ -398,7 +398,7 @@
     {
       "name": "kv.misdirect.cross_block",
       "window": "a13",
-      "status": "FAILED_UNREGISTERED_FULL_RECOLLECTION_PREPARED",
+      "status": "R1_FAILED_UNREGISTERED",
       "qualification_granted": false,
       "reason": [
         "                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
@@ -410,31 +410,31 @@
     {
       "name": "kv.tail_corruption",
       "window": "a11",
-      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "weight.bitflip_sign",
       "window": "a11",
-      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "weight.zero",
       "window": "a11",
-      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "weight.random",
       "window": "a11",
-      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "weight.precision",
       "window": "a11",
-      "status": "FAILED_UNREGISTERED",
+      "status": "R1_FAILED_UNREGISTERED",
       "qualification_granted": false,
       "reason": [
         "    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])",
@@ -444,55 +444,55 @@
     {
       "name": "activation.bitflip_sign",
       "window": "a11",
-      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "activation.bitflip_exponent",
       "window": "a11",
-      "status": "RUNNING",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "activation.zero",
       "window": "a11",
-      "status": "PENDING",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "activation.nan",
       "window": "a11",
-      "status": "PENDING",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "activation.inf",
       "window": "a11",
-      "status": "PENDING",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "activation.random",
       "window": "a11",
-      "status": "PENDING",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "activation.precision",
       "window": "a11",
-      "status": "PENDING",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "kv.bitflip_sign",
       "window": "a11",
-      "status": "PENDING",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
       "name": "kv.zero",
       "window": "a11",
-      "status": "PENDING",
+      "status": "R1_HISTORICAL_REVIEW_PASSED_NOT_MIGRATED",
       "qualification_granted": false
     },
     {
@@ -598,6 +598,20 @@
       "qualification_granted": false
     }
   ],
-  "evidence_collected": 37,
-  "independently_reviewed": 30
+  "evidence_collected": 45,
+  "independently_reviewed": 45,
+  "failed": 3,
+  "not_run": 17,
+  "superseded_by": "full-c23-r2",
+  "superseded_reason": "acceptance-only INT8 NZ weight reference requires a new source identity",
+  "a11_review": {
+    "status": "SURVEY_REVIEW_PASSED_NOT_QUALIFIED",
+    "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a11-historical-review.json",
+    "sha256": "cfd1f57d12b847d96d2f244ab871d7a2751384282a407c47fac85dcbff355dd3",
+    "passed": 15,
+    "failed": 3,
+    "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+    "original_manifest_sha256": "a9d8e00f868638e7d25daa9ebcaf80974484949bd0bad7f097041c3859c509a2",
+    "qualification_granted": false
+  }
 }

@@ -1,85 +1,59 @@
 {
-  "updated_at": "2026-12-07T01:30:26.771681+08:00",
+  "updated_at": "2026-12-07T01:55:35.915040+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "rc1-acceptance-20261206/a11",
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a11",
+    "name": "rc1-acceptance-20261206/a14",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a14",
     "cards": [
       2,
       5
     ],
     "server": "npu-dual",
     "max_seconds": 7200,
-    "state": "C23_L3_RUNNING",
-    "candidate": "full-c23-r1",
-    "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-    "items": 18,
-    "release": "release-cards.sh",
+    "state": "R2_DAILY_RUNNING",
+    "candidate": "full-c23-r2",
+    "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
     "start_receipt": {
-      "pid": 614536,
-      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a11",
-      "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-      "previous_reviews": [
-        {
-          "window": "a09",
-          "review_sha256": "14c387e67934bd0d5cf01557058f8253c8c86a073cbd5e2d2c7a981d4ada112b"
-        },
-        {
-          "window": "a10",
-          "review_sha256": "275583a081764511d420bcde8bbd62e0a8e174f7e20a96c1edda391cd37f0a6c"
-        }
-      ],
-      "started_epoch": 1796575164.0212529,
-      "home_free_bytes": 110619246592
+      "status": "STARTED",
+      "window": "a14",
+      "pid": 888445,
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a14",
+      "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+      "previous_reviews": [],
+      "started_epoch": 1796579628.1363575,
+      "home_free_bytes": 107630399488
     },
-    "window": "a11",
-    "phase": "READY",
+    "window": "a14",
+    "phase": "VLLM_STARTING",
     "live": {
-      "window": "a11",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T17:31:08.061807+00:00",
-      "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-      "mode": "acceptance",
-      "startup_tail": [],
+      "window": "a14",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T17:56:16.993329+00:00",
+      "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+      "mode": "daily",
+      "startup_tail": [
+        "(APIServer pid=1) INFO 12-06 17:55:55 [platform.py:484] Compilation disabled, using eager mode by default",
+        "(APIServer pid=1) INFO 12-06 17:55:55 [platform.py:785] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True",
+        "(APIServer pid=1) INFO 12-06 17:55:55 [compilation.py:329] Enabled custom fusions: norm_quant, act_quant",
+        "(APIServer pid=1) [transformers] The `use_fast` parameter is deprecated and will be removed in a future version. Use `backend=\"torchvision\"` instead of `use_fast=True`, or `backend=\"pil\"` instead of `use_fast=False`."
+      ],
       "current": {
-        "phase": "RUNNING",
-        "item": "activation.zero",
-        "question": 6,
-        "step": "0-4",
-        "active": true,
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
         "reason": null
       },
-      "completed": [
-        "quant.requant_path",
-        "quant.rounding_bias",
-        "kv.tail_corruption",
-        "weight.bitflip_sign",
-        "weight.zero",
-        "weight.random",
-        "activation.bitflip_sign",
-        "activation.bitflip_exponent"
-      ],
-      "failed": {
-        "matmul.accumulation_range": [
-          "                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-          "ValueError: TRACE_TARGET_COVERAGE_INCOMPLETE"
-        ],
-        "kv.misdirect.cross_block": [
-          "                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-          "ValueError: REAL_POSITION_THRESHOLD_NOT_CROSSED"
-        ],
-        "weight.precision": [
-          "    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])",
-          "RuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"inject\", \"name\": \"weight.precision\", \"row\": null}, \"exit_code\": 4, \"ranks\": [{\"ok\": false, \"rank\": 0, \"code\": \"B3_SEMANTIC_NORMALIZED_4_ULP\", \"type\": \"ValueError\", \"audit\": {\"rank\": 0, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 450, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": \"379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17\", \"pending\": 0, \"recovery_required\": false}}, {\"ok\": false, \"rank\": 1, \"code\": \"B3_SEMANTIC_NORMALIZED_4_ULP\", \"type\": \"ValueError\", \"audit\": {\"rank\": 1, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 450, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": \"379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17\", \"pending\": 0, \"recovery_required\": false}}], \"elapsed_seconds\": 8.724152782931924, \"service_healthy\": true, \"state_unchanged\": true, \"scheduler_paused\": false, \"mode\": \"acceptance\", \"public_name\": \"weight.precision\", \"source_metadata\": {\"internal_name\": \"generic.weight.precision\", \"kind\": \"generic\", \"source_rows\": [], \"b2_old_names\": [], \"group\": \"\\u6587\\u672c\", \"internal_names\": [\"generic.weight.precision\"]}}"
-        ]
-      },
-      "total": 18,
-      "elapsed_seconds": 3104.315123319626,
-      "environment_captured": true,
+      "completed": [],
+      "failed": {},
+      "total": 30,
+      "elapsed_seconds": 149.3691098690033,
+      "environment_captured": false,
       "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,
@@ -104,7 +78,7 @@
     {
       "id": "L3",
       "name": "rc1 65公开名 / 67内部配方登记",
-      "status": "R2_FRESH_REGISTRATION_PREPARED",
+      "status": "R2_DAILY_RUNNING",
       "registered": 0,
       "candidate": "full-c23-r1",
       "evidence": "c23-registration-state.json",
@@ -243,7 +217,7 @@
         }
       ],
       "c22_survey_evidence_collected": 40,
-      "independently_reviewed": 30
+      "independently_reviewed": 0
     },
     {
       "id": "V01",
@@ -819,8 +793,8 @@
     }
   },
   "next_window": {
-    "phase": "AFTER_CURRENT_WINDOW_REVIEW",
-    "name": "a12"
+    "name": "a15",
+    "phase": "AFTER_CURRENT_REVIEW"
   },
   "c23_diagnostic_candidate": {
     "name": "full-c23-diag2",
@@ -992,17 +966,17 @@
     },
     "a11": {
       "window": "a11",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T17:31:08.061807+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T17:52:01.039152+00:00",
       "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
       "mode": "acceptance",
       "startup_tail": [],
       "current": {
-        "phase": "RUNNING",
-        "item": "activation.zero",
-        "question": 6,
-        "step": "0-4",
-        "active": true,
+        "phase": "COMPLETED",
+        "item": "kv.zero",
+        "question": 7,
+        "step": "audit",
+        "active": false,
         "reason": null
       },
       "completed": [
@@ -1013,7 +987,14 @@
         "weight.zero",
         "weight.random",
         "activation.bitflip_sign",
-        "activation.bitflip_exponent"
+        "activation.bitflip_exponent",
+        "activation.zero",
+        "activation.nan",
+        "activation.inf",
+        "activation.random",
+        "activation.precision",
+        "kv.bitflip_sign",
+        "kv.zero"
       ],
       "failed": {
         "matmul.accumulation_range": [
@@ -1030,8 +1011,38 @@
         ]
       },
       "total": 18,
-      "elapsed_seconds": 3104.315123319626,
+      "elapsed_seconds": 4396.808391094208,
       "environment_captured": true,
+      "negative_status": null,
+      "cleanup": true,
+      "isolation_removed": true,
+      "error": null
+    },
+    "a14": {
+      "window": "a14",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T17:56:16.993329+00:00",
+      "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+      "mode": "daily",
+      "startup_tail": [
+        "(APIServer pid=1) INFO 12-06 17:55:55 [platform.py:484] Compilation disabled, using eager mode by default",
+        "(APIServer pid=1) INFO 12-06 17:55:55 [platform.py:785] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True",
+        "(APIServer pid=1) INFO 12-06 17:55:55 [compilation.py:329] Enabled custom fusions: norm_quant, act_quant",
+        "(APIServer pid=1) [transformers] The `use_fast` parameter is deprecated and will be removed in a future version. Use `backend=\"torchvision\"` instead of `use_fast=True`, or `backend=\"pil\"` instead of `use_fast=False`."
+      ],
+      "current": {
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
+        "reason": null
+      },
+      "completed": [],
+      "failed": {},
+      "total": 30,
+      "elapsed_seconds": 149.3691098690033,
+      "environment_captured": false,
       "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,

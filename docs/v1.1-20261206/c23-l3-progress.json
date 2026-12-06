@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T01:30:26.771681+08:00",
+  "updated_at": "2026-12-07T01:55:35.915040+08:00",
   "windows": {
     "a09": {
       "window": "a09",
@@ -81,17 +81,17 @@
     },
     "a11": {
       "window": "a11",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T17:31:08.061807+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T17:52:01.039152+00:00",
       "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
       "mode": "acceptance",
       "startup_tail": [],
       "current": {
-        "phase": "RUNNING",
-        "item": "activation.zero",
-        "question": 6,
-        "step": "0-4",
-        "active": true,
+        "phase": "COMPLETED",
+        "item": "kv.zero",
+        "question": 7,
+        "step": "audit",
+        "active": false,
         "reason": null
       },
       "completed": [
@@ -102,7 +102,14 @@
         "weight.zero",
         "weight.random",
         "activation.bitflip_sign",
-        "activation.bitflip_exponent"
+        "activation.bitflip_exponent",
+        "activation.zero",
+        "activation.nan",
+        "activation.inf",
+        "activation.random",
+        "activation.precision",
+        "kv.bitflip_sign",
+        "kv.zero"
       ],
       "failed": {
         "matmul.accumulation_range": [
@@ -119,8 +126,38 @@
         ]
       },
       "total": 18,
-      "elapsed_seconds": 3104.315123319626,
+      "elapsed_seconds": 4396.808391094208,
       "environment_captured": true,
+      "negative_status": null,
+      "cleanup": true,
+      "isolation_removed": true,
+      "error": null
+    },
+    "a14": {
+      "window": "a14",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T17:56:16.993329+00:00",
+      "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+      "mode": "daily",
+      "startup_tail": [
+        "(APIServer pid=1) INFO 12-06 17:55:55 [platform.py:484] Compilation disabled, using eager mode by default",
+        "(APIServer pid=1) INFO 12-06 17:55:55 [platform.py:785] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True",
+        "(APIServer pid=1) INFO 12-06 17:55:55 [compilation.py:329] Enabled custom fusions: norm_quant, act_quant",
+        "(APIServer pid=1) [transformers] The `use_fast` parameter is deprecated and will be removed in a future version. Use `backend=\"torchvision\"` instead of `use_fast=True`, or `backend=\"pil\"` instead of `use_fast=False`."
+      ],
+      "current": {
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
+        "reason": null
+      },
+      "completed": [],
+      "failed": {},
+      "total": 30,
+      "elapsed_seconds": 149.3691098690033,
+      "environment_captured": false,
       "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,
