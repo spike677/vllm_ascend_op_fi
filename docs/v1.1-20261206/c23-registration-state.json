@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T00:38:54.253993+08:00",
+  "updated_at": "2026-12-07T01:11:20.842153+08:00",
   "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
   "candidate": "full-c23-r1",
   "public_count": 65,
@@ -374,49 +374,61 @@
     {
       "name": "quant.requant_path",
       "window": "a11",
-      "status": "PENDING",
+      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
       "qualification_granted": false
     },
     {
       "name": "quant.rounding_bias",
       "window": "a11",
-      "status": "PENDING",
+      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
       "qualification_granted": false
     },
     {
       "name": "matmul.accumulation_range",
-      "window": "a11",
-      "status": "PENDING",
-      "qualification_granted": false
+      "window": "a13",
+      "status": "FAILED_UNREGISTERED_FULL_RECOLLECTION_PREPARED",
+      "qualification_granted": false,
+      "reason": [
+        "                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "ValueError: TRACE_TARGET_COVERAGE_INCOMPLETE"
+      ],
+      "original_failed_window": "a11",
+      "evidence": "c23-a11-tool-failures.json"
     },
     {
       "name": "kv.misdirect.cross_block",
-      "window": "a11",
-      "status": "PENDING",
-      "qualification_granted": false
+      "window": "a13",
+      "status": "FAILED_UNREGISTERED_FULL_RECOLLECTION_PREPARED",
+      "qualification_granted": false,
+      "reason": [
+        "                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "ValueError: REAL_POSITION_THRESHOLD_NOT_CROSSED"
+      ],
+      "original_failed_window": "a11",
+      "evidence": "c23-a11-tool-failures.json"
     },
     {
       "name": "kv.tail_corruption",
       "window": "a11",
-      "status": "PENDING",
+      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
       "qualification_granted": false
     },
     {
       "name": "weight.bitflip_sign",
       "window": "a11",
-      "status": "PENDING",
+      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
       "qualification_granted": false
     },
     {
       "name": "weight.zero",
       "window": "a11",
-      "status": "PENDING",
+      "status": "EVIDENCE_COLLECTED_PENDING_INDEPENDENT_REVIEW",
       "qualification_granted": false
     },
     {
       "name": "weight.random",
       "window": "a11",
-      "status": "PENDING",
+      "status": "RUNNING",
       "qualification_granted": false
     },
     {
@@ -582,6 +594,6 @@
       "qualification_granted": false
     }
   ],
-  "evidence_collected": 30,
+  "evidence_collected": 35,
   "independently_reviewed": 30
 }

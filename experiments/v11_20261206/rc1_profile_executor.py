@@ -46,9 +46,13 @@ class AcceptanceBatch(AcceptanceExecutor,Batch026Executor):
 class AcceptanceLong(AcceptanceExecutor):
     def generate(self,path,label,prompt,tokens,temperature):
         result=super().generate(path,label,prompt,tokens,temperature)
-        actual=json.loads((path/(label+'.json')).read_bytes())['response'].get('usage',{}).get('prompt_tokens')
-        if type(actual) is not int or not 4096<actual<=8192-tokens:raise ValueError('REAL_POSITION_THRESHOLD_NOT_CROSSED')
+        from rc1_long_request import usage
+        usage(json.loads((path/(label+'.json')).read_bytes()))
         return result
+
+    def validate_profile_trace(self,unit,trace):
+        from rc1_long_request import check_cycle
+        write(unit/'long-request-review.json',check_cycle(unit,trace,self.plan['members']))
 
 
 class AcceptanceMixed(AcceptanceVision):
@@ -80,9 +84,12 @@ class AcceptanceMixed(AcceptanceVision):
         from server_executor import Executor
         result=(VisualExecutor.generate if self.profile=='vision' else Executor.generate)(self,path,label,prompt,tokens,temperature)
         if self.profile=='8k':
-            count=json.loads((path/(label+'.json')).read_bytes())['response'].get('usage',{}).get('prompt_tokens')
-            if type(count) is not int or not 4096<count<=8192-tokens:raise ValueError('REAL_POSITION_THRESHOLD_NOT_CROSSED')
+            from rc1_long_request import usage
+            usage(json.loads((path/(label+'.json')).read_bytes()))
         return result
+
+    def validate_profile_trace(self,unit,trace):
+        if self.profile=='8k':AcceptanceLong.validate_profile_trace(self,unit,trace)
 
     def stage(self,path,name,item):
         from server_executor import Executor

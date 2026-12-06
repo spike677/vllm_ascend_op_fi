@@ -108,14 +108,15 @@ def review(window,negative_window,candidate,name):
             original=load(next(cursor));require(original['payload']==payload,'TRACE_PAYLOAD');return original['response']
         proof=extract(enabled,members=members,rpc=rpc,save=lambda *args:None)
         require(next(cursor,None) is None,'EXTRA_TRACE_PAGES')
-        fault_ids=set();effects=[];batch_sets=[]
+        fault_ids=set();effects=[];batch_sets=[];long_request_proofs=[]
         for tokens in (4,8):
             label=str(tokens) if profile=='b8' else '0-'+str(tokens)
             from rc1_profile_review import request as profile_request,batch_frames,expected_inputs
-            options=dict(image_sha256=plan.get('image',{}).get('sha256'))
+            options=dict(image_sha256=plan.get('image',{}).get('sha256'),trace_result=proof)
             base=profile_request(unit/'baseline',label,members,profile,**options)
             fault=profile_request(unit/'fault',label,members,profile,**options)
             off=profile_request(unit/'restored',label,members,profile,**options)
+            if profile=='8k':long_request_proofs.append(dict(tokens=tokens,baseline=base['long_request_proof'],fault=fault['long_request_proof'],restored=off['long_request_proof']))
             expected_inputs(base['request'],profile,questions,index,item.get('prefix',''))
             require(equivalent_requests(base['request'],fault['request']) and equivalent_requests(base['request'],off['request']),'REQUEST_CHANGED')
             require(base['request']['max_tokens']==tokens and base['request']['seed']==42,'REQUEST_RANGE')
@@ -144,7 +145,7 @@ def review(window,negative_window,candidate,name):
                     if semantic is not None:semantic_checks.append(dict(sequence=event['sequence'],**semantic))
             owners.add(value['owner']);ranks.append(dict(rank=rank,boot_id=e['contract']['boot_id'],owner=value['owner'],generation=value['generation'],recipe_sha256=value['recipe_sha256'],targets=actual['targets'],trace=proof['review']['ranks'][rank],semantic_checks=semantic_checks))
         require(audit_zero(response(unit/'audit.json'),members),'AUDIT_NOT_ZERO')
-        cycles.append(dict(question=index,ranks=ranks,effects=effects,batch_proof=batch_proof,inject_seconds=load(unit/'inject.json')['seconds'],clean_seconds=load(unit/'clean.json')['seconds']))
+        cycles.append(dict(question=index,ranks=ranks,effects=effects,batch_proof=batch_proof,long_request_proofs=long_request_proofs,inject_seconds=load(unit/'inject.json')['seconds'],clean_seconds=load(unit/'clean.json')['seconds']))
     require(len(owners)>=2 and changed>0,'OWNERS_OR_EFFECT')
     return dict(schema='dcat.b3.l3.review.v1',status='REVIEW_PASSED',public_name=name,internal_name=internal,
                 source_manifest_sha256=source_sha,model_manifest_sha256=installed['model_artifact_manifest_sha256'],software=installed['software'],

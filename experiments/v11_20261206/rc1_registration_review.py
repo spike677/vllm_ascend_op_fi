@@ -67,14 +67,20 @@ def review_window(window,negative_window,candidate):
     need(plan['mode']=='acceptance' and plan['members']==[0,1],'MODE_OR_GROUP')
     names=[i['name'] for i in plan['items']]
     need(len(names)==len(set(names)) and set(queue['items'])==set(names),'ITEM_SET')
-    need(all(v['status']=='COMPLETE' for v in queue['items'].values()),'ITEM_NOT_COMPLETE')
+    deferred=[];incomplete={n for n,v in queue['items'].items() if v['status']!='COMPLETE'}
+    if incomplete:
+        need(window.name=='a11' and incomplete=={'matmul.accumulation_range','kv.misdirect.cross_block'},'ITEM_NOT_COMPLETE')
+        from rc1_deferred_review import review as review_deferral,review_long
+        deferred=[review_deferral(window),review_long(window)]
     source=sha(candidate/'source-manifest.json')
     env=environment(load(window/'actual-environment.json'),load(window/'installed-identity.json'),load(window/'launch.json'),source)
     result=[]
-    for name in names:result.append(review(window,negative_window,candidate,name))
+    for name in names:
+        if name not in incomplete:result.append(review(window,negative_window,candidate,name))
     return dict(schema='dcat.b3.registration.window-review.v1',status='WINDOW_REVIEW_PASSED',
                 window=str(window),source_manifest_sha256=source,environment=env,deployment=deployment(window),
-                records=result,original_manifest_sha256=sha(window/'SHA256SUMS.json'),qualification_granted=False)
+                records=result,deferred_items=deferred,complete_original_plan=not deferred,
+                original_manifest_sha256=sha(window/'SHA256SUMS.json'),qualification_granted=False)
 
 
 def combine(windows,mapping,daily,source):
@@ -97,6 +103,11 @@ def combine(windows,mapping,daily,source):
             records[name]=record
     need(len(records)==65 and set(records)=={r['public_name'] for r in mapping['records']},'PUBLIC_COVERAGE')
     need({r['name'] for r in daily['records']}<=set(records),'DAILY_PUBLIC_NAMES')
+    deferred_resolution=[]
+    for window in windows:
+        for deferred in window.get('deferred_items',[]):
+            from rc1_deferred_review import replacement
+            deferred_resolution.append(replacement(deferred,records[deferred['public_name']]))
     entries=[]
     for m in mapping['records']:
         r=records[m['public_name']]
@@ -109,7 +120,7 @@ def combine(windows,mapping,daily,source):
                 source_manifest_sha256=source,environment=reference['environment'],deployment=reference['deployment'],
                 entries=entries,public_count=65,internal_count=67,daily_review_sha256=digest(daily),
                 windows=[dict(window=w['window'],review_sha256=digest(w),original_manifest_sha256=w['original_manifest_sha256']) for w in windows],
-                qualification_granted=False,remaining=['reviewer registration decision'])
+                deferred_resolution=deferred_resolution,qualification_granted=False,remaining=['reviewer registration decision'])
 
 
 if __name__=='__main__':

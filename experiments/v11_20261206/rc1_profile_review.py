@@ -22,13 +22,13 @@ def expected_inputs(request,profile,questions,index,prefix=''):
     require(request.get('prompt')==expected,'QUESTION_CHANGED')
 
 
-def request(path,label,members,profile,*,image_sha256=None):
+def request(path,label,members,profile,*,image_sha256=None,trace_result=None):
     from rc1_l3_review import load,response,rows,request_proof
     if profile not in ('vision','b8'):
         result=request_proof(path,label,members)
         if profile=='8k':
-            count=load(path/(label+'.json'))['response'].get('usage',{}).get('prompt_tokens')
-            require(type(count) is int and 4096<count<=8192-result['request']['max_tokens'],'POSITION_THRESHOLD')
+            from rc1_long_request import prove
+            result['long_request_proof']=prove(load(path/(label+'.json')),load(path.parent/'baseline'/(label+'.json')),trace_result,members)
         result['request_count']=1
         return result
     doc=load(path/(label+'.json'));req=doc['request'];reply=doc['response']

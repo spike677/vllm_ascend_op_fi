@@ -18,6 +18,8 @@ from rc1_acceptance_review import suite_review,audit_zero,shown_targets
 
 
 class AcceptanceExecutor(Executor):
+    def validate_profile_trace(self,unit,trace):pass
+
     def cycle_questions(self,questions):
         return [[question] for question in questions]
 
@@ -77,6 +79,7 @@ class AcceptanceExecutor(Executor):
                 rpc=lambda action,payload:self.control_call(trace,'page-'+str(len(list(trace.glob('raw-*.json')))),action,payload),
                 save=lambda i,payload,response:write(trace/('raw-'+str(i)+'.json'),dict(payload=payload,response=response)))
             write(trace/'review.json',{k:v for k,v in result.items() if k!='pages'})
+            self.validate_profile_trace(unit,result)
             coverage={}
             for rank,proof in result['review']['ranks'].items():
                 sites=proof['sites']

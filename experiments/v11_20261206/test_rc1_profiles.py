@@ -67,7 +67,7 @@ class ProfileAcceptanceTests(unittest.TestCase):
             p=Path(tmp)
             for count,valid in [(4096,False),(4097,True),(8188,True),(8189,False)]:
                 def generated(*args):
-                    (p/'req.json').write_text(json.dumps(dict(response=dict(usage=dict(prompt_tokens=count)))))
+                    (p/'req.json').write_text(json.dumps(dict(request=dict(max_tokens=4),response=dict(usage=dict(prompt_tokens=count)))))
                     return {'hashes':[]}
                 with patch.object(Executor,'generate',side_effect=generated):
                     if valid:x.generate(p,'req','x'*100000,4,0)

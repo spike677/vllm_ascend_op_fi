@@ -25,3 +25,12 @@ c22 摸底已结束：65 项中 40 项采集并独立复核通过、25 项失败
 NaN 检查现已从假设转为实际输入复放：8 份首次失败样本的 uint8 上传和 clone 保持位模式，固定 NPU 栈既有 where 链会把部分 NaN 位模式变成 0x7fff；同链复放的完整 SHA 与现场一致。修复只使独立参考遵循该计算链；不能把任意 NaN 判等，实际写入和恢复继续严格比较完整字节。LM-head 与通信的实际输入校准一并完成，共 12/12；详见 rc1.1 分支 docs/b3-rc11-20261206/actual-failure-analysis.md。
 
 c23 候选 full-c23-r1（34f482ba，源码清单 dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78）CPU/无设备检查 189/189 通过，a06/a08 的 30 项日常基线、故障和恢复完整 logits 全部逐位一致。全部 65 项 L3 正在同一身份上重新执行，进度以 execution-state.json 为准；通过后才生成登记、发布 rc1.1，且不切 LATEST。V4 三路径契约和现场观测单已交付文档，V4 注入仍等待现场证据，不进入 c23。
+
+## c23 a11 两项工具问题与 a13 完整重采
+
+产品候选 full-c23-r1 不变，源码清单 dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78。
+
+- matmul.accumulation_range：统一实例含视觉塔，show 为每 rank 231 个目标，纯文本仅执行 176 个语言目标，55 个 visual 目标未运行。原 q0 的 applied=consumed=restored=2112，failed=0，标准 clean 和双 rank 审计通过。失败不计资格。a13 改用原 SHA 的图片及原 8 题 4/8 token，完整覆盖 231 目标，不排除目标、不改产品。
+- kv.misdirect.cross_block：q2 非有限值回包缺 usage，工具误报长请求未跨阈值。同题基线实际为 4670 token；同请求双 rank KV 原件 page=[7,6,5,1]、block=1536、source_slot=1597..1600，证明逻辑位置 4669..4672。每 rank applied=consumed=restored=256、failed=0；审计归零。工具仅对已经证明归因的非有限值回包使用“配对实际 usage + 同请求 KV 页位置”复核长度，未知来源/错题/缺 rank/未恢复仍拒绝。a13 完整重跑原 8 题 4/8 token，不把 q0/q1 或失败 q2 拼作通过。
+- a11 保留两份失败和继续决定，剩余项照常运行。卡序 a11 → a12 → a13。独立审查 r4 保留两项未登记状态；最终合并必须有 a13 同候选的完整新记录，仍须精确覆盖 65 个公开名、67 内部配方。
+- c22→c23 日常 30/30 逐位对照、产品 CPU 189 项和源码身份不因工具变动失效。最终发行附七份原件档案 a06/a08/a09/a10/a11/a12/a13。正式登记和 rc1.1 发布须等最后复核通过；LATEST 不切换。
