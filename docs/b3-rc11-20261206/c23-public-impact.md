@@ -1,6 +1,6 @@
 # c23 逐公开项的影响与重测范围
 
-候选源码清单 `dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78`。65 个公开名 / 67 内部配方映射见同名 JSON，含每个内部配方参数、SHA 和视觉合并依据。
+候选源码清单 `0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c`。65 个公开名 / 67 内部配方映射见同名 JSON，含每个内部配方参数、SHA 和视觉合并依据。
 
 公开名称、配方参数、原语、Native、底层写入与恢复没有变化。共同 runtime 文件变化限验收分支，日常执行结构逐函数核对见 draft-byte-proof.json。表中“文件有验收改动”不能解释成日常数学改变：其调用仅在 acceptance 模式进入。相反，仅文件字节相同也不能单独证明运行结果，所有 65 项仍在 c23 重新跑 L3。
 
@@ -73,3 +73,5 @@
 |logits.nan|runtime.py、generic.py|文件有验收改动；日常结构相同|结构/字节证明|本轮重跑|
 |logits.inf|runtime.py、generic.py|文件有验收改动；日常结构相同|结构/字节证明|本轮重跑|
 |logits.random|runtime.py、generic.py|文件有验收改动；日常结构相同|结构/字节证明|本轮重跑|
+
+最终候选已改为 full-c23-r2；此前 r1 日常和 L3 原件只作历史记录。30 项日常对照在 a14 重跑，65 项 L3 在 a15–a18 重新采集。weight.precision 的参考新增私有 ND 转换，原参数和日常公式不变。
