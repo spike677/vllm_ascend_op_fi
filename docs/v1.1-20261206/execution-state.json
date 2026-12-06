@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T22:28:12.589295+08:00",
+  "updated_at": "2026-12-06T22:36:46.722659+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -21,17 +21,17 @@
     "release": "release-cards.sh",
     "live": {
       "phase": "READY",
-      "heartbeat": "2026-12-06T14:28:50.602935+00:00",
+      "heartbeat": "2026-12-06T14:37:25.856055+00:00",
       "current": {
         "phase": "RUNNING",
-        "item": "kv.bitflip_exponent",
+        "item": "vision.operand_quant",
         "question": null,
-        "step": "5-4",
+        "step": "visual-request",
         "active": true
       },
       "stage_files": {
         "baseline": 16,
-        "fault": 10,
+        "fault": 15,
         "restored": 0
       },
       "completed": [
@@ -44,10 +44,15 @@
         "kv.misdirect.cross_block",
         "weight.precision",
         "activation.precision",
-        "kv.bitflip_sign"
+        "kv.bitflip_sign",
+        "kv.bitflip_exponent",
+        "kv.zero",
+        "kv.nan",
+        "kv.random",
+        "kv.precision"
       ],
       "failed": {},
-      "elapsed_seconds": 1538.7676815986633,
+      "elapsed_seconds": 2052.8355107307434,
       "cleanup": null,
       "isolation_removed": null,
       "error": null
@@ -849,17 +854,17 @@
     "build": "c23-r1-build.json"
   },
   "c23_daily_comparison": {
-    "updated_at": "2026-12-06T22:28:12.589295+08:00",
+    "updated_at": "2026-12-06T22:36:46.722659+08:00",
     "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-    "collected": 10,
+    "collected": 15,
     "total": 30,
-    "preliminary_matches": 10,
+    "preliminary_matches": 15,
     "formal_review": "PENDING_SEALED_WINDOW",
     "current": {
       "phase": "RUNNING",
-      "item": "kv.bitflip_exponent",
+      "item": "vision.operand_quant",
       "question": null,
-      "step": "5-4",
+      "step": "visual-request",
       "active": true
     },
     "qualification_granted": false
