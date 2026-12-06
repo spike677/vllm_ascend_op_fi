@@ -1,0 +1,157 @@
+{
+  "status": "WINDOW_REVIEW_PASSED",
+  "window": "a09",
+  "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a09-registration-review.json",
+  "sha256": "14c387e67934bd0d5cf01557058f8253c8c86a073cbd5e2d2c7a981d4ada112b",
+  "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+  "identity": {
+    "identity": {
+      "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+      "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+      "hardware": "Ascend 910B4",
+      "driver": {
+        "sha256": "4a5c25e112d6ccaaa07de36a7880291103c4c937fb223eba2159d64145065b2a",
+        "text": "Version=25.5.0.b060\nascendhal_version=7.35.23\naicpu_version=1.0\ntdt_version=1.0\nlog_version=1.0\nprof_version=2.0\ndvppkernels_version=1.1\ntsfw_version=1.0\nInnerversion=V100R001C23SPC003B219\ncompatible_version=[V100R001C19],[V100R001C20],[V100R001C21],[V100R001C22],[V100R001C23]\ncompatible_version_fw=[7.0.0,8.9.9]\npackage_version=25.5.0.b060\n"
+      },
+      "firmware_file": {
+        "sha256": "a751313248e41f0169cc5e7a41562f3a2b2af2bf89d65c44e6007314d5070ad6",
+        "text": "Version=7.8.0.5.201\nfirmware_version=1.0\npackage_version=25.5.0.b060\ncompatible_version_drv=[23.0.0,23.0.0.],[24.0,24.0.],[24.1,24.1.],[25.0,25.5.]\n"
+      },
+      "boards": [
+        {
+          "NPU ID": "2",
+          "Chip Type": "Ascend",
+          "Chip Name": "910B4",
+          "Chip Version": "V1",
+          "Board ID": "0x11",
+          "Firmware Version": "7.8.0.5.201"
+        },
+        {
+          "NPU ID": "5",
+          "Chip Type": "Ascend",
+          "Chip Name": "910B4",
+          "Chip Version": "V1",
+          "Board ID": "0x11",
+          "Firmware Version": "7.8.0.5.201"
+        }
+      ],
+      "physical_devices": [
+        "/dev/davinci2",
+        "/dev/davinci5"
+      ],
+      "tp_members": [
+        0,
+        1
+      ],
+      "native": {
+        "NATIVE": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+        "HCCL": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17"
+      },
+      "cann_mapped_files": {
+        "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libruntime.so": "7bc2b610dff552df2f114c95701156b4aba43ffcba24e06e3c249e1cf57bbc21",
+        "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so": "123d67c313f743e5d6f2e856f40c24d5edac376975cf0a7a1019e079b4171480"
+      },
+      "model_manifest_sha256": "57adeec8e8be9b18ac5bff1374479a28e925a2d5e91e2424fa2c58c2ff62eed5",
+      "software": {
+        "torch": "2.10.0+cpu",
+        "torch-npu": "2.10.0.post4",
+        "vllm": "0.26.0+empty",
+        "vllm-ascend": "0.26.0rc1",
+        "transformers": "5.14.1"
+      },
+      "python": "3.12.13 (main, Aug  3 2026, 03:44:26) [GCC 11.4.0]",
+      "platform": "Linux-4.19.90-2112.8.0.0131.oe1.aarch64-aarch64-with-glibc2.35"
+    },
+    "identity_sha256": "413c916ed3d2ff6604d78d183923b5de11e4a238313fa947f121d6387c6d52fb",
+    "qualification_granted": false
+  },
+  "items": 12,
+  "review_seconds": 46.33836792642251,
+  "qualification_granted": false,
+  "records": [
+    {
+      "name": "lm_head.accumulation_precision",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 16,
+      "total_requests": 16
+    },
+    {
+      "name": "kv.bitflip_exponent",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 16,
+      "total_requests": 16
+    },
+    {
+      "name": "kv.nan",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 16,
+      "total_requests": 16
+    },
+    {
+      "name": "kv.misdirect.in_block",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 16,
+      "total_requests": 16
+    },
+    {
+      "name": "comm.allreduce_quant.entry",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 16,
+      "total_requests": 16
+    },
+    {
+      "name": "attention.destination_misdirect",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 16,
+      "total_requests": 16
+    },
+    {
+      "name": "weight.scale_corruption",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 16,
+      "total_requests": 16
+    },
+    {
+      "name": "quant.batch_scale_crowding",
+      "status": "REVIEW_PASSED",
+      "owners": 2,
+      "changed_request_sets": 4,
+      "total_requests": 32
+    },
+    {
+      "name": "kv.key_quant.int4.token_post",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 10,
+      "total_requests": 16
+    },
+    {
+      "name": "quant.saturation",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 16,
+      "total_requests": 16
+    },
+    {
+      "name": "vision.operand_quant",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 12,
+      "total_requests": 16
+    },
+    {
+      "name": "kv.key_quant.fp8_coarse.token_pre",
+      "status": "REVIEW_PASSED",
+      "owners": 8,
+      "changed_request_sets": 10,
+      "total_requests": 16
+    }
+  ]
+}

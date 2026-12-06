@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-06T23:38:38.338951+08:00",
+  "updated_at": "2026-12-06T23:45:57.185779+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "rc1-acceptance-20261206/a09",
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a09",
+    "name": "rc1-acceptance-20261206/a10",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a10",
     "cards": [
       2,
       5
@@ -17,47 +17,47 @@
     "state": "C23_L3_RUNNING",
     "candidate": "full-c23-r1",
     "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-    "items": 12,
+    "items": 18,
     "release": "release-cards.sh",
     "start_receipt": {
-      "pid": 139291,
-      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a09",
+      "pid": 348460,
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a10",
       "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-      "daily_review_sha256": "3e31d32cdfa08aada710034057ed16ccedd8f560c94e44869453c5c38cb3146e",
-      "started_epoch": 1796569357.273099,
-      "home_free_bytes": 113948016640
+      "previous_reviews": [
+        {
+          "window": "a09",
+          "review_sha256": "14c387e67934bd0d5cf01557058f8253c8c86a073cbd5e2d2c7a981d4ada112b"
+        }
+      ],
+      "started_epoch": 1796571901.2726033,
+      "home_free_bytes": 112651362304
     },
-    "window": "a09",
-    "phase": "READY",
+    "window": "a10",
+    "phase": "VLLM_STARTING",
     "live": {
-      "window": "a09",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T15:39:05.336653+00:00",
-      "startup_tail": [],
+      "window": "a10",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T15:46:37.335053+00:00",
+      "startup_tail": [
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:345]   █▄█▀ █     █     █     █  model   /model",
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:345]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀",
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:345] ",
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 18962, 'model': '/model', 'trust_remote_code': True, 'dtype': 'bfloat16', 'seed': 42, 'max_model_len': 8192, 'quantization': 'ascend', 'enforce_eager': True, 'served_model_name': ['acceptance'], 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 2, 'worker_extension_cls': 'demoncat.runtime.vllm_ascend.worker_extension.b3_extension.B3Extension', 'block_size': 128, 'gpu_memory_utilization': 0.8, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_cache_gb': 0.0, 'max_num_batched_tokens': 8192, 'max_num_seqs': 8, 'enable_chunked_prefill': True, 'async_scheduling': False}"
+      ],
       "current": {
-        "phase": "RUNNING",
-        "item": "quant.saturation",
-        "question": 7,
-        "step": "page-3",
-        "active": false,
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
         "reason": null
       },
-      "completed": [
-        "lm_head.accumulation_precision",
-        "kv.bitflip_exponent",
-        "kv.nan",
-        "kv.misdirect.in_block",
-        "comm.allreduce_quant.entry",
-        "attention.destination_misdirect",
-        "weight.scale_corruption",
-        "quant.batch_scale_crowding",
-        "kv.key_quant.int4.token_post"
-      ],
+      "completed": [],
       "failed": {},
-      "total": 12,
-      "elapsed_seconds": 2189.368386030197,
-      "environment_captured": true,
-      "negative_status": "PASSED",
+      "total": 18,
+      "elapsed_seconds": 97.39601969718933,
+      "environment_captured": false,
+      "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null
@@ -85,7 +85,7 @@
       "registered": 0,
       "candidate": "full-c23-r1",
       "evidence": "c23-registration-state.json",
-      "evidence_collected": 9,
+      "evidence_collected": 12,
       "c22_reviewed": 40,
       "final_registration_candidate": "c23",
       "c22_records_migrated": false,
@@ -219,7 +219,8 @@
           "state": "FAILED_UNREGISTERED"
         }
       ],
-      "c22_survey_evidence_collected": 40
+      "c22_survey_evidence_collected": 40,
+      "independently_reviewed": 12
     },
     {
       "id": "V01",
@@ -783,8 +784,8 @@
     "estimate_note": "粗估，未通过项修复可能继续延长。c22补采与c23打包/无设备检查并行；卡上串行。最乐观约5小时后才能轮到v1.1 A2，不是承诺或截止时间。"
   },
   "next_window": {
-    "phase": "AFTER_DIAGNOSIS_AND_FIXES",
-    "purpose": "final c23 daily comparison then all65 L3"
+    "phase": "AFTER_CURRENT_WINDOW_REVIEW",
+    "name": "a11"
   },
   "c23_diagnostic_candidate": {
     "name": "full-c23-diag2",
@@ -878,14 +879,14 @@
   "c23_l3_windows": {
     "a09": {
       "window": "a09",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T15:39:05.336653+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T15:43:20.119150+00:00",
       "startup_tail": [],
       "current": {
-        "phase": "RUNNING",
-        "item": "quant.saturation",
+        "phase": "COMPLETED",
+        "item": "kv.key_quant.fp8_coarse.token_pre",
         "question": 7,
-        "step": "page-3",
+        "step": "audit",
         "active": false,
         "reason": null
       },
@@ -898,13 +899,44 @@
         "attention.destination_misdirect",
         "weight.scale_corruption",
         "quant.batch_scale_crowding",
-        "kv.key_quant.int4.token_post"
+        "kv.key_quant.int4.token_post",
+        "quant.saturation",
+        "vision.operand_quant",
+        "kv.key_quant.fp8_coarse.token_pre"
       ],
       "failed": {},
       "total": 12,
-      "elapsed_seconds": 2189.368386030197,
+      "elapsed_seconds": 2453.4116094112396,
       "environment_captured": true,
       "negative_status": "PASSED",
+      "cleanup": true,
+      "isolation_removed": true,
+      "error": null
+    },
+    "a10": {
+      "window": "a10",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T15:46:37.335053+00:00",
+      "startup_tail": [
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:345]   █▄█▀ █     █     █     █  model   /model",
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:345]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀",
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:345] ",
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 18962, 'model': '/model', 'trust_remote_code': True, 'dtype': 'bfloat16', 'seed': 42, 'max_model_len': 8192, 'quantization': 'ascend', 'enforce_eager': True, 'served_model_name': ['acceptance'], 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 2, 'worker_extension_cls': 'demoncat.runtime.vllm_ascend.worker_extension.b3_extension.B3Extension', 'block_size': 128, 'gpu_memory_utilization': 0.8, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_cache_gb': 0.0, 'max_num_batched_tokens': 8192, 'max_num_seqs': 8, 'enable_chunked_prefill': True, 'async_scheduling': False}"
+      ],
+      "current": {
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
+        "reason": null
+      },
+      "completed": [],
+      "failed": {},
+      "total": 18,
+      "elapsed_seconds": 97.39601969718933,
+      "environment_captured": false,
+      "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null
@@ -946,5 +978,164 @@
     ],
     "cards_allocated": false,
     "correction": "retain original inactive HCCL preload required by readonly_hccl; no arm or injection endpoint"
+  },
+  "c23_independent_reviews": {
+    "a09": {
+      "status": "WINDOW_REVIEW_PASSED",
+      "window": "a09",
+      "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a09-registration-review.json",
+      "sha256": "14c387e67934bd0d5cf01557058f8253c8c86a073cbd5e2d2c7a981d4ada112b",
+      "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+      "identity": {
+        "identity": {
+          "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+          "image": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+          "hardware": "Ascend 910B4",
+          "driver": {
+            "sha256": "4a5c25e112d6ccaaa07de36a7880291103c4c937fb223eba2159d64145065b2a",
+            "text": "Version=25.5.0.b060\nascendhal_version=7.35.23\naicpu_version=1.0\ntdt_version=1.0\nlog_version=1.0\nprof_version=2.0\ndvppkernels_version=1.1\ntsfw_version=1.0\nInnerversion=V100R001C23SPC003B219\ncompatible_version=[V100R001C19],[V100R001C20],[V100R001C21],[V100R001C22],[V100R001C23]\ncompatible_version_fw=[7.0.0,8.9.9]\npackage_version=25.5.0.b060\n"
+          },
+          "firmware_file": {
+            "sha256": "a751313248e41f0169cc5e7a41562f3a2b2af2bf89d65c44e6007314d5070ad6",
+            "text": "Version=7.8.0.5.201\nfirmware_version=1.0\npackage_version=25.5.0.b060\ncompatible_version_drv=[23.0.0,23.0.0.],[24.0,24.0.],[24.1,24.1.],[25.0,25.5.]\n"
+          },
+          "boards": [
+            {
+              "NPU ID": "2",
+              "Chip Type": "Ascend",
+              "Chip Name": "910B4",
+              "Chip Version": "V1",
+              "Board ID": "0x11",
+              "Firmware Version": "7.8.0.5.201"
+            },
+            {
+              "NPU ID": "5",
+              "Chip Type": "Ascend",
+              "Chip Name": "910B4",
+              "Chip Version": "V1",
+              "Board ID": "0x11",
+              "Firmware Version": "7.8.0.5.201"
+            }
+          ],
+          "physical_devices": [
+            "/dev/davinci2",
+            "/dev/davinci5"
+          ],
+          "tp_members": [
+            0,
+            1
+          ],
+          "native": {
+            "NATIVE": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "HCCL": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17"
+          },
+          "cann_mapped_files": {
+            "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libruntime.so": "7bc2b610dff552df2f114c95701156b4aba43ffcba24e06e3c249e1cf57bbc21",
+            "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so": "123d67c313f743e5d6f2e856f40c24d5edac376975cf0a7a1019e079b4171480"
+          },
+          "model_manifest_sha256": "57adeec8e8be9b18ac5bff1374479a28e925a2d5e91e2424fa2c58c2ff62eed5",
+          "software": {
+            "torch": "2.10.0+cpu",
+            "torch-npu": "2.10.0.post4",
+            "vllm": "0.26.0+empty",
+            "vllm-ascend": "0.26.0rc1",
+            "transformers": "5.14.1"
+          },
+          "python": "3.12.13 (main, Aug  3 2026, 03:44:26) [GCC 11.4.0]",
+          "platform": "Linux-4.19.90-2112.8.0.0131.oe1.aarch64-aarch64-with-glibc2.35"
+        },
+        "identity_sha256": "413c916ed3d2ff6604d78d183923b5de11e4a238313fa947f121d6387c6d52fb",
+        "qualification_granted": false
+      },
+      "items": 12,
+      "review_seconds": 46.33836792642251,
+      "qualification_granted": false,
+      "records": [
+        {
+          "name": "lm_head.accumulation_precision",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "kv.bitflip_exponent",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "kv.nan",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "kv.misdirect.in_block",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "comm.allreduce_quant.entry",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "attention.destination_misdirect",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "weight.scale_corruption",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "quant.batch_scale_crowding",
+          "status": "REVIEW_PASSED",
+          "owners": 2,
+          "changed_request_sets": 4,
+          "total_requests": 32
+        },
+        {
+          "name": "kv.key_quant.int4.token_post",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 10,
+          "total_requests": 16
+        },
+        {
+          "name": "quant.saturation",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 16,
+          "total_requests": 16
+        },
+        {
+          "name": "vision.operand_quant",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 12,
+          "total_requests": 16
+        },
+        {
+          "name": "kv.key_quant.fp8_coarse.token_pre",
+          "status": "REVIEW_PASSED",
+          "owners": 8,
+          "changed_request_sets": 10,
+          "total_requests": 16
+        }
+      ]
+    }
   }
 }

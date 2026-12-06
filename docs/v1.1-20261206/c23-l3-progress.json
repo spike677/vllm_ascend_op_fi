@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-06T23:38:25.175357+08:00",
+  "updated_at": "2026-12-06T23:45:57.185779+08:00",
   "windows": {
     "a09": {
       "window": "a09",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T15:39:05.336653+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T15:43:20.119150+00:00",
       "startup_tail": [],
       "current": {
-        "phase": "RUNNING",
-        "item": "quant.saturation",
+        "phase": "COMPLETED",
+        "item": "kv.key_quant.fp8_coarse.token_pre",
         "question": 7,
-        "step": "page-3",
+        "step": "audit",
         "active": false,
         "reason": null
       },
@@ -23,13 +23,44 @@
         "attention.destination_misdirect",
         "weight.scale_corruption",
         "quant.batch_scale_crowding",
-        "kv.key_quant.int4.token_post"
+        "kv.key_quant.int4.token_post",
+        "quant.saturation",
+        "vision.operand_quant",
+        "kv.key_quant.fp8_coarse.token_pre"
       ],
       "failed": {},
       "total": 12,
-      "elapsed_seconds": 2189.368386030197,
+      "elapsed_seconds": 2453.4116094112396,
       "environment_captured": true,
       "negative_status": "PASSED",
+      "cleanup": true,
+      "isolation_removed": true,
+      "error": null
+    },
+    "a10": {
+      "window": "a10",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-06T15:46:37.335053+00:00",
+      "startup_tail": [
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:345]   █▄█▀ █     █     █     █  model   /model",
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:345]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀",
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:345] ",
+        "(APIServer pid=1) INFO 12-06 15:46:32 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 18962, 'model': '/model', 'trust_remote_code': True, 'dtype': 'bfloat16', 'seed': 42, 'max_model_len': 8192, 'quantization': 'ascend', 'enforce_eager': True, 'served_model_name': ['acceptance'], 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 2, 'worker_extension_cls': 'demoncat.runtime.vllm_ascend.worker_extension.b3_extension.B3Extension', 'block_size': 128, 'gpu_memory_utilization': 0.8, 'enable_prefix_caching': False, 'limit_mm_per_prompt': {'image': 1, 'video': 0}, 'mm_processor_cache_gb': 0.0, 'max_num_batched_tokens': 8192, 'max_num_seqs': 8, 'enable_chunked_prefill': True, 'async_scheduling': False}"
+      ],
+      "current": {
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
+        "reason": null
+      },
+      "completed": [],
+      "failed": {},
+      "total": 18,
+      "elapsed_seconds": 97.39601969718933,
+      "environment_captured": false,
+      "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null
