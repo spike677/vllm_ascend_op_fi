@@ -1,6 +1,6 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-06T21:03:01.186983+08:00。当前窗口：rc1-acceptance-20261206/a06。
+更新时间：2026-12-06T21:09:45.640387+08:00。当前窗口：rc1-acceptance-20261206/a06。
 
 |任务|状态|依据|
 |---|---|---|
@@ -25,6 +25,8 @@
 
 
 
+
+
 <!-- a06-progress -->
-a06 c22日常补采：15/30，通过项 quant.activation_requant, lm_head.accumulation_precision, weight.scale_corruption, quant.requant_path, quant.rounding_bias, kv.misdirect.in_block, kv.misdirect.cross_block, weight.precision, activation.precision, kv.bitflip_sign, kv.bitflip_exponent, kv.zero, kv.nan, kv.random, kv.precision；当前 vision.operand_quant / visual-request。失败 0。c23 a07 已准备，候选 full-c23-diag2 (0800f6c0)，不占卡。
+a06 c22日常补采：20/30，通过项 quant.activation_requant, lm_head.accumulation_precision, weight.scale_corruption, quant.requant_path, quant.rounding_bias, kv.misdirect.in_block, kv.misdirect.cross_block, weight.precision, activation.precision, kv.bitflip_sign, kv.bitflip_exponent, kv.zero, kv.nan, kv.random, kv.precision, vision.operand_quant, vision.input_quant, quant.batch_scale_crowding, kv.key_quant.int4.head_post, kv.key_quant.fp8_coarse.token_post；当前 kv.key_quant.fp8_coarse.head_post / 2-8。失败 0。c23 a07 已准备，候选 full-c23-diag2 (0800f6c0)，不占卡。
 <!-- /a06-progress -->
