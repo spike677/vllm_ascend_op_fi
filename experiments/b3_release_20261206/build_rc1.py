@@ -29,6 +29,9 @@ def build(candidate,stage,release_dir):
         assert record['closed']['phase']=='WINDOW_CLOSED' and record['closed']['isolation_removed']
         file=stage/'originals'/Path(record['path']).name
         assert sha(file.read_bytes())==record['sha256']
+        recheck=json.loads((docs/(c+'-originals-recheck.json')).read_bytes())
+        assert recheck['status']=='PASSED' and recheck['archive_sha256']==record['sha256'] and recheck['checkpoint_file_hashes_verified']>0
+        shutil.copyfile(docs/(c+'-originals-recheck.json'),stage/'checks'/(c+'-originals-recheck.json'))
         archives[window]=tarfile.open(file)
     def raw(window,path):return archives[window].extractfile(window+'/'+path).read()
     def doc(window,path):return json.loads(raw(window,path))
@@ -44,6 +47,7 @@ def build(candidate,stage,release_dir):
         strict=json.loads((docs/'c22-row26-release-review.json').read_bytes())
         assert strict['status']=='PASSED' and strict['source_manifest_sha256']==source and all(strict['checks'].values())
         shutil.copyfile(docs/'c22-row26-release-review.json',stage/'checks/row26-release-review.json')
+        shutil.copyfile(docs/'c22-results.md',stage/'docs/c22-results.md')
         extra=doc('w21','daily-selected-plan.json');assert len(extra['items'])==3
         assert {i['internal_name'] for i in extra['items']}=={'b3.row26.attention_destination','b3.row20.input_buffer_swap','b3.row41.kv_tail_corruption'}
         entries.update({i['name']:(i,'w21',extra) for i in extra['items']})

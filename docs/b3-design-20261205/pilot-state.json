@@ -1,5 +1,5 @@
 {
-  "stage": "C21_DAILY55",
+  "stage": "RC1_FROZEN_PENDING_PUSH",
   "authority_attachment": "6950102b-86dd-4df5-88fd-637f8dc9c95e",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -9,21 +9,23 @@
     14,
     23
   ],
-  "cpu_tests": 157,
+  "cpu_tests": 159,
   "a2_completed": false,
-  "card_release_confirmed": false,
+  "card_release_confirmed": true,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20",
-    "phase": "READY",
-    "queue_phase": "RUNNING",
-    "current_item": "kv.misdirect.in_block",
-    "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d"
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w21",
+    "phase": "WINDOW_CLOSED",
+    "queue_phase": "COMPLETED",
+    "current_item": null,
+    "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+    "isolation_removed": true,
+    "ended_utc": "2026-12-06T03:46:19.954269+00:00"
   },
   "published": false,
-  "updated_utc": "2026-12-06T03:27:23.602022+00:00",
-  "no_device": "C21_PASSED",
-  "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+  "updated_utc": "2026-12-06T03:48:55.518581+00:00",
+  "no_device": "C22_PASSED",
+  "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
   "remote_upload_authorized": true,
   "startup_attempts": [
     {
@@ -56,7 +58,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "c21 logits三项+20/12；55项日常；c22第26行完整/日常及20/41补跑；按证据冻结c22或c21",
+  "next_step": "提交并推送文本rc1；随后等待负责人安排截图，其他profile和登记按后续通知继续",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -132,7 +134,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 2.0056531853042543,
@@ -149,9 +151,10 @@
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
         "a2-w13-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F01",
       "acceptance_development": {
         "proof_adapter": true,
@@ -185,6 +188,26 @@
         "baseline_tokens_per_second": 3.6532905945188747,
         "fault_tokens_per_second": 2.2027858353767007,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "weight.requant_bias",
+        "internal_name": "b3.row2.weight_requant",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-weight.requant_bias.json",
+        "review_sha256": "84b5a900e36c41c46ae0d022ab06c5f6640f1e98fed3682061c411fe9d1298da",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/weight_requant_bias",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -196,7 +219,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 1.4614780438132584,
@@ -209,9 +232,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F02",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row2_weight_bit_corruption/review.json": {
@@ -245,6 +269,26 @@
         "baseline_tokens_per_second": 3.74490245609179,
         "fault_tokens_per_second": 2.184200641970919,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "weight.sign_corruption",
+        "internal_name": "b3.row2.weight_bit_corruption",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-weight.sign_corruption.json",
+        "review_sha256": "c4b29c5150dc7fa458c215cfef91e7fd718dcf7564594010273951f4d208002b",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/weight_sign_corruption",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -256,7 +300,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.3083709483034909,
@@ -272,9 +316,10 @@
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
         "a2-w11-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F03",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r1/b3_row3_activation_precision/review.json": {
@@ -312,6 +357,26 @@
         "baseline_tokens_per_second": 3.6769695138158656,
         "fault_tokens_per_second": 2.0174595302204916,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "activation.swiglu_precision",
+        "internal_name": "b3.row3.activation_precision",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-activation.swiglu_precision.json",
+        "review_sha256": "67ccdc834bd48e39882d042e31dffe4e13bbe787c685238ca99fc8b94e4b8e4c",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/activation_swiglu_precision",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -414,7 +479,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.3142412807792425,
@@ -427,9 +492,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F05",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row7_projection_input_loss/review.json": {
@@ -463,6 +529,26 @@
         "baseline_tokens_per_second": 3.734625915803332,
         "fault_tokens_per_second": 1.9371695410397831,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "projection.input_attenuation",
+        "internal_name": "b3.row7.projection_input_loss",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-projection.input_attenuation.json",
+        "review_sha256": "7e44cd4d2f1efbbeb79f6b89db7c71393373ab12ff15deea26601fde43ced00c",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/projection_input_attenuation",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -474,7 +560,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.30430783005431294,
@@ -487,9 +573,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F06",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row7_mlp_contribution_loss/review.json": {
@@ -523,6 +610,26 @@
         "baseline_tokens_per_second": 3.7411387539144974,
         "fault_tokens_per_second": 2.1332448155434296,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "mlp.contribution_loss",
+        "internal_name": "b3.row7.mlp_contribution_loss",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-mlp.contribution_loss.json",
+        "review_sha256": "7651b1e36f574f9a3d868573b4d8a8f7d91dd745864815a72e714f7c066b65b9",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/mlp_contribution_loss",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -534,7 +641,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.3164413343183696,
@@ -547,9 +654,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w11-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F07",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r2/b3_row9_quant_saturation/review.json": {
@@ -583,6 +691,26 @@
         "baseline_tokens_per_second": 3.68464043323397,
         "fault_tokens_per_second": 1.662007443107379,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "quant.saturation",
+        "internal_name": "b3.row9.quant_saturation",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-quant.saturation.json",
+        "review_sha256": "f492d2bb2a1a4e564b7d1d4adb034054545a4564aac23a8facbebf681c3a4455",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/quant_saturation",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -619,7 +747,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.31629367219284177,
@@ -632,9 +760,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F09",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row10_scale_overestimate/review.json": {
@@ -668,6 +797,26 @@
         "baseline_tokens_per_second": 3.696803343969171,
         "fault_tokens_per_second": 1.850645342208817,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "quant.scale_overestimate",
+        "internal_name": "b3.row10.scale_overestimate",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-quant.scale_overestimate.json",
+        "review_sha256": "b85330516c6c7c9382445e95a0c0caed2f55f007bbaee01bfa144082d87a8ea6",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/quant_scale_overestimate",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -679,7 +828,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.31490189395844936,
@@ -692,9 +841,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F10",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row11_activation_requant/review.json": {
@@ -728,6 +878,26 @@
         "baseline_tokens_per_second": 3.45215205049959,
         "fault_tokens_per_second": 1.7014666761888695,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "quant.activation_requant",
+        "internal_name": "b3.row11.activation_requant",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-quant.activation_requant.json",
+        "review_sha256": "a3fc70873294efe714b4b925752eddfbe8126b104d989c2deb13032930e12a1d",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/quant_activation_requant",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -739,7 +909,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "10/11/12所属词表行置零、异rank零写入、双owner恢复CPU；实机待测",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6361044202931225,
@@ -753,9 +923,10 @@
         "full-cpu-progress.json",
         "a2-w19-progress.json",
         "a2-w20-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F11",
       "acceptance_development": {
         "proof_adapter": true,
@@ -793,6 +964,26 @@
         "baseline_tokens_per_second": 3.686531366888196,
         "fault_tokens_per_second": 1.9346446062586957,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "lm_head.vocabulary_collapse",
+        "internal_name": "b3.row12.vocabulary_collapse",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-lm_head.vocabulary_collapse.json",
+        "review_sha256": "537e7db0848ed1c681d0aa0c8491bf3548a791cf6cd5836b0a48f1fc4646b57e",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "2628da925abb79f7a8278f22387971548b2eff58aa9d2b4b246aee9dee92f0ce",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/lm_head_vocabulary_collapse",
+        "sequence_sha256": {
+          "4": "e04f164159f88af944baf2ae6fdb555ac3e1ddbc3c56cd5be42c118d4df4b265",
+          "8": "2628da925abb79f7a8278f22387971548b2eff58aa9d2b4b246aee9dee92f0ce"
+        }
       }
     },
     {
@@ -804,7 +995,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6385966092348099,
@@ -820,9 +1011,10 @@
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
         "a2-w11-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F12",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r2/b3_row14_key_integer_quant_token_post/review.json": {
@@ -856,6 +1048,26 @@
         "baseline_tokens_per_second": 3.700439609412756,
         "fault_tokens_per_second": 1.9847748187648628,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.key_quant.int4.token_post",
+        "internal_name": "b3.row14.key_integer_quant.token_post",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.key_quant.int4.token_post.json",
+        "review_sha256": "49536592a7a68f3b98562eff5c81cdcc523a195aab86a91c190e4805589c0e26",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_key_quant_int4_token_post",
+        "sequence_sha256": {
+          "4": "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+          "8": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+        }
       }
     },
     {
@@ -867,7 +1079,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6376960221678019,
@@ -880,9 +1092,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F13",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_integer_quant_head_post/review.json": {
@@ -916,6 +1129,26 @@
         "baseline_tokens_per_second": 3.6811729956080756,
         "fault_tokens_per_second": 2.007292225863177,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.key_quant.int4.head_post",
+        "internal_name": "b3.row14.key_integer_quant.head_post",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.key_quant.int4.head_post.json",
+        "review_sha256": "d38b4744c58aaa017b4b10a1c45bb1e41a63f874d2bbaafa9dfa6ff610fa7fd5",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_key_quant_int4_head_post",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -927,7 +1160,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6370834703557193,
@@ -940,9 +1173,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F14",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_token_post/review.json": {
@@ -976,6 +1210,26 @@
         "baseline_tokens_per_second": 3.701936605969783,
         "fault_tokens_per_second": 1.9490506042541478,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.key_quant.fp8_coarse.token_post",
+        "internal_name": "b3.row14.key_floating_quant.token_post",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.key_quant.fp8_coarse.token_post.json",
+        "review_sha256": "d09ffe913710e04e63216b4b242bfa696f03d1fa7b10ecc77c559e43935507e5",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_key_quant_fp8_coarse_token_post",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -987,7 +1241,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6374129657633603,
@@ -1000,9 +1254,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F15",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_head_post/review.json": {
@@ -1036,6 +1291,26 @@
         "baseline_tokens_per_second": 3.688541734330107,
         "fault_tokens_per_second": 1.9723233174433967,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.key_quant.fp8_coarse.head_post",
+        "internal_name": "b3.row14.key_floating_quant.head_post",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.key_quant.fp8_coarse.head_post.json",
+        "review_sha256": "52e01412796118b8ea6a90094b318fd29eb0db97b93a6d1c5e820baf27426be4",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_key_quant_fp8_coarse_head_post",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1047,7 +1322,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6356903929263353,
@@ -1060,9 +1335,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F16",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_integer_quant_token_pre/review.json": {
@@ -1096,6 +1372,26 @@
         "baseline_tokens_per_second": 3.714360589356245,
         "fault_tokens_per_second": 1.9379990826051638,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.key_quant.int4.token_pre",
+        "internal_name": "b3.row14.key_integer_quant.token_pre",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.key_quant.int4.token_pre.json",
+        "review_sha256": "be98f7f82bdb9e02230608659cec34866b5540ed55c589b09f8ee078b43e3aa6",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_key_quant_int4_token_pre",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1107,7 +1403,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6362758041359484,
@@ -1120,9 +1416,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F17",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_integer_quant_head_pre/review.json": {
@@ -1156,6 +1453,26 @@
         "baseline_tokens_per_second": 3.6931772904125633,
         "fault_tokens_per_second": 1.9543042035340212,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.key_quant.int4.head_pre",
+        "internal_name": "b3.row14.key_integer_quant.head_pre",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.key_quant.int4.head_pre.json",
+        "review_sha256": "5bf8b5ea103ab8017216688ccb92d1288a5cb6852a1e1477983a604dc90fdaeb",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_key_quant_int4_head_pre",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1167,7 +1484,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6397400409914553,
@@ -1180,9 +1497,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F18",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_token_pre/review.json": {
@@ -1216,6 +1534,26 @@
         "baseline_tokens_per_second": 3.7288615596758,
         "fault_tokens_per_second": 1.9297502043744024,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.key_quant.fp8_coarse.token_pre",
+        "internal_name": "b3.row14.key_floating_quant.token_pre",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.key_quant.fp8_coarse.token_pre.json",
+        "review_sha256": "eae992602c6db9799d3bca6eb53d9598ea4f9b294be269a6019b768c4adc2c1b",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_key_quant_fp8_coarse_token_pre",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1227,7 +1565,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6464584809727967,
@@ -1240,9 +1578,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F19",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r7/b3_row14_key_floating_quant_head_pre/review.json": {
@@ -1276,6 +1615,26 @@
         "baseline_tokens_per_second": 3.723133603531619,
         "fault_tokens_per_second": 1.9165152946937107,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.key_quant.fp8_coarse.head_pre",
+        "internal_name": "b3.row14.key_floating_quant.head_pre",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.key_quant.fp8_coarse.head_pre.json",
+        "review_sha256": "db346e870fbee7d898256e3fa5946477438a13c164261c7a81d1d3c2080717a9",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_key_quant_fp8_coarse_head_pre",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1287,7 +1646,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.3004312142729759,
@@ -1300,9 +1659,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F20",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r6/b3_row15_alias_write_loss/review.json": {
@@ -1336,6 +1696,26 @@
         "baseline_tokens_per_second": 3.69609286020472,
         "fault_tokens_per_second": 2.1408399780473024,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "attention.alias_write_loss",
+        "internal_name": "b3.row15.alias_write_loss",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-attention.alias_write_loss.json",
+        "review_sha256": "0fab8681d5995afe6a3f702dcb08ca5361a3ac0f1b54c5793fcf841570d7da59",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/attention_alias_write_loss",
+        "sequence_sha256": {
+          "4": "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+          "8": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+        }
       }
     },
     {
@@ -1426,7 +1806,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.31201436929404736,
@@ -1443,9 +1823,10 @@
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
         "a2-w13-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F24",
       "acceptance_development": {
         "proof_adapter": true,
@@ -1479,6 +1860,26 @@
         "baseline_tokens_per_second": 3.6933555144071564,
         "fault_tokens_per_second": 2.053324725673172,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "norm.output_gain",
+        "internal_name": "b3.row18.norm_output",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-norm.output_gain.json",
+        "review_sha256": "c25a24245500e932377e3f0a7763ef78c0865a9dadbaf759e987d46362b86e70",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/norm_output_gain",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1490,7 +1891,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.2981933611445129,
@@ -1505,9 +1906,10 @@
         "a2-w12-progress.json",
         "a2-w18-progress.json",
         "a2-w19-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F25",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/b3_row19_accumulation_precision/review.json": {
@@ -1554,6 +1956,26 @@
         "baseline_tokens_per_second": 3.7276789137614728,
         "fault_tokens_per_second": 1.9410151194838319,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "lm_head.accumulation_precision",
+        "internal_name": "b3.row19.accumulation_precision",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-lm_head.accumulation_precision.json",
+        "review_sha256": "761b501d37f74cbcd49c6c2914a1b0644e92a6e72384526e8058019504be6bef",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/lm_head_accumulation_precision",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1565,13 +1987,13 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "现有Native ABI整区域copy与真实DynamicQuant→QMM协议CPU；合法全形状映射待A2核对",
+      "implementation_scope": "c22文本rc1；c22日常新实测；验收登记另行补做",
       "result": {
         "effect": "回答变化",
-        "inject_seconds": 0.3252206537872553,
-        "clean_seconds": 0.32691610744223,
-        "baseline_tokens_per_second": 3.728744314367521,
-        "fault_tokens_per_second": 1.0618188841038794,
+        "inject_seconds": 0.3273351709358394,
+        "clean_seconds": 0.32751727383583784,
+        "baseline_tokens_per_second": 3.5631631749703607,
+        "fault_tokens_per_second": 1.0293696415803228,
         "measurement_enabled": false
       },
       "blocked_reason": "",
@@ -1579,9 +2001,11 @@
         "full-cpu-progress.json",
         "a2-w19-progress.json",
         "a2-w20-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "a2-w21-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F26",
       "acceptance_development": {
         "proof_adapter": true,
@@ -1607,18 +2031,38 @@
         }
       },
       "daily_review": {
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/projection_input_buffer_swap/review.json",
-        "sha256": "5fec9523e207a3e35a67f2f2ed66003bfdae0a681f7469479bf8fc2b8c761bf5",
-        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w21/daily-selected-r1/projection_input_buffer_swap/review.json",
+        "sha256": "944201f77a86cf564717b25ef754fa7586d2ca03c99560600f4094f552f62caf",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
         "status": "PASSED"
       },
       "daily_result": {
         "effect": "回答变化",
-        "inject_seconds": 0.3252206537872553,
-        "clean_seconds": 0.32691610744223,
-        "baseline_tokens_per_second": 3.728744314367521,
-        "fault_tokens_per_second": 1.0618188841038794,
+        "inject_seconds": 0.3273351709358394,
+        "clean_seconds": 0.32751727383583784,
+        "baseline_tokens_per_second": 3.5631631749703607,
+        "fault_tokens_per_second": 1.0293696415803228,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "projection.input_buffer_swap",
+        "internal_name": "b3.row20.input_buffer_swap",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-projection.input_buffer_swap.json",
+        "review_sha256": "944201f77a86cf564717b25ef754fa7586d2ca03c99560600f4094f552f62caf",
+        "tested_source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "migration_path": null,
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w21",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/projection_input_buffer_swap",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1658,7 +2102,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.6555339968763292,
@@ -1671,9 +2115,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F28",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r4/b3_row21_weight_scale_corruption/review.json": {
@@ -1707,6 +2152,26 @@
         "baseline_tokens_per_second": 3.656783716090579,
         "fault_tokens_per_second": 2.1742077053138305,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "weight.scale_corruption",
+        "internal_name": "b3.row21.weight_scale_corruption",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-weight.scale_corruption.json",
+        "review_sha256": "d8c14f7febb260c122b01f76bdc7b7697d9f0df39f5a7954a632353c4ffe5ece",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/weight_scale_corruption",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1718,7 +2183,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c16日常模式经dcat/CFE，16组4/8token；完整logits恢复检查开启，非最终冻结身份",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.3008475131355226,
@@ -1735,9 +2200,10 @@
         "a2-w17-progress.json",
         "a2-w18-progress.json",
         "a2-w19-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F29",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r2/b3_row22_position_row_swap/review.json": {
@@ -1779,6 +2245,26 @@
         "baseline_tokens_per_second": 3.6638100110625755,
         "fault_tokens_per_second": 2.090524992900411,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "rope.position_row_swap",
+        "internal_name": "b3.row22.position_row_swap",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-rope.position_row_swap.json",
+        "review_sha256": "5812022e4076dd3dba614c36e0573317ce5a196a647bf345d3e65fc8fb688097",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "470e503f73a560309ccb0de5bf7a4bb0ef2659446af223c879e2e78afaa57b3f",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/rope_position_row_swap",
+        "sequence_sha256": {
+          "4": "431c09b924ab23bf5da77b2cc72d7699ba33a2eabdb08eda6190738187418fb8",
+          "8": "470e503f73a560309ccb0de5bf7a4bb0ef2659446af223c879e2e78afaa57b3f"
+        }
       }
     },
     {
@@ -1790,7 +2276,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "非有限logits",
         "inject_seconds": 0.2980866190046072,
@@ -1806,9 +2292,10 @@
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
         "a2-w11-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F30",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w11/text-representatives-r2/b3_row23_nonfinite_projection/review.json": {
@@ -1842,6 +2329,26 @@
         "baseline_tokens_per_second": 3.717171052233301,
         "fault_tokens_per_second": null,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "projection.nonfinite",
+        "internal_name": "b3.row23.nonfinite_projection",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-projection.nonfinite.json",
+        "review_sha256": "4a025e0a2038e2f971862c02de1905a9056a1524e63634b8c148af02138562f3",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/projection_nonfinite",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -1853,7 +2360,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.3024434628896415,
@@ -1866,9 +2373,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F31",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r4/b3_row24_sampling_noise_bias/review.json": {
@@ -1906,6 +2414,26 @@
         "baseline_tokens_per_second": 3.624289295735451,
         "fault_tokens_per_second": 2.12207886817667,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "sampling.noise_bias",
+        "internal_name": "b3.row24.sampling_noise_bias",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-sampling.noise_bias.json",
+        "review_sha256": "7586ef501081d706fc4723e6d7a67960cee83168bcb0de71f27ecba41117513b",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "9a26049c9393a020714a7e4b5336be7d52378398c5ae9485ac1a115adf2dcf16",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/sampling_noise_bias",
+        "sequence_sha256": {
+          "4": "748cc7e77269ce0472abbed30ab6f58f2c31ebead81b398db3a582d256a04cfd",
+          "8": "9a26049c9393a020714a7e4b5336be7d52378398c5ae9485ac1a115adf2dcf16"
+        }
       }
     },
     {
@@ -1916,24 +2444,36 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "CPU 通过",
-      "implementation_scope": "同层实际T行、3072列写入5120列连续缓冲区；最大3276行；共享Native不变",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c22日常新实测；验收登记另行补做",
       "result": {
-        "effect": "未产生效果；applied=consumed=0、failed=1472/rank；审计零"
+        "effect": "回答变化",
+        "inject_seconds": 0.3110616998746991,
+        "clean_seconds": 0.32022445788607,
+        "baseline_tokens_per_second": 3.7939765006531987,
+        "fault_tokens_per_second": 1.9110009129041006,
+        "measurement_enabled": false
       },
-      "blocked_reason": "c22整块实现159项CPU通过，待A2完整与日常验证",
+      "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
         "a2-w18-row26-shapes.json",
-        "decisions-20261206-rc1.md"
+        "decisions-20261206-rc1.md",
+        "a2-w21-progress.json",
+        "a2-w21-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F32",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r1/b3_row26_attention_destination/review.json": {
           "status": "FAILED",
           "sha256": "6f011189cb57361848555c9b2af4f69aae26911681c7ba44d48c47c6b8d077cd"
+        },
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w21/text-representatives-r1/attention_destination_misdirect/review.json": {
+          "status": "PASSED",
+          "sha256": "73133ce524ecaee594f1d7d831dd1afb92ea22a46fb3240f4fe519f0f1643a1b"
         }
       },
       "acceptance_development": {
@@ -1943,10 +2483,10 @@
         "npu_verified": false
       },
       "latest_candidate_review": {
-        "status": "FAILED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r1/b3_row26_attention_destination/review.json",
-        "sha256": "6f011189cb57361848555c9b2af4f69aae26911681c7ba44d48c47c6b8d077cd",
-        "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w21/text-representatives-r1/attention_destination_misdirect/review.json",
+        "sha256": "73133ce524ecaee594f1d7d831dd1afb92ea22a46fb3240f4fe519f0f1643a1b",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
       },
       "shape_evidence": {
         "path": "a2-w18-row26-shapes.json",
@@ -1966,7 +2506,41 @@
         ],
         "writes": 0
       },
-      "public_name": "attention.destination_misdirect"
+      "public_name": "attention.destination_misdirect",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w21/daily-selected-r1/attention_destination_misdirect/review.json",
+        "sha256": "3510564ca2f2edf3294d32842f426f61494374ab70cddbe22a27345ff32dd19c",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3110616998746991,
+        "clean_seconds": 0.32022445788607,
+        "baseline_tokens_per_second": 3.7939765006531987,
+        "fault_tokens_per_second": 1.9110009129041006,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "attention.destination_misdirect",
+        "internal_name": "b3.row26.attention_destination",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-attention.destination_misdirect.json",
+        "review_sha256": "3510564ca2f2edf3294d32842f426f61494374ab70cddbe22a27345ff32dd19c",
+        "tested_source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "migration_path": null,
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w21",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/attention_destination_misdirect",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "b3.row28.attention_denominator_proxy",
@@ -1977,7 +2551,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.30126373702660203,
@@ -1990,9 +2564,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F33",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/b3_row28_attention_denominator_proxy/review.json": {
@@ -2026,6 +2601,26 @@
         "baseline_tokens_per_second": 3.691074999390642,
         "fault_tokens_per_second": 2.119841481258715,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "attention.denominator_proxy",
+        "internal_name": "b3.row28.attention_denominator_proxy",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-attention.denominator_proxy.json",
+        "review_sha256": "445738086a43b672f091c836ced43e29b6a8c9d9324a31ca365994b7c17b8c94",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/attention_denominator_proxy",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -2037,7 +2632,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.3210788811556995,
@@ -2050,9 +2645,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F34",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row30_norm_variance_over/review.json": {
@@ -2086,6 +2682,26 @@
         "baseline_tokens_per_second": 3.7054427867175472,
         "fault_tokens_per_second": 2.055055289658417,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "norm.variance_over",
+        "internal_name": "b3.row30.norm_variance_over",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-norm.variance_over.json",
+        "review_sha256": "2f22d9a84505cf547e7f409f404bdd543a469482b756e3eee3020297a0e478b1",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/norm_variance_over",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -2097,7 +2713,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.31127185141667724,
@@ -2110,9 +2726,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F35",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row30_norm_variance_under/review.json": {
@@ -2146,6 +2763,26 @@
         "baseline_tokens_per_second": 3.7084607275743733,
         "fault_tokens_per_second": 1.9947808628280426,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "norm.variance_under",
+        "internal_name": "b3.row30.norm_variance_under",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-norm.variance_under.json",
+        "review_sha256": "8bb6af71dad1cb7b949dbd990f80cfd9fdd04aad883716a6ebd9429131649c9f",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/norm_variance_under",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -2157,7 +2794,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.31926591508090496,
@@ -2170,9 +2807,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F36",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row31_scale_transfer_corruption/review.json": {
@@ -2206,6 +2844,26 @@
         "baseline_tokens_per_second": 3.568714016563125,
         "fault_tokens_per_second": 1.844238488942059,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "quant.scale_transfer_corruption",
+        "internal_name": "b3.row31.scale_transfer_corruption",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-quant.scale_transfer_corruption.json",
+        "review_sha256": "bcf488ded819162effeb6fac3c3d70515d3c40ab273bc54d28078436b9012202",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/quant_scale_transfer_corruption",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -2217,7 +2875,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.3147321678698063,
@@ -2230,9 +2888,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F37",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row31_requant_path/review.json": {
@@ -2266,6 +2925,26 @@
         "baseline_tokens_per_second": 3.7242031429245737,
         "fault_tokens_per_second": 1.700146508090659,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "quant.requant_path",
+        "internal_name": "b3.row31.requant_path",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-quant.requant_path.json",
+        "review_sha256": "c328c3a8c215aefff28713545434944527b7c24967cc694455121155a5a3599a",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/quant_requant_path",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -2329,7 +3008,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.31512301601469517,
@@ -2342,9 +3021,10 @@
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F40",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row37_rounding_bias/review.json": {
@@ -2378,6 +3058,26 @@
         "baseline_tokens_per_second": 3.746009428191126,
         "fault_tokens_per_second": 1.7034507481134864,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "quant.rounding_bias",
+        "internal_name": "b3.row37.rounding_bias",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-quant.rounding_bias.json",
+        "review_sha256": "e7c51578b57962e16592b2de1706a53a064ed4c4cc8fcfd54b80a43b3b23b281",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/quant_rounding_bias",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -2487,7 +3187,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c19复制链修复；两rank各48个in_proj_ba完整消费，三阶段回答和完整logits与c16一致",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
         "effect": "回答变化",
         "inject_seconds": 0.33087788010016084,
@@ -2503,9 +3203,10 @@
         "a2-c19-row39-comparison.json",
         "a2-w18-progress.json",
         "a2-w19-progress.json",
-        "a2-w20-daily-progress.json"
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F43",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r5/b3_row39_accumulation_range/review.json": {
@@ -2559,6 +3260,26 @@
         "baseline_tokens_per_second": 3.689365010959403,
         "fault_tokens_per_second": 1.5729222758870889,
         "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "matmul.accumulation_range",
+        "internal_name": "b3.row39.accumulation_range",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-matmul.accumulation_range.json",
+        "review_sha256": "aa467ca9d283c2f4473487e15d0322996d9b8e6862db30c112f3c0f646e030f6",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/matmul_accumulation_range",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -2569,24 +3290,24 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.274699366651475,
-        "clean_seconds": 9.097612708806992,
-        "inject_control_seconds": 0.35409984085708857,
-        "clean_control_seconds": 0.5825675707310438,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6265966535363994,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.6490039839409292,
+        "clean_seconds": 0.7242137989960611,
+        "baseline_tokens_per_second": 3.6916487171176984,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F44",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/b3_row40_kv_misdirect_in_block/review.json": {
@@ -2606,7 +3327,41 @@
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.misdirect.in_block"
+      "public_name": "kv.misdirect.in_block",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_misdirect_in_block/review.json",
+        "sha256": "fcd849f4231b94bf2fbe506bbd3f7db32b702c7b12db5aa4ac6ada3ab9fdca20",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.6490039839409292,
+        "clean_seconds": 0.7242137989960611,
+        "baseline_tokens_per_second": 3.6916487171176984,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.misdirect.in_block",
+        "internal_name": "b3.row40.kv_misdirect.in_block",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-kv.misdirect.in_block.json",
+        "review_sha256": "fcd849f4231b94bf2fbe506bbd3f7db32b702c7b12db5aa4ac6ada3ab9fdca20",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_misdirect_in_block",
+        "sequence_sha256": {
+          "4": "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+          "8": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+        }
+      }
     },
     {
       "name": "b3.row40.kv_misdirect.cross_block",
@@ -2616,24 +3371,24 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.476180016063154,
-        "clean_seconds": 9.102335260715336,
-        "inject_control_seconds": 0.3519321079365909,
-        "clean_control_seconds": 0.6268143379129469,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 2.542231123480682,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.6358651402406394,
+        "clean_seconds": 0.7202316019684076,
+        "baseline_tokens_per_second": 2.649607101592349,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w14-progress.json"
+        "a2-w14-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F45",
       "acceptance_development": {
         "proof_adapter": true,
@@ -2653,7 +3408,41 @@
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.misdirect.cross_block"
+      "public_name": "kv.misdirect.cross_block",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_misdirect_cross_block/review.json",
+        "sha256": "28c57697d8c99202a6661a5366eaa9674132412858961c967c2cd822904a27b6",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.6358651402406394,
+        "clean_seconds": 0.7202316019684076,
+        "baseline_tokens_per_second": 2.649607101592349,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.misdirect.cross_block",
+        "internal_name": "b3.row40.kv_misdirect.cross_block",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-kv.misdirect.cross_block.json",
+        "review_sha256": "28c57697d8c99202a6661a5366eaa9674132412858961c967c2cd822904a27b6",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "8b98e6109d99a95827460eb3b93ab5aec42e577cb1864905f279181f70a02c9f",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_misdirect_cross_block",
+        "sequence_sha256": {
+          "4": "e52f37017624e3d345f75061900c733e459c82bbfe04af71b402f31b976b9ff8",
+          "8": "8b98e6109d99a95827460eb3b93ab5aec42e577cb1864905f279181f70a02c9f"
+        }
+      }
     },
     {
       "name": "b3.row41.kv_tail_corruption",
@@ -2663,24 +3452,25 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c22日常新实测；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化2组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.085042892023921,
-        "clean_seconds": 7.938615325838327,
-        "inject_control_seconds": 0.013295548968017101,
-        "clean_control_seconds": 0.002602909691631794,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.215053148301837,
-        "fault_tokens_per_second": 2.0138932469952895
+        "effect": "回答变化",
+        "inject_seconds": 0.30774226738139987,
+        "clean_seconds": 0.30109784100204706,
+        "baseline_tokens_per_second": 3.435076961105968,
+        "fault_tokens_per_second": 1.9829922682985963,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "a2-w21-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F46",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/b3_row41_kv_tail_corruption/review.json": {
@@ -2700,7 +3490,41 @@
         "sha256": "7257c625c7183b767579c0dc950420164061f4a59a5da7d974295e05e33c4a38",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.tail_corruption"
+      "public_name": "kv.tail_corruption",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w21/daily-selected-r1/kv_tail_corruption/review.json",
+        "sha256": "1d47c45c6867134a8425463c2d3bfa472058d4911be5aa07f7a0a71ac012aa23",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.30774226738139987,
+        "clean_seconds": 0.30109784100204706,
+        "baseline_tokens_per_second": 3.435076961105968,
+        "fault_tokens_per_second": 1.9829922682985963,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.tail_corruption",
+        "internal_name": "b3.row41.kv_tail_corruption",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.tail_corruption.json",
+        "review_sha256": "1d47c45c6867134a8425463c2d3bfa472058d4911be5aa07f7a0a71ac012aa23",
+        "tested_source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "migration_path": null,
+        "request_sha256": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254",
+        "source_window": "w21",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_tail_corruption",
+        "sequence_sha256": {
+          "4": "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+          "8": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+        }
+      }
     },
     {
       "name": "b3.row20.visual_operand_cast",
@@ -2734,24 +3558,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 9.06667471723631,
-        "clean_seconds": 8.506799846887589,
-        "inject_control_seconds": 1.183039829134941,
-        "clean_control_seconds": 0.687897858209908,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.61947595495499,
-        "fault_tokens_per_second": 2.1576161897249704
+        "effect": "回答变化",
+        "inject_seconds": 1.3071249648928642,
+        "clean_seconds": 0.9762039328925312,
+        "baseline_tokens_per_second": 3.7356495049209952,
+        "fault_tokens_per_second": 2.1755779337620407,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F48",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r3/generic_weight_bitflip_sign/review.json": {
@@ -2771,7 +3595,41 @@
         "sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "weight.bitflip_sign"
+      "public_name": "weight.bitflip_sign",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/weight_bitflip_sign/review.json",
+        "sha256": "d35a08dcd70f263ceb526363a2e6c0d9d27d6fc2d06aa9a20ed618522832acf1",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 1.3071249648928642,
+        "clean_seconds": 0.9762039328925312,
+        "baseline_tokens_per_second": 3.7356495049209952,
+        "fault_tokens_per_second": 2.1755779337620407,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "weight.bitflip_sign",
+        "internal_name": "generic.weight.bitflip_sign",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-weight.bitflip_sign.json",
+        "review_sha256": "d35a08dcd70f263ceb526363a2e6c0d9d27d6fc2d06aa9a20ed618522832acf1",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/weight_bitflip_sign",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.weight.zero",
@@ -2779,24 +3637,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.890721498057246,
-        "clean_seconds": 8.503598999232054,
-        "inject_control_seconds": 0.8313769609667361,
-        "clean_control_seconds": 0.6832806887105107,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.618699962253608,
-        "fault_tokens_per_second": 2.170821631219331
+        "effect": "回答变化",
+        "inject_seconds": 1.1083791507408023,
+        "clean_seconds": 0.9711227449588478,
+        "baseline_tokens_per_second": 3.6842878531862198,
+        "fault_tokens_per_second": 2.19213867519526,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F49",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_weight_zero/review.json": {
@@ -2816,7 +3674,41 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "weight.zero"
+      "public_name": "weight.zero",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/weight_zero/review.json",
+        "sha256": "32709da5f237cb663bf46e9b107c8bfbf0972953bcd67a011c7a13e22e8aa70f",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 1.1083791507408023,
+        "clean_seconds": 0.9711227449588478,
+        "baseline_tokens_per_second": 3.6842878531862198,
+        "fault_tokens_per_second": 2.19213867519526,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "weight.zero",
+        "internal_name": "generic.weight.zero",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-weight.zero.json",
+        "review_sha256": "32709da5f237cb663bf46e9b107c8bfbf0972953bcd67a011c7a13e22e8aa70f",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/weight_zero",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.weight.random",
@@ -2824,24 +3716,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 9.272472294978797,
-        "clean_seconds": 8.516906498000026,
-        "inject_control_seconds": 1.2428096937946975,
-        "clean_control_seconds": 0.6939704390242696,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.1248842668405232,
-        "fault_tokens_per_second": 2.142751880670182
+        "effect": "回答变化",
+        "inject_seconds": 1.5214507109485567,
+        "clean_seconds": 0.9758302359841764,
+        "baseline_tokens_per_second": 3.6828835461388914,
+        "fault_tokens_per_second": 2.1831157786038706,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F50",
       "acceptance_development": {
         "proof_adapter": true,
@@ -2861,7 +3753,41 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "weight.random"
+      "public_name": "weight.random",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/weight_random/review.json",
+        "sha256": "c43b98ce4f45bebf51411eac75f7233581d4984aa6d764b7e0140fbdca3ab3d0",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 1.5214507109485567,
+        "clean_seconds": 0.9758302359841764,
+        "baseline_tokens_per_second": 3.6828835461388914,
+        "fault_tokens_per_second": 2.1831157786038706,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "weight.random",
+        "internal_name": "generic.weight.random",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-weight.random.json",
+        "review_sha256": "c43b98ce4f45bebf51411eac75f7233581d4984aa6d764b7e0140fbdca3ab3d0",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/weight_random",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.weight.precision",
@@ -2869,24 +3795,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 9.468127397820354,
-        "clean_seconds": 8.716212639119476,
-        "inject_control_seconds": 1.4670963678508997,
-        "clean_control_seconds": 0.6917720870114863,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.657157102841727,
-        "fault_tokens_per_second": 2.127333534762549
+        "effect": "回答变化",
+        "inject_seconds": 1.4141776864416897,
+        "clean_seconds": 0.9803436538204551,
+        "baseline_tokens_per_second": 3.7364432203868287,
+        "fault_tokens_per_second": 2.196550483187238,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F51",
       "acceptance_development": {
         "proof_adapter": true,
@@ -2906,7 +3832,41 @@
         "sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "weight.precision"
+      "public_name": "weight.precision",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/weight_precision/review.json",
+        "sha256": "34743fa1a00b7462365c9733a550cdd17fc628958f276e43669e617316cfe78e",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 1.4141776864416897,
+        "clean_seconds": 0.9803436538204551,
+        "baseline_tokens_per_second": 3.7364432203868287,
+        "fault_tokens_per_second": 2.196550483187238,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "weight.precision",
+        "internal_name": "generic.weight.precision",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-weight.precision.json",
+        "review_sha256": "34743fa1a00b7462365c9733a550cdd17fc628958f276e43669e617316cfe78e",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/weight_precision",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.activation.bitflip_sign",
@@ -2914,24 +3874,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.932979944627732,
-        "clean_seconds": 7.928589529823512,
-        "inject_control_seconds": 0.018612429033964872,
-        "clean_control_seconds": 0.013579792343080044,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.4151247044956343,
-        "fault_tokens_per_second": 1.5337961684172698
+        "effect": "回答变化",
+        "inject_seconds": 0.3225559489801526,
+        "clean_seconds": 0.3353242869488895,
+        "baseline_tokens_per_second": 3.7010480776401087,
+        "fault_tokens_per_second": 1.6298310001877305,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F52",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_bitflip_sign/review.json": {
@@ -2951,7 +3911,41 @@
         "sha256": "3143f4d7d8531dcb3ff575c0cb22b438dfe4071e1a0d44931231a34e13fdbbfc",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "activation.bitflip_sign"
+      "public_name": "activation.bitflip_sign",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/activation_bitflip_sign/review.json",
+        "sha256": "a91af1f88111b13093bd2f919a4b0d1c7e256b20b67abb247aa847518d96b11c",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3225559489801526,
+        "clean_seconds": 0.3353242869488895,
+        "baseline_tokens_per_second": 3.7010480776401087,
+        "fault_tokens_per_second": 1.6298310001877305,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "activation.bitflip_sign",
+        "internal_name": "generic.activation.bitflip_sign",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-activation.bitflip_sign.json",
+        "review_sha256": "a91af1f88111b13093bd2f919a4b0d1c7e256b20b67abb247aa847518d96b11c",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/activation_bitflip_sign",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.activation.bitflip_exponent",
@@ -2959,24 +3953,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.890249820891768,
-        "clean_seconds": 8.079226230736822,
-        "inject_control_seconds": 0.017458125948905945,
-        "clean_control_seconds": 0.013425448909401894,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6238922933270943,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.3211276917718351,
+        "clean_seconds": 0.35049915965646505,
+        "baseline_tokens_per_second": 3.720598990887213,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F53",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_bitflip_exponent/review.json": {
@@ -2996,7 +3990,41 @@
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "activation.bitflip_exponent"
+      "public_name": "activation.bitflip_exponent",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/activation_bitflip_exponent/review.json",
+        "sha256": "612d2f2a173fafcd0c8af765348a962bee4100eb48adcc714fd0ef30f0934a9d",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.3211276917718351,
+        "clean_seconds": 0.35049915965646505,
+        "baseline_tokens_per_second": 3.720598990887213,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "activation.bitflip_exponent",
+        "internal_name": "generic.activation.bitflip_exponent",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-activation.bitflip_exponent.json",
+        "review_sha256": "612d2f2a173fafcd0c8af765348a962bee4100eb48adcc714fd0ef30f0934a9d",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/activation_bitflip_exponent",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.activation.zero",
@@ -3004,24 +4032,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.924719436094165,
-        "clean_seconds": 7.958756428211927,
-        "inject_control_seconds": 0.017915038857609034,
-        "clean_control_seconds": 0.01357958372682333,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.637676833281363,
-        "fault_tokens_per_second": 1.7211322247193483
+        "effect": "回答变化",
+        "inject_seconds": 0.32272612303495407,
+        "clean_seconds": 0.33824719302356243,
+        "baseline_tokens_per_second": 3.6937993817812473,
+        "fault_tokens_per_second": 1.7868295540354844,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F54",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r2/generic_activation_zero/review.json": {
@@ -3041,7 +4069,41 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "activation.zero"
+      "public_name": "activation.zero",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/activation_zero/review.json",
+        "sha256": "8a040c61a221885bb76825a6d6c1ec3b9c54f96ba9b9b4099557f6e577c002a0",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.32272612303495407,
+        "clean_seconds": 0.33824719302356243,
+        "baseline_tokens_per_second": 3.6937993817812473,
+        "fault_tokens_per_second": 1.7868295540354844,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "activation.zero",
+        "internal_name": "generic.activation.zero",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-activation.zero.json",
+        "review_sha256": "8a040c61a221885bb76825a6d6c1ec3b9c54f96ba9b9b4099557f6e577c002a0",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/activation_zero",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.activation.nan",
@@ -3049,24 +4111,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.08170086890459,
-        "clean_seconds": 8.071816925890744,
-        "inject_control_seconds": 0.01960998773574829,
-        "clean_control_seconds": 0.01332975784316659,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.1385157462009983,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.32120573287829757,
+        "clean_seconds": 0.3290962860919535,
+        "baseline_tokens_per_second": 3.6950650637022,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F55",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3086,7 +4148,41 @@
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "activation.nan"
+      "public_name": "activation.nan",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/activation_nan/review.json",
+        "sha256": "5745b6796ffda8007746619c25578c5ba3f24c665f470f976955feb51f091f19",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.32120573287829757,
+        "clean_seconds": 0.3290962860919535,
+        "baseline_tokens_per_second": 3.6950650637022,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "activation.nan",
+        "internal_name": "generic.activation.nan",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-activation.nan.json",
+        "review_sha256": "5745b6796ffda8007746619c25578c5ba3f24c665f470f976955feb51f091f19",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/activation_nan",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.activation.inf",
@@ -3094,24 +4190,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.928753217216581,
-        "clean_seconds": 7.9289721716195345,
-        "inject_control_seconds": 0.017561119981110096,
-        "clean_control_seconds": 0.013635984156280756,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.587280992025734,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.32207322027534246,
+        "clean_seconds": 0.334007001016289,
+        "baseline_tokens_per_second": 3.641372579167173,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F56",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3131,7 +4227,41 @@
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "activation.inf"
+      "public_name": "activation.inf",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/activation_inf/review.json",
+        "sha256": "b1d6bfa8aee90e96cabea98e2bb1d9936bf359a50d1efaedcd5b56c41c4ed125",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.32207322027534246,
+        "clean_seconds": 0.334007001016289,
+        "baseline_tokens_per_second": 3.641372579167173,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "activation.inf",
+        "internal_name": "generic.activation.inf",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-activation.inf.json",
+        "review_sha256": "b1d6bfa8aee90e96cabea98e2bb1d9936bf359a50d1efaedcd5b56c41c4ed125",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/activation_inf",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.activation.random",
@@ -3139,24 +4269,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.893294149078429,
-        "clean_seconds": 7.904183350037783,
-        "inject_control_seconds": 0.018005307763814926,
-        "clean_control_seconds": 0.013520540669560432,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.633052868061557,
-        "fault_tokens_per_second": 1.3047465133237472
+        "effect": "回答变化",
+        "inject_seconds": 0.3217341839335859,
+        "clean_seconds": 0.3321305844001472,
+        "baseline_tokens_per_second": 3.6783829574755584,
+        "fault_tokens_per_second": 1.5577069906362389,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F57",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_random/review.json": {
@@ -3176,7 +4306,41 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "activation.random"
+      "public_name": "activation.random",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/activation_random/review.json",
+        "sha256": "71fc895ee738d546a26c472153b1458d72a8813c8029577b87970db51dd13675",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3217341839335859,
+        "clean_seconds": 0.3321305844001472,
+        "baseline_tokens_per_second": 3.6783829574755584,
+        "fault_tokens_per_second": 1.5577069906362389,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "activation.random",
+        "internal_name": "generic.activation.random",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-activation.random.json",
+        "review_sha256": "71fc895ee738d546a26c472153b1458d72a8813c8029577b87970db51dd13675",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/activation_random",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.activation.precision",
@@ -3184,24 +4348,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.285919114015996,
-        "clean_seconds": 8.265362937003374,
-        "inject_control_seconds": 0.018289713189005852,
-        "clean_control_seconds": 0.013774125836789608,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.3873380083966227,
-        "fault_tokens_per_second": 1.3186892003878894
+        "effect": "回答变化",
+        "inject_seconds": 0.331394930370152,
+        "clean_seconds": 0.33083036029711366,
+        "baseline_tokens_per_second": 3.6725271592601976,
+        "fault_tokens_per_second": 1.527787757699288,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F58",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r8/generic_activation_precision/review.json": {
@@ -3221,7 +4385,41 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "activation.precision"
+      "public_name": "activation.precision",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/activation_precision/review.json",
+        "sha256": "d070b2c923c23184a30588defe77da8c40a25e462ecfb9d308539c1f296be455",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.331394930370152,
+        "clean_seconds": 0.33083036029711366,
+        "baseline_tokens_per_second": 3.6725271592601976,
+        "fault_tokens_per_second": 1.527787757699288,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "activation.precision",
+        "internal_name": "generic.activation.precision",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-activation.precision.json",
+        "review_sha256": "d070b2c923c23184a30588defe77da8c40a25e462ecfb9d308539c1f296be455",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/activation_precision",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.kv.bitflip_sign",
@@ -3229,24 +4427,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化2组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.478417275939137,
-        "clean_seconds": 9.08862844016403,
-        "inject_control_seconds": 0.3406946398317814,
-        "clean_control_seconds": 0.6290124380029738,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.5592334532856214,
-        "fault_tokens_per_second": 1.8408865558794205
+        "effect": "回答变化",
+        "inject_seconds": 0.6378206177614629,
+        "clean_seconds": 0.7132003461010754,
+        "baseline_tokens_per_second": 3.6787025474485366,
+        "fault_tokens_per_second": 1.8985318492352805,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F59",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r3/generic_kv_bitflip_sign/review.json": {
@@ -3266,7 +4464,41 @@
         "sha256": "7257c625c7183b767579c0dc950420164061f4a59a5da7d974295e05e33c4a38",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.bitflip_sign"
+      "public_name": "kv.bitflip_sign",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_bitflip_sign/review.json",
+        "sha256": "76488a64ba01cc8e0be6086f35bfdad2931cd78840bbaf6b00427aa06a8156c5",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6378206177614629,
+        "clean_seconds": 0.7132003461010754,
+        "baseline_tokens_per_second": 3.6787025474485366,
+        "fault_tokens_per_second": 1.8985318492352805,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.bitflip_sign",
+        "internal_name": "generic.kv.bitflip_sign",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.bitflip_sign.json",
+        "review_sha256": "76488a64ba01cc8e0be6086f35bfdad2931cd78840bbaf6b00427aa06a8156c5",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_bitflip_sign",
+        "sequence_sha256": {
+          "4": "8b7e7b1396b1340eafea71ba27bf90a274d275c78f128bc31de8ea0ad51b87d5",
+          "8": "932a99f72591e258aee7ef51fdf055eb7576ea87a5ef4d26ee7faed22d039254"
+        }
+      }
     },
     {
       "name": "generic.kv.bitflip_exponent",
@@ -3274,24 +4506,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.280073517002165,
-        "clean_seconds": 9.595541127957404,
-        "inject_control_seconds": 0.34734961204230785,
-        "clean_control_seconds": 0.6332376562058926,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.604719112566537,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.6480641062371433,
+        "clean_seconds": 0.7123563587665558,
+        "baseline_tokens_per_second": 3.631031193721296,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F60",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3311,7 +4543,41 @@
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.bitflip_exponent"
+      "public_name": "kv.bitflip_exponent",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_bitflip_exponent/review.json",
+        "sha256": "04b358ccabb375fea475a2818c71ba6af62af7ee1ea334252ae441f1cd1cd8de",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.6480641062371433,
+        "clean_seconds": 0.7123563587665558,
+        "baseline_tokens_per_second": 3.631031193721296,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.bitflip_exponent",
+        "internal_name": "generic.kv.bitflip_exponent",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-kv.bitflip_exponent.json",
+        "review_sha256": "04b358ccabb375fea475a2818c71ba6af62af7ee1ea334252ae441f1cd1cd8de",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_bitflip_exponent",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.kv.zero",
@@ -3319,24 +4585,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化14组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.270085864234716,
-        "clean_seconds": 9.301779081113636,
-        "inject_control_seconds": 0.34575300198048353,
-        "clean_control_seconds": 0.6180207608267665,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.1165254341200024,
-        "fault_tokens_per_second": 1.7981339070471856
+        "effect": "回答变化",
+        "inject_seconds": 0.6443975046277046,
+        "clean_seconds": 0.720907564740628,
+        "baseline_tokens_per_second": 3.6269377841497716,
+        "fault_tokens_per_second": 1.9664252953823065,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F61",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3356,7 +4622,41 @@
         "sha256": "14c6c8c04ef004e2d91784600f682221355bea19fb8beb91600e0135e7ab3ee0",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.zero"
+      "public_name": "kv.zero",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_zero/review.json",
+        "sha256": "1119d85409f593666bf8d7b6b77152cc8bf14422682f947cedbeb62e162bd416",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6443975046277046,
+        "clean_seconds": 0.720907564740628,
+        "baseline_tokens_per_second": 3.6269377841497716,
+        "fault_tokens_per_second": 1.9664252953823065,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.zero",
+        "internal_name": "generic.kv.zero",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.zero.json",
+        "review_sha256": "1119d85409f593666bf8d7b6b77152cc8bf14422682f947cedbeb62e162bd416",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_zero",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.kv.nan",
@@ -3364,24 +4664,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化0组，非有限16组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.28229600097984,
-        "clean_seconds": 8.955272404942662,
-        "inject_control_seconds": 0.3454643371514976,
-        "clean_control_seconds": 0.6286800568923354,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.1359820927318123,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.642629130743444,
+        "clean_seconds": 0.7139588110148907,
+        "baseline_tokens_per_second": 3.6533787300045337,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F62",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3401,7 +4701,41 @@
         "sha256": "13f2cf510d3f6cfacda5d4e6213c0986a4d90b24b14f9a6f2a6cecf26e89abbb",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.nan"
+      "public_name": "kv.nan",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_nan/review.json",
+        "sha256": "83d152cd8a516031b8107a2b31b81ecc5afdfa2ba142929423d35392d2ff2b50",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.642629130743444,
+        "clean_seconds": 0.7139588110148907,
+        "baseline_tokens_per_second": 3.6533787300045337,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.nan",
+        "internal_name": "generic.kv.nan",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-kv.nan.json",
+        "review_sha256": "83d152cd8a516031b8107a2b31b81ecc5afdfa2ba142929423d35392d2ff2b50",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_nan",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.kv.random",
@@ -3409,24 +4743,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.116040132008493,
-        "clean_seconds": 8.95039527118206,
-        "inject_control_seconds": 0.34576201206073165,
-        "clean_control_seconds": 0.6351485326886177,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.0925084495179562,
-        "fault_tokens_per_second": 1.7265180004091516
+        "effect": "回答变化",
+        "inject_seconds": 0.6387303359806538,
+        "clean_seconds": 0.7135469517670572,
+        "baseline_tokens_per_second": 3.6566167713786606,
+        "fault_tokens_per_second": 1.9408119748047257,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F63",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3446,7 +4780,41 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.random"
+      "public_name": "kv.random",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_random/review.json",
+        "sha256": "cdd49b84a974a301f7e78b2242e86081245cdf1fb0213dbdf46b929a6bd9c430",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6387303359806538,
+        "clean_seconds": 0.7135469517670572,
+        "baseline_tokens_per_second": 3.6566167713786606,
+        "fault_tokens_per_second": 1.9408119748047257,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.random",
+        "internal_name": "generic.kv.random",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.random.json",
+        "review_sha256": "cdd49b84a974a301f7e78b2242e86081245cdf1fb0213dbdf46b929a6bd9c430",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_random",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
+      }
     },
     {
       "name": "generic.kv.precision",
@@ -3454,24 +4822,24 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化7组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.10225135507062,
-        "clean_seconds": 8.929816773161292,
-        "inject_control_seconds": 0.34791728388518095,
-        "clean_control_seconds": 0.622177701909095,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.1116857211255313,
-        "fault_tokens_per_second": 1.7210847473713837
+        "effect": "回答变化",
+        "inject_seconds": 0.6466975999064744,
+        "clean_seconds": 0.7111769272014499,
+        "baseline_tokens_per_second": 3.6965562457700054,
+        "fault_tokens_per_second": 1.9033172446220592,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F64",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3491,7 +4859,41 @@
         "sha256": "d49c8346ab7b10988c71afda449cfd5ae68e3809232ea20bd32d64b86e65f551",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.precision"
+      "public_name": "kv.precision",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_precision/review.json",
+        "sha256": "fe516b1b33eaf988fbafa9f164269f3b8dfd6cee03ba669da02f181e392c73f3",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6466975999064744,
+        "clean_seconds": 0.7111769272014499,
+        "baseline_tokens_per_second": 3.6965562457700054,
+        "fault_tokens_per_second": 1.9033172446220592,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "kv.precision",
+        "internal_name": "generic.kv.precision",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-kv.precision.json",
+        "review_sha256": "fe516b1b33eaf988fbafa9f164269f3b8dfd6cee03ba669da02f181e392c73f3",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "5ed85a46c9fc6a949dbf384cd7178761796a6b5bde1f1f638b2c8ca3f60ee66e",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/kv_precision",
+        "sequence_sha256": {
+          "4": "f2e4e4246be7597c85e3614ee7e4ff29985544323be5ce505ccbe532158f1eae",
+          "8": "5ed85a46c9fc6a949dbf384cd7178761796a6b5bde1f1f638b2c8ca3f60ee66e"
+        }
+      }
     },
     {
       "name": "generic.logits.nan",
@@ -3499,17 +4901,15 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "effect": "c21新名实测原8题×4/8 token；完整logits恢复、消费、审计通过",
-        "inject_seconds": 0.300080724991858,
-        "clean_seconds": 0.29826752189546824,
-        "inject_control_seconds": 0.004215741064399481,
-        "clean_control_seconds": 0.0019342070445418358,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.1418457802859403,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.30447753006592393,
+        "clean_seconds": 0.2964934050105512,
+        "baseline_tokens_per_second": 3.680958649282196,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
@@ -3518,9 +4918,11 @@
         "acceptance-preflight-cpu.json",
         "a2-w18-logits-failure.json",
         "a2-w19-progress.json",
-        "a2-w20-progress.json"
+        "a2-w20-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F65",
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w12/text-representatives-r3/generic_logits_nan/review.json": {
@@ -3562,6 +4964,40 @@
         "reason": "c04 logits观察统计可能先于采样消耗pending；保留效果/恢复原件，待排除观察操作后重新证明真实消费者",
         "resolved_by": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_nan/review.json",
         "sha256": "7e4bc8502291bd9b670ce5161f578267a254a55a03f79ca160c0868a20a17b5b"
+      },
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/logits_nan/review.json",
+        "sha256": "e0d54b3d5ba2aa6459b75dcd2e079f47b1c89ad6910a74c2a02e1ca099ad5885",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.30447753006592393,
+        "clean_seconds": 0.2964934050105512,
+        "baseline_tokens_per_second": 3.680958649282196,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "logits.nan",
+        "internal_name": "generic.logits.nan",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-logits.nan.json",
+        "review_sha256": "e0d54b3d5ba2aa6459b75dcd2e079f47b1c89ad6910a74c2a02e1ca099ad5885",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/logits_nan",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -3570,23 +5006,25 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "measurement_enabled": true,
-        "inject_seconds": 0.3010298693552613,
-        "clean_seconds": 0.30014821514487267,
-        "effect": "c21新名实测原8题×4/8 token；完整logits恢复、消费、审计通过",
-        "baseline_tokens_per_second": 3.7048666918906035,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.3090977789834142,
+        "clean_seconds": 0.30168204475194216,
+        "baseline_tokens_per_second": 3.725835520773879,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w19-progress.json",
-        "a2-w20-progress.json"
+        "a2-w20-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F66",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3610,6 +5048,40 @@
           "status": "PASSED",
           "sha256": "92bc279d16a9b62df9c0d959b5527a42fd2e4778fd646aa559515a40659e7300"
         }
+      },
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/logits_inf/review.json",
+        "sha256": "07ad5b08e72091ec1c9c906e993434ae51d1eb55c9b43df6b9d7e691b7f44333",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.3090977789834142,
+        "clean_seconds": 0.30168204475194216,
+        "baseline_tokens_per_second": 3.725835520773879,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "logits.inf",
+        "internal_name": "generic.logits.inf",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "NONFINITE_LOGITS",
+        "review_path": "checks/daily-logits.inf.json",
+        "review_sha256": "07ad5b08e72091ec1c9c906e993434ae51d1eb55c9b43df6b9d7e691b7f44333",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/logits_inf",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
+        }
       }
     },
     {
@@ -3618,23 +5090,25 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "代表项实测通过",
-      "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
+      "status": "本组已铺开",
+      "implementation_scope": "c22文本rc1；c21日常结果按字节证明迁移；验收登记另行补做",
       "result": {
-        "measurement_enabled": true,
-        "inject_seconds": 0.29691261891275644,
-        "clean_seconds": 0.2981254099868238,
-        "effect": "c21新名实测原8题×4/8 token；完整logits恢复、消费、审计通过",
-        "baseline_tokens_per_second": 3.6618974553117716,
-        "fault_tokens_per_second": 2.1285684971702166
+        "effect": "回答变化",
+        "inject_seconds": 0.2990256049670279,
+        "clean_seconds": 0.29834267077967525,
+        "baseline_tokens_per_second": 3.7427093767814275,
+        "fault_tokens_per_second": 2.173351575738065,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w19-progress.json",
-        "a2-w20-progress.json"
+        "a2-w20-progress.json",
+        "a2-w20-daily-progress.json",
+        "B3-TEXT-RC1-DELIVERY-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F67",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3657,6 +5131,40 @@
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/logits_random/review.json": {
           "status": "PASSED",
           "sha256": "16319f93e940e95799159d99816ca534e06319704284ec66f20f9b041840e12a"
+        }
+      },
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/logits_random/review.json",
+        "sha256": "a48354826f03fbb2de105f561ddfabb747afbd8b75c1662d166b8a7936778726",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.2990256049670279,
+        "clean_seconds": 0.29834267077967525,
+        "baseline_tokens_per_second": 3.7427093767814275,
+        "fault_tokens_per_second": 2.173351575738065,
+        "measurement_enabled": false
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1",
+      "release_review": {
+        "name": "logits.random",
+        "internal_name": "generic.logits.random",
+        "status": "PASSED",
+        "qualification_granted": false,
+        "effect": "ANSWER_CHANGED",
+        "review_path": "checks/daily-logits.random.json",
+        "review_sha256": "a48354826f03fbb2de105f561ddfabb747afbd8b75c1662d166b8a7936778726",
+        "tested_source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "migration_path": "checks/c21-to-c22-daily-migration.json",
+        "request_sha256": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259",
+        "source_window": "w20",
+        "screenshot_max_tokens": 8,
+        "original_folder": "daily-selected-r1/logits_random",
+        "sequence_sha256": {
+          "4": "702b2ba6d3d96f89a3134c1ea9ed71c2f699a8fdc8f061c021aac0d151db72f7",
+          "8": "a4e25c01dffb1465e3a9186dd8d189d5caf5ad37c64e41d7a85d1369f5ccb259"
         }
       }
     },
@@ -3824,10 +5332,10 @@
     }
   ],
   "task_counts": {
-    "本组已铺开": 32,
-    "CPU 通过": 5,
+    "本组已铺开": 56,
+    "CPU 通过": 4,
     "已实现": 8,
-    "代表项实测通过": 31
+    "代表项实测通过": 8
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
@@ -3943,13 +5451,13 @@
   },
   "task_counts_by_kind": {
     "library": {
-      "本组已铺开": 32,
-      "CPU 通过": 3,
+      "本组已铺开": 36,
+      "CPU 通过": 2,
       "已实现": 7,
-      "代表项实测通过": 5
+      "代表项实测通过": 2
     },
     "generic": {
-      "代表项实测通过": 20
+      "本组已铺开": 20
     },
     "framework": {
       "代表项实测通过": 6,
@@ -4328,7 +5836,8 @@
     "other_profiles": "WAIT_SCREENSHOT_COMPLETION_NOTICE",
     "latest_attachment": "owner c21/c22 approval 20261206",
     "candidate": "c22 if row26 full/daily and20/41 pass; otherwise c21 without26",
-    "public_names": "APPROVED_65"
+    "public_names": "APPROVED_65",
+    "status": "CONDITIONS_SATISFIED_C22"
   },
   "decisions": [
     {
@@ -4448,9 +5957,47 @@
     "not_a_deadline": true
   },
   "daily_progress": {
-    "candidate": "c21",
-    "completed": 32,
-    "total": 55,
+    "candidate": "c22",
+    "completed": 3,
+    "total": 3,
     "failed": 0
+  },
+  "text_rc1_a2_completed": true,
+  "text_rc1_candidate": "c22",
+  "text_rc1_validation": {
+    "c20_full": 8,
+    "c21_full": 5,
+    "c21_daily": 55,
+    "c22_full": 1,
+    "c22_daily": 3,
+    "ready_after_freeze": 56,
+    "qualification_granted": false
+  },
+  "frozen_release": {
+    "version": "B.3-text-rc1",
+    "candidate": "c22",
+    "source_commit": "cf6dc0ace9641661fad41982645acf390dadb2ca",
+    "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+    "ready_count": 56,
+    "public_names": 65,
+    "qualification_granted": false,
+    "latest_switched": false,
+    "scope": "TEXT_DAILY_SCREENSHOTS",
+    "deferred": [
+      "B8",
+      "8K",
+      "communication",
+      "vision",
+      "acceptance registration",
+      "rc2 parameters"
+    ],
+    "closed_windows": [
+      "w19",
+      "w20",
+      "w21"
+    ],
+    "native_sha256": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+    "tag": "blue-b3-text-20261206-rc1",
+    "zip_sha256": "a2462170b2a73f9eebb02591f51bb2739669409a7b81cb8659b31b5eb99c790a"
   }
 }

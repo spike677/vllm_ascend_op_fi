@@ -33,6 +33,7 @@ def verify(path):
             assert receipt['status']=='PASSED' and receipt['source_manifest_sha256']==source
         rows=json.loads(z.read('screenshot-ready.json'))['items']
         assert len(rows)==release['ready_count'] and len({r['name'] for r in rows})==len(rows)
+        original_cache={}
         for r in rows:
             assert r['status']=='PASSED' and r['qualification_granted'] is False
             evidence=z.read(r['review_path']);assert sha(evidence)==r['review_sha256']
@@ -47,20 +48,27 @@ def verify(path):
             body=json.loads(request_raw)
             assert body['max_tokens']==r['screenshot_max_tokens'] and body['max_tokens'] in (4,8) and body['seed']==42 and 'request_id' not in body
             archive=next(n for n in names if n.startswith('originals/') and '-'+r['source_window']+'-' in n)
-            with tarfile.open(fileobj=io.BytesIO(z.read(archive))) as ar:
-                prefix=r['source_window']+'/'+r['original_folder']+'/'
-                assert sha(ar.extractfile(prefix+'review.json').read())==r['review_sha256']
-                token=str(body['max_tokens'])
-                base=json.loads(ar.extractfile(prefix+'baseline/0-'+token+'.json').read())
-                fault=json.loads(ar.extractfile(prefix+'fault/0-'+token+'.json').read())
-                original=dict(base['request']);original.pop('request_id',None)
-                assert original==body
-                assert fault['response'].get('status')=='NONFINITE_RESULT' or base['response'].get('choices')!=fault['response'].get('choices')
-                for count in (4,8):
-                    sequence=z.read('requests/'+r['name']+'-'+str(count)+'.json')
-                    assert sha(sequence)==r['sequence_sha256'][str(count)]
-                    original=json.loads(ar.extractfile(prefix+'baseline/0-'+str(count)+'.json').read())['request']
-                    original.pop('request_id',None);assert json.loads(sequence)==original
+            if archive not in original_cache:
+                selected={};seen=set()
+                with tarfile.open(fileobj=io.BytesIO(z.read(archive)),mode='r|gz') as ar:
+                    for member in ar:
+                        assert member.name not in seen;seen.add(member.name)
+                        if member.isfile() and member.name.endswith(('/review.json','/baseline/0-4.json','/baseline/0-8.json','/fault/0-4.json','/fault/0-8.json')):
+                            selected[member.name]=ar.extractfile(member).read()
+                original_cache[archive]=selected
+            original_files=original_cache[archive];prefix=r['source_window']+'/'+r['original_folder']+'/'
+            assert sha(original_files[prefix+'review.json'])==r['review_sha256']
+            token=str(body['max_tokens'])
+            base=json.loads(original_files[prefix+'baseline/0-'+token+'.json'])
+            fault=json.loads(original_files[prefix+'fault/0-'+token+'.json'])
+            original=dict(base['request']);original.pop('request_id',None)
+            assert original==body
+            assert fault['response'].get('status')=='NONFINITE_RESULT' or base['response'].get('choices')!=fault['response'].get('choices')
+            for count in (4,8):
+                sequence=z.read('requests/'+r['name']+'-'+str(count)+'.json')
+                assert sha(sequence)==r['sequence_sha256'][str(count)]
+                original=json.loads(original_files[prefix+'baseline/0-'+str(count)+'.json'])['request']
+                original.pop('request_id',None);assert json.loads(sequence)==original
         if release['candidate']=='c22':
             proof=json.loads(z.read('checks/row26-release-review.json'));assert proof['status']=='PASSED' and all(proof['checks'].values())
         return dict(status='PASSED',candidate=release['candidate'],source_manifest_sha256=source,source_files=len(source_files),ready_count=len(rows),zip_sha256=sha(open(path,'rb').read()),standalone_zip_verified=True)
