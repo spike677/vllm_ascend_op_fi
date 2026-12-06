@@ -75,3 +75,5 @@
 |logits.random|runtime.py、generic.py|文件有验收改动；日常结构相同|结构/字节证明|本轮重跑|
 
 最终候选已改为 full-c23-r2；此前 r1 日常和 L3 原件只作历史记录。30 项日常对照在 a14 重跑，65 项 L3 在 a15–a18 重新采集。weight.precision 的参考新增私有 ND 转换，原参数和日常公式不变。
+
+最终 r2 的 a06→a14 日常对照已独立复核：30/30 项基线、故障、恢复的完整 logits 及回答逐位一致；回执 SHA 28e6ffad0ccb4297d15d8ba6d2a7c354af9b0f55f83502a86beee85e249974af。此结论不等于完成 L3 登记。

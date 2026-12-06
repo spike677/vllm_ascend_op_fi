@@ -1,14 +1,8 @@
 {
   "status": "SOURCE_AND_DAILY_EQUIVALENCE_PROVEN",
-  "source_commit": "34f482ba12afa37c56f372b8a3fb624af2914069",
-  "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-  "c22_source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+  "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+  "source_commit": "4911067b975be07ab37f4cd13db07be9536f37c5",
   "c22_source_commit": "fcab96a0413c7250b45d8c85bc9a0907b138ae4a",
-  "counts": {
-    "UNCHANGED": 79,
-    "CHANGED": 14,
-    "ADDED": 18
-  },
   "files": [
     {
       "path": "dcatpfi_tools/b3_cli.py",
@@ -391,8 +385,8 @@
     {
       "path": "experiments/b3_full_20261205/test_weight_trace.py",
       "c22_sha256": "58a3d93c4144cfe10804e4f6bbd33ea41f0b2f97928eed19b39fa6690d426b19",
-      "c23_sha256": "58a3d93c4144cfe10804e4f6bbd33ea41f0b2f97928eed19b39fa6690d426b19",
-      "status": "UNCHANGED"
+      "c23_sha256": "0870618cad62f20d8097435d35773b68f42519f8fa9a1525bc4c817ecbaa0c2a",
+      "status": "CHANGED"
     },
     {
       "path": "experiments/b3_full_20261205/test_weights.py",
@@ -655,7 +649,7 @@
     {
       "path": "fault_injection/b3/weight_trace.py",
       "c22_sha256": "d911958aae2fa5afc759a15a51f9e7beeea30ca9e1e84a8c475ab3c7cc1078ad",
-      "c23_sha256": "5010250870cd9c9fd81256e934cab6204bc3613a54861e918e46e9249ae9e202",
+      "c23_sha256": "16dc6b2e64985c1fd833298ec1b11bcaa35674bdd882e0914f0f0b1b2e35f7e2",
       "status": "CHANGED"
     },
     {
@@ -676,6 +670,15 @@
       "c23_sha256": "2336532377d4afa46ce1ab97669f09efb72720fe521bc5922f219f0b3984a2a3",
       "status": "UNCHANGED"
     }
+  ],
+  "counts": {
+    "UNCHANGED": 78,
+    "CHANGED": 15,
+    "ADDED": 18
+  },
+  "r1_changed_files": [
+    "experiments/b3_full_20261205/test_weight_trace.py",
+    "fault_injection/b3/weight_trace.py"
   ],
   "protected_files_unchanged": [
     "fault_injection/b3/native.py",
@@ -741,10 +744,18 @@
       "ast_sha256": "2555530f8cba24ff3d3cc47795f757e0de72cbdecf4939270a4a3d1b6a591b59"
     }
   ],
-  "daily_original_review_sha256": "3e31d32cdfa08aada710034057ed16ccedd8f560c94e44869453c5c38cb3146e",
+  "daily_functions_reused_basis": "All nine compared daily functions belong to files unchanged since r1; r2 changes only acceptance weight reference and its test.",
+  "qualification_granted": false,
+  "remaining": "a15-a18 fresh L3, registration and publication",
+  "daily_original_review_sha256": "28e6ffad0ccb4297d15d8ba6d2a7c354af9b0f55f83502a86beee85e249974af",
   "daily_bitwise_items": 30,
   "daily_full_logits": true,
   "normalization_used": false,
   "c22_qualification_migrated": false,
-  "native_unchanged": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274"
+  "c23_r1_qualification_migrated": false,
+  "native_unchanged": {
+    "libdcat_postwrite.so": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+    "libb3_hccl_quant.so": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17",
+    "libb3_quant_cpu.so": "7dc98cfe05c5e8aa4cc24950c84da28277b4dba9f362c3dbf9602e68e77b2627"
+  }
 }
