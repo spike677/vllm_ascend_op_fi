@@ -72,6 +72,20 @@ def review_pages(pages,*,expected_identity,allow_legal_writer=False):
                 recovery.get('request_generation')==row.get('request_generation') and
                 same_tensor(recovery.get('actual'),recovery.get('expected')),'LEGAL_WRITER_RECOVERY')
         else:require(same_tensor(recovery,row.get('original')),'BYTE_RECOVERY')
+        if doc.get('count_basis')=='owned_primary_scale_with_auxiliary_mirror':
+            require(row.get('parameter_role')=='weight_scale','PRIMARY_SCALE_ROLE')
+            auxiliaries=row.get('auxiliary_regions')
+            require(isinstance(auxiliaries,list) and len(auxiliaries)==1,'SCALE_MIRROR_REQUIRED')
+            aux=auxiliaries[0]
+            require(aux.get('role')=='weight_scale_fp32' and aux.get('consumer_required') is False and
+                aux.get('consumed') is False and aux.get('reason')=='PINNED_NONCHUNKED_W8A8_READS_PRIMARY_SCALE',
+                'SCALE_MIRROR_ROLE')
+            require(aux.get('applied') is True and aux.get('restored') is True,'SCALE_MIRROR_TRANSITIONS')
+            require(same_tensor(aux.get('replacement'),aux.get('reference')) and
+                same_tensor(aux.get('actual_write'),aux.get('reference')),'SCALE_MIRROR_WRITE')
+            require(aux.get('recovery',{}).get('boundary')=='STANDARD_SNAPSHOT_RESTORE_AFTER_DRAIN' and
+                same_tensor(aux.get('recovery'),aux.get('original')),'SCALE_MIRROR_RECOVERY')
+        else:require('auxiliary_regions' not in row,'UNEXPECTED_AUXILIARY_REGIONS')
         if 'alias_chain' in row:
             chain=row['alias_chain']
             require(chain.get('natural_base_view') is True and chain.get('writer_calls')==1 and

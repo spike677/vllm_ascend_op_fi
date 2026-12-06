@@ -751,8 +751,9 @@ class Runtime:
                                     oracle=generic.transform(key.detach().cpu(),candidate,site=_site+'/key',call_index=ordinal)
                                     oracle_value=generic.transform(bound['value'].detach().cpu(),candidate,site=_site+'/value',call_index=ordinal)
                                 else:
-                                    oracle,_=primitives.key_quant(key.detach().cpu(),granularity=self.recipe['granularity'],
-                                        format=self.recipe['format'],pre_rope=pre.detach().cpu() if pre is not None else None)
+                                    from .acceptance_reference import key_reference
+                                    oracle=key_reference(key,granularity=self.recipe['granularity'],
+                                        format=self.recipe['format'],pre_rope=pre)
                                 trace_key=kv_trace.prepare(self,_site,cache,expected,notice,key,replacement,oracle)
                                 if self.recipe['handler']=='generic':
                                     trace_value=kv_trace.prepare(self,_site+'/value',_impl.value_cache,expected,notice,

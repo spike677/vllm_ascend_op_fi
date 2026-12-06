@@ -1,0 +1,56 @@
+"""Structural daily-path proof plus exact bytes against the frozen c22 tree."""
+import ast,hashlib,json,pathlib,subprocess,sys
+
+BASE='fcab96a0413c7250b45d8c85bc9a0907b138ae4a'
+
+
+class Daily(ast.NodeTransformer):
+    def visit_If(self,node):
+        test=ast.unparse(node.test)
+        if test in ("self.acceptance_trace is not None", "getattr(self.r, 'acceptance_trace', None) is not None", "getattr(runtime, 'acceptance_trace', None) is not None", "event is not None"):
+            if node.orelse:raise ValueError('UNREVIEWED_ACCEPTANCE_ELSE')
+            return None
+        return self.generic_visit(node)
+
+    def visit_Assign(self,node):
+        if ast.unparse(node)=='event = None':return None
+        return self.generic_visit(node)
+
+
+def function(raw,klass,method):
+    tree=ast.parse(raw)
+    node=next(c for c in tree.body if isinstance(c,ast.ClassDef) and c.name==klass) if klass else tree
+    node=next(m for m in node.body if isinstance(m,ast.FunctionDef) and m.name==method)
+    return ast.dump(ast.fix_missing_locations(Daily().visit(node)),include_attributes=False)
+
+
+def prove(root,manifest):
+    root=pathlib.Path(root);manifest=json.loads(pathlib.Path(manifest).read_bytes())
+    records=[]
+    for name,old in manifest.items():
+        p=root/name;actual=hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+        records.append(dict(path=name,c22_sha256=old,candidate_sha256=actual,unchanged=old==actual))
+    checks=[]
+    for path,klass,method in (
+        ('fault_injection/b3/runtime.py','Runtime','_install_kv_dispatchers'),
+        ('fault_injection/b3/quant.py','QuantMode','__torch_dispatch__'),
+        ('fault_injection/b3/row26.py','ResidualMode','__torch_dispatch__'),
+        ('fault_injection/b3/matmul.py','HeadMode','__torch_dispatch__'),
+        ('fault_injection/b3/weights.py',None,'activate')):
+        old=subprocess.check_output(['git','show',BASE+':'+path],cwd=root)
+        if hashlib.sha256(old).hexdigest()!=manifest[path]:raise ValueError('C22_GIT_BASE_MISMATCH:'+path)
+        a,b=function(old,klass,method),function((root/path).read_bytes(),klass,method)
+        if a!=b:raise ValueError('DAILY_AST_CHANGED:'+path)
+        checks.append(dict(path=path,method=(klass+'.' if klass else '')+method,daily_ast_equal=True,
+                           ast_sha256=hashlib.sha256(a.encode()).hexdigest()))
+    unchanged={r['path'] for r in records if r['unchanged']}
+    protected=['fault_injection/b3/'+n for n in ('native.py','storage.py','slot_ledger.py','primitives.py','catalogue.py','recipes.py','generic.py') if 'fault_injection/b3/'+n in manifest]
+    if not set(protected)<=unchanged:raise ValueError('PROTECTED_DAILY_MECHANISM_CHANGED')
+    return dict(scope='draft structural check; A2 full-logits equivalence still required',baseline=BASE,
+                file_comparison=records,daily_functions=checks,protected_files=protected,npu_equivalence_proven=False,
+                changed_files=[r['path'] for r in records if not r['unchanged']])
+
+
+if __name__=='__main__':
+    result=prove(sys.argv[1],sys.argv[2]);pathlib.Path(sys.argv[3]).write_text(json.dumps(result,indent=2)+'\n')
+    print(json.dumps(dict(daily_ast_equal=True,unchanged=sum(r['unchanged'] for r in result['file_comparison']),changed=result['changed_files'])))

@@ -7,6 +7,9 @@ def reference(runtime, site, original):
     value=original.detach().cpu()
     handler=runtime.recipe['handler']
     if handler=='generic':
+        if generic.RECIPES[runtime.recipe['name']].mode=='precision':
+            from .acceptance_reference import precision_reference
+            return precision_reference(original)
         return generic.transform(value,generic.RECIPES[runtime.recipe['name']],site=site)
     if handler=='weight_sign':return primitives.bit_flip_sign(value)
     if handler=='weight_requant':return primitives.weight_requant(value)
@@ -24,16 +27,50 @@ def prepare(runtime, plan):
     """All references are checked before the first parameter write."""
     trace=runtime.acceptance_trace
     runtime.weight_trace_regions=[];runtime.weight_trace_readers={}
+    runtime.weight_trace_writes=[];runtime.weight_trace_auxiliaries=[]
     if trace is None:return
     trace.count_basis='owned_parameter_region'
     for site,reason in runtime.vocabulary_guards.items():
         trace.begin(site=site,frame=0,request_ids=['@control/enable'],eligible=False,reason=reason)
+    primary={}
     for index,target,replacement,_ in plan:
         site=runtime.targets[index]
+        if runtime.recipe['handler']=='weight_scale':
+            meta=runtime.weight_metadata[site]
+            if target is meta['derived']:
+                if site not in primary:raise ValueError('B3_SCALE_PRIMARY_BEFORE_MIRROR')
+                event=primary[site]
+                from .weight_scale_trace import prepare_auxiliary
+                auxiliary=prepare_auxiliary(target,replacement,reference(runtime,site,target))
+                trace.events[event]['auxiliary_regions']=[auxiliary]
+                runtime.weight_trace_writes.append((event,target,auxiliary))
+                runtime.weight_trace_auxiliaries.append((event,target,auxiliary))
+                continue
+            if target is not meta['scale'] or site in primary:
+                raise ValueError('B3_SCALE_PRIMARY_IDENTITY')
         event=trace.begin(site=site,frame=0,request_ids=['@control/enable'],eligible=True)
         trace.prepare(event,target,replacement,reference(runtime,site,target))
+        if runtime.recipe['handler']=='weight_scale':
+            primary[site]=event
+            trace.count_basis='owned_primary_scale_with_auxiliary_mirror'
+            trace.events[event]['parameter_role']='weight_scale'
         runtime.weight_trace_regions.append((event,target))
+        runtime.weight_trace_writes.append((event,target,None))
         runtime.weight_trace_readers.setdefault(target.untyped_storage().data_ptr(),[]).append(event)
+    if primary and len(runtime.weight_trace_auxiliaries)!=len(primary):
+        raise ValueError('B3_SCALE_MIRROR_REQUIRED')
+
+
+def applied(runtime,ordinal):
+    trace=runtime.acceptance_trace
+    event,target,auxiliary=runtime.weight_trace_writes[ordinal]
+    if auxiliary is None:
+        trace.applied(event)
+    else:
+        from .weight_scale_trace import applied_auxiliary
+        try:applied_auxiliary(auxiliary,target)
+        except ValueError as error:
+            trace.fail(event,str(error));raise
 
 
 def consumed(runtime,pointer,reader):
@@ -55,6 +92,11 @@ def restored(runtime):
     """Called only after standard snapshot restoration has succeeded."""
     trace=runtime.acceptance_trace
     if trace is None:return
+    for event,target,auxiliary in runtime.weight_trace_auxiliaries:
+        from .weight_scale_trace import restored_auxiliary
+        try:restored_auxiliary(auxiliary,target)
+        except ValueError as error:
+            trace.fail(event,str(error));runtime.failure=runtime.failure or str(error)
     for event,target in runtime.weight_trace_regions:
         row=trace.events[event]
         if not row['counts']['applied']:continue

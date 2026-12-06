@@ -91,7 +91,13 @@ class ResidualMode(TorchDispatchMode):
             self.r.failure=self.r.failure or str(error);self.r.counts[index,2].add_(1)
             return func(*args,**kwargs)
         with _disable_current_modes():
+            event=None
+            if getattr(self.r,'acceptance_trace',None) is not None:
+                from . import row26_trace,native_trace
+                event,allowed=row26_trace.prepare(self.r,self.site,self.source,target,replacement)
+                if not allowed:return func(*args,**kwargs)
             saved=target.clone();pairs=owned_copy(self.r.native,target,replacement)
+            if event is not None:native_trace.applied(self.r,event,target)
         # Never replay the consumer or restore over a legal in-place result.
         result=func(*args,**kwargs)
         if any(t.untyped_storage().data_ptr()==self.residual.untyped_storage().data_ptr() for t in tensors(result)):
@@ -101,5 +107,6 @@ class ResidualMode(TorchDispatchMode):
             valid=(saved.view(torch.int16)==target.view(torch.int16)).all()
             self.r.counts[index,0].add_(1);self.r.counts[index,1].add_(1)
             self.r.counts[index,2].add_((~valid).to(torch.int64))
+            if event is not None:native_trace.finish(self.r,event,target,func._schema.name)
         self.calls+=1
         return result

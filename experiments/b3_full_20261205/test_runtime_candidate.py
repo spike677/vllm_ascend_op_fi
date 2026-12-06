@@ -129,7 +129,10 @@ class RuntimeCandidateTests(unittest.TestCase):
         r.clean('one',1);self.assertFalse(r.audit()['recovery_required'])
 
     def test_acceptance_cannot_start_a_type_without_its_evidence_path(self):
-        r=self.make(members=(0,1),mode='acceptance')
+        # Row26 now has evidence wiring. Explicitly simulate absent wiring so
+        # this remains a negative test of the admission boundary itself.
+        with mock.patch('fault_injection.b3.runtime.acceptance_supported',return_value=False):
+            r=self.make(members=(0,1),mode='acceptance')
         cap=r.inspect('b3.row26.attention_destination')
         self.assertFalse(cap['supported'])
         self.assertIn('ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING',cap['reason'])

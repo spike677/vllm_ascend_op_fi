@@ -46,7 +46,8 @@ def prepare(r,site,notice,pair,regions):
             flat=cache.view(-1,*cache.shape[-2:])
             for role,slot,replacement in (('retained_old_source',pair[0],old),('wrong_destination',pair[1],intended)):
                 event=trace.begin(site=name,frame=r.sequence,request_ids=[notice['request_id']],eligible=True)
-                events.append(dict(event=event,site=name,slot=slot,cache=cache))
+                events.append(dict(event=event,site=name,slot=slot,cache=cache,
+                                   diagnostic_expected=replacement.detach().cpu().clone()))
                 trace.prepare(event,flat[slot],replacement,replacement.detach().cpu())
                 trace.events[event].update(slot=slot,role=role,source_slot=pair[0],destination_slot=pair[1],
                     block_relation=r.recipe['block_relation'],request_generation=notice['request_generation'],
@@ -75,8 +76,11 @@ def written(r,notice,events):
         trace=r.acceptance_trace;event=row['event'];trace.applied(event)
         actual=tensor_record(row['cache'].view(-1,*row['cache'].shape[-2:])[row['slot']])
         record=trace.events[event];record['actual_write']=actual
+        expected=row.pop('diagnostic_expected')
         if any(actual[k]!=record['reference'][k] for k in ('shape','dtype','logical_sha256')):
             fail(r,event,row['site'],'B3_MISDIRECT_ACTUAL_WRITE_MISMATCH')
+            from .acceptance_diagnostic import slot
+            slot(r,event,expected,row['cache'].view(-1,*row['cache'].shape[-2:])[row['slot']])
         r.misdirect_trace_events.setdefault((row['site'],notice['request_id']),[]).append(row)
 
 

@@ -65,8 +65,14 @@ class HeadMode(TorchDispatchMode):
                     cpu=result.detach().cpu().clone()
                     cpu[-1:]=reverse_head_row(x.detach().cpu(),weight.detach().cpu(),
                                              bias.detach().cpu() if bias is not None else None)
+                    from .acceptance_diagnostic import head
+                    head(self.r,self.site,x,weight,bias,output,cpu,op)
                     return cpu
                 output=self.r._trace_replacement(self.site,result,output,reference)
+                diagnostic=getattr(self.r,'_acceptance_head_diagnostic',None)
+                if diagnostic is not None:
+                    self.r.acceptance_trace.events[-1]['failure_input_diagnostic']=diagnostic
+                    self.r._acceptance_head_diagnostic=None
                 if output is result:return result
             index=self.r.indices[self.site]
             self.r.counts[index,0].add_(1);self.calls+=1

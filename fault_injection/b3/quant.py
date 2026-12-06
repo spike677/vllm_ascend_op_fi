@@ -83,7 +83,8 @@ class QuantMode(TorchDispatchMode):
                         if getattr(self.r,'acceptance_trace',None) is not None:
                             from .quant_trace import prepare
                             try:
-                                rq,rs=activation_quant(self.source.detach().cpu(),old_scale.detach().cpu(),handler)
+                                from .acceptance_reference import activation_reference
+                                rq,rs=activation_reference(self.source,old_scale,handler)
                                 self.trace_events=prepare(self.r,self.site,[('quantized',old_q,q,rq),('scale',old_scale,scale,rs)])
                             except ValueError as error:
                                 self.failed(str(error));self.trace_refused=True;q,scale=old_q,old_scale
@@ -145,9 +146,8 @@ class QuantMode(TorchDispatchMode):
                     result=(torch.round(original.float()/safe).clamp(-128,127)*scale).to(original.dtype)
                     if getattr(self.r,'acceptance_trace',None) is not None:
                         def reference():
-                            cpu_scale=ps.detach().cpu().float().reshape(-1,1)/256
-                            cpu_safe=torch.where(cpu_scale==0,torch.ones_like(cpu_scale),cpu_scale)
-                            return (torch.round(original.detach().cpu().float()/cpu_safe).clamp(-128,127)*cpu_scale).to(original.dtype)
+                            from .acceptance_reference import output_requant_reference
+                            return output_requant_reference(original,ps)
                         result=self.r._trace_replacement(self.site,original,result,reference)
                         if result is original:
                             self.r.counts[index,0].sub_(1)
