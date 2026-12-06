@@ -3,6 +3,13 @@ from rc1_semantic_review import check
 
 
 class SemanticReviewTests(unittest.TestCase):
+    def test_visual_ternary_requires_three_levels_and_output_cast_proof(self):
+        r=dict(self.record(),lo=-1,hi=1,output_scope='torch.bfloat16',output_ulp_limit=1)
+        e=dict(counts=dict(eligible=1),semantic_reference=r)
+        self.assertEqual(check('vision.operand_quant',e,required=True),r)
+        for changes in ({'hi':127},{'output_ulp_limit':2}):
+            with self.assertRaises(ValueError):check('vision.input_quant',dict(e,semantic_reference=dict(r,**changes)),required=True)
+
     def record(self):
         return dict(schema='dcat.b3.semantic.v1',status='SEMANTIC_SCOPE_PASSED',scope='uniform_integer',
             reference_dtype='CPU_float64',scale_ulp_limit=2,normalized_ulp_limit=4,quantization_level_limit=1,

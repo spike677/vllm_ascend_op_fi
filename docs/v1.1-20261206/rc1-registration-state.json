@@ -1,15 +1,13 @@
 {
-  "updated_at": "2026-12-06T20:13:25.218675+08:00",
+  "updated_at": "2026-12-06T20:28:39.431102+08:00",
   "candidate": "frozen c22",
   "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
   "public_names": 65,
   "internal_recipes": 67,
   "counts": {
     "C22_REVIEW_PASSED_SURVEY_ONLY": 4,
-    "EVIDENCE_COLLECTED": 33,
-    "PENDING": 7,
-    "FAILED_UNREGISTERED": 14,
-    "WAIT_REFERENCE_DIAGNOSIS": 7
+    "EVIDENCE_COLLECTED": 36,
+    "FAILED_UNREGISTERED": 25
   },
   "records": [
     {
@@ -65,8 +63,10 @@
         6
       ],
       "group": "8K",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/rope_position_clip"
+      ]
     },
     {
       "public_name": "projection.input_attenuation",
@@ -121,8 +121,11 @@
         10
       ],
       "group": "B8",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/quant_batch_scale_crowding"
+      ],
+      "failure": "ValueError: B3_BATCH_FRAME_IDENTITY_OR_FAILURE"
     },
     {
       "public_name": "quant.scale_overestimate",
@@ -191,9 +194,11 @@
         14
       ],
       "group": "文本",
-      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
-      "evidence": [],
-      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/kv_key_quant_int4_head_post"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.token_post",
@@ -204,9 +209,11 @@
         14
       ],
       "group": "文本",
-      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
-      "evidence": [],
-      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/kv_key_quant_fp8_coarse_token_post"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.head_post",
@@ -217,9 +224,11 @@
         14
       ],
       "group": "文本",
-      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
-      "evidence": [],
-      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/kv_key_quant_fp8_coarse_head_post"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "kv.key_quant.int4.token_pre",
@@ -230,9 +239,11 @@
         14
       ],
       "group": "文本",
-      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
-      "evidence": [],
-      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/kv_key_quant_int4_token_pre"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "kv.key_quant.int4.head_pre",
@@ -243,9 +254,11 @@
         14
       ],
       "group": "文本",
-      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
-      "evidence": [],
-      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/kv_key_quant_int4_head_pre"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.token_pre",
@@ -256,9 +269,11 @@
         14
       ],
       "group": "文本",
-      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
-      "evidence": [],
-      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/kv_key_quant_fp8_coarse_token_pre"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.head_pre",
@@ -269,9 +284,11 @@
         14
       ],
       "group": "文本",
-      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
-      "evidence": [],
-      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/kv_key_quant_fp8_coarse_head_pre"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "attention.alias_write_loss",
@@ -328,16 +345,10 @@
         17
       ],
       "group": "视觉",
-      "progress_state": "PENDING",
-      "evidence": [],
-      "current": {
-        "phase": "RUNNING",
-        "item": "vision.output_gain",
-        "question": 4,
-        "step": "visual-request",
-        "active": true,
-        "updated_utc": "2026-12-06T12:14:05.872357+00:00"
-      }
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/vision_output_gain"
+      ]
     },
     {
       "public_name": "norm.output_gain",
@@ -392,8 +403,11 @@
         20
       ],
       "group": "视觉",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/vision_operand_quant"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "weight.scale_corruption",
@@ -462,7 +476,9 @@
       ],
       "group": "文本",
       "progress_state": "FAILED_UNREGISTERED",
-      "evidence": [],
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/attention_destination_misdirect"
+      ],
       "failure": "B3_ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING; approved c23 acceptance-only repair after survey"
     },
     {
@@ -545,8 +561,11 @@
         32
       ],
       "group": "视觉",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/vision_input_quant"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "quant.rounding_bias",
@@ -571,8 +590,11 @@
         38
       ],
       "group": "通信",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/comm_allreduce_quant_entry"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
     },
     {
       "public_name": "comm.allreduce_quant.native",
@@ -583,8 +605,10 @@
         38
       ],
       "group": "通信",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/acceptance-profiles/comm_allreduce_quant_native"
+      ]
     },
     {
       "public_name": "matmul.accumulation_range",
@@ -1227,7 +1251,7 @@
       "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05",
       "output": "acceptance-profiles",
       "state": {
-        "phase": "READY",
+        "phase": "WINDOW_CLOSED",
         "pid": 3500612,
         "container": "dcat-rc1-acceptance-a05",
         "port": 18962,
@@ -1241,10 +1265,31 @@
         "cards_taken_epoch": 1796558659.0421333,
         "stop_new_work_epoch": 1796565259.0421338,
         "hard_end_epoch": 1796565859.042135,
-        "updated_utc": "2026-12-06T12:14:04.969327+00:00",
+        "updated_utc": "2026-12-06T12:29:09.467247+00:00",
         "last_startup_error": "URLError(ConnectionRefusedError(111, 'Connection refused'))",
-        "heartbeat_utc": "2026-12-06T12:14:04.969273+00:00",
-        "configure_seconds": 0.9912941833026707
+        "heartbeat_utc": "2026-12-06T12:29:02.445200+00:00",
+        "configure_seconds": 0.9912941833026707,
+        "executor_returncode": 1,
+        "failure_sha256": "ebf25a396ac0a8e00c1d0c19fa0079c3631b8338b92a68a433413bba163f654c",
+        "failed_item": "attention.destination_misdirect",
+        "review_decision_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/continue-11.json",
+        "reviewed_blocked_names": [
+          "attention.destination_misdirect",
+          "comm.allreduce_quant.entry",
+          "kv.key_quant.fp8_coarse.head_post",
+          "kv.key_quant.fp8_coarse.head_pre",
+          "kv.key_quant.fp8_coarse.token_post",
+          "kv.key_quant.fp8_coarse.token_pre",
+          "kv.key_quant.int4.head_post",
+          "kv.key_quant.int4.head_pre",
+          "kv.key_quant.int4.token_pre",
+          "quant.batch_scale_crowding",
+          "vision.input_quant",
+          "vision.operand_quant"
+        ],
+        "final_cleanup_proven": true,
+        "isolation_removed": true,
+        "ended_utc": "2026-12-06T12:29:09.467219+00:00"
       },
       "items": {
         "vision.compute_precision": {
@@ -1252,16 +1297,84 @@
         },
         "vision.spatial_padding": {
           "status": "COMPLETE"
+        },
+        "vision.output_gain": {
+          "status": "COMPLETE"
+        },
+        "vision.operand_quant": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "vision.input_quant": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "quant.batch_scale_crowding": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 71, in run_item\n    fault=self.stage(unit,'fault',item)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 89, in stage\n    return (Batch026Executor.stage if self.profile=='b8' else Executor.stage)(self,path,name,item)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/batch_v026.py\", line 80, in stage\n    write(target/'batch-frame-review.json',[joined_frames(by_rank,ids,self.plan['members']) for ids in request_sets])\n                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/batch_review.py\", line 32, in joined_frames\n    raise ValueError('B3_BATCH_FRAME_IDENTITY_OR_FAILURE')\nValueError: B3_BATCH_FRAME_IDENTITY_OR_FAILURE\n"
+        },
+        "rope.position_clip": {
+          "status": "COMPLETE"
+        },
+        "comm.allreduce_quant.entry": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "comm.allreduce_quant.native": {
+          "status": "COMPLETE"
+        },
+        "kv.key_quant.int4.head_post": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "kv.key_quant.fp8_coarse.token_post": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "kv.key_quant.fp8_coarse.head_post": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "kv.key_quant.int4.token_pre": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "kv.key_quant.int4.head_pre": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "kv.key_quant.fp8_coarse.token_pre": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "kv.key_quant.fp8_coarse.head_pre": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 77, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        },
+        "attention.destination_misdirect": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_profile_executor.py\", line 69, in run_item\n    try:return super().run_item(item)\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05/tools-r3/rc1_acceptance_executor.py\", line 31, in run_item\n    expected={r['rank']:set(t['name'] for t in r['value']['targets']) for r in shown['ranks']}\n                                               ~~~~~~~~~~^^^^^^^^^^^\nKeyError: 'targets'\n"
         }
       },
       "current": {
-        "phase": "RUNNING",
-        "item": "vision.output_gain",
-        "question": 4,
-        "step": "visual-request",
-        "active": true,
-        "updated_utc": "2026-12-06T12:14:05.872357+00:00"
+        "phase": "PAUSED",
+        "item": "attention.destination_misdirect",
+        "step": "show",
+        "active": false,
+        "updated_utc": "2026-12-06T12:27:12.622678+00:00"
       }
+    },
+    {
+      "name": "a06",
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a06",
+      "output": "daily-comparison",
+      "state": {
+        "phase": "PREPARED",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "started": false
+      },
+      "items": {},
+      "current": {}
     }
   ]
 }

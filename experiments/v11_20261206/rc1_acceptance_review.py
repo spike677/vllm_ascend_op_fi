@@ -23,3 +23,20 @@ def audit_zero(value,members):
                                                   'native_regions','hccl_state','hccl_buffer_bytes')) for r in rows))
 
 
+def shown_targets(shown,members):
+    ranks=shown.get('ranks',[])
+    if sorted(r.get('rank') for r in ranks)!=sorted(members):raise ValueError('SHOW_RANK_SET')
+    result={}
+    for row in ranks:
+        value=row.get('value',{})
+        if row.get('ok') is not True:raise ValueError('SHOW_RANK_FAILED')
+        if value.get('supported') is False:
+            raise ValueError('SHOW_UNSUPPORTED:'+str(value.get('reason','UNSPECIFIED')))
+        targets=value.get('targets')
+        if not isinstance(targets,list) or not targets:raise ValueError('SHOW_TARGETS_MISSING')
+        names=[t['name'] for t in targets]
+        if len(set(names))!=len(names):raise ValueError('SHOW_TARGETS_DUPLICATE')
+        result[row['rank']]=set(names)
+    return result
+
+

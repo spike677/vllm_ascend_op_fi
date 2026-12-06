@@ -1,37 +1,37 @@
 # 冻结 c22 验收登记逐项表
 
-更新时间：2026-12-06T20:13:25.218675+08:00。所有统计从 JSON 逐项状态汇总。
-公开名 65，内部配方 67；C22_REVIEW_PASSED_SURVEY_ONLY 4；EVIDENCE_COLLECTED 33；PENDING 7；FAILED_UNREGISTERED 14；WAIT_REFERENCE_DIAGNOSIS 7。
+更新时间：2026-12-06T20:28:39.431102+08:00。所有统计从 JSON 逐项状态汇总。
+公开名 65，内部配方 67；C22_REVIEW_PASSED_SURVEY_ONLY 4；EVIDENCE_COLLECTED 36；FAILED_UNREGISTERED 25。
 
 |公开名|内部配方|组|进度|原因/依据|
 |---|---|---|---|---|
 |weight.requant_bias|b3.row2.weight_requant|文本|C22_REVIEW_PASSED_SURVEY_ONLY|rc1-l3\first-two.json|
 |weight.sign_corruption|b3.row2.weight_bit_corruption|文本|EVIDENCE_COLLECTED||
 |activation.swiglu_precision|b3.row3.activation_precision|文本|C22_REVIEW_PASSED_SURVEY_ONLY|rc1-l3\a03.json|
-|rope.position_clip|b3.row6.position_clip|8K|PENDING||
+|rope.position_clip|b3.row6.position_clip|8K|EVIDENCE_COLLECTED||
 |projection.input_attenuation|b3.row7.projection_input_loss|文本|EVIDENCE_COLLECTED||
 |mlp.contribution_loss|b3.row7.mlp_contribution_loss|文本|C22_REVIEW_PASSED_SURVEY_ONLY|rc1-l3\a03.json|
 |quant.saturation|b3.row9.quant_saturation|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
-|quant.batch_scale_crowding|b3.row10.batch_scale_crowding|B8|PENDING||
+|quant.batch_scale_crowding|b3.row10.batch_scale_crowding|B8|FAILED_UNREGISTERED|ValueError: B3_BATCH_FRAME_IDENTITY_OR_FAILURE|
 |quant.scale_overestimate|b3.row10.scale_overestimate|文本|EVIDENCE_COLLECTED||
 |quant.activation_requant|b3.row11.activation_requant|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |lm_head.vocabulary_collapse|b3.row12.vocabulary_collapse|文本|EVIDENCE_COLLECTED||
 |kv.key_quant.int4.token_post|b3.row14.key_integer_quant.token_post|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
-|kv.key_quant.int4.head_post|b3.row14.key_integer_quant.head_post|文本|WAIT_REFERENCE_DIAGNOSIS|Same quantization reference path; only token_post has A2 failure evidence so far|
-|kv.key_quant.fp8_coarse.token_post|b3.row14.key_floating_quant.token_post|文本|WAIT_REFERENCE_DIAGNOSIS|Same quantization reference path; only token_post has A2 failure evidence so far|
-|kv.key_quant.fp8_coarse.head_post|b3.row14.key_floating_quant.head_post|文本|WAIT_REFERENCE_DIAGNOSIS|Same quantization reference path; only token_post has A2 failure evidence so far|
-|kv.key_quant.int4.token_pre|b3.row14.key_integer_quant.token_pre|文本|WAIT_REFERENCE_DIAGNOSIS|Same quantization reference path; only token_post has A2 failure evidence so far|
-|kv.key_quant.int4.head_pre|b3.row14.key_integer_quant.head_pre|文本|WAIT_REFERENCE_DIAGNOSIS|Same quantization reference path; only token_post has A2 failure evidence so far|
-|kv.key_quant.fp8_coarse.token_pre|b3.row14.key_floating_quant.token_pre|文本|WAIT_REFERENCE_DIAGNOSIS|Same quantization reference path; only token_post has A2 failure evidence so far|
-|kv.key_quant.fp8_coarse.head_pre|b3.row14.key_floating_quant.head_pre|文本|WAIT_REFERENCE_DIAGNOSIS|Same quantization reference path; only token_post has A2 failure evidence so far|
+|kv.key_quant.int4.head_post|b3.row14.key_integer_quant.head_post|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|kv.key_quant.fp8_coarse.token_post|b3.row14.key_floating_quant.token_post|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|kv.key_quant.fp8_coarse.head_post|b3.row14.key_floating_quant.head_post|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|kv.key_quant.int4.token_pre|b3.row14.key_integer_quant.token_pre|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|kv.key_quant.int4.head_pre|b3.row14.key_integer_quant.head_pre|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|kv.key_quant.fp8_coarse.token_pre|b3.row14.key_floating_quant.token_pre|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|kv.key_quant.fp8_coarse.head_pre|b3.row14.key_floating_quant.head_pre|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |attention.alias_write_loss|b3.row15.alias_write_loss|文本|EVIDENCE_COLLECTED||
 |vision.compute_precision|b3.row16.visual_compute_precision<br>b3.row32.visual_compute_precision<br>b3.row20.visual_operand_cast|视觉|EVIDENCE_COLLECTED||
 |vision.spatial_padding|b3.row17.spatial_padding|视觉|EVIDENCE_COLLECTED||
-|vision.output_gain|b3.row17.visual_output_gain|视觉|PENDING||
+|vision.output_gain|b3.row17.visual_output_gain|视觉|EVIDENCE_COLLECTED||
 |norm.output_gain|b3.row18.norm_output|文本|C22_REVIEW_PASSED_SURVEY_ONLY|rc1-l3\first-two.json|
 |lm_head.accumulation_precision|b3.row19.accumulation_precision|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |projection.input_buffer_swap|b3.row20.input_buffer_swap|文本|EVIDENCE_COLLECTED||
-|vision.operand_quant|b3.row20.visual_operand_quant|视觉|PENDING||
+|vision.operand_quant|b3.row20.visual_operand_quant|视觉|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |weight.scale_corruption|b3.row21.weight_scale_corruption|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |rope.position_row_swap|b3.row22.position_row_swap|文本|EVIDENCE_COLLECTED||
 |projection.nonfinite|b3.row23.nonfinite_projection|文本|EVIDENCE_COLLECTED||
@@ -42,10 +42,10 @@
 |norm.variance_under|b3.row30.norm_variance_under|文本|EVIDENCE_COLLECTED||
 |quant.scale_transfer_corruption|b3.row31.scale_transfer_corruption|文本|EVIDENCE_COLLECTED||
 |quant.requant_path|b3.row31.requant_path|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
-|vision.input_quant|b3.row32.visual_input_quant|视觉|PENDING||
+|vision.input_quant|b3.row32.visual_input_quant|视觉|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |quant.rounding_bias|b3.row37.rounding_bias|文本|EVIDENCE_COLLECTED||
-|comm.allreduce_quant.entry|b3.row38.communication_quant.entry|通信|PENDING||
-|comm.allreduce_quant.native|b3.row38.communication_quant.native|通信|PENDING||
+|comm.allreduce_quant.entry|b3.row38.communication_quant.entry|通信|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
+|comm.allreduce_quant.native|b3.row38.communication_quant.native|通信|EVIDENCE_COLLECTED||
 |matmul.accumulation_range|b3.row39.accumulation_range|文本|EVIDENCE_COLLECTED||
 |kv.misdirect.in_block|b3.row40.kv_misdirect.in_block|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_INCOMPLETE|
 |kv.misdirect.cross_block|b3.row40.kv_misdirect.cross_block|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_GROUP_NO_CHANGE|

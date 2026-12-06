@@ -1,5 +1,5 @@
 """L3 semantics contract for c23; independent of strict trace byte checks."""
-UNIFORM={'quant.saturation','quant.activation_requant','quant.requant_path','quant.batch_scale_crowding','quant.rounding_bias'}
+UNIFORM={'quant.saturation','quant.activation_requant','quant.requant_path','quant.batch_scale_crowding','quant.rounding_bias','vision.operand_quant','vision.input_quant'}
 PRECISION={'weight.precision','activation.precision','kv.precision'}
 
 
@@ -32,9 +32,10 @@ def check(name,event,*,required):
     else:
         need(r.get('quantization_level_limit')==1,'QUANTIZATION_LIMIT')
         need(r.get('rounding')==('floor' if name=='quant.rounding_bias' else 'nearest'),'ROUNDING')
-        bounds=(-7,7) if expected=='generic_precision' or name.startswith('kv.key_quant.') or name=='quant.batch_scale_crowding' else (-128,127)
+        bounds=((-1,1) if name in ('vision.operand_quant','vision.input_quant') else
+                (-7,7) if expected=='generic_precision' or name.startswith('kv.key_quant.') or name=='quant.batch_scale_crowding' else (-128,127))
         need((r.get('lo'),r.get('hi'))==bounds,'INTEGER_RANGE')
-    if name.startswith('kv.key_quant.') or name in ('quant.requant_path','weight.precision','activation.precision','kv.precision'):
+    if name.startswith('kv.key_quant.') or name in ('quant.requant_path','weight.precision','activation.precision','kv.precision','vision.operand_quant','vision.input_quant'):
         if name=='weight.precision':need(r.get('output_scope')=='int8_final_round_clamp' and r.get('multiply_fp32_ulp_limit')==2,'INT8_FINAL_ROUNDING')
         else:need(r.get('output_scope') in ('torch.float16','torch.bfloat16','torch.float32') and r.get('output_ulp_limit')==1,'OUTPUT_CAST')
     return r

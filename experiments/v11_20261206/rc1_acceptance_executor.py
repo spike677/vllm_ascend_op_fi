@@ -14,7 +14,7 @@ from queue_policy import target_counts_valid
 from acceptance_extract import extract
 
 
-from rc1_acceptance_review import suite_review,audit_zero
+from rc1_acceptance_review import suite_review,audit_zero,shown_targets
 
 
 class AcceptanceExecutor(Executor):
@@ -28,8 +28,7 @@ class AcceptanceExecutor(Executor):
         boot=self.control_call(path,'acceptance-startup','bootstrap')
         if boot.get('mode')!='acceptance':raise ValueError('ACCEPTANCE_STARTUP_REQUIRED')
         shown=self.cli(path,'show','show',name)
-        expected={r['rank']:set(t['name'] for t in r['value']['targets']) for r in shown['ranks']}
-        if sorted(expected)!=sorted(self.plan['members']):raise ValueError('SHOW_RANK_SET')
+        expected=shown_targets(shown,self.plan['members'])
         warm=path/'uninjected-stability';warm.mkdir()
         prompt=self.format_prompt(item.get('prefix','')+self.plan['questions'][0])
         priming=self.generate(warm,'cold',prompt,4,item.get('temperature',0))

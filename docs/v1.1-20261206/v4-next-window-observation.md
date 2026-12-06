@@ -20,7 +20,7 @@
 
 ## 2. 仅记录实际走到的一条通信路径
 
-**MC2：** `TokenDispatcherWithMC2.get_dispatch_mc2_kwargs` / `.token_dispatch`，以及 `.get_combine_mc_kwargs` / `.token_combine`。记录底层实际 `torch_npu.npu_moe_distribute_dispatch_v2`、`combine_v2` 调用名；输入/输出 shape、topk_ids 整数、group_ep/group_tp 与实际成员、ep/tp world_size/rank、global_bs、expert_shard_type、x_active_mask、expert_tokens_nums_type。dispatch 返回的 expand_x、dynamic_scale、assist_info_for_combine、expert_token_nums、ep_recv_counts、tp_recv_counts、expand_scales 分别记 dtype/shape/对象关联；小整数元数据记录原值，超预算只记录摘要并标该 join 未证明。combine 记录这些元数据是否原样传入、输出行数及到 finalize 的关联。
+**MC2：** `TokenDispatcherWithMC2.get_dispatch_mc2_kwargs` / `.token_dispatch`，以及 `.get_combine_mc_kwargs` / `.token_combine`。记录底层实际 `torch_npu.npu_moe_distribute_dispatch_v2`、`combine_v2` 调用名；输入/输出 shape、topk_ids 整数、group_ep/group_tp 与实际成员、ep/tp world_size/rank、global_bs、expert_shard_type、x_active_mask、expert_token_nums_type。dispatch 返回的 expand_x、dynamic_scale、assist_info_for_combine、expert_token_nums、ep_recv_counts、tp_recv_counts、expand_scales 分别记 dtype/shape/对象关联；小整数元数据记录原值，超预算只记录摘要并标该 join 未证明。combine 记录这些元数据是否原样传入、输出行数及到 finalize 的关联。
 
 **FUSED_MC2：** `FusedMC2CommImpl.fused_experts`；其实际分支 `_apply_cann_mega_moe`（并记录 `self.mega_moe` 的 module/qualname/schema）或 `torch.ops._C_ascend.dispatch_ffn_combine`。记录 x/expert_idx/probs 或 topk_ids/topk_weights 的 dtype/shape/对象关联，x_active_mask 的小列表及长度/True 数、group/world_size、输出 shape、expert_tokens shape。记录融合路径实际执行；不要把未调用的 TokenDispatcherWithMC2 方法写成 dispatch/combine 已取证。本窗口不拆融合算子、不试图注入其内部。
 

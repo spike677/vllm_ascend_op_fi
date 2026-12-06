@@ -1,8 +1,18 @@
 import copy,unittest
-from rc1_acceptance_review import suite_review,audit_zero
+from rc1_acceptance_review import suite_review,audit_zero,shown_targets
 
 
 class AcceptanceReviewTests(unittest.TestCase):
+    def test_show_unsupported_keeps_product_reason_and_missing_rank_fails(self):
+        rows=[dict(rank=r,ok=True,value=dict(supported=False,reason='B3_ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING')) for r in (0,1)]
+        with self.assertRaisesRegex(ValueError,'SHOW_UNSUPPORTED:B3_ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING'):
+            shown_targets(dict(ranks=rows),[0,1])
+        with self.assertRaisesRegex(ValueError,'SHOW_RANK_SET'):shown_targets(dict(ranks=rows[:1]),[0,1])
+        for row in rows:row['value']=dict(targets=[dict(name='layer0')])
+        self.assertEqual(shown_targets(dict(ranks=rows),[0,1]),{0:{'layer0'},1:{'layer0'}})
+        rows[1]['value']['targets']=[]
+        with self.assertRaisesRegex(ValueError,'SHOW_TARGETS_MISSING'):shown_targets(dict(ranks=rows),[0,1])
+
     def unit(self,i,changed=False):
         return dict(owner='owner'+str(i),checks=[dict(restored=True,answer_changed=changed,nonfinite=False)],
                     trace_status='GROUP_TRACES_VERIFIED',counts=[dict(rank=r,passed=True) for r in (0,1)],
