@@ -1,0 +1,601 @@
+{
+  "query.json": {
+    "sha256": "b2f2c7c8b3317b8b8af473cbd336c882aab32f67db7b4137c66d8dfe6af2ab89",
+    "document": {
+      "response": {
+        "command": {
+          "verb": "query",
+          "name": "generic.logits.nan"
+        },
+        "exit_code": 0,
+        "ranks": [
+          {
+            "ok": true,
+            "rank": 0,
+            "value": {
+              "rank": 0,
+              "owner": "dcat-dc8450e214304fc1bcb66dd6e73a19de",
+              "generation": 4,
+              "recipe": {
+                "name": "generic.logits.nan",
+                "revision": 4,
+                "row": 0,
+                "kind": "logits",
+                "handler": "generic",
+                "generic_target": "logits",
+                "scope": "decoder.logits",
+                "sharding": "vocabulary",
+                "snapshot_cap_bytes": 1073741824,
+                "generic_recipe_sha256": "9ad7c94056d766ff45477f798c9eeb5f0ea24b9b68166f463722abe8d1c348f7"
+              },
+              "recipe_sha256": "b86121f35db1804b2753cd013e01bab460d3a927c9d27333a329278476f4681b",
+              "targets": [
+                {
+                  "name": "language_model.lm_head",
+                  "applied": 96,
+                  "consumed": 0,
+                  "failed": 96
+                }
+              ],
+              "requests": [
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-0-4-0-bf86ec40",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-0-8-0-b0b82e34",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-1-4-0-a8827934",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-1-8-0-96017ebb",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-2-4-0-854c6727",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-2-8-0-abf81074",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-3-4-0-be7eb784",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-3-8-0-9593db11",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-4-4-0-b0a43699",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-4-8-0-83f8a33e",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-5-4-0-be924402",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-5-8-0-be321ed9",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-6-4-0-b2c3ccfe",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-6-8-0-91bd8e43",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-7-4-0-b9775e5d",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-7-8-0-883ee0ed"
+              ],
+              "failure": "B3_SAMPLER_CONSUMER_UNPROVEN",
+              "audit": {
+                "rank": 0,
+                "owner": "dcat-dc8450e214304fc1bcb66dd6e73a19de",
+                "active_hooks": 1,
+                "installed_dispatchers": 449,
+                "installed_kv_dispatchers": 48,
+                "kv_leases": 0,
+                "method_pins": 0,
+                "snapshots": 0,
+                "native_regions": 0,
+                "hccl_state": 0,
+                "hccl_buffer_bytes": 0,
+                "hccl_library_sha256": null,
+                "pending": 0,
+                "recovery_required": false
+              },
+              "consumer_failure_diagnostics": {
+                "sequence": 976,
+                "requests": [
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-0-4-0-bf86ec40"
+                ],
+                "sites": [
+                  "language_model.lm_head"
+                ],
+                "operations": [
+                  {
+                    "operator": "aten::to",
+                    "sites": [
+                      "language_model.lm_head"
+                    ],
+                    "copy": false,
+                    "numeric_consumer": false,
+                    "aliased_return": true
+                  }
+                ]
+              },
+              "request_count": 16,
+              "frame_count": 96,
+              "count_basis": "scheduled_frame",
+              "mode": "daily",
+              "acceptance_trace": null,
+              "acceptance_trace_scope": "PER_RECIPE_PROOF_ADAPTER_SEE_CAPABILITIES",
+              "vocabulary_guards": {},
+              "skipped_multi_request_frames": 0,
+              "skipped_batch_frames": 0,
+              "skipped_no_destination": 0,
+              "snapshot_bytes": 0,
+              "kv_peak_snapshot_bytes": 0,
+              "kv_restore_proofs": [],
+              "kv_proof_records_total": 0,
+              "kv_proof_records_dropped": 0,
+              "native_mapping_diagnostics": {}
+            }
+          },
+          {
+            "ok": true,
+            "rank": 1,
+            "value": {
+              "rank": 1,
+              "owner": "dcat-dc8450e214304fc1bcb66dd6e73a19de",
+              "generation": 4,
+              "recipe": {
+                "name": "generic.logits.nan",
+                "revision": 4,
+                "row": 0,
+                "kind": "logits",
+                "handler": "generic",
+                "generic_target": "logits",
+                "scope": "decoder.logits",
+                "sharding": "vocabulary",
+                "snapshot_cap_bytes": 1073741824,
+                "generic_recipe_sha256": "9ad7c94056d766ff45477f798c9eeb5f0ea24b9b68166f463722abe8d1c348f7"
+              },
+              "recipe_sha256": "b86121f35db1804b2753cd013e01bab460d3a927c9d27333a329278476f4681b",
+              "targets": [
+                {
+                  "name": "language_model.lm_head",
+                  "applied": 96,
+                  "consumed": 0,
+                  "failed": 96
+                }
+              ],
+              "requests": [
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-0-4-0-bf86ec40",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-0-8-0-b0b82e34",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-1-4-0-a8827934",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-1-8-0-96017ebb",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-2-4-0-854c6727",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-2-8-0-abf81074",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-3-4-0-be7eb784",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-3-8-0-9593db11",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-4-4-0-b0a43699",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-4-8-0-83f8a33e",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-5-4-0-be924402",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-5-8-0-be321ed9",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-6-4-0-b2c3ccfe",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-6-8-0-91bd8e43",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-7-4-0-b9775e5d",
+                "cmpl-text-representatives-r1-generic_logits_nan-fault-7-8-0-883ee0ed"
+              ],
+              "failure": "B3_SAMPLER_CONSUMER_UNPROVEN",
+              "audit": {
+                "rank": 1,
+                "owner": "dcat-dc8450e214304fc1bcb66dd6e73a19de",
+                "active_hooks": 1,
+                "installed_dispatchers": 449,
+                "installed_kv_dispatchers": 48,
+                "kv_leases": 0,
+                "method_pins": 0,
+                "snapshots": 0,
+                "native_regions": 0,
+                "hccl_state": 0,
+                "hccl_buffer_bytes": 0,
+                "hccl_library_sha256": null,
+                "pending": 0,
+                "recovery_required": false
+              },
+              "consumer_failure_diagnostics": {
+                "sequence": 976,
+                "requests": [
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-0-4-0-bf86ec40"
+                ],
+                "sites": [
+                  "language_model.lm_head"
+                ],
+                "operations": [
+                  {
+                    "operator": "aten::to",
+                    "sites": [
+                      "language_model.lm_head"
+                    ],
+                    "copy": false,
+                    "numeric_consumer": false,
+                    "aliased_return": true
+                  }
+                ]
+              },
+              "request_count": 16,
+              "frame_count": 96,
+              "count_basis": "scheduled_frame",
+              "mode": "daily",
+              "acceptance_trace": null,
+              "acceptance_trace_scope": "PER_RECIPE_PROOF_ADAPTER_SEE_CAPABILITIES",
+              "vocabulary_guards": {},
+              "skipped_multi_request_frames": 0,
+              "skipped_batch_frames": 0,
+              "skipped_no_destination": 0,
+              "snapshot_bytes": 0,
+              "kv_peak_snapshot_bytes": 0,
+              "kv_restore_proofs": [],
+              "kv_proof_records_total": 0,
+              "kv_proof_records_dropped": 0,
+              "native_mapping_diagnostics": {}
+            }
+          }
+        ],
+        "elapsed_seconds": 0.0017528003081679344
+      },
+      "returncode": 0,
+      "seconds": 0.3984415540471673,
+      "original": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w18/cli-operations/20261206-023612-query-689a440377bf4fdaa5fbeb8e852eefaf.json",
+      "sha256": "97880f87ff6be9a5e231820a79d477f18dbcee72b405e5391449f727292fe26a"
+    }
+  },
+  "clean.json": {
+    "sha256": "6ed5e39abd52baf99bf2f85777d2e5a690fe8057348aef8dc40238b6944a9825",
+    "document": {
+      "response": {
+        "command": {
+          "verb": "clean",
+          "name": "generic.logits.nan"
+        },
+        "exit_code": 0,
+        "ranks": [
+          {
+            "ok": true,
+            "rank": 0,
+            "value": {
+              "rank": 0,
+              "restored": true,
+              "snapshots": [],
+              "final": {
+                "rank": 0,
+                "owner": "dcat-dc8450e214304fc1bcb66dd6e73a19de",
+                "generation": 4,
+                "recipe": {
+                  "name": "generic.logits.nan",
+                  "revision": 4,
+                  "row": 0,
+                  "kind": "logits",
+                  "handler": "generic",
+                  "generic_target": "logits",
+                  "scope": "decoder.logits",
+                  "sharding": "vocabulary",
+                  "snapshot_cap_bytes": 1073741824,
+                  "generic_recipe_sha256": "9ad7c94056d766ff45477f798c9eeb5f0ea24b9b68166f463722abe8d1c348f7"
+                },
+                "recipe_sha256": "b86121f35db1804b2753cd013e01bab460d3a927c9d27333a329278476f4681b",
+                "targets": [
+                  {
+                    "name": "language_model.lm_head",
+                    "applied": 96,
+                    "consumed": 0,
+                    "failed": 96
+                  }
+                ],
+                "requests": [
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-0-4-0-bf86ec40",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-0-8-0-b0b82e34",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-1-4-0-a8827934",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-1-8-0-96017ebb",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-2-4-0-854c6727",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-2-8-0-abf81074",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-3-4-0-be7eb784",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-3-8-0-9593db11",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-4-4-0-b0a43699",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-4-8-0-83f8a33e",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-5-4-0-be924402",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-5-8-0-be321ed9",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-6-4-0-b2c3ccfe",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-6-8-0-91bd8e43",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-7-4-0-b9775e5d",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-7-8-0-883ee0ed"
+                ],
+                "failure": "B3_SAMPLER_CONSUMER_UNPROVEN",
+                "audit": {
+                  "rank": 0,
+                  "owner": "dcat-dc8450e214304fc1bcb66dd6e73a19de",
+                  "active_hooks": 1,
+                  "installed_dispatchers": 449,
+                  "installed_kv_dispatchers": 48,
+                  "kv_leases": 0,
+                  "method_pins": 0,
+                  "snapshots": 0,
+                  "native_regions": 0,
+                  "hccl_state": 0,
+                  "hccl_buffer_bytes": 0,
+                  "hccl_library_sha256": null,
+                  "pending": 0,
+                  "recovery_required": false
+                },
+                "consumer_failure_diagnostics": {
+                  "sequence": 976,
+                  "requests": [
+                    "cmpl-text-representatives-r1-generic_logits_nan-fault-0-4-0-bf86ec40"
+                  ],
+                  "sites": [
+                    "language_model.lm_head"
+                  ],
+                  "operations": [
+                    {
+                      "operator": "aten::to",
+                      "sites": [
+                        "language_model.lm_head"
+                      ],
+                      "copy": false,
+                      "numeric_consumer": false,
+                      "aliased_return": true
+                    }
+                  ]
+                },
+                "request_count": 16,
+                "frame_count": 96,
+                "count_basis": "scheduled_frame",
+                "mode": "daily",
+                "acceptance_trace": null,
+                "acceptance_trace_scope": "PER_RECIPE_PROOF_ADAPTER_SEE_CAPABILITIES",
+                "vocabulary_guards": {},
+                "skipped_multi_request_frames": 0,
+                "skipped_batch_frames": 0,
+                "skipped_no_destination": 0,
+                "snapshot_bytes": 0,
+                "kv_peak_snapshot_bytes": 0,
+                "kv_restore_proofs": [],
+                "kv_proof_records_total": 0,
+                "kv_proof_records_dropped": 0,
+                "native_mapping_diagnostics": {}
+              },
+              "audit": {
+                "rank": 0,
+                "owner": null,
+                "active_hooks": 0,
+                "installed_dispatchers": 449,
+                "installed_kv_dispatchers": 48,
+                "kv_leases": 0,
+                "method_pins": 0,
+                "snapshots": 0,
+                "native_regions": 0,
+                "hccl_state": 0,
+                "hccl_buffer_bytes": 0,
+                "hccl_library_sha256": null,
+                "pending": 0,
+                "recovery_required": false
+              }
+            },
+            "contract": {
+              "call_id": "ef615fb1223342ca8af333725dd3cced",
+              "boot_id": "569319bf485b4784adbfc399e21c03fd",
+              "mode": "daily",
+              "recipe_sha256": "b86121f35db1804b2753cd013e01bab460d3a927c9d27333a329278476f4681b"
+            }
+          },
+          {
+            "ok": true,
+            "rank": 1,
+            "value": {
+              "rank": 1,
+              "restored": true,
+              "snapshots": [],
+              "final": {
+                "rank": 1,
+                "owner": "dcat-dc8450e214304fc1bcb66dd6e73a19de",
+                "generation": 4,
+                "recipe": {
+                  "name": "generic.logits.nan",
+                  "revision": 4,
+                  "row": 0,
+                  "kind": "logits",
+                  "handler": "generic",
+                  "generic_target": "logits",
+                  "scope": "decoder.logits",
+                  "sharding": "vocabulary",
+                  "snapshot_cap_bytes": 1073741824,
+                  "generic_recipe_sha256": "9ad7c94056d766ff45477f798c9eeb5f0ea24b9b68166f463722abe8d1c348f7"
+                },
+                "recipe_sha256": "b86121f35db1804b2753cd013e01bab460d3a927c9d27333a329278476f4681b",
+                "targets": [
+                  {
+                    "name": "language_model.lm_head",
+                    "applied": 96,
+                    "consumed": 0,
+                    "failed": 96
+                  }
+                ],
+                "requests": [
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-0-4-0-bf86ec40",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-0-8-0-b0b82e34",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-1-4-0-a8827934",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-1-8-0-96017ebb",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-2-4-0-854c6727",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-2-8-0-abf81074",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-3-4-0-be7eb784",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-3-8-0-9593db11",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-4-4-0-b0a43699",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-4-8-0-83f8a33e",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-5-4-0-be924402",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-5-8-0-be321ed9",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-6-4-0-b2c3ccfe",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-6-8-0-91bd8e43",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-7-4-0-b9775e5d",
+                  "cmpl-text-representatives-r1-generic_logits_nan-fault-7-8-0-883ee0ed"
+                ],
+                "failure": "B3_SAMPLER_CONSUMER_UNPROVEN",
+                "audit": {
+                  "rank": 1,
+                  "owner": "dcat-dc8450e214304fc1bcb66dd6e73a19de",
+                  "active_hooks": 1,
+                  "installed_dispatchers": 449,
+                  "installed_kv_dispatchers": 48,
+                  "kv_leases": 0,
+                  "method_pins": 0,
+                  "snapshots": 0,
+                  "native_regions": 0,
+                  "hccl_state": 0,
+                  "hccl_buffer_bytes": 0,
+                  "hccl_library_sha256": null,
+                  "pending": 0,
+                  "recovery_required": false
+                },
+                "consumer_failure_diagnostics": {
+                  "sequence": 976,
+                  "requests": [
+                    "cmpl-text-representatives-r1-generic_logits_nan-fault-0-4-0-bf86ec40"
+                  ],
+                  "sites": [
+                    "language_model.lm_head"
+                  ],
+                  "operations": [
+                    {
+                      "operator": "aten::to",
+                      "sites": [
+                        "language_model.lm_head"
+                      ],
+                      "copy": false,
+                      "numeric_consumer": false,
+                      "aliased_return": true
+                    }
+                  ]
+                },
+                "request_count": 16,
+                "frame_count": 96,
+                "count_basis": "scheduled_frame",
+                "mode": "daily",
+                "acceptance_trace": null,
+                "acceptance_trace_scope": "PER_RECIPE_PROOF_ADAPTER_SEE_CAPABILITIES",
+                "vocabulary_guards": {},
+                "skipped_multi_request_frames": 0,
+                "skipped_batch_frames": 0,
+                "skipped_no_destination": 0,
+                "snapshot_bytes": 0,
+                "kv_peak_snapshot_bytes": 0,
+                "kv_restore_proofs": [],
+                "kv_proof_records_total": 0,
+                "kv_proof_records_dropped": 0,
+                "native_mapping_diagnostics": {}
+              },
+              "audit": {
+                "rank": 1,
+                "owner": null,
+                "active_hooks": 0,
+                "installed_dispatchers": 449,
+                "installed_kv_dispatchers": 48,
+                "kv_leases": 0,
+                "method_pins": 0,
+                "snapshots": 0,
+                "native_regions": 0,
+                "hccl_state": 0,
+                "hccl_buffer_bytes": 0,
+                "hccl_library_sha256": null,
+                "pending": 0,
+                "recovery_required": false
+              }
+            },
+            "contract": {
+              "call_id": "ef615fb1223342ca8af333725dd3cced",
+              "boot_id": "169abe37ce8f48a8acbe0d18e44fd8ce",
+              "mode": "daily",
+              "recipe_sha256": "b86121f35db1804b2753cd013e01bab460d3a927c9d27333a329278476f4681b"
+            }
+          }
+        ],
+        "elapsed_seconds": 0.002253049984574318,
+        "service_healthy": true,
+        "state_unchanged": false,
+        "scheduler_paused": false,
+        "mode": "daily"
+      },
+      "returncode": 0,
+      "seconds": 0.3900493266992271,
+      "original": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w18/cli-operations/20261206-023613-clean-f59413c7cdea4cd0b9d59f1bd7f33b00.json",
+      "sha256": "6212bd4708cf822167b1ac8d00b28645df5ca709d8508b7ec1df17da1fa7cb2d"
+    }
+  },
+  "audit.json": {
+    "sha256": "c67f6c2715213979b105b6393cbfd7d54d40bf31ef971da520da2b632ef33d08",
+    "document": {
+      "response": {
+        "exit_code": 0,
+        "ranks": [
+          {
+            "ok": true,
+            "rank": 0,
+            "value": {
+              "rank": 0,
+              "owner": null,
+              "active_hooks": 0,
+              "installed_dispatchers": 449,
+              "installed_kv_dispatchers": 48,
+              "kv_leases": 0,
+              "method_pins": 0,
+              "snapshots": 0,
+              "native_regions": 0,
+              "hccl_state": 0,
+              "hccl_buffer_bytes": 0,
+              "hccl_library_sha256": null,
+              "pending": 0,
+              "recovery_required": false
+            }
+          },
+          {
+            "ok": true,
+            "rank": 1,
+            "value": {
+              "rank": 1,
+              "owner": null,
+              "active_hooks": 0,
+              "installed_dispatchers": 449,
+              "installed_kv_dispatchers": 48,
+              "kv_leases": 0,
+              "method_pins": 0,
+              "snapshots": 0,
+              "native_regions": 0,
+              "hccl_state": 0,
+              "hccl_buffer_bytes": 0,
+              "hccl_library_sha256": null,
+              "pending": 0,
+              "recovery_required": false
+            }
+          }
+        ],
+        "elapsed_seconds": 0.0009768768213689327
+      },
+      "response_sha256": "7124a6db41914f53d09cd40f804a7751169d88d5fa92c652dfacbe69a704065d",
+      "seconds": 0.002075737342238426
+    }
+  },
+  "fresh_audit": {
+    "exit_code": 0,
+    "ranks": [
+      {
+        "ok": true,
+        "rank": 0,
+        "value": {
+          "rank": 0,
+          "owner": null,
+          "active_hooks": 0,
+          "installed_dispatchers": 449,
+          "installed_kv_dispatchers": 48,
+          "kv_leases": 0,
+          "method_pins": 0,
+          "snapshots": 0,
+          "native_regions": 0,
+          "hccl_state": 0,
+          "hccl_buffer_bytes": 0,
+          "hccl_library_sha256": null,
+          "pending": 0,
+          "recovery_required": false
+        }
+      },
+      {
+        "ok": true,
+        "rank": 1,
+        "value": {
+          "rank": 1,
+          "owner": null,
+          "active_hooks": 0,
+          "installed_dispatchers": 449,
+          "installed_kv_dispatchers": 48,
+          "kv_leases": 0,
+          "method_pins": 0,
+          "snapshots": 0,
+          "native_regions": 0,
+          "hccl_state": 0,
+          "hccl_buffer_bytes": 0,
+          "hccl_library_sha256": null,
+          "pending": 0,
+          "recovery_required": false
+        }
+      }
+    ],
+    "elapsed_seconds": 0.0021861279383301735
+  }
+}

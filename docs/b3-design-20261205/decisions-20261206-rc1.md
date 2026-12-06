@@ -27,3 +27,17 @@ CPU 用独立放置参考核对输出与原件字节；全 1 权重/输入时，
 ## 窗口记录
 
 w16 在模型加载前因 `gyl_test` 挂载 0–5 卡而退出，未注入、隔离已撤销。只读核查该容器只有 shell/opencode，`/proc` 无 2/5 设备句柄、npu-smi 无计算进程。w17 保留该容器，持续检查实际句柄；出现实际占用则关闭本任务窗口，不能停止混合卡容器。每个窗口最长两小时，启动前 /home 至少 10 GiB，模型只读，原件保留。
+
+## 10:31 后补充：候选统一 c19
+
+附件 6950102b-86dd-4df5-88fd-637f8dc9c95e 明确 rc1 基于 c19。源码提交 c14662eb，清单 b434837a16c887f2240e3add3fb6424a3251f3943e005d53954e3df4eda6bdd4；149 项 CPU、Linux 无设备通过。row39 已达到新要求：两个 rank 各48层 applied=consumed、failed=0；三阶段回答和完整 logits 与 c16 一致。row22 已在同队列补跑，不能沿用 c16 结果。
+
+日常检查范围见 c19-daily-check-plan.md；row26 的新映射后续独立开发，本轮不改 c19。文本候选冻结后释放卡，其他 profile 与登记等待截图结束通知。
+
+## 10:43 后：采样副本修复与改名确认
+
+c19 的 logits NaN 实测：双rank applied=96、consumed=0、failed=96；16次非有限效果、完整logits恢复和审计归零均通过，但消费门禁失败，因此不能冻结。实际 sampler.py SHA 为315af950ef4c35fced53dc3a5df49a80af20b47e417e8f12bf315f535769bab2，在第96行做 logits.to(float32)。aten::to 的alias schema不能代表这次调用没有分配；新存储的来源未跟踪。
+
+c20 只给复制关联列表加入 aten::to，并补两项真实CPU转换/argmax与无消费者负例。修复前两项失败，修复后151项CPU通过；Linux无设备也通过。数学、强度、Native不改。w18先完成标准clean和双rank新审计，再关闭；额外保存row26的实际几何证据：两rank的16站点均FIA[23,12,256]、residual[23,5120]，Native写入0。row26仍不列为功能通过。
+
+附件22bbfced-be8a-4411-87a3-c3fc7ef600c3要求先确认67个公开名，之后再改注册和显示；55项日常检查等待名称完成。表见public-name-proposal-67.md，参数设计见rc2-generic-parameters-design.md。c20编号已用于上述修复，改名包用后续编号，分别记录两次字节对比；未通过的c19 logits结论绝不能沿用。w19用固定c20先验证sampler再重跑8项，名称确认前不改产品命名。

@@ -84,3 +84,25 @@ class OpaqueTests(unittest.TestCase):
         copy_edges(r,[(x.untyped_storage().data_ptr(),0),(p,0)],[y])
         self.assertEqual(r.failure,'B3_CONSUMER_COPY_ATTRIBUTION_AMBIGUOUS')
         self.assertEqual(int(r.counts[0,1]),0)
+
+    def test_sampler_float_conversion_carries_origin_until_real_argmax(self):
+        for dtype in (torch.bfloat16,torch.float32):
+            x=torch.tensor([[1.,5.,3.]],dtype=dtype);before=x.clone();r=self.make(x);r.counts[0,0]=1
+            mode=Consumption(r)
+            # Ascend exposes aten::to with an alias return schema even when
+            # conversion allocates. CPU's normal Tensor.to may decompose it.
+            converted=mode.__torch_dispatch__(torch.ops.aten.to.dtype,(),(x,torch.float32),{})
+            self.assertEqual(converted.dtype,torch.float32)
+            self.assertEqual(int(r.counts[0,1]),0)
+            self.assertIn(converted.untyped_storage().data_ptr(),r.pending)
+            with Consumption(r):result=converted.argmax(dim=-1)
+            self.assertEqual(result.tolist(),[1]);self.assertEqual(r.counts.tolist(),[[1,1,0]])
+            self.assertFalse(r.pending);self.assertFalse(r.pending_origins)
+            self.assertTrue(torch.equal(x,before))
+
+    def test_float_conversion_without_sampler_cannot_prove_consumption(self):
+        x=torch.tensor([[float('nan'),2.]],dtype=torch.bfloat16);r=self.make(x)
+        y=Consumption(r).__torch_dispatch__(torch.ops.aten.to.dtype,(),(x,torch.float32),{})
+        self.assertEqual(int(r.counts[0,1]),0)
+        self.assertIn(y.untyped_storage().data_ptr(),r.pending)
+        self.assertTrue(torch.isnan(y[0,0]))

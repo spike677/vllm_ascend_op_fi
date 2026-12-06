@@ -1,0 +1,2104 @@
+{
+  "candidate": {
+    "cpu-container.json": {
+      "status": "PASSED",
+      "tests": 151,
+      "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f",
+      "sha256": "a671cef6ca7507ba921ddd594346a7565f0d7092a39fc08659cb4aed9659643f"
+    },
+    "no-device.json": {
+      "status": "PASSED",
+      "tests": null,
+      "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f",
+      "sha256": "95f323b03cd1abbf4b9f6862d1f17d1e74c2467589b0711122a023bcad59bd53"
+    }
+  },
+  "executor": {
+    "phase": "PAUSED",
+    "active": false,
+    "started_utc": "2026-12-06T02:39:07.419567+00:00",
+    "updated_utc": "2026-12-06T02:39:24.623993+00:00",
+    "item": "b3.row26.attention_destination",
+    "step": "audit",
+    "step_started_utc": "2026-12-06T02:39:24.619972+00:00",
+    "failure": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w18/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w18/tools-r3/server_executor.py\", line 193, in run_item\n    if not passed:raise RuntimeError('ITEM_REVIEW_FAILED:'+name)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: ITEM_REVIEW_FAILED:b3.row26.attention_destination\n"
+  },
+  "review": {
+    "status": "FAILED",
+    "checks": [
+      {
+        "restored": true,
+        "answer_changed": false,
+        "nonfinite": false
+      },
+      {
+        "restored": true,
+        "answer_changed": false,
+        "nonfinite": false
+      }
+    ],
+    "counts": [
+      {
+        "rank": 0,
+        "passed": false,
+        "applied": 0
+      },
+      {
+        "rank": 1,
+        "passed": false,
+        "applied": 0
+      }
+    ],
+    "audit": [
+      {
+        "rank": 0,
+        "clean": true,
+        "recovery_required": false
+      },
+      {
+        "rank": 1,
+        "clean": true,
+        "recovery_required": false
+      }
+    ],
+    "qualification_granted": false,
+    "mode": "daily",
+    "source_manifest_sha256": "b434837a16c887f2240e3add3fb6424a3251f3943e005d53954e3df4eda6bdd4",
+    "acceptance_trace_review": null
+  },
+  "geometry": [
+    {
+      "rank": 0,
+      "failure": "B3_FIA_WHOLE_RESIDUAL_ROW_MAPPING_UNPROVEN",
+      "targets": [
+        {
+          "name": "language_model.model.layers.3.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.7.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.11.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.15.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.19.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.23.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.27.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.31.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.35.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.39.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.43.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.47.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.51.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.55.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.59.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.63.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        }
+      ],
+      "diagnostics": {
+        "language_model.model.layers.3.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.7.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.11.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.15.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.19.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.23.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.27.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.31.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.35.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.39.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.43.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.47.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.51.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.55.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.59.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.63.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "failure": "B3_FIA_WHOLE_RESIDUAL_ROW_MAPPING_UNPROVEN",
+      "targets": [
+        {
+          "name": "language_model.model.layers.3.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.7.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.11.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.15.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.19.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.23.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.27.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.31.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.35.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.39.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.43.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.47.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.51.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.55.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.59.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        },
+        {
+          "name": "language_model.model.layers.63.self_attn.attn",
+          "applied": 0,
+          "consumed": 0,
+          "failed": 12
+        }
+      ],
+      "diagnostics": {
+        "language_model.model.layers.3.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.7.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.11.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.15.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.19.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.23.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.27.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.31.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.35.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.39.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.43.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.47.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.51.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.55.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.59.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        },
+        "language_model.model.layers.63.self_attn.attn": {
+          "source": {
+            "shape": [
+              1,
+              3072
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              1
+            ]
+          },
+          "target": {
+            "shape": [
+              1,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "operator": "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "matching_arguments": [
+            "x2"
+          ],
+          "residual_full": {
+            "shape": [
+              23,
+              5120
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              5120,
+              1
+            ]
+          },
+          "fia_output": {
+            "shape": [
+              23,
+              12,
+              256
+            ],
+            "dtype": "torch.bfloat16",
+            "stride": [
+              3072,
+              256,
+              1
+            ],
+            "operator": "npu::npu_fused_infer_attention_score(Tensor query, Tensor key, Tensor value, *, Tensor? pse_shift=None, Tensor? atten_mask=None, SymInt[]? actual_seq_lengths=None, SymInt[]? actual_seq_lengths_kv=None, Tensor? dequant_scale1=None, Tensor? quant_scale1=None, Tensor? dequant_scale2=None, Tensor? quant_scale2=None, Tensor? quant_offset2=None, Tensor? antiquant_scale=None, Tensor? antiquant_offset=None, Tensor? key_antiquant_scale=None, Tensor? key_antiquant_offset=None, Tensor? value_antiquant_scale=None, Tensor? value_antiquant_offset=None, Tensor? block_table=None, Tensor? query_padding_size=None, Tensor? kv_padding_size=None, Tensor? key_shared_prefix=None, Tensor? value_shared_prefix=None, SymInt[]? actual_shared_prefix_len=None, Tensor? query_rope=None, Tensor? key_rope=None, Tensor? key_rope_antiquant_scale=None, int num_heads=1, float scale=1., int pre_tokens=2147483647, int next_tokens=2147483647, str input_layout=\"BSH\", int num_key_value_heads=0, int sparse_mode=0, int inner_precise=0, int block_size=0, int antiquant_mode=0, int key_antiquant_mode=0, int value_antiquant_mode=0, bool softmax_lse_flag=False) -> (Tensor, Tensor)",
+            "sequence": 1188,
+            "request_ids": [
+              "cmpl-row26-shape-only-b3_row26_attention_destination-fault-0-4-0-8de8bb97"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "query_sha256": "7d317a03c9c5852de1fa7ed34d3d1cc810f5dd05f293529851ba316cccc71a56"
+}

@@ -1,0 +1,772 @@
+{
+  "status": "AWAITING_OWNER_NAME_CONFIRMATION",
+  "implementation_changed": false,
+  "rows": [
+    {
+      "id": "F01",
+      "source_row": 2,
+      "kind": "library",
+      "old_name": "b3.row2.weight_requant",
+      "new_name": "weight.requant_bias",
+      "b2_old_names": [
+        "external.row2_faulty_requant"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F02",
+      "source_row": 2,
+      "kind": "library",
+      "old_name": "b3.row2.weight_bit_corruption",
+      "new_name": "weight.sign_corruption",
+      "b2_old_names": [
+        "external.row2_param_perturb"
+      ],
+      "group": "文本",
+      "note": "整矩阵符号改写；与通用少量选点weight.bitflip_sign区分"
+    },
+    {
+      "id": "F03",
+      "source_row": 3,
+      "kind": "library",
+      "old_name": "b3.row3.activation_precision",
+      "new_name": "activation.swiglu_precision",
+      "b2_old_names": [
+        "3.act_fn_output_mantissa3_round"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F04",
+      "source_row": 6,
+      "kind": "library",
+      "old_name": "b3.row6.position_clip",
+      "new_name": "rope.position_clip",
+      "b2_old_names": [
+        "external.row6_rope_clip4096"
+      ],
+      "group": "8K",
+      "note": ""
+    },
+    {
+      "id": "F05",
+      "source_row": 7,
+      "kind": "library",
+      "old_name": "b3.row7.projection_input_loss",
+      "new_name": "projection.input_attenuation",
+      "b2_old_names": [
+        "external.module_input_gain"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F06",
+      "source_row": 7,
+      "kind": "library",
+      "old_name": "b3.row7.mlp_contribution_loss",
+      "new_name": "mlp.contribution_loss",
+      "b2_old_names": [
+        "external.mlp_output_rows"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F07",
+      "source_row": 9,
+      "kind": "library",
+      "old_name": "b3.row9.quant_saturation",
+      "new_name": "quant.saturation",
+      "b2_old_names": [
+        "external.quant_result_saturation"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F08",
+      "source_row": 10,
+      "kind": "library",
+      "old_name": "b3.row10.batch_scale_crowding",
+      "new_name": "quant.batch_scale_crowding",
+      "b2_old_names": [
+        "quant.batch_shared_scale"
+      ],
+      "group": "B8",
+      "note": ""
+    },
+    {
+      "id": "F09",
+      "source_row": 10,
+      "kind": "library",
+      "old_name": "b3.row10.scale_overestimate",
+      "new_name": "quant.scale_overestimate",
+      "b2_old_names": [
+        "10.qmm_pertoken_scale_gain"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F10",
+      "source_row": 11,
+      "kind": "library",
+      "old_name": "b3.row11.activation_requant",
+      "new_name": "quant.activation_requant",
+      "b2_old_names": [
+        "11.faulty_requant_half"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F11",
+      "source_row": 12,
+      "kind": "library",
+      "old_name": "b3.row12.vocabulary_collapse",
+      "new_name": "lm_head.vocabulary_collapse",
+      "b2_old_names": [
+        "external.row12_lm_head_weight"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F12",
+      "source_row": 14,
+      "kind": "library",
+      "old_name": "b3.row14.key_integer_quant.token_post",
+      "new_name": "kv.key_quant.int4.token_post",
+      "b2_old_names": [
+        "external.row14_int8_token_post"
+      ],
+      "group": "文本",
+      "note": "当前整数范围[-7,7]；不是INT8"
+    },
+    {
+      "id": "F13",
+      "source_row": 14,
+      "kind": "library",
+      "old_name": "b3.row14.key_integer_quant.head_post",
+      "new_name": "kv.key_quant.int4.head_post",
+      "b2_old_names": [
+        "external.row14_int8_head_post"
+      ],
+      "group": "文本",
+      "note": "当前整数范围[-7,7]；不是INT8"
+    },
+    {
+      "id": "F14",
+      "source_row": 14,
+      "kind": "library",
+      "old_name": "b3.row14.key_floating_quant.token_post",
+      "new_name": "kv.key_quant.fp8_coarse.token_post",
+      "b2_old_names": [
+        "external.row14_fp8_token_post"
+      ],
+      "group": "文本",
+      "note": "E4M3有限格点再截尾数，保持当前粗化实现"
+    },
+    {
+      "id": "F15",
+      "source_row": 14,
+      "kind": "library",
+      "old_name": "b3.row14.key_floating_quant.head_post",
+      "new_name": "kv.key_quant.fp8_coarse.head_post",
+      "b2_old_names": [
+        "external.row14_fp8_head_post"
+      ],
+      "group": "文本",
+      "note": "E4M3有限格点再截尾数，保持当前粗化实现"
+    },
+    {
+      "id": "F16",
+      "source_row": 14,
+      "kind": "library",
+      "old_name": "b3.row14.key_integer_quant.token_pre",
+      "new_name": "kv.key_quant.int4.token_pre",
+      "b2_old_names": [
+        "external.row14_int8_token_pre_saturating"
+      ],
+      "group": "文本",
+      "note": "当前整数范围[-7,7]；不是INT8"
+    },
+    {
+      "id": "F17",
+      "source_row": 14,
+      "kind": "library",
+      "old_name": "b3.row14.key_integer_quant.head_pre",
+      "new_name": "kv.key_quant.int4.head_pre",
+      "b2_old_names": [
+        "external.row14_int8_head_pre_saturating"
+      ],
+      "group": "文本",
+      "note": "当前整数范围[-7,7]；不是INT8"
+    },
+    {
+      "id": "F18",
+      "source_row": 14,
+      "kind": "library",
+      "old_name": "b3.row14.key_floating_quant.token_pre",
+      "new_name": "kv.key_quant.fp8_coarse.token_pre",
+      "b2_old_names": [
+        "external.row14_fp8_token_pre_saturating"
+      ],
+      "group": "文本",
+      "note": "E4M3有限格点再截尾数，保持当前粗化实现"
+    },
+    {
+      "id": "F19",
+      "source_row": 14,
+      "kind": "library",
+      "old_name": "b3.row14.key_floating_quant.head_pre",
+      "new_name": "kv.key_quant.fp8_coarse.head_pre",
+      "b2_old_names": [
+        "external.row14_fp8_head_pre_saturating"
+      ],
+      "group": "文本",
+      "note": "E4M3有限格点再截尾数，保持当前粗化实现"
+    },
+    {
+      "id": "F20",
+      "source_row": 15,
+      "kind": "library",
+      "old_name": "b3.row15.alias_write_loss",
+      "new_name": "attention.alias_write_loss",
+      "b2_old_names": [
+        "15.alias_detach"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F21",
+      "source_row": 16,
+      "kind": "library",
+      "old_name": "b3.row16.visual_compute_precision",
+      "new_name": "vision.compute_precision",
+      "b2_old_names": [
+        "external.conv3d_compute_downcast"
+      ],
+      "group": "视觉",
+      "note": "三条沿用当前相同FP16＋0位尾数变换；区分来源，不声称新增算法"
+    },
+    {
+      "id": "F22",
+      "source_row": 17,
+      "kind": "library",
+      "old_name": "b3.row17.spatial_padding",
+      "new_name": "vision.spatial_padding",
+      "b2_old_names": [
+        "17.spatial_padding"
+      ],
+      "group": "视觉",
+      "note": ""
+    },
+    {
+      "id": "F23",
+      "source_row": 17,
+      "kind": "library",
+      "old_name": "b3.row17.visual_output_gain",
+      "new_name": "vision.output_gain",
+      "b2_old_names": [
+        "external.conv3d_output_gain"
+      ],
+      "group": "视觉",
+      "note": ""
+    },
+    {
+      "id": "F24",
+      "source_row": 18,
+      "kind": "library",
+      "old_name": "b3.row18.norm_output",
+      "new_name": "norm.output_gain",
+      "b2_old_names": [
+        "18.api_half"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F25",
+      "source_row": 19,
+      "kind": "library",
+      "old_name": "b3.row19.accumulation_precision",
+      "new_name": "lm_head.accumulation_precision",
+      "b2_old_names": [
+        "external.row19_bf16_reverse_splitk"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F26",
+      "source_row": 20,
+      "kind": "library",
+      "old_name": "b3.row20.input_buffer_swap",
+      "new_name": "projection.input_buffer_swap",
+      "b2_old_names": [
+        "20.buffer_substitute"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F27",
+      "source_row": 20,
+      "kind": "library",
+      "old_name": "b3.row20.visual_operand_quant",
+      "new_name": "vision.operand_quant",
+      "b2_old_names": [
+        "20.operator_input_precision_transform",
+        "20.operator_input_precision_transform.bits4",
+        "20.operator_input_precision_transform.bits2"
+      ],
+      "group": "视觉",
+      "note": ""
+    },
+    {
+      "id": "F28",
+      "source_row": 21,
+      "kind": "library",
+      "old_name": "b3.row21.weight_scale_corruption",
+      "new_name": "weight.scale_corruption",
+      "b2_old_names": [
+        "external.row21_param_perturb"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F29",
+      "source_row": 22,
+      "kind": "library",
+      "old_name": "b3.row22.position_row_swap",
+      "new_name": "rope.position_row_swap",
+      "b2_old_names": [
+        "22.wrong_row"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F30",
+      "source_row": 23,
+      "kind": "library",
+      "old_name": "b3.row23.nonfinite_projection",
+      "new_name": "projection.nonfinite",
+      "b2_old_names": [
+        "39.output_proxy"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F31",
+      "source_row": 24,
+      "kind": "library",
+      "old_name": "b3.row24.sampling_noise_bias",
+      "new_name": "sampling.noise_bias",
+      "b2_old_names": [
+        "external.row24_exponential_noise"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F32",
+      "source_row": 26,
+      "kind": "library",
+      "old_name": "b3.row26.attention_destination",
+      "new_name": "attention.destination_misdirect",
+      "b2_old_names": [
+        "26.fia_destination"
+      ],
+      "group": "文本",
+      "note": "不纳入rc1可截图项；后续完成已批准最大合法子区"
+    },
+    {
+      "id": "F33",
+      "source_row": 28,
+      "kind": "library",
+      "old_name": "b3.row28.attention_denominator_proxy",
+      "new_name": "attention.denominator_proxy",
+      "b2_old_names": [
+        "28.fia.query_partition_proxy"
+      ],
+      "group": "文本",
+      "note": "保留效果代理标识，未实现denominator replay"
+    },
+    {
+      "id": "F34",
+      "source_row": 30,
+      "kind": "library",
+      "old_name": "b3.row30.norm_variance_over",
+      "new_name": "norm.variance_over",
+      "b2_old_names": [
+        "18.variance_over4"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F35",
+      "source_row": 30,
+      "kind": "library",
+      "old_name": "b3.row30.norm_variance_under",
+      "new_name": "norm.variance_under",
+      "b2_old_names": [
+        "18.variance_under4"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F36",
+      "source_row": 31,
+      "kind": "library",
+      "old_name": "b3.row31.scale_transfer_corruption",
+      "new_name": "quant.scale_transfer_corruption",
+      "b2_old_names": [
+        "31.scale_transfer_break"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F37",
+      "source_row": 31,
+      "kind": "library",
+      "old_name": "b3.row31.requant_path",
+      "new_name": "quant.requant_path",
+      "b2_old_names": [
+        "31.dequant_requant_path"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F38",
+      "source_row": 32,
+      "kind": "library",
+      "old_name": "b3.row32.visual_input_quant",
+      "new_name": "vision.input_quant",
+      "b2_old_names": [
+        "32.conv3d_input_e4m3range_fakequant"
+      ],
+      "group": "视觉",
+      "note": ""
+    },
+    {
+      "id": "F39",
+      "source_row": 32,
+      "kind": "library",
+      "old_name": "b3.row32.visual_compute_precision",
+      "new_name": "vision.compute_precision.format_proxy",
+      "b2_old_names": [
+        "external.conv3d_internal_recompute"
+      ],
+      "group": "视觉",
+      "note": "三条沿用当前相同FP16＋0位尾数变换；区分来源，不声称新增算法"
+    },
+    {
+      "id": "F40",
+      "source_row": 37,
+      "kind": "library",
+      "old_name": "b3.row37.rounding_bias",
+      "new_name": "quant.rounding_bias",
+      "b2_old_names": [
+        "external.row37_rounding_trunc"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F41",
+      "source_row": 38,
+      "kind": "library",
+      "old_name": "b3.row38.communication_quant.entry",
+      "new_name": "comm.allreduce_quant.entry",
+      "b2_old_names": [
+        "external.row38_entry_int8"
+      ],
+      "group": "通信",
+      "note": ""
+    },
+    {
+      "id": "F42",
+      "source_row": 38,
+      "kind": "library",
+      "old_name": "b3.row38.communication_quant.native",
+      "new_name": "comm.allreduce_quant.native",
+      "b2_old_names": [
+        "external.row38_hccl_int8"
+      ],
+      "group": "通信",
+      "note": ""
+    },
+    {
+      "id": "F43",
+      "source_row": 39,
+      "kind": "library",
+      "old_name": "b3.row39.accumulation_range",
+      "new_name": "matmul.accumulation_range",
+      "b2_old_names": [
+        "39.matmul_range"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F44",
+      "source_row": 40,
+      "kind": "library",
+      "old_name": "b3.row40.kv_misdirect.in_block",
+      "new_name": "kv.misdirect.in_block",
+      "b2_old_names": [
+        "external.row40_in_block"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F45",
+      "source_row": 40,
+      "kind": "library",
+      "old_name": "b3.row40.kv_misdirect.cross_block",
+      "new_name": "kv.misdirect.cross_block",
+      "b2_old_names": [
+        "external.row40_cross_block"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F46",
+      "source_row": 41,
+      "kind": "library",
+      "old_name": "b3.row41.kv_tail_corruption",
+      "new_name": "kv.tail_corruption",
+      "b2_old_names": [
+        "41.tail_column"
+      ],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F47",
+      "source_row": 20,
+      "kind": "library",
+      "old_name": "b3.row20.visual_operand_cast",
+      "new_name": "vision.operand_cast",
+      "b2_old_names": [
+        "20.operator_input_precision_transform.to_fp16"
+      ],
+      "group": "视觉",
+      "note": "三条沿用当前相同FP16＋0位尾数变换；区分来源，不声称新增算法"
+    },
+    {
+      "id": "F48",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.weight.bitflip_sign",
+      "new_name": "weight.bitflip_sign",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F49",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.weight.zero",
+      "new_name": "weight.zero",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F50",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.weight.random",
+      "new_name": "weight.random",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F51",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.weight.precision",
+      "new_name": "weight.precision",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F52",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.activation.bitflip_sign",
+      "new_name": "activation.bitflip_sign",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F53",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.activation.bitflip_exponent",
+      "new_name": "activation.bitflip_exponent",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F54",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.activation.zero",
+      "new_name": "activation.zero",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F55",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.activation.nan",
+      "new_name": "activation.nan",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F56",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.activation.inf",
+      "new_name": "activation.inf",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F57",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.activation.random",
+      "new_name": "activation.random",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F58",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.activation.precision",
+      "new_name": "activation.precision",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F59",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.kv.bitflip_sign",
+      "new_name": "kv.bitflip_sign",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F60",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.kv.bitflip_exponent",
+      "new_name": "kv.bitflip_exponent",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F61",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.kv.zero",
+      "new_name": "kv.zero",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F62",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.kv.nan",
+      "new_name": "kv.nan",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F63",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.kv.random",
+      "new_name": "kv.random",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F64",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.kv.precision",
+      "new_name": "kv.precision",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F65",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.logits.nan",
+      "new_name": "logits.nan",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F66",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.logits.inf",
+      "new_name": "logits.inf",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    },
+    {
+      "id": "F67",
+      "source_row": null,
+      "kind": "generic",
+      "old_name": "generic.logits.random",
+      "new_name": "logits.random",
+      "b2_old_names": [],
+      "group": "文本",
+      "note": ""
+    }
+  ]
+}
