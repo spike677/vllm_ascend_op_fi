@@ -2,8 +2,10 @@
 import argparse,hashlib,json,pathlib,shutil,tarfile,zipfile
 from verify_rc11_archives import verify as verify_archive
 
-SOURCE='dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78'
-COMMIT='34f482ba12afa37c56f372b8a3fb624af2914069'
+SOURCE='0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c'
+COMMIT='4911067b975be07ab37f4cd13db07be9536f37c5'
+DAILY_WINDOWS={'a06','a14'}
+L3_WINDOWS={'a15','a16','a17','a18'}
 NATIVE={'libdcat_postwrite.so':'d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274',
         'libb3_hccl_quant.so':'379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17',
         'libb3_quant_cpu.so':'7dc98cfe05c5e8aa4cc24950c84da28277b4dba9f362c3dbf9602e68e77b2627'}
@@ -29,7 +31,7 @@ def check_candidate(stage):
             if not name.endswith('.py') or not name.startswith(('fault_injection/','dcatpfi_tools/','src/')):continue
             need(hashlib.sha256(wheel.read(name.removeprefix('src/'))).hexdigest()==h,'WHEEL_BYTES:'+name)
     for name in ('cpu.json','cpu-container.json'):
-        r=load(c/name);need(r['status']=='PASSED' and r['tests']==189 and not r['errors'] and not r['failures'] and r['source_manifest_sha256']==SOURCE,'CPU:'+name)
+        r=load(c/name);need(r['status']=='PASSED' and r['tests']==191 and not r['errors'] and not r['failures'] and r['source_manifest_sha256']==SOURCE,'CPU:'+name)
         need(r['files'] and all(manifest.get(p)==h for p,h in r['files'].items()),'CPU_BYTES:'+name)
     r=load(c/'no-device.json');need(r['status']=='PASSED' and r['source_manifest_sha256']==SOURCE and r['no_devices'] is True,'NO_DEVICE')
     for name,h in manifest.items():
@@ -52,14 +54,14 @@ def check_evidence(stage):
     names={r['public_name'] for r in bundle['entries']}
     need(len(names)==65 and {r['public_name'] for r in decision['entries']}==names,'DECISION_COVERAGE')
     need(all(r['status']=='REGISTERED' for r in decision['entries']),'UNREGISTERED_ITEM')
-    daily=load(stage/'checks/a08-daily-review.json')
+    daily=load(stage/'checks/a14-daily-review.json')
     need(daily['status']=='ALL_30_DAILY_BITWISE_EQUAL' and len(daily['records'])==30 and daily['source_manifest_sha256']==SOURCE,'DAILY')
     need(all(r['status']=='BITWISE_DAILY_EQUIVALENCE_PASSED' and r['full_logits_compared'] is True and r['normalization_used'] is False for r in daily['records']),'DAILY_BYTES')
     index=load(stage/'checks/originals-index.json');need(index['status']=='ALL_ORIGINALS_VERIFIED','ORIGINAL_INDEX')
-    need({r['window'] for r in index['records']}=={'a06','a08','a09','a10','a11','a12','a13'},'ORIGINAL_WINDOWS')
+    need({r['window'] for r in index['records']}==DAILY_WINDOWS|L3_WINDOWS,'ORIGINAL_WINDOWS')
     original_reviews=[verify_archive(stage/'originals'/(r['window']+'-originals.tar.gz'),r) for r in index['records']]
     for r in index['records']:
-        if r['window'] in ('a06','a08'):continue
+        if r['window'] in DAILY_WINDOWS:continue
         review=stage/'checks'/(r['window']+'-registration-review.json')
         need(sha(review)==r['review_sha256'],'WINDOW_REVIEW_SHA')
         v=load(review);need(v['status']=='WINDOW_REVIEW_PASSED' and v['source_manifest_sha256']==SOURCE and v['original_manifest_sha256']==r['original_manifest_sha256'],'WINDOW_REVIEW')
@@ -71,7 +73,7 @@ def build(stage,destination,tag):
     need(not destination.exists(),'DESTINATION_EXISTS')
     candidate=check_candidate(stage);evidence=check_evidence(stage)
     need((stage/'README.md').is_file() and (stage/'docs/c23-public-impact.json').is_file(),'DOCUMENTS')
-    release=dict(version='B.3-rc1.1',tag=tag,candidate='full-c23-r1',**candidate,
+    release=dict(version='B.3-rc1.1',tag=tag,candidate='full-c23-r2',**candidate,
                  public_names=65,internal_recipes=67,registered=65,latest_switched=False,
                  registration_scope='exact A2 / Qwen3.8 / 0.26 / TP2 acceptance combination recorded in checks/registration-decision.json',
                  runtime_admission_changed=False,screenshot_baseline='c22 / rc1',daily_bitwise_comparisons=30,
