@@ -23,8 +23,10 @@ root指向包本身。回传仅安装有、仅公开有、同路径不同SHA三�
 
 ## 本次更正
 
-T1=45(22 vllm+23 ascend)，T3另补2，共47。现场共有文件的全量一致性仍为WAIT_FILTERED_INSTALL_MANIFEST_DIGEST；45/47个重点相同不能代替全树证明。
+T1=45(22 vllm+23 ascend)，T3另补2，共47。新增回传已确认公共 Python 全树3193文件（2479+714），缺失0、SHA差异0；过滤后清单摘要与本地独立复算值一致。依据及归档SHA见full-common-tree-evidence.json；不是由47个重点文件外推。
 
 删行只允许vllm/_version.py；ascend的_build_info.py、_version.py及指定dynamic目录的52个Python文件。保留其他行的原始字节、路径顺序、LF换行，再算总摘要。工具filtered_manifest_digest会拒绝额外文件数量不符或重复路径，且保留原换行，避免将格式改写误当源码一致。
 
-52文件的文件名、SHA、构建来源还未给出，StackAdapter档案独立记录build_generated_tbe_python，均标UNKNOWN。DSA/indexer、MLA/attention、MoE/gating与GMM是待逐个关联的融合调用类别；仅凭公开_C_ascend调用不能把具体52文件或二进制归属判定为已验证。torch_npu的MC2 dispatch_v2/combine_v2也不能自动归到这52个文件。以后按生成脚本→算子注册名→实际加载路径/二进制→运行消费者关联。
+52文件的逐项文件名和SHA仍未收到；回传已找到csrc/build_aclnn.sh与setup.py构建入口，具体构建批次仍未证明，StackAdapter档案独立记录build_generated_tbe_python，均标UNKNOWN。DSA/indexer、MLA/attention、MoE/gating与GMM是待逐个关联的融合调用类别；仅凭公开_C_ascend调用不能把具体52文件或二进制归属判定为已验证。torch_npu的MC2 dispatch_v2/combine_v2也不能自动归到这52个文件。以后按生成脚本→算子注册名→实际加载路径/二进制→运行消费者关联。
+
+标准A3镜像只用于无设备Native编译/链接/dlopen，不与黄区无RepoDigest的a3-lmcache-plus视为同一身份。产物在黄区现场镜像完成上卡、负例和登记前，不获得A3资格。

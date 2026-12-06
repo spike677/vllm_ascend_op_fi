@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-06T19:20:34.074204+08:00",
+  "updated_at": "2026-12-06T19:31:04.096710+08:00",
   "candidate": "frozen c22",
   "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
   "public_names": 65,
   "internal_recipes": 67,
   "counts": {
     "C22_REVIEW_PASSED_SURVEY_ONLY": 4,
-    "EVIDENCE_COLLECTED": 17,
-    "PENDING": 28,
-    "FAILED_UNREGISTERED": 9,
+    "EVIDENCE_COLLECTED": 20,
+    "PENDING": 24,
+    "FAILED_UNREGISTERED": 10,
     "WAIT_REFERENCE_DIAGNOSIS": 7
   },
   "records": [
@@ -651,16 +651,10 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": [],
-      "current": {
-        "phase": "RUNNING",
-        "item": "weight.zero",
-        "question": 3,
-        "step": "0-4",
-        "active": true,
-        "updated_utc": "2026-12-06T11:21:12.881493+00:00"
-      }
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/weight_zero"
+      ]
     },
     {
       "public_name": "weight.random",
@@ -669,8 +663,10 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/weight_random"
+      ]
     },
     {
       "public_name": "weight.precision",
@@ -679,8 +675,11 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/weight_precision"
+      ],
+      "failure": "RuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"inject\", \"name\": \"weight.precision\", \"row\": null}, \"exit_code\": 4, \"ranks\": [{\"ok\": false, \"rank\": 0, \"code\": \"B3_TRACE_REFERENCE_MISMATCH\", \"type\": \"ValueError\", \"audit\": {\"rank\": 0, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 449, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": null, \"pending\": 0, \"recovery_required\": false}}, {\"ok\": false, \"rank\": 1, \"code\": \"B3_TRACE_REFERENCE_MISMATCH\", \"type\": \"ValueError\", \"audit\": {\"rank\": 1, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 449, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": null, \"pending\": 0, \"recovery_required\": false}}], \"elapsed_seconds\": 0.7581852972507477, \"service_healthy\": true, \"state_unchanged\": true, \"scheduler_paused\": false, \"mode\": \"acceptance\", \"public_name\": \"weight.precision\", \"source_metadata\": {\"internal_name\": \"generic.weight.precision\", \"kind\": \"generic\", \"source_rows\": [], \"b2_old_names\": [], \"group\": \"\\u6587\\u672c\", \"internal_names\": [\"generic.weight.precision\"]}}"
     },
     {
       "public_name": "activation.bitflip_sign",
@@ -689,8 +688,10 @@
       ],
       "source_rows": [],
       "group": "文本",
-      "progress_state": "PENDING",
-      "evidence": []
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/activation_bitflip_sign"
+      ]
     },
     {
       "public_name": "activation.bitflip_exponent",
@@ -700,7 +701,15 @@
       "source_rows": [],
       "group": "文本",
       "progress_state": "PENDING",
-      "evidence": []
+      "evidence": [],
+      "current": {
+        "phase": "RUNNING",
+        "item": "activation.bitflip_exponent",
+        "question": 2,
+        "step": "page-4",
+        "active": false,
+        "updated_utc": "2026-12-06T11:31:43.984660+00:00"
+      }
     },
     {
       "public_name": "activation.zero",
@@ -1002,20 +1011,21 @@
         "cards_taken_epoch": 1796552475.5232382,
         "stop_new_work_epoch": 1796559075.523239,
         "hard_end_epoch": 1796559675.5232399,
-        "updated_utc": "2026-12-06T11:21:12.650811+00:00",
+        "updated_utc": "2026-12-06T11:31:42.029022+00:00",
         "last_startup_error": "URLError(ConnectionRefusedError(111, 'Connection refused'))",
-        "heartbeat_utc": "2026-12-06T11:21:12.650784+00:00",
+        "heartbeat_utc": "2026-12-06T11:31:42.028993+00:00",
         "configure_seconds": 0.9222130668349564,
         "executor_returncode": 1,
-        "failure_sha256": "0d19d525c49e6d2b8a8ae6be00523ef6a43a0c3a25deec15f3f55f6ab6b09a62",
-        "failed_item": "kv.misdirect.cross_block",
-        "review_decision_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/continue-5.json",
+        "failure_sha256": "c75a1c86a3fee13a7342abfd24cc7131ad837d67daff7fb5d8d494d34596f31f",
+        "failed_item": "weight.precision",
+        "review_decision_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/continue-6.json",
         "reviewed_blocked_names": [
           "kv.misdirect.cross_block",
           "kv.misdirect.in_block",
           "lm_head.accumulation_precision",
           "quant.activation_requant",
           "quant.requant_path",
+          "weight.precision",
           "weight.scale_corruption"
         ]
       },
@@ -1094,15 +1104,28 @@
         },
         "weight.bitflip_sign": {
           "status": "COMPLETE"
+        },
+        "weight.zero": {
+          "status": "COMPLETE"
+        },
+        "weight.random": {
+          "status": "COMPLETE"
+        },
+        "weight.precision": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/rc1_acceptance_executor.py\", line 56, in run_item\n    enabled=self.cli(unit,'inject','inject',name);self.state['active']=True;self.save()\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"inject\", \"name\": \"weight.precision\", \"row\": null}, \"exit_code\": 4, \"ranks\": [{\"ok\": false, \"rank\": 0, \"code\": \"B3_TRACE_REFERENCE_MISMATCH\", \"type\": \"ValueError\", \"audit\": {\"rank\": 0, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 449, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": null, \"pending\": 0, \"recovery_required\": false}}, {\"ok\": false, \"rank\": 1, \"code\": \"B3_TRACE_REFERENCE_MISMATCH\", \"type\": \"ValueError\", \"audit\": {\"rank\": 1, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 449, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": null, \"pending\": 0, \"recovery_required\": false}}], \"elapsed_seconds\": 0.7581852972507477, \"service_healthy\": true, \"state_unchanged\": true, \"scheduler_paused\": false, \"mode\": \"acceptance\", \"public_name\": \"weight.precision\", \"source_metadata\": {\"internal_name\": \"generic.weight.precision\", \"kind\": \"generic\", \"source_rows\": [], \"b2_old_names\": [], \"group\": \"\\u6587\\u672c\", \"internal_names\": [\"generic.weight.precision\"]}}\n"
+        },
+        "activation.bitflip_sign": {
+          "status": "COMPLETE"
         }
       },
       "current": {
         "phase": "RUNNING",
-        "item": "weight.zero",
-        "question": 3,
-        "step": "0-4",
-        "active": true,
-        "updated_utc": "2026-12-06T11:21:12.881493+00:00"
+        "item": "activation.bitflip_exponent",
+        "question": 2,
+        "step": "page-4",
+        "active": false,
+        "updated_utc": "2026-12-06T11:31:43.984660+00:00"
       }
     },
     {

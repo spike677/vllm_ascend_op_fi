@@ -1,7 +1,7 @@
 # 冻结 c22 验收登记逐项表
 
-更新时间：2026-12-06T19:20:34.074204+08:00。所有统计从 JSON 逐项状态汇总。
-公开名 65，内部配方 67；C22_REVIEW_PASSED_SURVEY_ONLY 4；EVIDENCE_COLLECTED 17；PENDING 28；FAILED_UNREGISTERED 9；WAIT_REFERENCE_DIAGNOSIS 7。
+更新时间：2026-12-06T19:31:04.096710+08:00。所有统计从 JSON 逐项状态汇总。
+公开名 65，内部配方 67；C22_REVIEW_PASSED_SURVEY_ONLY 4；EVIDENCE_COLLECTED 20；PENDING 24；FAILED_UNREGISTERED 10；WAIT_REFERENCE_DIAGNOSIS 7。
 
 |公开名|内部配方|组|进度|原因/依据|
 |---|---|---|---|---|
@@ -51,10 +51,10 @@
 |kv.misdirect.cross_block|b3.row40.kv_misdirect.cross_block|文本|FAILED_UNREGISTERED|ValueError: B3_TRACE_REVIEW_GROUP_NO_CHANGE|
 |kv.tail_corruption|b3.row41.kv_tail_corruption|文本|EVIDENCE_COLLECTED||
 |weight.bitflip_sign|generic.weight.bitflip_sign|文本|EVIDENCE_COLLECTED||
-|weight.zero|generic.weight.zero|文本|PENDING||
-|weight.random|generic.weight.random|文本|PENDING||
-|weight.precision|generic.weight.precision|文本|PENDING||
-|activation.bitflip_sign|generic.activation.bitflip_sign|文本|PENDING||
+|weight.zero|generic.weight.zero|文本|EVIDENCE_COLLECTED||
+|weight.random|generic.weight.random|文本|EVIDENCE_COLLECTED||
+|weight.precision|generic.weight.precision|文本|FAILED_UNREGISTERED|RuntimeError: CLI_REJECTED:{"command": {"verb": "inject", "name": "weight.precision", "row": null}, "exit_code": 4, "ranks": [{"ok": false, "rank": 0, "code": "B3_TRACE_REFERENCE_MISMATCH", "type": "ValueError", "audit": {"rank": 0, "owner": null, "active_hooks": 0, "installed_dispatchers": 449, "installed_kv_dispatchers": 48, "kv_leases": 0, "method_pins": 0, "snapshots": 0, "native_regions": 0, "hccl_state": 0, "hccl_buffer_bytes": 0, "hccl_library_sha256": null, "pending": 0, "recovery_required": false}}, {"ok": false, "rank": 1, "code": "B3_TRACE_REFERENCE_MISMATCH", "type": "ValueError", "audit": {"rank": 1, "owner": null, "active_hooks": 0, "installed_dispatchers": 449, "installed_kv_dispatchers": 48, "kv_leases": 0, "method_pins": 0, "snapshots": 0, "native_regions": 0, "hccl_state": 0, "hccl_buffer_bytes": 0, "hccl_library_sha256": null, "pending": 0, "recovery_required": false}}], "elapsed_seconds": 0.7581852972507477, "service_healthy": true, "state_unchanged": true, "scheduler_paused": false, "mode": "acceptance", "public_name": "weight.precision", "source_metadata": {"internal_name": "generic.weight.precision", "kind": "generic", "source_rows": [], "b2_old_names": [], "group": "\u6587\u672c", "internal_names": ["generic.weight.precision"]}}|
+|activation.bitflip_sign|generic.activation.bitflip_sign|文本|EVIDENCE_COLLECTED||
 |activation.bitflip_exponent|generic.activation.bitflip_exponent|文本|PENDING||
 |activation.zero|generic.activation.zero|文本|PENDING||
 |activation.nan|generic.activation.nan|文本|PENDING||

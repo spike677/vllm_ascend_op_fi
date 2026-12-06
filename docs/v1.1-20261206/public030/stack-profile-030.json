@@ -1,7 +1,7 @@
 {
   "schema": "dcat.stack-profile.v1",
   "version": "030",
-  "origin": "public immutable commits; T1 subset verified",
+  "origin": "public immutable commits; yellow full common Python manifests confirmed",
   "entries": [
     {
       "key": "attention.backend",
@@ -90,7 +90,7 @@
   ],
   "qualification_granted": false,
   "injection_admission_enabled": false,
-  "public_common_tree_status": "WAIT_FILTERED_INSTALL_MANIFEST_DIGEST",
+  "public_common_tree_status": "COMMON_PYTHON_TREE_BYTE_MATCH_CONFIRMED",
   "expected_common_manifests": [
     {
       "repository": "vllm",
@@ -99,7 +99,10 @@
       "count": 2479,
       "archive_sha256": "5309f930285a26629e3e49a8d022f81c0f99b2490e24fa86dddbd2cd4986dfee",
       "manifest": "vllm-v0.30.0-python.SHA256SUMS",
-      "manifest_sha256": "99d616d7bff80920fa5a708a63aa8645b100716094f01226e99953c56088db74"
+      "manifest_sha256": "99d616d7bff80920fa5a708a63aa8645b100716094f01226e99953c56088db74",
+      "yellow_filtered_manifest_sha256": "99d616d7bff80920fa5a708a63aa8645b100716094f01226e99953c56088db74",
+      "yellow_missing": 0,
+      "yellow_sha_mismatch": 0
     },
     {
       "repository": "vllm-ascend",
@@ -108,7 +111,10 @@
       "count": 714,
       "archive_sha256": "8d3a91782da1120681624a79fdc3c38b93d0a20f13cf88b966e8a47e8437b35a",
       "manifest": "vllm-ascend-v0.30.0-python.SHA256SUMS",
-      "manifest_sha256": "4cf275c9bc16c14daea0933ee7dcff40a491c48e86eb992e620c2aafdd0332b1"
+      "manifest_sha256": "4cf275c9bc16c14daea0933ee7dcff40a491c48e86eb992e620c2aafdd0332b1",
+      "yellow_filtered_manifest_sha256": "4cf275c9bc16c14daea0933ee7dcff40a491c48e86eb992e620c2aafdd0332b1",
+      "yellow_missing": 0,
+      "yellow_sha_mismatch": 0
     }
   ],
   "additional_install_identities": [
@@ -136,7 +142,34 @@
         "MoE/gating and grouped matmul fusion"
       ],
       "operator_to_generated_file_join": "WAIT_FILE_LIST_SHA_AND_BUILD_SOURCE",
-      "note": "Public callers do not prove which of the 52 generated files they load; torch_npu MC2 dispatch_v2/combine_v2 is not automatically assigned to this class."
+      "note": "Public callers do not prove which of the 52 generated files they load; torch_npu MC2 dispatch_v2/combine_v2 is not automatically assigned to this class.",
+      "build_entry_points": [
+        "csrc/build_aclnn.sh",
+        "setup.py"
+      ],
+      "build_entry_evidence": "owner-forwarded archive; concrete build batch and per-file SHA remain pending"
     }
-  ]
+  ],
+  "common_tree_evidence": {
+    "archive": "D:\\CodexArchives\\20261206\\黄区87_0.30公共Python文件完整对照_补充复核.md",
+    "sha256": "f852ef3938366ccb1e10f2addc6d90a8e28b69089d5c99d22a53c315167c4f7e",
+    "received_at": "2026-12-06T19:29:19.916598+08:00",
+    "origin": "owner-forwarded yellow installed-manifest comparison",
+    "counts": {
+      "vllm": 2479,
+      "vllm_ascend": 714
+    },
+    "common_python_total": 3193,
+    "missing": 0,
+    "sha_mismatch": 0,
+    "extra_python": 55,
+    "raw_installed_manifests_received": false
+  },
+  "native_build_identity_boundary": {
+    "public_build_image": "quay.io/ascend/vllm-ascend@sha256:fae1284bda31842e712d203964f4dcefea9afe4deab20c5c4f6ae7a41ab5968c",
+    "purpose": "no-device compile/link/dlopen only",
+    "equivalent_to_yellow_lmcache_plus": false,
+    "yellow_image_repo_digest": null,
+    "a3_validation_and_qualification": "yellow actual image only"
+  }
 }

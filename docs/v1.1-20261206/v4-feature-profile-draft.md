@@ -77,4 +77,4 @@ CPU待验证：浮点分数生产→选择→dispatch契约模型；hash层/错�
 
 预计CPU方案/夹具4–8小时；现场资料完整后再估B.3实机窗口。第13行可与公共8分开放行，但仅在本项真实浮点生产/消费、身份、效果、恢复和负例均完整后；公共8缺行join不会被row13的F_PASS自动补齐。
 
-最新更正：public030/stack-profile-030.json单列52个构建TBE身份UNKNOWN；公共树全量SHA还待过滤后摘要。Qwen TP4每rank KV头1已由[20111,128,1,256]现场缓存证明，q头6和线性key/value头4/12仍为推导。
+最新更正：public030/stack-profile-030.json单列52个构建TBE身份UNKNOWN；公共Python全树3193文件已由黄区过滤清单摘要确认一致（见public030/full-common-tree-evidence.json）。Qwen TP4每rank KV头1已由[20111,128,1,256]现场缓存证明，q头6和线性key/value头4/12仍为推导。
