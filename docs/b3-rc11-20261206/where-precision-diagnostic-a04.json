@@ -1,0 +1,302 @@
+{
+  "model-free-where-precision": {
+    "result": {
+      "model_loaded": false,
+      "product_changed": false,
+      "npu_device": 0,
+      "records": [
+        {
+          "equal": false,
+          "left_sha": "697df5e3231fd569f25e5826e4aab08fe4526bb6730a7489aabeb4708e6efe5d",
+          "right_sha": "2b82c1d3a48df4a81aa4a0c2a81d26c8acf9c8bebeada70581d5ece9b0628447",
+          "unequal_bytes": 379,
+          "shape": [
+            65536
+          ],
+          "dtype": "torch.bfloat16",
+          "test": "where_true_all_16bit_patterns",
+          "changed_input_bits": [
+            -127,
+            -126,
+            -125,
+            -124,
+            -123,
+            -122,
+            -121,
+            -120,
+            -119,
+            -118,
+            -117,
+            -116,
+            -115,
+            -114,
+            -113,
+            -112,
+            -111,
+            -110,
+            -109,
+            -108,
+            -107,
+            -106,
+            -105,
+            -104,
+            -103,
+            -102,
+            -101,
+            -100,
+            -99,
+            -98,
+            -97,
+            -96
+          ],
+          "changed_output_bits": [
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767,
+            32767
+          ],
+          "all_changed_are_nonfinite": true
+        },
+        {
+          "equal": true,
+          "left_sha": "697df5e3231fd569f25e5826e4aab08fe4526bb6730a7489aabeb4708e6efe5d",
+          "right_sha": "697df5e3231fd569f25e5826e4aab08fe4526bb6730a7489aabeb4708e6efe5d",
+          "unequal_bytes": 0,
+          "shape": [
+            65536
+          ],
+          "dtype": "torch.float16",
+          "test": "where_true_all_16bit_patterns",
+          "changed_input_bits": [],
+          "changed_output_bits": [],
+          "all_changed_are_nonfinite": true
+        },
+        {
+          "equal": true,
+          "left_sha": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+          "right_sha": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+          "unequal_bytes": 0,
+          "shape": [
+            1048576
+          ],
+          "dtype": "torch.int8",
+          "test": "int8_weight_precision",
+          "maximum": 7,
+          "inputs": [],
+          "cpu": [],
+          "npu": []
+        },
+        {
+          "equal": true,
+          "left_sha": "9ca220ef63dc63f61c41f306313472f2b9c0aa8461a15d080662e550b66caa3a",
+          "right_sha": "9ca220ef63dc63f61c41f306313472f2b9c0aa8461a15d080662e550b66caa3a",
+          "unequal_bytes": 0,
+          "shape": [
+            1048576
+          ],
+          "dtype": "torch.int8",
+          "test": "int8_weight_precision",
+          "maximum": 63,
+          "inputs": [],
+          "cpu": [],
+          "npu": []
+        },
+        {
+          "equal": true,
+          "left_sha": "cc1d00828072dcef4b6bdb9038a08137856f108748242062df62db8571004f59",
+          "right_sha": "cc1d00828072dcef4b6bdb9038a08137856f108748242062df62db8571004f59",
+          "unequal_bytes": 0,
+          "shape": [
+            1048576
+          ],
+          "dtype": "torch.int8",
+          "test": "int8_weight_precision",
+          "maximum": 127,
+          "inputs": [],
+          "cpu": [],
+          "npu": []
+        },
+        {
+          "equal": false,
+          "left_sha": "06c8c69fd3fe964b1aafdf743e3c11fba920bac015b0cb8e9f8beae8ebffc64b",
+          "right_sha": "0bc75c017bc1222bc3ad5777f6a6d0a14c4909bc1bc93b56596fd1874087da0b",
+          "unequal_bytes": 8192,
+          "shape": [
+            1048576
+          ],
+          "dtype": "torch.int8",
+          "test": "int8_weight_precision",
+          "maximum": 128,
+          "inputs": [
+            -64,
+            64,
+            -64,
+            64,
+            -64,
+            64,
+            -64,
+            64,
+            -64,
+            64,
+            -64,
+            64,
+            -64,
+            64,
+            -64,
+            64
+          ],
+          "cpu": [
+            -55,
+            55,
+            -55,
+            55,
+            -55,
+            55,
+            -55,
+            55,
+            -55,
+            55,
+            -55,
+            55,
+            -55,
+            55,
+            -55,
+            55
+          ],
+          "npu": [
+            -73,
+            73,
+            -73,
+            73,
+            -73,
+            73,
+            -73,
+            73,
+            -73,
+            73,
+            -73,
+            73,
+            -73,
+            73,
+            -73,
+            73
+          ]
+        }
+      ]
+    },
+    "result_sha256": "1b12caecfac5a8071158f7fb5cb01798b50cfeb21c9d059d494315f015194ba6",
+    "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/model-free-where-precision"
+  },
+  "model-free-precision-reference": {
+    "result": {
+      "status": "PASSED",
+      "model_loaded": false,
+      "product_changed": false,
+      "cases": [
+        {
+          "maximum": 7,
+          "input_sha256": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+          "production": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+          "reference": "ffb734f885d2c79cd03ebc4196d77fe32d57667c102e81997a61df4fc471479e",
+          "byte_equal": true,
+          "semantic": {
+            "status": "SEMANTIC_SCOPE_PASSED",
+            "dtype": "CPU_float64",
+            "rounding": "nearest",
+            "scale_ulp_limit": 2,
+            "normalized_ulp_limit": 4,
+            "quantization_level_limit": 1,
+            "boundary_differences": 0,
+            "elements": 1048576,
+            "byte_gate_satisfied": false
+          }
+        },
+        {
+          "maximum": 63,
+          "input_sha256": "de15892bf4653f0f5c7f6d56fda2bd0af6e0b524f6746952e460db0e030a78e4",
+          "production": "9ca220ef63dc63f61c41f306313472f2b9c0aa8461a15d080662e550b66caa3a",
+          "reference": "9ca220ef63dc63f61c41f306313472f2b9c0aa8461a15d080662e550b66caa3a",
+          "byte_equal": true,
+          "semantic": {
+            "status": "SEMANTIC_SCOPE_PASSED",
+            "dtype": "CPU_float64",
+            "rounding": "nearest",
+            "scale_ulp_limit": 2,
+            "normalized_ulp_limit": 4,
+            "quantization_level_limit": 1,
+            "boundary_differences": 0,
+            "elements": 1048576,
+            "byte_gate_satisfied": false
+          }
+        },
+        {
+          "maximum": 127,
+          "input_sha256": "ad9394263a7502431f62d070173665cb613d4328c7f260ce1d52a5d6461b9a14",
+          "production": "cc1d00828072dcef4b6bdb9038a08137856f108748242062df62db8571004f59",
+          "reference": "cc1d00828072dcef4b6bdb9038a08137856f108748242062df62db8571004f59",
+          "byte_equal": true,
+          "semantic": {
+            "status": "SEMANTIC_SCOPE_PASSED",
+            "dtype": "CPU_float64",
+            "rounding": "nearest",
+            "scale_ulp_limit": 2,
+            "normalized_ulp_limit": 4,
+            "quantization_level_limit": 1,
+            "boundary_differences": 0,
+            "elements": 1048576,
+            "byte_gate_satisfied": false
+          }
+        },
+        {
+          "maximum": 128,
+          "input_sha256": "6ef8222166b5dcb6f700faa13b5d33608b6314a00b4b41f42977352f56163fd7",
+          "production": "0bc75c017bc1222bc3ad5777f6a6d0a14c4909bc1bc93b56596fd1874087da0b",
+          "reference": "0bc75c017bc1222bc3ad5777f6a6d0a14c4909bc1bc93b56596fd1874087da0b",
+          "byte_equal": true,
+          "semantic": {
+            "status": "SEMANTIC_SCOPE_PASSED",
+            "dtype": "CPU_float64",
+            "rounding": "nearest",
+            "scale_ulp_limit": 2,
+            "normalized_ulp_limit": 4,
+            "quantization_level_limit": 1,
+            "boundary_differences": 0,
+            "elements": 1048576,
+            "byte_gate_satisfied": false
+          }
+        }
+      ],
+      "scope": "generic.weight.precision INT8 no-model calibration; final c23 live input review still required"
+    },
+    "result_sha256": "2e0decaf25114e8978e93f66641d806ba0f6e2da071ce76d88b00005339a6bc7",
+    "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/model-free-precision-reference"
+  }
+}

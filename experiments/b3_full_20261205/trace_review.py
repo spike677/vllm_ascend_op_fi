@@ -77,6 +77,9 @@ def review_pages(pages,*,expected_identity,allow_legal_writer=False):
             auxiliaries=row.get('auxiliary_regions')
             require(isinstance(auxiliaries,list) and len(auxiliaries)==1,'SCALE_MIRROR_REQUIRED')
             aux=auxiliaries[0]
+            require(row['original']['dtype']=='torch.bfloat16' and
+                aux.get('original',{}).get('dtype')=='torch.float32' and
+                aux.get('original',{}).get('shape')==row['original']['shape'],'SCALE_MIRROR_LAYOUT')
             require(aux.get('role')=='weight_scale_fp32' and aux.get('consumer_required') is False and
                 aux.get('consumed') is False and aux.get('reason')=='PINNED_NONCHUNKED_W8A8_READS_PRIMARY_SCALE',
                 'SCALE_MIRROR_ROLE')

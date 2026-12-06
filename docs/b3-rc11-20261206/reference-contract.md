@@ -8,7 +8,7 @@ CPU float64 语义检查与上述字节门禁分开记录。允许的差异只�
 
 |配方/范围|CPU float64 语义核对|允许上限与边界|
 |---|---|---|
-|activation saturation / activation_requant / output requant，已确认二维 token-scale 布局|独立重算 scale、归一化、round/clamp 量化级、反量化|离散码最多差 1 级，且必须位于明确的 FP32 舍入误差区间内的半整数边界；区间外必须一致。裁剪范围必须一致，不把误差用于越界或不同饱和方向。|
+|activation saturation / activation_requant / output requant，已确认二维 token-scale 布局|独立重算 scale、归一化、round/clamp 量化级、反量化|离散码最多差 1 级，且必须位于scale 2 FP32 ULP、归一化 4 FP32 ULP 的误差区间内的半整数边界；区间外必须一致。裁剪范围必须一致，不把误差用于越界或不同饱和方向。|
 |KV int4，token/head、pre/post|尺度来自规定的 pre/post 生产者，按同一轴计算；检查 [-7,7] 格点与饱和|离散码最多差 1 级，仅限归一化值的半整数边界；pre_rope 饱和仍按已批准变体，不套一步输入误差上限。|
 |KV fp8_coarse|分开核对 FP8 nearest 阶段与 coarse floor 阶段、符号与饱和|每阶段最多相邻 1 个该阶段格点，且只能跨相应舍入边界；不能统一给所有值固定 atol。逐阶段量级和边界证据尚待收齐。|
 |weight.precision / 通用 precision|float64 max/7、7级离散码及 INT8 最后一次 round/clamp|第一轮最多相邻 1 个量化级且限半整数边界；最终 INT8 差值必须由这两个候选码独立反量化解释，不能误写成最多差 1 个 INT8 数值。|
@@ -20,3 +20,5 @@ L3 必须同时列设备参考实现 SHA、固定软件栈/算子链身份、严
 第 21 行以主 scale 的一次真实读操作为逻辑计数单位。FP32 镜像作为附属物理区域，记录独立预期、实际写入、原字节与恢复字节，明确 consumed=false；主 scale 没有消费者时整项不通过。镜像缺失、写入不符、恢复不符均不能通过独立审查。
 
 LM-head 与 KV misdirect 在 c23 诊断中各保留首个真实失败输入及差异位置，按原始字节编码，不用有限值结论替代故障证明。微型 BF16 where 对照观察到 NaN payload 改写，目前只是定位线索；仍须与现场失败输入对应后才能定性。不会修改 c22，也不会擅自更改日常故障路径。
+
+均匀整数格点的语义审查实现为 experiments/b3_full_20261205/semantic_quantization_review.py。A2 无模型校准覆盖 INT8 max=7/63/127/128，各1048576元素；设备独立参考四组全部逐字节匹配，CPU float64 语义均通过。详见 where-precision-diagnostic-a04.json。它不涵盖 FP8 多阶段链，也不代替最终 c23 模型验收。

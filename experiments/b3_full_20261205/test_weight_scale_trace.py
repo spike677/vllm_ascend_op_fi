@@ -69,7 +69,7 @@ class ScaleTraceTests(unittest.TestCase):
 
     def test_reviewer_requires_auxiliary_not_only_document_complete_flag(self):
         head,r=setup();weights.activate(r,[('lm_head',head)]);finish(head,r)
-        for change in ('missing','wrong_write','fake_read','no_restore'):
+        for change in ('missing','wrong_write','fake_read','no_restore','wrong_layout'):
             doc=copy.deepcopy(r.acceptance_trace.document());row=doc['events'][0]
             if change=='missing':row.pop('auxiliary_regions')
             else:
@@ -77,6 +77,7 @@ class ScaleTraceTests(unittest.TestCase):
                 if change=='wrong_write':aux['actual_write']['logical_sha256']='0'*64
                 if change=='fake_read':aux['consumed']=True
                 if change=='no_restore':aux['restored']=False
+                if change=='wrong_layout':aux['original']['shape']=[1,3]
             doc.pop('sha256');doc['sha256']=digest(doc)
             events=doc.pop('events');doc['event_count']=len(events)
             page=dict(identity=doc['identity'],cursor=0,next_cursor=None,events=events,summary=doc)

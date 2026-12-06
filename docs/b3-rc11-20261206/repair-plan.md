@@ -18,7 +18,7 @@
 
 完整摸底结束后再确定最终文件清单。当前可能涉及 acceptance_trace.py、row26.py、新的独立参考模块及仅在 acceptance 模式调用它的接线；上述表不是提前授权扩大日常执行路径。
 
-当前草案：row26_trace.py 从原始 residual 与 FIA 生产者独立构造参考，接现有 Native 写入/消费/恢复记录；key_quant、activation quant、output requant 的参考改为独立固定设备算术。CPU 175 项通过，receipt 位于本机 .codex-tmp/c23-reference-cpu.json。未做 A2、未冻结。scale 主消费/镜像写入恢复已分开；LM-head 与错写已加入首个实际失败输入取证，待 c23 诊断。
+当前草案：row26_trace.py 从原始 residual 与 FIA 生产者独立构造参考，接现有 Native 写入/消费/恢复记录；key_quant、activation quant、output requant 的参考改为独立固定设备算术。CPU 178 项通过，receipt 位于本机 .codex-tmp/c23-reference-cpu.json。未做 A2、未冻结。scale 主消费/镜像写入恢复已分开；LM-head 与错写已加入首个实际失败输入取证，待 c23 诊断。
 
 发布门槛：CPU、无设备安装、c22→c23 逐文件字节对比、受影响项日常故障/恢复完整 logits 与 c22 原件逐位一致、c23 全 65 项 L3、原件及发行 SHA。完成后发布 rc1.1，不切 LATEST，截图和测试报告仍用 c22。
 

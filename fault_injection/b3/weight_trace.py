@@ -4,12 +4,12 @@ from . import generic, primitives
 
 
 def reference(runtime, site, original):
-    value=original.detach().cpu()
     handler=runtime.recipe['handler']
+    if handler=='generic' and generic.RECIPES[runtime.recipe['name']].mode=='precision':
+        from .acceptance_reference import precision_reference
+        return precision_reference(original)
+    value=original.detach().cpu()
     if handler=='generic':
-        if generic.RECIPES[runtime.recipe['name']].mode=='precision':
-            from .acceptance_reference import precision_reference
-            return precision_reference(original)
         return generic.transform(value,generic.RECIPES[runtime.recipe['name']],site=site)
     if handler=='weight_sign':return primitives.bit_flip_sign(value)
     if handler=='weight_requant':return primitives.weight_requant(value)
