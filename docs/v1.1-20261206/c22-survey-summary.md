@@ -50,7 +50,7 @@
 - `fault_injection/b3/row26_trace.py`
 - `fault_injection/b3/weight_scale_trace.py`
 
-NaN检查：c22事件只保留hash，不能确认实际/期望是否都是NaN。c23已补首个写入前和写入后差异原始字节，以及通用参考失败的生产者输入。独立解析位模式后仍须同设备链重放证明；不允许“NaN均等”、容差或符号零归一化通过字节门禁。
+NaN检查：c22事件只保留hash，不能确认实际/期望是否都是NaN。c23已补首个写入前和写入后差异原始字节，通用记录保留变更前区域、替换值、参考值，不把变更前区域统称为生产者输入；LM-head另采实际输入和对应权重行。独立解析位模式后仍须同设备链重放证明；不允许“NaN均等”、容差或符号零归一化通过字节门禁。
 
 V4：负责人7-token档案SHA核对一致，三路径post-prepare契约及精确观测单已推送75e5a3ca。ALLTOALL无mc2_mask，MC2的SP/非SP分支已分开；实际路径仍待黄区窗口。见 [观测单](v4-next-window-observation.md)。
 
@@ -63,3 +63,5 @@ V4：负责人7-token档案SHA核对一致，三路径post-prepare契约及精�
 5. v1.1 A2最早约在本汇总5小时后进入；若诊断需第二轮或L3新问题，顺延并更新。估计不是停止或跳过门槛。
 
 不打标签，不切LATEST；截图与测试报告仍用c22。原件索引见rc1-registration-state.json。
+
+后续复核（2026-12-06T20:49:45.207011+08:00）：40项采集通过原件的独立复审全部通过。逐项SHA见 c22-independent-review-index.json。c22正式登记仍为0，结果不迁移。

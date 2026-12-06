@@ -1,6 +1,6 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-06T20:41:58.457057+08:00。当前窗口：rc1-acceptance-20261206/a06。
+更新时间：2026-12-06T20:54:49.124037+08:00。当前窗口：rc1-acceptance-20261206/a06。
 
 |任务|状态|依据|
 |---|---|---|
@@ -19,6 +19,10 @@
 
 摸底已结束：40项原件采集通过、25项失败、0项正式登记。详见 c22-survey-summary.md。当前a06补采30项c22日常原件；c23诊断候选CPU185/185、无设备安装通过。V4 post-prepare契约及下一窗口观测单已完成；NaN归因等待c23原始位模式。
 
+
+
+
+
 <!-- a06-progress -->
-a06 c22日常补采：3/30，通过项 quant.activation_requant, lm_head.accumulation_precision, weight.scale_corruption；当前 quant.requant_path / 4-8。失败 0。c23 a07 已准备，候选 full-c23-diag2 (0800f6c0)，不占卡。
+a06 c22日常补采：10/30，通过项 quant.activation_requant, lm_head.accumulation_precision, weight.scale_corruption, quant.requant_path, quant.rounding_bias, kv.misdirect.in_block, kv.misdirect.cross_block, weight.precision, activation.precision, kv.bitflip_sign；当前 kv.bitflip_exponent / 3-8。失败 0。c23 a07 已准备，候选 full-c23-diag2 (0800f6c0)，不占卡。
 <!-- /a06-progress -->

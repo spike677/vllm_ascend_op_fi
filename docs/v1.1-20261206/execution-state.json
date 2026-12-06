@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T20:41:58.457057+08:00",
+  "updated_at": "2026-12-06T20:54:49.124037+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -19,17 +19,24 @@
     "items": 30,
     "current": {
       "phase": "RUNNING",
-      "item": "quant.requant_path",
-      "step": "4-8",
+      "item": "kv.bitflip_exponent",
+      "step": "3-8",
       "active": true
     },
     "completed": [
       "quant.activation_requant",
       "lm_head.accumulation_precision",
-      "weight.scale_corruption"
+      "weight.scale_corruption",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "kv.misdirect.in_block",
+      "kv.misdirect.cross_block",
+      "weight.precision",
+      "activation.precision",
+      "kv.bitflip_sign"
     ],
     "failed": {},
-    "elapsed_seconds": 766.0369086265564
+    "elapsed_seconds": 1561.6337094306946
   },
   "tasks": [
     {
@@ -755,26 +762,41 @@
   },
   "c22_daily_comparison_originals": {
     "phase": "READY",
-    "heartbeat": "2026-12-06T12:42:10.589944+00:00",
+    "heartbeat": "2026-12-06T12:55:27.959657+00:00",
     "current": {
       "phase": "RUNNING",
-      "item": "quant.requant_path",
-      "step": "4-8",
+      "item": "kv.bitflip_exponent",
+      "step": "3-8",
       "active": true
     },
     "stage_files": {
       "baseline": 16,
-      "fault": 9,
+      "fault": 7,
       "restored": 0
     },
     "completed": [
       "quant.activation_requant",
       "lm_head.accumulation_precision",
-      "weight.scale_corruption"
+      "weight.scale_corruption",
+      "quant.requant_path",
+      "quant.rounding_bias",
+      "kv.misdirect.in_block",
+      "kv.misdirect.cross_block",
+      "weight.precision",
+      "activation.precision",
+      "kv.bitflip_sign"
     ],
     "failed": {},
-    "elapsed_seconds": 766.0369086265564,
+    "elapsed_seconds": 1561.6337094306946,
     "cleanup": null,
     "isolation_removed": null
+  },
+  "independent_c22_review": {
+    "passed": 40,
+    "total": 40,
+    "qualification_granted": false,
+    "index": "c22-independent-review-index.json",
+    "sha256": "416f64b6b64f265a285484a72281ef65b63f4f1191d2263212b9f7636d85901f",
+    "updated_at": "2026-12-06T20:49:45.207011+08:00"
   }
 }
