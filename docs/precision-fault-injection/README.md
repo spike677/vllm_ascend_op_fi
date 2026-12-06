@@ -18,6 +18,7 @@
 |upstream-source-index.json|训练上游固定commit、逐文件SHA和链接|
 |stage2-review.json / stage3-review.json|原始交付的历史检查；使用说明修订2见user-guide-review.json|
 |user-package-review.md / .json|八项用户任务审视与本次打包验证|
+|github-package-download-verification.json|固定提交下载两个ZIP、外层及包内SHA复核|
 |package-tools/|使用包辅助脚本和代码包安装示例|
 |SHA256SUMS|发布文件完整SHA256，文本按Git中的LF字节|
 
