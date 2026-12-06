@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-07T02:56:51.070561+08:00",
+  "updated_at": "2026-12-07T03:44:28.115958+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "rc1-acceptance-20261206/a15",
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a15",
+    "name": "rc1-acceptance-20261206/a16",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a16",
     "cards": [
       2,
       5
@@ -19,25 +19,30 @@
     "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
     "start_receipt": {
       "status": "STARTED",
-      "window": "a15",
-      "pid": 1097828,
-      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a15",
+      "window": "a16",
+      "pid": 1287106,
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a16",
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
-      "previous_reviews": [],
-      "started_epoch": 1796583395.0624862,
-      "home_free_bytes": 107394322432
+      "previous_reviews": [
+        {
+          "window": "a15",
+          "review_sha256": "2d300c76a43e5b60c3557c457c1ecd4d8ff81fc2c075cd6db9c4476cd2f9c976"
+        }
+      ],
+      "started_epoch": 1796586253.0643418,
+      "home_free_bytes": 106615238656
     },
-    "window": "a15",
+    "window": "a16",
     "phase": "VLLM_STARTING",
     "live": {
-      "window": "a15",
+      "window": "a16",
       "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-06T18:57:28.600071+00:00",
+      "heartbeat": "2026-12-06T19:45:06.859308+00:00",
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
       "mode": "acceptance",
       "startup_tail": [
-        "INFO 12-06 18:56:44 [__init__.py:237] Platform plugin ascend is activated",
-        "INFO 12-06 18:56:44 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.",
+        "INFO 12-06 19:44:23 [__init__.py:237] Platform plugin ascend is activated",
+        "INFO 12-06 19:44:23 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.",
         "B3_WORKER_IMPORT_OK",
         "{\"path\": \"/evidence/b3.cfe\", \"recipes\": 65, \"qualification_granted\": false}"
       ],
@@ -51,8 +56,8 @@
       },
       "completed": [],
       "failed": {},
-      "total": 18,
-      "elapsed_seconds": 57.59712815284729,
+      "total": 16,
+      "elapsed_seconds": 56.58630847930908,
       "environment_captured": false,
       "negative_status": null,
       "cleanup": null,
@@ -82,7 +87,7 @@
       "registered": 0,
       "candidate": "full-c23-r2",
       "evidence": "c23-registration-state.json",
-      "evidence_collected": 0,
+      "evidence_collected": 18,
       "c22_reviewed": 40,
       "final_registration_candidate": "c23",
       "c22_records_migrated": false,
@@ -217,7 +222,7 @@
         }
       ],
       "c22_survey_evidence_collected": 40,
-      "independently_reviewed": 0
+      "independently_reviewed": 18
     },
     {
       "id": "V01",
@@ -793,7 +798,7 @@
     }
   },
   "next_window": {
-    "name": "a16",
+    "name": "a17",
     "phase": "AFTER_CURRENT_REVIEW"
   },
   "c23_diagnostic_candidate": {
@@ -1076,13 +1081,57 @@
     },
     "a15": {
       "window": "a15",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T19:41:48.461063+00:00",
+      "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+      "mode": "acceptance",
+      "startup_tail": [],
+      "current": {
+        "phase": "COMPLETED",
+        "item": "kv.key_quant.fp8_coarse.head_pre",
+        "question": 7,
+        "step": "audit",
+        "active": false,
+        "reason": null
+      },
+      "completed": [
+        "weight.precision",
+        "kv.random",
+        "kv.precision",
+        "logits.nan",
+        "logits.inf",
+        "logits.random",
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.output_gain",
+        "vision.input_quant",
+        "rope.position_clip",
+        "comm.allreduce_quant.native",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.fp8_coarse.head_pre"
+      ],
+      "failed": {},
+      "total": 18,
+      "elapsed_seconds": 2733.694405555725,
+      "environment_captured": true,
+      "negative_status": "PASSED",
+      "cleanup": true,
+      "isolation_removed": true,
+      "error": null
+    },
+    "a16": {
+      "window": "a16",
       "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-06T18:57:28.600071+00:00",
+      "heartbeat": "2026-12-06T19:45:06.859308+00:00",
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
       "mode": "acceptance",
       "startup_tail": [
-        "INFO 12-06 18:56:44 [__init__.py:237] Platform plugin ascend is activated",
-        "INFO 12-06 18:56:44 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.",
+        "INFO 12-06 19:44:23 [__init__.py:237] Platform plugin ascend is activated",
+        "INFO 12-06 19:44:23 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.",
         "B3_WORKER_IMPORT_OK",
         "{\"path\": \"/evidence/b3.cfe\", \"recipes\": 65, \"qualification_granted\": false}"
       ],
@@ -1096,8 +1145,8 @@
       },
       "completed": [],
       "failed": {},
-      "total": 18,
-      "elapsed_seconds": 57.59712815284729,
+      "total": 16,
+      "elapsed_seconds": 56.58630847930908,
       "environment_captured": false,
       "negative_status": null,
       "cleanup": null,
@@ -1659,6 +1708,13 @@
       "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a14-c23-daily-review.json",
       "sha256": "28e6ffad0ccb4297d15d8ba6d2a7c354af9b0f55f83502a86beee85e249974af",
       "items": 30,
+      "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c"
+    },
+    "a15": {
+      "status": "WINDOW_REVIEW_PASSED",
+      "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a15-registration-review.json",
+      "sha256": "2d300c76a43e5b60c3557c457c1ecd4d8ff81fc2c075cd6db9c4476cd2f9c976",
+      "items": 18,
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c"
     }
   }
