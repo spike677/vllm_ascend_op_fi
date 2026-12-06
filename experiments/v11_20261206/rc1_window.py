@@ -62,6 +62,9 @@ def run(root):
                     assert installed['source_manifest_sha256']==state['source_manifest_sha256']
                     (root/'bootstrap.json').write_text(json.dumps(boot,indent=2))
                     state['configure_seconds']=boot['configure_seconds'];ready=True;save('READY')
+                    if config.get('capture_environment'):
+                        from rc1_environment_identity import collect
+                        (root/'actual-environment.json').write_text(json.dumps(collect(root),indent=2)+'\n')
                     if config.get('negative_controls'):
                         from rc1_negatives import run as run_negatives
                         run_negatives(root)
