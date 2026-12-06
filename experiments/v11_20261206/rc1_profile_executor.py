@@ -64,7 +64,7 @@ class AcceptanceMixed(AcceptanceVision):
 
     def run_item(self,item):
         self.profile=item['profile']
-        if self.profile not in ('vision','b8','8k','communication'):raise ValueError('UNREVIEWED_PROFILE')
+        if self.profile not in ('text','vision','b8','8k','communication'):raise ValueError('UNREVIEWED_PROFILE')
         original=self.plan['questions'];self.plan['questions']=list(item['questions'])
         try:return super().run_item(item)
         finally:self.plan['questions']=original

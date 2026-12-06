@@ -5,13 +5,31 @@ from unittest.mock import patch
 # no Windows test may instantiate an executor or pretend a flock succeeded.
 if os.name=='nt':
     with patch.dict(sys.modules,{'fcntl':types.SimpleNamespace()}):
-        from rc1_profile_executor import AcceptanceBatch,AcceptanceVision,AcceptanceLong
+        from rc1_profile_executor import AcceptanceBatch,AcceptanceVision,AcceptanceLong,AcceptanceMixed
+        from rc1_acceptance_executor import AcceptanceExecutor
         from server_executor import Executor
 else:
-    from rc1_profile_executor import AcceptanceBatch,AcceptanceVision,AcceptanceLong
+    from rc1_profile_executor import AcceptanceBatch,AcceptanceVision,AcceptanceLong,AcceptanceMixed
+    from rc1_acceptance_executor import AcceptanceExecutor
     from server_executor import Executor
 
 class ProfileAcceptanceTests(unittest.TestCase):
+    def test_mixed_routes_preserve_profile_and_restore_questions_on_failure(self):
+        x=object.__new__(AcceptanceMixed);x.plan=dict(questions=['original'])
+        for profile in ('text','vision','b8','8k','communication'):
+            item=dict(profile=profile,questions=['q'+str(i) for i in range(8)])
+            def checked(value):
+                self.assertEqual(x.plan['questions'],item['questions'])
+                self.assertEqual(x.profile,profile)
+                groups=x.cycle_questions(x.plan['questions'])
+                self.assertEqual(len(groups),2 if profile=='b8' else 8)
+                raise ValueError('TEST_ITEM_FAILURE')
+            with patch.object(AcceptanceExecutor,'run_item',side_effect=checked):
+                with self.assertRaisesRegex(ValueError,'TEST_ITEM_FAILURE'):x.run_item(item)
+            self.assertEqual(x.plan['questions'],['original'])
+        with self.assertRaisesRegex(ValueError,'UNREVIEWED_PROFILE'):
+            x.run_item(dict(profile='unknown',questions=[]))
+
     def test_batch_both_owners_preserve_all_eight_inputs(self):
         x=object.__new__(AcceptanceBatch);questions=['q'+str(i) for i in range(8)]
         cycles=x.cycle_questions(questions)
