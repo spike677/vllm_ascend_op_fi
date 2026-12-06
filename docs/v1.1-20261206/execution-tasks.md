@@ -1,12 +1,12 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T03:44:28.115958+08:00。当前窗口：rc1-acceptance-20261206/a16。
+更新时间：2026-12-07T04:35:56.397388+08:00。当前窗口：rc1-acceptance-20261206/a17。
 
 |任务|状态|依据|
 |---|---|---|
 |C01 库行1 RoPE配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |C08 库行8 PCP/DCP配置故障|A2_REVIEW_PASSED|configuration-review.json|
-|L3 rc1 65公开名 / 67内部配方登记|r2 已采集 18/65；a16 VLLM_STARTING|c23-registration-state.json|
+|L3 rc1 65公开名 / 67内部配方登记|r2 已采集 34/65；a17 VLLM_STARTING|c23-registration-state.json|
 |V01 StackAdapter|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
 |V02 只读普查|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
 |V03 Qwen角色层与65/67等价|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
@@ -27,7 +27,7 @@ V4 三路径 post-prepare 契约和黄区下一窗口观测单已完成（v4-pos
 
 日常对照正式复审：30/30 全部逐位一致；a08 已关闭、审计归零、隔离撤销。a09 已启动同一 c23 身份的首组 12 项 L3，正式登记仍为 0。
 
-c23 L3 进度：最终候选 full-c23-r2 已采集 18/65 项；当前 a16 (acceptance)，VLLM_STARTING；封存后独立审查，正式登记仍为 0。
+c23 L3 进度：最终候选 full-c23-r2 已采集 34/65 项；当前 a17 (acceptance)，VLLM_STARTING；封存后独立审查，正式登记仍为 0。
 
 2026-12-06T23:24:26.782305+08:00：V01–V04 的 Qwen / V2-Lite 只读普查窗口 s01/s02 已准备、无设备启动预检通过（每个 5 项工具测试）。尚未启动、未占卡；源码仍为 a04 / 28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4。先完成 c23 L3 与 rc1.1；V2 实机排在 Qwen 之后。
 
@@ -42,4 +42,4 @@ V01–V04 后续窗口已预检：q01–q04 覆盖 Qwen 全65项日常单循环�
 
 最终候选修订：full-c23-r2（4911067b），CPU/无设备 191/191，a11 在旧身份继续路径摸底；r2 的 30 项日常对照和全 65 项 L3 已准备，全部重跑，不迁移 r1 资格。
 
-r2 L3 独立复核：18/65；正式登记仍为 0；日常逐位对照：ALL_30_DAILY_BITWISE_EQUAL。
+r2 L3 独立复核：34/65；正式登记仍为 0；日常逐位对照：ALL_30_DAILY_BITWISE_EQUAL。
