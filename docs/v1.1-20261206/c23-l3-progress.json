@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T05:30:00.927990+08:00",
+  "updated_at": "2026-12-07T05:42:46.560761+08:00",
   "windows": {
     "a09": {
       "window": "a09",
@@ -319,29 +319,31 @@
     },
     "a18": {
       "window": "a18",
-      "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-06T21:30:40.685803+00:00",
+      "phase": "READY",
+      "heartbeat": "2026-12-06T21:43:23.788041+00:00",
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
       "mode": "acceptance",
-      "startup_tail": [
-        "INFO 12-06 21:30:38 [__init__.py:54] - ascend -> vllm_ascend:register",
-        "INFO 12-06 21:30:38 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
-        "INFO 12-06 21:30:38 [__init__.py:237] Platform plugin ascend is activated",
-        "INFO 12-06 21:30:39 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
-      ],
+      "startup_tail": [],
       "current": {
-        "phase": null,
-        "item": null,
-        "question": null,
-        "step": null,
-        "active": null,
+        "phase": "RUNNING",
+        "item": "kv.tail_corruption",
+        "question": 2,
+        "step": "0-8",
+        "active": false,
         "reason": null
       },
-      "completed": [],
-      "failed": {},
+      "completed": [
+        "kv.misdirect.cross_block"
+      ],
+      "failed": {
+        "matmul.accumulation_range": [
+          "                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "ValueError: TRACE_TARGET_COVERAGE_INCOMPLETE"
+        ]
+      },
       "total": 15,
-      "elapsed_seconds": 13.320634365081787,
-      "environment_captured": false,
+      "elapsed_seconds": 778.9658665657043,
+      "environment_captured": true,
       "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,

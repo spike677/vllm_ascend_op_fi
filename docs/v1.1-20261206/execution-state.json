@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T05:30:40.665086+08:00",
+  "updated_at": "2026-12-07T05:42:46.560761+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -39,6 +39,40 @@
       ],
       "started_epoch": 1796592629.372111,
       "home_free_bytes": 102504673280
+    },
+    "window": "a18",
+    "phase": "READY",
+    "live": {
+      "window": "a18",
+      "phase": "READY",
+      "heartbeat": "2026-12-06T21:43:23.788041+00:00",
+      "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+      "mode": "acceptance",
+      "startup_tail": [],
+      "current": {
+        "phase": "RUNNING",
+        "item": "kv.tail_corruption",
+        "question": 2,
+        "step": "0-8",
+        "active": false,
+        "reason": null
+      },
+      "completed": [
+        "kv.misdirect.cross_block"
+      ],
+      "failed": {
+        "matmul.accumulation_range": [
+          "                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "ValueError: TRACE_TARGET_COVERAGE_INCOMPLETE"
+        ]
+      },
+      "total": 15,
+      "elapsed_seconds": 778.9658665657043,
+      "environment_captured": true,
+      "negative_status": null,
+      "cleanup": null,
+      "isolation_removed": null,
+      "error": null
     }
   },
   "tasks": [
@@ -63,7 +97,7 @@
       "registered": 0,
       "candidate": "full-c23-r2",
       "evidence": "c23-registration-state.json",
-      "evidence_collected": 50,
+      "evidence_collected": 51,
       "c22_reviewed": 40,
       "final_registration_candidate": "c23",
       "c22_records_migrated": false,
@@ -1184,29 +1218,31 @@
     },
     "a18": {
       "window": "a18",
-      "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-06T21:30:40.685803+00:00",
+      "phase": "READY",
+      "heartbeat": "2026-12-06T21:43:23.788041+00:00",
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
       "mode": "acceptance",
-      "startup_tail": [
-        "INFO 12-06 21:30:38 [__init__.py:54] - ascend -> vllm_ascend:register",
-        "INFO 12-06 21:30:38 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
-        "INFO 12-06 21:30:38 [__init__.py:237] Platform plugin ascend is activated",
-        "INFO 12-06 21:30:39 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
-      ],
+      "startup_tail": [],
       "current": {
-        "phase": null,
-        "item": null,
-        "question": null,
-        "step": null,
-        "active": null,
+        "phase": "RUNNING",
+        "item": "kv.tail_corruption",
+        "question": 2,
+        "step": "0-8",
+        "active": false,
         "reason": null
       },
-      "completed": [],
-      "failed": {},
+      "completed": [
+        "kv.misdirect.cross_block"
+      ],
+      "failed": {
+        "matmul.accumulation_range": [
+          "                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "ValueError: TRACE_TARGET_COVERAGE_INCOMPLETE"
+        ]
+      },
       "total": 15,
-      "elapsed_seconds": 13.320634365081787,
-      "environment_captured": false,
+      "elapsed_seconds": 778.9658665657043,
+      "environment_captured": true,
       "negative_status": null,
       "cleanup": null,
       "isolation_removed": null,
@@ -1801,5 +1837,22 @@
       "items": 16,
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c"
     }
-  }
+  },
+  "release_blocker": {
+    "status": "APPROVAL_REQUIRED_FOR_DAILY_PATH_CHANGE",
+    "item": "matmul.accumulation_range",
+    "window": "a18",
+    "cause": "Known framework squeeze(1) view refused by unchanged QuantMode pair identity check",
+    "actual_targets_per_rank": 231,
+    "traced_targets_per_rank": 177,
+    "rejected_visual_targets_per_rank": 54,
+    "all_ranks_audit_zero": true,
+    "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+    "product_modified": false,
+    "proposal": "docs/b3-rc11-20261206/matmul-visual-squeeze-review.md",
+    "release_blocked": true,
+    "remaining_action": "Continue 14 unaffected a18 items, seal and review; await owner decision on daily-path repair; no tag and no LATEST switch",
+    "proof_sha256": "bdd52a8d5cfdd7659108c94b456817005cf555916b9cb18cedd19532b43f6ca7"
+  },
+  "freeze_estimate": "WITHDRAWN_PENDING_SCOPE_DECISION_AND_REMAINING_SURVEY"
 }
