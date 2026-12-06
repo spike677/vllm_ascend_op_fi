@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T05:42:46.560761+08:00",
+  "updated_at": "2026-12-07T06:21:59.255966+08:00",
   "windows": {
     "a09": {
       "window": "a09",
@@ -319,21 +319,34 @@
     },
     "a18": {
       "window": "a18",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T21:43:23.788041+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T22:21:58.552070+00:00",
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
       "mode": "acceptance",
       "startup_tail": [],
       "current": {
-        "phase": "RUNNING",
-        "item": "kv.tail_corruption",
-        "question": 2,
-        "step": "0-8",
+        "phase": "COMPLETED",
+        "item": "kv.zero",
+        "question": 7,
+        "step": "audit",
         "active": false,
         "reason": null
       },
       "completed": [
-        "kv.misdirect.cross_block"
+        "kv.misdirect.cross_block",
+        "kv.tail_corruption",
+        "weight.bitflip_sign",
+        "weight.zero",
+        "weight.random",
+        "activation.bitflip_sign",
+        "activation.bitflip_exponent",
+        "activation.zero",
+        "activation.nan",
+        "activation.inf",
+        "activation.random",
+        "activation.precision",
+        "kv.bitflip_sign",
+        "kv.zero"
       ],
       "failed": {
         "matmul.accumulation_range": [
@@ -342,11 +355,11 @@
         ]
       },
       "total": 15,
-      "elapsed_seconds": 778.9658665657043,
+      "elapsed_seconds": 3131.6871404647827,
       "environment_captured": true,
       "negative_status": null,
-      "cleanup": null,
-      "isolation_removed": null,
+      "cleanup": true,
+      "isolation_removed": true,
       "error": null
     }
   },

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T05:42:46.560761+08:00",
+  "updated_at": "2026-12-07T06:21:59.255966+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -41,24 +41,37 @@
       "home_free_bytes": 102504673280
     },
     "window": "a18",
-    "phase": "READY",
+    "phase": "WINDOW_CLOSED",
     "live": {
       "window": "a18",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T21:43:23.788041+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T22:21:58.552070+00:00",
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
       "mode": "acceptance",
       "startup_tail": [],
       "current": {
-        "phase": "RUNNING",
-        "item": "kv.tail_corruption",
-        "question": 2,
-        "step": "0-8",
+        "phase": "COMPLETED",
+        "item": "kv.zero",
+        "question": 7,
+        "step": "audit",
         "active": false,
         "reason": null
       },
       "completed": [
-        "kv.misdirect.cross_block"
+        "kv.misdirect.cross_block",
+        "kv.tail_corruption",
+        "weight.bitflip_sign",
+        "weight.zero",
+        "weight.random",
+        "activation.bitflip_sign",
+        "activation.bitflip_exponent",
+        "activation.zero",
+        "activation.nan",
+        "activation.inf",
+        "activation.random",
+        "activation.precision",
+        "kv.bitflip_sign",
+        "kv.zero"
       ],
       "failed": {
         "matmul.accumulation_range": [
@@ -67,13 +80,15 @@
         ]
       },
       "total": 15,
-      "elapsed_seconds": 778.9658665657043,
+      "elapsed_seconds": 3131.6871404647827,
       "environment_captured": true,
       "negative_status": null,
-      "cleanup": null,
-      "isolation_removed": null,
+      "cleanup": true,
+      "isolation_removed": true,
       "error": null
-    }
+    },
+    "active": false,
+    "cards_released": true
   },
   "tasks": [
     {
@@ -93,11 +108,11 @@
     {
       "id": "L3",
       "name": "rc1 65公开名 / 67内部配方登记",
-      "status": "R2_L3_RUNNING",
+      "status": "R2_INCOMPLETE_WAIT_OWNER_DECISION",
       "registered": 0,
       "candidate": "full-c23-r2",
       "evidence": "c23-registration-state.json",
-      "evidence_collected": 51,
+      "evidence_collected": 64,
       "c22_reviewed": 40,
       "final_registration_candidate": "c23",
       "c22_records_migrated": false,
@@ -232,7 +247,8 @@
         }
       ],
       "c22_survey_evidence_collected": 40,
-      "independently_reviewed": 50
+      "independently_reviewed": 64,
+      "failed": 1
     },
     {
       "id": "V01",
@@ -1218,21 +1234,34 @@
     },
     "a18": {
       "window": "a18",
-      "phase": "READY",
-      "heartbeat": "2026-12-06T21:43:23.788041+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T22:21:58.552070+00:00",
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
       "mode": "acceptance",
       "startup_tail": [],
       "current": {
-        "phase": "RUNNING",
-        "item": "kv.tail_corruption",
-        "question": 2,
-        "step": "0-8",
+        "phase": "COMPLETED",
+        "item": "kv.zero",
+        "question": 7,
+        "step": "audit",
         "active": false,
         "reason": null
       },
       "completed": [
-        "kv.misdirect.cross_block"
+        "kv.misdirect.cross_block",
+        "kv.tail_corruption",
+        "weight.bitflip_sign",
+        "weight.zero",
+        "weight.random",
+        "activation.bitflip_sign",
+        "activation.bitflip_exponent",
+        "activation.zero",
+        "activation.nan",
+        "activation.inf",
+        "activation.random",
+        "activation.precision",
+        "kv.bitflip_sign",
+        "kv.zero"
       ],
       "failed": {
         "matmul.accumulation_range": [
@@ -1241,11 +1270,11 @@
         ]
       },
       "total": 15,
-      "elapsed_seconds": 778.9658665657043,
+      "elapsed_seconds": 3131.6871404647827,
       "environment_captured": true,
       "negative_status": null,
-      "cleanup": null,
-      "isolation_removed": null,
+      "cleanup": true,
+      "isolation_removed": true,
       "error": null
     }
   },
@@ -1854,5 +1883,50 @@
     "remaining_action": "Continue 14 unaffected a18 items, seal and review; await owner decision on daily-path repair; no tag and no LATEST switch",
     "proof_sha256": "bdd52a8d5cfdd7659108c94b456817005cf555916b9cb18cedd19532b43f6ca7"
   },
-  "freeze_estimate": "WITHDRAWN_PENDING_SCOPE_DECISION_AND_REMAINING_SURVEY"
+  "freeze_estimate": "WITHDRAWN_PENDING_SCOPE_DECISION_AND_REMAINING_SURVEY",
+  "r2_close_summary": {
+    "status": "R2_INCOMPLETE_WAIT_OWNER_DECISION",
+    "source_commit": "4911067b975be07ab37f4cd13db07be9536f37c5",
+    "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+    "public_names": 65,
+    "internal_recipes": 67,
+    "independently_reviewed_passed": 64,
+    "failed": 1,
+    "registered": 0,
+    "daily_bitwise_compared": 30,
+    "latest_switched": false,
+    "tag_created": false,
+    "product_changed_for_proposal": false,
+    "active_window": null,
+    "cards_released": true,
+    "final_window_receipt": {
+      "status": "SURVEY_REVIEW_PASSED_NOT_QUALIFIED",
+      "window": "a18",
+      "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/survey-archives-c23-r2/a18-originals.tar.gz",
+      "sha256": "0f82ce297e75a7af5a6dfb1971b77a2479b2d0c1088d21916954c8911233cac2",
+      "bytes": 75029802,
+      "review_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a18-incomplete-survey-review.json",
+      "review_sha256": "0ac4c7fe93d049f2202f6937d3b11e6811032d50765234a9a9511f9075d62210",
+      "passed": 14,
+      "failed": 1,
+      "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+      "original_manifest_sha256": "d110f19ed3b5139b2fd8a6448e707276d409b58a64aee975a40f61ba2163628e",
+      "verified_original_files": 8839,
+      "qualification_granted": false
+    },
+    "local_archive_verification": {
+      "status": "PASSED",
+      "window": "a18",
+      "archive_sha256": "0f82ce297e75a7af5a6dfb1971b77a2479b2d0c1088d21916954c8911233cac2",
+      "verified_original_files": 8839,
+      "original_manifest_sha256": "d110f19ed3b5139b2fd8a6448e707276d409b58a64aee975a40f61ba2163628e",
+      "extracted": false
+    },
+    "failed_names": [
+      "matmul.accumulation_range"
+    ],
+    "pending": "Owner decision on minimal daily/acceptance shared QMM squeeze-view association repair",
+    "v4_contract": "COMPLETE_WAIT_ONSITE",
+    "nan_root_cause": "PROVEN_EXISTING_WHERE_CHAIN_STRICT_BYTE_CHECKS_RETAINED"
+  }
 }
