@@ -7,7 +7,14 @@ def reference(runtime, site, original):
     handler=runtime.recipe['handler']
     if handler=='generic' and generic.RECIPES[runtime.recipe['name']].mode=='precision':
         from .acceptance_reference import precision_reference
-        return precision_reference(original,evidence=True)
+        # The reference operates on logical values. Direct int8 NZ -> float
+        # conversion on this stack changes the lane layout. Normalize only
+        # this private reference input; the parameter and daily path stay intact.
+        source=original
+        if original.device.type=='npu':
+            import torch_npu
+            source=torch_npu.npu_format_cast(original,2)
+        return precision_reference(source,evidence=True)
     value=original.detach().cpu()
     if handler=='generic':
         return generic.transform(value,generic.RECIPES[runtime.recipe['name']],site=site)

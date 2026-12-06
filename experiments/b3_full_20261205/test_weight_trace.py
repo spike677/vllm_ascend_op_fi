@@ -17,6 +17,31 @@ def prepare(head,handler='vocabulary_zero',**options):
 
 
 class WeightTraceTests(unittest.TestCase):
+    def test_precision_reference_keeps_semantics_and_parameter_bytes(self):
+        head=module();head.weight=torch.nn.Parameter(torch.arange(-128,128,dtype=torch.int16).to(torch.int8).reshape(16,16),requires_grad=False)
+        before=head.weight.clone();r=prepare(head,'generic',name='generic.weight.precision')
+        oracle=weight_trace.reference(r,'lm_head',head.weight)
+        self.assertTrue(torch.equal(before,head.weight))
+        self.assertEqual(oracle.semantics['normalized_ulp_limit'],4)
+        self.assertFalse(oracle.semantics['byte_gate_satisfied'])
+        weights.activate(r,[('lm_head',head)])
+        with Consumption(r):torch.mm(torch.ones((2,16),dtype=torch.int8),head.weight)
+        for snapshot in r.snapshots:snapshot.restore()
+        weight_trace.restored(r)
+        self.assertTrue(r.acceptance_trace.summary()['complete'])
+        self.assertTrue(torch.equal(before,head.weight))
+
+    def test_precision_reference_does_not_accept_a_changed_replacement(self):
+        head=module();head.weight=torch.nn.Parameter(torch.arange(64,dtype=torch.int8).reshape(16,4),requires_grad=False)
+        before=head.weight.clone();r=prepare(head,'generic',name='generic.weight.precision')
+        original=weight_trace.reference
+        def wrong(*args):
+            value=original(*args);value.value=value.value.clone();value.value[0,0]+=1;return value
+        with mock.patch.object(weight_trace,'reference',side_effect=wrong):
+            with self.assertRaisesRegex(ValueError,'REFERENCE_MISMATCH'):weights.activate(r,[('lm_head',head)])
+        self.assertTrue(torch.equal(before,head.weight))
+        self.assertEqual(r.acceptance_trace.summary()['counts']['applied'],0)
+
     def test_real_matrix_reader_restore_and_actual_frame_ids(self):
         head=module();before=head.weight.clone();r=prepare(head)
         weights.activate(r,[('lm_head',head)])
