@@ -1,27 +1,29 @@
-# c22 验收路径摸底结束汇总
+# c22 验收路径摸底结束与 c23 修复汇总
 
-更新时间：2026-12-06T20:28:40.217355+08:00。65公开名 / 67内部配方，采集通过40项、失败25项、正式登记0。视觉合并名的3个内部配方沿用同位置映射说明；最终c23仍逐项说明。
+更新时间：2026-12-06T22:06:09.263346+08:00。65 个公开名 / 67 个内部配方：c22 采集和独立复审通过 40 项，失败 25 项，正式登记 0。c22 原件保持封存，资格不迁移。
 
-所有窗口已标准清理、双rank审计归零并撤销隔离。c22冻结字节没有修改；已通过的c22结果不迁移到c23。
+|问题类|项数|根因与处理|
+|---|---:|---|
+|量化/精度/通信独立参考|18|CPU 与 NPU 固定算术的舍入、饱和、dtype、scale 或逐阶段 log2/pow 差异。新增独立设备参考和 CPU float64 语义校验；最终写入仍逐字节比较。包含 Batch、视觉两项、8 个 KV 量化变体。|
+|LM-head 分块累加参考|1|真实 hidden、权重及全词表输出复放，CPU 参考重现旧偏差，独立设备参考与现场完全一致。FP32 点积使用 gamma_k·sum(abs(products)) 语义界，后续 BF16 加法和截尾严格比位。|
+|主 scale 与派生镜像证据|1|FP32 镜像未由本次算子消费；主 scale 的真实消费、镜像写入及恢复分开记录，不制造消费计数。|
+|KV NaN 写入链|3|kv.bitflip_exponent、kv.nan、kv.misdirect.in_block：8 份真实首次差异样本经既有 where 链后的完整 SHA 与现场一致。参考按同链重算，禁止“任意 NaN 均等”。|
+|跨块测试输入范围|1|短请求未跨实际 1536-token 块；用真实 >4096-token 请求验证跨块，不改日常机制。|
+|第 26 行验收 trace|1|日常机制已有，补整块写入、真实消费和恢复的 acceptance-only trace。|
 
-|问题类|数量|公开名|
-|---|---|---|
-|独立参考数值/位模式，具体算术归因待c23实证|18|kv.key_quant.int4.token_post、quant.saturation、quant.activation_requant、quant.requant_path、weight.precision、activation.precision、kv.precision、vision.operand_quant、vision.input_quant、quant.batch_scale_crowding、comm.allreduce_quant.entry、kv.key_quant.int4.head_post、kv.key_quant.fp8_coarse.token_post、kv.key_quant.fp8_coarse.head_post、kv.key_quant.int4.token_pre、kv.key_quant.int4.head_pre、kv.key_quant.fp8_coarse.token_pre、kv.key_quant.fp8_coarse.head_pre|
-|真实失败输入待采（LM-head）|1|lm_head.accumulation_precision|
-|主scale消费与FP32镜像的证据职责|1|weight.scale_corruption|
-|KV写入前/后位模式，NaN规范化待真实字节证明|3|kv.misdirect.in_block、kv.bitflip_exponent、kv.nan|
-|短请求没有跨真实1536-token分配块|1|kv.misdirect.cross_block|
-|第26行验收trace未接线|1|attention.destination_misdirect|
+逐项名单保留在 c22-survey-summary.json / rc1-registration-state.json。原件中的失败原因不覆盖。两类真实失败复放详见 actual-failure-analysis.md；12/12 校准样本通过，不替代整模型验收。
 
-## c23范围与未解决项
+## 当前候选和文件范围
 
-当前草案CPU 185项通过，旧清单93文件中81个原字节不变；修改的生产文件均限验收分支/证据模块，日常AST核对通过。还未做最终A2日常逐位对照或登记。
+源码提交 34f482ba，候选 full-c23-r1，源码清单 SHA256 `dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78`。本地 CPU 189/189、无设备容器 CPU 189/189 及安装检查通过。93 个旧清单文件中 79 个逐字节不变、14 个变化，新增 18 个；Native、原语、实际存储写入/恢复及公开命名不变。日常 AST 证明已通过，最终实机逐位等价正在执行，尚不宣称通过。
 
 修改文件：
 
 - `experiments/b3_full_20261205/test_runtime_candidate.py`
 - `experiments/b3_full_20261205/trace_review.py`
 - `fault_injection/b3/acceptance_trace.py`
+- `fault_injection/b3/communication.py`
+- `fault_injection/b3/kv_misdirect.py`
 - `fault_injection/b3/kv_trace.py`
 - `fault_injection/b3/matmul.py`
 - `fault_injection/b3/misdirect_trace.py`
@@ -41,27 +43,32 @@
 - `experiments/b3_full_20261205/test_acceptance_diagnostic.py`
 - `experiments/b3_full_20261205/test_acceptance_reference.py`
 - `experiments/b3_full_20261205/test_acceptance_semantics.py`
+- `experiments/b3_full_20261205/test_actual_reference_fixes.py`
 - `experiments/b3_full_20261205/test_row26_trace.py`
 - `experiments/b3_full_20261205/test_semantic_quantization_review.py`
 - `experiments/b3_full_20261205/test_weight_scale_trace.py`
+- `fault_injection/b3/acceptance_copy_reference.py`
 - `fault_injection/b3/acceptance_diagnostic.py`
+- `fault_injection/b3/acceptance_head_reference.py`
 - `fault_injection/b3/acceptance_reference.py`
 - `fault_injection/b3/acceptance_semantics.py`
 - `fault_injection/b3/row26_trace.py`
 - `fault_injection/b3/weight_scale_trace.py`
 
-NaN检查：c22事件只保留hash，不能确认实际/期望是否都是NaN。c23已补首个写入前和写入后差异原始字节，通用记录保留变更前区域、替换值、参考值，不把变更前区域统称为生产者输入；LM-head另采实际输入和对应权重行。独立解析位模式后仍须同设备链重放证明；不允许“NaN均等”、容差或符号零归一化通过字节门禁。
+## 窗口与剩余时间
 
-V4：负责人7-token档案SHA核对一致，三路径post-prepare契约及精确观测单已推送75e5a3ca。ALLTOALL无mc2_mask，MC2的SP/非SP分支已分开；实际路径仍待黄区窗口。见 [观测单](v4-next-window-observation.md)。
+|步骤|实际状态|后续估计（不作为门槛）|
+|---|---|---|
+|c22 日常原件补采 30 项（a06）|30/30 通过；已关闭；含启动用时约 60 分钟|已完成|
+|真实失败输入和参考修复|a07 诊断目的已完成，4 项完整通过、5 项诊断失败、16 项未跑；在完整单项 clean 后关闭；实际 12 份校准通过|已完成诊断，不计资格|
+|c23 日常 30 项逐位对照（a08）|22:03 启动；与 a06 同题目、参数、顺序和部署|约 60–90 分钟；结束后独立比较完整 logits|
+|c23 全 65 项 L3|4 个固定有界窗口已准备，12+18+18+17 项；首窗有 10 类准入负例|约 3–5 小时，参考实测再更新；仅日常对照通过后启动|
+|V01–V04 A2|CPU/无设备准备继续保留|无新增失败时最早约 12 月 7 日 02:00–04:00；c23 出现问题则顺延|
 
-## 接续顺序与估时（推估）
+时间只是估计，全部完成标准不变。失败保留原件；不能以校准或旧候选结果替代 c23 L3。发布 rc1.1 须全部门禁通过，不切 LATEST；截图和测试报告继续用 c22。
 
-1. c22实际日常原件补采30项：约60–90分钟，启动a06；同时构建c23诊断候选并做无设备检查。
-2. c23实际失败输入诊断、参考归因与修复：约35–100分钟；只改验收证据，问题未定性则继续，不提前冻结。
-3. 最终c23日常完整logits逐位对照：约60–90分钟，与相同部署/题目/参数的c22基线、故障、恢复原件逐位比对。
-4. c23统一65项L3：约150–210分钟，按有界窗口断点继续，c22通过项不迁移。
-5. v1.1 A2最早约在本汇总5小时后进入；若诊断需第二轮或L3新问题，顺延并更新。估计不是停止或跳过门槛。
+## V4 调整状态
 
-不打标签，不切LATEST；截图与测试报告仍用c22。原件索引见rc1-registration-state.json。
+7-token 档案 SHA `cbea08f16c4b18e9594ba1814c5e8d2393225cf360a735da4b1050f46023d890` 已核对。三路径 post-prepare 契约与下一窗口精确观测单已提交推送。需更正：ALLTOALL 无 mc2_mask；MC2 的 SP 与非 SP 分支不同；7→8 行补齐是有条件推断，实际通信路径未定；200 空 body 可以是正常健康响应。
 
-后续复核（2026-12-06T20:49:45.207011+08:00）：40项采集通过原件的独立复审全部通过。逐项SHA见 c22-independent-review-index.json。c22正式登记仍为0，结果不迁移。
+黄区下一步按 v4-next-window-observation.md 采 7/8 token 两请求，记录真实路径、prepare 行映射、mask/切分、dispatcher 与 finalize；该文由负责人转交。公共 8 行归属、13 行选择消费仍须现场证据，V4 变更不进入 c23。
