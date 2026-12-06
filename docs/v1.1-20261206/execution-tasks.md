@@ -1,12 +1,12 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T01:11:20.842153+08:00。当前窗口：rc1-acceptance-20261206/a11。
+更新时间：2026-12-07T01:30:26.771681+08:00。当前窗口：rc1-acceptance-20261206/a11。
 
 |任务|状态|依据|
 |---|---|---|
 |C01 库行1 RoPE配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |C08 库行8 PCP/DCP配置故障|A2_REVIEW_PASSED|configuration-review.json|
-|L3 rc1 65公开名 / 67内部配方登记|C23_L3_RUNNING|c23-registration-state.json|
+|L3 rc1 65公开名 / 67内部配方登记|R2_FRESH_REGISTRATION_PREPARED|c23-registration-state.json|
 |V01 StackAdapter|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
 |V02 只读普查|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
 |V03 Qwen角色层与65/67等价|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
@@ -27,15 +27,17 @@ V4 三路径 post-prepare 契约和黄区下一窗口观测单已完成（v4-pos
 
 日常对照正式复审：30/30 全部逐位一致；a08 已关闭、审计归零、隔离撤销。a09 已启动同一 c23 身份的首组 12 项 L3，正式登记仍为 0。
 
-c23 L3 进度：35/65 项采集完成；当前 a11，weight.random；封存后独立审查，正式登记仍为 0。
+c23 L3 进度：最终候选 full-c23-r2 已采集 0/65 项；当前 a11 (acceptance)，activation.zero；封存后独立审查，正式登记仍为 0。
 
 2026-12-06T23:24:26.782305+08:00：V01–V04 的 Qwen / V2-Lite 只读普查窗口 s01/s02 已准备、无设备启动预检通过（每个 5 项工具测试）。尚未启动、未占卡；源码仍为 a04 / 28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4。先完成 c23 L3 与 rc1.1；V2 实机排在 Qwen 之后。
 
 2026-12-06T23:38:38.338951+08:00：V01–V04 的 Qwen / V2-Lite 只读普查窗口 s01/s02 已准备、无设备启动预检通过（每个 5 项工具测试）。尚未启动、未占卡；源码仍为 a04 / 28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4。先完成 c23 L3 与 rc1.1；V2 实机排在 Qwen 之后。
 普查模板勘误：readonly_hccl 要求原库已预加载，因此沿用原 Native 库及 SHA 的未启用预加载；C++ state 初始为 0，只有 arm 才会改写。专用普查入口不提供注入 API，不调用 arm；只检查原有初始化条件，没有放宽 Native 门禁。
 
-c23 L3 独立复核：30/65；全部同身份通过后再作正式登记。
+历史 r1 L3 独立复核：30/65；新 r2 身份尚未登记，全部重新执行。
 
 V01–V04 后续窗口已预检：q01–q04 覆盖 Qwen 全65项日常单循环，v01 为 V2-Lite 18/22/39 的验收取证（8个owner），每个窗口11项无设备工具检查通过。均未启动；先完成 c23 L3，再依次 s01 → q01–q04 → s02 → v01。候选仍为 a04，工具有独立 manifest。V2 请求采用模型实存 chat_template，tokenizer_config SHA 为 31181eaf79394ea26728d95ecb54fe7c8413e6f56085dbabc8b0818134380ec8。
 
-两项工具补采：a11 的 matmul.accumulation_range / kv.misdirect.cross_block 未登记；a13 已预检，分别用视觉输入和真实长输入证明完整重采。顺序 a11 → a12 → a13，详见 c23-a11-tool-failures.json。
+两项工具补采：a11 的 matmul.accumulation_range / kv.misdirect.cross_block 未登记；a13 已预检，分别用视觉输入和真实长输入证明完整重采。原 a12/a13 计划已被 r2 的 a14→a15–a18 替代，见 c23-r2-execution-plan.md；失败原件仍保留。
+
+最终候选修订：full-c23-r2（4911067b），CPU/无设备 191/191，a11 在旧身份继续路径摸底；r2 的 30 项日常对照和全 65 项 L3 已准备，全部重跑，不迁移 r1 资格。

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T01:11:20.842153+08:00",
+  "updated_at": "2026-12-07T01:30:26.771681+08:00",
   "windows": {
     "a09": {
       "window": "a09",
@@ -82,14 +82,16 @@
     "a11": {
       "window": "a11",
       "phase": "READY",
-      "heartbeat": "2026-12-06T17:12:01.147027+00:00",
+      "heartbeat": "2026-12-06T17:31:08.061807+00:00",
+      "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
+      "mode": "acceptance",
       "startup_tail": [],
       "current": {
         "phase": "RUNNING",
-        "item": "weight.random",
-        "question": 7,
-        "step": "0-8",
-        "active": false,
+        "item": "activation.zero",
+        "question": 6,
+        "step": "0-4",
+        "active": true,
         "reason": null
       },
       "completed": [
@@ -97,7 +99,10 @@
         "quant.rounding_bias",
         "kv.tail_corruption",
         "weight.bitflip_sign",
-        "weight.zero"
+        "weight.zero",
+        "weight.random",
+        "activation.bitflip_sign",
+        "activation.bitflip_exponent"
       ],
       "failed": {
         "matmul.accumulation_range": [
@@ -107,10 +112,14 @@
         "kv.misdirect.cross_block": [
           "                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
           "ValueError: REAL_POSITION_THRESHOLD_NOT_CROSSED"
+        ],
+        "weight.precision": [
+          "    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])",
+          "RuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"inject\", \"name\": \"weight.precision\", \"row\": null}, \"exit_code\": 4, \"ranks\": [{\"ok\": false, \"rank\": 0, \"code\": \"B3_SEMANTIC_NORMALIZED_4_ULP\", \"type\": \"ValueError\", \"audit\": {\"rank\": 0, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 450, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": \"379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17\", \"pending\": 0, \"recovery_required\": false}}, {\"ok\": false, \"rank\": 1, \"code\": \"B3_SEMANTIC_NORMALIZED_4_ULP\", \"type\": \"ValueError\", \"audit\": {\"rank\": 1, \"owner\": null, \"active_hooks\": 0, \"installed_dispatchers\": 450, \"installed_kv_dispatchers\": 48, \"kv_leases\": 0, \"method_pins\": 0, \"snapshots\": 0, \"native_regions\": 0, \"hccl_state\": 0, \"hccl_buffer_bytes\": 0, \"hccl_library_sha256\": \"379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17\", \"pending\": 0, \"recovery_required\": false}}], \"elapsed_seconds\": 8.724152782931924, \"service_healthy\": true, \"state_unchanged\": true, \"scheduler_paused\": false, \"mode\": \"acceptance\", \"public_name\": \"weight.precision\", \"source_metadata\": {\"internal_name\": \"generic.weight.precision\", \"kind\": \"generic\", \"source_rows\": [], \"b2_old_names\": [], \"group\": \"\\u6587\\u672c\", \"internal_names\": [\"generic.weight.precision\"]}}"
         ]
       },
       "total": 18,
-      "elapsed_seconds": 1958.3739728927612,
+      "elapsed_seconds": 3104.315123319626,
       "environment_captured": true,
       "negative_status": null,
       "cleanup": null,

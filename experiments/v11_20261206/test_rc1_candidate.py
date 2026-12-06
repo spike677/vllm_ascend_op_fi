@@ -7,7 +7,7 @@ class CandidateSelectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             config=dict(source_manifest_sha256='a'*64)
             self.assertEqual(select(tmp,config),pathlib.Path(tmp).resolve()/'candidates/full-c22')
-            for name in ('full-c23-diag1','full-c23-diag2','full-c23-r1','full-c23'):
+            for name in ('full-c23-diag1','full-c23-diag2','full-c23-r1','full-c23-r2','full-c23'):
                 self.assertEqual(select(tmp,dict(config,candidate_name=name)).name,name)
 
     def test_unknown_traversal_or_unpinned_candidate_refuses(self):
