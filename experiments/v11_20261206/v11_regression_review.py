@@ -15,7 +15,7 @@ def check_requests(base,fault,off):
     need(base['choices']==off['choices'] and base['hashes']==off['hashes'] and not base['nonfinite'] and not off['nonfinite'],'RESTORATION')
     return fault['nonfinite'] or [c.get('text') for c in base['choices']]!=[c.get('text') for c in fault['choices']]
 
-def common(window,candidate):
+def identity_context(window,candidate):
     window=pathlib.Path(window);candidate=pathlib.Path(candidate);validate_candidate(candidate)
     state=load(window/'window-state.json')
     need(state['phase']=='WINDOW_CLOSED' and state.get('final_cleanup_proven') is True and state.get('isolation_removed') is True and not state.get('error'),'CLOSED_CLEAN')
@@ -30,8 +30,6 @@ def common(window,candidate):
         module=n.removeprefix('src/').removesuffix('.py').replace('/','.').removesuffix('.__init__')
         value=installed['installed'][module];need(value['sha256']==h and '/site-packages/' in value['path'],'INSTALLED:'+module)
     model=installed['model_artifacts'];need(hashlib.sha256(json.dumps(model,sort_keys=True).encode()).hexdigest()==installed['model_artifact_manifest_sha256'],'MODEL')
-    queue=load(window/plan['output']/'queue-state.json');names={i['name'] for i in plan['items']}
-    need(set(queue['items'])==names and all(r['status']=='COMPLETE' for r in queue['items'].values()),'INCOMPLETE')
     survey_root=validate_prerequisite(window,config)
     survey=load(survey_root/'survey.json');previous=load(survey_root/'installed-identity.json')
     need(previous['model_artifact_manifest_sha256']==installed['model_artifact_manifest_sha256'],'SURVEY_MODEL_DRIFT')
@@ -40,6 +38,13 @@ def common(window,candidate):
     from rc1_registration_review import environment
     environment(load(window/'actual-environment.json'),installed,load(window/'launch.json'),SOURCE)
     need(load(window/'dependency-identity.json')['status']=='PASSED','DEPENDENCIES')
+    return window,plan,config,boot
+
+
+def common(window,candidate):
+    window,plan,config,boot=identity_context(window,candidate)
+    queue=load(window/plan['output']/'queue-state.json');names={i['name'] for i in plan['items']}
+    need(set(queue['items'])==names and all(r['status']=='COMPLETE' for r in queue['items'].values()),'INCOMPLETE')
     return window,plan,config,boot
 
 def daily_item(window,plan,boot,item):
