@@ -3,17 +3,19 @@ import datetime,fcntl,hashlib,json,os,shutil,socket,subprocess,sys,time,tracebac
 from pathlib import Path
 
 
-def run(root):
+def run(root,policy=None):
     root=Path(root).resolve();config=json.loads((root/'window-config.json').read_bytes())
     base=root.parent.parent;port=config['port'];name=config['container']
     program=config.get('executor','rc1_acceptance_executor.py')
     mode=config.get('mode','acceptance')
-    assert ((mode=='acceptance' and program in ('rc1_acceptance_executor.py','rc1_profile_executor.py')) or
-            (mode=='daily' and program in ('server_executor.py','rc1_daily_executor.py') and not config.get('negative_controls')))
-    assert root.parent.name=='rc1-acceptance-20261206' and name.startswith('dcat-rc1-acceptance-')
+    if policy is None:
+        assert ((mode=='acceptance' and program in ('rc1_acceptance_executor.py','rc1_profile_executor.py')) or
+                (mode=='daily' and program in ('server_executor.py','rc1_daily_executor.py') and not config.get('negative_controls')))
+        assert root.parent.name=='rc1-acceptance-20261206' and name.startswith('dcat-rc1-acceptance-')
+    else:policy.validate_root(root,config)
     sys.path.insert(0,str(root/'tools-r3'))
     from rc1_candidate import select
-    candidate=select(base,config)
+    candidate=select(base,config) if policy is None else policy.select(base,config)
     from card_isolation import isolate
     from rc1_acceptance_review import audit_zero
     def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -28,9 +30,12 @@ def run(root):
     try:
         state['home_free_bytes']=shutil.disk_usage('/home').free
         assert state['home_free_bytes']>=10*1024**3
+        if policy is not None:policy.validate_prerequisite(root,config)
         lock=open('/tmp/dcat-b3-cards-2-5.lock','w');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         with socket.socket() as sock:assert sock.connect_ex(('127.0.0.1',port))!=0
-        for file in ('cpu-container.json','no-device.json'):assert json.loads((candidate/file).read_bytes())['status']=='PASSED'
+        if policy is None:
+            for file in ('cpu-container.json','no-device.json'):assert json.loads((candidate/file).read_bytes())['status']=='PASSED'
+        else:policy.validate_candidate(candidate)
         state['source_manifest_sha256']=digest(candidate/'source-manifest.json')
         assert state['source_manifest_sha256']==config['source_manifest_sha256']
         for file,sha in json.loads((candidate/'source-manifest.json').read_bytes()).items():
@@ -43,6 +48,7 @@ def run(root):
         assert args[args.index('--name')+1]==name
         from launch_contract import validate
         transport=validate(args,(root/'launch.sh').read_text(),port,name,mode=mode)
+        if policy is not None:policy.validate_launch(config,args,(root/'launch.sh').read_text())
         (root/'transport-preflight.json').write_text(json.dumps(transport,indent=2))
         state.update(cards_taken_epoch=time.time(),stop_new_work_epoch=time.time()+6600,hard_end_epoch=time.time()+7200)
         save('ISOLATION_STARTING');isolate(root,name)
@@ -61,6 +67,9 @@ def run(root):
                     installed=json.loads((root/'installed-identity.json').read_bytes())
                     assert installed['source_manifest_sha256']==state['source_manifest_sha256']
                     (root/'bootstrap.json').write_text(json.dumps(boot,indent=2))
+                    if policy is not None:
+                        proof=policy.validate_bootstrap(root,config,boot)
+                        (root/'survey-bootstrap-comparison.json').write_text(json.dumps(proof,indent=2))
                     state['configure_seconds']=boot['configure_seconds'];ready=True;save('READY')
                     if config.get('capture_environment'):
                         from rc1_environment_identity import collect

@@ -1,0 +1,130 @@
+{
+  "status": "PREPARED_NOT_STARTED",
+  "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+  "records": [
+    {
+      "window": "q01",
+      "profile": "qwen",
+      "mode": "daily",
+      "items": [
+        "lm_head.accumulation_precision",
+        "kv.bitflip_exponent",
+        "kv.nan",
+        "kv.misdirect.in_block",
+        "comm.allreduce_quant.entry",
+        "attention.destination_misdirect",
+        "weight.scale_corruption",
+        "quant.batch_scale_crowding",
+        "kv.key_quant.int4.token_post",
+        "quant.saturation",
+        "vision.operand_quant",
+        "kv.key_quant.fp8_coarse.token_pre"
+      ],
+      "config_sha256": "10f3e5ef7a21540703c03ae03ce1ac56a9d652509b3494bcb45242f042ffbd7f",
+      "preflight": "PASSED",
+      "tests": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.036s\n\nOK\n",
+      "requires_survey": "s01"
+    },
+    {
+      "window": "q02",
+      "profile": "qwen",
+      "mode": "daily",
+      "items": [
+        "norm.output_gain",
+        "weight.requant_bias",
+        "activation.swiglu_precision",
+        "mlp.contribution_loss",
+        "rope.position_row_swap",
+        "weight.sign_corruption",
+        "projection.input_attenuation",
+        "quant.scale_overestimate",
+        "quant.activation_requant",
+        "lm_head.vocabulary_collapse",
+        "attention.alias_write_loss",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "sampling.noise_bias",
+        "attention.denominator_proxy",
+        "norm.variance_over",
+        "norm.variance_under",
+        "quant.scale_transfer_corruption"
+      ],
+      "config_sha256": "798098de0a819c28cb8e9638a31cda9a2b129c02bbc4e771dff08efd77890ed3",
+      "preflight": "PASSED",
+      "tests": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.036s\n\nOK\n",
+      "requires_survey": "s01"
+    },
+    {
+      "window": "q03",
+      "profile": "qwen",
+      "mode": "daily",
+      "items": [
+        "quant.requant_path",
+        "quant.rounding_bias",
+        "matmul.accumulation_range",
+        "kv.misdirect.cross_block",
+        "kv.tail_corruption",
+        "weight.bitflip_sign",
+        "weight.zero",
+        "weight.random",
+        "weight.precision",
+        "activation.bitflip_sign",
+        "activation.bitflip_exponent",
+        "activation.zero",
+        "activation.nan",
+        "activation.inf",
+        "activation.random",
+        "activation.precision",
+        "kv.bitflip_sign",
+        "kv.zero"
+      ],
+      "config_sha256": "3cd3ee66beb2bce7893d55b566714e434cbb4b59de02dae07a6e9615e9500b08",
+      "preflight": "PASSED",
+      "tests": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.036s\n\nOK\n",
+      "requires_survey": "s01"
+    },
+    {
+      "window": "q04",
+      "profile": "qwen",
+      "mode": "daily",
+      "items": [
+        "kv.random",
+        "kv.precision",
+        "logits.nan",
+        "logits.inf",
+        "logits.random",
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.output_gain",
+        "vision.input_quant",
+        "rope.position_clip",
+        "comm.allreduce_quant.native",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.fp8_coarse.head_pre"
+      ],
+      "config_sha256": "302c90b3dac954cca5c5d82481cf893d2275bbaea54cc57a93b313af183c9b5a",
+      "preflight": "PASSED",
+      "tests": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.036s\n\nOK\n",
+      "requires_survey": "s01"
+    },
+    {
+      "window": "v01",
+      "profile": "v2",
+      "mode": "acceptance",
+      "items": [
+        "norm.output_gain",
+        "rope.position_row_swap",
+        "matmul.accumulation_range"
+      ],
+      "config_sha256": "2d5f2aca01bb0b980183ee001e75bb75148de557c07d6a7787bc9e196f93510d",
+      "preflight": "PASSED",
+      "tests": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.036s\n\nOK\n",
+      "requires_survey": "s02"
+    }
+  ],
+  "cards_allocated": false
+}
