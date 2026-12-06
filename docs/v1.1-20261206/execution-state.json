@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T23:18:13.293490+08:00",
+  "updated_at": "2026-12-06T23:24:26.782305+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -32,24 +32,25 @@
     "live": {
       "window": "a09",
       "phase": "READY",
-      "heartbeat": "2026-12-06T15:18:53.816659+00:00",
+      "heartbeat": "2026-12-06T15:24:49.955765+00:00",
       "startup_tail": [],
       "current": {
         "phase": "RUNNING",
-        "item": "kv.misdirect.in_block",
-        "question": 2,
-        "step": "0-8-observe",
+        "item": "comm.allreduce_quant.entry",
+        "question": 7,
+        "step": "page-12",
         "active": false,
         "reason": null
       },
       "completed": [
         "lm_head.accumulation_precision",
         "kv.bitflip_exponent",
-        "kv.nan"
+        "kv.nan",
+        "kv.misdirect.in_block"
       ],
       "failed": {},
       "total": 12,
-      "elapsed_seconds": 977.4885277748108,
+      "elapsed_seconds": 1332.9949429035187,
       "environment_captured": true,
       "negative_status": "PASSED",
       "cleanup": null,
@@ -79,7 +80,7 @@
       "registered": 0,
       "candidate": "full-c23-r1",
       "evidence": "c23-registration-state.json",
-      "evidence_collected": 3,
+      "evidence_collected": 4,
       "c22_reviewed": 40,
       "final_registration_candidate": "c23",
       "c22_records_migrated": false,
@@ -230,7 +231,8 @@
       "public030_status": "COMMON_3193_PYTHON_BYTE_MATCH_CONFIRMED",
       "public030_evidence": "public030/full-common-tree-evidence.json",
       "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
-      "cpu_tests": 235
+      "cpu_tests": 235,
+      "survey_window": "s01"
     },
     {
       "id": "V02",
@@ -245,7 +247,8 @@
       "no_device": "no-device-v11-a04.json",
       "candidate": "v11-a04",
       "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
-      "cpu_tests": 235
+      "cpu_tests": 235,
+      "survey_window": "s01"
     },
     {
       "id": "V03",
@@ -261,7 +264,8 @@
       "candidate": "v11-a04",
       "previous_a03_no_device": "no-device-v11-a03.json",
       "cpu_tests": 235,
-      "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4"
+      "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+      "survey_window": "s01"
     },
     {
       "id": "V04",
@@ -275,7 +279,8 @@
       "no_device": "no-device-v11-a04.json",
       "candidate": "v11-a04",
       "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
-      "cpu_tests": 235
+      "cpu_tests": 235,
+      "survey_window": "s02"
     },
     {
       "id": "V06_STATIC",
@@ -869,29 +874,64 @@
     "a09": {
       "window": "a09",
       "phase": "READY",
-      "heartbeat": "2026-12-06T15:18:53.816659+00:00",
+      "heartbeat": "2026-12-06T15:24:49.955765+00:00",
       "startup_tail": [],
       "current": {
         "phase": "RUNNING",
-        "item": "kv.misdirect.in_block",
-        "question": 2,
-        "step": "0-8-observe",
+        "item": "comm.allreduce_quant.entry",
+        "question": 7,
+        "step": "page-12",
         "active": false,
         "reason": null
       },
       "completed": [
         "lm_head.accumulation_precision",
         "kv.bitflip_exponent",
-        "kv.nan"
+        "kv.nan",
+        "kv.misdirect.in_block"
       ],
       "failed": {},
       "total": 12,
-      "elapsed_seconds": 977.4885277748108,
+      "elapsed_seconds": 1332.9949429035187,
       "environment_captured": true,
       "negative_status": "PASSED",
       "cleanup": null,
       "isolation_removed": null,
       "error": null
     }
+  },
+  "v11_survey_windows": {
+    "status": "PREPARED_NOT_STARTED",
+    "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+    "native_sha256": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17",
+    "records": [
+      {
+        "window": "s01",
+        "profile": "qwen",
+        "config_sha256": "bd9307373ccd64d0f20770af28ead8cc469c403e3d212ea15b48b4fe47283ca1",
+        "preflight": {
+          "status": "PASSED",
+          "profile": "qwen",
+          "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+          "model_readonly": true,
+          "injection_server": false
+        },
+        "tests": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.005s\n\nOK\n"
+      },
+      {
+        "window": "s02",
+        "profile": "v2",
+        "config_sha256": "be516b1e46e3b46931eb2172687fc19f3e19cc1c19af22ad9cf336ac183ae4b4",
+        "preflight": {
+          "status": "PASSED",
+          "profile": "v2",
+          "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+          "model_readonly": true,
+          "injection_server": false
+        },
+        "tests": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.005s\n\nOK\n"
+      }
+    ],
+    "cards_allocated": false
   }
 }
