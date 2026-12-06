@@ -1,0 +1,21 @@
+# rc1.1 / c23 验收证据修复工作区
+
+负责人 2026-12-06 已批准：c22 完整摸底后汇总修复，一次出 c23；65 个公开名 / 67 个内部配方全部在 c23 重跑 L3。当前只准备独立工作区，产品尚未改动，未构建 c23。
+
+基线分支提交：fcab96a0413c7250b45d8c85bc9a0907b138ae4a。冻结 c22 源码清单 SHA256：72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458。本工作区核对该清单 93 个文件，全部逐字节一致。v1.1 的 stack / model / MLA 适配代码未合入。
+
+摸底工具和原件索引在 codex/blue-v1.1-plan-20261206 的 docs/v1.1-20261206/rc1-registration-state.json；该表是唯一逐项统计来源。c22 合格项不能迁移为 c23 资格。
+
+现阶段待汇总的问题：
+
+|问题|当前事实|修复边界|
+|---|---|---|
+|第 26 行|整块 FIA→residual 的日常写入、消费、恢复已存在，验收适用性拒绝|补 acceptance-only trace，保留整块操作及共享 Native 函数原字节|
+|KV key_quant|CPU/NPU 的 round、division、log2/pow 存在字节差异|只调整独立验收参考；不能修改实际故障数学或放宽字节门禁|
+|quant.saturation / activation_requant|实际 int8 替换与 CPU 参考不一致|无模型边界诊断已复现半整数前的一 ULP 除法差异，继续用实机原件验证归因|
+|LM-head accumulation_precision|验收参考不一致|复核原件和分块 BF16 matmul 的设备算术；不得改日常归约顺序|
+|第 21 行 scale|两 rank 各 32 个区域已恢复；16 个 FP32 派生 scale 未观察到真实消费者|先审实际算子分支，明确未消费缓存的证据契约，不能制造消费者计数|
+
+完整摸底结束后再确定最终文件清单。当前可能涉及 acceptance_trace.py、row26.py、新的独立参考模块及仅在 acceptance 模式调用它的接线；上述表不是提前授权扩大日常执行路径。
+
+发布门槛：CPU、无设备安装、c22→c23 逐文件字节对比、受影响项日常故障/恢复完整 logits 与 c22 原件逐位一致、c23 全 65 项 L3、原件及发行 SHA。完成后发布 rc1.1，不切 LATEST，截图和测试报告仍用 c22。
