@@ -10,6 +10,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 from fault_injection.b3.catalogue import LIBRARY
 from fault_injection.b3.generic_catalogue import MODES
+from dcatpfi_tools.b3_public_names import INTERNAL_TO_PUBLIC
 from update_tasks import ALLOWED
 
 
@@ -48,7 +49,9 @@ def verify():
         if latest:
             assert len(matches) == 1, (task['id'], 'REVIEW_INDEX_AMBIGUOUS')
             row, doc = matches[0]
-            assert row['name'] == task['name'].replace('.', '_'), task['id']
+            approved_public=INTERNAL_TO_PUBLIC[task['name']]
+            assert task.get('public_name',approved_public)==approved_public, task['id']
+            assert row['name'] in {task['name'].replace('.', '_'),approved_public.replace('.', '_')}, task['id']
             assert row['sha256'] == latest['sha256'], task['id']
             assert row['review']['status'] == latest['status'], task['id']
             assert doc['window-state.json']['source_manifest_sha256'] == latest['source_manifest_sha256'], task['id']

@@ -1,5 +1,5 @@
 {
-  "stage": "C20_REGRESSION_AND_C21_PUBLIC_NAMES",
+  "stage": "C21_A2_FIVE_THEN_DAILY55",
   "authority_attachment": "6950102b-86dd-4df5-88fd-637f8dc9c95e",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -9,21 +9,21 @@
     14,
     23
   ],
-  "cpu_tests": 151,
+  "cpu_tests": 157,
   "a2_completed": false,
   "card_release_confirmed": false,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
   "active_window": {
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20",
     "phase": "READY",
     "queue_phase": "RUNNING",
-    "current_item": "generic.logits.random",
-    "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
+    "current_item": "logits.random",
+    "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d"
   },
   "published": false,
-  "updated_utc": "2026-12-06T02:56:46.652701+00:00",
-  "no_device": "C20_PASSED",
-  "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f",
+  "updated_utc": "2026-12-06T03:12:18.948173+00:00",
+  "no_device": "C21_PASSED",
+  "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
   "remote_upload_authorized": true,
   "startup_attempts": [
     {
@@ -56,7 +56,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "完成c20八项；c21五项+55项日常；c22第26行整块映射及20/41补跑；依规则冻结",
+  "next_step": "c21 logits三项+20/12；55项日常；c22第26行完整/日常及20/41补跑；按证据冻结c22或c21",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -632,12 +632,20 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
+      "status": "代表项实测通过",
       "implementation_scope": "10/11/12所属词表行置零、异rank零写入、双owner恢复CPU；实机待测",
-      "result": {},
+      "result": {
+        "measurement_enabled": true,
+        "inject_seconds": 0.7367605338804424,
+        "clean_seconds": 0.7319088499061763,
+        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
+        "baseline_tokens_per_second": 3.620962418501932,
+        "fault_tokens_per_second": 2.1608128332326983
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w19-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F11",
@@ -647,7 +655,19 @@
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
       },
-      "public_name": "lm_head.vocabulary_collapse"
+      "public_name": "lm_head.vocabulary_collapse",
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row12_vocabulary_collapse/review.json",
+        "sha256": "99ea9627eb6401f52e6c365cbc5ebfdafbf34f78ef3b0243f7299b3273a6634a",
+        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
+      },
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row12_vocabulary_collapse/review.json": {
+          "status": "PASSED",
+          "sha256": "99ea9627eb6401f52e6c365cbc5ebfdafbf34f78ef3b0243f7299b3273a6634a"
+        }
+      }
     },
     {
       "name": "b3.row14.key_integer_quant.token_post",
@@ -1274,12 +1294,20 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
+      "status": "代表项实测通过",
       "implementation_scope": "现有Native ABI整区域copy与真实DynamicQuant→QMM协议CPU；合法全形状映射待A2核对",
-      "result": {},
+      "result": {
+        "measurement_enabled": true,
+        "inject_seconds": 0.4399339510127902,
+        "clean_seconds": 0.40911556500941515,
+        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
+        "baseline_tokens_per_second": 3.6290676672085804,
+        "fault_tokens_per_second": null
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w19-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F26",
@@ -1289,7 +1317,19 @@
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
       },
-      "public_name": "projection.input_buffer_swap"
+      "public_name": "projection.input_buffer_swap",
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row20_input_buffer_swap/review.json",
+        "sha256": "7887d33db320396a797c775f52375cb46afc5b7f8dcf1e89b3eee22e5b888436",
+        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
+      },
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row20_input_buffer_swap/review.json": {
+          "status": "PASSED",
+          "sha256": "7887d33db320396a797c775f52375cb46afc5b7f8dcf1e89b3eee22e5b888436"
+        }
+      }
     },
     {
       "name": "b3.row20.visual_operand_quant",
@@ -3028,13 +3068,13 @@
       "status": "代表项实测通过",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
-        "inject_seconds": 0.38675012439489365,
-        "clean_seconds": 0.3848570170812309,
+        "effect": "c21新名实测原8题×4/8 token；完整logits恢复、消费、审计通过",
+        "inject_seconds": 0.300080724991858,
+        "clean_seconds": 0.29826752189546824,
         "inject_control_seconds": 0.004215741064399481,
         "clean_control_seconds": 0.0019342070445418358,
         "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.189272483727189,
+        "baseline_tokens_per_second": 3.1418457802859403,
         "fault_tokens_per_second": null
       },
       "blocked_reason": "",
@@ -3043,7 +3083,8 @@
         "a2-w12-progress.json",
         "acceptance-preflight-cpu.json",
         "a2-w18-logits-failure.json",
-        "a2-w19-progress.json"
+        "a2-w19-progress.json",
+        "a2-w20-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F65",
@@ -3055,6 +3096,10 @@
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_nan/review.json": {
           "status": "PASSED",
           "sha256": "7e4bc8502291bd9b670ce5161f578267a254a55a03f79ca160c0868a20a17b5b"
+        },
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/logits_nan/review.json": {
+          "status": "PASSED",
+          "sha256": "92bc279d16a9b62df9c0d959b5527a42fd2e4778fd646aa559515a40659e7300"
         }
       },
       "acceptance_development": {
@@ -3065,9 +3110,9 @@
       },
       "latest_candidate_review": {
         "status": "PASSED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_nan/review.json",
-        "sha256": "7e4bc8502291bd9b670ce5161f578267a254a55a03f79ca160c0868a20a17b5b",
-        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/logits_nan/review.json",
+        "sha256": "92bc279d16a9b62df9c0d959b5527a42fd2e4778fd646aa559515a40659e7300",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d"
       },
       "latest_failure": {
         "window": "w18",
@@ -3095,16 +3140,17 @@
       "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {
         "measurement_enabled": true,
-        "inject_seconds": 0.38376373378559947,
-        "clean_seconds": 0.3874588361941278,
-        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
-        "baseline_tokens_per_second": 3.6663163237800065,
+        "inject_seconds": 0.3010298693552613,
+        "clean_seconds": 0.30014821514487267,
+        "effect": "c21新名实测原8题×4/8 token；完整logits恢复、消费、审计通过",
+        "baseline_tokens_per_second": 3.7048666918906035,
         "fault_tokens_per_second": null
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w19-progress.json"
+        "a2-w19-progress.json",
+        "a2-w20-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F66",
@@ -3117,14 +3163,18 @@
       "public_name": "logits.inf",
       "latest_candidate_review": {
         "status": "PASSED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_inf/review.json",
-        "sha256": "7e4bc8502291bd9b670ce5161f578267a254a55a03f79ca160c0868a20a17b5b",
-        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/logits_inf/review.json",
+        "sha256": "92bc279d16a9b62df9c0d959b5527a42fd2e4778fd646aa559515a40659e7300",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d"
       },
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_inf/review.json": {
           "status": "PASSED",
           "sha256": "7e4bc8502291bd9b670ce5161f578267a254a55a03f79ca160c0868a20a17b5b"
+        },
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/logits_inf/review.json": {
+          "status": "PASSED",
+          "sha256": "92bc279d16a9b62df9c0d959b5527a42fd2e4778fd646aa559515a40659e7300"
         }
       }
     },
@@ -3134,12 +3184,20 @@
       "group": "文本",
       "kind": "generic",
       "screenshot": "未指定",
-      "status": "CPU 通过",
+      "status": "代表项实测通过",
       "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
-      "result": {},
+      "result": {
+        "measurement_enabled": true,
+        "inject_seconds": 0.3847051430493593,
+        "clean_seconds": 0.3854232272133231,
+        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
+        "baseline_tokens_per_second": 3.6115354045469226,
+        "fault_tokens_per_second": 2.156604038194105
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "a2-w19-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F67",
@@ -3149,7 +3207,19 @@
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
       },
-      "public_name": "logits.random"
+      "public_name": "logits.random",
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_random/review.json",
+        "sha256": "ccccce1dc01f8c69008f5b27235fbfdbc63dd30612327c050f5ec6afef6e242d",
+        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
+      },
+      "candidate_runs": {
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_random/review.json": {
+          "status": "PASSED",
+          "sha256": "ccccce1dc01f8c69008f5b27235fbfdbc63dd30612327c050f5ec6afef6e242d"
+        }
+      }
     },
     {
       "id": "P01",
@@ -3315,9 +3385,9 @@
     }
   ],
   "task_counts": {
-    "代表项实测通过": 60,
-    "CPU 通过": 6,
-    "已实现": 10
+    "代表项实测通过": 63,
+    "CPU 通过": 5,
+    "已实现": 8
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
@@ -3433,13 +3503,12 @@
   },
   "task_counts_by_kind": {
     "library": {
-      "代表项实测通过": 35,
+      "代表项实测通过": 37,
       "CPU 通过": 3,
-      "已实现": 9
+      "已实现": 7
     },
     "generic": {
-      "代表项实测通过": 19,
-      "CPU 通过": 1
+      "代表项实测通过": 20
     },
     "framework": {
       "代表项实测通过": 6,
@@ -3828,11 +3897,16 @@
     }
   ],
   "current_candidate": {
-    "id": "full-c20",
-    "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f",
-    "archive_sha256": "2b658883937a8706bb141b36896d78f79598367276710712c7aae6c8873afbeb",
-    "wheel_sha256": "eab68a0070b0398e5b943534cde276d81afdaf5a9ee5f5c1dff47576c08c01a3",
-    "cpu_tests": 151,
+    "id": "full-c21",
+    "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+    "files": 91,
+    "archive_sha256": "2d7d07163be420e248263ffb70175bb94858eb925794ca9c189221d0466327f6",
+    "wheel_sha256": "db6903d971df95d6f974e2b5ed366338ea19f3cea75b520317ef222dc52d2b49",
+    "wheel": "dcatpfi_b3_candidate-0.0.0.dev1-py3-none-any.whl",
+    "frozen": false,
+    "published": false,
+    "source_commit": "8b882ba367a91289a86c49796944ca345b467136",
+    "cpu_tests": 157,
     "no_device": "PASSED"
   },
   "decision_history": {
@@ -3926,5 +4000,10 @@
       "frozen": false,
       "published": false
     }
+  },
+  "freeze_estimate_local": {
+    "range": "2026-12-06 12:20–12:50 +08:00",
+    "basis": "c20 eight finished11:02; c21 five+55daily, then c22 and packaging",
+    "not_a_deadline": true
   }
 }

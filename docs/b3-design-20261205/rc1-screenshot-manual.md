@@ -1,6 +1,6 @@
 # B.3-rc1 文本截图手册（发布前草稿）
 
-冻结后以发布目录内的 `screenshot-ready.json` 为准。每个可用项都在 c19 上经 dcat/CFE 做过日常实测；验收登记另行补做。命令仍是 list / show / inject / query / clean，名称使用本目录的新名清单。
+冻结后以发布目录内的 `screenshot-ready.json` 为准。每个可用项以清单里的 c21/c22 实测或有明确字节证明的迁移记录为准，均走 dcat/CFE 日常入口；验收登记另行补做。命令仍是 list / show / inject / query / clean，名称使用本目录的新名清单。
 
 ## 1. 服务与目录
 
@@ -23,7 +23,7 @@ dcat "list fault"
 将 NAME 换成清单里的新名。请求文件已经包含本项实际触发输入和参数，包括采样温度、长前缀；不手工删减。
 
 ```bash
-NAME=b3.row18.norm_output
+NAME=norm.output_gain
 OUT="$HOME/b3-screenshots/$(date +%Y%m%d-%H%M%S)-$NAME"
 mkdir -p "$OUT"
 dcat "show $NAME"
@@ -74,4 +74,4 @@ D 图：clean 已完成、恢复回答，以及一致性结果。完成后再换
 
 ## 4. 本次范围
 
-本次只发布文本截图基线。row26 新映射、B8、8K、通信、视觉和 67 项资格登记后续继续。截图结束告知负责人，再释放本截图服务并恢复验证队列。
+本次只发布文本截图基线。第26行仅在c22全部验证通过时纳入，具体以screenshot-ready.json为准。B8、8K、通信、视觉与资格登记后续继续。截图结束告知负责人，再释放本截图服务并恢复验证队列。

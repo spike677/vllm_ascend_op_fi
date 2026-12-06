@@ -1,5 +1,5 @@
 {
-  "read_utc": "2026-12-06T02:56:53.727073+00:00",
+  "read_utc": "2026-12-06T03:02:43.258913+00:00",
   "window-state.json": {
     "phase": "READY",
     "started_utc": "2026-12-06T02:42:16.268273+00:00",
@@ -13,25 +13,30 @@
     "max_window_seconds": 7200,
     "home_free_bytes": 146340413440,
     "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f",
-    "updated_utc": "2026-12-06T02:56:50.049239+00:00",
+    "updated_utc": "2026-12-06T03:02:43.018049+00:00",
     "last_startup_error": "<urlopen error [Errno 111] Connection refused>",
-    "heartbeat_utc": "2026-12-06T02:56:50.049212+00:00",
+    "heartbeat_utc": "2026-12-06T03:02:43.018024+00:00",
     "configure_seconds": 0.9437942458316684
   },
   "executor-state.json": {
-    "phase": "RUNNING",
+    "phase": "COMPLETED",
     "active": false,
     "started_utc": "2026-12-06T02:49:33.048483+00:00",
-    "updated_utc": "2026-12-06T02:56:53.291383+00:00",
-    "item": "generic.logits.random",
-    "step": "3-4",
-    "step_started_utc": "2026-12-06T02:56:53.291369+00:00",
+    "updated_utc": "2026-12-06T03:02:25.951252+00:00",
+    "item": "b3.row12.vocabulary_collapse",
+    "step": "audit",
+    "step_started_utc": "2026-12-06T03:02:25.841745+00:00",
     "completed": [
+      "generic.logits.nan",
       "b3.row39.accumulation_range",
       "b3.row22.position_row_swap",
       "b3.row19.accumulation_precision",
-      "generic.logits.inf"
-    ]
+      "generic.logits.inf",
+      "generic.logits.random",
+      "b3.row20.input_buffer_swap",
+      "b3.row12.vocabulary_collapse"
+    ],
+    "remaining": []
   },
   "bootstrap.json": {
     "exit_code": 0,
@@ -41,6 +46,178 @@
     "qualification_granted": false
   },
   "items": [
+    {
+      "name": "b3_row12_vocabulary_collapse",
+      "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row12_vocabulary_collapse/review.json",
+      "sha256": "99ea9627eb6401f52e6c365cbc5ebfdafbf34f78ef3b0243f7299b3273a6634a",
+      "review": {
+        "status": "PASSED",
+        "checks": [
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          }
+        ],
+        "counts": [
+          {
+            "rank": 0,
+            "passed": true,
+            "applied": 1
+          },
+          {
+            "rank": 1,
+            "passed": true,
+            "applied": 0
+          }
+        ],
+        "audit": [
+          {
+            "rank": 0,
+            "clean": true,
+            "recovery_required": false
+          },
+          {
+            "rank": 1,
+            "clean": true,
+            "recovery_required": false
+          }
+        ],
+        "qualification_granted": false,
+        "mode": "daily",
+        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f",
+        "acceptance_trace_review": null
+      },
+      "operations": {
+        "inject": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row12_vocabulary_collapse/inject.json",
+          "sha256": "7f84c798fdcbcf5c832a34ef69436d1eb0325fee59fb2b1d772ed895ccc269fc",
+          "seconds": 0.7367605338804424,
+          "elapsed_seconds": 0.3532189526595175
+        },
+        "clean": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row12_vocabulary_collapse/clean.json",
+          "sha256": "a7dc90220cfff21d23c858464aaaefe0f28a6c77617cc8b98243de14ac34442a",
+          "seconds": 0.7319088499061763,
+          "elapsed_seconds": 0.34754884289577603
+        },
+        "query": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row12_vocabulary_collapse/query.json",
+          "sha256": "1e3ab6599fd7e12578dcdb4f99b3ef664ff9c00cc853a749ee53d3562c8d4851",
+          "seconds": 0.3903589420951903,
+          "elapsed_seconds": 0.001635241787880659,
+          "targets": [
+            {
+              "rank": 0,
+              "count": 1,
+              "totals": {
+                "applied": 1,
+                "consumed": 84,
+                "failed": 0
+              }
+            },
+            {
+              "rank": 1,
+              "count": 1,
+              "totals": {
+                "applied": 0,
+                "consumed": 84,
+                "failed": 0
+              }
+            }
+          ]
+        }
+      },
+      "throughput": {
+        "baseline": {
+          "seconds": 25.407609736546874,
+          "tokens_per_second": 3.620962418501932
+        },
+        "fault": {
+          "seconds": 38.87426005071029,
+          "tokens_per_second": 2.1608128332326983
+        },
+        "restored": {
+          "seconds": 24.779379745945334,
+          "tokens_per_second": 3.712764441372025
+        }
+      }
+    },
     {
       "name": "b3_row19_accumulation_precision",
       "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row19_accumulation_precision/review.json",
@@ -210,6 +387,178 @@
         "restored": {
           "seconds": 25.078993763308972,
           "tokens_per_second": 3.6684087435197537
+        }
+      }
+    },
+    {
+      "name": "b3_row20_input_buffer_swap",
+      "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row20_input_buffer_swap/review.json",
+      "sha256": "7887d33db320396a797c775f52375cb46afc5b7f8dcf1e89b3eee22e5b888436",
+      "review": {
+        "status": "PASSED",
+        "checks": [
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": true
+          },
+          {
+            "restored": true,
+            "answer_changed": false,
+            "nonfinite": true
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          }
+        ],
+        "counts": [
+          {
+            "rank": 0,
+            "passed": true,
+            "applied": 16896
+          },
+          {
+            "rank": 1,
+            "passed": true,
+            "applied": 16896
+          }
+        ],
+        "audit": [
+          {
+            "rank": 0,
+            "clean": true,
+            "recovery_required": false
+          },
+          {
+            "rank": 1,
+            "clean": true,
+            "recovery_required": false
+          }
+        ],
+        "qualification_granted": false,
+        "mode": "daily",
+        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f",
+        "acceptance_trace_review": null
+      },
+      "operations": {
+        "inject": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row20_input_buffer_swap/inject.json",
+          "sha256": "778fd1bf6b7316334f04dcc160600dc6148c72b92dee19a9d0c35c9b6deb89bd",
+          "seconds": 0.4399339510127902,
+          "elapsed_seconds": 0.05055346805602312
+        },
+        "clean": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row20_input_buffer_swap/clean.json",
+          "sha256": "c28a4dbf35639520d878abda17d72a65585fc34ad54d472adf9047173731fa8f",
+          "seconds": 0.40911556500941515,
+          "elapsed_seconds": 0.010279127862304449
+        },
+        "query": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row20_input_buffer_swap/query.json",
+          "sha256": "748fd51b6dbac42fe0a14b6db04919a1fb4d68a59f1db34b30fe1d9becf0a137",
+          "seconds": 0.42291230196133256,
+          "elapsed_seconds": 0.009817630052566528,
+          "targets": [
+            {
+              "rank": 0,
+              "count": 176,
+              "totals": {
+                "applied": 16896,
+                "consumed": 16896,
+                "failed": 0
+              }
+            },
+            {
+              "rank": 1,
+              "count": 176,
+              "totals": {
+                "applied": 16896,
+                "consumed": 16896,
+                "failed": 0
+              }
+            }
+          ]
+        }
+      },
+      "throughput": {
+        "baseline": {
+          "seconds": 25.350863758008927,
+          "tokens_per_second": 3.6290676672085804
+        },
+        "fault": {
+          "seconds": 92.90992316929623,
+          "tokens_per_second": null
+        },
+        "restored": {
+          "seconds": 25.14925221912563,
+          "tokens_per_second": 3.6581604573528983
         }
       }
     },
@@ -898,6 +1247,178 @@
         "restored": {
           "seconds": 24.874419442843646,
           "tokens_per_second": 3.6985787833721018
+        }
+      }
+    },
+    {
+      "name": "generic_logits_random",
+      "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_random/review.json",
+      "sha256": "ccccce1dc01f8c69008f5b27235fbfdbc63dd30612327c050f5ec6afef6e242d",
+      "review": {
+        "status": "PASSED",
+        "checks": [
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          },
+          {
+            "restored": true,
+            "answer_changed": true,
+            "nonfinite": false
+          }
+        ],
+        "counts": [
+          {
+            "rank": 0,
+            "passed": true,
+            "applied": 96
+          },
+          {
+            "rank": 1,
+            "passed": true,
+            "applied": 96
+          }
+        ],
+        "audit": [
+          {
+            "rank": 0,
+            "clean": true,
+            "recovery_required": false
+          },
+          {
+            "rank": 1,
+            "clean": true,
+            "recovery_required": false
+          }
+        ],
+        "qualification_granted": false,
+        "mode": "daily",
+        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f",
+        "acceptance_trace_review": null
+      },
+      "operations": {
+        "inject": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_random/inject.json",
+          "sha256": "05846dec843968ce309a57daa2b4a0b71447786416cf005798f7da6237b3d4b6",
+          "seconds": 0.3847051430493593,
+          "elapsed_seconds": 0.003413015976548195
+        },
+        "clean": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_random/clean.json",
+          "sha256": "f15cb449d32db037978662c3ff090ef9d69efb790a3ca4ceb462482824bff95f",
+          "seconds": 0.3854232272133231,
+          "elapsed_seconds": 0.002146050799638033
+        },
+        "query": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_random/query.json",
+          "sha256": "2f55e16f2266870a00fbef1a2f2f4c196fb275afbffe7d7676fb2f5cedab454c",
+          "seconds": 0.3898145309649408,
+          "elapsed_seconds": 0.0016426220536231995,
+          "targets": [
+            {
+              "rank": 0,
+              "count": 1,
+              "totals": {
+                "applied": 96,
+                "consumed": 96,
+                "failed": 0
+              }
+            },
+            {
+              "rank": 1,
+              "count": 1,
+              "totals": {
+                "applied": 96,
+                "consumed": 96,
+                "failed": 0
+              }
+            }
+          ]
+        }
+      },
+      "throughput": {
+        "baseline": {
+          "seconds": 25.47392997564748,
+          "tokens_per_second": 3.6115354045469226
+        },
+        "fault": {
+          "seconds": 44.51443023374304,
+          "tokens_per_second": 2.156604038194105
+        },
+        "restored": {
+          "seconds": 25.480875487904996,
+          "tokens_per_second": 3.6105509814083754
         }
       }
     }
