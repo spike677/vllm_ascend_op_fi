@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T04:35:56.397388+08:00",
+  "updated_at": "2026-12-07T05:30:00.927990+08:00",
   "windows": {
     "a09": {
       "window": "a09",
@@ -277,15 +277,57 @@
     },
     "a17": {
       "window": "a17",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-06T21:27:26.414933+00:00",
+      "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+      "mode": "acceptance",
+      "startup_tail": [],
+      "current": {
+        "phase": "COMPLETED",
+        "item": "quant.rounding_bias",
+        "question": 7,
+        "step": "audit",
+        "active": false,
+        "reason": null
+      },
+      "completed": [
+        "rope.position_row_swap",
+        "weight.sign_corruption",
+        "projection.input_attenuation",
+        "quant.scale_overestimate",
+        "quant.activation_requant",
+        "lm_head.vocabulary_collapse",
+        "attention.alias_write_loss",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "sampling.noise_bias",
+        "attention.denominator_proxy",
+        "norm.variance_over",
+        "norm.variance_under",
+        "quant.scale_transfer_corruption",
+        "quant.requant_path",
+        "quant.rounding_bias"
+      ],
+      "failed": {},
+      "total": 16,
+      "elapsed_seconds": 3150.150507211685,
+      "environment_captured": true,
+      "negative_status": null,
+      "cleanup": true,
+      "isolation_removed": true,
+      "error": null
+    },
+    "a18": {
+      "window": "a18",
       "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-06T20:36:37.092389+00:00",
+      "heartbeat": "2026-12-06T21:30:40.685803+00:00",
       "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
       "mode": "acceptance",
       "startup_tail": [
-        "INFO 12-06 20:35:48 [__init__.py:237] Platform plugin ascend is activated",
-        "INFO 12-06 20:35:48 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.",
-        "B3_WORKER_IMPORT_OK",
-        "{\"path\": \"/evidence/b3.cfe\", \"recipes\": 65, \"qualification_granted\": false}"
+        "INFO 12-06 21:30:38 [__init__.py:54] - ascend -> vllm_ascend:register",
+        "INFO 12-06 21:30:38 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
+        "INFO 12-06 21:30:38 [__init__.py:237] Platform plugin ascend is activated",
+        "INFO 12-06 21:30:39 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
       ],
       "current": {
         "phase": null,
@@ -297,8 +339,8 @@
       },
       "completed": [],
       "failed": {},
-      "total": 16,
-      "elapsed_seconds": 60.01773142814636,
+      "total": 15,
+      "elapsed_seconds": 13.320634365081787,
       "environment_captured": false,
       "negative_status": null,
       "cleanup": null,
