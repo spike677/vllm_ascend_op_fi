@@ -1,0 +1,985 @@
+{
+  "updated_at": "2026-12-06T18:28:49.773482+08:00",
+  "candidate": "frozen c22",
+  "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+  "public_names": 65,
+  "internal_recipes": 67,
+  "counts": {
+    "C22_REVIEW_PASSED_SURVEY_ONLY": 4,
+    "EVIDENCE_COLLECTED": 1,
+    "PENDING": 50,
+    "FAILED_UNREGISTERED": 3,
+    "WAIT_REFERENCE_DIAGNOSIS": 7
+  },
+  "records": [
+    {
+      "public_name": "weight.requant_bias",
+      "internal_names": [
+        "b3.row2.weight_requant"
+      ],
+      "source_rows": [
+        2
+      ],
+      "group": "文本",
+      "progress_state": "C22_REVIEW_PASSED_SURVEY_ONLY",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/acceptance-text/weight_requant_bias"
+      ],
+      "l3": "rc1-l3\\first-two.json"
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "internal_names": [
+        "b3.row2.weight_bit_corruption"
+      ],
+      "source_rows": [
+        2
+      ],
+      "group": "文本",
+      "progress_state": "EVIDENCE_COLLECTED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04/acceptance-text/weight_sign_corruption"
+      ]
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "internal_names": [
+        "b3.row3.activation_precision"
+      ],
+      "source_rows": [
+        3
+      ],
+      "group": "文本",
+      "progress_state": "C22_REVIEW_PASSED_SURVEY_ONLY",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/acceptance-text/activation_swiglu_precision"
+      ],
+      "l3": "rc1-l3\\a03.json"
+    },
+    {
+      "public_name": "rope.position_clip",
+      "internal_names": [
+        "b3.row6.position_clip"
+      ],
+      "source_rows": [
+        6
+      ],
+      "group": "8K",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "internal_names": [
+        "b3.row7.projection_input_loss"
+      ],
+      "source_rows": [
+        7
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": [],
+      "current": {
+        "phase": "RUNNING",
+        "item": "projection.input_attenuation",
+        "question": 2,
+        "step": "0-4",
+        "active": false,
+        "updated_utc": "2026-12-06T10:29:30.113742+00:00"
+      }
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "internal_names": [
+        "b3.row7.mlp_contribution_loss"
+      ],
+      "source_rows": [
+        7
+      ],
+      "group": "文本",
+      "progress_state": "C22_REVIEW_PASSED_SURVEY_ONLY",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/acceptance-text/mlp_contribution_loss"
+      ],
+      "l3": "rc1-l3\\a03.json"
+    },
+    {
+      "public_name": "quant.saturation",
+      "internal_names": [
+        "b3.row9.quant_saturation"
+      ],
+      "source_rows": [
+        9
+      ],
+      "group": "文本",
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/acceptance-text/quant_saturation"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
+    },
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "internal_names": [
+        "b3.row10.batch_scale_crowding"
+      ],
+      "source_rows": [
+        10
+      ],
+      "group": "B8",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "internal_names": [
+        "b3.row10.scale_overestimate"
+      ],
+      "source_rows": [
+        10
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "internal_names": [
+        "b3.row11.activation_requant"
+      ],
+      "source_rows": [
+        11
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "internal_names": [
+        "b3.row12.vocabulary_collapse"
+      ],
+      "source_rows": [
+        12
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_post"
+      ],
+      "source_rows": [
+        14
+      ],
+      "group": "文本",
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/acceptance-text/kv_key_quant_int4_token_post"
+      ],
+      "failure": "ValueError: B3_TRACE_REVIEW_INCOMPLETE"
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_post"
+      ],
+      "source_rows": [
+        14
+      ],
+      "group": "文本",
+      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
+      "evidence": [],
+      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_post"
+      ],
+      "source_rows": [
+        14
+      ],
+      "group": "文本",
+      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
+      "evidence": [],
+      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_post"
+      ],
+      "source_rows": [
+        14
+      ],
+      "group": "文本",
+      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
+      "evidence": [],
+      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_pre"
+      ],
+      "source_rows": [
+        14
+      ],
+      "group": "文本",
+      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
+      "evidence": [],
+      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_pre"
+      ],
+      "source_rows": [
+        14
+      ],
+      "group": "文本",
+      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
+      "evidence": [],
+      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_pre"
+      ],
+      "source_rows": [
+        14
+      ],
+      "group": "文本",
+      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
+      "evidence": [],
+      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_pre"
+      ],
+      "source_rows": [
+        14
+      ],
+      "group": "文本",
+      "progress_state": "WAIT_REFERENCE_DIAGNOSIS",
+      "evidence": [],
+      "failure": "Same quantization reference path; only token_post has A2 failure evidence so far"
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "internal_names": [
+        "b3.row15.alias_write_loss"
+      ],
+      "source_rows": [
+        15
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "internal_names": [
+        "b3.row16.visual_compute_precision",
+        "b3.row32.visual_compute_precision",
+        "b3.row20.visual_operand_cast"
+      ],
+      "source_rows": [
+        16,
+        20,
+        32
+      ],
+      "group": "视觉",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "internal_names": [
+        "b3.row17.spatial_padding"
+      ],
+      "source_rows": [
+        17
+      ],
+      "group": "视觉",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "vision.output_gain",
+      "internal_names": [
+        "b3.row17.visual_output_gain"
+      ],
+      "source_rows": [
+        17
+      ],
+      "group": "视觉",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "norm.output_gain",
+      "internal_names": [
+        "b3.row18.norm_output"
+      ],
+      "source_rows": [
+        18
+      ],
+      "group": "文本",
+      "progress_state": "C22_REVIEW_PASSED_SURVEY_ONLY",
+      "evidence": [
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/acceptance-text/norm_output_gain"
+      ],
+      "l3": "rc1-l3\\first-two.json"
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "internal_names": [
+        "b3.row19.accumulation_precision"
+      ],
+      "source_rows": [
+        19
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "internal_names": [
+        "b3.row20.input_buffer_swap"
+      ],
+      "source_rows": [
+        20
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "internal_names": [
+        "b3.row20.visual_operand_quant"
+      ],
+      "source_rows": [
+        20
+      ],
+      "group": "视觉",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "internal_names": [
+        "b3.row21.weight_scale_corruption"
+      ],
+      "source_rows": [
+        21
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "internal_names": [
+        "b3.row22.position_row_swap"
+      ],
+      "source_rows": [
+        22
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "internal_names": [
+        "b3.row23.nonfinite_projection"
+      ],
+      "source_rows": [
+        23
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "internal_names": [
+        "b3.row24.sampling_noise_bias"
+      ],
+      "source_rows": [
+        24
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "internal_names": [
+        "b3.row26.attention_destination"
+      ],
+      "source_rows": [
+        26
+      ],
+      "group": "文本",
+      "progress_state": "FAILED_UNREGISTERED",
+      "evidence": [],
+      "failure": "B3_ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING; approved c23 acceptance-only repair after survey"
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "internal_names": [
+        "b3.row28.attention_denominator_proxy"
+      ],
+      "source_rows": [
+        28
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "norm.variance_over",
+      "internal_names": [
+        "b3.row30.norm_variance_over"
+      ],
+      "source_rows": [
+        30
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "norm.variance_under",
+      "internal_names": [
+        "b3.row30.norm_variance_under"
+      ],
+      "source_rows": [
+        30
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "internal_names": [
+        "b3.row31.scale_transfer_corruption"
+      ],
+      "source_rows": [
+        31
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "quant.requant_path",
+      "internal_names": [
+        "b3.row31.requant_path"
+      ],
+      "source_rows": [
+        31
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "vision.input_quant",
+      "internal_names": [
+        "b3.row32.visual_input_quant"
+      ],
+      "source_rows": [
+        32
+      ],
+      "group": "视觉",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "internal_names": [
+        "b3.row37.rounding_bias"
+      ],
+      "source_rows": [
+        37
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "internal_names": [
+        "b3.row38.communication_quant.entry"
+      ],
+      "source_rows": [
+        38
+      ],
+      "group": "通信",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "internal_names": [
+        "b3.row38.communication_quant.native"
+      ],
+      "source_rows": [
+        38
+      ],
+      "group": "通信",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "internal_names": [
+        "b3.row39.accumulation_range"
+      ],
+      "source_rows": [
+        39
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "internal_names": [
+        "b3.row40.kv_misdirect.in_block"
+      ],
+      "source_rows": [
+        40
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "internal_names": [
+        "b3.row40.kv_misdirect.cross_block"
+      ],
+      "source_rows": [
+        40
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "internal_names": [
+        "b3.row41.kv_tail_corruption"
+      ],
+      "source_rows": [
+        41
+      ],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "internal_names": [
+        "generic.weight.bitflip_sign"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "weight.zero",
+      "internal_names": [
+        "generic.weight.zero"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "weight.random",
+      "internal_names": [
+        "generic.weight.random"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "weight.precision",
+      "internal_names": [
+        "generic.weight.precision"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "internal_names": [
+        "generic.activation.bitflip_sign"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "activation.bitflip_exponent",
+      "internal_names": [
+        "generic.activation.bitflip_exponent"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "activation.zero",
+      "internal_names": [
+        "generic.activation.zero"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "activation.nan",
+      "internal_names": [
+        "generic.activation.nan"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "activation.inf",
+      "internal_names": [
+        "generic.activation.inf"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "activation.random",
+      "internal_names": [
+        "generic.activation.random"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "activation.precision",
+      "internal_names": [
+        "generic.activation.precision"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "internal_names": [
+        "generic.kv.bitflip_sign"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "internal_names": [
+        "generic.kv.bitflip_exponent"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.zero",
+      "internal_names": [
+        "generic.kv.zero"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.nan",
+      "internal_names": [
+        "generic.kv.nan"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.random",
+      "internal_names": [
+        "generic.kv.random"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "kv.precision",
+      "internal_names": [
+        "generic.kv.precision"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "logits.nan",
+      "internal_names": [
+        "generic.logits.nan"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "logits.inf",
+      "internal_names": [
+        "generic.logits.inf"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    },
+    {
+      "public_name": "logits.random",
+      "internal_names": [
+        "generic.logits.random"
+      ],
+      "source_rows": [],
+      "group": "文本",
+      "progress_state": "PENDING",
+      "evidence": []
+    }
+  ],
+  "windows": [
+    {
+      "name": "a01",
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a01",
+      "output": "acceptance-text",
+      "state": {
+        "phase": "WINDOW_CLOSED",
+        "pid": 2825646,
+        "container": "dcat-rc1-acceptance-a01",
+        "port": 18962,
+        "cards": [
+          2,
+          5
+        ],
+        "max_window_seconds": 7200,
+        "home_free_bytes": 144905543680,
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "cards_taken_epoch": 1796550516.86206,
+        "stop_new_work_epoch": 1796557116.8620605,
+        "hard_end_epoch": 1796557716.8620613,
+        "updated_utc": "2026-12-06T09:52:38.771428+00:00",
+        "last_startup_error": "URLError(ConnectionRefusedError(111, 'Connection refused'))",
+        "heartbeat_utc": "2026-12-06T09:52:31.786474+00:00",
+        "configure_seconds": 0.9284946210682392,
+        "executor_returncode": 1,
+        "final_cleanup_proven": true,
+        "isolation_removed": true,
+        "ended_utc": "2026-12-06T09:52:38.771384+00:00"
+      },
+      "items": {
+        "startup": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a01/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a01/tools-r3/rc1_acceptance_executor.py\", line 26, in run_item\n    shown=self.cli(path,'show','show',name)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a01/tools-r3/server_executor.py\", line 99, in cli\n    raise RuntimeError('CLI_REJECTED:'+json.dumps(result)[:1500])\nRuntimeError: CLI_REJECTED:{\"command\": {\"verb\": \"show\", \"name\": \"norm.output_gain\", \"row\": null}, \"exit_code\": 5, \"code\": \"<urlopen error [Errno 111] Connection refused>\", \"control_transport_error\": true, \"public_name\": \"norm.output_gain\", \"source_metadata\": {\"internal_name\": \"b3.row18.norm_output\", \"kind\": \"library\", \"source_rows\": [18], \"b2_old_names\": [\"18.api_half\"], \"group\": \"\\u6587\\u672c\", \"internal_names\": [\"b3.row18.norm_output\"]}}\n"
+        }
+      },
+      "current": {
+        "phase": "PAUSED",
+        "step": "show",
+        "active": false,
+        "updated_utc": "2026-12-06T09:52:32.542183+00:00"
+      }
+    },
+    {
+      "name": "a02",
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02",
+      "output": "acceptance-text",
+      "state": {
+        "phase": "WINDOW_CLOSED",
+        "pid": 2851795,
+        "container": "dcat-rc1-acceptance-a02",
+        "port": 18962,
+        "cards": [
+          2,
+          5
+        ],
+        "max_window_seconds": 7200,
+        "home_free_bytes": 144880582656,
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "cards_taken_epoch": 1796550897.396762,
+        "stop_new_work_epoch": 1796557497.3967626,
+        "hard_end_epoch": 1796558097.3967633,
+        "updated_utc": "2026-12-06T10:04:54.827128+00:00",
+        "last_startup_error": "URLError(ConnectionRefusedError(111, 'Connection refused'))",
+        "heartbeat_utc": "2026-12-06T10:04:48.104337+00:00",
+        "configure_seconds": 0.9241705569438636,
+        "executor_returncode": 1,
+        "final_cleanup_proven": true,
+        "isolation_removed": true,
+        "ended_utc": "2026-12-06T10:04:54.827093+00:00"
+      },
+      "items": {
+        "norm.output_gain": {
+          "status": "COMPLETE"
+        },
+        "weight.requant_bias": {
+          "status": "COMPLETE"
+        },
+        "kv.key_quant.int4.token_post": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/tools-r3/rc1_acceptance_executor.py\", line 72, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a02/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        }
+      },
+      "current": {
+        "phase": "PAUSED",
+        "item": "kv.key_quant.int4.token_post",
+        "question": 0,
+        "step": "page-1",
+        "active": false,
+        "updated_utc": "2026-12-06T10:04:48.672446+00:00"
+      }
+    },
+    {
+      "name": "a03",
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03",
+      "output": "acceptance-text",
+      "state": {
+        "phase": "WINDOW_CLOSED",
+        "pid": 2915433,
+        "container": "dcat-rc1-acceptance-a03",
+        "port": 18962,
+        "cards": [
+          2,
+          5
+        ],
+        "max_window_seconds": 7200,
+        "home_free_bytes": 144684498944,
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "cards_taken_epoch": 1796551731.821743,
+        "stop_new_work_epoch": 1796558331.8217437,
+        "hard_end_epoch": 1796558931.8217447,
+        "updated_utc": "2026-12-06T10:18:55.128566+00:00",
+        "last_startup_error": "URLError(ConnectionRefusedError(111, 'Connection refused'))",
+        "heartbeat_utc": "2026-12-06T10:18:48.256781+00:00",
+        "configure_seconds": 0.926932642236352,
+        "executor_returncode": 1,
+        "final_cleanup_proven": true,
+        "isolation_removed": true,
+        "ended_utc": "2026-12-06T10:18:55.128530+00:00"
+      },
+      "items": {
+        "activation.swiglu_precision": {
+          "status": "COMPLETE"
+        },
+        "mlp.contribution_loss": {
+          "status": "COMPLETE"
+        },
+        "quant.saturation": {
+          "status": "PAUSED",
+          "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/tools-r3/rc1_acceptance_executor.py\", line 72, in run_item\n    result=extract(enabled,members=self.plan['members'],\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/tools-r3/acceptance_extract.py\", line 25, in extract\n    return collect(rpc,save,expected_identities=identities,allow_legal_writer=legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/tools-r3/trace_collect.py\", line 45, in collect\n    review=review_group(pages,expected_identities=expected_identities,allow_legal_writer=allow_legal_writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/tools-r3/trace_review.py\", line 97, in review_group\n    results[rank]=review_pages(pages_by_rank[rank],expected_identity=identity,allow_legal_writer=allow_legal_writer)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/tools-r3/trace_review.py\", line 44, in review_pages\n    require(doc.get('schema')=='dcat.b3.acceptance.trace.v1' and\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03/tools-r3/trace_review.py\", line 13, in require\n    if not condition:raise ValueError('B3_TRACE_REVIEW_'+code)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_TRACE_REVIEW_INCOMPLETE\n"
+        }
+      },
+      "current": {
+        "phase": "PAUSED",
+        "item": "quant.saturation",
+        "question": 0,
+        "step": "page-34",
+        "active": false,
+        "updated_utc": "2026-12-06T10:18:49.114231+00:00"
+      }
+    },
+    {
+      "name": "a04",
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04",
+      "output": "acceptance-text",
+      "state": {
+        "phase": "READY",
+        "pid": 2974195,
+        "container": "dcat-rc1-acceptance-a04",
+        "port": 18962,
+        "cards": [
+          2,
+          5
+        ],
+        "max_window_seconds": 7200,
+        "home_free_bytes": 144460554240,
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "cards_taken_epoch": 1796552475.5232382,
+        "stop_new_work_epoch": 1796559075.523239,
+        "hard_end_epoch": 1796559675.5232399,
+        "updated_utc": "2026-12-06T10:29:30.832518+00:00",
+        "last_startup_error": "URLError(ConnectionRefusedError(111, 'Connection refused'))",
+        "heartbeat_utc": "2026-12-06T10:29:30.832491+00:00",
+        "configure_seconds": 0.9222130668349564
+      },
+      "items": {
+        "weight.sign_corruption": {
+          "status": "COMPLETE"
+        }
+      },
+      "current": {
+        "phase": "RUNNING",
+        "item": "projection.input_attenuation",
+        "question": 2,
+        "step": "0-4",
+        "active": false,
+        "updated_utc": "2026-12-06T10:29:30.113742+00:00"
+      }
+    },
+    {
+      "name": "a05",
+      "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a05",
+      "output": "acceptance-profiles",
+      "state": {
+        "phase": "PREPARED"
+      },
+      "items": {},
+      "current": {}
+    }
+  ]
+}

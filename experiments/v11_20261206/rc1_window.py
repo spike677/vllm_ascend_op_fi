@@ -6,6 +6,8 @@ from pathlib import Path
 def run(root):
     root=Path(root).resolve();config=json.loads((root/'window-config.json').read_bytes())
     base=root.parent.parent;candidate=base/'candidates/full-c22';port=config['port'];name=config['container']
+    program=config.get('executor','rc1_acceptance_executor.py')
+    assert program in ('rc1_acceptance_executor.py','rc1_profile_executor.py')
     assert root.parent.name=='rc1-acceptance-20261206' and name.startswith('dcat-rc1-acceptance-')
     sys.path.insert(0,str(root/'tools-r3'))
     from card_isolation import isolate
@@ -39,7 +41,7 @@ def run(root):
         state.update(cards_taken_epoch=time.time(),stop_new_work_epoch=time.time()+6600,hard_end_epoch=time.time()+7200)
         save('ISOLATION_STARTING');isolate(root,name)
         process=subprocess.Popen(args,stdout=(root/'vllm.log').open('w'),stderr=subprocess.STDOUT)
-        save('VLLM_STARTING');ready=False;started=time.monotonic()
+        save('VLLM_STARTING');ready=False;started=time.monotonic();paused=False;attempt=0;blocked=[]
         while time.time()<state['hard_end_epoch'] and not (root/'STOP').exists():
             if process.poll() is not None:raise RuntimeError('VLLM_EXITED:'+str(process.returncode))
             isolate(root,name)
@@ -55,14 +57,38 @@ def run(root):
                     if config.get('negative_controls'):
                         from rc1_negatives import run as run_negatives
                         run_negatives(root)
-                    executor=subprocess.Popen([sys.executable,'-S',str(root/'tools-r3/rc1_acceptance_executor.py'),str(root),str(root/'plan.json')],
+                    executor=subprocess.Popen([sys.executable,'-S',str(root/'tools-r3'/program),str(root),str(root/'plan.json')],
                                               stdout=(root/'executor.log').open('w'),stderr=subprocess.STDOUT)
                 except (urllib.error.URLError,TimeoutError,ConnectionError) as error:
                     state['last_startup_error']=repr(error)
             if executor is not None and executor.poll() is not None:
                 state['executor_returncode']=executor.returncode
-                break
-            state['heartbeat_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat();save('READY' if ready else 'VLLM_STARTING')
+                if executor.returncode==0 or not config.get('reviewable_pause'):break
+                if time.time()>=state['stop_new_work_epoch']:break
+                if not paused:
+                    failed=root/f'executor-{attempt}-failed.json'
+                    failed.write_bytes((root/'executor-state.json').read_bytes())
+                    state['failure_sha256']=digest(failed);state['failed_item']=json.loads(failed.read_bytes()).get('item')
+                    audit=post('audit');(root/f'pause-{attempt}-audit.json').write_text(json.dumps(audit,indent=2))
+                    if not audit_zero(audit,[0,1]):raise RuntimeError('PAUSE_REQUIRES_PROVEN_CLEAN_STATE')
+                    paused=True;state['review_decision_path']=str(root/f'continue-{attempt}.json');save('AWAITING_REVIEW')
+                decision_path=root/f'continue-{attempt}.json'
+                if decision_path.exists():
+                    from rc1_continuation import resume_plan
+                    original=json.loads((root/'plan.json').read_bytes());decision=json.loads(decision_path.read_bytes())
+                    checkpoint=json.loads((root/original['output']/'queue-state.json').read_bytes())
+                    failed=json.loads((root/f'executor-{attempt}-failed.json').read_bytes())
+                    # Every input and executable stays bound to the initial manifest.
+                    for file,sha in config['input_manifest'].items():assert digest(root/file)==sha
+                    for file,sha in config['tool_manifest'].items():assert digest(root/'tools-r3'/file)==sha
+                    plan=resume_plan(original,checkpoint,failed,decision,state['failure_sha256'],post('audit'))
+                    blocked=sorted(set(blocked)|set(decision['blocked_names']));state['reviewed_blocked_names']=blocked
+                    if not plan['items']:break
+                    attempt+=1;plan_path=root/f'resume-plan-{attempt}.json';plan_path.write_text(json.dumps(plan,indent=2))
+                    paused=False;save('READY')
+                    executor=subprocess.Popen([sys.executable,'-S',str(root/'tools-r3'/program),str(root),str(plan_path)],
+                                              stdout=(root/f'executor-{attempt}.log').open('w'),stderr=subprocess.STDOUT)
+            state['heartbeat_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat();save('AWAITING_REVIEW' if paused else ('READY' if ready else 'VLLM_STARTING'))
             time.sleep(5)
     except BaseException:
         state['error']=traceback.format_exc();save('FAILED')

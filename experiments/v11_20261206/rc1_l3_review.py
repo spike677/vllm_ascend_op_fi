@@ -24,12 +24,23 @@ def rows(document,members):
 
 def request_proof(path,label,members):
     document=load(path/(label+'.json'));request=document['request'];reply=document['response']
+    tokens=reply.get('usage',{}).get('completion_tokens')
+    structured=reply.get('status')=='NONFINITE_RESULT'
+    if not structured:
+        require(type(tokens) is int and 0<tokens<=request['max_tokens'],'ACTUAL_COMPLETION_COUNT')
+        choices=reply.get('choices',[])
+        require(len(choices)==1 and len(choices[0].get('token_ids',[]))==tokens,'COMPLETION_TOKEN_IDS')
+        require(choices[0].get('finish_reason')=='stop' or (choices[0].get('finish_reason')=='length' and tokens==request['max_tokens']),'COMPLETION_FINISH')
     evidence=rows(response(path/(label+'-evidence.json')),members);hashes={};request_ids=set();nonfinite=False
     for rank,row in evidence.items():
         requests=row['value']['requests'];require(len(requests)==1,'SINGLE_REQUEST_EXPECTED')
         rid,steps=next(iter(requests.items()));request_ids.add(rid)
         require(rid.startswith('cmpl-'+request['request_id']+'-'),'ACTUAL_REQUEST_JOIN')
-        require(len(steps)==request['max_tokens'],'LOGITS_STEP_COUNT')
+        require((0<len(steps)<=request['max_tokens']) if structured else len(steps)==tokens,'LOGITS_STEP_COUNT')
+        if structured:
+            fault=reply.get('fault',{});rr={r['rank']:r for r in fault.get('ranks',[])}
+            require(fault.get('code')=='INJECTED_NONFINITE_LOGITS' and fault.get('injection_attribution')=='PROVEN' and set(rr)==set(members),'NONFINITE_ATTRIBUTION')
+            require(rr[rank]['evidence_sha256']==hashlib.sha256(json.dumps(row,sort_keys=True).encode()).hexdigest(),'NONFINITE_EVIDENCE_SHA')
         require(all(s.get('request_row_join') is True and isinstance(s.get('logits_sha256'),str) and len(s['logits_sha256'])==64 for s in steps),'FULL_LOGITS_REQUIRED')
         hashes[rank]=[s['logits_sha256'] for s in steps]
         nonfinite=nonfinite or any(s.get(k,0)>0 for s in steps for k in ('nan','posinf','neginf'))
@@ -41,6 +52,17 @@ def request_proof(path,label,members):
 
 def equivalent_requests(a,b):
     return {k:v for k,v in a.items() if k!='request_id'}=={k:v for k,v in b.items() if k!='request_id'}
+
+
+def event_requests(event,fault_ids,kind):
+    if event['request_ids']==['@control/enable']:
+        require(kind=='weight' and event['frame']==0,'UNEXPECTED_CONTROL_EVENT')
+        reads=event.get('request_reads',[])
+        if event['counts']['eligible']:
+            require(reads and len(reads)==event['reader_calls'],'WEIGHT_READER_COUNT')
+            require(all(set(r['request_ids'])<=fault_ids and r['reader'] in event['readers'] and r['frame']>0 for r in reads),'WEIGHT_FOREIGN_REQUEST')
+            require(set().union(*(set(r['request_ids']) for r in reads))==fault_ids,'WEIGHT_REQUEST_COVERAGE')
+    else:require(set(event['request_ids'])<=fault_ids,'TRACE_FOREIGN_REQUEST')
 
 
 def review(window,negative_window,candidate,name):
@@ -99,7 +121,7 @@ def review(window,negative_window,candidate,name):
             require(set(q['requests'])==fault_ids,'REQUEST_CONSUMPTION')
             require(clean[rank]['value'].get('restored') is True,'CLEAN_NOT_PROVEN')
             for page in proof['pages'][rank]:
-                for event in page['events']:require(set(event['request_ids'])<=fault_ids,'TRACE_FOREIGN_REQUEST')
+                for event in page['events']:event_requests(event,fault_ids,value['recipe']['kind'])
             owners.add(value['owner']);ranks.append(dict(rank=rank,boot_id=e['contract']['boot_id'],owner=value['owner'],generation=value['generation'],recipe_sha256=value['recipe_sha256'],targets=actual['targets'],trace=proof['review']['ranks'][rank]))
         require(audit_zero(response(unit/'audit.json'),members),'AUDIT_NOT_ZERO')
         cycles.append(dict(question=index,ranks=ranks,effects=effects,inject_seconds=load(unit/'inject.json')['seconds'],clean_seconds=load(unit/'clean.json')['seconds']))

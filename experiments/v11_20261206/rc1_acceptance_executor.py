@@ -18,9 +18,13 @@ from rc1_acceptance_review import suite_review,audit_zero
 
 
 class AcceptanceExecutor(Executor):
+    def cycle_questions(self,questions):
+        return [[question] for question in questions]
+
     def run_item(self,item):
         if self.mode!='acceptance':raise ValueError('ACCEPTANCE_STARTUP_REQUIRED')
         name=item['name'];path=self.output/name.replace('.','_');path.mkdir(exist_ok=True)
+        self.state.update(item=name,active=False);self.save()
         boot=self.control_call(path,'acceptance-startup','bootstrap')
         if boot.get('mode')!='acceptance':raise ValueError('ACCEPTANCE_STARTUP_REQUIRED')
         shown=self.cli(path,'show','show',name)
@@ -39,11 +43,12 @@ class AcceptanceExecutor(Executor):
         # sixteen requests without exceeding c22's fixed 8192-event capacity.
         # B8 uses its separate batch adapter and is not split into B1 requests.
         if len(questions)!=8:raise ValueError('FULL_EIGHT_QUESTION_SUITE_REQUIRED')
-        for index,question in enumerate(questions):
+        groups=self.cycle_questions(questions)
+        for index,group_questions in enumerate(groups):
             boundary=json.loads((self.root/'window-state.json').read_bytes())
             if time.time()>=boundary['stop_new_work_epoch']:raise ValueError('WINDOW_SAFE_BOUNDARY_REACHED')
             unit=path/(name.replace('.','_')+'-q'+str(index));unit.mkdir()
-            self.plan['questions']=[question]
+            self.plan['questions']=group_questions
             self.state.update(item=name,question=index,active=False);self.save()
             baseline=self.stage(unit,'baseline',item)
             if any(x['nonfinite'] for x in baseline):raise ValueError('BASELINE_NONFINITE')
@@ -94,7 +99,7 @@ class AcceptanceExecutor(Executor):
             if not u['audit_zero'] or not all(c['restored'] for c in checks) or not all(c['passed'] for c in counts):
                 raise ValueError('ACCEPTANCE_CYCLE_FAILED')
         self.plan['questions']=questions
-        result=suite_review(units,len(questions),self.plan['members'])
+        result=suite_review(units,len(groups),self.plan['members'])
         result.update(source_manifest_sha256=self.plan['source_manifest_sha256'],mode=self.mode)
         write(path/'review.json',result)
         if result['status']!='EVIDENCE_COLLECTED':raise ValueError('ACCEPTANCE_SUITE_FAILED')

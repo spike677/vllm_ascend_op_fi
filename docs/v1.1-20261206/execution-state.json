@@ -1,20 +1,20 @@
 {
-  "updated_at": "2026-12-06T18:10:10.237596+08:00",
+  "updated_at": "2026-12-06T18:28:49.773482+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "rc1-acceptance-20261206/a03",
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a03",
+    "name": "rc1-acceptance-20261206/a04",
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a04",
     "cards": [
       2,
       5
     ],
     "server": "npu-dual",
     "max_seconds": 7200,
-    "state": "VLLM_STARTING",
+    "state": "READY",
     "release": "release-cards.sh"
   },
   "tasks": [
@@ -35,23 +35,66 @@
     {
       "id": "L3",
       "name": "rc1 65公开名 / 67内部配方登记",
-      "status": "A2_ACCEPTANCE_RUNNING",
+      "status": "C22_ACCEPTANCE_SURVEY_RUNNING",
       "registered": 0,
       "candidate": "c22",
-      "evidence": "rc1-acceptance-20261206/a03",
-      "evidence_collected": 2,
+      "evidence": "rc1-registration-state.json",
+      "evidence_collected": 1,
       "blocked": [
         {
-          "name": "attention.destination_misdirect",
-          "reason": "acceptance trace implementation missing",
-          "state": "WAIT_DECISION"
+          "name": "quant.saturation",
+          "reason": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+          "state": "FAILED_UNREGISTERED"
         },
         {
           "name": "kv.key_quant.int4.token_post",
-          "reason": "CPU reference and actual NPU replacement differ; no capacity exhaustion",
+          "reason": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
+          "state": "FAILED_UNREGISTERED"
+        },
+        {
+          "name": "kv.key_quant.int4.head_post",
+          "reason": "Same quantization reference path; only token_post has A2 failure evidence so far",
+          "state": "WAIT_REFERENCE_DIAGNOSIS"
+        },
+        {
+          "name": "kv.key_quant.fp8_coarse.token_post",
+          "reason": "Same quantization reference path; only token_post has A2 failure evidence so far",
+          "state": "WAIT_REFERENCE_DIAGNOSIS"
+        },
+        {
+          "name": "kv.key_quant.fp8_coarse.head_post",
+          "reason": "Same quantization reference path; only token_post has A2 failure evidence so far",
+          "state": "WAIT_REFERENCE_DIAGNOSIS"
+        },
+        {
+          "name": "kv.key_quant.int4.token_pre",
+          "reason": "Same quantization reference path; only token_post has A2 failure evidence so far",
+          "state": "WAIT_REFERENCE_DIAGNOSIS"
+        },
+        {
+          "name": "kv.key_quant.int4.head_pre",
+          "reason": "Same quantization reference path; only token_post has A2 failure evidence so far",
+          "state": "WAIT_REFERENCE_DIAGNOSIS"
+        },
+        {
+          "name": "kv.key_quant.fp8_coarse.token_pre",
+          "reason": "Same quantization reference path; only token_post has A2 failure evidence so far",
+          "state": "WAIT_REFERENCE_DIAGNOSIS"
+        },
+        {
+          "name": "kv.key_quant.fp8_coarse.head_pre",
+          "reason": "Same quantization reference path; only token_post has A2 failure evidence so far",
+          "state": "WAIT_REFERENCE_DIAGNOSIS"
+        },
+        {
+          "name": "attention.destination_misdirect",
+          "reason": "B3_ACCEPTANCE_EVIDENCE_IMPLEMENTATION_PENDING; approved c23 acceptance-only repair after survey",
           "state": "FAILED_UNREGISTERED"
         }
-      ]
+      ],
+      "c22_reviewed": 4,
+      "final_registration_candidate": "c23",
+      "c22_records_migrated": false
     },
     {
       "id": "V01",
@@ -118,18 +161,27 @@
   "closed_windows": [
     {
       "name": "a01",
-      "reason": "Docker exec URL absent: rejected before injection",
-      "cleanup_proven": true
+      "cleanup_proven": true,
+      "isolation_removed": true,
+      "completed": []
     },
     {
       "name": "a02",
-      "reason": "KV acceptance REFERENCE_MISMATCH; not capacity",
+      "cleanup_proven": true,
+      "isolation_removed": true,
       "completed": [
         "norm.output_gain",
         "weight.requant_bias"
-      ],
+      ]
+    },
+    {
+      "name": "a03",
       "cleanup_proven": true,
-      "isolation_removed": true
+      "isolation_removed": true,
+      "completed": [
+        "activation.swiglu_precision",
+        "mlp.contribution_loss"
+      ]
     }
   ],
   "v11_candidate": {
@@ -140,5 +192,12 @@
     "source_manifest_sha256": "6bcef6bea1176a849fceff8a2c184e941a3816e81081d1ba32ea96153547c4b5",
     "wheel_sha256": "ede29bd65aef57be5cef78d0a71281b346793fb80626c627fbd5a2e0629c3046",
     "archive_sha256": "5d22657bab1ce91e863c8df94142d2c920d5d8d0f012173c0cb98b59a94930e9"
-  }
+  },
+  "card_order": [
+    "c22 acceptance survey",
+    "c23 daily bitwise comparison",
+    "c23 all 65 L3",
+    "v1.1 A2"
+  ],
+  "c23_authorized": true
 }
