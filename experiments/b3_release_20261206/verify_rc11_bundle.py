@@ -29,7 +29,7 @@ def verify(path,expected,originals):
         assert {r['public_name'] for r in decision['entries']}=={r['public_name'] for r in bundle['entries']} and sum(len(r['internal']) for r in bundle['entries'])==67,'INTERNAL_MAPPING'
         index=json.loads(archive.read('checks/originals-index.json'))
     records=[verify_original(pathlib.Path(originals)/(r['window']+'-originals.tar.gz'),r) for r in index['records']]
-    assert {r['window'] for r in records}=={'a06','a08','a09','a10','a11','a12'},'ORIGINAL_COVERAGE'
+    assert {r['window'] for r in records}=={'a06','a08','a09','a10','a11','a12','a13'},'ORIGINAL_COVERAGE'
     return dict(status='BUNDLE_AND_ORIGINALS_VERIFIED',zip_sha256=expected,files=len(manifest),source_manifest_sha256=release['source_manifest_sha256'],registered=65,internal_recipes=67,originals=records,extracted=False)
 
 

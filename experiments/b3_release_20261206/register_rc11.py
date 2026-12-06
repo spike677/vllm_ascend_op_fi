@@ -46,7 +46,7 @@ def register(stage):
     need(bundle['public_count']==65 and bundle['internal_count']==67 and bundle['mapping_checked_against_packaged_recipes'],'MAPPING')
     mapping={v['public_name']:v for v in bundle['entries']};need(len(mapping)==65,'PUBLIC_SET')
     need(sum(len(v['internal']) for v in mapping.values())==67,'INTERNAL_SET')
-    need(index['status']=='ALL_ORIGINALS_VERIFIED' and {r['window'] for r in index['records']}=={'a06','a08','a09','a10','a11','a12'},'ORIGINAL_SET')
+    need(index['status']=='ALL_ORIGINALS_VERIFIED' and {r['window'] for r in index['records']}=={'a06','a08','a09','a10','a11','a12','a13'},'ORIGINAL_SET')
     daily=load(stage/'checks/a08-daily-review.json')
     need(digest(daily)==bundle['daily_review_sha256'] and daily['status']=='ALL_30_DAILY_BITWISE_EQUAL','DAILY_BINDING')
     need(len(daily['records'])==30 and all(v['full_logits_compared'] and not v['normalization_used'] for v in daily['records']),'DAILY_SCOPE')
@@ -54,6 +54,10 @@ def register(stage):
     need(negatives['status']=='PASSED' and negatives['source_manifest_sha256']==SOURCE,'NEGATIVES')
     need(len(negatives['checks'])==10,'NEGATIVE_COUNT')
     entries=[];seen=set();windows={pathlib.PurePosixPath(v['window']).name:v for v in bundle['windows']}
+    resolutions=bundle.get('deferred_resolution',[])
+    need(len(resolutions)==2 and {v['public_name'] for v in resolutions}=={'matmul.accumulation_range','kv.misdirect.cross_block'},'DEFERRED_RESOLUTION_SET')
+    need(all(v['full_recollection'] is True and pathlib.PurePosixPath(v['failed_window']).name=='a11' and
+             pathlib.PurePosixPath(v['replacement_window']).name=='a13' for v in resolutions),'DEFERRED_FULL_RECOLLECTION')
     for a in index['records']:
         verify(stage/'originals'/(a['window']+'-originals.tar.gz'),a)
         if a['window'] in ('a06','a08'):continue
@@ -72,7 +76,7 @@ def register(stage):
         source_commit=COMMIT,source_manifest_sha256=SOURCE,review_bundle_sha256=sha(stage/'checks/registration-bundle.json'),
         environment=bundle['environment']['identity'],environment_sha256=bundle['environment']['identity_sha256'],
         deployment=bundle['deployment'],negative_controls=negatives,public_count=65,internal_count=67,
-        runtime_admission_changed=False,c22_qualification_migrated=False,latest_switched=False,
+        runtime_admission_changed=False,c22_qualification_migrated=False,latest_switched=False,deferred_resolution=resolutions,
         scope='Exact A2 / 0.26 / Qwen3.8 / TP2 acceptance combination and sealed request suite.',entries=entries)
 
 

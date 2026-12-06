@@ -56,7 +56,7 @@ def check_evidence(stage):
     need(daily['status']=='ALL_30_DAILY_BITWISE_EQUAL' and len(daily['records'])==30 and daily['source_manifest_sha256']==SOURCE,'DAILY')
     need(all(r['status']=='BITWISE_DAILY_EQUIVALENCE_PASSED' and r['full_logits_compared'] is True and r['normalization_used'] is False for r in daily['records']),'DAILY_BYTES')
     index=load(stage/'checks/originals-index.json');need(index['status']=='ALL_ORIGINALS_VERIFIED','ORIGINAL_INDEX')
-    need({r['window'] for r in index['records']}=={'a06','a08','a09','a10','a11','a12'},'ORIGINAL_WINDOWS')
+    need({r['window'] for r in index['records']}=={'a06','a08','a09','a10','a11','a12','a13'},'ORIGINAL_WINDOWS')
     original_reviews=[verify_archive(stage/'originals'/(r['window']+'-originals.tar.gz'),r) for r in index['records']]
     for r in index['records']:
         if r['window'] in ('a06','a08'):continue
