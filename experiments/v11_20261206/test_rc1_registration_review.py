@@ -10,7 +10,7 @@ def fixture():
     doc=dict(source_manifest_sha256=source,image=image,
         actual_group=[dict(rank=r,ok=True,value=dict(members=[0,1],local_rank=r)) for r in (0,1)],idle_audit=audit,
         devices=[dict(PathOnHost='/dev/davinci'+str(r)) for r in (2,5)],
-        npu_info=dict(returncode=0,stdout='Ascend 910B4'),board=[dict(returncode=0,stdout='board identity') for _ in (0,1)],
+        npu_info=dict(returncode=0,stdout='Ascend 910B4'),board=[dict(returncode=0,stdout='NPU ID: '+str(card)+'\nChip Type: Ascend\nChip Name: 910B4\nChip Version: V1\nBoard ID: 0x11\nFirmware Version: 7.8.0.5.201\n') for card in (2,5)],
         versions={'/usr/local/Ascend/driver/version.info':dict(text=driver,sha256=hashlib.sha256(driver.encode()).hexdigest()),
                   '/usr/local/Ascend/firmware/version.info':dict(status='NOT_PRESENT')},
         mounts=[dict(Destination=p,RW=False) for p in ('/model','/candidate','/baseline','/usr/local/Ascend/driver')]+
@@ -26,7 +26,7 @@ class RegistrationReviewTests(unittest.TestCase):
         self.assertFalse(environment(*fixture())['qualification_granted'])
 
     def test_drift_missing_rank_and_unrestored_state_are_rejected(self):
-        for kind in ('image','source','rank','dirty','native','writable','overlay','board','driver','card'):
+        for kind in ('image','source','rank','dirty','native','writable','overlay','board','firmware','driver','card'):
             doc,installed,launch,source=fixture()
             if kind=='image':doc['image']='sha256:'+'f'*64
             elif kind=='source':installed['source_manifest_sha256']='f'*64
@@ -36,6 +36,7 @@ class RegistrationReviewTests(unittest.TestCase):
             elif kind=='writable':doc['mounts'][0]['RW']=True
             elif kind=='overlay':doc['mounts'].pop()
             elif kind=='board':doc['board'][1]['returncode']=1
+            elif kind=='firmware':doc['board'][1]['stdout']=doc['board'][1]['stdout'].replace('Firmware Version: 7.8.0.5.201','Firmware Version: ')
             elif kind=='driver':doc['versions']['/usr/local/Ascend/driver/version.info']['text']+='changed'
             else:doc['devices'][0]['PathOnHost']='/dev/davinci3'
             with self.subTest(kind=kind),self.assertRaises(ValueError):environment(doc,installed,launch,source)

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T22:36:46.722659+08:00",
+  "updated_at": "2026-12-06T22:46:28.450634+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -21,17 +21,17 @@
     "release": "release-cards.sh",
     "live": {
       "phase": "READY",
-      "heartbeat": "2026-12-06T14:37:25.856055+00:00",
+      "heartbeat": "2026-12-06T14:47:05.782110+00:00",
       "current": {
         "phase": "RUNNING",
-        "item": "vision.operand_quant",
+        "item": "kv.key_quant.int4.head_pre",
         "question": null,
-        "step": "visual-request",
+        "step": "3-8",
         "active": true
       },
       "stage_files": {
         "baseline": 16,
-        "fault": 15,
+        "fault": 7,
         "restored": 0
       },
       "completed": [
@@ -49,10 +49,17 @@
         "kv.zero",
         "kv.nan",
         "kv.random",
-        "kv.precision"
+        "kv.precision",
+        "vision.operand_quant",
+        "vision.input_quant",
+        "quant.batch_scale_crowding",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.int4.token_pre"
       ],
       "failed": {},
-      "elapsed_seconds": 2052.8355107307434,
+      "elapsed_seconds": 2634.4042463302612,
       "cleanup": null,
       "isolation_removed": null,
       "error": null
@@ -80,8 +87,8 @@
       "registered": 0,
       "candidate": "full-c23-r1",
       "evidence": "rc1-registration-state.json",
-      "evidence_collected": 40,
-      "c22_reviewed": 4,
+      "evidence_collected": 0,
+      "c22_reviewed": 40,
       "final_registration_candidate": "c23",
       "c22_records_migrated": false,
       "survey_passed": 40,
@@ -213,52 +220,55 @@
           "reason": "ValueError: B3_TRACE_REVIEW_INCOMPLETE",
           "state": "FAILED_UNREGISTERED"
         }
-      ]
+      ],
+      "c22_survey_evidence_collected": 40
     },
     {
       "id": "V01",
       "name": "StackAdapter",
       "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
-      "tests": 188,
+      "tests": 235,
       "evidence": "no-device-v11-a04.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
       ],
-      "no_device": "no-device-a03.json",
-      "candidate": "v11-a03",
+      "no_device": "no-device-v11-a04.json",
+      "candidate": "v11-a04",
       "public030_status": "COMMON_3193_PYTHON_BYTE_MATCH_CONFIRMED",
       "public030_evidence": "public030/full-common-tree-evidence.json",
-      "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4"
+      "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+      "cpu_tests": 235
     },
     {
       "id": "V02",
       "name": "只读普查",
       "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
-      "tests": 188,
+      "tests": 235,
       "evidence": "no-device-v11-a04.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
       ],
-      "no_device": "no-device-a03.json",
-      "candidate": "v11-a03",
-      "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4"
+      "no_device": "no-device-v11-a04.json",
+      "candidate": "v11-a04",
+      "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+      "cpu_tests": 235
     },
     {
       "id": "V03",
       "name": "Qwen角色层与65/67等价",
       "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
-      "tests": 188,
+      "tests": 235,
       "evidence": "no-device-v11-a04.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
       ],
-      "no_device": "no-device-a03.json",
-      "candidate": "v11-a03",
+      "no_device": "no-device-v11-a04.json",
+      "candidate": "v11-a04",
       "previous_a03_no_device": "no-device-v11-a03.json",
-      "cpu_tests": 218,
+      "cpu_tests": 235,
       "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4"
     },
     {
@@ -269,10 +279,11 @@
       "remaining": [
         "V01–V03 A2 后 V2-Lite TP2 EP-off 三项两 owner 实测；未登记"
       ],
-      "tests": 188,
-      "no_device": "no-device-a03.json",
-      "candidate": "v11-a03",
-      "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4"
+      "tests": 235,
+      "no_device": "no-device-v11-a04.json",
+      "candidate": "v11-a04",
+      "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+      "cpu_tests": 235
     },
     {
       "id": "V06_STATIC",
@@ -854,17 +865,17 @@
     "build": "c23-r1-build.json"
   },
   "c23_daily_comparison": {
-    "updated_at": "2026-12-06T22:36:46.722659+08:00",
+    "updated_at": "2026-12-06T22:46:28.450634+08:00",
     "source_manifest_sha256": "dac257d654ad44edadddf39ec6bbc54940be4ee64676b429f3bb20d634ec2a78",
-    "collected": 15,
+    "collected": 22,
     "total": 30,
-    "preliminary_matches": 15,
+    "preliminary_matches": 22,
     "formal_review": "PENDING_SEALED_WINDOW",
     "current": {
       "phase": "RUNNING",
-      "item": "vision.operand_quant",
+      "item": "kv.key_quant.int4.head_pre",
       "question": null,
-      "step": "visual-request",
+      "step": "3-8",
       "active": true
     },
     "qualification_granted": false

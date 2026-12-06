@@ -21,6 +21,13 @@ def environment(document,installed,launch,source):
     need(cards==['/dev/davinci2','/dev/davinci5'],'CARDS')
     need(document['npu_info']['returncode']==0 and '910B4' in document['npu_info']['stdout'],'HARDWARE')
     need(len(document['board'])==2 and all(v['returncode']==0 and v['stdout'].strip() for v in document['board']),'BOARD')
+    boards=[]
+    fields=('NPU ID','Chip Type','Chip Name','Chip Version','Board ID','Firmware Version')
+    for index,record in enumerate(document['board']):
+        data={key.strip():value.strip() for line in record['stdout'].splitlines() for key,sep,value in [line.partition(':')] if sep}
+        need(all(data.get(k) for k in fields),'BOARD_FIELDS')
+        need(data['NPU ID']==str((2,5)[index]) and data['Chip Name']=='910B4','BOARD_IDENTITY')
+        boards.append({k:data[k] for k in fields})
     versions=document['versions']
     driver=versions['/usr/local/Ascend/driver/version.info']
     need(driver.get('sha256')==hashlib.sha256(driver['text'].encode()).hexdigest(),'DRIVER_BYTES')
@@ -35,7 +42,7 @@ def environment(document,installed,launch,source):
         'NATIVE':'d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274',
         'HCCL':'379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17'},'NATIVE')
     identity=dict(source_manifest_sha256=source,image=document['image'],hardware='Ascend 910B4',
-                  driver=driver,firmware=versions['/usr/local/Ascend/firmware/version.info'],
+                  driver=driver,firmware_file=versions['/usr/local/Ascend/firmware/version.info'],boards=boards,
                   physical_devices=cards,tp_members=[0,1],native=native,cann_mapped_files=mapped,
                   model_manifest_sha256=installed['model_artifact_manifest_sha256'],
                   software=installed['software'],python=installed['python'],platform=installed['platform'])
