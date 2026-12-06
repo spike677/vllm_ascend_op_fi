@@ -16,6 +16,11 @@ def verify(supplement,base):
         sums=dict((n,h) for h,n in (line.split('  ',1) for line in z.read('SHA256SUMS').decode().splitlines()))
         assert sums==dict(manifest,**{'manifest.json':sha(z.read('manifest.json'))})
         base_info=json.loads(z.read('base-release.json'));assert sha(open(base,'rb').read())==base_info['zip_sha256']
+        native=json.loads(original.read('checks/final-no-device.json'))['native']
+        for name,digest in native.items():assert sha(z.read('native/'+name))==digest,name
+        byteproof=json.loads(z.read('checks/c22-final-byte-comparison.json'))
+        assert byteproof['source_manifest_sha256']==base_info['source_manifest_sha256'] and byteproof['files']==93
+        assert byteproof['status']=='IDENTICAL' and all(r['expected_sha256']==r['actual_sha256'] for r in byteproof['rows'])
         ready=json.loads(z.read('screenshot-ready.json'));rows=ready['items']
         assert ready['status']=='READY' and len(rows)==65 and len({r['name'] for r in rows})==65
         originals={r['name']:r for r in json.loads(original.read('screenshot-ready.json'))['items']}
@@ -40,6 +45,27 @@ def verify(supplement,base):
                 assert {r['rank'] for r in proof['audit']}=={0,1}
                 assert all(r['clean'] and not r['recovery_required'] for r in proof['audit'])
             assert review['real_consumer_counts_valid'] and review['answer_recovery_exact'] and review['baseline_repeat_exact']
+            fullprefix='originals/'+row['source_window']+'/'+row['full_original_folder']+'/'
+            fullstages={stage:json.loads(z.read(fullprefix+stage+'/summary.json')) for stage in ('baseline','fault','restored')}
+            assert all(len(records)==16 for records in fullstages.values())
+            for stage,records in fullstages.items():
+                for record in records:
+                    assert {h['rank'] for h in record['hashes']}=={0,1}
+                    assert all(h['steps'] for h in record['hashes'])
+            warm=json.loads(z.read(fullprefix+'uninjected-stability/review.json'))
+            assert warm['no_injection'] and not warm['cold']['nonfinite']
+            assert len(warm['repeats'])==2 and not any(r['nonfinite'] for r in warm['repeats'])
+            assert warm['repeats'][0]['hashes']==warm['repeats'][1]['hashes'] and warm['repeats'][0]['choices']==warm['repeats'][1]['choices']
+            for baseline,actual in zip(fullstages['baseline'],fullstages['restored']):
+                assert baseline['hashes']==actual['hashes'] and baseline['choices']==actual['choices']
+            query=json.loads(z.read(fullprefix+'query.json'))['response']
+            assert {r['rank'] for r in query['ranks']}=={0,1}
+            for rank in query['ranks']:
+                assert rank['ok'] and rank['value']['targets']
+                assert all(t['applied']>0 and t['consumed']>0 and t['failed']==0 for t in rank['value']['targets'])
+            if row['profile']=='b8':
+                frames=json.loads(z.read(fullprefix+'fault/batch-frame-review.json'))
+                assert len(frames)==2 and all(f['status']=='SCHEDULER_JOIN_PASSED' and len(f['requests'])==8 and f['max_actual_batch']>1 for f in frames)
             prefix='originals/'+row['source_window']+'/'+row['original_folder']+'/'
             effects={}
             for count in (4,8):

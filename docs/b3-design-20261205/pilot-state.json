@@ -1,5 +1,5 @@
 {
-  "stage": "RC1_REMAINING_PROFILES_RUNNING",
+  "stage": "RC1_ALL_PROFILES_SCREENSHOT_READY",
   "authority_attachment": "6950102b-86dd-4df5-88fd-637f8dc9c95e",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -11,32 +11,11 @@
   ],
   "cpu_tests": 159,
   "a2_completed": false,
-  "card_release_confirmed": false,
+  "card_release_confirmed": true,
   "screenshot_service_closed_utc": "2026-12-05T14:20:40.771496+00:00",
-  "active_window": {
-    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24",
-    "phase": "READY",
-    "started_utc": "2026-12-06T04:22:48.456493+00:00",
-    "pid": 1597562,
-    "container": "dcat-b3-full-c22-w24-20261206",
-    "cards": [
-      2,
-      5
-    ],
-    "port": 18952,
-    "max_window_seconds": 7200,
-    "home_free_bytes": 145345257472,
-    "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
-    "cards_taken_epoch": 1796530968.4654195,
-    "stop_new_work_epoch": 1796537868.4654205,
-    "hard_end_epoch": 1796538168.4654222,
-    "updated_utc": "2026-12-06T04:38:23.797883+00:00",
-    "last_startup_error": "<urlopen error [Errno 111] Connection refused>",
-    "heartbeat_utc": "2026-12-06T04:38:23.797851+00:00",
-    "configure_seconds": 1.0029706619679928
-  },
+  "active_window": null,
   "published": true,
-  "updated_utc": "2026-12-06T04:37:46.844848+00:00",
+  "updated_utc": "2026-12-06T04:51:21.126308+00:00",
   "no_device": "C22_PASSED",
   "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
   "remote_upload_authorized": true,
@@ -71,7 +50,7 @@
   ],
   "measurement_first_window": false,
   "first_window_completed": true,
-  "next_step": "w24同实例先视觉、B8，再8K、通信；每项完整回归后采集关闭日常检查；失败另候选修复。",
+  "next_step": "等待负责人通知启动截图服务；67项验收登记和参数开放不在本轮。",
   "optimization_comparison_completed": true,
   "windows_completed": [
     {
@@ -420,7 +399,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c22 w24完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "implementation_scope": "c22 w24完整回归与日常CFE通过；验收登记另做",
       "result": {
         "effect": "回答变化",
         "answer_changed": 2,
@@ -437,7 +416,9 @@
         "w14-row6-review.json",
         "rope-shared-cache-review.md",
         "w14-row6-r3-review.json",
-        "remaining-profiles-20261206/w24-reviewed-latest.json"
+        "remaining-profiles-20261206/w24-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
       "screenshot_ready": true,
       "id": "F04",
@@ -762,14 +743,25 @@
       "group": "B8",
       "kind": "library",
       "screenshot": "是",
-      "status": "已实现",
-      "implementation_scope": "真实量化pair共享scale；B1跳过CPU；B8实机待测",
-      "result": {},
+      "status": "本组已铺开",
+      "implementation_scope": "c22 w25完整回归与日常CFE通过；验收登记另做",
+      "result": {
+        "effect": "回答变化",
+        "answer_changed": 16,
+        "requests": 16,
+        "inject_seconds": 0.3204385219141841,
+        "clean_seconds": 0.33040852192789316,
+        "fault_tokens_per_second": 10.462409676950074,
+        "measurement_enabled": false
+      },
       "blocked_reason": "",
       "evidence": [
-        "full-cpu-progress.json"
+        "full-cpu-progress.json",
+        "remaining-profiles-20261206/w25-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F08",
       "acceptance_development": {
         "proof_adapter": true,
@@ -777,7 +769,20 @@
         "cpu_receipt": "full-c11-cpu.json",
         "npu_verified": false
       },
-      "public_name": "quant.batch_scale_crowding"
+      "public_name": "quant.batch_scale_crowding",
+      "latest_candidate_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w25/00-full/b3_row10_batch_scale_crowding/review.json",
+        "sha256": "833e3598897ee1419eff41a843650ed12cffb5494d1777744979a6108b399341",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "daily_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w25/00-daily/b3_row10_batch_scale_crowding/review.json",
+        "sha256": "58eabe928e0f80faa59c7934de352c87368290676a8da24148b42cb7f2fe406b",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1"
     },
     {
       "name": "b3.row10.scale_overestimate",
@@ -1768,7 +1773,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c22 w23完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "implementation_scope": "c22 w23完整回归与日常CFE通过；验收登记另做",
       "result": {
         "effect": "回答变化",
         "answer_changed": 14,
@@ -1782,7 +1787,9 @@
       "evidence": [
         "full-cpu-progress.json",
         "full-c17-review.md",
-        "remaining-profiles-20261206/w23-reviewed-latest.json"
+        "remaining-profiles-20261206/w23-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
       "screenshot_ready": true,
       "id": "F21",
@@ -1816,7 +1823,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c22 w24完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "implementation_scope": "c22 w24完整回归与日常CFE通过；验收登记另做",
       "result": {
         "effect": "回答变化",
         "answer_changed": 16,
@@ -1831,7 +1838,9 @@
         "full-cpu-progress.json",
         "../../experiments/b3_full_20261205/test_vision.py",
         "full-c17-review.md",
-        "remaining-profiles-20261206/w24-reviewed-latest.json"
+        "remaining-profiles-20261206/w24-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
       "screenshot_ready": true,
       "id": "F22",
@@ -1865,7 +1874,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c22 w24完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "implementation_scope": "c22 w24完整回归与日常CFE通过；验收登记另做",
       "result": {
         "effect": "回答变化",
         "answer_changed": 14,
@@ -1879,7 +1888,9 @@
       "evidence": [
         "full-cpu-progress.json",
         "full-c17-review.md",
-        "remaining-profiles-20261206/w24-reviewed-latest.json"
+        "remaining-profiles-20261206/w24-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
       "screenshot_ready": true,
       "id": "F23",
@@ -2183,7 +2194,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c22 w24完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "implementation_scope": "c22 w24完整回归与日常CFE通过；验收登记另做",
       "result": {
         "effect": "回答变化",
         "answer_changed": 12,
@@ -2197,7 +2208,9 @@
       "evidence": [
         "full-cpu-progress.json",
         "full-c17-review.md",
-        "remaining-profiles-20261206/w24-reviewed-latest.json"
+        "remaining-profiles-20261206/w24-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
       "screenshot_ready": true,
       "id": "F27",
@@ -3085,7 +3098,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c22 w24完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "implementation_scope": "c22 w24完整回归与日常CFE通过；验收登记另做",
       "result": {
         "effect": "回答变化",
         "answer_changed": 10,
@@ -3099,7 +3112,9 @@
       "evidence": [
         "full-cpu-progress.json",
         "full-c17-review.md",
-        "remaining-profiles-20261206/w24-reviewed-latest.json"
+        "remaining-profiles-20261206/w24-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
       "screenshot_ready": true,
       "id": "F38",
@@ -3133,7 +3148,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c22 w23完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "implementation_scope": "c22 w23完整回归与日常CFE通过；验收登记另做",
       "result": {
         "effect": "回答变化",
         "answer_changed": 14,
@@ -3147,7 +3162,9 @@
       "evidence": [
         "full-cpu-progress.json",
         "full-c17-review.md",
-        "remaining-profiles-20261206/w23-reviewed-latest.json"
+        "remaining-profiles-20261206/w23-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
       "screenshot_ready": true,
       "id": "F39",
@@ -3261,25 +3278,27 @@
       "group": "通信",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
-      "implementation_scope": "c22 w24完整回归/日常检查进行中；尚未判定通过",
+      "status": "本组已铺开",
+      "implementation_scope": "c22 w24完整回归与日常CFE通过；验收登记另做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.934166027698666,
-        "clean_seconds": 8.085107735358179,
-        "inject_control_seconds": 0.0032774400897324085,
-        "clean_control_seconds": 0.0019126948900520802,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.0846025683317793,
-        "fault_tokens_per_second": 1.0930502694986215
+        "effect": "回答变化",
+        "answer_changed": 16,
+        "requests": 16,
+        "inject_seconds": 0.3012157529592514,
+        "clean_seconds": 0.2987932460382581,
+        "fault_tokens_per_second": 1.0592061130758919,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w15-progress.json",
-        "full-c04-w15-originals.json"
+        "full-c04-w15-originals.json",
+        "remaining-profiles-20261206/w24-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F41",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3295,12 +3314,19 @@
       },
       "latest_candidate_review": {
         "status": "PASSED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15/text-representatives-r1/b3_row38_communication_quant_entry/review.json",
-        "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
-        "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/06-full/b3_row38_communication_quant_entry/review.json",
+        "sha256": "2fbd00ca9e35745c75835e8cfa3c88e5daf0cd534b17caca577a9dab44271cb6",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
       },
       "group_elapsed_seconds": 410.343893,
-      "public_name": "comm.allreduce_quant.entry"
+      "public_name": "comm.allreduce_quant.entry",
+      "daily_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/06-daily/b3_row38_communication_quant_entry/review.json",
+        "sha256": "36b2f49d1a2660653e65ca8cb8769deff050d703b7f5babb98cd037f83a8708d",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1"
     },
     {
       "name": "b3.row38.communication_quant.native",
@@ -3310,25 +3336,27 @@
       "group": "通信",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
-      "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
+      "status": "本组已铺开",
+      "implementation_scope": "c22 w24完整回归与日常CFE通过；验收登记另做",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.933175757993013,
-        "clean_seconds": 7.931192179210484,
-        "inject_control_seconds": 0.003651570063084364,
-        "clean_control_seconds": 0.0019360869191586971,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.5973609934183632,
-        "fault_tokens_per_second": 1.0814243596468107
+        "effect": "回答变化",
+        "answer_changed": 16,
+        "requests": 16,
+        "inject_seconds": 0.3032323708757758,
+        "clean_seconds": 0.29875496588647366,
+        "fault_tokens_per_second": 1.120031016435841,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w15-progress.json",
-        "full-c04-w15-originals.json"
+        "full-c04-w15-originals.json",
+        "remaining-profiles-20261206/w24-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
-      "screenshot_ready": false,
+      "screenshot_ready": true,
       "id": "F42",
       "acceptance_development": {
         "proof_adapter": true,
@@ -3344,12 +3372,19 @@
       },
       "latest_candidate_review": {
         "status": "PASSED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w15/text-representatives-r1/b3_row38_communication_quant_native/review.json",
-        "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
-        "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/07-full/b3_row38_communication_quant_native/review.json",
+        "sha256": "2fbd00ca9e35745c75835e8cfa3c88e5daf0cd534b17caca577a9dab44271cb6",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
       },
       "group_elapsed_seconds": 410.343893,
-      "public_name": "comm.allreduce_quant.native"
+      "public_name": "comm.allreduce_quant.native",
+      "daily_review": {
+        "status": "PASSED",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/07-daily/b3_row38_communication_quant_native/review.json",
+        "sha256": "1940a14ddee1906cc4f8226198ef072fa9734553657ce439a70468436dbb5f62",
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
+      },
+      "screenshot_release": "blue-b3-text-20261206-rc1"
     },
     {
       "name": "b3.row39.accumulation_range",
@@ -3708,7 +3743,7 @@
       "kind": "library",
       "screenshot": "是",
       "status": "本组已铺开",
-      "implementation_scope": "c22 w23完整回归与日常CFE通过；合并公开名只计一次；验收登记另做",
+      "implementation_scope": "c22 w23完整回归与日常CFE通过；验收登记另做",
       "result": {
         "effect": "回答变化",
         "answer_changed": 14,
@@ -3722,7 +3757,9 @@
       "evidence": [
         "full-cpu-progress.json",
         "full-c17-review.md",
-        "remaining-profiles-20261206/w23-reviewed-latest.json"
+        "remaining-profiles-20261206/w23-reviewed-latest.json",
+        "rc1-allprofiles-validation-report.md",
+        "B3-ALLPROFILES-RC1-SUPPLEMENT-20261206.md"
       ],
       "screenshot_ready": true,
       "id": "F47",
@@ -5527,33 +5564,40 @@
     }
   ],
   "task_counts": {
-    "本组已铺开": 64,
-    "已实现": 2,
-    "代表项实测通过": 8,
-    "CPU 通过": 2
+    "本组已铺开": 67,
+    "代表项实测通过": 6,
+    "CPU 通过": 2,
+    "已实现": 1
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
   "morning_report_local": "2026-12-06T07:30:00+08:00",
   "overnight_authority": "2b171b8a-756c-4649-84c4-369e189e4b94",
   "last_window": {
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w25",
     "phase": "WINDOW_CLOSED",
-    "started_utc": "2026-12-05T15:43:11.361225+00:00",
-    "pid": 3651417,
-    "container": "dcat-b3-pilot-minimal-r8-w09-20261205",
+    "started_utc": "2026-12-06T04:43:33.192391+00:00",
+    "pid": 1695465,
+    "container": "dcat-b3-full-c22-w25-20261206",
     "cards": [
       2,
       5
     ],
-    "port": 18949,
+    "port": 18953,
     "max_window_seconds": 7200,
-    "home_free_bytes": 147008729088,
-    "source_manifest_sha256": "5837b1fad1f059579ee36cca9f00224744b276b072c753d7da816bceed8932a6",
-    "updated_utc": "2026-12-05T16:04:48.551039+00:00",
-    "configure_seconds": 0.05368346394971013,
+    "home_free_bytes": 145209102336,
+    "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+    "cards_taken_epoch": 1796532213.2286396,
+    "stop_new_work_epoch": 1796539113.2286408,
+    "hard_end_epoch": 1796539413.2286422,
+    "updated_utc": "2026-12-06T04:50:19.659214+00:00",
+    "last_startup_error": "<urlopen error [Errno 111] Connection refused>",
+    "heartbeat_utc": "2026-12-06T04:50:12.681145+00:00",
+    "configure_seconds": 1.0167818861082196,
     "stop_reason": "OWNER_STOP",
+    "final_cleanup_proven": true,
     "isolation_removed": true,
-    "ended_utc": "2026-12-05T16:04:48.551003+00:00"
+    "ended_utc": "2026-12-06T04:50:19.659175+00:00"
   },
   "candidate_cpu": {
     "status": "PASSED",
@@ -5561,7 +5605,7 @@
     "source_manifest_sha256": "b434837a16c887f2240e3add3fb6424a3251f3943e005d53954e3df4eda6bdd4",
     "receipt": "w17-closed-c19-preflight.json"
   },
-  "current_activity": "C20_NPU_STARTUP_NAMES_AWAIT_CONFIRMATION",
+  "current_activity": "9项完整回归与日常CFE通过；65项截图资料独立复核完成",
   "candidate_no_device": {
     "status": "PASSED",
     "tests": 57,
@@ -5654,9 +5698,7 @@
       "本组已铺开": 20
     },
     "library": {
-      "本组已铺开": 44,
-      "已实现": 1,
-      "代表项实测通过": 2
+      "本组已铺开": 47
     }
   },
   "profile_preflight_development": {
@@ -6242,7 +6284,7 @@
     "screenshot_service_started": false
   },
   "remaining_profiles_campaign": {
-    "status": "RUNNING",
+    "status": "COMPLETED_ALL_NINE_PASSED",
     "global_deadline": null,
     "max_window_seconds": 7200,
     "max_fixes_per_item": 2,
@@ -6251,10 +6293,36 @@
     "acceptance_registration": false,
     "parameter_opening": false,
     "latest_switch": false,
-    "window": "w24",
+    "window": null,
     "started_utc": "2026-12-06T04:22:48.456493+00:00",
     "items": [
       {
+        "window": "w23",
+        "public_name": "vision.compute_precision",
+        "internal_name": "b3.row16.visual_compute_precision",
+        "profile": "vision",
+        "status": "PASSED",
+        "phases": {
+          "full": {
+            "status": "PASSED",
+            "seconds": 123.02416896820068,
+            "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-full",
+            "review": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-full/b3_row16_visual_compute_precision/review.json",
+            "returncode": 0,
+            "reason": null
+          },
+          "daily": {
+            "status": "PASSED",
+            "seconds": 18.27775001525879,
+            "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-daily",
+            "review": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/00-daily/b3_row16_visual_compute_precision/review.json",
+            "returncode": 0,
+            "reason": null
+          }
+        }
+      },
+      {
+        "window": "w24",
         "public_name": "vision.spatial_padding",
         "internal_name": "b3.row17.spatial_padding",
         "profile": "vision",
@@ -6279,6 +6347,7 @@
         }
       },
       {
+        "window": "w24",
         "public_name": "vision.output_gain",
         "internal_name": "b3.row17.visual_output_gain",
         "profile": "vision",
@@ -6303,6 +6372,7 @@
         }
       },
       {
+        "window": "w24",
         "public_name": "vision.operand_quant",
         "internal_name": "b3.row20.visual_operand_quant",
         "profile": "vision",
@@ -6327,6 +6397,7 @@
         }
       },
       {
+        "window": "w24",
         "public_name": "vision.input_quant",
         "internal_name": "b3.row32.visual_input_quant",
         "profile": "vision",
@@ -6351,23 +6422,32 @@
         }
       },
       {
+        "window": "w25",
         "public_name": "quant.batch_scale_crowding",
         "internal_name": "b3.row10.batch_scale_crowding",
         "profile": "b8",
-        "status": "FAILED",
+        "status": "PASSED",
         "phases": {
           "full": {
-            "status": "FAILED",
-            "seconds": 13.323797225952148,
-            "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/04-full",
-            "review": null,
-            "returncode": 1,
-            "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/tools-r3/server_executor.py\", line 152, in run_item\n    baseline=self.stage(path,'baseline',item)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/tools-r3/batch_executor.py\", line 52, in stage\n    if set(requests)!=set(ids):raise ValueError('B3_BATCH_ACTUAL_SUBREQUEST_ID_SET')\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_BATCH_ACTUAL_SUBREQUEST_ID_SET\n"
+            "status": "PASSED",
+            "seconds": 84.15688514709473,
+            "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w25/00-full",
+            "review": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w25/00-full/b3_row10_batch_scale_crowding/review.json",
+            "returncode": 0,
+            "reason": null
+          },
+          "daily": {
+            "status": "PASSED",
+            "seconds": 23.664897918701172,
+            "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w25/00-daily",
+            "review": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w25/00-daily/b3_row10_batch_scale_crowding/review.json",
+            "returncode": 0,
+            "reason": null
           }
-        },
-        "reason": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/tools-r3/server_executor.py\", line 152, in run_item\n    baseline=self.stage(path,'baseline',item)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/tools-r3/batch_executor.py\", line 52, in stage\n    if set(requests)!=set(ids):raise ValueError('B3_BATCH_ACTUAL_SUBREQUEST_ID_SET')\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: B3_BATCH_ACTUAL_SUBREQUEST_ID_SET\n"
+        }
       },
       {
+        "window": "w24",
         "public_name": "rope.position_clip",
         "internal_name": "b3.row6.position_clip",
         "profile": "8k",
@@ -6392,17 +6472,162 @@
         }
       },
       {
+        "window": "w24",
         "public_name": "comm.allreduce_quant.entry",
         "internal_name": "b3.row38.communication_quant.entry",
         "profile": "communication",
-        "status": "RUNNING",
-        "phases": {},
-        "current_phase": "full"
+        "status": "PASSED",
+        "phases": {
+          "full": {
+            "status": "PASSED",
+            "seconds": 148.5280933380127,
+            "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/06-full",
+            "review": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/06-full/b3_row38_communication_quant_entry/review.json",
+            "returncode": 0,
+            "reason": null
+          },
+          "daily": {
+            "status": "PASSED",
+            "seconds": 23.297853708267212,
+            "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/06-daily",
+            "review": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/06-daily/b3_row38_communication_quant_entry/review.json",
+            "returncode": 0,
+            "reason": null
+          }
+        }
+      },
+      {
+        "window": "w24",
+        "public_name": "comm.allreduce_quant.native",
+        "internal_name": "b3.row38.communication_quant.native",
+        "profile": "communication",
+        "status": "PASSED",
+        "phases": {
+          "full": {
+            "status": "PASSED",
+            "seconds": 145.15282344818115,
+            "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/07-full",
+            "review": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/07-full/b3_row38_communication_quant_native/review.json",
+            "returncode": 0,
+            "reason": null
+          },
+          "daily": {
+            "status": "PASSED",
+            "seconds": 22.67696261405945,
+            "output": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/07-daily",
+            "review": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w24/07-daily/b3_row38_communication_quant_native/review.json",
+            "returncode": 0,
+            "reason": null
+          }
+        }
       }
     ],
     "prior_passed": [
       "vision.compute_precision"
     ],
-    "product_fix_attempts": 0
+    "product_fix_attempts": 0,
+    "window_history": [
+      {
+        "window": "w23",
+        "phase": "WINDOW_CLOSED",
+        "started_utc": "2026-12-06T04:10:58.620528+00:00",
+        "pid": 1550093,
+        "container": "dcat-b3-full-c22-w23-20261206",
+        "cards": [
+          2,
+          5
+        ],
+        "port": 18951,
+        "max_window_seconds": 7200,
+        "home_free_bytes": 145379471360,
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "cards_taken_epoch": 1796530258.6294231,
+        "stop_new_work_epoch": 1796537158.6294239,
+        "hard_end_epoch": 1796537458.6294255,
+        "updated_utc": "2026-12-06T04:20:08.749315+00:00",
+        "last_startup_error": "<urlopen error [Errno 111] Connection refused>",
+        "heartbeat_utc": "2026-12-06T04:19:02.965825+00:00",
+        "configure_seconds": 0.9816700723022223,
+        "error": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/window.py\", line 84, in <module>\n    isolate()\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w23/window.py\", line 11, in isolate\n    rows=json.loads(subprocess.check_output(['docker','inspect',*ids],text=True)) if ids else []\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/miniconda3/lib/python3.12/subprocess.py\", line 466, in check_output\n    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/miniconda3/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['docker', 'inspect', '87e98dfc4a96', 'd46031022ddf', 'e55c62ed7220', 'a8eeda3a5db3']' returned non-zero exit status 1.\n",
+        "isolation_removed": true,
+        "ended_utc": "2026-12-06T04:20:08.749269+00:00"
+      },
+      {
+        "window": "w24",
+        "phase": "WINDOW_CLOSED",
+        "started_utc": "2026-12-06T04:22:48.456493+00:00",
+        "pid": 1597562,
+        "container": "dcat-b3-full-c22-w24-20261206",
+        "cards": [
+          2,
+          5
+        ],
+        "port": 18952,
+        "max_window_seconds": 7200,
+        "home_free_bytes": 145345257472,
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "cards_taken_epoch": 1796530968.4654195,
+        "stop_new_work_epoch": 1796537868.4654205,
+        "hard_end_epoch": 1796538168.4654222,
+        "updated_utc": "2026-12-06T04:42:39.864779+00:00",
+        "last_startup_error": "<urlopen error [Errno 111] Connection refused>",
+        "heartbeat_utc": "2026-12-06T04:42:33.086081+00:00",
+        "configure_seconds": 1.0029706619679928,
+        "stop_reason": "OWNER_STOP",
+        "final_cleanup_proven": true,
+        "isolation_removed": true,
+        "ended_utc": "2026-12-06T04:42:39.864731+00:00"
+      },
+      {
+        "window": "w25",
+        "phase": "WINDOW_CLOSED",
+        "started_utc": "2026-12-06T04:43:33.192391+00:00",
+        "pid": 1695465,
+        "container": "dcat-b3-full-c22-w25-20261206",
+        "cards": [
+          2,
+          5
+        ],
+        "port": 18953,
+        "max_window_seconds": 7200,
+        "home_free_bytes": 145209102336,
+        "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+        "cards_taken_epoch": 1796532213.2286396,
+        "stop_new_work_epoch": 1796539113.2286408,
+        "hard_end_epoch": 1796539413.2286422,
+        "updated_utc": "2026-12-06T04:50:19.659214+00:00",
+        "last_startup_error": "<urlopen error [Errno 111] Connection refused>",
+        "heartbeat_utc": "2026-12-06T04:50:12.681145+00:00",
+        "configure_seconds": 1.0167818861082196,
+        "stop_reason": "OWNER_STOP",
+        "final_cleanup_proven": true,
+        "isolation_removed": true,
+        "ended_utc": "2026-12-06T04:50:19.659175+00:00"
+      }
+    ],
+    "b8_tool_fix_attempts": 1,
+    "public_ready_count": 65,
+    "product_changed": false
+  },
+  "allprofiles_supplement": {
+    "status": "READY",
+    "ready_count": 65,
+    "newly_verified": [
+      "rope.position_clip",
+      "quant.batch_scale_crowding",
+      "comm.allreduce_quant.entry",
+      "comm.allreduce_quant.native",
+      "vision.compute_precision",
+      "vision.input_quant",
+      "vision.operand_quant",
+      "vision.output_gain",
+      "vision.spatial_padding"
+    ],
+    "base_zip_sha256": "a2462170b2a73f9eebb02591f51bb2739669409a7b81cb8659b31b5eb99c790a",
+    "supplement_zip_sha256": "56cfa6608f14c6d1d00d525d20ab110e2411cc7de72ff9475f9eee207006bb85",
+    "path": "releases/blue-b3-allprofiles-rc1-supplement-20261206",
+    "base_tag": "blue-b3-text-20261206-rc1",
+    "latest_switched": false,
+    "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458"
   }
 }

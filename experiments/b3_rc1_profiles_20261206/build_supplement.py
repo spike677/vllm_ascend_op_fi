@@ -45,11 +45,15 @@ def build(base,evidence,output,allow_partial=False):
             assert sha(fullraw)==item['phases']['full']['review_sha256']
             checks='checks/'+name
             files[checks+'-daily.json']=raw;files[checks+'-full.json']=fullraw
+            full_prefix='originals/'+window.name+'/'+full[0].parent.relative_to(window).as_posix()
+            for p in full[0].parent.rglob('*.json'):
+                files[full_prefix+'/'+p.relative_to(full[0].parent).as_posix()]=p.read_bytes()
             record=dict(name=name,internal_name=item['internal_name'],profile=item['profile'],status='PASSED',
                 qualification_granted=False,endpoint='/v1/chat/completions' if item['profile']=='vision' else '/v1/completions',
                 review_path=checks+'-daily.json',review_sha256=sha(raw),full_review_path=checks+'-full.json',full_review_sha256=sha(fullraw),
                 tested_source_manifest_sha256=SOURCE,source_window=window.name,
                 original_folder=path.relative_to(window).as_posix(),sequence_sha256={},evidence_bundle='supplement')
+            record['full_original_folder']=full[0].parent.relative_to(window).as_posix()
             observed={}
             for tokens in (4,8):
                 filename=(str(tokens) if item['profile']=='b8' else '0-'+str(tokens))+'.json'

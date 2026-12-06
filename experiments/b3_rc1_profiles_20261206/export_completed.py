@@ -24,8 +24,11 @@ def export(root):
             if phase=='daily':
                 for p in path.rglob('*.json'):add(p)
             else:
-                for name in ('review.json','query.json','clean.json','fault/batch-frame-review.json'):
+                for name in ('review.json','query.json','clean.json','fault/batch-frame-review.json',
+                             'baseline/summary.json','fault/summary.json','restored/summary.json','uninjected-stability/review.json'):
                     if (path/name).exists():add(path/name)
+                for p in path.glob('*/*-request-join.json'):add(p)
+                for p in path.glob('fault/frames-*.json'):add(p)
     return dict(review=review,files=files)
 
 
