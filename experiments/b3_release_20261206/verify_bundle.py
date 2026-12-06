@@ -18,6 +18,8 @@ def verify(path):
         release=json.loads(z.read('release.json'));source=release['source_manifest_sha256']
         source_raw=z.read('candidate/source-manifest.json');assert sha(source_raw)==source
         source_files=json.loads(source_raw)
+        cpu=json.loads(z.read('candidate/cpu.json'))
+        assert cpu['status']=='PASSED' and cpu['files']==source_files and cpu['source_manifest_sha256']==source
         with tarfile.open(fileobj=io.BytesIO(z.read('candidate/input.tar.gz'))) as ar:
             for n,h in source_files.items():assert sha(ar.extractfile('source/'+n).read())==h,n
         wheel_name=next(n for n in names if n.startswith('candidate/') and n.endswith('.whl'))
@@ -40,8 +42,25 @@ def verify(path):
                 migration=json.loads(z.read(r['migration_path']))
                 assert migration['from_source']==proof['source_manifest_sha256'] and migration['to_source']==source
                 assert r['name'] in migration['unchanged_daily_items']
-            body=json.loads(z.read('requests/'+r['name']+'.json'))
-            assert body['max_tokens']==8 and body['seed']==42 and 'request_id' not in body
+            request_raw=z.read('requests/'+r['name']+'.json')
+            assert sha(request_raw)==r['request_sha256']
+            body=json.loads(request_raw)
+            assert body['max_tokens']==r['screenshot_max_tokens'] and body['max_tokens'] in (4,8) and body['seed']==42 and 'request_id' not in body
+            archive=next(n for n in names if n.startswith('originals/') and '-'+r['source_window']+'-' in n)
+            with tarfile.open(fileobj=io.BytesIO(z.read(archive))) as ar:
+                prefix=r['source_window']+'/'+r['original_folder']+'/'
+                assert sha(ar.extractfile(prefix+'review.json').read())==r['review_sha256']
+                token=str(body['max_tokens'])
+                base=json.loads(ar.extractfile(prefix+'baseline/0-'+token+'.json').read())
+                fault=json.loads(ar.extractfile(prefix+'fault/0-'+token+'.json').read())
+                original=dict(base['request']);original.pop('request_id',None)
+                assert original==body
+                assert fault['response'].get('status')=='NONFINITE_RESULT' or base['response'].get('choices')!=fault['response'].get('choices')
+                for count in (4,8):
+                    sequence=z.read('requests/'+r['name']+'-'+str(count)+'.json')
+                    assert sha(sequence)==r['sequence_sha256'][str(count)]
+                    original=json.loads(ar.extractfile(prefix+'baseline/0-'+str(count)+'.json').read())['request']
+                    original.pop('request_id',None);assert json.loads(sequence)==original
         if release['candidate']=='c22':
             proof=json.loads(z.read('checks/row26-release-review.json'));assert proof['status']=='PASSED' and all(proof['checks'].values())
         return dict(status='PASSED',candidate=release['candidate'],source_manifest_sha256=source,source_files=len(source_files),ready_count=len(rows),zip_sha256=sha(open(path,'rb').read()),standalone_zip_verified=True)

@@ -20,16 +20,14 @@ dcat "list fault"
 
 ## 2. 每项操作
 
-将 NAME 换成清单里的新名。请求文件已经包含本项实际触发输入和参数，包括采样温度、长前缀；不手工删减。
+将 NAME 换成清单里的新名。请求文件保留本次实测输入、温度和长前缀。推理脚本按实测顺序串行发4、8 token两条请求，保存全部原件，再显示有已确认效果的那一条（优先8 token）。稀疏故障的选点随调用序号变化，因此注入后不要插入其他业务请求，也不要跳过前一条。
 
 ```bash
 NAME=norm.output_gain
 OUT="$HOME/b3-screenshots/$(date +%Y%m%d-%H%M%S)-$NAME"
 mkdir -p "$OUT"
 dcat "show $NAME"
-curl -fsS "$URL/v1/completions" -H 'Content-Type: application/json' \
-  --data-binary @"$KIT/requests/$NAME.json" | tee "$OUT/baseline.json" \
-  | jq '{status:(.status // "OK"),choices:[.choices[]? | {index,text,finish_reason}]}'
+python3 "$KIT/tools/infer_sequence.py" "$NAME" --kit "$KIT" --url "$URL" --output "$OUT" --stage baseline
 ```
 
 截图：未注入回答。保存原件，后面故障和恢复使用同一个请求文件。
@@ -41,19 +39,15 @@ dcat "inject $NAME"
 A 图：show 的名称、作用和位置，加 inject 的已完成回显。
 
 ```bash
-curl -fsS "$URL/v1/completions" -H 'Content-Type: application/json' \
-  --data-binary @"$KIT/requests/$NAME.json" | tee "$OUT/fault.json" \
-  | jq '{status:(.status // "OK"),choices:[.choices[]? | {index,text,finish_reason}]}'
+python3 "$KIT/tools/infer_sequence.py" "$NAME" --kit "$KIT" --url "$URL" --output "$OUT" --stage fault
 dcat "query $NAME"
 ```
 
-B 图：故障回答和 query 的请求数、调用数、失败数。若返回 `NONFINITE_RESULT`，截实际结构化结果；不要将其写成乱码回答。`finish_reason=length` 只表示达到 8-token 上限，效果要与本项基线对比。
+B 图：故障回答和 query 的请求数、调用数、失败数。若返回 `NONFINITE_RESULT`，截实际结构化结果；不要将其写成乱码回答。`finish_reason=length` 只表示达到请求的 token 上限，效果要与本项基线对比。
 
 ```bash
 dcat "clean $NAME"
-curl -fsS "$URL/v1/completions" -H 'Content-Type: application/json' \
-  --data-binary @"$KIT/requests/$NAME.json" | tee "$OUT/restored.json" \
-  | jq '{status:(.status // "OK"),choices:[.choices[]? | {index,text,finish_reason}]}'
+python3 "$KIT/tools/infer_sequence.py" "$NAME" --kit "$KIT" --url "$URL" --output "$OUT" --stage restored
 python3 - "$OUT" <<'PY'
 import json,sys
 from pathlib import Path

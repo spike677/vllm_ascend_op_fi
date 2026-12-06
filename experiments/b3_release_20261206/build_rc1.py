@@ -1,6 +1,8 @@
 """Assemble rc1 only from reviewed candidate archives and closed-window originals."""
-import argparse,hashlib,json,shutil,tarfile,zipfile
+import argparse,hashlib,json,shutil,sys,tarfile,zipfile
 from pathlib import Path
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -51,14 +53,30 @@ def build(candidate,stage,release_dir):
         folder=plan['output']+'/'+name.replace('.','_');reviewraw=raw(window,folder+'/review.json');review=json.loads(reviewraw)
         assert review['status']=='PASSED' and review['measurement_enabled'] is False and review['source_manifest_sha256']==plan['source_manifest_sha256']
         path='checks/daily-'+name+'.json';(stage/path).write_bytes(reviewraw)
-        body=doc(window,folder+'/baseline/0-8.json')['request'];body.pop('request_id',None)
-        assert body['max_tokens']==8 and body['seed']==42
+        # Publish the exact request length that demonstrated an effect in this run.
+        selected=None
+        sequence_sha={}
+        for count in (4,8):
+            request=dict(doc(window,folder+'/baseline/0-'+str(count)+'.json')['request']);request.pop('request_id',None)
+            seq=stage/'requests'/(name+'-'+str(count)+'.json')
+            seq.write_text(json.dumps(request,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+            sequence_sha[str(count)]=sha(seq.read_bytes())
+        for tokens in (8,4):
+            base=doc(window,folder+'/baseline/0-'+str(tokens)+'.json')
+            fault=doc(window,folder+'/fault/0-'+str(tokens)+'.json')
+            b,f=base['response'],fault['response']
+            if f.get('status')=='NONFINITE_RESULT' or b.get('choices')!=f.get('choices'):
+                selected=(tokens,base);break
+        assert selected is not None,name
+        tokens,base=selected;body=dict(base['request']);body.pop('request_id',None)
+        assert body['max_tokens']==tokens and body['seed']==42
         (stage/'requests'/(name+'.json')).write_text(json.dumps(body,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
         rows.append(dict(name=name,internal_name=item['internal_name'],status='PASSED',qualification_granted=False,
             effect='NONFINITE_LOGITS' if review['nonfinite_fault_requests'] else 'ANSWER_CHANGED',
             review_path=path,review_sha256=sha(reviewraw),tested_source_manifest_sha256=review['source_manifest_sha256'],
             migration_path='checks/c21-to-c22-daily-migration.json' if window=='w20' and candidate=='c22' else None,
-            request_sha256=sha((stage/'requests'/(name+'.json')).read_bytes()),source_window=window))
+            request_sha256=sha((stage/'requests'/(name+'.json')).read_bytes()),source_window=window,
+            screenshot_max_tokens=tokens,original_folder=folder,sequence_sha256=sequence_sha))
     if candidate=='c22':
         comparison=json.loads((docs/'c22-byte-comparison.json').read_bytes())
         assert comparison['row20_row41_paths_unchanged'] and comparison['native_binary_unchanged']
@@ -70,9 +88,9 @@ def build(candidate,stage,release_dir):
     from dcatpfi_tools.b3_registry import cfe_text
     (stage/'b3.cfe').write_text(cfe_text(),encoding='utf8',newline='\n')
     assert (stage/'b3.cfe').read_bytes()==raw('w20','b3.cfe')
-    for n in ('rc1-screenshot-manual.md','public-name-proposal-67.md','public-name-proposal-67.json','decisions-20261206-rc1.md','c19-shared-byte-comparison.json','c20-byte-comparison.json','c21-byte-comparison.json','c22-byte-comparison.json','c20-eight-results.md','rc2-generic-parameters-design.md'):
+    for n in ('rc1-screenshot-manual.md','public-name-proposal-67.md','public-name-proposal-67.json','decisions-20261206-rc1.md','candidate-git-byte-proof.json','c19-shared-byte-comparison.json','c20-byte-comparison.json','c21-byte-comparison.json','c22-byte-comparison.json','c20-eight-results.md','c21-daily-results.md','c22-producer-source-review.json','rc2-generic-parameters-design.md'):
         shutil.copyfile(docs/n,stage/'docs'/n)
-    for n in ('review_row26.py','verify_bundle.py','daily_selected_executor.py'):shutil.copyfile(root/'experiments/b3_release_20261206'/n,stage/'tools'/n)
+    for n in ('review_row26.py','verify_bundle.py','daily_selected_executor.py','infer_sequence.py'):shutil.copyfile(root/'experiments/b3_release_20261206'/n,stage/'tools'/n)
     # The original launch commands are retained for reproducibility, not executed.
     final_window='w21' if candidate=='c22' else 'w20'
     for n in ('launch.sh','launch.json','window-state.json','pre-close-audit.json'):(stage/'checks'/('final-'+n)).write_bytes(raw(final_window,n))

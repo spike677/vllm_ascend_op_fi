@@ -1,5 +1,5 @@
 {
-  "stage": "C21_A2_FIVE_THEN_DAILY55",
+  "stage": "C21_DAILY55",
   "authority_attachment": "6950102b-86dd-4df5-88fd-637f8dc9c95e",
   "branch": "codex/blue-b3-design-20261205",
   "pilot_cases": [
@@ -17,11 +17,11 @@
     "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20",
     "phase": "READY",
     "queue_phase": "RUNNING",
-    "current_item": "logits.random",
+    "current_item": "kv.misdirect.in_block",
     "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d"
   },
   "published": false,
-  "updated_utc": "2026-12-06T03:12:18.948173+00:00",
+  "updated_utc": "2026-12-06T03:27:23.602022+00:00",
   "no_device": "C21_PASSED",
   "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
   "remote_upload_authorized": true,
@@ -131,17 +131,15 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 9.652124393265694,
-        "clean_seconds": 8.653394465334713,
-        "inject_control_seconds": 1.5642614248208702,
-        "clean_control_seconds": 0.6913284980691969,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.656666375198444,
-        "fault_tokens_per_second": 2.1237109335310387
+        "effect": "回答变化",
+        "inject_seconds": 2.0056531853042543,
+        "clean_seconds": 0.9754181080497801,
+        "baseline_tokens_per_second": 3.6532905945188747,
+        "fault_tokens_per_second": 2.2027858353767007,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
@@ -150,7 +148,8 @@
         "pilot-originals.json",
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F01",
@@ -172,7 +171,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "weight.requant_bias"
+      "public_name": "weight.requant_bias",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/weight_requant_bias/review.json",
+        "sha256": "84b5a900e36c41c46ae0d022ab06c5f6640f1e98fed3682061c411fe9d1298da",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 2.0056531853042543,
+        "clean_seconds": 0.9754181080497801,
+        "baseline_tokens_per_second": 3.6532905945188747,
+        "fault_tokens_per_second": 2.2027858353767007,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row2.weight_bit_corruption",
@@ -182,22 +195,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 9.269656274933368,
-        "clean_seconds": 8.68111648131162,
-        "inject_control_seconds": 1.0691425930708647,
-        "clean_control_seconds": 0.6826988928951323,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.630715080731614,
-        "fault_tokens_per_second": 2.1362084186450416
+        "effect": "回答变化",
+        "inject_seconds": 1.4614780438132584,
+        "clean_seconds": 0.9737563659437001,
+        "baseline_tokens_per_second": 3.74490245609179,
+        "fault_tokens_per_second": 2.184200641970919,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F02",
@@ -219,7 +231,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "weight.sign_corruption"
+      "public_name": "weight.sign_corruption",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/weight_sign_corruption/review.json",
+        "sha256": "c4b29c5150dc7fa458c215cfef91e7fd718dcf7564594010273951f4d208002b",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 1.4614780438132584,
+        "clean_seconds": 0.9737563659437001,
+        "baseline_tokens_per_second": 3.74490245609179,
+        "fault_tokens_per_second": 2.184200641970919,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row3.activation_precision",
@@ -229,16 +255,15 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格",
       "result": {
-        "effect": "短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零",
-        "inject_seconds": 0.22641282994300127,
-        "clean_seconds": 0.22943782806396484,
-        "inject_control_seconds": 0.006635667290538549,
-        "clean_control_seconds": 0.0047050900757312775,
-        "baseline_tokens_per_second": 3.5956548654529064,
-        "fault_tokens_per_second": 2.0659556521967506
+        "effect": "回答变化",
+        "inject_seconds": 0.3083709483034909,
+        "clean_seconds": 0.30946653010323644,
+        "baseline_tokens_per_second": 3.6769695138158656,
+        "fault_tokens_per_second": 2.0174595302204916,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
@@ -246,7 +271,8 @@
         "short-answer-search-review.json",
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
-        "a2-w11-progress.json"
+        "a2-w11-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F03",
@@ -272,7 +298,21 @@
         "sha256": "66a38a229b9ba938137708a2fb256c1f7c73662a5ade5dc3b48e8517c8f3b41a",
         "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
       },
-      "public_name": "activation.swiglu_precision"
+      "public_name": "activation.swiglu_precision",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/activation_swiglu_precision/review.json",
+        "sha256": "67ccdc834bd48e39882d042e31dffe4e13bbe787c685238ca99fc8b94e4b8e4c",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3083709483034909,
+        "clean_seconds": 0.30946653010323644,
+        "baseline_tokens_per_second": 3.6769695138158656,
+        "fault_tokens_per_second": 2.0174595302204916,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row6.position_clip",
@@ -373,22 +413,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.080662332940847,
-        "clean_seconds": 8.080838426947594,
-        "inject_control_seconds": 0.014400012791156769,
-        "clean_control_seconds": 0.0105210873298347,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6615888149417475,
-        "fault_tokens_per_second": 1.9325952440752812
+        "effect": "回答变化",
+        "inject_seconds": 0.3142412807792425,
+        "clean_seconds": 0.3360907742753625,
+        "baseline_tokens_per_second": 3.734625915803332,
+        "fault_tokens_per_second": 1.9371695410397831,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F05",
@@ -410,7 +449,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "projection.input_attenuation"
+      "public_name": "projection.input_attenuation",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/projection_input_attenuation/review.json",
+        "sha256": "7e44cd4d2f1efbbeb79f6b89db7c71393373ab12ff15deea26601fde43ced00c",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3142412807792425,
+        "clean_seconds": 0.3360907742753625,
+        "baseline_tokens_per_second": 3.734625915803332,
+        "fault_tokens_per_second": 1.9371695410397831,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row7.mlp_contribution_loss",
@@ -420,22 +473,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.876191203016788,
-        "clean_seconds": 8.051969217136502,
-        "inject_control_seconds": 0.0071820421144366264,
-        "clean_control_seconds": 0.004698303062468767,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.647645280638113,
-        "fault_tokens_per_second": 2.109180295240163
+        "effect": "回答变化",
+        "inject_seconds": 0.30430783005431294,
+        "clean_seconds": 0.3068254878744483,
+        "baseline_tokens_per_second": 3.7411387539144974,
+        "fault_tokens_per_second": 2.1332448155434296,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F06",
@@ -457,7 +509,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "mlp.contribution_loss"
+      "public_name": "mlp.contribution_loss",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/mlp_contribution_loss/review.json",
+        "sha256": "7651b1e36f574f9a3d868573b4d8a8f7d91dd745864815a72e714f7c066b65b9",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.30430783005431294,
+        "clean_seconds": 0.3068254878744483,
+        "baseline_tokens_per_second": 3.7411387539144974,
+        "fault_tokens_per_second": 2.1332448155434296,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row9.quant_saturation",
@@ -467,21 +533,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格",
       "result": {
-        "effect": "短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零",
-        "inject_seconds": 0.23506982484832406,
-        "clean_seconds": 0.24968663416802883,
-        "inject_control_seconds": 0.013909945730119944,
-        "clean_control_seconds": 0.01051187003031373,
-        "baseline_tokens_per_second": 3.580739558955262,
-        "fault_tokens_per_second": 1.6859597258410484
+        "effect": "回答变化",
+        "inject_seconds": 0.3164413343183696,
+        "clean_seconds": 0.32766096107661724,
+        "baseline_tokens_per_second": 3.68464043323397,
+        "fault_tokens_per_second": 1.662007443107379,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w11-progress.json"
+        "a2-w11-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F07",
@@ -503,7 +569,21 @@
         "sha256": "90c395bad7f2f22565b4dc2e825ac558d62a807967805704872bbd422dbf31df",
         "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
       },
-      "public_name": "quant.saturation"
+      "public_name": "quant.saturation",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/quant_saturation/review.json",
+        "sha256": "f492d2bb2a1a4e564b7d1d4adb034054545a4564aac23a8facbebf681c3a4455",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3164413343183696,
+        "clean_seconds": 0.32766096107661724,
+        "baseline_tokens_per_second": 3.68464043323397,
+        "fault_tokens_per_second": 1.662007443107379,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row10.batch_scale_crowding",
@@ -538,22 +618,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.100461042951792,
-        "clean_seconds": 7.882695565000176,
-        "inject_control_seconds": 0.01549515500664711,
-        "clean_control_seconds": 0.010624253191053867,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.579294228767074,
-        "fault_tokens_per_second": 1.8308570675989968
+        "effect": "回答变化",
+        "inject_seconds": 0.31629367219284177,
+        "clean_seconds": 0.3272720738314092,
+        "baseline_tokens_per_second": 3.696803343969171,
+        "fault_tokens_per_second": 1.850645342208817,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F09",
@@ -575,7 +654,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "quant.scale_overestimate"
+      "public_name": "quant.scale_overestimate",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/quant_scale_overestimate/review.json",
+        "sha256": "b85330516c6c7c9382445e95a0c0caed2f55f007bbaee01bfa144082d87a8ea6",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.31629367219284177,
+        "clean_seconds": 0.3272720738314092,
+        "baseline_tokens_per_second": 3.696803343969171,
+        "fault_tokens_per_second": 1.850645342208817,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row11.activation_requant",
@@ -585,22 +678,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.878154308069497,
-        "clean_seconds": 8.33571560587734,
-        "inject_control_seconds": 0.015139040071517229,
-        "clean_control_seconds": 0.010558901820331812,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.645489017520192,
-        "fault_tokens_per_second": 1.6622819049825808
+        "effect": "回答变化",
+        "inject_seconds": 0.31490189395844936,
+        "clean_seconds": 0.32365527376532555,
+        "baseline_tokens_per_second": 3.45215205049959,
+        "fault_tokens_per_second": 1.7014666761888695,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F10",
@@ -622,7 +714,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "quant.activation_requant"
+      "public_name": "quant.activation_requant",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/quant_activation_requant/review.json",
+        "sha256": "a3fc70873294efe714b4b925752eddfbe8126b104d989c2deb13032930e12a1d",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.31490189395844936,
+        "clean_seconds": 0.32365527376532555,
+        "baseline_tokens_per_second": 3.45215205049959,
+        "fault_tokens_per_second": 1.7014666761888695,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row12.vocabulary_collapse",
@@ -632,20 +738,22 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "10/11/12所属词表行置零、异rank零写入、双owner恢复CPU；实机待测",
       "result": {
-        "measurement_enabled": true,
-        "inject_seconds": 0.7367605338804424,
-        "clean_seconds": 0.7319088499061763,
-        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
-        "baseline_tokens_per_second": 3.620962418501932,
-        "fault_tokens_per_second": 2.1608128332326983
+        "effect": "回答变化",
+        "inject_seconds": 0.6361044202931225,
+        "clean_seconds": 0.6529712779447436,
+        "baseline_tokens_per_second": 3.686531366888196,
+        "fault_tokens_per_second": 1.9346446062586957,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w19-progress.json"
+        "a2-w19-progress.json",
+        "a2-w20-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F11",
@@ -658,15 +766,33 @@
       "public_name": "lm_head.vocabulary_collapse",
       "latest_candidate_review": {
         "status": "PASSED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row12_vocabulary_collapse/review.json",
-        "sha256": "99ea9627eb6401f52e6c365cbc5ebfdafbf34f78ef3b0243f7299b3273a6634a",
-        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/lm_head_vocabulary_collapse/review.json",
+        "sha256": "d31b432af81e5d848099c377c58296801f46359634d52a04bb78c205a717a389",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d"
       },
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row12_vocabulary_collapse/review.json": {
           "status": "PASSED",
           "sha256": "99ea9627eb6401f52e6c365cbc5ebfdafbf34f78ef3b0243f7299b3273a6634a"
+        },
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/lm_head_vocabulary_collapse/review.json": {
+          "status": "PASSED",
+          "sha256": "d31b432af81e5d848099c377c58296801f46359634d52a04bb78c205a717a389"
         }
+      },
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/lm_head_vocabulary_collapse/review.json",
+        "sha256": "537e7db0848ed1c681d0aa0c8491bf3548a791cf6cd5836b0a48f1fc4646b57e",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6361044202931225,
+        "clean_seconds": 0.6529712779447436,
+        "baseline_tokens_per_second": 3.686531366888196,
+        "fault_tokens_per_second": 1.9346446062586957,
+        "measurement_enabled": false
       }
     },
     {
@@ -677,16 +803,15 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格",
       "result": {
-        "effect": "短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零",
-        "inject_seconds": 0.6128183430992067,
-        "clean_seconds": 0.9402031609788537,
-        "inject_control_seconds": 0.35357791697606444,
-        "clean_control_seconds": 0.4821826913394034,
-        "baseline_tokens_per_second": 3.5776083172799935,
-        "fault_tokens_per_second": 1.9267256537882107
+        "effect": "回答变化",
+        "inject_seconds": 0.6385966092348099,
+        "clean_seconds": 0.6899055917747319,
+        "baseline_tokens_per_second": 3.700439609412756,
+        "fault_tokens_per_second": 1.9847748187648628,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
@@ -694,7 +819,8 @@
         "short-answer-search-review.json",
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
-        "a2-w11-progress.json"
+        "a2-w11-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F12",
@@ -716,7 +842,21 @@
         "sha256": "0ba3ae498079561ccfa7df9eaaed0b8cd1c59a9055913902c330f3d075e43978",
         "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
       },
-      "public_name": "kv.key_quant.int4.token_post"
+      "public_name": "kv.key_quant.int4.token_post",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_key_quant_int4_token_post/review.json",
+        "sha256": "49536592a7a68f3b98562eff5c81cdcc523a195aab86a91c190e4805589c0e26",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6385966092348099,
+        "clean_seconds": 0.6899055917747319,
+        "baseline_tokens_per_second": 3.700439609412756,
+        "fault_tokens_per_second": 1.9847748187648628,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row14.key_integer_quant.head_post",
@@ -726,22 +866,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化8组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.27452109567821,
-        "clean_seconds": 8.688265427947044,
-        "inject_control_seconds": 0.3430663989856839,
-        "clean_control_seconds": 0.48172590089961886,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6492412273037256,
-        "fault_tokens_per_second": 1.9525635919922788
+        "effect": "回答变化",
+        "inject_seconds": 0.6376960221678019,
+        "clean_seconds": 0.7038243906572461,
+        "baseline_tokens_per_second": 3.6811729956080756,
+        "fault_tokens_per_second": 2.007292225863177,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F13",
@@ -763,7 +902,21 @@
         "sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.key_quant.int4.head_post"
+      "public_name": "kv.key_quant.int4.head_post",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_key_quant_int4_head_post/review.json",
+        "sha256": "d38b4744c58aaa017b4b10a1c45bb1e41a63f874d2bbaafa9dfa6ff610fa7fd5",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6376960221678019,
+        "clean_seconds": 0.7038243906572461,
+        "baseline_tokens_per_second": 3.6811729956080756,
+        "fault_tokens_per_second": 2.007292225863177,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row14.key_floating_quant.token_post",
@@ -773,22 +926,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化8组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.269025882240385,
-        "clean_seconds": 8.883392428979278,
-        "inject_control_seconds": 0.3404320189729333,
-        "clean_control_seconds": 0.4901688122190535,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.3781078121799615,
-        "fault_tokens_per_second": 1.9210142105450427
+        "effect": "回答变化",
+        "inject_seconds": 0.6370834703557193,
+        "clean_seconds": 0.6901254961267114,
+        "baseline_tokens_per_second": 3.701936605969783,
+        "fault_tokens_per_second": 1.9490506042541478,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F14",
@@ -810,7 +962,21 @@
         "sha256": "764fb6c8c126a8c98f1c815d350d4f59af17b2b30f28eae57923b235ed8f1c51",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.key_quant.fp8_coarse.token_post"
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_key_quant_fp8_coarse_token_post/review.json",
+        "sha256": "d09ffe913710e04e63216b4b242bfa696f03d1fa7b10ecc77c559e43935507e5",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6370834703557193,
+        "clean_seconds": 0.6901254961267114,
+        "baseline_tokens_per_second": 3.701936605969783,
+        "fault_tokens_per_second": 1.9490506042541478,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row14.key_floating_quant.head_post",
@@ -820,22 +986,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化12组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.480060747358948,
-        "clean_seconds": 8.51707677403465,
-        "inject_control_seconds": 0.3426565518602729,
-        "clean_control_seconds": 0.48109344905242324,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.422437673917253,
-        "fault_tokens_per_second": 1.9244774920411467
+        "effect": "回答变化",
+        "inject_seconds": 0.6374129657633603,
+        "clean_seconds": 0.6956549528986216,
+        "baseline_tokens_per_second": 3.688541734330107,
+        "fault_tokens_per_second": 1.9723233174433967,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F15",
@@ -857,7 +1022,21 @@
         "sha256": "c22e1c8adaf6f32f9d038fdbbacf01b749670d76d31e3a1f7cc7c9e10e06eae6",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.key_quant.fp8_coarse.head_post"
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_key_quant_fp8_coarse_head_post/review.json",
+        "sha256": "52e01412796118b8ea6a90094b318fd29eb0db97b93a6d1c5e820baf27426be4",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6374129657633603,
+        "clean_seconds": 0.6956549528986216,
+        "baseline_tokens_per_second": 3.688541734330107,
+        "fault_tokens_per_second": 1.9723233174433967,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row14.key_integer_quant.token_pre",
@@ -867,22 +1046,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化6组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.290829868987203,
-        "clean_seconds": 8.762497029732913,
-        "inject_control_seconds": 0.33984449878335,
-        "clean_control_seconds": 0.48867514729499817,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.4007891528714786,
-        "fault_tokens_per_second": 1.8858000797025787
+        "effect": "回答变化",
+        "inject_seconds": 0.6356903929263353,
+        "clean_seconds": 0.6922047561965883,
+        "baseline_tokens_per_second": 3.714360589356245,
+        "fault_tokens_per_second": 1.9379990826051638,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F16",
@@ -904,7 +1082,21 @@
         "sha256": "96f02d9f0d99228ed8a46b2bc8db62cd121524df7f0b5ea94a377d44c3c6bfdc",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.key_quant.int4.token_pre"
+      "public_name": "kv.key_quant.int4.token_pre",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_key_quant_int4_token_pre/review.json",
+        "sha256": "be98f7f82bdb9e02230608659cec34866b5540ed55c589b09f8ee078b43e3aa6",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6356903929263353,
+        "clean_seconds": 0.6922047561965883,
+        "baseline_tokens_per_second": 3.714360589356245,
+        "fault_tokens_per_second": 1.9379990826051638,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row14.key_integer_quant.head_pre",
@@ -914,22 +1106,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.302236439660192,
-        "clean_seconds": 8.685733080841601,
-        "inject_control_seconds": 0.34178156731650233,
-        "clean_control_seconds": 0.48312376998364925,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.4193423539716057,
-        "fault_tokens_per_second": 1.8844867353159185
+        "effect": "回答变化",
+        "inject_seconds": 0.6362758041359484,
+        "clean_seconds": 0.6932688769884408,
+        "baseline_tokens_per_second": 3.6931772904125633,
+        "fault_tokens_per_second": 1.9543042035340212,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F17",
@@ -951,7 +1142,21 @@
         "sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.key_quant.int4.head_pre"
+      "public_name": "kv.key_quant.int4.head_pre",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_key_quant_int4_head_pre/review.json",
+        "sha256": "5bf8b5ea103ab8017216688ccb92d1288a5cb6852a1e1477983a604dc90fdaeb",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6362758041359484,
+        "clean_seconds": 0.6932688769884408,
+        "baseline_tokens_per_second": 3.6931772904125633,
+        "fault_tokens_per_second": 1.9543042035340212,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row14.key_floating_quant.token_pre",
@@ -961,22 +1166,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.282618432305753,
-        "clean_seconds": 8.890472676139325,
-        "inject_control_seconds": 0.34316738322377205,
-        "clean_control_seconds": 0.47786254808306694,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.39150385183006,
-        "fault_tokens_per_second": 1.8717093108969207
+        "effect": "回答变化",
+        "inject_seconds": 0.6397400409914553,
+        "clean_seconds": 0.6990195880644023,
+        "baseline_tokens_per_second": 3.7288615596758,
+        "fault_tokens_per_second": 1.9297502043744024,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F18",
@@ -998,7 +1202,21 @@
         "sha256": "9d276368022b6ff8aa9e70a1603c73adf0dbb66772091f8cff99c7ae95388ad6",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.key_quant.fp8_coarse.token_pre"
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_key_quant_fp8_coarse_token_pre/review.json",
+        "sha256": "eae992602c6db9799d3bca6eb53d9598ea4f9b294be269a6019b768c4adc2c1b",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6397400409914553,
+        "clean_seconds": 0.6990195880644023,
+        "baseline_tokens_per_second": 3.7288615596758,
+        "fault_tokens_per_second": 1.9297502043744024,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row14.key_floating_quant.head_pre",
@@ -1008,22 +1226,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化11组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.479440755676478,
-        "clean_seconds": 8.516100191045552,
-        "inject_control_seconds": 0.34299123007804155,
-        "clean_control_seconds": 0.4796088929288089,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.4180760283952014,
-        "fault_tokens_per_second": 1.8675689587982043
+        "effect": "回答变化",
+        "inject_seconds": 0.6464584809727967,
+        "clean_seconds": 0.6947760861366987,
+        "baseline_tokens_per_second": 3.723133603531619,
+        "fault_tokens_per_second": 1.9165152946937107,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F19",
@@ -1045,7 +1262,21 @@
         "sha256": "a2bc55a98afc2ffc75e1ca44be9b673c3f38d5dff1fab9f679e94fa97c563c03",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "kv.key_quant.fp8_coarse.head_pre"
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/kv_key_quant_fp8_coarse_head_pre/review.json",
+        "sha256": "db346e870fbee7d898256e3fa5946477438a13c164261c7a81d1d3c2080717a9",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6464584809727967,
+        "clean_seconds": 0.6947760861366987,
+        "baseline_tokens_per_second": 3.723133603531619,
+        "fault_tokens_per_second": 1.9165152946937107,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row15.alias_write_loss",
@@ -1055,22 +1286,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.919437007047236,
-        "clean_seconds": 8.108478172216564,
-        "inject_control_seconds": 0.004557608161121607,
-        "clean_control_seconds": 0.0027440330013632774,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6352919914717345,
-        "fault_tokens_per_second": 2.0712451164765535
+        "effect": "回答变化",
+        "inject_seconds": 0.3004312142729759,
+        "clean_seconds": 0.297970165964216,
+        "baseline_tokens_per_second": 3.69609286020472,
+        "fault_tokens_per_second": 2.1408399780473024,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F20",
@@ -1092,7 +1322,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "attention.alias_write_loss"
+      "public_name": "attention.alias_write_loss",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/attention_alias_write_loss/review.json",
+        "sha256": "0fab8681d5995afe6a3f702dcb08ca5361a3ac0f1b54c5793fcf841570d7da59",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3004312142729759,
+        "clean_seconds": 0.297970165964216,
+        "baseline_tokens_per_second": 3.69609286020472,
+        "fault_tokens_per_second": 2.1408399780473024,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row16.visual_compute_precision",
@@ -1181,17 +1425,15 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.9322937917895615,
-        "clean_seconds": 8.085023432970047,
-        "inject_control_seconds": 0.011052582878619432,
-        "clean_control_seconds": 0.007614606991410255,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6671440656324865,
-        "fault_tokens_per_second": 1.9068057126266837
+        "effect": "回答变化",
+        "inject_seconds": 0.31201436929404736,
+        "clean_seconds": 0.3236694037914276,
+        "baseline_tokens_per_second": 3.6933555144071564,
+        "fault_tokens_per_second": 2.053324725673172,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
@@ -1200,7 +1442,8 @@
         "pilot-originals.json",
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
-        "a2-w13-progress.json"
+        "a2-w13-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F24",
@@ -1222,7 +1465,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "norm.output_gain"
+      "public_name": "norm.output_gain",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/norm_output_gain/review.json",
+        "sha256": "c25a24245500e932377e3f0a7763ef78c0865a9dadbaf759e987d46362b86e70",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.31201436929404736,
+        "clean_seconds": 0.3236694037914276,
+        "baseline_tokens_per_second": 3.6933555144071564,
+        "fault_tokens_per_second": 2.053324725673172,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row19.accumulation_precision",
@@ -1232,24 +1489,23 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
-        "inject_seconds": 0.38979090098291636,
-        "clean_seconds": 0.3874853062443435,
-        "inject_control_seconds": 0.0038834246806800365,
-        "clean_control_seconds": 0.002077376004308462,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6591338534430458,
-        "fault_tokens_per_second": 1.9012232317673345
+        "effect": "回答变化",
+        "inject_seconds": 0.2981933611445129,
+        "clean_seconds": 0.3013162110000849,
+        "baseline_tokens_per_second": 3.7276789137614728,
+        "fault_tokens_per_second": 1.9410151194838319,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
         "a2-w12-progress.json",
         "a2-w18-progress.json",
-        "a2-w19-progress.json"
+        "a2-w19-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F25",
@@ -1284,7 +1540,21 @@
         "resolved_by": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w18/text-representatives-r1/b3_row19_accumulation_precision/review.json",
         "sha256": "c7aa5ebac1d85566bb30412cff482d793b42b24aa157ec3e8945b2dfd7744646"
       },
-      "public_name": "lm_head.accumulation_precision"
+      "public_name": "lm_head.accumulation_precision",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/lm_head_accumulation_precision/review.json",
+        "sha256": "761b501d37f74cbcd49c6c2914a1b0644e92a6e72384526e8058019504be6bef",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.2981933611445129,
+        "clean_seconds": 0.3013162110000849,
+        "baseline_tokens_per_second": 3.7276789137614728,
+        "fault_tokens_per_second": 1.9410151194838319,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row20.input_buffer_swap",
@@ -1294,20 +1564,22 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "现有Native ABI整区域copy与真实DynamicQuant→QMM协议CPU；合法全形状映射待A2核对",
       "result": {
-        "measurement_enabled": true,
-        "inject_seconds": 0.4399339510127902,
-        "clean_seconds": 0.40911556500941515,
-        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
-        "baseline_tokens_per_second": 3.6290676672085804,
-        "fault_tokens_per_second": null
+        "effect": "回答变化",
+        "inject_seconds": 0.3252206537872553,
+        "clean_seconds": 0.32691610744223,
+        "baseline_tokens_per_second": 3.728744314367521,
+        "fault_tokens_per_second": 1.0618188841038794,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w19-progress.json"
+        "a2-w19-progress.json",
+        "a2-w20-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F26",
@@ -1320,15 +1592,33 @@
       "public_name": "projection.input_buffer_swap",
       "latest_candidate_review": {
         "status": "PASSED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row20_input_buffer_swap/review.json",
-        "sha256": "7887d33db320396a797c775f52375cb46afc5b7f8dcf1e89b3eee22e5b888436",
-        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/projection_input_buffer_swap/review.json",
+        "sha256": "cfe26253b59334b547c1d33b431dc140de6e618f4e862f95240c091c62ed68ed",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d"
       },
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/b3_row20_input_buffer_swap/review.json": {
           "status": "PASSED",
           "sha256": "7887d33db320396a797c775f52375cb46afc5b7f8dcf1e89b3eee22e5b888436"
+        },
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/projection_input_buffer_swap/review.json": {
+          "status": "PASSED",
+          "sha256": "cfe26253b59334b547c1d33b431dc140de6e618f4e862f95240c091c62ed68ed"
         }
+      },
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/projection_input_buffer_swap/review.json",
+        "sha256": "5fec9523e207a3e35a67f2f2ed66003bfdae0a681f7469479bf8fc2b8c761bf5",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3252206537872553,
+        "clean_seconds": 0.32691610744223,
+        "baseline_tokens_per_second": 3.728744314367521,
+        "fault_tokens_per_second": 1.0618188841038794,
+        "measurement_enabled": false
       }
     },
     {
@@ -1367,22 +1657,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.098376844078302,
-        "clean_seconds": 8.31522568501532,
-        "inject_control_seconds": 0.36204488296061754,
-        "clean_control_seconds": 0.3553607542999089,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.642951902186828,
-        "fault_tokens_per_second": 2.1495086913833825
+        "effect": "回答变化",
+        "inject_seconds": 0.6555339968763292,
+        "clean_seconds": 0.6670409799553454,
+        "baseline_tokens_per_second": 3.656783716090579,
+        "fault_tokens_per_second": 2.1742077053138305,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F28",
@@ -1404,7 +1693,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "weight.scale_corruption"
+      "public_name": "weight.scale_corruption",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/weight_scale_corruption/review.json",
+        "sha256": "d8c14f7febb260c122b01f76bdc7b7697d9f0df39f5a7954a632353c4ffe5ece",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.6555339968763292,
+        "clean_seconds": 0.6670409799553454,
+        "baseline_tokens_per_second": 3.656783716090579,
+        "fault_tokens_per_second": 2.1742077053138305,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row22.position_row_swap",
@@ -1414,17 +1717,15 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "c16日常模式经dcat/CFE，16组4/8token；完整logits恢复检查开启，非最终冻结身份",
       "result": {
-        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
-        "measurement_enabled": true,
-        "inject_seconds": 0.38447784818708897,
-        "clean_seconds": 0.3959548003040254,
-        "baseline_tokens_per_second": 3.6334206594419594,
-        "fault_tokens_per_second": 2.0540844498644626,
-        "inject_control_seconds": 0.004914985038340092,
-        "clean_control_seconds": 0.002898865845054388
+        "effect": "回答变化",
+        "inject_seconds": 0.3008475131355226,
+        "clean_seconds": 0.3018495417200029,
+        "baseline_tokens_per_second": 3.6638100110625755,
+        "fault_tokens_per_second": 2.090524992900411,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
@@ -1433,7 +1734,8 @@
         "rope-shared-cache-review.md",
         "a2-w17-progress.json",
         "a2-w18-progress.json",
-        "a2-w19-progress.json"
+        "a2-w19-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F29",
@@ -1463,7 +1765,21 @@
         "sha256": "eba5cc9ebb80748c2810504d1a22d7b95d0ed2c50db174249449a288faa56d44",
         "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
       },
-      "public_name": "rope.position_row_swap"
+      "public_name": "rope.position_row_swap",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/rope_position_row_swap/review.json",
+        "sha256": "5812022e4076dd3dba614c36e0573317ce5a196a647bf345d3e65fc8fb688097",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3008475131355226,
+        "clean_seconds": 0.3018495417200029,
+        "baseline_tokens_per_second": 3.6638100110625755,
+        "fault_tokens_per_second": 2.090524992900411,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row23.nonfinite_projection",
@@ -1473,16 +1789,15 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "c01 完整候选日常模式，经 dcat-b3 候选 CLI；尚未验证 CFE 前端链，未取得验收资格",
       "result": {
-        "effect": "短回答变化或非有限值；全请求完整logits精确恢复；两rank消费通过、审计零",
-        "inject_seconds": 0.21963069075718522,
-        "clean_seconds": 0.21848772885277867,
-        "inject_control_seconds": 0.003500347025692463,
-        "clean_control_seconds": 0.0018361248075962067,
-        "baseline_tokens_per_second": 3.3327317557126386,
-        "fault_tokens_per_second": null
+        "effect": "非有限logits",
+        "inject_seconds": 0.2980866190046072,
+        "clean_seconds": 0.29901248635724187,
+        "baseline_tokens_per_second": 3.717171052233301,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
@@ -1490,7 +1805,8 @@
         "short-answer-search-review.json",
         "pilot-nll-review.json",
         "windows-w05-w09-originals.json",
-        "a2-w11-progress.json"
+        "a2-w11-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F30",
@@ -1512,7 +1828,21 @@
         "sha256": "f7a0c04637d53832f5f0b50a16ba59117bf4e498029925d0c73af469c62379fd",
         "source_manifest_sha256": "86d78364c8b5715662bab8a839ea05aee751c01a3c423f8385d8f9cb95a232e3"
       },
-      "public_name": "projection.nonfinite"
+      "public_name": "projection.nonfinite",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/projection_nonfinite/review.json",
+        "sha256": "4a025e0a2038e2f971862c02de1905a9056a1524e63634b8c148af02138562f3",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "非有限logits",
+        "inject_seconds": 0.2980866190046072,
+        "clean_seconds": 0.29901248635724187,
+        "baseline_tokens_per_second": 3.717171052233301,
+        "fault_tokens_per_second": null,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row24.sampling_noise_bias",
@@ -1522,22 +1852,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.081579710822552,
-        "clean_seconds": 7.911145583726466,
-        "inject_control_seconds": 0.0035710190422832966,
-        "clean_control_seconds": 0.0018376260995864868,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6647395407422225,
-        "fault_tokens_per_second": 2.130006708836485
+        "effect": "回答变化",
+        "inject_seconds": 0.3024434628896415,
+        "clean_seconds": 0.3012418202124536,
+        "baseline_tokens_per_second": 3.624289295735451,
+        "fault_tokens_per_second": 2.12207886817667,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F31",
@@ -1563,7 +1892,21 @@
         "sha256": "8891fe5ef4edbde4a35e9231895eafa7d14e65870420e9bfed3f28f486d14899",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "sampling.noise_bias"
+      "public_name": "sampling.noise_bias",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/sampling_noise_bias/review.json",
+        "sha256": "7586ef501081d706fc4723e6d7a67960cee83168bcb0de71f27ecba41117513b",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3024434628896415,
+        "clean_seconds": 0.3012418202124536,
+        "baseline_tokens_per_second": 3.624289295735451,
+        "fault_tokens_per_second": 2.12207886817667,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row26.attention_destination",
@@ -1633,22 +1976,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化10组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.943703425116837,
-        "clean_seconds": 8.096051156055182,
-        "inject_control_seconds": 0.00468552066013217,
-        "clean_control_seconds": 0.002523459028452635,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6349686307590052,
-        "fault_tokens_per_second": 2.113015577649672
+        "effect": "回答变化",
+        "inject_seconds": 0.30126373702660203,
+        "clean_seconds": 0.3027368471957743,
+        "baseline_tokens_per_second": 3.691074999390642,
+        "fault_tokens_per_second": 2.119841481258715,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F33",
@@ -1670,7 +2012,21 @@
         "sha256": "b059658795072088c6f1af126e2fc835927ce77bd2ceae8d9fa6980801f6382b",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "attention.denominator_proxy"
+      "public_name": "attention.denominator_proxy",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/attention_denominator_proxy/review.json",
+        "sha256": "445738086a43b672f091c836ced43e29b6a8c9d9324a31ca365994b7c17b8c94",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.30126373702660203,
+        "clean_seconds": 0.3027368471957743,
+        "baseline_tokens_per_second": 3.691074999390642,
+        "fault_tokens_per_second": 2.119841481258715,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row30.norm_variance_over",
@@ -1680,22 +2036,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.087684409227222,
-        "clean_seconds": 7.925384757108986,
-        "inject_control_seconds": 0.011204555165022612,
-        "clean_control_seconds": 0.007690628059208393,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6628880980866168,
-        "fault_tokens_per_second": 2.036660169508118
+        "effect": "回答变化",
+        "inject_seconds": 0.3210788811556995,
+        "clean_seconds": 0.31525377929210663,
+        "baseline_tokens_per_second": 3.7054427867175472,
+        "fault_tokens_per_second": 2.055055289658417,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F34",
@@ -1717,7 +2072,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "norm.variance_over"
+      "public_name": "norm.variance_over",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/norm_variance_over/review.json",
+        "sha256": "2f22d9a84505cf547e7f409f404bdd543a469482b756e3eee3020297a0e478b1",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3210788811556995,
+        "clean_seconds": 0.31525377929210663,
+        "baseline_tokens_per_second": 3.7054427867175472,
+        "fault_tokens_per_second": 2.055055289658417,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row30.norm_variance_under",
@@ -1727,22 +2096,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.910289716906846,
-        "clean_seconds": 7.94315634900704,
-        "inject_control_seconds": 0.010921529959887266,
-        "clean_control_seconds": 0.0075874049216508865,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.285571962647086,
-        "fault_tokens_per_second": 1.888869860032397
+        "effect": "回答变化",
+        "inject_seconds": 0.31127185141667724,
+        "clean_seconds": 0.318212715908885,
+        "baseline_tokens_per_second": 3.7084607275743733,
+        "fault_tokens_per_second": 1.9947808628280426,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F35",
@@ -1764,7 +2132,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "norm.variance_under"
+      "public_name": "norm.variance_under",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/norm_variance_under/review.json",
+        "sha256": "8bb6af71dad1cb7b949dbd990f80cfd9fdd04aad883716a6ebd9429131649c9f",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.31127185141667724,
+        "clean_seconds": 0.318212715908885,
+        "baseline_tokens_per_second": 3.7084607275743733,
+        "fault_tokens_per_second": 1.9947808628280426,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row31.scale_transfer_corruption",
@@ -1774,22 +2156,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.904962539672852,
-        "clean_seconds": 7.936652195174247,
-        "inject_control_seconds": 0.015150458551943302,
-        "clean_control_seconds": 0.010771962348371744,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.509011619498579,
-        "fault_tokens_per_second": 1.8501934874451103
+        "effect": "回答变化",
+        "inject_seconds": 0.31926591508090496,
+        "clean_seconds": 0.3245037067681551,
+        "baseline_tokens_per_second": 3.568714016563125,
+        "fault_tokens_per_second": 1.844238488942059,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F36",
@@ -1811,7 +2192,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "quant.scale_transfer_corruption"
+      "public_name": "quant.scale_transfer_corruption",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/quant_scale_transfer_corruption/review.json",
+        "sha256": "bcf488ded819162effeb6fac3c3d70515d3c40ab273bc54d28078436b9012202",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.31926591508090496,
+        "clean_seconds": 0.3245037067681551,
+        "baseline_tokens_per_second": 3.568714016563125,
+        "fault_tokens_per_second": 1.844238488942059,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row31.requant_path",
@@ -1821,22 +2216,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 7.899024162907153,
-        "clean_seconds": 8.100944982841611,
-        "inject_control_seconds": 0.014817091636359692,
-        "clean_control_seconds": 0.010447295848280191,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.5959052168520533,
-        "fault_tokens_per_second": 1.6509745463203098
+        "effect": "回答变化",
+        "inject_seconds": 0.3147321678698063,
+        "clean_seconds": 0.3301637559197843,
+        "baseline_tokens_per_second": 3.7242031429245737,
+        "fault_tokens_per_second": 1.700146508090659,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F37",
@@ -1858,7 +2252,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "quant.requant_path"
+      "public_name": "quant.requant_path",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/quant_requant_path/review.json",
+        "sha256": "c328c3a8c215aefff28713545434944527b7c24967cc694455121155a5a3599a",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.3147321678698063,
+        "clean_seconds": 0.3301637559197843,
+        "baseline_tokens_per_second": 3.7242031429245737,
+        "fault_tokens_per_second": 1.700146508090659,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row32.visual_input_quant",
@@ -1920,22 +2328,21 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "候选 CFE 前端链；日常模式、未取得验收资格",
       "result": {
-        "effect": "16组4/8-token请求：有限回答变化16组，非有限0组；完整logits恢复、两rank消费、审计零",
-        "inject_seconds": 8.270879252813756,
-        "clean_seconds": 7.926933612674475,
-        "inject_control_seconds": 0.01484841201454401,
-        "clean_control_seconds": 0.011588267982006073,
-        "measurement_enabled": true,
-        "baseline_tokens_per_second": 3.6184837322835497,
-        "fault_tokens_per_second": 1.6623304624280095
+        "effect": "回答变化",
+        "inject_seconds": 0.31512301601469517,
+        "clean_seconds": 0.32679433235898614,
+        "baseline_tokens_per_second": 3.746009428191126,
+        "fault_tokens_per_second": 1.7034507481134864,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w12-progress.json"
+        "a2-w12-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F40",
@@ -1957,7 +2364,21 @@
         "sha256": "a5589807e9ed474339340bf3443b78837a86d32e755b2ef82c705ee5d98a3a2c",
         "source_manifest_sha256": "573454348d84fc248b26c0f1207f970b5a420488273c37f44406c09603c35bd3"
       },
-      "public_name": "quant.rounding_bias"
+      "public_name": "quant.rounding_bias",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/quant_rounding_bias/review.json",
+        "sha256": "e7c51578b57962e16592b2de1706a53a064ed4c4cc8fcfd54b80a43b3b23b281",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.31512301601469517,
+        "clean_seconds": 0.32679433235898614,
+        "baseline_tokens_per_second": 3.746009428191126,
+        "fault_tokens_per_second": 1.7034507481134864,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row38.communication_quant.entry",
@@ -2065,17 +2486,15 @@
       "group": "文本",
       "kind": "library",
       "screenshot": "是",
-      "status": "代表项实测通过",
+      "status": "本组已铺开",
       "implementation_scope": "c19复制链修复；两rank各48个in_proj_ba完整消费，三阶段回答和完整logits与c16一致",
       "result": {
-        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
-        "measurement_enabled": true,
-        "inject_seconds": 0.4086630791425705,
-        "clean_seconds": 0.40663993963971734,
-        "inject_control_seconds": 0.01756326900795102,
-        "clean_control_seconds": 0.009812769014388323,
-        "baseline_tokens_per_second": 3.6838659486614818,
-        "fault_tokens_per_second": 1.551007573722604
+        "effect": "回答变化",
+        "inject_seconds": 0.33087788010016084,
+        "clean_seconds": 0.31993044912815094,
+        "baseline_tokens_per_second": 3.689365010959403,
+        "fault_tokens_per_second": 1.5729222758870889,
+        "measurement_enabled": false
       },
       "blocked_reason": "",
       "evidence": [
@@ -2083,7 +2502,8 @@
         "a2-w12-progress.json",
         "a2-c19-row39-comparison.json",
         "a2-w18-progress.json",
-        "a2-w19-progress.json"
+        "a2-w19-progress.json",
+        "a2-w20-daily-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F43",
@@ -2125,7 +2545,21 @@
         "full_logits_recovery": true,
         "audit_zero": true
       },
-      "public_name": "matmul.accumulation_range"
+      "public_name": "matmul.accumulation_range",
+      "daily_review": {
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/daily-selected-r1/matmul_accumulation_range/review.json",
+        "sha256": "aa467ca9d283c2f4473487e15d0322996d9b8e6862db30c112f3c0f646e030f6",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d",
+        "status": "PASSED"
+      },
+      "daily_result": {
+        "effect": "回答变化",
+        "inject_seconds": 0.33087788010016084,
+        "clean_seconds": 0.31993044912815094,
+        "baseline_tokens_per_second": 3.689365010959403,
+        "fault_tokens_per_second": 1.5729222758870889,
+        "measurement_enabled": false
+      }
     },
     {
       "name": "b3.row40.kv_misdirect.in_block",
@@ -3188,16 +3622,17 @@
       "implementation_scope": "20项数学原语CPU；activation/KV/logits有代表路由CPU，完整正式入口与20项A2待测",
       "result": {
         "measurement_enabled": true,
-        "inject_seconds": 0.3847051430493593,
-        "clean_seconds": 0.3854232272133231,
-        "effect": "c20原8题×4/8 token；实际消费、完整logits恢复和双rank审计通过",
-        "baseline_tokens_per_second": 3.6115354045469226,
-        "fault_tokens_per_second": 2.156604038194105
+        "inject_seconds": 0.29691261891275644,
+        "clean_seconds": 0.2981254099868238,
+        "effect": "c21新名实测原8题×4/8 token；完整logits恢复、消费、审计通过",
+        "baseline_tokens_per_second": 3.6618974553117716,
+        "fault_tokens_per_second": 2.1285684971702166
       },
       "blocked_reason": "",
       "evidence": [
         "full-cpu-progress.json",
-        "a2-w19-progress.json"
+        "a2-w19-progress.json",
+        "a2-w20-progress.json"
       ],
       "screenshot_ready": false,
       "id": "F67",
@@ -3210,14 +3645,18 @@
       "public_name": "logits.random",
       "latest_candidate_review": {
         "status": "PASSED",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_random/review.json",
-        "sha256": "ccccce1dc01f8c69008f5b27235fbfdbc63dd30612327c050f5ec6afef6e242d",
-        "source_manifest_sha256": "82b86d89e96cc7b7915347e189e06d7fbb9af8b1bc638fd566bc5fc0e9afad7f"
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/logits_random/review.json",
+        "sha256": "16319f93e940e95799159d99816ca534e06319704284ec66f20f9b041840e12a",
+        "source_manifest_sha256": "14ac3379f74ec1cc617a55a3171d456abd396107cecc2794f1fa95ce8e7d5d4d"
       },
       "candidate_runs": {
         "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w19/text-representatives-r1/generic_logits_random/review.json": {
           "status": "PASSED",
           "sha256": "ccccce1dc01f8c69008f5b27235fbfdbc63dd30612327c050f5ec6afef6e242d"
+        },
+        "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/windows/w20/text-representatives-r1/logits_random/review.json": {
+          "status": "PASSED",
+          "sha256": "16319f93e940e95799159d99816ca534e06319704284ec66f20f9b041840e12a"
         }
       }
     },
@@ -3385,9 +3824,10 @@
     }
   ],
   "task_counts": {
-    "代表项实测通过": 63,
+    "本组已铺开": 32,
     "CPU 通过": 5,
-    "已实现": 8
+    "已实现": 8,
+    "代表项实测通过": 31
   },
   "auto_freeze_allowed": false,
   "latest_switch_allowed": false,
@@ -3503,9 +3943,10 @@
   },
   "task_counts_by_kind": {
     "library": {
-      "代表项实测通过": 37,
+      "本组已铺开": 32,
       "CPU 通过": 3,
-      "已实现": 7
+      "已实现": 7,
+      "代表项实测通过": 5
     },
     "generic": {
       "代表项实测通过": 20
@@ -4005,5 +4446,11 @@
     "range": "2026-12-06 12:20–12:50 +08:00",
     "basis": "c20 eight finished11:02; c21 five+55daily, then c22 and packaging",
     "not_a_deadline": true
+  },
+  "daily_progress": {
+    "candidate": "c21",
+    "completed": 32,
+    "total": 55,
+    "failed": 0
   }
 }

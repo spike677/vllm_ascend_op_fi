@@ -1,0 +1,14 @@
+{
+  "source_file": "/vllm-workspace/vllm-ascend/vllm_ascend/attention/attention_v1.py",
+  "source_sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+  "backend_signature_includes": "attn_metadata",
+  "producer_layout": "TND",
+  "actual_q_tokens_expression": "attn_metadata.actual_seq_lengths_q[-1]",
+  "post_fia_operations": [
+    "view to token/head/dim",
+    "copy attn_output into separate output buffer"
+  ],
+  "fia_output_modified_in_place": false,
+  "row26_guard": "requires metadata.num_actual_tokens equals both FIA and residual row counts before writing",
+  "scope": "source review; A2 proof pending"
+}
