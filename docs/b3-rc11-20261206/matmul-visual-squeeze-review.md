@@ -6,7 +6,7 @@
 
 真实视觉请求已执行。每个 rank 的231个目标中，177个目标有trace，applied=consumed=restored=2114、trace failed=0；其余54个为27个视觉block的qkv/linear_fc1，query逐目标 applied=consumed=0、failed=4，第一失败 B3_REAL_QMM_PAIR_UNPROVEN。不能只看trace的 failed=0 就称整项通过。
 
-已安装 vllm-ascend 的 W8A8_DYNAMIC apply 在 pertoken_scale.dim()==2 时，对量化结果和scale分别 squeeze(dim=1)，再传入 QMM。产品 quant.py 的 same() 却要求形状和stride与squeeze之前相同，合法共享存储的视图也被拒绝。单独CPU进程使用已安装产品复现：[4,64]通过，[4,1,64]经框架相同squeeze后拒绝；不加载模型、不使用NPU、不修改服务。CPU回执见 matmul-visual-squeeze-cpu.json。
+已安装 vllm-ascend 的 W8A8_DYNAMIC apply 在 pertoken_scale.dim()==2 时，对量化结果和scale分别 squeeze(dim=1)，再传入 QMM。产品 quant.py 的 same() 却要求形状和stride与squeeze之前相同，合法共享存储的视图也被拒绝。单独CPU进程使用已安装产品复现：[4,64]通过，[4,1,64]经框架相同squeeze后拒绝；不加载模型、不使用NPU、不修改服务。CPU回执见 matmul-visual-squeeze-cpu.json；复现脚本为 experiments/b3_release_20261206/diagnose_visual_qmm_squeeze.py，脚本 SHA256 70a9a7eaad87e4bce10e7ba6b5249587fb33918959069c6b153b9867e347031e。
 
 原件：a18/executor-0-failed.json、pause-0-audit.json、acceptance-c23/matmul_accumulation_range/。定性审查 SHA bdd52a8d5cfdd7659108c94b456817005cf555916b9cb18cedd19532b43f6ca7；续跑决定 SHA e316a06cb14ce410cf36e5518084d8ff937b25198c42fc761c95e428f09e4d8c。
 
