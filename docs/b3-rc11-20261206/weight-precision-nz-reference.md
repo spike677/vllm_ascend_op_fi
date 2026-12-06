@@ -10,4 +10,8 @@ a11 的 q0 inject 在两个 rank 上写入前拒绝，错误为 B3_SEMANTIC_NORM
 
 最小修正只在 fault_injection/b3/weight_trace.py 的 generic.weight.precision 验收参考分支：把原权重转换为 ND 私有参考输入，再调用原 precision_reference。参数对象不改，日常 generic.transform、故障数学、尺度、名称、Native 和所有误差门限不改。新增两个 CPU 用例核对参考不修改参数，以及错误参考仍在写入前拒绝。
 
-full-c23-r2 保持 111 个清单文件，只有 weight_trace.py 和 test_weight_trace.py 相比 r1 改变；CPU 191/191 通过。源码清单为 0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c。构建完成不代表实机验收完成：接下来完成无设备独立安装、新身份日常逐位对照及全 65 项 L3。c22 截图基线和 LATEST 不动。
+full-c23-r2 保持 111 个清单文件，只有 weight_trace.py 和 test_weight_trace.py 相比 r1 改变；本地 CPU 与无设备独立安装均 191/191 通过。源码清单为 0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c。a06→a14 的全部 30 项日常对照已独立复核，基线、故障和恢复的完整 logits 及回答逐位相同，不使用 NaN 归一化。
+
+a15 的 weight.precision 实机验收已独立复核通过：8 个 owner，16 组 4/8-token 请求中 6 组回答变化；每个 rank 均 applied=consumed=restored=128、failed=0。所有恢复完整 logits 及回答与对应基线一致，审计归零，未再出现 NZ 参考拒绝。a15 整组 18 项和十类负例均复核通过，窗口已关闭并撤销隔离。
+
+独立审查回执 a15-registration-review.json 的 SHA 为 2d300c76a43e5b60c3557c457c1ecd4d8ff81fc2c075cd6db9c4476cd2f9c976；原件归档 SHA 为 23a8edaaa072e9f696d37758a56526a0ad2d05b2de00c46745f15f2a8d0112a4，内部 8026 个文件已逐一校验。其余 47 项继续在 a16–a18 执行，65 项全部完成前不生成正式登记或发行标签。c22 截图基线和 LATEST 不动。
