@@ -1,0 +1,34 @@
+--- a/fault_injection/b3/quant.py
++++ b/fault_injection/b3/quant.py
+@@ -11,6 +11,17 @@
+ def same(a,b):
+     return (isinstance(a,torch.Tensor) and isinstance(b,torch.Tensor) and a.device==b.device and
+             a.dtype==b.dtype and a.data_ptr()==b.data_ptr() and a.shape==b.shape and a.stride()==b.stride())
++
++
++def accumulation_pair(q,scale,pair):
++    original_q,original_scale=pair
++    if same(q,original_q) and same(scale,original_scale):return True
++    # Reviewed v0.26 W8A8 dynamic scheme only squeezes singleton axis 1.
++    if (original_q.ndim!=3 or original_scale.ndim!=2 or
++            original_q.shape[1]!=1 or original_scale.shape[1]!=1 or
++            tuple(original_q.shape[:-1])!=tuple(original_scale.shape)):
++        return False
++    return same(q,original_q.squeeze(1)) and same(scale,original_scale.squeeze(1))
+ 
+ 
+ def substitute(func,args,kwargs,changes):
+@@ -92,8 +103,11 @@
+             return q,scale
+         if name=='npu_quant_matmul':
+             with _disable_current_modes():
+-                if (self.pair is None or not same(values.get('x1'),self.pair[0]) or
+-                        not same(values.get('pertoken_scale'),self.pair[1])):
++                joined=(self.pair is not None and
++                        (accumulation_pair(values.get('x1'),values.get('pertoken_scale'),self.pair)
++                         if handler=='accumulation_range' else
++                         same(values.get('x1'),self.pair[0]) and same(values.get('pertoken_scale'),self.pair[1])))
++                if not joined:
+                     self.failed('B3_REAL_QMM_PAIR_UNPROVEN')
+                     return func(*args,**kwargs)
+                 ps=self.pair[1];changes={}

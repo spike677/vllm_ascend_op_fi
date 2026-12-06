@@ -1,0 +1,82 @@
+{
+  "status": "CPU_ROOT_CAUSE_REPRODUCED",
+  "product_changed": false,
+  "npu_used": false,
+  "product_file": "/usr/local/python3.12.13/lib/python3.12/site-packages/fault_injection/b3/quant.py",
+  "product_sha256": "5e2d654a78ce0fad285758c128b327f1c6f18e6399b5cb7bc3955b227fe0e46f",
+  "cases": [
+    {
+      "input_shape": [
+        4,
+        64
+      ],
+      "quant_shape": [
+        4,
+        64
+      ],
+      "scale_shape": [
+        4
+      ],
+      "qmm_quant_shape": [
+        4,
+        64
+      ],
+      "qmm_scale_shape": [
+        4
+      ],
+      "failure": null,
+      "calls": 1,
+      "counts": [
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "same_storage": true,
+      "proposed_exact_view": true
+    },
+    {
+      "input_shape": [
+        4,
+        1,
+        64
+      ],
+      "quant_shape": [
+        4,
+        1,
+        64
+      ],
+      "scale_shape": [
+        4,
+        1
+      ],
+      "qmm_quant_shape": [
+        4,
+        64
+      ],
+      "qmm_scale_shape": [
+        4
+      ],
+      "failure": "B3_REAL_QMM_PAIR_UNPROVEN",
+      "calls": 0,
+      "counts": [
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "same_storage": true,
+      "proposed_exact_view": true
+    }
+  ],
+  "proposed_predicate_checks": {
+    "exact_squeeze": true,
+    "copied_quant": false,
+    "copied_scale": false,
+    "wrong_stride": false,
+    "partial_rows": false,
+    "wrong_axis": false
+  }
+}
