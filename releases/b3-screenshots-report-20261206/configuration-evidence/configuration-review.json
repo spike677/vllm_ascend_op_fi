@@ -1,0 +1,922 @@
+{
+  "status": "PASSED",
+  "row1": {
+    "classification": "EFFECT_DEVIATION",
+    "changed": 4,
+    "requests": 16,
+    "field": "text_config.rope_parameters",
+    "recovery": "ORIGINAL_CONFIGURATION_RESTART"
+  },
+  "row8": {
+    "pcp2": {
+      "classification": "STARTUP_FAILURE",
+      "ready": false,
+      "exit_code": 1,
+      "error_lines": [
+        "INFO 12-06 09:40:44 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.",
+        "INFO 12-06 09:41:21 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.",
+        "(APIServer pid=1) pydantic_core._pydantic_core.ValidationError: 1 validation error for VllmConfig",
+        "(APIServer pid=1)   Value error, PCP (Prefill Context Parallelism) is not supported by vLLM Ascend. Please set --prefill-context-parallel-size to 1. Got prefill_context_parallel_size=2. [type=value_error, input_value=ArgsKwargs((), {'model_co... 'shutdown_timeout': 0}), input_type=ArgsKwargs]"
+      ]
+    },
+    "dcp2": {
+      "classification": "STARTUP_FAILURE",
+      "ready": false,
+      "exit_code": 1,
+      "error_lines": [
+        "INFO 12-06 09:42:12 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.",
+        "INFO 12-06 09:42:50 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.",
+        "(APIServer pid=1) pydantic_core._pydantic_core.ValidationError: 1 validation error for VllmConfig",
+        "(APIServer pid=1)   Assertion failed, tensor parallel size 2 must be greater than total num kv heads 4 when enable decode context parallel for GQA/MQA [type=assertion_error, input_value=ArgsKwargs((), {'model_co... 'shutdown_timeout': 0}), input_type=ArgsKwargs]"
+      ]
+    }
+  },
+  "restored_choices_exact": true,
+  "comparisons": {
+    "rope-fault": [
+      {
+        "request": "0-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "The sky looks blue"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "The sky looks blue"
+          ]
+        ]
+      },
+      {
+        "request": "0-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "The sky looks blue because sunlight scatters"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "The sky looks blue because sunlight scatters"
+          ]
+        ]
+      },
+      {
+        "request": "1-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "Le rapide renard"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "Le rapide renard"
+          ]
+        ]
+      },
+      {
+        "request": "1-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "Le rapide renard brun saute par"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "Le rapide renard brun saute par"
+          ]
+        ]
+      },
+      {
+        "request": "2-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "65"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "65"
+          ]
+        ]
+      },
+      {
+        "request": "2-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "65"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "65"
+          ]
+        ]
+      },
+      {
+        "request": "3-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ZEBRA-"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ZEBRA-"
+          ]
+        ]
+      },
+      {
+        "request": "3-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ZEBRA-7319"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ZEBRA-7319"
+          ]
+        ]
+      },
+      {
+        "request": "4-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "1776"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "1776"
+          ]
+        ]
+      },
+      {
+        "request": "4-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "1776"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "1776"
+          ]
+        ]
+      },
+      {
+        "request": "5-4.request.json",
+        "http": 200,
+        "choices_equal": false,
+        "text_changed": true,
+        "baseline_text": [
+          [
+            0,
+            "[4, "
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "4, 1"
+          ]
+        ]
+      },
+      {
+        "request": "5-8.request.json",
+        "http": 200,
+        "choices_equal": false,
+        "text_changed": true,
+        "baseline_text": [
+          [
+            0,
+            "[4, 17, "
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "4, 17, 2"
+          ]
+        ]
+      },
+      {
+        "request": "6-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "i, k,"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "i, k,"
+          ]
+        ]
+      },
+      {
+        "request": "6-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "i, k, m, o,"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "i, k, m, o,"
+          ]
+        ]
+      },
+      {
+        "request": "7-4.request.json",
+        "http": 200,
+        "choices_equal": false,
+        "text_changed": true,
+        "baseline_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "After the rain stopped"
+          ]
+        ]
+      },
+      {
+        "request": "7-8.request.json",
+        "http": 200,
+        "choices_equal": false,
+        "text_changed": true,
+        "baseline_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "After the rain stopped, the children **"
+          ]
+        ]
+      }
+    ],
+    "rope-restored": [
+      {
+        "request": "0-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "The sky looks blue"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "The sky looks blue"
+          ]
+        ]
+      },
+      {
+        "request": "0-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "The sky looks blue because sunlight scatters"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "The sky looks blue because sunlight scatters"
+          ]
+        ]
+      },
+      {
+        "request": "1-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "Le rapide renard"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "Le rapide renard"
+          ]
+        ]
+      },
+      {
+        "request": "1-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "Le rapide renard brun saute par"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "Le rapide renard brun saute par"
+          ]
+        ]
+      },
+      {
+        "request": "2-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "65"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "65"
+          ]
+        ]
+      },
+      {
+        "request": "2-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "65"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "65"
+          ]
+        ]
+      },
+      {
+        "request": "3-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ZEBRA-"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ZEBRA-"
+          ]
+        ]
+      },
+      {
+        "request": "3-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ZEBRA-7319"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ZEBRA-7319"
+          ]
+        ]
+      },
+      {
+        "request": "4-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "1776"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "1776"
+          ]
+        ]
+      },
+      {
+        "request": "4-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "1776"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "1776"
+          ]
+        ]
+      },
+      {
+        "request": "5-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "[4, "
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "[4, "
+          ]
+        ]
+      },
+      {
+        "request": "5-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "[4, 17, "
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "[4, 17, "
+          ]
+        ]
+      },
+      {
+        "request": "6-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "i, k,"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "i, k,"
+          ]
+        ]
+      },
+      {
+        "request": "6-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "i, k, m, o,"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "i, k, m, o,"
+          ]
+        ]
+      },
+      {
+        "request": "7-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ]
+      },
+      {
+        "request": "7-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ]
+      }
+    ],
+    "cp-restored": [
+      {
+        "request": "0-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "The sky looks blue"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "The sky looks blue"
+          ]
+        ]
+      },
+      {
+        "request": "0-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "The sky looks blue because sunlight scatters"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "The sky looks blue because sunlight scatters"
+          ]
+        ]
+      },
+      {
+        "request": "1-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "Le rapide renard"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "Le rapide renard"
+          ]
+        ]
+      },
+      {
+        "request": "1-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "Le rapide renard brun saute par"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "Le rapide renard brun saute par"
+          ]
+        ]
+      },
+      {
+        "request": "2-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "65"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "65"
+          ]
+        ]
+      },
+      {
+        "request": "2-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "65"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "65"
+          ]
+        ]
+      },
+      {
+        "request": "3-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ZEBRA-"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ZEBRA-"
+          ]
+        ]
+      },
+      {
+        "request": "3-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ZEBRA-7319"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ZEBRA-7319"
+          ]
+        ]
+      },
+      {
+        "request": "4-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "1776"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "1776"
+          ]
+        ]
+      },
+      {
+        "request": "4-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "1776"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "1776"
+          ]
+        ]
+      },
+      {
+        "request": "5-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "[4, "
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "[4, "
+          ]
+        ]
+      },
+      {
+        "request": "5-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "[4, 17, "
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "[4, 17, "
+          ]
+        ]
+      },
+      {
+        "request": "6-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "i, k,"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "i, k,"
+          ]
+        ]
+      },
+      {
+        "request": "6-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "i, k, m, o,"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "i, k, m, o,"
+          ]
+        ]
+      },
+      {
+        "request": "7-4.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ]
+      },
+      {
+        "request": "7-8.request.json",
+        "http": 200,
+        "choices_equal": true,
+        "text_changed": false,
+        "baseline_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ],
+        "actual_text": [
+          [
+            0,
+            "ran outside to play"
+          ]
+        ]
+      }
+    ]
+  },
+  "product_modified": false,
+  "qualification_granted": false,
+  "source_manifest_sha256": "72c1ace85d02c1f0ca25a9683b77d6e98fa925ff3e7cef0182a9cdab6b26f458",
+  "original_config_sha256": "191e0af232104ed8b65258cf3fb2b842e288008baca7633c11b82a1ac7203aab",
+  "isolation_removed": true,
+  "originals_manifest_sha256": "f982772b5e9bf71c3cd15b8dcf9a79f692df158ffb469461b7201e099ad7e9db",
+  "archive": {
+    "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/configuration-20261206/w01-originals.tar.gz",
+    "sha256": "9bcad5c702258dc85a887a58d98802dffce8ea8a41d61885cf19a384028cf488",
+    "bytes": 238940
+  },
+  "next_window": {
+    "root": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a01",
+    "pid": 2825646
+  }
+}
