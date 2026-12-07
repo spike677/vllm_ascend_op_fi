@@ -1,6 +1,6 @@
 # 按固定层分组的契约缺口与拦截能力
 
-ca28 原件独立复核通过并已关闭：A2 故障与恢复通过 40/65，上一完整部署允许 40/65、绑定 17/38；ca31 采样窗口启动中，当前允许数等待 live 回执。黄区 eager 已确认，入口存在不等于绑定通过。
+ca31 原件独立复核通过并已关闭：A2 故障与恢复通过 41/65，上一完整部署允许 41/65、绑定 18/38；ca32 通信窗口启动中，当前允许数等待 live 回执。黄区 eager 已确认，入口存在不等于绑定通过。
 
 ## module
 
@@ -34,7 +34,7 @@ ca28 原件独立复核通过并已关闭：A2 故障与恢复通过 40/65，上
 |C15|原 fused RoPE 输入、恒等旋转参考、真实位置/缓存|C16 使用该参考形成真实新 K；原 rotary 消费另证|UNKNOWN|仅私有参考生命周期，无原 cache 写入|
 |C18|FIA 完整 schema、cache 指针/shape、block table、有效长度|原 FIA 算子完成，不用 wrapper 进入当消费|UNKNOWN|读取完成后交 C20 或 C27 的对应恢复协议|
 |C19|PA 完整 schema、cache 与 block table、真实长度|原 PA/splitfuse；不可给只支持 FIA 的 row41 代签|UNKNOWN|读取完成后 C20 恢复；新 reader 要独立审定|
-|C22|实际 probs 与独立生成的 q、流依赖、有效行|同一次随机采样 division|UNKNOWN|只释放私有 q，保留原 RNG 状态|
+|C22|实际 probs 与独立生成的 q、流依赖、有效行|同一次随机采样 division|A2_BOUND_IN_CA31|只释放私有 q，保留原 RNG 状态|
 |C29|真实 attention metadata actual_tokens、同层/site/frame/request FIA|C30 只消费同层/同一步捕获；不取末行代替全部行|UNKNOWN|只读捕获，结束释放私有引用|
 
 ## native

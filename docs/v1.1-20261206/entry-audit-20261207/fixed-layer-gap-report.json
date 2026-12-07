@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-07T23:56:15.825616+08:00",
-  "evidence_window": "ca28-rope-w22",
+  "updated_at": "2026-12-08T00:11:23.069542+08:00",
+  "evidence_window": "ca31-sampling-w23",
   "window_closed": true,
-  "a2_fault_recovery_passed": 40,
-  "last_completed_deployment_open_names": 40,
-  "current_window": "ca31-sampling-w23",
+  "a2_fault_recovery_passed": 41,
+  "last_completed_deployment_open_names": 41,
+  "current_window": "ca32-collective-w24",
   "current_open_names": null,
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
@@ -86,7 +86,7 @@
     },
     "dispatch": {
       "total": 15,
-      "bound": 6,
+      "bound": 7,
       "contracts": [
         {
           "contract_id": "C02",
@@ -181,10 +181,10 @@
         },
         {
           "contract_id": "C22",
-          "status": "UNKNOWN",
+          "status": "A2_BOUND_IN_CA31",
           "input": "实际 probs 与独立生成的 q、流依赖、有效行",
           "consumer": "同一次随机采样 division",
-          "gap": "只释放私有 q，保留原 RNG 状态"
+          "gap": "实际随机采样、真实stream依赖和原噪声不变已证明；不推及其他采样器"
         },
         {
           "contract_id": "C29",

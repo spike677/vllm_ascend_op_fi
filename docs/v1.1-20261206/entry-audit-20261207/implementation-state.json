@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T00:08:22.375609+08:00",
-  "status": "CA28_ROPE_PASSED_CA31_SAMPLING_RUNNING",
+  "updated_at": "2026-12-08T00:11:23.069542+08:00",
+  "status": "CA31_SAMPLING_PASSED_CA32_COLLECTIVE_STARTING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -25,7 +25,7 @@
       "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "ROPE_COMPLETE_SAMPLING_RUNNING",
+      "status": "SAMPLING_COMPLETE_COLLECTIVE_RUNNING",
       "first_group_names": 13,
       "cpu_tests": 410,
       "cpu_passed": 407,
@@ -185,10 +185,20 @@
       },
       "collective_preparation": {
         "candidate": "ca32",
-        "status": "CPU_NO_DEVICE_PREFLIGHT_PASSED_A2_PENDING",
+        "status": "A2_RUNNING",
         "cpu_passed": 492,
         "no_device_passed": 495,
         "plan": "collective-contract-preparation.md"
+      },
+      "sampling_group": {
+        "candidate": "ca31",
+        "contracts": [
+          "C22"
+        ],
+        "status": "INDEPENDENT_REVIEW_PASSED",
+        "review": "ca31-sampling-independent-review.json",
+        "seconds": 811.8774169581011,
+        "raw_archive_sha256": "f922fb3e3f6523203deb3886455d8a3b86ca732470415f5d0581ac161d0b5e02"
       }
     },
     "C": {
@@ -742,14 +752,14 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 40,
+    "a2_fault_and_recovery_passed": 41,
     "total_public_names": 65,
-    "last_completed_deployment_open_names": 40,
-    "last_completed_deployment_bound_contracts": 17,
-    "current_deployment": "ca31-sampling-w23",
-    "current_deployment_open_names": 41,
+    "last_completed_deployment_open_names": 41,
+    "last_completed_deployment_bound_contracts": 18,
+    "current_deployment": "ca32-collective-w24",
+    "current_deployment_open_names": null,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 18
+    "current_deployment_bound_contracts": null
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -769,10 +779,8 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca31-sampling-w23",
-    "status": "ITEM_RUNNING_BASELINE",
-    "controller_pid": 1083371,
-    "started_at": "2026-12-07T23:56:17+08:00",
+    "window": "ca32-collective-w24",
+    "status": "STARTING",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS"
   }
