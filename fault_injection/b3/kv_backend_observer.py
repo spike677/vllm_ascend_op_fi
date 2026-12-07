@@ -136,6 +136,8 @@ class BackendCalls:
             entry['context'].close();self.pending.pop(id(frame));self.order.pop();o.active_boundaries.pop()
 
     def profile(self,frame,event,arg):
+        extra=getattr(self.o,'native_tail',None)
+        if extra is not None:extra.profile(frame,event,arg)
         if self.o.pre_rope is not None:self.o.pre_rope.profile(frame,event,arg)
         if self.o.misdirect is not None:self.o.misdirect.profile(frame,event,arg)
         entries=self.codes.get(frame.f_code)
@@ -160,6 +162,8 @@ class BackendCalls:
             for key in reversed(self.order):self.pending[key]['context'].close()
             self.pending.clear();self.order.clear();self.o.active_boundaries.clear()
             if self.o.pre_rope is not None:self.o.pre_rope.close_frame()
+            extra=getattr(self.o,'native_tail',None)
+            if extra is not None:extra.close()
 
 
 class KVBackendObserver(ReadonlyObserver):
@@ -187,6 +191,8 @@ class KVBackendObserver(ReadonlyObserver):
                     event.update(self.option_stack[-1]['metadata']);self.option_stack[-1]['observed']+=1
                 else:self.capture_error('KV_BACKEND_OPTIONS_MISSING')
         super().append(event)
+        extra=getattr(self,'native_tail',None)
+        if extra is not None:extra.on_event(event)
 
     @contextlib.contextmanager
     def scope(self,boundary,args,kwargs):

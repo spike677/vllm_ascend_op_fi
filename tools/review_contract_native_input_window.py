@@ -4,7 +4,7 @@ import sys
 from tools.review_contract_module_window import read,sha,audit,checked_hashes
 
 NAMES=('projection.input_buffer_swap',)
-C22_MANIFESTS={'a06':'6bf19fabcdbff0cbd33787ed6ad5708672c26de02968b00e9f79dd0ab8679907'}
+C22_MANIFESTS={'a19':'5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d'}
 
 def capture(root,label):
     from fault_injection.b3.native_input_join import review

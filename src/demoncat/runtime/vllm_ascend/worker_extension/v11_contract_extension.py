@@ -180,6 +180,34 @@ class V11ContractExtension(B3Extension):
                 return dict(ok=True,rank=runtime.rank,value=value)
             except Exception as error:
                 return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
+        if action in ('native_tail_contract_start','native_tail_contract_stop','native_tail_contract_page','native_tail_contract_bind','native_tail_contract_review'):
+            runtime=self._b3_runtime()
+            try:
+                from fault_injection.b3.native_tail_contracts import NativeTailContracts
+                from fault_injection.b3.native_tail_binding import bind
+                from fault_injection.b3.native_tail_join import review
+                if not hasattr(runtime,'native_tail_contracts'):
+                    runtime.native_tail_contracts=NativeTailContracts(runtime)
+                p=runtime.native_tail_contracts
+                if action=='native_tail_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('NATIVE41_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='native_tail_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('NATIVE41_PAGE_ONLY')
+                    value=p.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('NATIVE41_NO_EXTERNAL_PROOFS')
+                    if action=='native_tail_contract_stop':
+                        p.stop();value=p.summary()
+                    elif action=='native_tail_contract_review':
+                        try:
+                            proof=review(p.last_report,runtime.kv_release_contracts.last_report)
+                            value=dict(status='OBSERVED',sha256=proof['sha256'],calls=len(proof['native_proofs']))
+                        except ValueError as error:value=dict(status='UNKNOWN',reason=str(error))
+                    else:value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('native_input_contract_start','native_input_contract_stop','native_input_contract_page','native_input_contract_bind'):
             runtime=self._b3_runtime()
             try:

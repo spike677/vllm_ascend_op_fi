@@ -61,6 +61,8 @@ collective alone. A missing peer or exchange failure never permits a write.
         native_row26_check_bound(runtime)
         from .native_input_contracts import check_bound as native_input_check_bound
         native_input_check_bound(runtime)
+        from .native_tail_binding import check_bound as native_tail_check_bound
+        native_tail_check_bound(runtime)
         from .kv_release_contracts import check_bound as release_check_bound
         release_check_bound(runtime)
         from .attention_binding import check_bound as attention_check_bound
@@ -163,6 +165,11 @@ def catalogue(runtime):
     from .native_input_contracts import check_bound as native_input_check_bound
     try:
         native_input_check_bound(runtime)
+    except Exception:
+        pass
+    from .native_tail_binding import check_bound as native_tail_check_bound
+    try:
+        native_tail_check_bound(runtime)
     except Exception:
         pass
     from .kv_release_contracts import check_bound as release_check_bound

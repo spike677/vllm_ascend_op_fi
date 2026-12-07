@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T22:17:45.124988+00:00",
-  "status": "CA55_NATIVE_HCCL_RUNNING",
+  "updated_at": "2026-12-07T22:33:39.179156+00:00",
+  "status": "CA59_NATIVE_INPUT_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -979,6 +979,36 @@
       "source": "execute_model entry InputBatch stale; actual attention compute already populated",
       "audit_zero": true,
       "archive_sha256": "34eb437bde02e2a26adc7a618f2529c89a268ffa02a74f98584f602e850c88f2"
+    },
+    {
+      "window": "ca57-native-row26-w48",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "controller_pid": 2349869,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "ce9af91effa91fe7e0ad86172860e2119d401fc24912c00c24537d6301e9e4ff",
+      "repair_number": 1,
+      "bound_contracts": 8,
+      "open_names": 1,
+      "phase": "baseline",
+      "seconds": 690.4509182772599,
+      "review": "ca57-native-row26-independent-review.json",
+      "archive_sha256": "74b517f249c3f1434ea22c4c9d22b16af771197622119100a3626e09d86e3b32"
+    },
+    {
+      "window": "ca58-native-input-w49",
+      "status": "PRECHECK_ORIGINAL_PATH_FAILED",
+      "closed": true,
+      "controller_pid": 2405863,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "0d8ec1c38aad8a5f9c1fa4a586393549060d36ef7349bc6b6df81079da9f5805",
+      "bound_contracts": 0,
+      "open_names": 0,
+      "fault_enabled": false,
+      "server_started": false,
+      "reason": "c22 row20 original lives in a19; executor selected a06"
     }
   ],
   "readonly_kit": {
@@ -1009,14 +1039,14 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 58,
+    "a2_fault_and_recovery_passed": 59,
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
-    "last_completed_deployment_bound_contracts": 5,
-    "current_deployment": "ca57-native-row26-w48",
-    "current_deployment_open_names": 1,
+    "last_completed_deployment_bound_contracts": 8,
+    "current_deployment": "ca59-native-input-w50",
+    "current_deployment_open_names": 0,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 8
+    "current_deployment_bound_contracts": 0
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -1036,27 +1066,24 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca57-native-row26-w48",
-    "status": "ITEM_RUNNING",
+    "window": "ca59-native-input-w50",
+    "status": "STARTING",
     "closed": false,
-    "controller_pid": 2349869,
+    "controller_pid": 2422248,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "ce9af91effa91fe7e0ad86172860e2119d401fc24912c00c24537d6301e9e4ff",
-    "repair_number": 1,
-    "bound_contracts": 8,
-    "open_names": 1,
-    "phase": "baseline"
+    "source_manifest_sha256": "db4f8519bac68f9ee8cf01d309e2fc6e3336bc8d874addad71a369c93b2c5ff6",
+    "bound_contracts": 0,
+    "open_names": 0,
+    "tool_repair": 1
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
   "next_candidate": {
-    "candidate": "ca58",
-    "status": "NO_DEVICE_PASSED_WAITING_CA57",
-    "cpu_tests": 646,
-    "no_device_tests": 646,
-    "scope": "Native input C04/C05/C26/C27/C28",
-    "source_manifest_sha256": "0d8ec1c38aad8a5f9c1fa4a586393549060d36ef7349bc6b6df81079da9f5805"
+    "candidate": "ca60",
+    "status": "CPU_PASSED_NO_DEVICE_PENDING",
+    "cpu_tests": 654,
+    "skipped_to_image": 3
   }
 }

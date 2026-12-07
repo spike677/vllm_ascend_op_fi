@@ -29,6 +29,12 @@ def native():
             regions[handle]=(address,size,ctypes.string_at(address,size));args[-1]._obj.value=handle
         elif name=='dcat_pw_copy_region_v2':
             dst,src=regions[args[0]],regions[args[1]];ctypes.memmove(dst[0],src[0],dst[1]);args[-1]._obj.value=dst[1]//2
+        elif name=='dcat_pw_apply':
+            assert args[3]==5
+            address,size,_=regions[args[0]]
+            for i in args[4]:
+                assert 0<=i<size//2;ctypes.memset(address+i*2,0,2)
+            args[-1]._obj.value=args[5]
         elif name=='dcat_pw_restore':
             address,size,saved=regions[args[0]];ctypes.memmove(address,saved,size)
         elif name=='dcat_pw_release':del regions[args[0]]

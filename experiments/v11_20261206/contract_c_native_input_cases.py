@@ -8,9 +8,9 @@ NAMES=('projection.input_buffer_swap',)
 A19=set(NAMES)
 def originals():
     from contract_b_quant_cases import originals as load_originals
-    result=load_originals(NAMES,set())
-    assert load(w.BASE/'rc1-acceptance-20261206/a06/SHA256SUMS.json')
-    assert sha(w.BASE/'rc1-acceptance-20261206/a06/SHA256SUMS.json')=='6bf19fabcdbff0cbd33787ed6ad5708672c26de02968b00e9f79dd0ab8679907'
+    result=load_originals(NAMES,A19)
+    assert load(w.BASE/'rc1-acceptance-20261206/a19/SHA256SUMS.json')
+    assert sha(w.BASE/'rc1-acceptance-20261206/a19/SHA256SUMS.json')=='5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d'
     return result
 
 

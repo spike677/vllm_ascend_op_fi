@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-07T22:17:45.124988+00:00",
-  "cumulative_fault_recovery": 58,
+  "updated_at": "2026-12-07T22:33:39.179156+00:00",
+  "cumulative_fault_recovery": 59,
   "total_public_names": 65,
-  "current_window": "ca57-native-row26-w48",
-  "current_open_names": 1,
+  "current_window": "ca59-native-input-w50",
+  "current_open_names": 0,
   "last_completed_deployment_open_names": 1,
   "rows": [
     {
@@ -1260,9 +1260,34 @@
         "C37",
         "C38"
       ],
-      "status": "PENDING",
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
       "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven"
+      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "evidence": "ca57-native-row26-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 1536,
+            "consumed": 1536,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 1536,
+            "consumed": 1536,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.7912481278181076,
+        "clean_seconds": 0.32277351524680853
+      }
     },
     {
       "public_name": "attention.denominator_proxy",

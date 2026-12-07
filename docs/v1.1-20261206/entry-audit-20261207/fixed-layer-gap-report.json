@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-07T22:17:45.124988+00:00",
-  "evidence_window": "ca55-native-hccl-w46",
+  "updated_at": "2026-12-07T22:33:39.179156+00:00",
+  "evidence_window": "ca57-native-row26-w48",
   "window_closed": true,
-  "a2_fault_recovery_passed": 58,
+  "a2_fault_recovery_passed": 59,
   "last_completed_deployment_open_names": 1,
-  "current_window": "ca57-native-row26-w48",
-  "current_open_names": 1,
+  "current_window": "ca59-native-input-w50",
+  "current_open_names": 0,
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
     "module": {
@@ -189,10 +189,10 @@
         },
         {
           "contract_id": "C29",
-          "status": "UNKNOWN",
+          "status": "A2_FAULT_RECOVERY_PASSED_CA57",
           "input": "真实 attention metadata actual_tokens、同层/site/frame/request FIA",
           "consumer": "C30 只消费同层/同一步捕获；不取末行代替全部行",
-          "gap": "只读捕获，结束释放私有引用"
+          "gap": "第26行实际整块Native写入、真实norm消费、逐字节恢复及双rank零审计通过；其他Native路径需单独关联"
         }
       ]
     },
@@ -209,17 +209,17 @@
         },
         {
           "contract_id": "C26",
-          "status": "UNKNOWN",
+          "status": "A2_FAULT_RECOVERY_PASSED_CA57",
           "input": "连续 Tensor/Storage、owner/gen/thread/stream/version、预算",
           "consumer": "C28/C30/C31 对应真实 reader",
-          "gap": "必须交 C27 完成恢复；每块≤1MiB，≤256 leases，总≤64MiB"
+          "gap": "第26行实际整块Native写入、真实norm消费、逐字节恢复及双rank零审计通过；其他Native路径需单独关联"
         },
         {
           "contract_id": "C27",
-          "status": "UNKNOWN",
+          "status": "A2_FAULT_RECOVERY_PASSED_CA57",
           "input": "C26 lease、实际 reader 完成 event、版本/代际",
           "consumer": "原 storage 的后继合法业务读取",
-          "gap": "失败不覆盖合法新写，不重放算子，不释放未证实安全的状态"
+          "gap": "第26行实际整块Native写入、真实norm消费、逐字节恢复及双rank零审计通过；其他Native路径需单独关联"
         },
         {
           "contract_id": "C28",
@@ -230,10 +230,10 @@
         },
         {
           "contract_id": "C30",
-          "status": "UNKNOWN",
+          "status": "A2_FAULT_RECOVERY_PASSED_CA57",
           "input": "同层 FIA [T,3072]、连续 BF16 residual [T,5120]、T≤3276",
           "consumer": "真实 add-rms-norm residual 参数读取，返回不得 alias 该旧区域",
-          "gap": "C26+C27；原 residual 逐位恢复，各 rank logits 一致"
+          "gap": "第26行实际整块Native写入、真实norm消费、逐字节恢复及双rank零审计通过；其他Native路径需单独关联"
         },
         {
           "contract_id": "C31",

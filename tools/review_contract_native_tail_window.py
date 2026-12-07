@@ -1,0 +1,101 @@
+"""Rebuild actual Native row26 source/lease/consumer checks from sealed raw replies with pinned candidate code."""
+import pathlib
+import sys
+from tools.review_contract_module_window import read,sha,audit,checked_hashes
+
+NAMES=('kv.tail_corruption',)
+C22_MANIFESTS={'a19':'5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d'}
+
+def capture(root,label):
+    from tools.review_contract_kv_survey import reconstruct
+    from fault_injection.b3.native_tail_join import review
+    from fault_injection.b3.kv_head_contract import all_rank_heads
+    reports=reconstruct(root,label+'-native_tail-summary.json',label+'-native_tail-page-')
+    releases=reconstruct(root,label+'-kv_release-summary.json',label+'-kv_release-page-')
+    proofs=[review(r,l) for r,l in zip(reports,releases)]
+    assert sorted(r['rank'] for r in reports)==[0,1]
+    assert proofs[0]['io']['engine_proof_sha256']==proofs[1]['io']['engine_proof_sha256']
+    for site in proofs[0]['heads']:all_rank_heads(tuple(reports[0]['members']),[p['heads'][site] for p in proofs])
+    return [dict(rank=r['rank'],calls=len(p['native_proofs']),report_sha256=r['sha256'],counts=r['counts']) for r,p in zip(reports,proofs)]
+
+
+def raw_case(folder,index):
+    from dcatpfi_tools.b3_inject_proof import output_fingerprint
+    from experiments.v11_20261206.contract_b_quant_cases import flatten_output
+    request=read(folder/(str(index)+'.request.json'));response=read(folder/(str(index)+'.response.json'))
+    evidence=read(folder/(str(index)+'.evidence.json'))
+    count=len(request['prompt']) if isinstance(request['prompt'],list) else 1
+    actual=output_fingerprint(response,evidence,(0,1),request_id='cmpl-'+request['request_id'],expected_choices=count)['result']
+    flattened=flatten_output(actual)
+    for row in flattened:checked_hashes(row['hashes'])
+    return flattened
+
+def review(root):
+    from experiments.v11_20261206.contract_b_quant_cases import flatten_output
+    state=read(root/'state.json');assert state['status']=='PASSED' and state['window_closed'] and not state['fault_active']
+    manifest=read(root/'SHA256SUMS.json')
+    for name,value in manifest.items():
+        path=root/name;assert path.resolve().is_relative_to(root.resolve());assert sha(path)==value,'RAW_SHA:'+name
+    originals=read(root/'c22-originals.json');assert set(originals)==set(state['completed'])==set(NAMES)
+    old_manifests=read(root/'c22-original-manifests-review.json')
+    assert {k:v['sha256'] for k,v in old_manifests.items()}==C22_MANIFESTS
+    catalogue=read(root/'catalogue-after-binding.json');assert sorted(r['rank'] for r in catalogue['ranks'])==[0,1]
+    distributions=[]
+    for row in catalogue['ranks']:
+        assert row['ok'];shared=row['value']['shared_contracts']
+        assert shared['bound_contracts']==10
+        assert {n for n,v in shared['public_names'].items() if v['allowed']}==set(NAMES)
+        distributions.append(shared['name_states'])
+    assert distributions[0]==distributions[1]
+    native_bind=read(root/'kv-bind.json');assert native_bind['exit_code']==0
+    assert sorted(r['rank'] for r in native_bind['ranks'])==[0,1]
+    for row in native_bind['ranks']:
+        assert row['ok'] and set(row['value']['contracts'])=={'C17','C18','C26','C27','C31'}
+        assert row['value']['qualification_granted'] is False
+    capture_proofs={'baseline':capture(root,'kv-baseline')};results={}
+    for name in NAMES:
+        folder=root/'items'/name.replace('.','_');original=originals[name];count=len(original['requests']);receipts={}
+        for verb in ('show','inject','query','clean'):
+            packet=read(folder/(verb+'.json'));assert packet['returncode']==packet['response']['exit_code']==0
+            receipts[verb]=packet['response']
+        baseline=[row for i in range(count) for row in raw_case(folder/'baseline',i)]
+        verification=receipts['inject']['verification'];assert verification['status']=='HIT_AND_CONSUMER_PROVEN'
+        fault=flatten_output(verification['fault']['output'])+[row for i in range(1,count) for row in raw_case(folder/'fault',i)]
+        restored=[row for i in range(count) for row in raw_case(folder/'restored',i)]
+        assert len(baseline)==len(fault)==len(restored)==16
+        assert baseline==restored and any(a!=b for a,b in zip(baseline,fault)),'RECOVERY_OR_EFFECT:'+name
+        for stage,rows in (('baseline',baseline),('fault',fault),('restored',restored)):
+            assert rows==original['stages'][stage],'C22_DIFFER:'+name+':'+stage
+            for row in rows:checked_hashes(row['hashes'])
+        counts=[]
+        query=receipts['query']['ranks'];assert sorted(r['rank'] for r in query)==[0,1]
+        for row in query:
+            assert row['ok'] and not row['value']['failure'];targets=row['value']['targets'];assert targets
+            assert all(t['applied']==t['consumed']>0 and t['failed']==0 for t in targets)
+            counts.append(dict(rank=row['rank'],targets=len(targets),applied=sum(t['applied'] for t in targets),
+                consumed=sum(t['consumed'] for t in targets),failed=0))
+        audit(read(folder/'audit.json'));capture_proofs[name]=capture(root,name.replace('.','_')+'-fault')
+        results[name]=dict(status='PASSED',cases=16,counts=counts,full_logits_equal_to_c22=True,
+            baseline_restored_equal=True,inject_seconds=read(folder/'inject.json')['seconds'],clean_seconds=read(folder/'clean.json')['seconds'])
+    audit(read(root/'audit-final.json'))
+    return dict(status='PASSED',source_manifest_sha256=state['source_manifest_sha256'],raw_manifest_sha256=sha(root/'SHA256SUMS.json'),
+        bindings='10/38',open_names='1/65',name_states=distributions[0],results=results,capture_proofs=capture_proofs,
+        native_scope='ACTUAL_NEW_V_TAIL_NATIVE_FIA_CONSUMER_RESTORE',qualification_granted=False,seconds=state['elapsed_seconds'])
+
+if __name__=='__main__':
+    import json
+    root=pathlib.Path(sys.argv[1]);source=pathlib.Path(sys.argv[3]).resolve();manifest=pathlib.Path(sys.argv[4])
+    assert sha(manifest)==read(root/'state.json')['source_manifest_sha256']
+    for name,value in read(manifest).items():assert sha(source/name)==value,'SOURCE_DRIFT:'+name
+    sys.path[:0]=[str(source),str(source/'experiments/v11_20261206')]
+    import fault_injection
+    baseline=pathlib.Path(sys.argv[5]).resolve()
+    assert sha(baseline)=='bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8','BASELINE_WHEEL_CHANGED'
+    fault_injection.__path__=[str(source/'fault_injection'),str(baseline)+'/fault_injection']
+    import dcatpfi_tools
+    dcatpfi_tools.__path__=[str(source/'dcatpfi_tools')]
+    import experiments
+    experiments.__path__=[str(source/'experiments')]
+    result=review(root)
+    pathlib.Path(sys.argv[2]).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    print(json.dumps({k:v for k,v in result.items() if k not in ('results','capture_proofs')}))
