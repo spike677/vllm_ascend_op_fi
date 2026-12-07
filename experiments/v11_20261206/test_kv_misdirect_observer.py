@@ -8,6 +8,17 @@ import test_kv_backend_observer as backend_fixture
 
 
 class KVMisdirectObserverTests(unittest.TestCase):
+    def test_device_snapshot_is_transferred_before_host_hashing(self):
+        from fault_injection.b3.kv_misdirect_observer import digest
+        from fault_injection.b3.sampling_contract_observer import digest as host_digest
+        calls=[];value=torch.tensor([1.,2.],dtype=torch.bfloat16)
+        class DeviceOnly:
+            def detach(self):calls.append('detach');return self
+            def cpu(self):calls.append('cpu');return value.clone()
+            def contiguous(self):raise AssertionError('device bytes passed to numpy')
+        self.assertEqual(digest(DeviceOnly()),host_digest(value))
+        self.assertEqual(calls,['detach','cpu'])
+
     def test_baseline_reads_actual_postwrite_without_mutation(self):
         backend,o,args=backend_fixture.KVBackendObserverTests().fixture();r=o.calls.runtime
         o.configure(r,[('layer.3',backend,'writer',backend.writer)],o.schemas,misdirect_baseline=True)

@@ -2,8 +2,14 @@
 import copy
 from torch.utils._python_dispatch import _disable_current_modes
 from .foundation_binding import require
-from .sampling_contract_observer import digest
+from .sampling_contract_observer import digest as host_digest
 from .kv_misdirect_fragment import destination,postwrite
+
+
+def digest(value):
+    # The common digest consumes host bytes. Capture is observational: transfer
+    # a detached snapshot, never call numpy() on a device tensor directly.
+    with _disable_current_modes():return host_digest(value.detach().cpu())
 
 
 def baseline_start(mapping,caches):
