@@ -1,25 +1,25 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T11:08:38.477102+08:00。当前窗口：v1.1 q04 READY；完成0项，失败0项。
+更新时间：2026-12-07T11:35:35.678522+08:00。当前窗口：v1.1 q04 WINDOW_CLOSED；完成17项，失败0项。
 
 |任务|状态|依据|
 |---|---|---|
 |C01 库行1 RoPE配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |C08 库行8 PCP/DCP配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |L3 rc1 65公开名 / 67内部配方登记|r2 独立审查64通过、1失败；登记0；待范围确认|c23-r2-close-summary.json|
-|V01 StackAdapter|QWEN_READONLY_A2_PASSED_DAILY_PENDING|v11-s01-closed.json|
-|V02 只读普查|QWEN_READONLY_A2_PASSED_DAILY_PENDING|v11-s01-closed.json|
-|V03 Qwen角色层与65/67等价|QWEN_READONLY_A2_PASSED_DAILY_PENDING|v11-s01-closed.json|
+|V01 StackAdapter|QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER|v11-q04-closed.json|
+|V02 只读普查|QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER|v11-q04-closed.json|
+|V03 Qwen角色层与65/67等价|QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER|v11-q04-closed.json|
 |V04 V2-Lite 18/22/39|POSTPONED_BY_OWNER_M_BATCH_FIRST|no-device-v11-a04.json|
 |V06_STATIC V4静态草稿|T0_T7_AND_CORRECTION_REVIEWED|v4-feature-profile-draft.md|
 |V4_ONSITE 第三批V4/0.30现场注入|WAIT_EVIDENCE||
 |V07_BUILD 公开A3 CANN9.2.1无设备Native构建|NO_DEVICE_BUILD_PASSED_YELLOW_A3_PENDING|native030/build.json|
-|M1 逐能力四态准入|CODE_AND_CPU_INTEGRATION_IN_PROGRESS|m-implementation-state.json|
-|M2 inject命中与消费门槛|CODE_AND_CPU_PASSED_A2_PENDING|m-implementation-state.json|
-|M3 list/show环境状态|CODE_AND_CPU_PASSED_A2_PENDING|m-implementation-state.json|
-|M4 0.30实际入口适配|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
-|M5 Native环境组合包|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
-|M6 环境预检与说明|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
+|M1 逐能力四态准入|A2_CANDIDATE_RUNNING|m-implementation-state.json|
+|M2 inject命中与消费门槛|A2_REPRESENTATIVES_RUNNING|m-implementation-state.json|
+|M3 list/show环境状态|A2_DISPLAY_PROBE_PENDING|m-implementation-state.json|
+|M4 0.30实际入口适配|PENDING|m-implementation-state.json|
+|M5 Native环境组合包|NO_DEVICE_BUNDLE_VERIFIED_YELLOW_NPU_PENDING|m-implementation-state.json|
+|M6 环境预检与说明|PENDING|m-implementation-state.json|
 |M7 export-cfe正式ELF模板|PENDING_YELLOW_Y1_RULES|m-implementation-state.json|
 |M8 dcat_compat正式ELF规则|PENDING_YELLOW_Y1_RULES|m-implementation-state.json|
 
@@ -71,3 +71,7 @@ r2 L3 独立复核：64/65；正式登记0；日常逐位对照30/30；不发布
 2026-12-07T02:57:58.718655+00:00：M批次独立分支实现中；rc1冻结、取消rc1.1。M7/M8等待Y1字符规则、$x$/#x#取值与缺值行为、退出码原文，预期转换不作为已验证事实。rc1既有证据保留，不再按旧计划发布rc1.1；当前q03/q04继续。
 
 2026-12-07T03:00:32.850939+00:00：v1.1 q03 已关闭并完成独立审查、原件归档和本地逐字节校验。状态 V11_DEVELOPMENT_PARTIAL_REVIEW_FAILED_ITEM_PRESERVED；失败项 matmul.accumulation_range；开发证据，不登记资格。
+
+2026-12-07T03:36:38.713828+00:00：v1.1 q04 已关闭并完成独立审查、原件归档和本地逐字节校验。状态 V11_DEVELOPMENT_WINDOW_REVIEW_PASSED；失败项 无；开发证据，不登记资格。
+
+2026-12-07：q01–q04均已封存。a04功能64通过、1项既有第39行失败；64个功能通过项中63项与c23完整输出逐位一致，alias一项故障输出不同（基线和恢复一致）；第39行只单列输出对照一致，不计功能通过。m03已启动A2代表项窗口。正式登记0，rc1.1取消，不打标签、不切LATEST。

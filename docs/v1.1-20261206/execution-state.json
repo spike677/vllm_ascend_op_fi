@@ -1,42 +1,27 @@
 {
-  "updated_at": "2026-12-07T11:08:38.477102+08:00",
+  "updated_at": "2026-12-07T03:37:48.911978+00:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "v11-a2-20261206/q04",
+    "name": "m-a2-20261207/m02",
+    "candidate": "m03",
     "cards": [
       2,
       5
     ],
-    "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
     "live": {
-      "window": "q04",
-      "phase": "READY",
-      "heartbeat": "2026-12-07T03:09:16.793261+00:00",
-      "current": {
-        "phase": "RUNNING",
-        "item": "kv.random",
-        "question": null,
-        "step": "5-8",
-        "active": false,
-        "reason": null
-      },
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-07T03:38:29.384977+00:00",
+      "elapsed_seconds": 44.35662770271301,
+      "current": {},
       "completed": [],
       "failed": {},
-      "elapsed_seconds": 479.0825207233429,
-      "readonly_proven": null,
-      "cleanup": null,
-      "isolation_removed": null,
       "error": null,
-      "tail": [],
-      "stage_requests": {
-        "baseline": 16,
-        "fault": 16,
-        "restored": 11
-      }
+      "cleanup": null,
+      "isolation_removed": null
     }
   },
   "tasks": [
@@ -202,9 +187,9 @@
     {
       "id": "V01",
       "name": "StackAdapter",
-      "status": "QWEN_READONLY_A2_PASSED_DAILY_PENDING",
+      "status": "QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER",
       "tests": 235,
-      "evidence": "v11-s01-closed.json",
+      "evidence": "v11-q04-closed.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
@@ -221,9 +206,9 @@
     {
       "id": "V02",
       "name": "只读普查",
-      "status": "QWEN_READONLY_A2_PASSED_DAILY_PENDING",
+      "status": "QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER",
       "tests": 235,
-      "evidence": "v11-s01-closed.json",
+      "evidence": "v11-q04-closed.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
@@ -238,9 +223,9 @@
     {
       "id": "V03",
       "name": "Qwen角色层与65/67等价",
-      "status": "QWEN_READONLY_A2_PASSED_DAILY_PENDING",
+      "status": "QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER",
       "tests": 235,
-      "evidence": "v11-s01-closed.json",
+      "evidence": "v11-q04-closed.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
@@ -296,21 +281,21 @@
     {
       "id": "M1",
       "name": "逐能力四态准入",
-      "status": "CODE_AND_CPU_INTEGRATION_IN_PROGRESS",
+      "status": "A2_CANDIDATE_RUNNING",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
     {
       "id": "M2",
       "name": "inject命中与消费门槛",
-      "status": "CODE_AND_CPU_PASSED_A2_PENDING",
+      "status": "A2_REPRESENTATIVES_RUNNING",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
     {
       "id": "M3",
       "name": "list/show环境状态",
-      "status": "CODE_AND_CPU_PASSED_A2_PENDING",
+      "status": "A2_DISPLAY_PROBE_PENDING",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
@@ -324,7 +309,7 @@
     {
       "id": "M5",
       "name": "Native环境组合包",
-      "status": "PENDING",
+      "status": "NO_DEVICE_BUNDLE_VERIFIED_YELLOW_NPU_PENDING",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
@@ -2479,28 +2464,52 @@
     },
     "q04": {
       "window": "q04",
-      "phase": "READY",
-      "heartbeat": "2026-12-07T03:09:16.793261+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-07T03:36:02.267693+00:00",
       "current": {
-        "phase": "RUNNING",
-        "item": "kv.random",
+        "phase": "COMPLETED",
+        "item": "kv.key_quant.fp8_coarse.head_pre",
         "question": null,
-        "step": "5-8",
+        "step": "audit",
         "active": false,
         "reason": null
       },
-      "completed": [],
+      "completed": [
+        "kv.random",
+        "kv.precision",
+        "logits.nan",
+        "logits.inf",
+        "logits.random",
+        "vision.compute_precision",
+        "vision.spatial_padding",
+        "vision.output_gain",
+        "vision.input_quant",
+        "rope.position_clip",
+        "comm.allreduce_quant.native",
+        "kv.key_quant.int4.head_post",
+        "kv.key_quant.fp8_coarse.token_post",
+        "kv.key_quant.fp8_coarse.head_post",
+        "kv.key_quant.int4.token_pre",
+        "kv.key_quant.int4.head_pre",
+        "kv.key_quant.fp8_coarse.head_pre"
+      ],
       "failed": {},
-      "elapsed_seconds": 479.0825207233429,
+      "elapsed_seconds": 2096.3148090839386,
       "readonly_proven": null,
-      "cleanup": null,
-      "isolation_removed": null,
+      "cleanup": true,
+      "isolation_removed": true,
       "error": null,
-      "tail": [],
+      "tail": [
+        "(APIServer pid=1) INFO:     Application shutdown complete.",
+        "/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 62 leaked semaphore objects to clean up at shutdown",
+        "  warnings.warn('resource_tracker: There appear to be %d '",
+        "/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown",
+        "  warnings.warn('resource_tracker: There appear to be %d '"
+      ],
       "stage_requests": {
         "baseline": 16,
         "fault": 16,
-        "restored": 11
+        "restored": 16
       }
     }
   },
@@ -3371,6 +3380,224 @@
         "matmul.accumulation_range"
       ],
       "qualification_granted": false
+    },
+    "q04": {
+      "updated_utc": "2026-12-07T03:36:38.713828+00:00",
+      "window": "q04",
+      "receipt": {
+        "window": "q04",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-a2-20261206/sealed-archives/q04-originals.tar.gz",
+        "sha256": "d88ea5f70b41aeecee2b843f3840218082b05992f1ecae79af2851db4500a422",
+        "bytes": 2692381,
+        "review_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-a2-20261206/q04-independent-review.json",
+        "review_sha256": "c3528ecac34afd8b9ff7c4774f5c239f846a30e0c1bc01f04ade3ad3ebe4ec30",
+        "original_manifest_sha256": "7ab283c87e43ae562a32137c95eb44cf82e69083c605166e2fa31114c45ea54f",
+        "verified_original_files": 4052,
+        "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+        "review_status": "V11_DEVELOPMENT_WINDOW_REVIEW_PASSED",
+        "failed_names": [],
+        "qualification_granted": false,
+        "container_state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-12-07T03:01:22.577798317Z",
+          "FinishedAt": "2026-12-07T03:36:08.625636811Z"
+        }
+      },
+      "archive_verification": {
+        "status": "PASSED",
+        "window": "q04",
+        "archive_sha256": "d88ea5f70b41aeecee2b843f3840218082b05992f1ecae79af2851db4500a422",
+        "verified_original_files": 4052,
+        "original_manifest_sha256": "7ab283c87e43ae562a32137c95eb44cf82e69083c605166e2fa31114c45ea54f",
+        "extracted": false
+      },
+      "started_epoch": 1796612481.3662217,
+      "ended_utc": "2026-12-07T03:36:09.092163+00:00",
+      "readonly_proven": null,
+      "final_cleanup_proven": true,
+      "records": [
+        {
+          "name": "kv.random",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.precision",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 7,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "logits.nan",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "logits.inf",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "logits.random",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "vision.compute_precision",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "vision",
+          "effect_request_sets": 14,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "vision.spatial_padding",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "vision",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "vision.output_gain",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "vision",
+          "effect_request_sets": 14,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "vision.input_quant",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "vision",
+          "effect_request_sets": 10,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "rope.position_clip",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "8k",
+          "effect_request_sets": 2,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "comm.allreduce_quant.native",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "communication",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.key_quant.int4.head_post",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 8,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.key_quant.fp8_coarse.token_post",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 8,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.key_quant.fp8_coarse.head_post",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 12,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.key_quant.int4.token_pre",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 6,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.key_quant.int4.head_pre",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 10,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.key_quant.fp8_coarse.head_pre",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 11,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        }
+      ],
+      "ranks": null,
+      "failed_names": [],
+      "qualification_granted": false
     }
   },
   "priority_decision": {
@@ -3420,5 +3647,21 @@
     ],
     "qualification_granted": false
   },
-  "rc11_publication": "CANCELLED_BY_OWNER_20261207"
+  "rc11_publication": "CANCELLED_BY_OWNER_20261207",
+  "v11_qwen_summary": {
+    "passed": 64,
+    "failed": [
+      "matmul.accumulation_range"
+    ],
+    "qualification_granted": false,
+    "development_only": true,
+    "healthy_bitwise_equal": 63,
+    "healthy_bitwise_compared": 64,
+    "bitwise_difference": [
+      "attention.alias_write_loss"
+    ],
+    "failed_item_output_only_equal": [
+      "matmul.accumulation_range"
+    ]
+  }
 }
