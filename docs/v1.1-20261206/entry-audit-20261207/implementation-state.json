@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T22:42:36.311930+00:00",
-  "status": "CA60_NATIVE_TAIL_RUNNING",
+  "updated_at": "2026-12-07T22:49:53.293926+00:00",
+  "status": "CA61_NATIVE_INPUT_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1025,6 +1025,23 @@
       "fault_enabled": false,
       "audit_zero": true,
       "archive_sha256": "bb24dc4675d97e85ffe1913918bc95e00d1b012042545f1602f1e85e616e8df1"
+    },
+    {
+      "window": "ca60-native-tail-w51",
+      "status": "BASELINE_SOURCE_METADATA_REVIEW_FAILED",
+      "closed": true,
+      "controller_pid": 2454710,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "026233d9dd3fc376a88518d8c92470ca9083be148db6c944798fc2ecba258586",
+      "bound_contracts": 0,
+      "open_names": 0,
+      "elapsed_seconds": 398.43655929202214,
+      "seconds": 410.9539289167151,
+      "fault_enabled": false,
+      "audit_zero": true,
+      "reason": "Native source entry has no method name",
+      "archive_sha256": "b4a7815d2e6955923ecba9b4b42d43efa76036a29e3347b99cee9e21f43bf17b"
     }
   ],
   "readonly_kit": {
@@ -1059,7 +1076,7 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 8,
-    "current_deployment": "ca60-native-tail-w51",
+    "current_deployment": "ca61-native-input-w52",
     "current_deployment_open_names": 0,
     "qualification_granted": false,
     "current_deployment_bound_contracts": 0
@@ -1082,25 +1099,26 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca60-native-tail-w51",
+    "window": "ca61-native-input-w52",
     "status": "STARTING",
     "closed": false,
-    "controller_pid": 2454710,
+    "controller_pid": 2484159,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "026233d9dd3fc376a88518d8c92470ca9083be148db6c944798fc2ecba258586",
+    "source_manifest_sha256": "4706986ef3caacc6e2043835ac3668c58b2555f7eef2538ad708fcf36c320c04",
     "bound_contracts": 0,
-    "open_names": 0
+    "open_names": 0,
+    "repair_number": 2
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
   "next_candidate": {
-    "candidate": "ca61",
+    "candidate": "ca62",
     "status": "CPU_PASSED_NO_DEVICE_PENDING",
-    "cpu_tests": 656,
+    "cpu_tests": 657,
     "skipped_to_image": 3,
-    "repair_number": 2,
-    "item": "projection.input_buffer_swap"
+    "repair_number": 1,
+    "item": "kv.tail_corruption"
   }
 }

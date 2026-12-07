@@ -13,7 +13,7 @@ def backend_review(report,release):
     require(sites==set(report['head_sources'])==set(report['route_sources']),'KV_BIND_SITE_FACTS')
     for site in sites:
         for name in ('reshape_and_cache','forward_impl'):
-            rows=[r for r in report['sources'][site] if r['name']==name]
+            rows=[r for r in report['sources'][site] if r.get('name')==name]
             require(rows and all(row['source_sha256']==BACKEND_SHA for row in rows)
                 and len({row['source_path'] for row in rows})==1,'KV_BIND_BACKEND_SOURCE_UNREVIEWED')
         reader_routes(report['route_sources'][site])

@@ -1,0 +1,7 @@
+# 第41行基线来源元数据错误
+
+ca60窗口410.95秒，未inject，两个rank审计零。归档SHA b4a7815d2e6955923ecba9b4b42d43efa76036a29e3347b99cee9e21f43bf17b；原件清单 c9303ad007482faeea39360156a3ecf9d7940df7677935df2e1189ddffead7e0。
+
+真实基线已采完，审查遍历sources时把Native文件身份也当作带name的方法记录，KeyError拒绝。ca62只把Native专用审查中的筛选改为可选name读取；要求的reshape_and_cache/forward_impl仍必须各自存在并匹配固定源码SHA。新增负例覆盖缺方法与错误SHA，均拒绝。
+
+新审查重读原件，两rank各16层完整基线关联和私有Native往返通过，不计故障通过。原故障数学、Native库和通用KV审查均未修改。ca62为第41行第1次修复验证。
