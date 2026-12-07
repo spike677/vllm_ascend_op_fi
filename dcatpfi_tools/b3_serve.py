@@ -56,6 +56,9 @@ def install(api_server):
                     async def internal(data,chat,c):
                         if not c.gate.closing or c.gate.inflight:
                             raise RuntimeError('M2_EXCLUSIVE_VALIDATION_GATE_REQUIRED')
+                        if chat:
+                            from .b3_visual_validation import prepare
+                            await prepare(engine,c.gate,data)
                         return await invoke(data,validation_request.get(),chat,c,internal=True)
                     validation=ValidationRequests(os.environ.get('DCAT_B3_VALIDATION_CONFIG'),
                         os.environ.get('DCAT_B3_VALIDATION_SHA256'),internal)

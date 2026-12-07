@@ -47,6 +47,8 @@ collective alone. A missing peer or exchange failure never permits a write.
         parameter_check_bound(runtime)
         from .logits_contracts import check_bound as logits_check_bound
         logits_check_bound(runtime)
+        from .vision_contracts import check_bound as vision_check_bound
+        vision_check_bound(runtime)
         if store.foundation()['status'] == 'PASS':
             from .foundation_binding import current
             try:
@@ -102,6 +104,11 @@ def catalogue(runtime):
     from .logits_contracts import check_bound as logits_check_bound
     try:
         logits_check_bound(runtime)
+    except Exception:
+        pass
+    from .vision_contracts import check_bound as vision_check_bound
+    try:
+        vision_check_bound(runtime)
     except Exception:
         pass
     if runtime.contract_store.foundation()['status'] == 'PASS':

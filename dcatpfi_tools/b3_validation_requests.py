@@ -35,7 +35,12 @@ class ValidationRequests:
             if profile['endpoint'] not in ('completion', 'chat') or not isinstance(body, dict):
                 raise ValueError('M2_VALIDATION_ENDPOINT')
             allowed = {'model', 'prompt', 'messages', 'max_tokens', 'temperature', 'seed', 'logprobs',
-                       'top_logprobs', 'stream', 'n', 'ignore_eos'}
+                       'top_logprobs', 'stream', 'n', 'ignore_eos', 'chat_template_kwargs'}
+            if 'chat_template_kwargs' in body and (profile['endpoint']!='chat' or
+                    type(body['chat_template_kwargs']) is not dict or
+                    set(body['chat_template_kwargs'])!={'enable_thinking'} or
+                    body['chat_template_kwargs']['enable_thinking'] is not False):
+                raise ValueError('M2_CHAT_TEMPLATE_OPTIONS_UNREVIEWED')
             if set(body) - allowed or body.get('stream', False) is not False or body.get('n', 1) != 1:
                 raise ValueError('M2_VALIDATION_REQUEST_FIELDS')
             if (type(body.get('max_tokens')) is not int or body['max_tokens'] not in (1, 4, 8)

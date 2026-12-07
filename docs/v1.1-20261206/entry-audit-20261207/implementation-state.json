@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T22:16:41.824224+08:00",
+  "updated_at": "2026-12-07T22:22:03.507838+08:00",
   "status": "CA23_LOGITS_SAMPLER_FRAME_RETEST_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -118,14 +118,12 @@
         "previous_failure_review": "ca22-logits-failure-review.json"
       },
       "vision_preparation": {
-        "status": "CPU_PREPARATION_NOT_IN_CA23",
-        "files": ".codex-tmp/vision-prepared",
-        "wiring_patch": ".codex-tmp/vision-wiring-pending.patch",
-        "remaining": [
-          "Wire actual image C10 observer after ca23",
-          "M2 image encoder-cache reset and exact enable_thinking=False request contract",
-          "CPU plus no-device then actual 5-name visual regression"
-        ]
+        "status": "CA24_CPU_NO_DEVICE_PREFLIGHT_PASSED_A2_PENDING_CA23",
+        "candidate": "ca24",
+        "source_manifest_sha256": "c9eac3aa22201f632f078df7a18103e47647e8a028fe52d5e441e6f79c429494",
+        "cpu_tests": 465,
+        "no_device_passed": 465,
+        "plan": "vision-contract-preparation.md"
       }
     },
     "C": {
