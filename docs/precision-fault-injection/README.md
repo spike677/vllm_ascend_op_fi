@@ -19,7 +19,8 @@
 |stage2-review.json / stage3-review.json|原始交付的历史检查；使用说明修订2见user-guide-review.json|
 |user-package-review.md / .json|八项用户任务审视与本次打包验证|
 |github-package-download-verification.json|固定提交下载两个ZIP、外层及包内SHA复核|
+|environment-compatibility-review-20261207.md / .json|环境兼容性代码审查、只读预检验证与产品缺口|
 |package-tools/|使用包辅助脚本和代码包安装示例|
 |SHA256SUMS|发布文件完整SHA256，文本按Git中的LF字节|
 
-下载同一提交的文件后执行 sha256sum -c SHA256SUMS。使用说明、训练方法、附录同时交付PDF；其余渲染PDF仅用于本地检查。配套代码包和使用包见[下载目录](../../releases/demoncat-pfi-rc1-20261206/)。在线地址与正式ELF集成实测待确认；训练补丁及CANN已按第二轮摘要更新，原件ZIP未复核，详见证据索引。图模式、MoE、PP/DP/EP、TP4实机与训练运行时注入不在本次实测结论内。
+下载同一提交的文件后执行 sha256sum -c SHA256SUMS。使用说明、训练方法、附录同时交付PDF；其余渲染PDF仅用于本地检查。配套代码包和使用包见[下载目录](../../releases/demoncat-pfi-rc1-20261207/)。在线地址与正式ELF集成实测待确认；训练补丁及CANN已按第二轮摘要更新，原件ZIP未复核，详见证据索引。图模式、MoE、PP/DP/EP、TP4实机与训练运行时注入不在本次实测结论内。

@@ -10,7 +10,7 @@
 
 ## 2 集成步骤
 
-先按代码包README校验、解压并执行scripts/install_product.sh。产品ZIP保留原字节，内含的历史检查资料不用重新执行。安装在与产品配套的环境中进行；runtime-requirements.json是环境要求，不是自动下载依赖的脚本。原生库仅支持本包核对的aarch64环境，不能在x86上声称完成Native运行验证。
+先按代码包README校验、解压，在目标服务容器里执行scripts/check_environment.sh，通过后再执行scripts/install_product.sh。产品ZIP保留原字节，内含的历史检查资料不用重新执行。安装在与产品配套的环境中进行；runtime-requirements.json是环境要求，不是自动下载依赖的脚本。原生库仅支持本包核对的aarch64环境，不能在x86上声称完成Native运行验证。
 
 
 ### 2.1 先确定registry入口方案
@@ -22,7 +22,7 @@ CFE模板固定调用dcatpfi-registry，而现有B.2也占用这个名字；新�
 |A 新版统一接管原名|让dcatpfi-registry成为统一入口；按明确名字路由到新旧实现，或在确认旧功能全部迁移后接管|直接转调B.3的包装不能支持旧B.2名字，不能未经验证覆盖全局入口。旧功能仍在用时须保留其路由|
 |B 新功能使用独立入口|只把新增CFE段的可执行名写成dcatpfi-b3-registry，原入口和旧段保持不变|先验证正式ELF接受该模板及PATH可见性。现有蓝区模拟器严格限定dcatpfi-registry，不能拿它直接证明此方案；若模拟器也要支持新名，另立显式修改并复测|
 
-选定方案后保存最终CFE、入口脚本或程序的路径与SHA，纳入安装说明。用户仍只运行dcat的list/show/inject/query/clean，不能让用户自己选择底层入口。下面的转调包装只用于隔离目录中的测试，不能作为默认覆盖旧入口的动作。
+选定方案后保存最终CFE、入口脚本或程序的路径与SHA，纳入安装说明。用户仍只运行dcat的list/show/inject/query/clean，不能让用户自己选择底层入口。包内registry-wrapper-example.sh只用于隔离测试，不代替A/B方案，不应默认覆盖旧入口。
 
 ### 2.2 CFE生成、检查、追加和回退
 
@@ -64,21 +64,25 @@ dcat "list fault"
 
 控制URL只接受本机IPv4回环地址。SERVICE_URL是业务API地址，DCAT_B3_URL是运行CLI的环境所见的控制地址。容器内执行CLI时使用容器内端口，宿主机访问时使用映射端口，不能混用；不要沿用旧终端里另一实例的URL。服务进程的DCAT_B3_PORT必须等于其--port。先检查readiness及两个rank审计，再开始inject。
 
-黄区CFE模板中的可执行名固定为dcatpfi-registry；本版实现入口是dcatpfi-b3-registry。由集成者在专用PATH中配置前者转调后者，保留原有B.2目录与包装入口。例如专用bin目录中的脚本内容如下，赋可执行权限后仅在该会话前置PATH；不要覆盖全局旧入口：
-
-```bash
-#!/usr/bin/env bash
-exec dcatpfi-b3-registry "$@"
-```
-
-此包装只服务本版公开名，旧B.2名字不作为别名接受。恢复CFE时复制本次备份回来，并恢复原PATH。生成/追加CFE只增加命令入口，不授予验收资格。
-
+registry入口仅按2.1节A/B方案选择。恢复CFE时复制本次备份，并恢复对应入口配置；追加CFE不授予验收资格。
 
 ### 2.3 把控制地址传到正式dcat
 
 在调用ELF的环境export DCAT_B3_URL，再启动dcat。确认registry子进程继承该值；若包装脚本切换用户、venv或进入容器，必须显式传递，不能依赖旧终端残留值。测试HTTP端口和服务端DCAT_B3_PORT应指向同一实例。记录readiness、两rank audit与进程身份，防止连到另一个仍健康的端口。
 
 需要回退时停止新增功能流量，先完成正在生效故障的clean；再恢复备份CFE、原registry入口和PATH，校验备份SHA。不要以还原CFE替代故障恢复。
+
+### 2.4 环境预检与适配缺口
+
+check_environment.sh比较的是已验证组合的元数据与文件身份，不执行dlopen、NPU命令或模型前向。默认Driver/Firmware路径为/usr/local/Ascend/driver/version.info、/usr/local/Ascend/firmware/version.info；容器若看不到，应只读挂入宿主对应文件，可用--driver-version-file、--firmware-version-file指定挂载后的路径。缺记录返回UNKNOWN/退出1；不是环境兼容通过。不要挂设备来完成此检查。使用当前Python环境的包元数据；可用PYTHON指定实际服务解释器。
+
+CANN优先读取当前ASCEND_HOME_PATH/ASCEND_TOOLKIT_HOME里的安装记录；否则仅检查常规latest/cann路径。存在多版本或记录不唯一时拒绝自动选择，用--cann-version-file指定实际启用版本的原始记录。--native-dir指定实际部署库目录。脚本默认runtime-requirements.json包含冻结组合的精确驱动、固件及软件版本；比较不同不表示该组合必然不兼容，只表示没有与本次基线匹配。
+
+已验证镜像的vLLM显示版本为0.26.0，发行元数据为0.26.0+empty；预检按后者精确比较，不删除或忽略后缀。
+
+预检返回0表示10项元数据/SHA一致；返回1表示不一致或未取得；返回2表示配置文件或参数错误。模型制品、910B型号、TP2/eager、源码差异、算子签名和真实消费/恢复仍须另核对。CANN 9.1.0搭配其他驱动（包括目标现场的26.1.0）不由这个脚本推定兼容，部署方需保存官方对应版本兼容表及现场结论。910B3不是rc1已实测的910B4，不能按aarch64相同直接登记。
+
+原生构建缺口：build_native_regions.py只覆盖libdcat_postwrite.so，当前交付没有libb3_hccl_quant.so的构建工具。不得把postwrite脚本当成HCCL构建入口。多镜像适配包尚未产品化，放到v1.1软件栈适配：识别环境→选择或构建库→核对源码/算子/布局→实测受影响路径→发布.so、构建记录、依赖清单、SHA及验证范围。后续0.30组合属于适配工作，本轮不实现、不改rc1。
 
 ## 3 集成验收
 

@@ -1,0 +1,379 @@
+{
+  "status": "PASSED",
+  "cpu": {
+    "status": "PASSED",
+    "unit_test_methods": 6,
+    "mismatch_fields_tested": 10,
+    "missing_fields_tested": 10,
+    "frozen_sources": [
+      {
+        "source": "fault_injection/b3/runtime.py",
+        "sha256": "ed3e613e2bfb18deb80de0270573838da0b83815a40538fe74590dc9ade25697"
+      },
+      {
+        "source": "fault_injection/b3/native.py",
+        "sha256": "34b1ff96320813c1374388f64c02d0569a786077a561dc187f5c0d687cedf9d8"
+      },
+      {
+        "source": "fault_injection/b3/communication.py",
+        "sha256": "da7002a918d6efafe0a84f3931c2210efdc243c92c6428990c7562d32a97b19b"
+      },
+      {
+        "source": "fault_injection/b3/quant.py",
+        "sha256": "aac8f650ebb3d7dc2a96396887bcd25f64500e0186e1d1847481ec9f22db5355"
+      },
+      {
+        "source": "fault_injection/b3/opaque_consumers.py",
+        "sha256": "9ac584178405096fce5491e9b7c86d2b21cfe1abbadaf6aea9280e182fbf0914"
+      },
+      {
+        "source": "fault_injection/engines/native_regions.py",
+        "sha256": "e39dc9286a9efb45b4c5883ff3945663e80228c9702554c77bfe546432391e73"
+      },
+      {
+        "source": "fault_injection/deployments/postwrite.py",
+        "sha256": "79af0c3eb90cac6f0c8dfa379b1461343d826130b7d9ffce99a9ad05f9bcac52"
+      },
+      {
+        "source": "dcatpfi_tools/b3_cli.py",
+        "sha256": "553c0b7f224b480fb082cf9fd3ba66885e793194c51d43d0f0efb9d9548efdf7"
+      },
+      {
+        "source": "dcatpfi_tools/b3_control.py",
+        "sha256": "fbb24771eed9e89a07632fb11fbafff44c7835e41a07bac3e7e6c7b0f1c828ea"
+      },
+      {
+        "source": "src/demoncat/runtime/vllm_ascend/worker_extension/b3_extension.py",
+        "sha256": "2336532377d4afa46ce1ab97669f09efb72720fe521bc5922f219f0b3984a2a3"
+      }
+    ],
+    "cli_list_reason_visible": false,
+    "cli_show_first_rank_reason": true,
+    "cli_show_peer_reason_gap": true,
+    "devices_used": false
+  },
+  "remote_preflight": [
+    {
+      "case": "actual",
+      "returncode": 0,
+      "result": {
+        "status": "MATCH",
+        "checks": [
+          {
+            "field": "architecture",
+            "expected": "aarch64",
+            "actual": "aarch64",
+            "source": "platform.machine",
+            "status": "MATCH"
+          },
+          {
+            "field": "driver",
+            "expected": "25.5.0.b060",
+            "actual": "25.5.0.b060",
+            "source": "/metadata/driver.info",
+            "status": "MATCH"
+          },
+          {
+            "field": "firmware",
+            "expected": "7.8.0.5.201",
+            "actual": "7.8.0.5.201",
+            "source": "/metadata/firmware.info",
+            "status": "MATCH"
+          },
+          {
+            "field": "CANN",
+            "expected": "9.1.0",
+            "actual": "9.1.0",
+            "source": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/ascend_toolkit_install.info",
+            "status": "MATCH"
+          },
+          {
+            "field": "torch",
+            "expected": "2.10.0+cpu",
+            "actual": "2.10.0+cpu",
+            "source": "Python distribution metadata: torch",
+            "status": "MATCH"
+          },
+          {
+            "field": "torch_npu",
+            "expected": "2.10.0.post4",
+            "actual": "2.10.0.post4",
+            "source": "Python distribution metadata: torch-npu",
+            "status": "MATCH"
+          },
+          {
+            "field": "vllm",
+            "expected": "0.26.0+empty",
+            "actual": "0.26.0+empty",
+            "source": "Python distribution metadata: vllm",
+            "status": "MATCH"
+          },
+          {
+            "field": "vllm_ascend",
+            "expected": "0.26.0rc1",
+            "actual": "0.26.0rc1",
+            "source": "Python distribution metadata: vllm-ascend",
+            "status": "MATCH"
+          },
+          {
+            "field": "native.libb3_hccl_quant.so",
+            "expected": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17",
+            "actual": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17",
+            "source": "/input/native/libb3_hccl_quant.so",
+            "status": "MATCH"
+          },
+          {
+            "field": "native.libdcat_postwrite.so",
+            "expected": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "actual": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "source": "/input/native/libdcat_postwrite.so",
+            "status": "MATCH"
+          }
+        ],
+        "scope": "installed metadata and file bytes only",
+        "devices_opened": false,
+        "compatibility_proven": false,
+        "model_tp_eager_verified": false,
+        "source_guards_verified": false,
+        "note": "一致不等于兼容通过；仍需实际源码、模型、TP2/eager、消费和恢复验收。"
+      },
+      "stderr": "",
+      "devices": [],
+      "running": false,
+      "network": "none"
+    },
+    {
+      "case": "missing_driver",
+      "returncode": 1,
+      "result": {
+        "status": "NOT_MATCHED",
+        "checks": [
+          {
+            "field": "architecture",
+            "expected": "aarch64",
+            "actual": "aarch64",
+            "source": "platform.machine",
+            "status": "MATCH"
+          },
+          {
+            "field": "driver",
+            "expected": "25.5.0.b060",
+            "actual": null,
+            "source": "/metadata/driver.info: FileNotFoundError",
+            "status": "UNKNOWN"
+          },
+          {
+            "field": "firmware",
+            "expected": "7.8.0.5.201",
+            "actual": null,
+            "source": "/metadata/firmware.info: FileNotFoundError",
+            "status": "UNKNOWN"
+          },
+          {
+            "field": "CANN",
+            "expected": "9.1.0",
+            "actual": "9.1.0",
+            "source": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/ascend_toolkit_install.info",
+            "status": "MATCH"
+          },
+          {
+            "field": "torch",
+            "expected": "2.10.0+cpu",
+            "actual": "2.10.0+cpu",
+            "source": "Python distribution metadata: torch",
+            "status": "MATCH"
+          },
+          {
+            "field": "torch_npu",
+            "expected": "2.10.0.post4",
+            "actual": "2.10.0.post4",
+            "source": "Python distribution metadata: torch-npu",
+            "status": "MATCH"
+          },
+          {
+            "field": "vllm",
+            "expected": "0.26.0+empty",
+            "actual": "0.26.0+empty",
+            "source": "Python distribution metadata: vllm",
+            "status": "MATCH"
+          },
+          {
+            "field": "vllm_ascend",
+            "expected": "0.26.0rc1",
+            "actual": "0.26.0rc1",
+            "source": "Python distribution metadata: vllm-ascend",
+            "status": "MATCH"
+          },
+          {
+            "field": "native.libb3_hccl_quant.so",
+            "expected": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17",
+            "actual": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17",
+            "source": "/input/native/libb3_hccl_quant.so",
+            "status": "MATCH"
+          },
+          {
+            "field": "native.libdcat_postwrite.so",
+            "expected": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "actual": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "source": "/input/native/libdcat_postwrite.so",
+            "status": "MATCH"
+          }
+        ],
+        "scope": "installed metadata and file bytes only",
+        "devices_opened": false,
+        "compatibility_proven": false,
+        "model_tp_eager_verified": false,
+        "source_guards_verified": false,
+        "note": "一致不等于兼容通过；仍需实际源码、模型、TP2/eager、消费和恢复验收。"
+      },
+      "stderr": "",
+      "devices": [],
+      "running": false,
+      "network": "none"
+    },
+    {
+      "case": "wrong_library",
+      "returncode": 1,
+      "result": {
+        "status": "NOT_MATCHED",
+        "checks": [
+          {
+            "field": "architecture",
+            "expected": "aarch64",
+            "actual": "aarch64",
+            "source": "platform.machine",
+            "status": "MATCH"
+          },
+          {
+            "field": "driver",
+            "expected": "25.5.0.b060",
+            "actual": "25.5.0.b060",
+            "source": "/metadata/driver.info",
+            "status": "MATCH"
+          },
+          {
+            "field": "firmware",
+            "expected": "7.8.0.5.201",
+            "actual": "7.8.0.5.201",
+            "source": "/metadata/firmware.info",
+            "status": "MATCH"
+          },
+          {
+            "field": "CANN",
+            "expected": "9.1.0",
+            "actual": "9.1.0",
+            "source": "/usr/local/Ascend/cann-9.1.0/aarch64-linux/ascend_toolkit_install.info",
+            "status": "MATCH"
+          },
+          {
+            "field": "torch",
+            "expected": "2.10.0+cpu",
+            "actual": "2.10.0+cpu",
+            "source": "Python distribution metadata: torch",
+            "status": "MATCH"
+          },
+          {
+            "field": "torch_npu",
+            "expected": "2.10.0.post4",
+            "actual": "2.10.0.post4",
+            "source": "Python distribution metadata: torch-npu",
+            "status": "MATCH"
+          },
+          {
+            "field": "vllm",
+            "expected": "0.26.0+empty",
+            "actual": "0.26.0+empty",
+            "source": "Python distribution metadata: vllm",
+            "status": "MATCH"
+          },
+          {
+            "field": "vllm_ascend",
+            "expected": "0.26.0rc1",
+            "actual": "0.26.0rc1",
+            "source": "Python distribution metadata: vllm-ascend",
+            "status": "MATCH"
+          },
+          {
+            "field": "native.libb3_hccl_quant.so",
+            "expected": "379dd77ff495c68893cf991f9a31e8878ab7d4b76745382764f82d6a497d8c17",
+            "actual": null,
+            "source": "/missing-native/libb3_hccl_quant.so: FileNotFoundError",
+            "status": "UNKNOWN"
+          },
+          {
+            "field": "native.libdcat_postwrite.so",
+            "expected": "d9aa0d9488c5c1e8f7fca10c297e4968687ceb6a24866d8346bd33a58afce274",
+            "actual": null,
+            "source": "/missing-native/libdcat_postwrite.so: FileNotFoundError",
+            "status": "UNKNOWN"
+          }
+        ],
+        "scope": "installed metadata and file bytes only",
+        "devices_opened": false,
+        "compatibility_proven": false,
+        "model_tp_eager_verified": false,
+        "source_guards_verified": false,
+        "note": "一致不等于兼容通过；仍需实际源码、模型、TP2/eager、消费和恢复验收。"
+      },
+      "stderr": "",
+      "devices": [],
+      "running": false,
+      "network": "none"
+    }
+  ],
+  "initial_metadata_correction": {
+    "field": "vllm",
+    "before": "0.26.0",
+    "actual_distribution": "0.26.0+empty",
+    "suffix_ignored": false
+  },
+  "pages": {
+    "user-guide": 21,
+    "merge-note": 10
+  },
+  "artifacts": [
+    {
+      "name": "demoncat-pfi-rc1-code-20261207.zip",
+      "bytes": 12651175,
+      "sha256": "f756c6814466f71d33c95472ffd460370d5282f607f2253462c26350669ce102"
+    },
+    {
+      "name": "demoncat-pfi-rc1-usage-20261207.zip",
+      "bytes": 838379,
+      "sha256": "763b2303cd90e40a9121c2d9b89fce485381c53dfd509a42e7214488df5e1ad2"
+    }
+  ],
+  "product_changed": false,
+  "device_used": false,
+  "pending": [
+    "Official driver26.1.0/CANN9.1.0 compatibility and target hardware validation",
+    "Integrated dcat live acceptance",
+    "Native HCCL build tooling and multi-stack adaptation in v1.1"
+  ],
+  "final_package_verification": {
+    "status": "PASSED",
+    "archives": [
+      {
+        "name": "demoncat-pfi-rc1-code-20261207.zip",
+        "bytes": 12651175,
+        "sha256": "f756c6814466f71d33c95472ffd460370d5282f607f2253462c26350669ce102",
+        "all_inner_hashes": "PASSED"
+      },
+      {
+        "name": "demoncat-pfi-rc1-usage-20261207.zip",
+        "bytes": 838379,
+        "sha256": "763b2303cd90e40a9121c2d9b89fce485381c53dfd509a42e7214488df5e1ad2",
+        "all_inner_hashes": "PASSED"
+      }
+    ],
+    "device_count": 0,
+    "container_running": false,
+    "network": "none",
+    "cfe_byte_equal": true,
+    "installed_python_files": 41,
+    "registry_names": 65
+  },
+  "bash_fragments": 20,
+  "python_syntax": "PASSED",
+  "docx_pdf_all_pages_reviewed": true
+}

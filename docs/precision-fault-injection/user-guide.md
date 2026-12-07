@@ -67,7 +67,33 @@ printf '操作完成，原件目录：%s\n' "$OUT"
 |日常使用|可以换自己的题目，不要求每次先4后8；仍受上述API和容量限制|
 |故障状态|同一实例一次开启一个机制；clean恢复注入状态，业务结果恢复另用相同请求检查|
 
-### 2.2 安装与连接
+### 2.2 环境匹配与兼容性
+
+已验证组合：aarch64、A2 910B4、驱动25.5.0.b060、固件7.8.0.5.201、CANN 9.1.0、torch 2.10.0+cpu、torch_npu 2.10.0.post4、vLLM 0.26.0（发行元数据0.26.0+empty）、vLLM-Ascend 0.26.0rc1、Qwen3.8-27B W8A8、TP2、eager。镜像名称不是兼容依据，要核对实际安装内容与模型制品。
+
+四项依赖原生库：projection.input_buffer_swap、attention.destination_misdirect、kv.tail_corruption使用libdcat_postwrite.so；comm.allreduce_quant.native使用libb3_hccl_quant.so。其余61项不需要编译，但仍依赖vLLM/vLLM-Ascend源码、torch_npu算子及参数、Worker接口和KV布局，不能视为跨版本通用。
+
+|环境变化|Python/张量层61项|原生库4项|
+|---|---|---|
+|仅镜像名称不同，实际内容相同|按实际组件、源码和模型身份核对；同版本号不等于相同内容|库及依赖字节也应相同，沿用对应组合的验证范围|
+|只换CANN，其余组件不变|源码守卫可能仍通过；算子行为、消费与恢复须实测，不能仅凭版本推断可用|先核对新CANN的ABI（应用二进制接口），重新构建并验证受影响路径；现包不授予新组合资格|
+|换torch_npu|算子名称、签名或行为可能改变，需要适配与实测|重新核对依赖、构建与运行结果|
+|换vLLM或vLLM-Ascend|受影响源码守卫可能拒绝或初始化失败；未覆盖的接口变化也要核对，须做软件栈适配|除框架适配外，核对并按目标环境重建原生库、实测|
+
+SHA校验只能证明文件字节与指定文件一致，不能证明二进制或语义兼容。CANN overlay仅将同一镜像的原文件只读挂回原路径，不是跨版本方案。910B3与910B4架构相同也不等于实测覆盖相同；不同驱动与CANN组合须由管理员按对应版本的官方兼容表确认，再完成现场验证。
+
+管理员先在实际服务容器内运行代码包scripts/check_environment.sh。脚本只读架构、驱动/固件安装记录、CANN安装版本、Python包版本元数据及两个原生库SHA，不导入设备模块、不加载原生库、不打开设备。任一不一致或未取得均返回非零；它不能核验模型、TP/eager配置或替代源码守卫与实际推理验收。
+
+```bash
+: "${CODE_DIR:?请设置代码包解压目录的绝对路径}"
+bash "$CODE_DIR/scripts/check_environment.sh"
+```
+
+驱动或固件版本文件在容器中不可见时，不要填猜测值；由管理员只读挂入宿主实际version.info，再用--driver-version-file和--firmware-version-file指定。CANN自动定位使用当前ASCEND_HOME_PATH或ASCEND_TOOLKIT_HOME；无法唯一确定时，以--cann-version-file指定当前实际安装记录。--native-dir应指向本次实际准备加载的库目录；默认检查包内native目录。加--json可保存逐项来源与结果。
+
+list/show的实际边界：首次调用触发或读取bootstrap初始化结果。初始化中可逐项捕获的守卫拒绝会使list显示“当前环境不适用”，但list不打印原因；show读取首个rank的原因，完整各rank结果在详情JSON。部分全局安装守卫会使初始化整体失败，无法返回完整列表。postwrite的路径/SHA在初始化核对，真正加载及符号检查在inject执行；因此list显示“可用”仍可能在inject时失败。HCCL预加载检查在初始化执行；缺库/SHA或未预加载可逐项标为不适用，缺失符号等未转换异常可能导致初始化失败。不要把“可用”当作完整的跨版本兼容结论。
+
+### 2.3 安装与连接
 
 1. 使用包与代码包配套交付。两个ZIP和各自.sha256文件从同一发布目录下载（入口见第9章），先执行sha256sum -c对应.sha256，再解压到新目录；各目录内执行sha256sum -c SHA256SUMS。使用包包含文档、固定请求和辅助脚本；管理员还需要代码包安装服务与命令。详细安装和启动顺序见代码包README及docs/merge-note。
 
@@ -412,7 +438,7 @@ decreasing batch size from 63 to 62to keep divisiblity by micro_batch_size=1 * d
 
 ### 9.3 下载与证据
 
-[配套代码包与使用包下载目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/b3-docs-20261206/releases/demoncat-pfi-rc1-20261206)。下载两个ZIP及各自的.sha256文件，校验与目录结构见使用包README。视觉图片以data URI内嵌在固定请求中，无需另配图片路径；B8八题和8K长前缀也已包含在原始请求文件中。
+[配套代码包与使用包下载目录](https://github.com/spike677/vllm_ascend_op_fi/tree/codex/b3-docs-20261206/releases/demoncat-pfi-rc1-20261207)。下载两个ZIP及各自的.sha256文件，校验与目录结构见使用包README。视觉图片以data URI内嵌在固定请求中，无需另配图片路径；B8八题和8K长前缀也已包含在原始请求文件中。
 
 [产品包](https://github.com/spike677/vllm_ascend_op_fi/raw/54c8512545b602322204b4bf88ada03124653781/releases/blue-b3-text-rc1-20261206/blue-b3-text-rc1.zip)，SHA256：a2462170b2a73f9eebb02591f51bb2739669409a7b81cb8659b31b5eb99c790a。
 
