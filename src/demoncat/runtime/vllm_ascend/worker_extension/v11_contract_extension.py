@@ -180,6 +180,31 @@ class V11ContractExtension(B3Extension):
                 return dict(ok=True,rank=runtime.rank,value=value)
             except Exception as error:
                 return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
+        if action in ('native_row26_contract_start','native_row26_contract_stop','native_row26_contract_page','native_row26_contract_bind'):
+            runtime=self._b3_runtime()
+            try:
+                from fault_injection.b3.native_row26_contracts import NativeRow26Contracts,review,bind
+                if not hasattr(runtime,'native_row26_contracts'):
+                    runtime.native_row26_contracts=NativeRow26Contracts(runtime)
+                p=runtime.native_row26_contracts
+                if action=='native_row26_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('NATIVE26_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='native_row26_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('NATIVE26_PAGE_ONLY')
+                    value=p.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('NATIVE26_NO_EXTERNAL_PROOFS')
+                    if action=='native_row26_contract_stop':
+                        p.stop();value=p.summary()
+                        try:
+                            proof=review(p.last_report)
+                            value['review']=dict(status='OBSERVED',sha256=proof['sha256'],calls=len(proof['proofs']))
+                        except ValueError as error:value['review']=dict(status='UNKNOWN',reason=str(error))
+                    else:value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('native_collective_contract_start','native_collective_contract_stop','native_collective_contract_page','native_collective_contract_bind'):
             runtime=self._b3_runtime()
             try:

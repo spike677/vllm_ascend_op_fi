@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T21:35:29.431684+00:00",
+  "updated_at": "2026-12-07T21:57:50.382330+00:00",
   "status": "CA55_NATIVE_HCCL_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -947,6 +947,21 @@
       "seconds": 991.36874067178,
       "independent_review": "ca54-pre-rope-independent-review.json",
       "archive_sha256": "63648e4f09fb2252c06ac469da155da8cbf6d4129b3f38ffb1e370113c2558de"
+    },
+    {
+      "window": "ca55-native-hccl-w46",
+      "status": "PASSED",
+      "closed": true,
+      "controller_pid": 2233972,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "ddfa4163146422a1706b0e824bc38ce1fa75509c8de5354f9566a5fa9971b6f5",
+      "bound_contracts": 5,
+      "open_names": 1,
+      "item": "comm.allreduce_quant.native",
+      "seconds": 784.4543196898885,
+      "review": "ca55-native-hccl-independent-review.json",
+      "archive_sha256": "6a2f5f2fd493e2e176da461ec5ad3f08e072e59771d33794270b865c3dfc5fc2"
     }
   ],
   "readonly_kit": {
@@ -977,11 +992,11 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 57,
+    "a2_fault_and_recovery_passed": 58,
     "total_public_names": 65,
-    "last_completed_deployment_open_names": 14,
-    "last_completed_deployment_bound_contracts": 9,
-    "current_deployment": "ca55-native-hccl-w46",
+    "last_completed_deployment_open_names": 1,
+    "last_completed_deployment_bound_contracts": 5,
+    "current_deployment": "ca56-native-row26-w47",
     "current_deployment_open_names": 0,
     "qualification_granted": false,
     "current_deployment_bound_contracts": 0
@@ -1004,20 +1019,25 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca55-native-hccl-w46",
+    "window": "ca56-native-row26-w47",
     "status": "STARTING",
     "closed": false,
-    "controller_pid": 2233972,
+    "controller_pid": 2308184,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "ddfa4163146422a1706b0e824bc38ce1fa75509c8de5354f9566a5fa9971b6f5"
+    "source_manifest_sha256": "3b0cc7262091f818a4e92c5a2d220244ec6f130dd6a9e353e670b18eb54a932b",
+    "bound_contracts": 0,
+    "open_names": 0
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
   "next_candidate": {
-    "candidate": "ca55",
+    "candidate": "ca56",
     "status": "A2_WINDOW_STARTED",
-    "source_manifest_sha256": "ddfa4163146422a1706b0e824bc38ce1fa75509c8de5354f9566a5fa9971b6f5"
+    "scope": "Native row26 existing whole-region path observation; no Native or fault-math change",
+    "source_manifest_sha256": "3b0cc7262091f818a4e92c5a2d220244ec6f130dd6a9e353e670b18eb54a932b",
+    "cpu_tests": 641,
+    "cpu_skipped": 3
   }
 }

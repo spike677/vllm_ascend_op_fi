@@ -1,3 +1,7 @@
+# 最新状态：58/65
+
+C25 Native HCCL 独立复核通过；窗口已关闭。见 [结果](ca55-native-hccl-result.md)。下一项为 Native 第 26 行观测准备。以下保留历史节点。
+
 # 当前进度：57/65 独立通过，ca55 Native HCCL 运行中
 
 C15四项独立复核通过；当前 ca55 启动中、尚无可开启项。详见 ca54-pre-rope-result.md 与 ca55-native-hccl-execution-plan.md。以下为历史记录。

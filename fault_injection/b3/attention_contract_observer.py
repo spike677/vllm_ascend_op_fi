@@ -21,7 +21,12 @@ class AttentionMode(ObserveMode):
             return func(*args, **(kwargs or {}))
         o.local.dispatch_depth = 1
         try:
-            return super().__torch_dispatch__(func, types, args, kwargs)
+            result=super().__torch_dispatch__(func, types, args, kwargs)
+            observed=getattr(o,'native_operator_result',None)
+            if observed is not None:
+                try:observed(func,args,kwargs or {},result)
+                except Exception as error:o.capture_error('NATIVE_OPERATOR:'+str(error))
+            return result
         finally:
             o.local.dispatch_depth = 0
 
