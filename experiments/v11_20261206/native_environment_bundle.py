@@ -63,7 +63,7 @@ def build(repo,libraries,output):
 
 两个库按 environment.json 的标准 A3 镜像和 CANN 9.2.1 构建。build/ 保存原构建、编译器和头文件记录；dependencies/ 保存实际解析依赖的路径、SHA、导出符号、ELF 检查和无设备容器证明。源码声明是 ABI 依据，无设备检查只验证装载和符号解析，没有调用注入、恢复或 ACL 初始化。
 
-先核对 ZIP SHA，再运行 `python tools/native_environment_bundle.py <ZIP>` 校验全部文件。解包后可在同一环境重新运行依赖检查；将 dependencies/plan.json 复制到 native/plan.json，然后执行 `python tools/native_dependency_check.py native`。该检查会写入 native/dependencies.json，应在工作副本执行，保留原包。重编时将 src/ 放在 /work/src，运行 tools/native030_build.py；工具仅接受无设备容器，并创建新的 /work/build，不覆盖旧构建。
+先用随包 SHA256SUMS 核对 ZIP，再解压到新的工作目录。在解压目录运行 `python tools/native_environment_bundle.py <原ZIP绝对路径>` 校验全部包内文件。可在同一环境重新运行依赖检查；将 dependencies/plan.json 复制到 native/plan.json，然后执行 `python tools/native_dependency_check.py native`。该检查会写入 native/dependencies.json，应在工作副本执行，保留原包。重编时将 src/ 放在 /work/src，运行 tools/native030_build.py；工具仅接受无设备容器，并创建新的 /work/build，不覆盖旧构建。
 
 不要将本包直接替换进 rc1。它尚未在黄区自定义镜像上验证；镜像或依赖不同须重做解析核对及四项现场消费、恢复、双 rank 审计。postwrite 字节与旧库相同也不迁移环境资格。HCCL 库仅在专用开发实例的 LD_PRELOAD 中使用，路径和 SHA 应与同包 environment.json 一致。源码、wheel、命名、参数和已发布标签均未修改。
 ''').encode('utf8')

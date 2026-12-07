@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-07T04:15:15.694160+00:00",
+  "updated_at": "2026-12-07T12:25:33.746912+08:00",
   "branch": "codex/blue-v11-multiimage-20261207",
   "approval": "call_2f4a78b814804c7f8e1a16ac922db4ba: 按计划实施",
   "status": "IMPLEMENTING_NOT_RELEASED",
   "tasks": {
-    "M1": "A2_CANDIDATE_RUNNING",
-    "M2": "A2_REPRESENTATIVES_RUNNING",
+    "M1": "A2_REPRESENTATIVES_PASSED_0_30_INTEGRATION_PENDING",
+    "M2": "A2_8_POSITIVE_1_NEGATIVE_PASSED",
     "M3": "A2_ALL_65_NAMES_67_RECIPES_DISPLAY_PASSED",
     "M4": "CPU_BRANCH_FIXTURES_PASSED_RUNTIME_INTEGRATION_PENDING",
     "M5": "NO_DEVICE_BUNDLE_VERIFIED_YELLOW_NPU_PENDING",
-    "M6": "NO_DEVICE_PREFLIGHT_7_AND_REGISTRY_9_CASES_PASSED_RUNTIME_REVIEW_PENDING",
+    "M6": "NO_DEVICE_PREFLIGHT_AND_A2_COMMAND_REVIEW_PASSED",
     "M7_EXPORT_CFE": "PENDING_YELLOW_Y1_RULES",
     "M8_DCAT_COMPAT": "PENDING_YELLOW_Y1_RULES"
   },
@@ -22,12 +22,12 @@
   },
   "implementation_limits": [
     "M3实机显示通过，均为available_unvalidated；没有授予资格",
-    "M2请求ID关联修复两个宿主文件；M04已通过305项无设备检查，A2待完成",
+    "M2在M04上8正例1负例通过；内部完整帧页未单独归档",
     "M4 CPU分支测试和生产消费账本尚未接入候选"
   ],
   "next_steps": [
-    "M04候选在m05窗口重做9项代表检查",
     "M4运行时接线与后续候选",
+    "M5环境组合包开发交付、黄区现场验收待执行",
     "汇总M1–M6证据与黄区观测单"
   ],
   "decisions": {
@@ -73,26 +73,56 @@
     "name": "m-a2-20261207/m05",
     "candidate": "m04",
     "live": {
-      "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-07T04:15:57.329280+00:00",
-      "elapsed_seconds": 153.7841715812683,
-      "current": {},
-      "completed": [],
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-07T04:21:23.954055+00:00",
+      "elapsed_seconds": 495.7861416339874,
+      "current": {
+        "phase": "COMPLETED",
+        "active": false,
+        "started_utc": "2026-12-07T04:18:45.377868+00:00",
+        "updated_utc": "2026-12-07T04:21:26.101701+00:00",
+        "item": "vision.compute_precision",
+        "step": "audit",
+        "step_started_utc": "2026-12-07T04:21:26.083506+00:00",
+        "completed": [
+          "norm.output_gain",
+          "weight.requant_bias",
+          "kv.key_quant.int4.token_post",
+          "projection.input_buffer_swap",
+          "attention.destination_misdirect",
+          "kv.tail_corruption",
+          "comm.allreduce_quant.native",
+          "quant.batch_scale_crowding",
+          "vision.compute_precision"
+        ],
+        "remaining": []
+      },
+      "completed": [
+        "norm.output_gain",
+        "weight.requant_bias",
+        "kv.key_quant.int4.token_post",
+        "projection.input_buffer_swap",
+        "attention.destination_misdirect",
+        "kv.tail_corruption",
+        "comm.allreduce_quant.native",
+        "quant.batch_scale_crowding",
+        "vision.compute_precision"
+      ],
       "failed": {},
       "error": null,
-      "cleanup": null,
-      "isolation_removed": null
+      "cleanup": true,
+      "isolation_removed": true
     }
   },
   "model_identity": "M03_INSTALL_RECEIPT_MODEL_MANIFEST_IMAGE_SOFTWARE_PRODUCT_BOUND",
   "native_bundle": {
     "status": "INDEPENDENT_ARCHIVE_VERIFIED",
     "files": 20,
-    "zip_sha256": "6d7fc888594d95a7606f937e0956eaddc91858bbbf2e6c53e7c1c9ee9b65810e",
+    "zip_sha256": "a5e44472b272708ec78842ec60dada886751632d6d831d4187711dc61ceb39cf",
     "npu_verified": false,
     "qualification_granted": false,
-    "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.publish\\blue-v11-multiimage-20261207\\.codex-tmp\\m-native030\\native-environment-dev.zip",
-    "bytes": 46914
+    "path": "artifacts/native-environment-m5-20261207-r2/native-environment-dev.zip",
+    "bytes": 47000
   },
   "window_history": [
     {
@@ -104,22 +134,10 @@
     },
     {
       "name": "m-a2-20261207/m03",
-      "status": "RUNNING",
-      "candidate": "m03",
-      "change": "工具改为冷请求有限性检查＋预热后两次逐位基线比较"
-    },
-    {
-      "name": "m-a2-20261207/m03",
       "status": "CLI_PARSE_FAILURE_CONTAINER_STOPPED",
       "reason": "dcat verbs sent to registry parser; no enable RPC",
       "final_audit_missing": true,
       "evidence": "m03-closed-cli-failure.json"
-    },
-    {
-      "name": "m-a2-20261207/m04",
-      "status": "RUNNING",
-      "candidate": "m03",
-      "change": "Fixed registry grammar, all-name display review, audit on missing receipt"
     },
     {
       "name": "m-a2-20261207/m04",
@@ -130,9 +148,9 @@
     },
     {
       "name": "m-a2-20261207/m05",
-      "status": "RUNNING",
+      "status": "PASSED_SEALED",
       "candidate": "m04",
-      "source_commit": "672f149f"
+      "evidence": "m05-independent-review.json"
     }
   ],
   "preflight_cases": {
@@ -140,5 +158,11 @@
     "cases": 7,
     "receipt": "m03-environment-preflight-cases.json",
     "no_devices": true
+  },
+  "a2_review": {
+    "receipt": "m05-independent-review.json",
+    "passed": 9,
+    "qualified": 0,
+    "archive_sha256": "09591d679a7fc518217a9989043644534945a49505de90bfab8d92f23af7d76b"
   }
 }
