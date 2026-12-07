@@ -27,6 +27,7 @@ def environment_identity(worker):
     launch = {k: stored(parallel, k) for k in ('tensor_parallel_size', 'pipeline_parallel_size',
               'enable_expert_parallel', 'prefill_context_parallel_size', 'decode_context_parallel_size')}
     launch['max_num_seqs'] = stored(stored(vcfg, 'scheduler_config'), 'max_num_seqs')
+    launch['enforce_eager'] = stored(stored(vcfg, 'model_config'), 'enforce_eager')
     return dict(software=software, implementation_sha256=fingerprint(source),
         image_digest=os.environ.get('DCAT_IMAGE_DIGEST'),
         model_artifact_manifest_sha256=os.environ.get('DCAT_MODEL_ARTIFACT_MANIFEST_SHA256'),

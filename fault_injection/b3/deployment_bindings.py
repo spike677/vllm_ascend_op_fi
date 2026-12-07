@@ -147,6 +147,8 @@ class DeploymentBindings:
             state, reason = 'unavailable', topology_check['reason']
         elif any(c['status'] == 'FAIL' for c in bad):
             state, reason = 'unavailable', next(c['reason'] for c in bad if c['status'] == 'FAIL')
+        elif self.inventory['features'].get('execution_mode',{}).get('value') != 'eager':
+            state, reason = 'unknown', '需要 eager'
         elif fnd['status'] != 'PASS':
             # Missing foundation evidence still blocks every enable. It must
             # not erase a separately proven impossibility of this mechanism.

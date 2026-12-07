@@ -29,8 +29,8 @@ class BatchRunner(Runner):
 
 def make(rank=0, size=1, exchange=None):
     worker = types.SimpleNamespace(rank=rank, model_runner=BatchRunner())
-    inventory = build_inventory(worker.model_runner.model, topology=groups(rank, size), environment={'CPU': True})
-    store = DeploymentBindings({'CPU': True}, inventory, 'boot-' + str(rank))
+    inventory = build_inventory(worker.model_runner.model, topology=groups(rank, size), environment={'CPU': True, 'launch': {'enforce_eager': True}})
+    store = DeploymentBindings({'CPU': True, 'launch': {'enforce_eager': True}}, inventory, 'boot-' + str(rank))
     return Runtime(worker, contract_store=store, group=Group(tuple(range(size)), rank),
                    exchange=exchange or (lambda row: [row]))
 

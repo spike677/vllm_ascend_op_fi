@@ -20,3 +20,6 @@
 
 - 权重组8/8：[独立复核](ca21-parameter-independent-review.json)，A2累计故障与恢复29/65。ca22 logits窗口运行中，当前部署可开启数独立记录。
 - [黄区双窗口固定候选方案](yellow86-live-binding-plan.md)：ca21，21+8项，窗口1改max-num-seqs=8，等待负责人批准。
+
+- [固定层缺口与拦截能力表](fixed-layer-gap-report.md)：module 5/10、dispatch 3/15、native 1/7、control 4/6为ca21历史绑定；不是0.30绑定。
+- eager事实/非eager未知的最小改动已通过本地454项，3项镜像待验；尚未加入运行中的ca22。

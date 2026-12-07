@@ -38,8 +38,8 @@ def groups(rank=0, size=2):
 
 
 def deployment():
-    inventory = build_inventory(Model(), topology=groups(), environment={'image': 'test', 'product': 'v2'})
-    return DeploymentBindings({'image': 'test', 'product': 'v2'}, inventory, 'boot-1')
+    inventory = build_inventory(Model(), topology=groups(), environment={'image': 'test', 'product': 'v2', 'launch': {'enforce_eager': True}})
+    return DeploymentBindings({'image': 'test', 'product': 'v2', 'launch': {'enforce_eager': True}}, inventory, 'boot-1')
 
 
 def pass_contract(d, cid):

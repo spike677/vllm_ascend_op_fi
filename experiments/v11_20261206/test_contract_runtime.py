@@ -45,7 +45,7 @@ class ControlRunner(Runner):
 
 
 def ready_store(worker, size):
-    env = {'cpu_only': True}
+    env = {'cpu_only': True, 'launch': {'enforce_eager': True}}
     inventory = build_inventory(worker.model_runner.model, topology=groups(worker.rank, size), environment=env)
     d = DeploymentBindings(env, inventory, 'boot-' + str(worker.rank))
     for cid in REGISTRY['foundation'] + ['C01', 'C02']:

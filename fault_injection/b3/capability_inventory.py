@@ -216,6 +216,9 @@ def build_inventory(model, *, topology=None, environment=None, runtime_config=No
             return fact(False, dict(complete_tree=True, config={k: cfg[k] for k in keys}))
         return fact(None, dict(candidates=paths, config={k: cfg.get(k) for k in keys}), absent_reason)
     features = dict(
+        execution_mode=fact('eager' if (environment or {}).get('launch',{}).get('enforce_eager') is True
+                            else 'non_eager' if (environment or {}).get('launch',{}).get('enforce_eager') is False else None,
+                            ['actual_vllm_model_config.enforce_eager'], '需要 eager'),
         attention_types=fact(layers if layers else None, ['actual_module_geometry'], 'ATTENTION_ROLES_UNPROVEN'),
         mla=corroborated(mla_paths, ['kv_lora_rank'], 'MLA_CONFIGURATION_AND_MODULE_JOIN_UNPROVEN'),
         moe=corroborated(moe_paths, ['n_routed_experts', 'num_experts'], 'MOE_CONFIGURATION_AND_MODULE_JOIN_UNPROVEN'),

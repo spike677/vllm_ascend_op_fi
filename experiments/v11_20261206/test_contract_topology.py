@@ -12,7 +12,7 @@ from test_shared_contracts import Model, groups, pass_contract
 def fixture(size, *, capacity=8, hidden=5120, ep=False):
     topology=groups(size=size)
     if ep:topology['ep']=fact(dict(topology['tp']['value']), ['actual-ep-cpu-fixture'])
-    env={'cpu_fixture':True,'launch':{'max_num_seqs':capacity}}
+    env={'cpu_fixture':True,'launch':{'max_num_seqs':capacity,'enforce_eager':True}}
     inventory=build_inventory(Model(visual=True,hidden=hidden),topology=topology,environment=env)
     # State-policy isolation: physical probes have independent tests; these
     # explicit synthetic facts are never serialized to a deployment input.

@@ -1,0 +1,302 @@
+{
+  "updated_at": "2026-12-07T22:02:21.541496+08:00",
+  "evidence_window": "ca21-parameter-w16",
+  "window_closed": true,
+  "a2_fault_recovery_passed": 29,
+  "last_completed_deployment_open_names": 29,
+  "current_window": "ca22-logits-w17",
+  "current_open_names": "PENDING_LIVE_BINDING",
+  "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
+  "by_fixed_layer": {
+    "module": {
+      "total": 10,
+      "bound": 5,
+      "contracts": [
+        {
+          "contract_id": "C01",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "已识别语义角色、实际 forward 返回 Tensor 或 tuple[0]、有效行",
+          "consumer": "C02 数值消费者；实际经过不透明 GDN 时另需 C03",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C04",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "语义投影模块的真实输入（浮点或C06已关联的Prepared）、bias、scheme、rank",
+          "consumer": "C05 的 DQ/QMM；Prepared 分支须先满足 C06 及该 handler 支持范围",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C06",
+          "status": "UNKNOWN",
+          "input": "prepare 阶段真实浮点输入、量化对、owner/gen/site/frame/request",
+          "consumer": "C05 的真实 QMM；按已审定 handler 选择此分支",
+          "gap": "Prepared分支未走到"
+        },
+        {
+          "contract_id": "C09",
+          "status": "A2_RUNNING",
+          "input": "compute_logits 实际返回、gathered vocab、请求行、有效与 padding 行",
+          "consumer": "实际 sample_tokens 内 C02 证明；有限/非有限均需归因",
+          "gap": "待当前logits窗口原件"
+        },
+        {
+          "contract_id": "C16",
+          "status": "UNKNOWN",
+          "input": "真实 writer K/V、slot_mapping、cache、metadata、有效 token",
+          "consumer": "C18 或 C19 的实际 cache reader",
+          "gap": "C20 在合法释放前恢复；writer 新写覆盖旧租约按现有账本处理"
+        },
+        {
+          "contract_id": "C21",
+          "status": "UNKNOWN",
+          "input": "C16 真实 post-write K/V、同主源/目的槽、原字节",
+          "consumer": "C18/C19 必须读到错槽结果",
+          "gap": "恢复 post-write 正确值；合法后写优先；C20 清页"
+        },
+        {
+          "contract_id": "C24",
+          "status": "UNKNOWN",
+          "input": "C23 组、真实调用方 buffer、实际 reducer 路由",
+          "consumer": "真实原 collective；融合路由必须证明进入此边界",
+          "gap": "调用方 buffer 原样；释放私有 operand"
+        },
+        {
+          "contract_id": "C32",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "真实 INT8 参数、所有权、物理分配/NZ布局、实际投影角色",
+          "consumer": "C02 实际量化 matmul 读取",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C33",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "真实 ND scale 或 LM-head 参数、词表归属、合法区域",
+          "consumer": "C02 真实 QMM/linear，明确各 rank 的词表角色",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C35",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "C33 同身份 ND 区域、真实原字节、读取完成",
+          "consumer": "恢复请求真实消费者",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        }
+      ]
+    },
+    "dispatch": {
+      "total": 15,
+      "bound": 3,
+      "contracts": [
+        {
+          "contract_id": "C02",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "原/替换 Tensor 的 storage、offset、shape、stride、dtype、请求帧",
+          "consumer": "完整 schema 标明的真实数值算子；复制和 cast 只延续关联",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C03",
+          "status": "UNKNOWN",
+          "input": "实际被选择的 device adaptor、gating 输入及生产者关联",
+          "consumer": "真实 GDN kernel；不能以设备类型或 kind 推定",
+          "gap": "实际数值读取不需要GDN"
+        },
+        {
+          "contract_id": "C05",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "真实浮点 producer、量化值、逐 token scale、权重及 scale",
+          "consumer": "同 site/frame/request 的 QMM 同时读到对应量化值和 scale",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C07",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "C05 的真实操作数、原 QMM 输出、输出行/列语义",
+          "consumer": "C02 的后继数值消费者",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C08",
+          "status": "A2_RUNNING",
+          "input": "真实 hidden、词表权重、bias、alpha/beta、global/local vocab 切分",
+          "consumer": "C02 后继读取并进入 gathered logits",
+          "gap": "待当前logits窗口原件"
+        },
+        {
+          "contract_id": "C10",
+          "status": "UNKNOWN",
+          "input": "已识别视觉塔、真实卷积输入/weight/bias/stride/padding/dilation/groups",
+          "consumer": "原卷积读取参数；C02 追踪输出下游",
+          "gap": "私有参数释放；不改原权重，C38 收尾"
+        },
+        {
+          "contract_id": "C11",
+          "status": "UNKNOWN",
+          "input": "真实分配的 base、私有 view、impl output 参数",
+          "consumer": "同一调用真实 writer 与后继 C02 消费",
+          "gap": "只释放私有 view；不能用置零结果代替天然未写 base"
+        },
+        {
+          "contract_id": "C12",
+          "status": "UNKNOWN",
+          "input": "真实 FIA schema、query/key/value、有效行、实际返回结构",
+          "consumer": "C02 下游实际读取",
+          "gap": "私有返回值释放，其他返回成员不变"
+        },
+        {
+          "contract_id": "C13",
+          "status": "UNKNOWN",
+          "input": "真实 positions、cos_sin、head/rotary 维度、Q/K 布局",
+          "consumer": "原 fused rotary 读取；查表不算消费",
+          "gap": "私有 cache 释放，不改原模型 cache"
+        },
+        {
+          "contract_id": "C14",
+          "status": "UNKNOWN",
+          "input": "实际 MLA preprocess、Q/K 输入、written_kv 分支、位置/cache",
+          "consumer": "真实 Q rotary 与 K writer；提前写分支须单独证明",
+          "gap": "只恢复本工具绑定和私有参数；不得重放已写 K 算子"
+        },
+        {
+          "contract_id": "C15",
+          "status": "UNKNOWN",
+          "input": "原 fused RoPE 输入、恒等旋转参考、真实位置/缓存",
+          "consumer": "C16 使用该参考形成真实新 K；原 rotary 消费另证",
+          "gap": "仅私有参考生命周期，无原 cache 写入"
+        },
+        {
+          "contract_id": "C18",
+          "status": "UNKNOWN",
+          "input": "FIA 完整 schema、cache 指针/shape、block table、有效长度",
+          "consumer": "原 FIA 算子完成，不用 wrapper 进入当消费",
+          "gap": "读取完成后交 C20 或 C27 的对应恢复协议"
+        },
+        {
+          "contract_id": "C19",
+          "status": "UNKNOWN",
+          "input": "PA 完整 schema、cache 与 block table、真实长度",
+          "consumer": "原 PA/splitfuse；不可给只支持 FIA 的 row41 代签",
+          "gap": "读取完成后 C20 恢复；新 reader 要独立审定"
+        },
+        {
+          "contract_id": "C22",
+          "status": "UNKNOWN",
+          "input": "实际 probs 与独立生成的 q、流依赖、有效行",
+          "consumer": "同一次随机采样 division",
+          "gap": "只释放私有 q，保留原 RNG 状态"
+        },
+        {
+          "contract_id": "C29",
+          "status": "UNKNOWN",
+          "input": "真实 attention metadata actual_tokens、同层/site/frame/request FIA",
+          "consumer": "C30 只消费同层/同一步捕获；不取末行代替全部行",
+          "gap": "只读捕获，结束释放私有引用"
+        }
+      ]
+    },
+    "native": {
+      "total": 7,
+      "bound": 1,
+      "contracts": [
+        {
+          "contract_id": "C25",
+          "status": "UNKNOWN",
+          "input": "C23 组、send/recv/count/dtype/op/comm/stream、受信 preload",
+          "consumer": "真实 HcclAllReduce 符号命中",
+          "gap": "finally disarm，buffer 0，未完成不得称恢复"
+        },
+        {
+          "contract_id": "C26",
+          "status": "UNKNOWN",
+          "input": "连续 Tensor/Storage、owner/gen/thread/stream/version、预算",
+          "consumer": "C28/C30/C31 对应真实 reader",
+          "gap": "必须交 C27 完成恢复；每块≤1MiB，≤256 leases，总≤64MiB"
+        },
+        {
+          "contract_id": "C27",
+          "status": "UNKNOWN",
+          "input": "C26 lease、实际 reader 完成 event、版本/代际",
+          "consumer": "原 storage 的后继合法业务读取",
+          "gap": "失败不覆盖合法新写，不重放算子，不释放未证实安全的状态"
+        },
+        {
+          "contract_id": "C28",
+          "status": "UNKNOWN",
+          "input": "同层 norm/residual 源、实际 DQ 浮点输入、BF16 连续且独立",
+          "consumer": "真实 DQ 完成后恢复，后续 QMM 消费 q/scale",
+          "gap": "C26+C27；恢复输入原字节，不改 shared owned_copy"
+        },
+        {
+          "contract_id": "C30",
+          "status": "UNKNOWN",
+          "input": "同层 FIA [T,3072]、连续 BF16 residual [T,5120]、T≤3276",
+          "consumer": "真实 add-rms-norm residual 参数读取，返回不得 alias 该旧区域",
+          "gap": "C26+C27；原 residual 逐位恢复，各 rank logits 一致"
+        },
+        {
+          "contract_id": "C31",
+          "status": "UNKNOWN",
+          "input": "真实新 decode V、owned slot、尾32列/head、FIA 路由",
+          "consumer": "C18 真实 paged FIA(value_cache) 完成",
+          "gap": "C27 恢复 writer 后的新 V，非 C20 的旧槽快照"
+        },
+        {
+          "contract_id": "C34",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "Tensor 物理 allocation、原始字节、ACL ABI、完成同步",
+          "consumer": "恢复后的原投影算子和恢复请求",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        }
+      ]
+    },
+    "control": {
+      "total": 6,
+      "bound": 4,
+      "contracts": [
+        {
+          "contract_id": "C17",
+          "status": "UNKNOWN",
+          "input": "本步 scheduler notice、实际 writer 参数、request 与页代际",
+          "consumer": "C16/C21/C31 的写入必须使用本步记录",
+          "gap": "只读账本，结束清本代；不能复用旧页快照"
+        },
+        {
+          "contract_id": "C20",
+          "status": "UNKNOWN",
+          "input": "Engine/Scheduler/KV manager 真实 free 边界、C17 租约及已消费字节",
+          "consumer": "实际 allocator/page manager；all-rank 归零",
+          "gap": "恢复原有效槽；合法新写不得被旧快照覆盖，失败隔离"
+        },
+        {
+          "contract_id": "C23",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "真实 TP/EP/CP/PP 成员、rank、dtype/layout/shape 元数据",
+          "consumer": "C24/C25 collective，不能以 rank 数推定组",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C36",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "runner/model 实体、execute_model 调度输入、sample_tokens 与请求行",
+          "consumer": "所有 contract 的本次调用；空 housekeeping 不当命中",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C37",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "可信启动对象、普通 bound self/function、部署身份、schema",
+          "consumer": "C36 与各固定层 contract；startup/configure 的能力缓存",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        },
+        {
+          "contract_id": "C38",
+          "status": "A2_BOUND_IN_CA21",
+          "input": "owner/gen、inflight、所有租约/快照/Native/HCCL状态、暂停归属",
+          "consumer": "所有 rank、宿主 readiness、恢复请求",
+          "gap": "已验证范围见各组实际目标，不能推及未观测分支"
+        }
+      ]
+    }
+  }
+}
