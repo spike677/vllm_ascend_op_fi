@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T20:11:27.797697+00:00",
+  "updated_at": "2026-12-07T20:19:37.814742+00:00",
   "status": "CA50_KV_ACTUAL_FAULT_AND_RECOVERY_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -924,9 +924,9 @@
     "last_completed_deployment_open_names": 10,
     "last_completed_deployment_bound_contracts": 8,
     "current_deployment": "ca50-kv-w41",
-    "current_deployment_open_names": null,
+    "current_deployment_open_names": 10,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": null
+    "current_deployment_bound_contracts": 8
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -947,14 +947,21 @@
   },
   "current_window": {
     "window": "ca50-kv-w41",
-    "status": "STARTING",
+    "status": "ITEM_RUNNING",
     "closed": false,
     "read_only": false,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "ba5781b22452ca9ec759eb176bdc92e156ae206ff2d3e45fa3430b0a0640755c"
+    "source_manifest_sha256": "ba5781b22452ca9ec759eb176bdc92e156ae206ff2d3e45fa3430b0a0640755c",
+    "item": "kv.key_quant.int4.token_post"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
-  "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md"
+  "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
+  "next_candidate": {
+    "candidate": "ca51",
+    "status": "CPU_AND_NO_DEVICE_PASSED_AWAIT_CA50_REVIEW",
+    "source_manifest_sha256": "61ca2b5e4b266db085c1c34d173b9f7a362019ff5cced085a5fcfb2cecb37695",
+    "plan": "ca51-misdirect-execution-plan.md"
+  }
 }

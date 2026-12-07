@@ -94,6 +94,9 @@ class BackendCalls:
         context.enter_context(ObserveMode(o));context.enter_context(KVOptions(o))
         self.pending[id(frame)]=dict(site=site,kind=kind,call=call,context=context,caches=(key_cache,value_cache),
             slots=slots,expected=expected)
+        if kind=='writer' and o.misdirect_baseline:
+            from .kv_misdirect_observer import baseline_start
+            self.pending[id(frame)]['misdirect_baseline']=baseline_start(mapping,(key_cache,value_cache))
         self.order.append(id(frame));o.active_boundaries.append(call)
         o.append(dict(kind='kv_backend_begin',frame=o.local.frame,call=call,site=site,boundary=kind,
             rows=request_rows(o.runner),
@@ -122,12 +125,17 @@ class BackendCalls:
                     actual=[t.view(-1,*t.shape[-2:]).index_select(0,index).cpu() for t in entry['caches']]
                     written=[digest(t) for t in actual]
                     require(written==[digest(t) for t in entry['expected']],'KV_BACKEND_WRITER_BYTES_DIFFER')
+            baseline=None
+            if 'misdirect_baseline' in entry:
+                from .kv_misdirect_observer import baseline_finish
+                baseline=baseline_finish(entry['misdirect_baseline'],entry['caches'],entry['expected'])
             o.append(dict(kind='kv_backend_end',frame=o.local.frame,call=entry['call'],site=entry['site'],
-                boundary=entry['kind'],outputs=o.values(result),written_sha256=written))
+                boundary=entry['kind'],outputs=o.values(result),written_sha256=written,misdirect_baseline=baseline))
         finally:
             entry['context'].close();self.pending.pop(id(frame));self.order.pop();o.active_boundaries.pop()
 
     def profile(self,frame,event,arg):
+        if self.o.misdirect is not None:self.o.misdirect.profile(frame,event,arg)
         entries=self.codes.get(frame.f_code)
         if entries is None or event not in ('call','return'):return
         entry=entries.get(id(frame.f_locals.get('self')))
@@ -145,16 +153,25 @@ class BackendCalls:
             if sys.getprofile() is self.callback:sys.setprofile(None)
             else:self.o.capture_error('KV_BACKEND_PROFILER_REPLACED')
             if self.pending:self.o.capture_error('KV_BACKEND_INCOMPLETE')
+            if self.o.misdirect is not None and self.o.misdirect.pending:
+                self.o.capture_error('KV_MISDIRECT_INCOMPLETE');self.o.misdirect.pending.clear()
             for key in reversed(self.order):self.pending[key]['context'].close()
             self.pending.clear();self.order.clear();self.o.active_boundaries.clear()
 
 
 class KVBackendObserver(ReadonlyObserver):
-    def configure(self,runtime,methods,schemas):
+    def configure(self,runtime,methods,schemas,*,misdirect_baseline=False):
         self.schemas=frozenset(schemas);self.option_stack=[];self.active_boundaries=[]
+        self.misdirect_baseline=misdirect_baseline
+        self.misdirect=None
+        if getattr(runtime,'owner',None) is not None and (getattr(runtime,'recipe',None) or {}).get('handler')=='misdirect':
+            from .kv_misdirect_observer import MisdirectCalls
+            self.misdirect=MisdirectCalls(self,runtime)
         self.calls=BackendCalls(self,runtime,methods)
 
     def append(self,event):
+        if event['kind']=='kv_backend_end' and event['boundary']=='writer' and self.misdirect is not None:
+            self.misdirect.writer_completed(event['site'])
         if event['kind']=='operator' and self.active_boundaries:
             event['kv_boundary']=self.active_boundaries[-1]
             if event['schema'] in self.schemas:

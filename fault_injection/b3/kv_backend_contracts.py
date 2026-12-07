@@ -19,7 +19,7 @@ SCATTER='npu::npu_scatter_pa_kv_cache(Tensor key, Tensor value, Tensor(a!) key_c
 class KVBackendContracts(AttentionContracts):
     target_name=NAME
 
-    def begin(self,phase):
+    def begin(self,phase,*,misdirect=False):
         r=self.runtime
         require(phase in ('baseline','fault','restored') and (r.owner is not None)==(phase=='fault'),'KV_CAPTURE_OWNER_PHASE')
         require(phase!='fault' or r.recipe['kind']=='kv','KV_CAPTURE_RECIPE_REQUIRED')
@@ -75,11 +75,22 @@ class KVBackendContracts(AttentionContracts):
             self.fact_objects.append((site,projection,impl,forward))
             if parent is not None:self.refs.append((parent,'qkv_proj',projection,None))
         o=KVBackendObserver(r.model,r.runner,rank=r.rank,max_events=100000,max_bytes=128*1024*1024)
-        o.configure(r,methods,(SCATTER,FIA));self.observer=o
+        self.misdirect_refs=[];self.misdirect_sources=[]
+        if misdirect:
+            require(phase!='fault' or r.recipe['handler']=='misdirect','KV_MISDIRECT_CAPTURE_RECIPE')
+            from .kv_misdirect_sources import collect as misdirect_collect
+            self.misdirect_refs,self.misdirect_sources=misdirect_collect()
+        o.configure(r,methods,(SCATTER,FIA),misdirect_baseline=misdirect and phase=='baseline');self.observer=o
         return dict(rank=r.rank,phase=phase,sites=len(self.layouts),capture_id=o.capture_id,binding_granted=False)
 
     def check_current(self, *, bound=True):
         super().check_current(bound=bound)
+        if not bound and self.misdirect_refs:
+            from .kv_misdirect_sources import collect as misdirect_collect
+            refs,sources=misdirect_collect()
+            require(sources==self.misdirect_sources and len(refs)==len(self.misdirect_refs)
+                and all(a is x and n==m and f is g for (a,n,f,_),(x,m,g,_) in zip(refs,self.misdirect_refs)),
+                'KV_MISDIRECT_CAPTURE_SOURCE_CHANGED')
         from .kv_cache_identity import check
         for impl,observed in (self.bound_cache_objects if bound else self.cache_objects):check(impl,observed)
         from .kv_head_sources import collect
@@ -101,6 +112,7 @@ class KVBackendContracts(AttentionContracts):
     def stop(self):
         result=super().stop()
         result.update(schema='dcat.kv-backend-survey.v1',head_sources=self.head_sources,block_table_sources=self.table_sources,route_sources=self.route_sources,
+            misdirect_sources=self.misdirect_sources,
             engine_id=self.runtime.kv_release_monitor.engine_id,engine_sources=self.runtime.kv_release_monitor.sources,
             binding_granted=False)
         result['sha256']=fingerprint({k:v for k,v in result.items() if k!='sha256'})

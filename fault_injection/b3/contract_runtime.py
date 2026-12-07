@@ -63,6 +63,8 @@ collective alone. A missing peer or exchange failure never permits a write.
         alias_check_bound(runtime)
         from .kv_backend_binding import check_bound as kv_check_bound
         kv_check_bound(runtime)
+        from .kv_misdirect_binding import check_bound as misdirect_check_bound
+        misdirect_check_bound(runtime)
         if store.foundation()['status'] == 'PASS':
             from .foundation_binding import current
             try:
@@ -148,6 +150,11 @@ def catalogue(runtime):
     from .kv_backend_binding import check_bound as kv_check_bound
     try:
         kv_check_bound(runtime)
+    except Exception:
+        pass
+    from .kv_misdirect_binding import check_bound as misdirect_check_bound
+    try:
+        misdirect_check_bound(runtime)
     except Exception:
         pass
     if runtime.contract_store.foundation()['status'] == 'PASS':
