@@ -131,6 +131,7 @@ class Runtime:
         self.parameter_contracts = None
         self.logits_contracts = None
         self.vision_contracts = None
+        self.rope_contracts = None
         self.boot_id = contract_store.boot_id if contract_store is not None else uuid.uuid4().hex
         self.exchange = exchange
         if exchange is None:
@@ -345,6 +346,8 @@ class Runtime:
             self.logits_contracts = LogitsContracts(self)
             from .vision_contracts import VisionContracts
             self.vision_contracts = VisionContracts(self)
+            from .rope_contracts import RopeContracts
+            self.rope_contracts = RopeContracts(self)
         self.configure_seconds = time.monotonic() - started
 
     def _install_dispatchers(self):
@@ -439,6 +442,7 @@ class Runtime:
                         (self.parameter_contracts.scope(scheduler) if self.parameter_contracts is not None else contextlib.nullcontext()), \
                         (self.logits_contracts.scope(scheduler) if self.logits_contracts is not None else contextlib.nullcontext()), \
                         (self.vision_contracts.scope(scheduler) if self.vision_contracts is not None else contextlib.nullcontext()), \
+                        (self.rope_contracts.scope(scheduler) if self.rope_contracts is not None else contextlib.nullcontext()), \
                         (Consumption(self) if self.owner is not None else contextlib.nullcontext()):
                     value = original(scheduler, *args, **kwargs)
                 from .prepared_runtime import end_frame

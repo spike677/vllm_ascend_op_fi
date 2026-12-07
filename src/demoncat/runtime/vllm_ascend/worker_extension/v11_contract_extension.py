@@ -5,11 +5,38 @@ from .b3_extension import B3Extension
 
 class V11ContractExtension(B3Extension):
     def demoncat_b3(self, action, payload=None):
+        if action in ('rope_contract_start','rope_contract_stop','rope_contract_page','rope_contract_bind'):
+            runtime=self._b3_runtime()
+            try:
+                p=runtime.rope_contracts
+                if action=='rope_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('ROPE_CAPTURE_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='rope_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('ROPE_PAGE_INDEX_ONLY')
+                    value=p.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('ROPE_NO_EXTERNAL_PROOFS')
+                    if action=='rope_contract_stop':
+                        p.stop();value=p.summary()
+                        from fault_injection.b3.rope_contracts import review
+                        from fault_injection.b3.environment import fingerprint
+                        try:
+                            proof=review(p.last_report)
+                            value['review']=dict(status='OBSERVED',sha256=fingerprint(proof),calls=len(proof['calls']))
+                        except ValueError as error:value['review']=dict(status='UNKNOWN',reason=str(error))
+                    else:
+                        from fault_injection.b3.rope_contracts import bind
+                        value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('vision_contract_start','vision_contract_stop','vision_contract_page','vision_contract_bind'):
             runtime=self._b3_runtime()
             try:
                 p=runtime.vision_contracts
                 if action=='vision_contract_start':
+                    if runtime.rope_contracts.observer is not None:raise ValueError('ROPE_OBSERVER_ACTIVE')
                     if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('VISION_CAPTURE_PHASE_ONLY')
                     value=p.begin(payload['phase'])
                 elif action=='vision_contract_page':
@@ -36,6 +63,7 @@ class V11ContractExtension(B3Extension):
             try:
                 p=runtime.logits_contracts
                 if action=='logits_contract_start':
+                    if runtime.rope_contracts.observer is not None:raise ValueError('ROPE_OBSERVER_ACTIVE')
                     if runtime.vision_contracts.observer is not None:raise ValueError('VISION_OBSERVER_ACTIVE')
                     if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('LOGITS_CAPTURE_PHASE_ONLY')
                     value=p.begin(payload['phase'])
@@ -64,6 +92,7 @@ class V11ContractExtension(B3Extension):
             try:
                 p=runtime.parameter_contracts
                 if action=='parameter_contract_start':
+                    if runtime.rope_contracts.observer is not None:raise ValueError('ROPE_OBSERVER_ACTIVE')
                     if runtime.vision_contracts.observer is not None:raise ValueError('VISION_OBSERVER_ACTIVE')
                     if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('PARAMETER_CAPTURE_PHASE_ONLY')
                     value=p.begin(payload['phase'])
@@ -92,6 +121,7 @@ class V11ContractExtension(B3Extension):
             runtime=self._b3_runtime()
             try:
                 if action=='quant_contract_start':
+                    if runtime.rope_contracts.observer is not None:raise ValueError('ROPE_OBSERVER_ACTIVE')
                     if runtime.vision_contracts.observer is not None:raise ValueError('VISION_OBSERVER_ACTIVE')
                     if runtime.logits_contracts.observer is not None:raise ValueError('QUANT_LOGITS_OBSERVER_ACTIVE')
                     if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('QUANT_CAPTURE_PHASE_ONLY')
@@ -122,6 +152,7 @@ class V11ContractExtension(B3Extension):
             runtime=self._b3_runtime()
             try:
                 if action=='module_contract_start':
+                    if runtime.rope_contracts.observer is not None:raise ValueError('ROPE_OBSERVER_ACTIVE')
                     if runtime.vision_contracts.observer is not None:raise ValueError('VISION_OBSERVER_ACTIVE')
                     if runtime.logits_contracts.observer is not None:raise ValueError('MODULE_LOGITS_OBSERVER_ACTIVE')
                     if runtime.quant_contracts.observer is not None:raise ValueError('MODULE_OTHER_OBSERVER_ACTIVE')

@@ -19,3 +19,13 @@ C22：实际随机采样的probs.div_(q)消费；记录真实q及私有替代、
 C24：ca21原件观察到vllm::all_reduce(Tensor tensor, str group_name) -> Tensor，输入和输出[23,5120] BF16。下一组必须读取实际TP组成员、local rank、group_name和真实发送边界；TP4/8仅CPU。不能据schema名称将其他group或HCCL Native变体计入通过，Native20/26/41和已冻结实现仍不改。
 
 补充：已在已存档的实际0.26 patch/worker/patch_qwen3_5.py 核对 AscendQwen3NextAttention.forward：从实际positions索引cos_sin_cache，按qkv的device/dtype转换，显式传num_q_heads、num_kv_heads、head_size、eps、mrope_section、is_interleaved、rope_dim、has_gate到原fused算子，然后Q/K/V交真实attention。新增独立rope_contract_observer只读取这次实际options，委托原算子一次；2项CPU检查通过（输入不变、不重放、错误参数拒绝、显式值与默认来源分开）。尚未接Runtime、未绑定C13，不计入A2证据；ca24包不含此准备文件。
+
+## C13 候选 ca26
+
+源清单904ad931bdb5fd90a1cde9f714db9450fbce60f30986978547378014bf86739e。CPU 474项（471通过、3转镜像），镜像无设备474/474通过；视觉ca25通过和独立复核完成后才上卡。新增逻辑在rope_contract_*，runtime只增加观测作用域和对象，入口增加只读start/stop/page及同进程bind。原rope.py、mla_rope.py、primitives.py、Native、配方、名称、参数和帧证据逐字节不变。
+
+实际父模块positions/cache、完整fused schema、全部实参、Q/K/gate几何、同rank同frame请求行、读取的cache值及版本分别核对。只做cache索引对照，不重新运行fused rotary。绑定保留活函数/对象引用和参数几何；修改cache对象或head参数、缺rank、跨rank观察不一致均拒绝或撤销C13。只选择C13分支，不登记C14；C15仍须结合后续真实KV writer/reader/恢复证据，不能以本组替代。
+
+两项各16请求：rope.position_row_swap沿用短请求；rope.position_clip沿用a19封存的4659-token原请求。token序列由同镜像同模型的/tokenize只读接口取得，原响应SHA为0f94b041fd3cc4240568c9891e626c8bdec62963a160beb68782817ff999c551。首条M2的baseline也与c22原件比对，之后故障、恢复完整logits逐位一致、实际消费和双rank审计归零才通过。下一窗口预计最多17/38、40/65，但当前不计入通过或允许数。
+
+控制器空跑也已通过：禁止Popen，未启动服务；原件路径、16条请求、4659 token、text/8k两个验证配置均校验通过。空跑不计为卡位检查或实机通过。

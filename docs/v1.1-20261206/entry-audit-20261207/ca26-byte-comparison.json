@@ -1,0 +1,49 @@
+{
+  "status": "PASSED",
+  "from_candidate": "ca25",
+  "to_candidate": "ca26",
+  "changed": {
+    "dcatpfi_tools/b3_contract_control.py": {
+      "before": "a6432011289c4d5b7868a36b865f260b71aa4de95025a57d9ad82582682ed5d6",
+      "after": "05251fe414d8ebfd11112f36af5fea7dada9e174eb9f86cad83d314abe10502c"
+    },
+    "fault_injection/b3/contract_runtime.py": {
+      "before": "e117cfed9239e42035c3e7babee73d655d5ac0ca63d55da41c85898802d09cd3",
+      "after": "095e2eb5588886d4394450442ca6373e04bc6f8dead5a183192cbc4832441508"
+    },
+    "fault_injection/b3/runtime.py": {
+      "before": "f668c6a31e9f1989991d0d9d7581f1cd405ec08a80b6c94f5c8d7840f7d83d33",
+      "after": "c6776e3ed7c8d07d68b4dc790a8c4326177dbb613c6f3903e82991329905b9ad"
+    },
+    "src/demoncat/runtime/vllm_ascend/worker_extension/v11_contract_extension.py": {
+      "before": "8d891badb281bc8b1eaf8f7fca4e7d77c62c9962805c0b203f84f0a67c17d3b8",
+      "after": "49f4cf119be10f166bb228ae23ef386febe8977facdf993a4ef583fbc3577729"
+    }
+  },
+  "added": [
+    "experiments/v11_20261206/contract_b_rope_cases.py",
+    "experiments/v11_20261206/contract_b_rope_window.py",
+    "experiments/v11_20261206/test_rope_contract_observer.py",
+    "experiments/v11_20261206/test_rope_contracts.py",
+    "fault_injection/b3/rope_contract_join.py",
+    "fault_injection/b3/rope_contract_observer.py",
+    "fault_injection/b3/rope_contracts.py"
+  ],
+  "deleted": [],
+  "protected_files_unchanged": [
+    "rope.py",
+    "mla_rope.py",
+    "primitives.py",
+    "catalogue.py",
+    "recipes.py",
+    "native.py",
+    "row26.py",
+    "vision.py",
+    "weights.py",
+    "parameter_contracts.py",
+    "frame_evidence.py"
+  ],
+  "fault_math_and_native_unchanged": true,
+  "npu_verified": false,
+  "source_manifest_sha256": "904ad931bdb5fd90a1cde9f714db9450fbce60f30986978547378014bf86739e"
+}
