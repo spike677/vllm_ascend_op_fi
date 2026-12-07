@@ -26,7 +26,7 @@ class ContractControl(VerifiedControl):
 
     async def command(self, action, payload=None):
         if action=='parameter_contract_probe':return await self.parameter_probe(payload)
-        if action in ('module_contract_bind','quant_contract_bind','parameter_contract_bind','logits_contract_bind','vision_contract_bind','rope_contract_bind'):
+        if action in ('module_contract_bind','quant_contract_bind','parameter_contract_bind','logits_contract_bind','vision_contract_bind','rope_contract_bind','sampling_contract_bind'):
             started=time.monotonic()
             if payload not in (None,{}):return self.refused('MODULE_BINDING_NO_EXTERNAL_PROOFS',started)
             async with self.gate.control():

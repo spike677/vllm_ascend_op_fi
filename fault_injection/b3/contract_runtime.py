@@ -51,6 +51,8 @@ collective alone. A missing peer or exchange failure never permits a write.
         vision_check_bound(runtime)
         from .rope_contracts import check_bound as rope_check_bound
         rope_check_bound(runtime)
+        from .sampling_contracts import check_bound as sampling_check_bound
+        sampling_check_bound(runtime)
         if store.foundation()['status'] == 'PASS':
             from .foundation_binding import current
             try:
@@ -116,6 +118,11 @@ def catalogue(runtime):
     from .rope_contracts import check_bound as rope_check_bound
     try:
         rope_check_bound(runtime)
+    except Exception:
+        pass
+    from .sampling_contracts import check_bound as sampling_check_bound
+    try:
+        sampling_check_bound(runtime)
     except Exception:
         pass
     if runtime.contract_store.foundation()['status'] == 'PASS':

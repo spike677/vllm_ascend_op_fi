@@ -130,6 +130,7 @@ class Runtime:
         self.quant_contracts = None
         self.parameter_contracts = None
         self.logits_contracts = None
+        self.sampling_contracts = None
         self.vision_contracts = None
         self.rope_contracts = None
         self.boot_id = contract_store.boot_id if contract_store is not None else uuid.uuid4().hex
@@ -348,6 +349,8 @@ class Runtime:
             self.vision_contracts = VisionContracts(self)
             from .rope_contracts import RopeContracts
             self.rope_contracts = RopeContracts(self)
+            from .sampling_contracts import SamplingContracts
+            self.sampling_contracts = SamplingContracts(self)
         self.configure_seconds = time.monotonic() - started
 
     def _install_dispatchers(self):
@@ -443,6 +446,7 @@ class Runtime:
                         (self.logits_contracts.scope(scheduler) if self.logits_contracts is not None else contextlib.nullcontext()), \
                         (self.vision_contracts.scope(scheduler) if self.vision_contracts is not None else contextlib.nullcontext()), \
                         (self.rope_contracts.scope(scheduler) if self.rope_contracts is not None else contextlib.nullcontext()), \
+                        (self.sampling_contracts.scope(scheduler) if self.sampling_contracts is not None else contextlib.nullcontext()), \
                         (Consumption(self) if self.owner is not None else contextlib.nullcontext()):
                     value = original(scheduler, *args, **kwargs)
                 from .prepared_runtime import end_frame
@@ -462,7 +466,7 @@ class Runtime:
                 self.in_step = False
                 if frame_record is not None:
                     self.frame_evidence.finish(frame_record,self.counts,getattr(self,'skipped_batch_frames',0),failure=self.failure)
-                    if self.recipe['kind']=='logits' and not self.quarantined:
+                    if self.recipe['kind'] in ('logits','sampling') and not self.quarantined:
                         self.frame_evidence.expect_sample(frame_record)
             rows = self.exchange(dict(rank=self.rank, members=self.group.members,sequence=self.sequence,owner=self.owner,
                                       failure=self.failure, quarantined=self.quarantined,**binding))
@@ -497,7 +501,8 @@ class Runtime:
                 before=self.counts.clone() if self.frame_evidence is not None and self.frame_evidence.pending_sample is not None else None
                 failed=False
                 try:
-                    with (self.logits_contracts.sample_scope(args,kwargs) if self.logits_contracts is not None else contextlib.nullcontext()):
+                    with (self.logits_contracts.sample_scope(args,kwargs) if self.logits_contracts is not None else contextlib.nullcontext()), \
+                         (self.sampling_contracts.sample_scope(args,kwargs) if self.sampling_contracts is not None else contextlib.nullcontext()):
                         return sample_body(*args,**kwargs)
                 except BaseException:
                     failed=True

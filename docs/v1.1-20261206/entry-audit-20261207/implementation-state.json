@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T23:31:57.529638+08:00",
+  "updated_at": "2026-12-07T23:45:59.617258+08:00",
   "status": "CA28_ROPE_OWNED_BINDING_RETEST_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -156,6 +156,18 @@
         "extra": "ONE_READONLY_SAMPLING_REQUEST_AFTER_ROPE_NO_INJECTION",
         "controller_pid": 1002244,
         "prior_failure": "ca27-rope-failure-review.json"
+      },
+      "sampling_preparation": {
+        "status": "CPU_NO_DEVICE_PREFLIGHT_PASSED_WAIT_ROPE",
+        "candidate": "ca30",
+        "source_manifest_sha256": "2690b95bb88b9991182a995224683956f5d41b697005938e6812e6e55b62dbfa",
+        "cpu_passed": 484,
+        "skipped_to_image": 3,
+        "no_device_passed": 487,
+        "actual_stream_backend": "ca29 no-device passed; ca30 product wheel members byte-identical",
+        "temperature": 1,
+        "original_cases": 16,
+        "qualification_granted": false
       }
     },
     "C": {
@@ -195,7 +207,7 @@
   "runtime_changed": true,
   "NPU_window": {
     "window": "ca28-rope-w22",
-    "status": "STARTING",
+    "status": "ROPE_FAULT_RECOVERY_RUNNING",
     "controller_pid": 1002244,
     "started_at": "2026-12-07T23:32:13+08:00",
     "deadline_seconds": 7200,
@@ -714,9 +726,9 @@
     "last_completed_deployment_open_names": 38,
     "last_completed_deployment_bound_contracts": 16,
     "current_deployment": "ca28-rope-w22",
-    "current_deployment_open_names": null,
+    "current_deployment_open_names": 40,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": null
+    "current_deployment_bound_contracts": 17
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",

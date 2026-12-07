@@ -1,5 +1,6 @@
 import types
 import unittest
+from unittest.mock import patch
 import torch
 from fault_injection.b3.runtime import Runtime
 from fault_injection.b3.group import Group
@@ -12,6 +13,22 @@ class SamplingRunner(Runner):
     def sample_tokens(self):return self.logits.argmax(dim=-1)
 
 class LogitsFrameTests(unittest.TestCase):
+    def test_sampling_counter_updates_wait_for_real_sample_boundary(self):
+        class RandomRunner(SamplingRunner):
+            def sample_tokens(self):
+                self.runtime.counts[0,0:2].add_(1)
+                return super().sample_tokens()
+        runner=RandomRunner();runner.sampler=torch.nn.Identity()
+        with patch('fault_injection.b3.sampling.validate'),patch('fault_injection.b3.sampling.install'):
+            r=Runtime(types.SimpleNamespace(rank=0,model_runner=runner),exchange=lambda row:[dict(row,rank=i) for i in (0,1)],group=Group((0,1),0))
+        runner.runtime=r
+        r.enable('b3.row24.sampling_noise_bias','sampling-owner',1);r.measurement=True
+        runner.execute_model(types.SimpleNamespace(num_scheduled_tokens={'r':1}))
+        self.assertFalse(r.frame_evidence.page()['complete'])
+        runner.sample_tokens()
+        self.assertTrue(r.frame_evidence.page()['complete'])
+        self.assertEqual(r.frame_evidence.page()['frames'][0]['target_count_delta'],[[1,1,0]])
+        self.assertTrue(r.clean('sampling-owner',1)['restored'])
     def test_real_sample_consumption_is_in_same_scheduled_frame(self):
         runner=SamplingRunner();runner.model.config=types.SimpleNamespace(vocab_size=7);runner.model.lm_head=torch.nn.Linear(8,8)
         r=Runtime(types.SimpleNamespace(rank=0,model_runner=runner),exchange=lambda row:[dict(row,rank=i) for i in (0,1)],group=Group((0,1),0))

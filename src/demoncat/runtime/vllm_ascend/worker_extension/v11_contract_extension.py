@@ -5,6 +5,36 @@ from .b3_extension import B3Extension
 
 class V11ContractExtension(B3Extension):
     def demoncat_b3(self, action, payload=None):
+        if action in ('sampling_contract_start','sampling_contract_stop','sampling_contract_page','sampling_contract_bind'):
+            runtime=self._b3_runtime()
+            try:
+                p=runtime.sampling_contracts
+                if action=='sampling_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('SAMPLING_CAPTURE_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='sampling_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('SAMPLING_PAGE_INDEX_ONLY')
+                    value=p.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('SAMPLING_NO_EXTERNAL_PROOFS')
+                    if action=='sampling_contract_stop':
+                        p.stop();value=p.summary()
+                        from fault_injection.b3.sampling_contracts import review
+                        from fault_injection.b3.environment import fingerprint
+                        try:
+                            proof=review(p.last_report)
+                            value['review']=dict(status='OBSERVED',sha256=fingerprint(proof),calls=len(proof['calls']))
+                        except ValueError as error:value['review']=dict(status='UNKNOWN',reason=str(error))
+                    else:
+                        from fault_injection.b3.sampling_contracts import bind
+                        value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
+        if action.endswith('_contract_start'):
+            runtime=self._b3_runtime()
+            if runtime.sampling_contracts.observer is not None:
+                return dict(ok=False,rank=runtime.rank,code='SAMPLING_OBSERVER_ACTIVE',type='ValueError',audit=runtime.audit())
         if action in ('rope_contract_start','rope_contract_stop','rope_contract_page','rope_contract_bind'):
             runtime=self._b3_runtime()
             try:
