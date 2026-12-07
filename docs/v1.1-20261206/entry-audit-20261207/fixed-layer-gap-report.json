@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-07T20:19:37.814742+00:00",
-  "evidence_window": "ca39-attention-w31",
+  "updated_at": "2026-12-07T20:45:59.234504+00:00",
+  "evidence_window": "ca50-kv-w41",
   "window_closed": true,
-  "a2_fault_recovery_passed": 43,
+  "a2_fault_recovery_passed": 53,
   "last_completed_deployment_open_names": 10,
-  "current_window": "ca50-kv-w41",
-  "current_open_names": 10,
+  "current_window": "ca51-misdirect-w42",
+  "current_open_names": 0,
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
     "module": {
       "total": 10,
-      "bound": 7,
+      "bound": 8,
       "contracts": [
         {
           "contract_id": "C01",
@@ -42,10 +42,10 @@
         },
         {
           "contract_id": "C16",
-          "status": "UNKNOWN",
+          "status": "A2_FAULT_RECOVERY_PASSED_CA50",
           "input": "真实 writer K/V、slot_mapping、cache、metadata、有效 token",
           "consumer": "C18 或 C19 的实际 cache reader",
-          "gap": "C20 在合法释放前恢复；writer 新写覆盖旧租约按现有账本处理"
+          "gap": "当前实际头归属、writer、decode FIA cache读取、C20释放前恢复已证明；10名16组三阶段与c22逐位一致。未知其他布局不开放。"
         },
         {
           "contract_id": "C21",
@@ -86,7 +86,7 @@
     },
     "dispatch": {
       "total": 15,
-      "bound": 8,
+      "bound": 9,
       "contracts": [
         {
           "contract_id": "C02",
@@ -132,10 +132,10 @@
         },
         {
           "contract_id": "C11",
-          "status": "UNKNOWN",
+          "status": "BLOCKED_C22_FAULT_OUTPUT_MISMATCH",
           "input": "真实分配的 base、私有 view、impl output 参数",
           "consumer": "同一调用真实 writer 与后继 C02 消费",
-          "gap": "只释放私有 view；不能用置零结果代替天然未写 base"
+          "gap": "ca43/ca44仅6/16故障结果等于c22；标准恢复16/16及审计归零通过；不计累计。"
         },
         {
           "contract_id": "C12",
@@ -167,10 +167,10 @@
         },
         {
           "contract_id": "C18",
-          "status": "UNKNOWN",
+          "status": "A2_FAULT_RECOVERY_PASSED_CA50",
           "input": "FIA 完整 schema、cache 指针/shape、block table、有效长度",
           "consumer": "原 FIA 算子完成，不用 wrapper 进入当消费",
-          "gap": "读取完成后交 C20 或 C27 的对应恢复协议"
+          "gap": "当前实际头归属、writer、decode FIA cache读取、C20释放前恢复已证明；10名16组三阶段与c22逐位一致。未知其他布局不开放。"
         },
         {
           "contract_id": "C19",
@@ -252,14 +252,14 @@
     },
     "control": {
       "total": 6,
-      "bound": 5,
+      "bound": 6,
       "contracts": [
         {
           "contract_id": "C17",
-          "status": "UNKNOWN",
+          "status": "A2_FAULT_RECOVERY_PASSED_CA50",
           "input": "本步 scheduler notice、实际 writer 参数、request 与页代际",
           "consumer": "C16/C21/C31 的写入必须使用本步记录",
-          "gap": "只读账本，结束清本代；不能复用旧页快照"
+          "gap": "当前实际头归属、writer、decode FIA cache读取、C20释放前恢复已证明；10名16组三阶段与c22逐位一致。未知其他布局不开放。"
         },
         {
           "contract_id": "C20",
