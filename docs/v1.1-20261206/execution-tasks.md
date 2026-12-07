@@ -1,6 +1,6 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T10:27:15.334046+08:00。当前窗口：v1.1 q03 READY；完成2项，失败0项。
+更新时间：2026-12-07T10:34:50.309623+08:00。当前窗口：v1.1 q03 READY；完成4项，失败1项。
 
 |任务|状态|依据|
 |---|---|---|
@@ -14,15 +14,14 @@
 |V06_STATIC V4静态草稿|T0_T7_AND_CORRECTION_REVIEWED|v4-feature-profile-draft.md|
 |V4_ONSITE 第三批V4/0.30现场注入|WAIT_EVIDENCE||
 |V07_BUILD 公开A3 CANN9.2.1无设备Native构建|NO_DEVICE_BUILD_PASSED_YELLOW_A3_PENDING|native030/build.json|
+|M1 逐能力四态准入|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
+|M2 inject命中与消费门槛|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
+|M3 list/show环境状态|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
+|M4 0.30实际入口适配|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
+|M5 Native环境组合包|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
+|M6 环境预检与说明|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
 
-|M1 逐能力四态准入|PLAN_AWAITING_OWNER_CONFIRMATION|multi-image-plan-20261207.md|
-|M2 inject命中与消费门槛|PLAN_AWAITING_OWNER_CONFIRMATION|multi-image-plan-20261207.md|
-|M3 list/show环境状态|PLAN_AWAITING_OWNER_CONFIRMATION|multi-image-plan-20261207.md|
-|M4 0.30实际入口适配|PLAN_AWAITING_OWNER_CONFIRMATION|multi-image-plan-20261207.md|
-|M5 Native环境组合包|PLAN_AWAITING_OWNER_CONFIRMATION|multi-image-plan-20261207.md|
-|M6 环境预检与说明|PLAN_AWAITING_OWNER_CONFIRMATION|multi-image-plan-20261207.md|
-
-当前有效顺序（2026-12-07附件e111a041）：q02→q03→q04完成并封存；M1–M6先提交一页计划、确认后实施；s02、v01、V04实机与V05以后暂缓。第39行视觉QMM修复待负责人决定。详见 multi-image-plan-20261207.md、multi-image-priority-state.json。无标签、无LATEST切换、正式登记0。以下为历史记录，不覆盖此安排。
+当前有效顺序（2026-12-07附件e111a041）：q02→q03→q04完成并封存；M1–M6计划已获负责人“按计划实施”确认，独立开发分支推进；s02、v01、V04实机与V05以后暂缓。第39行视觉QMM修复待负责人决定。详见 multi-image-plan-20261207.md、multi-image-priority-state.json。无标签、无LATEST切换、正式登记0。以下为历史记录，不覆盖此安排。
 
 c22 验收路径摸底已结束：40 项采集及独立审查通过、25 项失败、正式登记 0。c22 日常对照原件 30/30 项已完成并封存（a06）。
 
