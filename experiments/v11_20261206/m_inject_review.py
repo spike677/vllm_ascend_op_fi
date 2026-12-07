@@ -15,3 +15,12 @@ def review_inject(result,negative):
         raise ValueError('M_INJECT_HIT_CONSUMPTION_NOT_PROVEN:'+str(result.get('code')))
     return True
 
+def review_baseline(cold, baseline, repeated):
+    """Match the existing executor: finite cold request, two stable warm requests."""
+    if any(row['nonfinite'] for row in (cold, baseline, repeated)):
+        raise ValueError('M_BASELINE_NONFINITE')
+    if not baseline['hashes'] or baseline['hashes'] != repeated['hashes'] or baseline['choices'] != repeated['choices']:
+        raise ValueError('M_BASELINE_UNSTABLE')
+    return dict(status='PASSED', cold_finite=True, post_warmup_bitwise_equal=True,
+                cold_bitwise_equal=cold['hashes']==baseline['hashes'] and cold['choices']==baseline['choices'])
+

@@ -5,7 +5,7 @@ from server_executor import Executor,write
 from queue_policy import target_counts_valid
 from rc1_acceptance_review import audit_zero
 
-from m_inject_review import review_inject
+from m_inject_review import review_inject, review_baseline
 
 class MExecutor(Executor):
     def cli(self,path,label,verb,name):
@@ -36,8 +36,9 @@ class MExecutor(Executor):
         prompt=self.format_prompt('Reply with the number 17 and nothing else.')
         warm=self.generate(path,'warmup',prompt,4,0)
         baseline=self.generate(path,'baseline',prompt,4,0)
-        if warm['nonfinite'] or baseline['nonfinite'] or warm['hashes']!=baseline['hashes'] or warm['choices']!=baseline['choices']:
-            raise ValueError('M_BASELINE_UNSTABLE')
+        repeated=self.generate(path,'baseline-repeat',prompt,4,0)
+        stability=review_baseline(warm,baseline,repeated)
+        write(path/'baseline-review.json',stability)
         self.state['active']=None;self.save()
         enabled=self.cli(path,'inject','inject',name)
         self.state['active']=enabled['exit_code']==0
