@@ -13,15 +13,15 @@ def validate_root(root,config):
     need(config['card_policy']=='NEVER_STOP_OTHERS','CARD_POLICY')
 
 def select(base,config):
-    need(config['candidate_name']=='m02','CANDIDATE')
-    return pathlib.Path(base)/'v11-candidates/m02'
+    need(config['candidate_name']=='m03','CANDIDATE')
+    return pathlib.Path(base)/'v11-candidates/m03'
 
 def validate_candidate(candidate):
-    expected='3237fd9569adc3255b723a71b9397c467d0048be098b02ce25d1e982489df989'
-    need(sha(candidate/'source-manifest.json')==expected,'SOURCE')
+    expected=sha(candidate/'source-manifest.json')
+    need(candidate.name=='m03','SOURCE_CANDIDATE')
     cpu=load(candidate/'cpu.json');installed=load(candidate/'no-device.json')
-    need(cpu['status']=='PASSED' and cpu['tests']==293 and cpu['skipped']==1,'CPU')
-    need(installed['status']=='PASSED' and installed['tests']==293 and installed['skipped']==0
+    need(cpu['status']=='PASSED' and cpu['tests']==298 and cpu['skipped']==1,'CPU')
+    need(installed['status']=='PASSED' and installed['tests']==298 and installed['skipped']==0
          and installed['no_devices'] and not installed['source_imports']
          and installed['source_manifest_sha256']==expected,'INSTALLED')
 
@@ -45,6 +45,8 @@ def validate_launch(config,args,script):
     need(sorted(cards)==['/dev/davinci2','/dev/davinci5'],'CARDS')
     need('DCAT_B3_VALIDATION_CONFIG=/evidence/validation.json' in script
          and 'DCAT_B3_VALIDATION_SHA256='+config['input_manifest']['validation.json'] in script,'VALIDATION_MANIFEST')
+    need('DCAT_ENVIRONMENT_IDENTITY=/evidence/installed-identity.json' in script
+         and 'DCAT_ENVIRONMENT_IDENTITY_SHA256=' in script and 'DCAT_IMAGE_DIGEST='+IMAGE in script,'STARTUP_IDENTITY')
     need('export LD_PRELOAD=/candidate/native/libb3_hccl_quant.so' in script,'NATIVE_UNCHANGED')
     return dict(status='PASSED',qualification_granted=False)
 

@@ -1,11 +1,47 @@
 """Combine existing provider admission and read-only binding/source probes."""
 import importlib.metadata
+import hashlib
 import inspect
+import json
 import os
+import re
 import types
 from pathlib import Path
 from .environment import assess, fingerprint
 from .stack import binding_observation, class_name
+
+
+def startup_identity(path, expected, image, software, product_files):
+    """Consume the install-time model hash receipt, never learn an allowlist.
+
+    The dedicated launcher hashes the read-only model before starting vLLM.
+    Bind that receipt to installed product bytes and current package versions;
+    it supplies identity only, never validation or capability approval.
+    """
+    try:
+        source=Path(path)
+        if not source.is_absolute() or not re.fullmatch(r'[0-9a-f]{64}',expected or ''):
+            raise ValueError('STARTUP_IDENTITY_REQUIRED')
+        if not re.fullmatch(r'sha256:[0-9a-f]{64}',image or ''):
+            raise ValueError('IMAGE_DIGEST_REQUIRED')
+        raw=source.read_bytes()
+        if len(raw)>4*1024*1024 or hashlib.sha256(raw).hexdigest()!=expected:
+            raise ValueError('STARTUP_IDENTITY_SHA_MISMATCH')
+        receipt=json.loads(raw);artifacts=receipt['model_artifacts']
+        digest=hashlib.sha256(json.dumps(artifacts,sort_keys=True).encode()).hexdigest()
+        if digest!=receipt['model_artifact_manifest_sha256'] or not artifacts or not any(n.endswith('.safetensors') for n in artifacts):
+            raise ValueError('MODEL_ARTIFACT_IDENTITY_UNPROVEN')
+        for name,row in artifacts.items():
+            if not re.fullmatch(r'[0-9a-f]{64}',row['sha256']) or type(row['bytes']) is not int or row['bytes']<0:
+                raise ValueError('MODEL_ARTIFACT_IDENTITY_INVALID')
+        if receipt['software']!=software:raise ValueError('STARTUP_SOFTWARE_IDENTITY_CHANGED')
+        for module,sha in product_files.items():
+            if receipt['installed'][module]['sha256']!=sha:raise ValueError('STARTUP_PRODUCT_IDENTITY_CHANGED')
+        return dict(status='PASS',evidence=dict(receipt_sha256=expected,image_digest=image,
+            model_artifact_manifest_sha256=digest,source_manifest_sha256=receipt['source_manifest_sha256']))
+    except (TypeError,ValueError,KeyError,OSError) as error:
+        return dict(status='UNKNOWN',reason=str(error) or type(error).__name__,
+                    evidence=dict(startup_identity_verified=False))
 
 
 def binding(runtime, obj, name):
@@ -35,14 +71,23 @@ def initialize(runtime):
     import dcatpfi_tools
     roots = (Path(__file__).parent, Path(dcatpfi_tools.__path__[0]))
     files = {}
+    installed_files = {}
     for root, pattern in zip(roots, ('*.py','b3_*.py')):
         for path in sorted(root.glob(pattern)):
             files[root.name + '/' + path.name] = runtime._source_sha(str(path))
+            prefix='fault_injection.b3' if root.name=='b3' else 'dcatpfi_tools'
+            module=prefix if path.stem=='__init__' else prefix+'.'+path.stem
+            installed_files[module]=files[root.name + '/' + path.name]
     runtime.environment_identity['product_sha256'] = fingerprint(files)
+    runtime.startup_identity_probe=startup_identity(os.environ.get('DCAT_ENVIRONMENT_IDENTITY'),
+        os.environ.get('DCAT_ENVIRONMENT_IDENTITY_SHA256'),os.environ.get('DCAT_IMAGE_DIGEST'),software,installed_files)
+    if runtime.startup_identity_probe['status']=='PASS':
+        runtime.environment_identity.update(runtime.startup_identity_probe['evidence'])
 
 
 def evaluate(runtime, name, pairs, entry):
     checks = []
+    if runtime.model_device.type=='npu':checks.append(runtime.startup_identity_probe)
     sources = runtime.stack_adapter.recipe_observations.get(name, [])
     for value in sources:
         checks.append(dict(status='PASS' if value.get('admissible') else 'UNKNOWN',

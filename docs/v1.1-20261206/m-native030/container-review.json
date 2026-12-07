@@ -1,0 +1,31 @@
+{
+  "status": "NO_DEVICE_CONTAINER_VERIFIED",
+  "image": "sha256:77aea90962507771cfaf5304c926ee3f3539907eb59d37edb560177e7e7b4033",
+  "container_exit_code": 0,
+  "devices": [],
+  "network": "none",
+  "model_mounts": [],
+  "launch": [
+    "docker",
+    "run",
+    "--name",
+    "dcat-m-native030-depcheck-r1",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "512m",
+    "--security-opt",
+    "no-new-privileges",
+    "-e",
+    "TORCH_DEVICE_BACKEND_AUTOLOAD=0",
+    "-v",
+    "/home/dcat-q38-full-20261201/m-native030-20261207/depcheck-r1:/work:rw",
+    "sha256:77aea90962507771cfaf5304c926ee3f3539907eb59d37edb560177e7e7b4033",
+    "python3",
+    "/work/check.py",
+    "/work"
+  ],
+  "report_sha256": "f11a2cef12e46f5aa38c6b17ab24170604db4c68713376454108e32701415bf0"
+}
