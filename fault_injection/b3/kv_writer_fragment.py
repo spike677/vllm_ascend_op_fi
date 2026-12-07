@@ -50,7 +50,13 @@ def writer_fragment(events,begin,end):
     require(len(begin['slot_tensor'])==len(op['inputs']['slot_mapping'])==1,'KV_WRITER_SLOT_TENSOR')
     require(begin['slot_tensor'][0]['shape']==[mapping['token_count']]
         and begin['slot_tensor'][0]['dtype'] in ('torch.int32','torch.int64'),'KV_WRITER_SLOT_LAYOUT')
-    chains['slots']=source_chain(events,begin['sequence'],op['sequence'],begin['slot_tensor'][0],op['inputs']['slot_mapping'][0])
+    # Start from the real metadata tensor, not the observer's temporary slice.
+    # In inference mode a full slice can have version 0 while its parent has
+    # a nonzero version. The recorded alias edge proves that transition;
+    # ignoring versions globally would conceal an intervening write.
+    parent=begin.get('slot_source_tensor',[])
+    require(len(parent)==1 and region(parent[0])==region(begin['slot_tensor'][0]),'KV_WRITER_SLOT_PARENT_REGION')
+    chains['slots']=source_chain(events,begin['sequence'],op['sequence'],parent[0],op['inputs']['slot_mapping'][0])
     require(len(begin['expected_writer_sha256'])==len(end['written_sha256'])==2
         and begin['expected_writer_sha256']==end['written_sha256'],'KV_WRITER_ACTUAL_BYTES_DIFFER')
     proof=dict(site=begin['site'],frame=begin['frame'],call=begin['call'],mapping=mapping,source_chains=chains,

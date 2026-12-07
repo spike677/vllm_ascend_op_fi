@@ -10,7 +10,7 @@ def fixture():
     key=tensor('key',[3,16]);value=tensor('value',[3,16]);slots=tensor('slots',[3],'torch.int32')
     caches=[[tensor('kcache',[12,4,2,8])],[tensor('vcache',[12,4,2,8])]]
     b=dict(kind='kv_backend_begin',boundary='writer',site='layer.3',frame=1,call=9,sequence=0,
-        inputs={'key':[key],'value':[value]},slot_tensor=[slots],slot_values=[39,16,17],block_table_values=[[9,4]],
+        inputs={'key':[key],'value':[value]},slot_source_tensor=[slots],slot_tensor=[slots],slot_values=[39,16,17],block_table_values=[[9,4]],
         sequence_lengths=[6],notice=notice(),caches=caches,expected_writer_sha256=['a'*64,'b'*64])
     b['mapping']=slot_map(b['notice'],b['site'],caches[0][0]['shape'],b['slot_values'],[9,4],6)
     clone=dict(kind='operator',sequence=1,frame=1,schema=CLONE,inputs={'self':[key]},outputs=[tensor('key-copy',[3,16])])
@@ -21,6 +21,20 @@ def fixture():
 
 
 class KVWriterFragmentTests(unittest.TestCase):
+    def test_slot_parent_version_requires_explicit_nonmutating_alias(self):
+        es,b,e=fixture();parent=copy.deepcopy(b['slot_tensor'][0]);parent['version']=109
+        b['slot_source_tensor']=[parent]
+        alias=dict(kind='operator',sequence=2,frame=1,
+            schema='aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)',
+            inputs={'self':[copy.deepcopy(parent)]},outputs=copy.deepcopy(b['slot_tensor']))
+        es.insert(2,alias);es[3]['sequence']=3;e['sequence']=4
+        self.assertEqual(writer_fragment(es,b,e)['source_chains']['slots'],[2])
+        for change in (lambda x:x.update(schema=CLONE.replace('clone','zero_')),
+                       lambda x:x['inputs']['self'][0].update(version=110),
+                       lambda x:x['outputs'][0].update(offset=1)):
+            trial=copy.deepcopy((es,b,e));change(trial[0][2])
+            with self.assertRaises(ValueError):writer_fragment(*trial)
+
     def test_real_contiguous_copy_and_written_bytes_only_prove_writer(self):
         proof=writer_fragment(*fixture());self.assertEqual(proof['source_chains']['key'],[1])
         for key in ('reader_proven','head_ownership_proven','engine_ticket_proven','binding_granted'):self.assertFalse(proof[key])

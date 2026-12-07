@@ -81,6 +81,7 @@ def bind(runtime):
     p.bound_refs=list(p.refs);p.bound_sources=copy.deepcopy(p.sources);p.bound_layouts=copy.deepcopy(p.layouts)
     p.bound_head_sources=copy.deepcopy(p.head_sources);p.bound_route_sources=copy.deepcopy(p.route_sources)
     p.bound_fact_objects=list(p.fact_objects);p.bound_table_objects=list(p.table_objects);p.bound_table_sources=copy.deepcopy(p.table_sources)
+    p.bound_cache_objects=list(p.cache_objects)
     return dict(rank=runtime.rank,contracts=list(CONTRACTS),heads=all_heads,qualification_granted=False)
 
 

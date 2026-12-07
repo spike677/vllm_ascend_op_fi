@@ -19,7 +19,7 @@ class KVBindingTests(unittest.TestCase):
         proof=dict(sha256='a'*64,heads={'layer':hs[0]},io=dict(engine_proof_sha256='b'*64,calls=[dict(site='layer',step=['r','gen',3,1])]))
         p=NS(last_report=dict(phase='baseline',rank=0,members=list(range(size)),sha256='c'*64),
             layouts={'layer':{}},role_sites={'attention.full_attention_backend':['layer']},sources={'layer':[]},
-            refs=[],table_sources=[],route_sources={'layer':{}},head_sources={'layer':{}},fact_objects=[],table_objects=[],check_current=lambda **kw:None)
+            refs=[],table_sources=[],route_sources={'layer':{}},head_sources={'layer':{}},fact_objects=[],table_objects=[],cache_objects=[],check_current=lambda **kw:None)
         obj=object()
         r=NS(kv_backend_contracts=p,contract_store=store,owner=None,in_step=False,rank=0,boot_id=store.boot_id,
             group=NS(members=tuple(range(size))),modules={'layer':obj},target_cache={n:[('layer',obj)] for n,x in REGISTRY['recipes'].items() if 'C16' in x['required_contract_ids']},

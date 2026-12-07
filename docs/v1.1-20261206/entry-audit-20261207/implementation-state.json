@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T19:59:05.456590+00:00",
-  "status": "CA49_KV_ACTUAL_FAULT_AND_RECOVERY_RUNNING",
+  "updated_at": "2026-12-07T20:11:27.797697+00:00",
+  "status": "CA50_KV_ACTUAL_FAULT_AND_RECOVERY_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -880,6 +880,15 @@
       "all_rank_audit_zero": true,
       "archive_sha256": "6f8856fae03fcc8dfb0b84e4ec33ed6f2533c2573af5ca777b3776293685489a",
       "raw_manifest_sha256": "1ee170ee6c40fe822d7f569363c98c1f1e22c03c5067cc5e5bae81cbd9b5a95b"
+    },
+    {
+      "name": "ca49-kv-w40",
+      "status": "FAILED_OBSERVATION_JOIN",
+      "closed": true,
+      "seconds": 499.94258241774514,
+      "review": "ca49-kv-failure-review.json",
+      "all_rank_audit_zero": true,
+      "complete_16_case_recovery": false
     }
   ],
   "readonly_kit": {
@@ -912,9 +921,9 @@
   "reporting_counts": {
     "a2_fault_and_recovery_passed": 43,
     "total_public_names": 65,
-    "last_completed_deployment_open_names": 14,
-    "last_completed_deployment_bound_contracts": 7,
-    "current_deployment": "ca49-kv-w40",
+    "last_completed_deployment_open_names": 10,
+    "last_completed_deployment_bound_contracts": 8,
+    "current_deployment": "ca50-kv-w41",
     "current_deployment_open_names": null,
     "qualification_granted": false,
     "current_deployment_bound_contracts": null
@@ -937,15 +946,15 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca49-kv-w40",
+    "window": "ca50-kv-w41",
     "status": "STARTING",
     "closed": false,
     "read_only": false,
-    "injection_allowed_after_binding": true,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "e8985b0b68729d06b5708a1ac8dbf019b0d185fdd72496ab3a047695f7fa2f4d"
+    "source_manifest_sha256": "ba5781b22452ca9ec759eb176bdc92e156ae206ff2d3e45fa3430b0a0640755c"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
-  "attention_survey": "ca38-attention-survey-review.json"
+  "attention_survey": "ca38-attention-survey-review.json",
+  "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md"
 }

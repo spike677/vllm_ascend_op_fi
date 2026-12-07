@@ -28,7 +28,7 @@ class KVBackendContracts(AttentionContracts):
         require(monitor is not None and monitor.capturing and not monitor.tickets,'KV_SURVEY_RELEASE_CAPTURE_REQUIRED')
         super().begin(phase)
         self.observer.remove();self.observer=None
-        methods=[];self.head_sources={};self.table_sources=[];self.route_sources={};self.fact_objects=[];self.table_objects=[]
+        methods=[];self.head_sources={};self.table_sources=[];self.route_sources={};self.fact_objects=[];self.table_objects=[];self.cache_objects=[]
         tables=getattr(getattr(r.runner,'input_batch',None),'block_table',None)
         require(tables is not None and getattr(tables,'block_tables',None),'KV_SURVEY_ACTUAL_BLOCK_TABLE_REQUIRED')
         for group,table in enumerate(tables.block_tables):
@@ -49,6 +49,8 @@ class KVBackendContracts(AttentionContracts):
         for site,module in r.target_cache[NAME]:
             impl=module.impl
             self.refs.append((module,'impl',impl,None))
+            from .kv_cache_identity import remember
+            self.cache_objects.append((impl,remember(impl)))
             require(getattr(impl,'kv_sharing_target_layer_name',None) is None,'KV_SURVEY_SHARED_CACHE_UNREVIEWED')
             for name,kind in (('reshape_and_cache','writer'),('forward_impl','reader')):
                 original=original_method(r,impl,name);methods.append((site,impl,kind,original))
@@ -78,6 +80,8 @@ class KVBackendContracts(AttentionContracts):
 
     def check_current(self, *, bound=True):
         super().check_current(bound=bound)
+        from .kv_cache_identity import check
+        for impl,observed in (self.bound_cache_objects if bound else self.cache_objects):check(impl,observed)
         from .kv_head_sources import collect
         from .kv_route_sources import collect as route_collect
         heads=self.bound_head_sources if bound else self.head_sources
