@@ -66,8 +66,8 @@
       "window": "a20",
       "phase": "READY",
       "current": {
-        "item": "mlp.contribution_loss",
-        "step": "3-4",
+        "item": "attention.denominator_proxy",
+        "step": "1-8",
         "phase": "RUNNING",
         "reason": null,
         "active": true
@@ -82,23 +82,33 @@
         "rope.position_clip",
         "norm.output_gain",
         "weight.requant_bias",
-        "activation.swiglu_precision"
+        "activation.swiglu_precision",
+        "mlp.contribution_loss",
+        "rope.position_row_swap",
+        "weight.sign_corruption",
+        "projection.input_attenuation",
+        "quant.scale_overestimate",
+        "lm_head.vocabulary_collapse",
+        "attention.alias_write_loss",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "sampling.noise_bias"
       ],
       "failed": {},
-      "elapsed_minutes": 23.24,
-      "heartbeat": "2026-12-07T00:09:14.366095+00:00",
+      "elapsed_minutes": 41.71,
+      "heartbeat": "2026-12-07T00:27:40.540558+00:00",
       "cleanup": null,
       "isolation_removed": null,
       "error": null,
       "stage_requests": {
         "baseline": 16,
-        "fault": 6,
+        "fault": 3,
         "restored": 0
       }
     }
   },
   "qualification_granted": false,
-  "updated_utc": "2026-12-07T00:08:34.959505+00:00",
+  "updated_utc": "2026-12-07T00:27:02.773309+00:00",
   "current_window": "a20",
   "sealed_reviews": {
     "a19": {
