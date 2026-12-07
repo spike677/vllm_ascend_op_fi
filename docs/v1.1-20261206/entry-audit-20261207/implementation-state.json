@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T22:33:39.179156+00:00",
-  "status": "CA59_NATIVE_INPUT_RUNNING",
+  "updated_at": "2026-12-07T22:42:36.311930+00:00",
+  "status": "CA60_NATIVE_TAIL_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1009,6 +1009,22 @@
       "fault_enabled": false,
       "server_started": false,
       "reason": "c22 row20 original lives in a19; executor selected a06"
+    },
+    {
+      "window": "ca59-native-input-w50",
+      "status": "BASELINE_CONSUMER_SCOPE_REFUSED",
+      "closed": true,
+      "controller_pid": 2422248,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "db4f8519bac68f9ee8cf01d309e2fc6e3336bc8d874addad71a369c93b2c5ff6",
+      "bound_contracts": 0,
+      "open_names": 0,
+      "tool_repair": 1,
+      "seconds": 445.83167927572504,
+      "fault_enabled": false,
+      "audit_zero": true,
+      "archive_sha256": "bb24dc4675d97e85ffe1913918bc95e00d1b012042545f1602f1e85e616e8df1"
     }
   ],
   "readonly_kit": {
@@ -1043,7 +1059,7 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 8,
-    "current_deployment": "ca59-native-input-w50",
+    "current_deployment": "ca60-native-tail-w51",
     "current_deployment_open_names": 0,
     "qualification_granted": false,
     "current_deployment_bound_contracts": 0
@@ -1066,24 +1082,25 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca59-native-input-w50",
+    "window": "ca60-native-tail-w51",
     "status": "STARTING",
     "closed": false,
-    "controller_pid": 2422248,
+    "controller_pid": 2454710,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "db4f8519bac68f9ee8cf01d309e2fc6e3336bc8d874addad71a369c93b2c5ff6",
+    "source_manifest_sha256": "026233d9dd3fc376a88518d8c92470ca9083be148db6c944798fc2ecba258586",
     "bound_contracts": 0,
-    "open_names": 0,
-    "tool_repair": 1
+    "open_names": 0
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
   "next_candidate": {
-    "candidate": "ca60",
+    "candidate": "ca61",
     "status": "CPU_PASSED_NO_DEVICE_PENDING",
-    "cpu_tests": 654,
-    "skipped_to_image": 3
+    "cpu_tests": 656,
+    "skipped_to_image": 3,
+    "repair_number": 2,
+    "item": "projection.input_buffer_swap"
   }
 }

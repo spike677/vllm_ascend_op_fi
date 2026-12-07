@@ -1,9 +1,37 @@
 """Full C28 proof: actual norm source, Native leases, DQ and QMM."""
-from .contract_dataflow import capture_events,tensor_key
+from .contract_dataflow import capture_events,tensor_key,DataflowIndex
 from .environment import fingerprint
 from .foundation_binding import require
 from .native_input_fragment import reviewed_native_copy
-from .quant_contract_join import review_float_pages,DQ
+from .quant_contract_join import join_float_apply,DQ
+
+
+def review_native_pairs(pages,required_sites,*,handler):
+    # C28's numerical consumer is the real DQ, followed by the real QMM
+    # consuming that exact q/scale pair. It does not grant C02/GDN output
+    # consumption or change the generic output-replacement review.
+    require(handler in (None,'input_buffer_swap'),'NATIVE20_HANDLER_SCOPE')
+    index=DataflowIndex(pages,());events=index.events;frames=index.frames
+    opened={};pairs=[]
+    for e in events:
+        if e['kind']=='quant_apply_begin':
+            require(e['apply_call_id'] not in opened,'NATIVE20_DUPLICATE_APPLY')
+            opened[e['apply_call_id']]=e
+        elif e['kind']=='quant_apply_end':
+            b=opened.pop(e['apply_call_id'],None);require(b is not None,'NATIVE20_MISSING_APPLY')
+            notices=frames[b['frame']]['scheduler_notices']
+            require(len(notices)==1 and notices[0] and all(type(n) is int and n>0 for n in notices[0].values()),
+                'NATIVE20_SCHEDULED_TOKENS')
+            proof=join_float_apply(b,e,events,scheduled_tokens=sum(notices[0].values()),handler=handler)
+            producers=[v for v in events if v['kind']=='module_output' and v.get('apply_call_id')==b['apply_call_id']
+                and v['site']==b['site'] and v['frame']==b['frame'] and v['sequence']==e['sequence']+1]
+            require(len(producers)==1 and producers[0]['outputs']==e['outputs'],'NATIVE20_ACTUAL_RETURN')
+            pairs.append(proof)
+    require(not opened and pairs and {p['site'] for p in pairs}==set(required_sites),'NATIVE20_QMM_TARGET_COVERAGE')
+    for frame in frames:
+        sites=[p['site'] for p in pairs if p['frame']==frame]
+        require(len(sites)==len(required_sites) and set(sites)==set(required_sites),'NATIVE20_QMM_FRAME_COVERAGE')
+    return dict(pairs=pairs,sha256=fingerprint(pairs),consumer='ACTUAL_DQ_AND_QMM_PAIR',C02_granted=False,C03_granted=False)
 
 
 def review(report):
@@ -13,7 +41,7 @@ def review(report):
     group=report['tp_group']
     require(group['members']==report['members'] and group['members'][group['local_rank']]==report['rank'],
         'NATIVE20_ACTUAL_GROUP')
-    quant=review_float_pages(report['pages'],sites,handler='input_buffer_swap' if fault else None,group_name=group['name'])
+    quant=review_native_pairs(report['pages'],sites,handler='input_buffer_swap' if fault else None)
     events=capture_events(report['pages']);frames={e['frame']:e for e in events if e['kind']=='frame_begin'}
     proofs=[];probed=set()
     for b in (e for e in events if e['kind']=='native20_apply_before'):
