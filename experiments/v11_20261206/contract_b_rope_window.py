@@ -16,7 +16,7 @@ from contract_b_vision_cases import NAMES as VISION_NAMES, originals as vision_o
 from contract_b_rope_cases import NAMES, originals, generate, stop_capture, checks
 from contract_foundation_window import zero
 
-def main(candidate='ca26',window='ca26-rope-w21'):
+def main(candidate='ca27',window='ca27-rope-w21'):
     w.CANDIDATE=w.BASE/'v11-contracts-20261207'/candidate
     w.ROOT=w.BASE/'v11-contracts-20261207'/window
     w.CONTAINER='dcat-contract-'+window;w.PORT=18974
@@ -112,6 +112,9 @@ def main(candidate='ca26',window='ca26-rope-w21'):
                 assert allowed==set(NAMES)|set(MODULE_NAMES)|set(QUANT_NAMES)|set(PARAMETER_NAMES)|set(LOGITS_NAMES)|set(VISION_NAMES),('UNEXPECTED_UNLOCK',allowed)
             w.state('ROPE_BOUND',bound_contracts=17,open_names=40,name_states=shared['name_states'])
             for name in NAMES:checks(name,records[name])
+            w.state('SAMPLING_READONLY_PREPARATION')
+            from contract_sampling_readonly import capture as sample_readonly
+            sample_readonly()
             audit=rpc('audit');zero(audit);w.save('audit-final.json',audit)
             w.save('readiness.json',w.request('/b3/readiness'))
             w.state('PASSED',bound_contracts=17,open_names=40,c22_bitwise_equal=True,actual_fault_recovery=True)

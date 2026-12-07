@@ -29,3 +29,7 @@ C24：ca21原件观察到vllm::all_reduce(Tensor tensor, str group_name) -> Tens
 两项各16请求：rope.position_row_swap沿用短请求；rope.position_clip沿用a19封存的4659-token原请求。token序列由同镜像同模型的/tokenize只读接口取得，原响应SHA为0f94b041fd3cc4240568c9891e626c8bdec62963a160beb68782817ff999c551。首条M2的baseline也与c22原件比对，之后故障、恢复完整logits逐位一致、实际消费和双rank审计归零才通过。下一窗口预计最多17/38、40/65，但当前不计入通过或允许数。
 
 控制器空跑也已通过：禁止Popen，未启动服务；原件路径、16条请求、4659 token、text/8k两个验证配置均校验通过。空跑不计为卡位检查或实机通过。
+
+C22源码核对补充：实际0.26 vllm_ascend/sample/sampler.py 的 random_sample 在 global_stream 中建立 q 并按请求generator执行 exponential_，随后 current_stream.wait_stream(global_stream)、q.record_stream(current_stream)，最后 probs.div_(q).argmax(-1)。后续记录须把q生产、流依赖、同次原地division三者联结；不能仅以argmax或采样次数代替division消费。scope在sample_tokens内，控制记录的末尾要覆盖该阶段；ca26尚未修改这一类别的帧闭合行为。
+
+下一上卡候选调整为ca27：产品wheel成员与ca26逐字节相同，只在RoPE两项完成后附加一条a19封存的temperature=1、seed42、4-token只读采样，输出必须等于c22原基线，停止观测并审计归零。其观测结果可为UNKNOWN，不据此绑定C22；取证失败记录，观测器拆除或审计失败则停止窗口。CPU475项（472通过、3转镜像），镜像475/475；控制器禁Popen空跑通过。源清单86e23cd43e1b356e5323c1bcca93eb5a77649d648f3f5eb56034453c41301105。
