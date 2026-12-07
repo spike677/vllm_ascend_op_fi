@@ -1,0 +1,3732 @@
+{
+  "status": "FRAGMENTS_OBSERVED",
+  "ranks": [
+    {
+      "rank": 0,
+      "counts": {
+        "writer_observed": 192,
+        "writer_fragment_passed": 192,
+        "reader_observed": 192,
+        "prefill_reader_separate_contract": 32,
+        "reader_fragment_passed": 160
+      },
+      "errors": {},
+      "samples": {},
+      "sites": 16,
+      "block_table_layouts": [
+        {
+          "physical_block_size": 1536,
+          "logical_block_size": 128,
+          "blocks_per_phys_block": 12,
+          "block_size": 128,
+          "use_hybrid_blocks": true,
+          "dcp_world_size": 1,
+          "dcp_rank": 0
+        }
+      ],
+      "block_table_sources": [
+        {
+          "group": 0,
+          "type": "vllm_ascend.worker.block_table.BlockTable",
+          "functions": [
+            {
+              "name": "_convert_physical_to_logical_blocks",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable._convert_physical_to_logical_blocks",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            },
+            {
+              "name": "compute_slot_mapping",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable.compute_slot_mapping",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            }
+          ]
+        }
+      ],
+      "head_sources": {
+        "language_model.model.layers.3.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.7.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.11.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.15.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.19.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.23.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.27.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.31.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.35.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.39.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.43.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.47.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.51.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.55.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.59.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.63.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        }
+      },
+      "engine_requests": 2,
+      "engine_proof_sha256": "12e1dc450603d97924a9a3a097fa8fad43cde0e9b613eee834ef9b6a297161f1",
+      "report_sha256": "bb9f65c4a84f090899deb3cf5e288b3693195f9212a143ee3a064c0e3dd27108"
+    },
+    {
+      "rank": 1,
+      "counts": {
+        "writer_observed": 192,
+        "writer_fragment_passed": 192,
+        "reader_observed": 192,
+        "prefill_reader_separate_contract": 32,
+        "reader_fragment_passed": 160
+      },
+      "errors": {},
+      "samples": {},
+      "sites": 16,
+      "block_table_layouts": [
+        {
+          "physical_block_size": 1536,
+          "logical_block_size": 128,
+          "blocks_per_phys_block": 12,
+          "block_size": 128,
+          "use_hybrid_blocks": true,
+          "dcp_world_size": 1,
+          "dcp_rank": 0
+        }
+      ],
+      "block_table_sources": [
+        {
+          "group": 0,
+          "type": "vllm_ascend.worker.block_table.BlockTable",
+          "functions": [
+            {
+              "name": "_convert_physical_to_logical_blocks",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable._convert_physical_to_logical_blocks",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            },
+            {
+              "name": "compute_slot_mapping",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable.compute_slot_mapping",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            }
+          ]
+        }
+      ],
+      "head_sources": {
+        "language_model.model.layers.3.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.7.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.11.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.15.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.19.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.23.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.27.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.31.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.35.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.39.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.43.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.47.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.51.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.55.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.59.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        },
+        "language_model.model.layers.63.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          },
+          "loader_identity": {
+            "complete": true,
+            "reason": null,
+            "parameters": {
+              "weight": {
+                "shape": [
+                  5120,
+                  7168
+                ],
+                "dtype": "torch.int8",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": 1,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_scale": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              },
+              "weight_offset": {
+                "shape": [
+                  7168
+                ],
+                "dtype": "torch.bfloat16",
+                "fields": {
+                  "output_dim": 0,
+                  "input_dim": null,
+                  "packed_dim": null,
+                  "pack_factor": null,
+                  "is_sharded_weight": null,
+                  "use_bitsandbytes_4bit": null
+                },
+                "loader_type": "builtins.method",
+                "bound_to_projection": true,
+                "loader": "weight_loader"
+              }
+            },
+            "functions": [
+              {
+                "name": "qkv_constructor",
+                "module": "vllm_ascend.ops.linear",
+                "qualname": "AscendQKVParallelLinear.__init__",
+                "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/ops/linear.py",
+                "source_sha256": "24580cd816b38d968855b8ed35bbaa04f5a9c0bfb168c0af950739855bee6b95"
+              },
+              {
+                "name": "parameter:weight",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_scale",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              },
+              {
+                "name": "parameter:weight_offset",
+                "module": "vllm.model_executor.layers.linear",
+                "qualname": "QKVParallelLinear.weight_loader",
+                "source_path": "/vllm-workspace/vllm/vllm/model_executor/layers/linear.py",
+                "source_sha256": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+              }
+            ],
+            "binding_granted": false,
+            "type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+            "mro": [
+              "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+              "vllm.model_executor.layers.linear.QKVParallelLinear",
+              "vllm.model_executor.layers.linear.ColumnParallelLinear",
+              "vllm.model_executor.layers.linear.LinearBase",
+              "vllm.model_executor.custom_op.PluggableLayer",
+              "torch.nn.modules.module.Module",
+              "builtins.object"
+            ],
+            "custom_op_absent": true
+          }
+        }
+      },
+      "engine_requests": 2,
+      "engine_proof_sha256": "12e1dc450603d97924a9a3a097fa8fad43cde0e9b613eee834ef9b6a297161f1",
+      "report_sha256": "17b6b0f5f127cdbc1ce1b34ede2a6b32a5096caaa1851431f7839be5f30ebc6b"
+    }
+  ],
+  "source_manifest_sha256": "656cf23ac612674dc690fd32a9b08896ee087e5c191f33b157f4b851dc809153",
+  "raw_manifest_sha256": "1ee170ee6c40fe822d7f569363c98c1f1e22c03c5067cc5e5bae81cbd9b5a95b",
+  "baseline_bitwise_equal_to_c22": true,
+  "all_rank_audit_zero": true,
+  "seconds": 444.4064658409916,
+  "head_ownership_proven": false,
+  "kv_mutation_recovery_proven": false,
+  "binding_granted": false,
+  "qualification_granted": false
+}

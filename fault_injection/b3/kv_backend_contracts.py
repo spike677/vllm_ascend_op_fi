@@ -21,16 +21,21 @@ class KVBackendContracts(AttentionContracts):
 
     def begin(self,phase):
         r=self.runtime
-        require(phase=='baseline' and r.owner is None,'KV_SURVEY_READONLY_ONLY')
+        require(phase in ('baseline','fault','restored') and (r.owner is not None)==(phase=='fault'),'KV_CAPTURE_OWNER_PHASE')
+        require(phase!='fault' or r.recipe['kind']=='kv','KV_CAPTURE_RECIPE_REQUIRED')
+        self.target_name=r.recipe['name'] if phase=='fault' else NAME
         monitor=getattr(r,'kv_release_monitor',None)
         require(monitor is not None and monitor.capturing and not monitor.tickets,'KV_SURVEY_RELEASE_CAPTURE_REQUIRED')
         super().begin(phase)
         self.observer.remove();self.observer=None
-        methods=[];self.head_sources={};self.table_sources=[]
+        methods=[];self.head_sources={};self.table_sources=[];self.route_sources={};self.fact_objects=[];self.table_objects=[]
         tables=getattr(getattr(r.runner,'input_batch',None),'block_table',None)
         require(tables is not None and getattr(tables,'block_tables',None),'KV_SURVEY_ACTUAL_BLOCK_TABLE_REQUIRED')
         for group,table in enumerate(tables.block_tables):
             if getattr(table,'is_mamba_group',False):continue
+            fields={n:getattr(table,n,None) for n in ('physical_block_size','logical_block_size','blocks_per_phys_block',
+                'block_size','use_hybrid_blocks','dcp_world_size','dcp_rank')}
+            self.table_objects.append((tables,group,table,fields))
             functions=[]
             for name in ('_convert_physical_to_logical_blocks','compute_slot_mapping'):
                 fn=getattr(table,name,None)
@@ -43,6 +48,7 @@ class KVBackendContracts(AttentionContracts):
             self.table_sources.append(dict(group=group,type=type(table).__module__+'.'+type(table).__qualname__,functions=functions))
         for site,module in r.target_cache[NAME]:
             impl=module.impl
+            self.refs.append((module,'impl',impl,None))
             require(getattr(impl,'kv_sharing_target_layer_name',None) is None,'KV_SURVEY_SHARED_CACHE_UNREVIEWED')
             for name,kind in (('reshape_and_cache','writer'),('forward_impl','reader')):
                 original=original_method(r,impl,name);methods.append((site,impl,kind,original))
@@ -55,15 +61,42 @@ class KVBackendContracts(AttentionContracts):
             self.head_sources[site]=dict(parent_type=None if parent is None else type(parent).__module__+'.'+type(parent).__qualname__,
                 projection_type=None if projection is None else type(projection).__module__+'.'+type(projection).__qualname__,
                 fields={n:getattr(projection,n,None) for n in ('total_num_kv_heads','num_kv_heads','num_kv_head_replicas','head_size','v_head_size','tp_rank','tp_size')})
+            from .kv_head_sources import collect
+            loaders,refs,sources=collect(projection)
+            self.head_sources[site]['loader_identity']=loaders
+            self.refs.extend(refs);self.sources[site].extend(sources)
+            from .kv_route_sources import collect as route_collect
+            forward=original_method(r,impl,'forward_impl').__func__
+            route,refs,sources=route_collect(impl,forward)
+            self.route_sources[site]=route
+            self.refs.extend(refs);self.sources[site].extend(sources)
+            self.fact_objects.append((site,projection,impl,forward))
+            if parent is not None:self.refs.append((parent,'qkv_proj',projection,None))
         o=KVBackendObserver(r.model,r.runner,rank=r.rank,max_events=100000,max_bytes=128*1024*1024)
         o.configure(r,methods,(SCATTER,FIA));self.observer=o
         return dict(rank=r.rank,phase=phase,sites=len(self.layouts),capture_id=o.capture_id,binding_granted=False)
 
-    def stop(self):
+    def check_current(self, *, bound=True):
+        super().check_current(bound=bound)
+        from .kv_head_sources import collect
+        from .kv_route_sources import collect as route_collect
+        heads=self.bound_head_sources if bound else self.head_sources
+        routes=self.bound_route_sources if bound else self.route_sources
+        for site,projection,impl,forward in (self.bound_fact_objects if bound else self.fact_objects):
+            require(collect(projection)[0]==heads[site]['loader_identity'],'KV_SURVEY_HEAD_LOADER_CHANGED')
+            require({n:getattr(projection,n,None) for n in heads[site]['fields']}==heads[site]['fields'],
+                'KV_SURVEY_HEAD_GEOMETRY_CHANGED')
+            require(route_collect(impl,forward)[0]==routes[site],'KV_SURVEY_ROUTE_CHANGED')
+        for tables,group,table,fields in (self.bound_table_objects if bound else self.table_objects):
+            require(tables.block_tables[group] is table and {n:getattr(table,n,None) for n in fields}==fields,
+                'KV_SURVEY_BLOCK_TABLE_OBJECT_CHANGED')
         require(all(hashlib.sha256(pathlib.Path(fn['source_path']).read_bytes()).hexdigest()==fn['source_sha256']
-            for row in self.table_sources for fn in row['functions']),'KV_SURVEY_BLOCK_TABLE_SOURCE_CHANGED')
+            for row in (self.bound_table_sources if bound else self.table_sources) for fn in row['functions']),
+            'KV_SURVEY_BLOCK_TABLE_SOURCE_CHANGED')
+
+    def stop(self):
         result=super().stop()
-        result.update(schema='dcat.kv-backend-survey.v1',head_sources=self.head_sources,block_table_sources=self.table_sources,
+        result.update(schema='dcat.kv-backend-survey.v1',head_sources=self.head_sources,block_table_sources=self.table_sources,route_sources=self.route_sources,
             engine_id=self.runtime.kv_release_monitor.engine_id,engine_sources=self.runtime.kv_release_monitor.sources,
             binding_granted=False)
         result['sha256']=fingerprint({k:v for k,v in result.items() if k!='sha256'})

@@ -1,8 +1,8 @@
-当前：A2 故障与恢复累计 **43/65**。C11 ca43 故障对照 6/16 与 c22 一致，标准 clean/双 rank 审计零，但不计通过；ca44 正补恢复原件。KV ca43 只读布局检查拒绝后已关闭，ca46 修正物理页/kernel 块对应，CPU/无设备通过，尚未上卡。详见 `ca43-alias-failure-review.json`、`ca46-kv-hybrid-layout-review.md`。
+当前：A2 故障与恢复累计 **43/65**；当前 ca49-kv-w40 故障与恢复窗口运行中，不把历史可开启数量当作当前值。ca47 只读复核：两个 rank 各 192/192 写入、160/160 decode 读取，16 层齐全，基线与 c22 逐位一致，审计归零。KV head 归属和注入后恢复仍待验证。C11 已证明 16/16 恢复，但故障仅 6/16 与 c22 相同，保留单项阻塞。ca48 归属及路由原件已齐；ca49 无设备 582/582 通过，现验证 10 项 KV post/generic。
 
 # 共享契约 A/B 批检查点
 
-最新：A2实际故障和恢复42/65，通信ca37独立通过；C20实际释放顺序独立通过但不计新增故障名。ca38正在进行只读attention观测。详见[状态文件](implementation-state.json)、[通信复核](ca37-collective-independent-review.json)与[固定层缺口表](fixed-layer-gap-report.md)。
+历史检查点：A2实际故障和恢复42/65，通信ca37独立通过；C20实际释放顺序独立通过但不计新增故障名。ca38正在进行只读attention观测。详见[状态文件](implementation-state.json)、[通信复核](ca37-collective-independent-review.json)与[固定层缺口表](fixed-layer-gap-report.md)。
 
 历史检查点：C01/C02 在 ca18 完成13/13实际故障和精确恢复，独立复审通过。该窗口共绑定6/38、可开启13/65（13未验证可用、52未知），窗口已关闭，新进程重新绑定。ca19量化组8/8实际故障与恢复已独立复核通过，累计9/38、21/65。ca21权重组正在A2启动。
 

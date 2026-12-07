@@ -1,6 +1,6 @@
 """Actual paged FIA reader fragment; never grants cache ownership or recovery."""
 from .attention_fia_contract import FIA
-from .attention_output_path import region
+from .attention_output_path import region,full_copy
 from .foundation_binding import require
 from .environment import fingerprint
 
@@ -32,6 +32,7 @@ def reader_fragment(events,begin,end):
         'KV_READER_OPTIONAL_INPUT_UNREVIEWED')
     require(len(op['outputs'])==2 and op['outputs'][0]['shape']==[1,g['num_heads'],g['head_size']]
         and op['outputs'][0]['dtype']=='torch.bfloat16','KV_READER_FIA_RESULT')
-    proof=dict(site=begin['site'],frame=begin['frame'],call=begin['call'],operator_sequence=op['sequence'],
+    copied=full_copy(events,begin,end,op)
+    proof=dict(site=begin['site'],frame=begin['frame'],call=begin['call'],operator_sequence=op['sequence'],output_copy=copied,
         mapping=m,options=expected,actual_cache_reader=True,restoration_proven=False,head_ownership_proven=False,binding_granted=False)
     return dict(proof,sha256=fingerprint(proof))

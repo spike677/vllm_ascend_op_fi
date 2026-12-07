@@ -102,6 +102,10 @@ class BackendCalls:
             mask=o.values(getattr(metadata,'attn_mask',None)),
             mapping=mapping,notice=notice,block_table_layout=table_layout,
             caches=[o.values(t) for t in (key_cache,value_cache)],
+            # Register the existing metadata owner before its temporary view.
+            # The observer keeps weak witnesses only: a view that dies when
+            # this callback returns must not look like a freed allocation.
+            slot_source_tensor=o.values(metadata.slot_mapping),
             slot_tensor=o.values(actual_slots),block_table_tensor=o.values(metadata.block_tables),
             slot_values=slots,block_table_values=table,sequence_lengths=lengths,
             inputs={n:o.values(values.get(n)) for n in ('query','key','value','output')},

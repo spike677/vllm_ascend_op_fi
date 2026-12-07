@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T19:03:50.641997+00:00",
-  "status": "C11_RECOVERY_RETEST_KV_HYBRID_LAYOUT_CORRECTION",
+  "updated_at": "2026-12-07T19:59:05.456590+00:00",
+  "status": "CA49_KV_ACTUAL_FAULT_AND_RECOVERY_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -826,6 +826,60 @@
       "closed": true,
       "fault_activated": false,
       "no_model_started": true
+    },
+    {
+      "name": "ca44-alias-w36",
+      "status": "C22_FAULT_OUTPUT_MISMATCH_RECOVERY_PROVEN",
+      "closed": true,
+      "seconds": 695.7601052108221,
+      "review": "ca44-alias-recovery-review.json",
+      "exact_fault_cases": 6,
+      "restored_cases": 16,
+      "baseline_restored_equal": true,
+      "all_rank_audit_zero": true,
+      "archive_sha256": "c822e721b7c75285809cf7d77606e1f20b9549375f1d87a035e37f72f40a1be3",
+      "raw_manifest_sha256": "cf20a3350a377ea97b22f9ec40e794ae119f6f146ac1f038ca5d1b55df649076"
+    },
+    {
+      "name": "ca46-kv-survey-w37",
+      "status": "RAW_CAPTURE_COMPLETE_WRITER_FRAGMENT_GAP",
+      "closed": true,
+      "seconds": 429.39830502215773,
+      "review": "ca46-kv-survey-review.json",
+      "reader_decode_calls_per_rank": 160,
+      "writer_calls_per_rank": 192,
+      "writer_proven_per_rank": 180,
+      "baseline_equal_to_c22": true,
+      "all_rank_audit_zero": true,
+      "archive_sha256": "afb15c3bae749ae199dbd5e7ad3295ac3a15b8867ddbead6bd1da942da60408f",
+      "raw_manifest_sha256": "acf5b72731163ca4719432fb3f165bb4597516d22d0fbf0825344b7b8aaa9ac7"
+    },
+    {
+      "name": "ca47-kv-survey-w38",
+      "status": "READONLY_FRAGMENTS_OBSERVED",
+      "closed": true,
+      "seconds": 425.8186409957707,
+      "review": "ca47-kv-survey-review.json",
+      "writer_calls_per_rank": 192,
+      "writer_proven_per_rank": 192,
+      "reader_decode_calls_per_rank": 160,
+      "baseline_equal_to_c22": true,
+      "all_rank_audit_zero": true,
+      "archive_sha256": "2bff387548219dbdca3675a12db6e3afe376778312102b741d9503525e323868",
+      "raw_manifest_sha256": "0634abe1c3a86d944f2cfe838536e3e9d94c88fad973d5a09b77cd1488cda017"
+    },
+    {
+      "name": "ca48-kv-survey-w39",
+      "status": "READONLY_HEAD_AND_ROUTE_FACTS_CAPTURED",
+      "closed": true,
+      "seconds": 444.4064658409916,
+      "review": "ca48-kv-survey-review.json",
+      "writer_calls_per_rank": 192,
+      "reader_decode_calls_per_rank": 160,
+      "baseline_equal_to_c22": true,
+      "all_rank_audit_zero": true,
+      "archive_sha256": "6f8856fae03fcc8dfb0b84e4ec33ed6f2533c2573af5ca777b3776293685489a",
+      "raw_manifest_sha256": "1ee170ee6c40fe822d7f569363c98c1f1e22c03c5067cc5e5bae81cbd9b5a95b"
     }
   ],
   "readonly_kit": {
@@ -860,7 +914,7 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 14,
     "last_completed_deployment_bound_contracts": 7,
-    "current_deployment": "ca44-alias-w36",
+    "current_deployment": "ca49-kv-w40",
     "current_deployment_open_names": null,
     "qualification_granted": false,
     "current_deployment_bound_contracts": null
@@ -883,12 +937,14 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca44-alias-w36",
+    "window": "ca49-kv-w40",
     "status": "STARTING",
     "closed": false,
+    "read_only": false,
+    "injection_allowed_after_binding": true,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "b69b283709e101b8b45b04668ccb19f5e2d4d5aa7146553501c347c7f2424ed6"
+    "source_manifest_sha256": "e8985b0b68729d06b5708a1ac8dbf019b0d185fdd72496ab3a047695f7fa2f4d"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json"

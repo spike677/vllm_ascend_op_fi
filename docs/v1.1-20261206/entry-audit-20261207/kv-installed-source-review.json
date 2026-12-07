@@ -1,0 +1,32 @@
+{
+  "status": "SOURCE_REVIEW_ONLY_RUNTIME_JOINS_PENDING",
+  "source": "actual installed framework copies on 124, not inferred from version name",
+  "files": {
+    "vllm_ascend/worker/block_table.py": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7",
+    "vllm_ascend/worker/model_runner_v1.py": "4699af75ac8b4b55283d55190365e93d13820a05888bfa65aea8746deabc4d3a",
+    "vllm_ascend/attention/attention_v1.py": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+    "vllm_ascend/attention/utils.py": "d75af6df78f5e68079f9696a58779cefa364df7049c5de00ca6f225b24d7ce26",
+    "vllm/model_executor/layers/linear.py": "10b1ebae493158ca1074aef37a9f466f4e8e536c5a71d91c5b66062095ce3a44"
+  },
+  "block_table": {
+    "method": "BlockTable._convert_physical_to_logical_blocks",
+    "line": 295,
+    "rule": "physical p expands to p*r through p*r+r-1; r=physical_block_size/logical_block_size",
+    "must_observe": ["actual group object and source", "integer split ratio", "actual block table prefix", "actual slot mapping", "request generation and page owner"]
+  },
+  "reader": {
+    "method": "AscendAttentionBackendImpl.forward_impl",
+    "line": 1585,
+    "rule": "DecodeOnly and no sliding window and using_paged_attention selects PA; otherwise FIA",
+    "must_observe": ["actual route configuration and source", "selected actual callable", "cache tensor and options", "all applicable routes; absence in short requests alone is insufficient"]
+  },
+  "heads": {
+    "class": "QKVParallelLinear",
+    "initialization_line": 1000,
+    "weight_loader_line": 1303,
+    "rule": "K/V source shard rank uses actual tp_rank divided by actual num_kv_head_replicas; shard size derives from actual local heads and head width",
+    "must_observe": ["actual bound loader and parameter loading scheme", "local heads and replication", "actual TP membership and group rank", "actual output dimension and cache shape", "packed/pre-sharded alternatives must not be guessed"]
+  },
+  "binding_granted": false,
+  "qualification_granted": false
+}

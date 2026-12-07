@@ -60,6 +60,11 @@ class KVBackendObserverTests(unittest.TestCase):
             self.assertEqual(row['block_table_values'],[[9,4]])
             self.assertEqual(row['slot_tensor'][0]['shape'],[3])
             self.assertEqual(row['block_table_tensor'][0]['shape'],[1,2])
+        first=starts[0]
+        # The callback's sliced view is already dead at the actual writer.
+        # Its live metadata owner must keep the same allocation identity.
+        self.assertEqual(first['slot_source_tensor'][0]['storage_id'],first['slot_tensor'][0]['storage_id'])
+        self.assertEqual(first['slot_tensor'][0]['storage_id'],writes[0]['inputs']['index'][0]['storage_id'])
 
     def test_existing_product_dispatch_mode_keeps_real_calls(self):
         backend,o,args=self.fixture();calls=[]

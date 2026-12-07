@@ -1,0 +1,532 @@
+{
+  "status": "FRAGMENTS_OBSERVED",
+  "ranks": [
+    {
+      "rank": 0,
+      "counts": {
+        "writer_observed": 192,
+        "writer_fragment_passed": 192,
+        "reader_observed": 192,
+        "prefill_reader_separate_contract": 32,
+        "reader_fragment_passed": 160
+      },
+      "errors": {},
+      "samples": {},
+      "sites": 16,
+      "block_table_layouts": [
+        {
+          "physical_block_size": 1536,
+          "logical_block_size": 128,
+          "blocks_per_phys_block": 12,
+          "block_size": 128,
+          "use_hybrid_blocks": true,
+          "dcp_world_size": 1,
+          "dcp_rank": 0
+        }
+      ],
+      "block_table_sources": [
+        {
+          "group": 0,
+          "type": "vllm_ascend.worker.block_table.BlockTable",
+          "functions": [
+            {
+              "name": "_convert_physical_to_logical_blocks",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable._convert_physical_to_logical_blocks",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            },
+            {
+              "name": "compute_slot_mapping",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable.compute_slot_mapping",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            }
+          ]
+        }
+      ],
+      "head_sources": {
+        "language_model.model.layers.3.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.7.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.11.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.15.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.19.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.23.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.27.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.31.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.35.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.39.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.43.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.47.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.51.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.55.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.59.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.63.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        }
+      },
+      "engine_requests": 2,
+      "engine_proof_sha256": "d535c882a4fd0ab9274ef050b37de072ac9f77def74f4ccb584426419670f23c",
+      "report_sha256": "7ddecccfc35b4cc0125ee71b5b000a1801d7b81a51b0b29daef5f96851b62acc"
+    },
+    {
+      "rank": 1,
+      "counts": {
+        "writer_observed": 192,
+        "writer_fragment_passed": 192,
+        "reader_observed": 192,
+        "prefill_reader_separate_contract": 32,
+        "reader_fragment_passed": 160
+      },
+      "errors": {},
+      "samples": {},
+      "sites": 16,
+      "block_table_layouts": [
+        {
+          "physical_block_size": 1536,
+          "logical_block_size": 128,
+          "blocks_per_phys_block": 12,
+          "block_size": 128,
+          "use_hybrid_blocks": true,
+          "dcp_world_size": 1,
+          "dcp_rank": 0
+        }
+      ],
+      "block_table_sources": [
+        {
+          "group": 0,
+          "type": "vllm_ascend.worker.block_table.BlockTable",
+          "functions": [
+            {
+              "name": "_convert_physical_to_logical_blocks",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable._convert_physical_to_logical_blocks",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            },
+            {
+              "name": "compute_slot_mapping",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable.compute_slot_mapping",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            }
+          ]
+        }
+      ],
+      "head_sources": {
+        "language_model.model.layers.3.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.7.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.11.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.15.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.19.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.23.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.27.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.31.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.35.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.39.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.43.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.47.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.51.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.55.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.59.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.63.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        }
+      },
+      "engine_requests": 2,
+      "engine_proof_sha256": "d535c882a4fd0ab9274ef050b37de072ac9f77def74f4ccb584426419670f23c",
+      "report_sha256": "226035e2c0f61f6f522aa44a3d637c2eb59c9014afcebd3f2a3fab5138053dba"
+    }
+  ],
+  "source_manifest_sha256": "56c4810b16d74268797ef6f4118650b25180705ad48157b888bb8a6c60db0251",
+  "raw_manifest_sha256": "0634abe1c3a86d944f2cfe838536e3e9d94c88fad973d5a09b77cd1488cda017",
+  "baseline_bitwise_equal_to_c22": true,
+  "all_rank_audit_zero": true,
+  "seconds": 425.8186409957707,
+  "head_ownership_proven": false,
+  "kv_mutation_recovery_proven": false,
+  "binding_granted": false,
+  "qualification_granted": false
+}

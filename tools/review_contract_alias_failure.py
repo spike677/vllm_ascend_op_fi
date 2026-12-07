@@ -39,11 +39,16 @@ def main(root, output, source, manifest, baseline):
         assert all(t['applied']==t['consumed']>0 and t['failed']==0 for t in targets)
         counts.append(dict(rank=row['rank'],sites=16,applied_per_site=[t['applied'] for t in targets]))
     proof=capture(root,'attention_alias_write_loss-fault')
+    restored_indices=[i for i in range(16) if (folder/'restored'/(str(i)+'.evidence.json')).exists()]
+    restored=[row for i in restored_indices for row in raw_case(folder/'restored',i)]
+    restored_complete=restored_indices==list(range(16))
+    restored_equal=restored_complete and restored==baseline_rows==original['stages']['restored']
     result=dict(status='FAILED',failure=state['error'],source_manifest_sha256=sha(manifest),
         raw_manifest_sha256=sha(root/'SHA256SUMS.json'),cases=comparisons,
         baseline_equal_to_c22=True,exact_fault_cases=sum(x['exact'] for x in comparisons),
         actual_private_write_and_consumer=proof,counts=counts,standard_clean='PASSED',all_rank_audit_zero=True,
-        restored_outputs_collected=False,full_recovery_qualification=False,qualification_granted=False,
+        restored_outputs_collected=restored_complete,restored_case_count=len(restored_indices),
+        baseline_restored_equal=restored_equal,full_recovery_qualification=False,qualification_granted=False,
         seconds=state['elapsed_seconds'],clean_seconds=clean['seconds'],
         diagnosis='Fault outputs differ from c22; allocator dependence is a hypothesis, not a demonstrated cause.')
     output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

@@ -17,12 +17,14 @@ def one(values, name):
 
 def fresh_prefill(begin, end, operation, scheduled_tokens):
     """No synthetic row, default argument, or suffix match is accepted."""
-    require(begin['kind']=='attention_begin' and end['kind']=='attention_end'
-            and begin['boundary']==end['boundary']=='compute'
+    envelope=(begin['kind'],end['kind'],begin['boundary'],end['boundary'])
+    field={('attention_begin','attention_end','compute','compute'):'attention_boundary',
+           ('kv_backend_begin','kv_backend_end','reader','reader'):'kv_boundary'}.get(envelope)
+    require(field is not None
             and begin['site']==end['site'] and begin['call']==end['call']
             and begin['frame']==end['frame']==operation['frame']
             and begin['sequence']<operation['sequence']<end['sequence']
-            and operation.get('attention_boundary')==begin['call'], 'FIA_ACTUAL_BACKEND_BOUNDARY')
+            and operation.get(field)==begin['call'], 'FIA_ACTUAL_BACKEND_BOUNDARY')
     require(operation['kind']=='operator' and operation['schema']==FIA
             and operation['name']=='npu::npu_fused_infer_attention_score'
             and operation['overload']=='', 'FIA_FULL_SCHEMA_REQUIRED')

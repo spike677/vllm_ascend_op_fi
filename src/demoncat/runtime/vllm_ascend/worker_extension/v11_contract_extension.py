@@ -34,7 +34,7 @@ class V11ContractExtension(B3Extension):
                 p=getattr(runtime,name,None)
                 if p is not None and p.observer is not None:
                     return dict(ok=False,rank=runtime.rank,code=name.upper()+'_OBSERVER_ACTIVE',type='ValueError',audit=runtime.audit())
-        if action in ('kv_backend_contract_start','kv_backend_contract_stop','kv_backend_contract_page'):
+        if action in ('kv_backend_contract_start','kv_backend_contract_stop','kv_backend_contract_page','kv_backend_contract_bind','kv_backend_contract_review'):
             runtime=self._b3_runtime()
             try:
                 p=runtime.kv_backend_contracts
@@ -44,9 +44,18 @@ class V11ContractExtension(B3Extension):
                 elif action=='kv_backend_contract_page':
                     if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('KV_SURVEY_PAGE_INDEX_ONLY')
                     value=p.page(payload['index'])
-                else:
+                elif action=='kv_backend_contract_stop':
                     if payload not in (None,{}):raise ValueError('KV_SURVEY_NO_EXTERNAL_PROOFS')
                     p.stop();value=p.summary()
+                elif action=='kv_backend_contract_review':
+                    if payload not in (None,{}):raise ValueError('KV_SURVEY_NO_EXTERNAL_PROOFS')
+                    from fault_injection.b3.kv_backend_binding import review
+                    proof=review(p.last_report,runtime.kv_release_contracts.last_report)
+                    value=dict(status='OBSERVED',sha256=proof['sha256'],calls=len(proof['io']['calls']),binding_granted=False)
+                else:
+                    if payload not in (None,{}):raise ValueError('KV_SURVEY_NO_EXTERNAL_PROOFS')
+                    from fault_injection.b3.kv_backend_binding import bind
+                    value=bind(runtime)
                 return dict(ok=True,rank=runtime.rank,value=value)
             except Exception as error:
                 return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())

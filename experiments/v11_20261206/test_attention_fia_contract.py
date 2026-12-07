@@ -31,6 +31,13 @@ def fixture():
 
 
 class FIAContractTests(unittest.TestCase):
+    def test_actual_kv_reader_envelope_uses_its_own_call_identity(self):
+        b,e,o=fixture();b.update(kind='kv_backend_begin',boundary='reader');e.update(kind='kv_backend_end',boundary='reader')
+        o['kv_boundary']=o.pop('attention_boundary')
+        self.assertEqual(fresh_prefill(b,e,o,7)['valid_rows'],7)
+        o['kv_boundary']=999
+        with self.assertRaises(ValueError):fresh_prefill(b,e,o,7)
+
     def test_exact_live_roles_are_fragment_not_consumer_or_qualification(self):
         proof=fresh_prefill(*fixture(),7)
         self.assertEqual(proof['valid_rows'],7)

@@ -1,0 +1,2562 @@
+{
+  "status": "FRAGMENTS_UNPROVEN",
+  "ranks": [
+    {
+      "rank": 0,
+      "counts": {
+        "writer_observed": 192,
+        "reader_observed": 192,
+        "prefill_reader_separate_contract": 32,
+        "writer_fragment_passed": 180,
+        "reader_fragment_passed": 160
+      },
+      "errors": {
+        "writer:KV_WRITER_ACTUAL_OPERAND_UNPROVEN": 12
+      },
+      "samples": {
+        "writer:KV_WRITER_ACTUAL_OPERAND_UNPROVEN": {
+          "begin": {
+            "kind": "kv_backend_begin",
+            "frame": 1,
+            "call": 1,
+            "site": "language_model.model.layers.3.self_attn.attn",
+            "boundary": "writer",
+            "rows": {
+              "status": "OBSERVED",
+              "request_ids": [
+                "cmpl-b-module-b989eda3e7df4995944d6a8e96251a0f-0-872c221d"
+              ],
+              "request_to_row": {
+                "cmpl-b-module-b989eda3e7df4995944d6a8e96251a0f-0-872c221d": 0
+              },
+              "reason": null,
+              "scope": "stored InputBatch rows only; not prepared/padded operator rows"
+            },
+            "geometry": {
+              "num_heads": 12,
+              "num_kv_heads": 2,
+              "head_size": 256,
+              "scale": 0.0625
+            },
+            "metadata": {
+              "num_actual_tokens": 23,
+              "actual_seq_lengths_q": [
+                23
+              ],
+              "seq_lens_list": [
+                23
+              ],
+              "causal": true
+            },
+            "mask": [
+              {
+                "storage_id": "f6d4d548cdb4a0716d4cab628ba7ff6341252cc2c209e1eb6cf041510ce09b6d",
+                "shape": [
+                  2048,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.int8",
+                "device": "npu:0",
+                "version": null
+              }
+            ],
+            "mapping": {
+              "request_id": "cmpl-b-module-b989eda3e7df4995944d6a8e96251a0f-0-872c221d",
+              "generation": "7743605df3164f9ab5d7f4c705618fa9",
+              "site": "language_model.model.layers.3.self_attn.attn",
+              "group": 0,
+              "token_start": 0,
+              "token_count": 23,
+              "slots": [
+                6144,
+                6145,
+                6146,
+                6147,
+                6148,
+                6149,
+                6150,
+                6151,
+                6152,
+                6153,
+                6154,
+                6155,
+                6156,
+                6157,
+                6158,
+                6159,
+                6160,
+                6161,
+                6162,
+                6163,
+                6164,
+                6165,
+                6166
+              ],
+              "pages": [
+                4
+              ],
+              "local_heads": 2,
+              "head_width": 256,
+              "cache_shape": [
+                1848,
+                128,
+                2,
+                256
+              ],
+              "allocation_block_size": 1536,
+              "kernel_block_size": 128,
+              "blocks_per_allocation": 12,
+              "logical_pages": [
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59
+              ],
+              "sha256": "01ba21e9180c2d4f60a471a7849f5371137ada29d3c9bd78e67d201fa8f4bd79",
+              "qualification_granted": false
+            },
+            "notice": {
+              "sequence": 6,
+              "request_id": "cmpl-b-module-b989eda3e7df4995944d6a8e96251a0f-0-872c221d",
+              "request_generation": "7743605df3164f9ab5d7f4c705618fa9",
+              "pages": [
+                [
+                  0,
+                  4
+                ]
+              ],
+              "world_size": 2,
+              "request_status": "RUNNING",
+              "full_attention_layers": [
+                "language_model.model.layers.3.self_attn.attn",
+                "language_model.model.layers.7.self_attn.attn",
+                "language_model.model.layers.11.self_attn.attn",
+                "language_model.model.layers.15.self_attn.attn",
+                "language_model.model.layers.19.self_attn.attn",
+                "language_model.model.layers.23.self_attn.attn",
+                "language_model.model.layers.27.self_attn.attn",
+                "language_model.model.layers.31.self_attn.attn",
+                "language_model.model.layers.35.self_attn.attn",
+                "language_model.model.layers.39.self_attn.attn",
+                "language_model.model.layers.43.self_attn.attn",
+                "language_model.model.layers.47.self_attn.attn",
+                "language_model.model.layers.51.self_attn.attn",
+                "language_model.model.layers.55.self_attn.attn",
+                "language_model.model.layers.59.self_attn.attn",
+                "language_model.model.layers.63.self_attn.attn"
+              ],
+              "group_id": 0,
+              "allocation_block_size": 1536,
+              "token_start": 0,
+              "token_count": 23
+            },
+            "block_table_layout": {
+              "physical_block_size": 1536,
+              "logical_block_size": 128,
+              "blocks_per_phys_block": 12,
+              "block_size": 128,
+              "use_hybrid_blocks": true,
+              "dcp_world_size": 1,
+              "dcp_rank": 0
+            },
+            "caches": [
+              [
+                {
+                  "storage_id": "f2dab2a900cecdc0b2b6150a844f8405139824201c3f1c1ccf03395251ebedfc",
+                  "shape": [
+                    1848,
+                    128,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    65536,
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 2365440,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:0",
+                  "version": 6
+                }
+              ],
+              [
+                {
+                  "storage_id": "f2dab2a900cecdc0b2b6150a844f8405139824201c3f1c1ccf03395251ebedfc",
+                  "shape": [
+                    1848,
+                    128,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    65536,
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 123475968,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:0",
+                  "version": 6
+                }
+              ]
+            ],
+            "slot_tensor": [
+              {
+                "storage_id": "36d9a208c208d0d48b519159fb67f3dfe53e0d755acb7a0cac305920e7b65c38",
+                "shape": [
+                  23
+                ],
+                "stride": [
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.int32",
+                "device": "npu:0",
+                "version": 5
+              }
+            ],
+            "block_table_tensor": [
+              {
+                "storage_id": "d72b1e871173cdb8e79900ff3c03a601c7cfd2ec9ca685605446e311c281cc11",
+                "shape": [
+                  1,
+                  72
+                ],
+                "stride": [
+                  72,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.int32",
+                "device": "npu:0",
+                "version": 10
+              }
+            ],
+            "slot_values": [
+              6144,
+              6145,
+              6146,
+              6147,
+              6148,
+              6149,
+              6150,
+              6151,
+              6152,
+              6153,
+              6154,
+              6155,
+              6156,
+              6157,
+              6158,
+              6159,
+              6160,
+              6161,
+              6162,
+              6163,
+              6164,
+              6165,
+              6166
+            ],
+            "block_table_values": [
+              [
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "sequence_lengths": [
+              23
+            ],
+            "inputs": {
+              "query": [
+                {
+                  "storage_id": "c4c3cc3bd6382e5c9cab532b6a45207bae18498c6d08d13b83153fe0d35aae4b",
+                  "shape": [
+                    23,
+                    12,
+                    256
+                  ],
+                  "stride": [
+                    3072,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:0",
+                  "version": null
+                }
+              ],
+              "key": [
+                {
+                  "storage_id": "0abe5f8cd4cfbdc748c2e270d43f209a7c88aa9cdeb255c3011d8abccb68b26d",
+                  "shape": [
+                    23,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:0",
+                  "version": null
+                }
+              ],
+              "value": [
+                {
+                  "storage_id": "e479b7a6fc1b352965b636c5560c6e13eaa70554ef9d2c262dbcc95186e2bdd9",
+                  "shape": [
+                    23,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:0",
+                  "version": null
+                }
+              ],
+              "output": [
+                {
+                  "storage_id": "bf4ccc641864c399a4041f1b07668b74767b94abf9f1a3c822fb08e359003605",
+                  "shape": [
+                    23,
+                    12,
+                    256
+                  ],
+                  "stride": [
+                    3072,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:0",
+                  "version": null
+                }
+              ]
+            },
+            "expected_writer_sha256": [
+              "74bc3b729c9f5e4e8bd9a747b1c63638df4c104597c2f51fb6d2ce037336f4f1",
+              "cf7e7d6cf591d4d49db3f59c8c158c9702c6fd3e69b63994964c031d9c53410f"
+            ],
+            "sequence": 1
+          },
+          "end": {
+            "kind": "kv_backend_end",
+            "frame": 1,
+            "call": 1,
+            "site": "language_model.model.layers.3.self_attn.attn",
+            "boundary": "writer",
+            "outputs": [
+              {
+                "storage_id": "c4c3cc3bd6382e5c9cab532b6a45207bae18498c6d08d13b83153fe0d35aae4b",
+                "shape": [
+                  23,
+                  12,
+                  256
+                ],
+                "stride": [
+                  3072,
+                  256,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.bfloat16",
+                "device": "npu:0",
+                "version": null
+              },
+              {
+                "storage_id": "0abe5f8cd4cfbdc748c2e270d43f209a7c88aa9cdeb255c3011d8abccb68b26d",
+                "shape": [
+                  23,
+                  2,
+                  256
+                ],
+                "stride": [
+                  512,
+                  256,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.bfloat16",
+                "device": "npu:0",
+                "version": null
+              },
+              {
+                "storage_id": "e479b7a6fc1b352965b636c5560c6e13eaa70554ef9d2c262dbcc95186e2bdd9",
+                "shape": [
+                  23,
+                  2,
+                  256
+                ],
+                "stride": [
+                  512,
+                  256,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.bfloat16",
+                "device": "npu:0",
+                "version": null
+              },
+              {
+                "storage_id": "bf4ccc641864c399a4041f1b07668b74767b94abf9f1a3c822fb08e359003605",
+                "shape": [
+                  23,
+                  12,
+                  256
+                ],
+                "stride": [
+                  3072,
+                  256,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.bfloat16",
+                "device": "npu:0",
+                "version": null
+              }
+            ],
+            "written_sha256": [
+              "74bc3b729c9f5e4e8bd9a747b1c63638df4c104597c2f51fb6d2ce037336f4f1",
+              "cf7e7d6cf591d4d49db3f59c8c158c9702c6fd3e69b63994964c031d9c53410f"
+            ],
+            "sequence": 6
+          },
+          "operators": [
+            {
+              "kind": "operator",
+              "call_id": 2,
+              "frame": 1,
+              "module_stack": [],
+              "schema": "aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)",
+              "namespace": "aten",
+              "name": "aten::slice",
+              "overload": "Tensor",
+              "arguments": [
+                {
+                  "name": "self",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": false
+                },
+                {
+                  "name": "dim",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 0,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "start",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "end",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "step",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 1,
+                  "has_default": true,
+                  "write_alias": null
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Tensor",
+                  "has_alias": true,
+                  "write_alias": false
+                }
+              ],
+              "inputs": {
+                "self": [
+                  {
+                    "storage_id": "0abe5f8cd4cfbdc748c2e270d43f209a7c88aa9cdeb255c3011d8abccb68b26d",
+                    "shape": [
+                      23,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:0",
+                    "version": null
+                  }
+                ],
+                "dim": [],
+                "start": [],
+                "end": []
+              },
+              "outputs": [
+                {
+                  "storage_id": "0abe5f8cd4cfbdc748c2e270d43f209a7c88aa9cdeb255c3011d8abccb68b26d",
+                  "shape": [
+                    23,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:0",
+                  "version": null
+                }
+              ],
+              "kv_boundary": 1,
+              "sequence": 2
+            },
+            {
+              "kind": "operator",
+              "call_id": 3,
+              "frame": 1,
+              "module_stack": [],
+              "schema": "aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)",
+              "namespace": "aten",
+              "name": "aten::slice",
+              "overload": "Tensor",
+              "arguments": [
+                {
+                  "name": "self",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": false
+                },
+                {
+                  "name": "dim",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 0,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "start",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "end",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "step",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 1,
+                  "has_default": true,
+                  "write_alias": null
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Tensor",
+                  "has_alias": true,
+                  "write_alias": false
+                }
+              ],
+              "inputs": {
+                "self": [
+                  {
+                    "storage_id": "e479b7a6fc1b352965b636c5560c6e13eaa70554ef9d2c262dbcc95186e2bdd9",
+                    "shape": [
+                      23,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:0",
+                    "version": null
+                  }
+                ],
+                "dim": [],
+                "start": [],
+                "end": []
+              },
+              "outputs": [
+                {
+                  "storage_id": "e479b7a6fc1b352965b636c5560c6e13eaa70554ef9d2c262dbcc95186e2bdd9",
+                  "shape": [
+                    23,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:0",
+                  "version": null
+                }
+              ],
+              "kv_boundary": 1,
+              "sequence": 3
+            },
+            {
+              "kind": "operator",
+              "call_id": 4,
+              "frame": 1,
+              "module_stack": [],
+              "schema": "aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)",
+              "namespace": "aten",
+              "name": "aten::slice",
+              "overload": "Tensor",
+              "arguments": [
+                {
+                  "name": "self",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": false
+                },
+                {
+                  "name": "dim",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 0,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "start",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "end",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "step",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 1,
+                  "has_default": true,
+                  "write_alias": null
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Tensor",
+                  "has_alias": true,
+                  "write_alias": false
+                }
+              ],
+              "inputs": {
+                "self": [
+                  {
+                    "storage_id": "733ed95cd6ff38f0f0d79e98ccd0179cefbdec97813c9b7d07dee88bc938c4a9",
+                    "shape": [
+                      23
+                    ],
+                    "stride": [
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.int32",
+                    "device": "npu:0",
+                    "version": 5
+                  }
+                ],
+                "dim": [],
+                "start": [],
+                "end": []
+              },
+              "outputs": [
+                {
+                  "storage_id": "733ed95cd6ff38f0f0d79e98ccd0179cefbdec97813c9b7d07dee88bc938c4a9",
+                  "shape": [
+                    23
+                  ],
+                  "stride": [
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.int32",
+                  "device": "npu:0",
+                  "version": 0
+                }
+              ],
+              "kv_boundary": 1,
+              "sequence": 4
+            },
+            {
+              "kind": "operator",
+              "call_id": 5,
+              "frame": 1,
+              "module_stack": [],
+              "schema": "npu::npu_scatter_pa_kv_cache(Tensor key, Tensor value, Tensor(a!) key_cache, Tensor(b!) value_cache, Tensor slot_mapping, *, Tensor? compress_lens=None, Tensor? compress_seq_offsets=None, Tensor? seq_lens=None, str? cache_mode=\"PA_NZ\") -> ()",
+              "namespace": "npu",
+              "name": "npu::npu_scatter_pa_kv_cache",
+              "overload": "",
+              "arguments": [
+                {
+                  "name": "key",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": null
+                },
+                {
+                  "name": "value",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": null
+                },
+                {
+                  "name": "key_cache",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": true
+                },
+                {
+                  "name": "value_cache",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": true
+                },
+                {
+                  "name": "slot_mapping",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": null
+                },
+                {
+                  "name": "compress_lens",
+                  "type": "Optional[Tensor]",
+                  "kwarg_only": true,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "compress_seq_offsets",
+                  "type": "Optional[Tensor]",
+                  "kwarg_only": true,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "seq_lens",
+                  "type": "Optional[Tensor]",
+                  "kwarg_only": true,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "cache_mode",
+                  "type": "Optional[str]",
+                  "kwarg_only": true,
+                  "default": "PA_NZ",
+                  "has_default": true,
+                  "write_alias": null
+                }
+              ],
+              "returns": [],
+              "inputs": {
+                "key": [
+                  {
+                    "storage_id": "0abe5f8cd4cfbdc748c2e270d43f209a7c88aa9cdeb255c3011d8abccb68b26d",
+                    "shape": [
+                      23,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:0",
+                    "version": null
+                  }
+                ],
+                "value": [
+                  {
+                    "storage_id": "e479b7a6fc1b352965b636c5560c6e13eaa70554ef9d2c262dbcc95186e2bdd9",
+                    "shape": [
+                      23,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:0",
+                    "version": null
+                  }
+                ],
+                "key_cache": [
+                  {
+                    "storage_id": "f2dab2a900cecdc0b2b6150a844f8405139824201c3f1c1ccf03395251ebedfc",
+                    "shape": [
+                      1848,
+                      128,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      65536,
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 2365440,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:0",
+                    "version": 6
+                  }
+                ],
+                "value_cache": [
+                  {
+                    "storage_id": "f2dab2a900cecdc0b2b6150a844f8405139824201c3f1c1ccf03395251ebedfc",
+                    "shape": [
+                      1848,
+                      128,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      65536,
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 123475968,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:0",
+                    "version": 6
+                  }
+                ],
+                "slot_mapping": [
+                  {
+                    "storage_id": "733ed95cd6ff38f0f0d79e98ccd0179cefbdec97813c9b7d07dee88bc938c4a9",
+                    "shape": [
+                      23
+                    ],
+                    "stride": [
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.int32",
+                    "device": "npu:0",
+                    "version": 5
+                  }
+                ],
+                "cache_mode": []
+              },
+              "outputs": [],
+              "kv_boundary": 1,
+              "actual_options": {
+                "cache_mode": "Norm"
+              },
+              "actual_option_sources": {
+                "key": "provided",
+                "value": "provided",
+                "key_cache": "provided",
+                "value_cache": "provided",
+                "slot_mapping": "provided",
+                "compress_lens": "omitted_schema_default",
+                "compress_seq_offsets": "omitted_schema_default",
+                "seq_lens": "omitted_schema_default",
+                "cache_mode": "provided"
+              },
+              "actual_options_complete": true,
+              "sequence": 5
+            }
+          ]
+        }
+      },
+      "sites": 16,
+      "block_table_layouts": [
+        {
+          "physical_block_size": 1536,
+          "logical_block_size": 128,
+          "blocks_per_phys_block": 12,
+          "block_size": 128,
+          "use_hybrid_blocks": true,
+          "dcp_world_size": 1,
+          "dcp_rank": 0
+        }
+      ],
+      "block_table_sources": [
+        {
+          "group": 0,
+          "type": "vllm_ascend.worker.block_table.BlockTable",
+          "functions": [
+            {
+              "name": "_convert_physical_to_logical_blocks",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable._convert_physical_to_logical_blocks",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            },
+            {
+              "name": "compute_slot_mapping",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable.compute_slot_mapping",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            }
+          ]
+        }
+      ],
+      "head_sources": {
+        "language_model.model.layers.3.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.7.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.11.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.15.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.19.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.23.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.27.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.31.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.35.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.39.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.43.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.47.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.51.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.55.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.59.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.63.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 0,
+            "tp_size": 2
+          }
+        }
+      },
+      "engine_requests": 2,
+      "engine_proof_sha256": "16de303378365529b2053b28e609dfd74c675889178e6e7c180d53479845eeb5",
+      "report_sha256": "1c0482b98d9e93fc8430204d0d9a4a60749cc2defa2bbc875ecfed43fff038e7"
+    },
+    {
+      "rank": 1,
+      "counts": {
+        "writer_observed": 192,
+        "reader_observed": 192,
+        "prefill_reader_separate_contract": 32,
+        "writer_fragment_passed": 180,
+        "reader_fragment_passed": 160
+      },
+      "errors": {
+        "writer:KV_WRITER_ACTUAL_OPERAND_UNPROVEN": 12
+      },
+      "samples": {
+        "writer:KV_WRITER_ACTUAL_OPERAND_UNPROVEN": {
+          "begin": {
+            "kind": "kv_backend_begin",
+            "frame": 1,
+            "call": 1,
+            "site": "language_model.model.layers.3.self_attn.attn",
+            "boundary": "writer",
+            "rows": {
+              "status": "OBSERVED",
+              "request_ids": [
+                "cmpl-b-module-b989eda3e7df4995944d6a8e96251a0f-0-872c221d"
+              ],
+              "request_to_row": {
+                "cmpl-b-module-b989eda3e7df4995944d6a8e96251a0f-0-872c221d": 0
+              },
+              "reason": null,
+              "scope": "stored InputBatch rows only; not prepared/padded operator rows"
+            },
+            "geometry": {
+              "num_heads": 12,
+              "num_kv_heads": 2,
+              "head_size": 256,
+              "scale": 0.0625
+            },
+            "metadata": {
+              "num_actual_tokens": 23,
+              "actual_seq_lengths_q": [
+                23
+              ],
+              "seq_lens_list": [
+                23
+              ],
+              "causal": true
+            },
+            "mask": [
+              {
+                "storage_id": "6d54c37959a884ede43a17f6d4a0920f086582c690111748ea303432e49f743a",
+                "shape": [
+                  2048,
+                  2048
+                ],
+                "stride": [
+                  2048,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.int8",
+                "device": "npu:1",
+                "version": null
+              }
+            ],
+            "mapping": {
+              "request_id": "cmpl-b-module-b989eda3e7df4995944d6a8e96251a0f-0-872c221d",
+              "generation": "7743605df3164f9ab5d7f4c705618fa9",
+              "site": "language_model.model.layers.3.self_attn.attn",
+              "group": 0,
+              "token_start": 0,
+              "token_count": 23,
+              "slots": [
+                6144,
+                6145,
+                6146,
+                6147,
+                6148,
+                6149,
+                6150,
+                6151,
+                6152,
+                6153,
+                6154,
+                6155,
+                6156,
+                6157,
+                6158,
+                6159,
+                6160,
+                6161,
+                6162,
+                6163,
+                6164,
+                6165,
+                6166
+              ],
+              "pages": [
+                4
+              ],
+              "local_heads": 2,
+              "head_width": 256,
+              "cache_shape": [
+                1848,
+                128,
+                2,
+                256
+              ],
+              "allocation_block_size": 1536,
+              "kernel_block_size": 128,
+              "blocks_per_allocation": 12,
+              "logical_pages": [
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59
+              ],
+              "sha256": "01ba21e9180c2d4f60a471a7849f5371137ada29d3c9bd78e67d201fa8f4bd79",
+              "qualification_granted": false
+            },
+            "notice": {
+              "sequence": 6,
+              "request_id": "cmpl-b-module-b989eda3e7df4995944d6a8e96251a0f-0-872c221d",
+              "request_generation": "7743605df3164f9ab5d7f4c705618fa9",
+              "pages": [
+                [
+                  0,
+                  4
+                ]
+              ],
+              "world_size": 2,
+              "request_status": "RUNNING",
+              "full_attention_layers": [
+                "language_model.model.layers.3.self_attn.attn",
+                "language_model.model.layers.7.self_attn.attn",
+                "language_model.model.layers.11.self_attn.attn",
+                "language_model.model.layers.15.self_attn.attn",
+                "language_model.model.layers.19.self_attn.attn",
+                "language_model.model.layers.23.self_attn.attn",
+                "language_model.model.layers.27.self_attn.attn",
+                "language_model.model.layers.31.self_attn.attn",
+                "language_model.model.layers.35.self_attn.attn",
+                "language_model.model.layers.39.self_attn.attn",
+                "language_model.model.layers.43.self_attn.attn",
+                "language_model.model.layers.47.self_attn.attn",
+                "language_model.model.layers.51.self_attn.attn",
+                "language_model.model.layers.55.self_attn.attn",
+                "language_model.model.layers.59.self_attn.attn",
+                "language_model.model.layers.63.self_attn.attn"
+              ],
+              "group_id": 0,
+              "allocation_block_size": 1536,
+              "token_start": 0,
+              "token_count": 23
+            },
+            "block_table_layout": {
+              "physical_block_size": 1536,
+              "logical_block_size": 128,
+              "blocks_per_phys_block": 12,
+              "block_size": 128,
+              "use_hybrid_blocks": true,
+              "dcp_world_size": 1,
+              "dcp_rank": 0
+            },
+            "caches": [
+              [
+                {
+                  "storage_id": "671b76c888b65a56491b92a724ade7b6c26d735a209ca5b9c067cad21206ed0b",
+                  "shape": [
+                    1848,
+                    128,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    65536,
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 2365440,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:1",
+                  "version": 6
+                }
+              ],
+              [
+                {
+                  "storage_id": "671b76c888b65a56491b92a724ade7b6c26d735a209ca5b9c067cad21206ed0b",
+                  "shape": [
+                    1848,
+                    128,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    65536,
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 123475968,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:1",
+                  "version": 6
+                }
+              ]
+            ],
+            "slot_tensor": [
+              {
+                "storage_id": "fc2077e34545061b63cc0017d1e2417614c5cf0ce026519c207e9420ffb334bb",
+                "shape": [
+                  23
+                ],
+                "stride": [
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.int32",
+                "device": "npu:1",
+                "version": 5
+              }
+            ],
+            "block_table_tensor": [
+              {
+                "storage_id": "62ffd317b8206b9d13799bdb4892d59b7711e6d19d3622bd1373aebf01630dd1",
+                "shape": [
+                  1,
+                  72
+                ],
+                "stride": [
+                  72,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.int32",
+                "device": "npu:1",
+                "version": 10
+              }
+            ],
+            "slot_values": [
+              6144,
+              6145,
+              6146,
+              6147,
+              6148,
+              6149,
+              6150,
+              6151,
+              6152,
+              6153,
+              6154,
+              6155,
+              6156,
+              6157,
+              6158,
+              6159,
+              6160,
+              6161,
+              6162,
+              6163,
+              6164,
+              6165,
+              6166
+            ],
+            "block_table_values": [
+              [
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "sequence_lengths": [
+              23
+            ],
+            "inputs": {
+              "query": [
+                {
+                  "storage_id": "abc82c51c2681b226ece2e0da80251df0b9849899f5ab103c9e0dace8716e049",
+                  "shape": [
+                    23,
+                    12,
+                    256
+                  ],
+                  "stride": [
+                    3072,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:1",
+                  "version": null
+                }
+              ],
+              "key": [
+                {
+                  "storage_id": "e7e5b1eae2fe215d2de0e3bcd735de7110d10a215ced4a1bb0a3badbb7124ccd",
+                  "shape": [
+                    23,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:1",
+                  "version": null
+                }
+              ],
+              "value": [
+                {
+                  "storage_id": "fd267e0db5d895a73de13537844d8d5da89eb356a828bbfaac543e4be3cdc9f3",
+                  "shape": [
+                    23,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:1",
+                  "version": null
+                }
+              ],
+              "output": [
+                {
+                  "storage_id": "c19a2c401cf97e12de11549fc90b816ad26582143c7f0506e71e0ad044b334b3",
+                  "shape": [
+                    23,
+                    12,
+                    256
+                  ],
+                  "stride": [
+                    3072,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:1",
+                  "version": null
+                }
+              ]
+            },
+            "expected_writer_sha256": [
+              "0f1f020f488700ae7df7994e766ee248507505b2cd1aa7881c8fa5ec2e8684a1",
+              "c6c8df955e91f844fb4c91927c28cb695ee875ad938a043ae7bbfcc8108c4acb"
+            ],
+            "sequence": 1
+          },
+          "end": {
+            "kind": "kv_backend_end",
+            "frame": 1,
+            "call": 1,
+            "site": "language_model.model.layers.3.self_attn.attn",
+            "boundary": "writer",
+            "outputs": [
+              {
+                "storage_id": "abc82c51c2681b226ece2e0da80251df0b9849899f5ab103c9e0dace8716e049",
+                "shape": [
+                  23,
+                  12,
+                  256
+                ],
+                "stride": [
+                  3072,
+                  256,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.bfloat16",
+                "device": "npu:1",
+                "version": null
+              },
+              {
+                "storage_id": "e7e5b1eae2fe215d2de0e3bcd735de7110d10a215ced4a1bb0a3badbb7124ccd",
+                "shape": [
+                  23,
+                  2,
+                  256
+                ],
+                "stride": [
+                  512,
+                  256,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.bfloat16",
+                "device": "npu:1",
+                "version": null
+              },
+              {
+                "storage_id": "fd267e0db5d895a73de13537844d8d5da89eb356a828bbfaac543e4be3cdc9f3",
+                "shape": [
+                  23,
+                  2,
+                  256
+                ],
+                "stride": [
+                  512,
+                  256,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.bfloat16",
+                "device": "npu:1",
+                "version": null
+              },
+              {
+                "storage_id": "c19a2c401cf97e12de11549fc90b816ad26582143c7f0506e71e0ad044b334b3",
+                "shape": [
+                  23,
+                  12,
+                  256
+                ],
+                "stride": [
+                  3072,
+                  256,
+                  1
+                ],
+                "offset": 0,
+                "dtype": "torch.bfloat16",
+                "device": "npu:1",
+                "version": null
+              }
+            ],
+            "written_sha256": [
+              "0f1f020f488700ae7df7994e766ee248507505b2cd1aa7881c8fa5ec2e8684a1",
+              "c6c8df955e91f844fb4c91927c28cb695ee875ad938a043ae7bbfcc8108c4acb"
+            ],
+            "sequence": 6
+          },
+          "operators": [
+            {
+              "kind": "operator",
+              "call_id": 2,
+              "frame": 1,
+              "module_stack": [],
+              "schema": "aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)",
+              "namespace": "aten",
+              "name": "aten::slice",
+              "overload": "Tensor",
+              "arguments": [
+                {
+                  "name": "self",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": false
+                },
+                {
+                  "name": "dim",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 0,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "start",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "end",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "step",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 1,
+                  "has_default": true,
+                  "write_alias": null
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Tensor",
+                  "has_alias": true,
+                  "write_alias": false
+                }
+              ],
+              "inputs": {
+                "self": [
+                  {
+                    "storage_id": "e7e5b1eae2fe215d2de0e3bcd735de7110d10a215ced4a1bb0a3badbb7124ccd",
+                    "shape": [
+                      23,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:1",
+                    "version": null
+                  }
+                ],
+                "dim": [],
+                "start": [],
+                "end": []
+              },
+              "outputs": [
+                {
+                  "storage_id": "e7e5b1eae2fe215d2de0e3bcd735de7110d10a215ced4a1bb0a3badbb7124ccd",
+                  "shape": [
+                    23,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:1",
+                  "version": null
+                }
+              ],
+              "kv_boundary": 1,
+              "sequence": 2
+            },
+            {
+              "kind": "operator",
+              "call_id": 3,
+              "frame": 1,
+              "module_stack": [],
+              "schema": "aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)",
+              "namespace": "aten",
+              "name": "aten::slice",
+              "overload": "Tensor",
+              "arguments": [
+                {
+                  "name": "self",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": false
+                },
+                {
+                  "name": "dim",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 0,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "start",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "end",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "step",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 1,
+                  "has_default": true,
+                  "write_alias": null
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Tensor",
+                  "has_alias": true,
+                  "write_alias": false
+                }
+              ],
+              "inputs": {
+                "self": [
+                  {
+                    "storage_id": "fd267e0db5d895a73de13537844d8d5da89eb356a828bbfaac543e4be3cdc9f3",
+                    "shape": [
+                      23,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:1",
+                    "version": null
+                  }
+                ],
+                "dim": [],
+                "start": [],
+                "end": []
+              },
+              "outputs": [
+                {
+                  "storage_id": "fd267e0db5d895a73de13537844d8d5da89eb356a828bbfaac543e4be3cdc9f3",
+                  "shape": [
+                    23,
+                    2,
+                    256
+                  ],
+                  "stride": [
+                    512,
+                    256,
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.bfloat16",
+                  "device": "npu:1",
+                  "version": null
+                }
+              ],
+              "kv_boundary": 1,
+              "sequence": 3
+            },
+            {
+              "kind": "operator",
+              "call_id": 4,
+              "frame": 1,
+              "module_stack": [],
+              "schema": "aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)",
+              "namespace": "aten",
+              "name": "aten::slice",
+              "overload": "Tensor",
+              "arguments": [
+                {
+                  "name": "self",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": false
+                },
+                {
+                  "name": "dim",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 0,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "start",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "end",
+                  "type": "Optional[int]",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "step",
+                  "type": "int",
+                  "kwarg_only": false,
+                  "default": 1,
+                  "has_default": true,
+                  "write_alias": null
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Tensor",
+                  "has_alias": true,
+                  "write_alias": false
+                }
+              ],
+              "inputs": {
+                "self": [
+                  {
+                    "storage_id": "9b93bb499d98218d32db093dd9f385fcf839e5670df52cbf84e69f4db1dcfe32",
+                    "shape": [
+                      23
+                    ],
+                    "stride": [
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.int32",
+                    "device": "npu:1",
+                    "version": 5
+                  }
+                ],
+                "dim": [],
+                "start": [],
+                "end": []
+              },
+              "outputs": [
+                {
+                  "storage_id": "9b93bb499d98218d32db093dd9f385fcf839e5670df52cbf84e69f4db1dcfe32",
+                  "shape": [
+                    23
+                  ],
+                  "stride": [
+                    1
+                  ],
+                  "offset": 0,
+                  "dtype": "torch.int32",
+                  "device": "npu:1",
+                  "version": 0
+                }
+              ],
+              "kv_boundary": 1,
+              "sequence": 4
+            },
+            {
+              "kind": "operator",
+              "call_id": 5,
+              "frame": 1,
+              "module_stack": [],
+              "schema": "npu::npu_scatter_pa_kv_cache(Tensor key, Tensor value, Tensor(a!) key_cache, Tensor(b!) value_cache, Tensor slot_mapping, *, Tensor? compress_lens=None, Tensor? compress_seq_offsets=None, Tensor? seq_lens=None, str? cache_mode=\"PA_NZ\") -> ()",
+              "namespace": "npu",
+              "name": "npu::npu_scatter_pa_kv_cache",
+              "overload": "",
+              "arguments": [
+                {
+                  "name": "key",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": null
+                },
+                {
+                  "name": "value",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": null
+                },
+                {
+                  "name": "key_cache",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": true
+                },
+                {
+                  "name": "value_cache",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": true
+                },
+                {
+                  "name": "slot_mapping",
+                  "type": "Tensor",
+                  "kwarg_only": false,
+                  "default": null,
+                  "has_default": false,
+                  "write_alias": null
+                },
+                {
+                  "name": "compress_lens",
+                  "type": "Optional[Tensor]",
+                  "kwarg_only": true,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "compress_seq_offsets",
+                  "type": "Optional[Tensor]",
+                  "kwarg_only": true,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "seq_lens",
+                  "type": "Optional[Tensor]",
+                  "kwarg_only": true,
+                  "default": null,
+                  "has_default": true,
+                  "write_alias": null
+                },
+                {
+                  "name": "cache_mode",
+                  "type": "Optional[str]",
+                  "kwarg_only": true,
+                  "default": "PA_NZ",
+                  "has_default": true,
+                  "write_alias": null
+                }
+              ],
+              "returns": [],
+              "inputs": {
+                "key": [
+                  {
+                    "storage_id": "e7e5b1eae2fe215d2de0e3bcd735de7110d10a215ced4a1bb0a3badbb7124ccd",
+                    "shape": [
+                      23,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:1",
+                    "version": null
+                  }
+                ],
+                "value": [
+                  {
+                    "storage_id": "fd267e0db5d895a73de13537844d8d5da89eb356a828bbfaac543e4be3cdc9f3",
+                    "shape": [
+                      23,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:1",
+                    "version": null
+                  }
+                ],
+                "key_cache": [
+                  {
+                    "storage_id": "671b76c888b65a56491b92a724ade7b6c26d735a209ca5b9c067cad21206ed0b",
+                    "shape": [
+                      1848,
+                      128,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      65536,
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 2365440,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:1",
+                    "version": 6
+                  }
+                ],
+                "value_cache": [
+                  {
+                    "storage_id": "671b76c888b65a56491b92a724ade7b6c26d735a209ca5b9c067cad21206ed0b",
+                    "shape": [
+                      1848,
+                      128,
+                      2,
+                      256
+                    ],
+                    "stride": [
+                      65536,
+                      512,
+                      256,
+                      1
+                    ],
+                    "offset": 123475968,
+                    "dtype": "torch.bfloat16",
+                    "device": "npu:1",
+                    "version": 6
+                  }
+                ],
+                "slot_mapping": [
+                  {
+                    "storage_id": "9b93bb499d98218d32db093dd9f385fcf839e5670df52cbf84e69f4db1dcfe32",
+                    "shape": [
+                      23
+                    ],
+                    "stride": [
+                      1
+                    ],
+                    "offset": 0,
+                    "dtype": "torch.int32",
+                    "device": "npu:1",
+                    "version": 5
+                  }
+                ],
+                "cache_mode": []
+              },
+              "outputs": [],
+              "kv_boundary": 1,
+              "actual_options": {
+                "cache_mode": "Norm"
+              },
+              "actual_option_sources": {
+                "key": "provided",
+                "value": "provided",
+                "key_cache": "provided",
+                "value_cache": "provided",
+                "slot_mapping": "provided",
+                "compress_lens": "omitted_schema_default",
+                "compress_seq_offsets": "omitted_schema_default",
+                "seq_lens": "omitted_schema_default",
+                "cache_mode": "provided"
+              },
+              "actual_options_complete": true,
+              "sequence": 5
+            }
+          ]
+        }
+      },
+      "sites": 16,
+      "block_table_layouts": [
+        {
+          "physical_block_size": 1536,
+          "logical_block_size": 128,
+          "blocks_per_phys_block": 12,
+          "block_size": 128,
+          "use_hybrid_blocks": true,
+          "dcp_world_size": 1,
+          "dcp_rank": 0
+        }
+      ],
+      "block_table_sources": [
+        {
+          "group": 0,
+          "type": "vllm_ascend.worker.block_table.BlockTable",
+          "functions": [
+            {
+              "name": "_convert_physical_to_logical_blocks",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable._convert_physical_to_logical_blocks",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            },
+            {
+              "name": "compute_slot_mapping",
+              "module": "vllm_ascend.worker.block_table",
+              "qualname": "BlockTable.compute_slot_mapping",
+              "source_path": "/vllm-workspace/vllm-ascend/vllm_ascend/worker/block_table.py",
+              "source_sha256": "6c17cb4ce9a461c0b8f30bfa6bf3a91ad0eaf44d1bf08b780af59d2ae52071b7"
+            }
+          ]
+        }
+      ],
+      "head_sources": {
+        "language_model.model.layers.3.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.7.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.11.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.15.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.19.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.23.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.27.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.31.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.35.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.39.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.43.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.47.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.51.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.55.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.59.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        },
+        "language_model.model.layers.63.self_attn.attn": {
+          "parent_type": "vllm.model_executor.models.qwen3_next.Qwen3NextAttention",
+          "projection_type": "vllm_ascend.ops.linear.AscendQKVParallelLinear",
+          "fields": {
+            "total_num_kv_heads": 4,
+            "num_kv_heads": 2,
+            "num_kv_head_replicas": 1,
+            "head_size": 256,
+            "v_head_size": 256,
+            "tp_rank": 1,
+            "tp_size": 2
+          }
+        }
+      },
+      "engine_requests": 2,
+      "engine_proof_sha256": "16de303378365529b2053b28e609dfd74c675889178e6e7c180d53479845eeb5",
+      "report_sha256": "935d771037286dfbceffacf1492100c2e122f3b7231a498bf680deda30414b31"
+    }
+  ],
+  "source_manifest_sha256": "627c7a889bd8cd3062d88077d3836d01a1e8cbbdf8876551072620f015085c41",
+  "raw_manifest_sha256": "acf5b72731163ca4719432fb3f165bb4597516d22d0fbf0825344b7b8aaa9ac7",
+  "baseline_bitwise_equal_to_c22": true,
+  "all_rank_audit_zero": true,
+  "seconds": 429.39830502215773,
+  "head_ownership_proven": false,
+  "kv_mutation_recovery_proven": false,
+  "binding_granted": false,
+  "qualification_granted": false
+}
