@@ -1,7 +1,8 @@
-"""Live attention survey. No C11/C12 binding until consumer joins are complete."""
+"""Live attention observations; C12 binding requires the complete consumer join."""
 import hashlib
 import inspect
 import pathlib
+import torch
 
 from .attention import validate
 from .attention_contract_observer import AttentionObserver
@@ -32,8 +33,10 @@ class AttentionContracts(ModuleContracts):
     def begin(self, phase):
         r = self.runtime
         current(r)
-        require(phase == 'baseline' and r.owner is None and not r.in_step,
-                'ATTENTION_SURVEY_BASELINE_ONLY')
+        require(phase in ('baseline','fault','restored') and not r.in_step
+                and (r.owner is not None)==(phase=='fault'),'ATTENTION_OWNER_PHASE')
+        self.recipe_name=r.recipe['name'] if phase=='fault' else None
+        require(phase!='fault' or self.recipe_name==NAME,'ATTENTION_FAULT_RECIPE_REQUIRED')
         require(not r.audit()['recovery_required'], 'ATTENTION_RECOVERY_REQUIRED')
         require(all(getattr(r, name).observer is None for name in (
             'module_contracts','quant_contracts','parameter_contracts','logits_contracts',
@@ -43,11 +46,15 @@ class AttentionContracts(ModuleContracts):
         require(pairs, 'ATTENTION_ACTUAL_TARGETS_REQUIRED')
         methods = []
         self.refs, self.sources = [], {}
+        self.layouts={}
         self.phase = phase
+        self.active_sites=sorted(r.indices) if phase=='fault' else []
+        require(phase!='fault' or self.active_sites==sorted(s for s,_ in pairs),'ATTENTION_FAULT_SCOPE')
         self.role_sites = {'attention.full_attention_backend':[site for site,_ in pairs]}
         for site, module in pairs:
             impl = module.impl
             validate(r, impl)
+            self.layouts[site]={n:getattr(impl,n,None) for n in ('num_heads','num_kv_heads','head_size','scale')}
             refs, sources = function_identity(module)
             self.refs.extend(refs)
             for name, kind in (('forward','writer'), ('forward_impl','compute')):
@@ -55,6 +62,7 @@ class AttentionContracts(ModuleContracts):
                 methods.append((site, impl, kind, original))
                 actual = getattr(impl, name)
                 self.refs.append((impl,name,getattr(actual,'__func__',actual),getattr(actual,'__self__',None)))
+                self.refs.append((type(impl),name,original.__func__,None))
                 target = original.__func__
                 path = inspect.getsourcefile(target)
                 require(path is not None, 'ATTENTION_SOURCE_REQUIRED')
@@ -64,6 +72,17 @@ class AttentionContracts(ModuleContracts):
         o = AttentionObserver(r.model,r.runner,rank=r.rank,max_events=100000,max_bytes=128*1024*1024)
         o.configure(methods, (FIA,))
         self.observer = o
+        try:
+            for site,module in pairs:
+                def post(mod,args,output,site=site):
+                    if not getattr(o.local,'depth',0):return
+                    if not isinstance(output,torch.Tensor):
+                        o.capture_error('ATTENTION_MODULE_RETURN_REQUIRED');return
+                    o.append(dict(kind='module_output',frame=o.local.frame,site=site,
+                        outputs=o.values(output),inputs=o.values(args),return_kind='tensor'))
+                o.handles.append(module.register_forward_hook(post))
+        except BaseException:
+            o.remove();self.observer=None;raise
         return dict(rank=r.rank,phase=phase,sites=len(pairs),capture_id=o.capture_id,
                     binding_granted=False)
 
@@ -71,14 +90,21 @@ class AttentionContracts(ModuleContracts):
         require(not self.runtime.in_step, 'ATTENTION_STOP_DURING_STEP')
         self.check_current(bound=False)
         report = super().stop()
-        report.update(schema='dcat.attention-contract-survey.v1',binding_granted=False)
+        report.update(schema='dcat.attention-contract-observation.v1',binding_granted=False,layouts=self.layouts,
+            counts=None if self.phase!='fault' else {s:self.runtime.counts[i].detach().cpu().tolist() for s,i in self.runtime.indices.items()})
         report['sha256'] = fingerprint({k:v for k,v in report.items() if k!='sha256'})
         return report
+
+    def check_current(self, *, bound=True):
+        super().check_current(bound=bound)
+        for site,layout in (self.bound_layouts if bound else self.layouts).items():
+            impl=self.runtime.modules[site].impl
+            require({n:getattr(impl,n,None) for n in layout}==layout,'ATTENTION_GEOMETRY_CHANGED')
 
 
 def review_fragment(report):
     require(report['sha256']==fingerprint({k:v for k,v in report.items() if k!='sha256'}), 'ATTENTION_REPORT_SHA')
-    require(report['complete'] and not report['errors'] and report['phase']=='baseline', 'ATTENTION_CAPTURE_INCOMPLETE')
+    require(report['complete'] and not report['errors'] and report['phase'] in ('baseline','fault','restored'), 'ATTENTION_CAPTURE_INCOMPLETE')
     events = capture_events(report['pages'])
     frames = {e['frame']:e for e in events if e['kind']=='frame_begin'}
     opened = {}
@@ -94,8 +120,11 @@ def review_fragment(report):
                 continue
             frame = frames[begin['frame']]
             notices = frame['scheduler_notices']
-            require(frame['rows']['status']=='OBSERVED' and len(notices)==1 and len(notices[0])==1
-                and set(notices[0])==set(frame['rows']['request_ids']), 'ATTENTION_ACTUAL_REQUEST_ROWS')
+            rows=begin.get('rows',{})
+            require(rows.get('status')=='OBSERVED' and len(notices)==1 and len(notices[0])==1
+                and set(notices[0])==set(rows.get('request_ids',[]))
+                and rows.get('request_to_row')=={rid:i for i,rid in enumerate(rows['request_ids'])},
+                'ATTENTION_ACTUAL_REQUEST_ROWS')
             ops = [e for e in events[begin['sequence']+1:end['sequence']]
                 if e['kind']=='operator' and e.get('attention_boundary')==begin['call'] and e['schema']==FIA]
             require(len(ops)==1, 'ATTENTION_SINGLE_FIA_REQUIRED')

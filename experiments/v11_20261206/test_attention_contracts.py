@@ -11,6 +11,7 @@ from test_attention_contract_observer import Backend
 
 def report():
     b,e,op=fixture()
+    b['rows']=dict(status='OBSERVED',request_ids=['r'],request_to_row={'r':0})
     frame=dict(kind='frame_begin',sequence=0,frame=1,rows=dict(status='OBSERVED',request_ids=['r']),scheduler_notices=[{'r':7}])
     extra=dict(kind='metadata',sequence=3,frame=1)
     events=[frame,b,op,extra,e]
@@ -38,9 +39,9 @@ class AttentionContractTests(unittest.TestCase):
         r=NS(owner='active',in_step=False)
         c=AttentionContracts(r)
         with patch('fault_injection.b3.attention_contracts.current'):
-            with self.assertRaisesRegex(ValueError,'BASELINE_ONLY'):c.begin('baseline')
+            with self.assertRaisesRegex(ValueError,'OWNER_PHASE'):c.begin('baseline')
             r.owner=None
-            with self.assertRaisesRegex(ValueError,'BASELINE_ONLY'):c.begin('fault')
+            with self.assertRaisesRegex(ValueError,'OWNER_PHASE'):c.begin('fault')
         self.assertIsNone(c.observer)
 
     def test_missing_targets_and_other_observer_refuse(self):
@@ -58,6 +59,16 @@ class AttentionContractTests(unittest.TestCase):
         self.assertFalse(value['binding_granted'])
         self.assertFalse(value['downstream_consumer_proven'])
         self.assertFalse(value['qualification_granted'])
+
+    def test_entry_batch_may_be_empty_but_actual_attention_rows_must_join(self):
+        r=report();r['pages'][0]['events'][0]['rows']=dict(status='OBSERVED',request_ids=[],request_to_row={})
+        page=r['pages'][0];page['sha256']=fingerprint({k:v for k,v in page.items() if k!='sha256'})
+        r['sha256']=fingerprint({k:v for k,v in r.items() if k!='sha256'})
+        self.assertEqual(review_fragment(r)['status'],'INPUT_OUTPUT_FRAGMENT_ONLY')
+        r['pages'][0]['events'][1]['rows']['request_to_row']={'other':0}
+        page['sha256']=fingerprint({k:v for k,v in page.items() if k!='sha256'})
+        r['sha256']=fingerprint({k:v for k,v in r.items() if k!='sha256'})
+        with self.assertRaisesRegex(ValueError,'ACTUAL_REQUEST_ROWS'):review_fragment(r)
 
     def test_missing_rows_target_or_page_tampering_refused(self):
         for mutate in (

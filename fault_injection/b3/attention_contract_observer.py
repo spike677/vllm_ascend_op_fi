@@ -80,6 +80,7 @@ class AttentionCalls:
                     fields[name] = copy.deepcopy(value)
                 o.append(dict(kind='attention_begin', frame=o.local.frame, call=call,
                     site=site, boundary=kind, metadata=fields,
+                    rows=request_rows(o.runner),
                     geometry={name:getattr(obj,name,None) for name in ('num_heads','num_kv_heads','head_size','scale')},
                     mask=o.values(getattr(metadata,'attn_mask',None)),
                     inputs={name:o.values(values.get(name)) for name in ('query','key','value','output','kv_cache')},

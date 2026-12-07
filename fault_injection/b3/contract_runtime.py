@@ -57,6 +57,8 @@ collective alone. A missing peer or exchange failure never permits a write.
         collective_check_bound(runtime)
         from .kv_release_contracts import check_bound as release_check_bound
         release_check_bound(runtime)
+        from .attention_binding import check_bound as attention_check_bound
+        attention_check_bound(runtime)
         if store.foundation()['status'] == 'PASS':
             from .foundation_binding import current
             try:

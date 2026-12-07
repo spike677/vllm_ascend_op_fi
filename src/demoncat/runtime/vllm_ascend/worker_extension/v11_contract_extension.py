@@ -33,7 +33,7 @@ class V11ContractExtension(B3Extension):
             p=getattr(runtime,'attention_contracts',None)
             if p is not None and p.observer is not None:
                 return dict(ok=False,rank=runtime.rank,code='ATTENTION_OBSERVER_ACTIVE',type='ValueError',audit=runtime.audit())
-        if action in ('attention_contract_start','attention_contract_stop','attention_contract_page'):
+        if action in ('attention_contract_start','attention_contract_stop','attention_contract_page','attention_contract_bind'):
             runtime=self._b3_runtime()
             try:
                 p=runtime.attention_contracts
@@ -43,15 +43,19 @@ class V11ContractExtension(B3Extension):
                 elif action=='attention_contract_page':
                     if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('ATTENTION_PAGE_INDEX_ONLY')
                     value=p.page(payload['index'])
-                else:
+                elif action=='attention_contract_stop':
                     if payload not in (None,{}):raise ValueError('ATTENTION_NO_EXTERNAL_PROOFS')
                     p.stop();value=p.summary()
-                    from fault_injection.b3.attention_contracts import review_fragment
+                    from fault_injection.b3.attention_binding import review
                     from fault_injection.b3.environment import fingerprint
                     try:
-                        proof=review_fragment(p.last_report)
-                        value['review']=dict(status=proof['status'],sha256=fingerprint(proof),calls=len(proof['calls']),binding_granted=False)
+                        proof=review(p.last_report)
+                        value['review']=dict(status='OBSERVED',sha256=fingerprint(proof),calls=len(proof['calls']),binding_granted=False)
                     except ValueError as error:value['review']=dict(status='UNKNOWN',reason=str(error),binding_granted=False)
+                else:
+                    if payload not in (None,{}):raise ValueError('ATTENTION_NO_EXTERNAL_PROOFS')
+                    from fault_injection.b3.attention_binding import bind
+                    value=bind(runtime)
                 return dict(ok=True,rank=runtime.rank,value=value)
             except Exception as error:
                 return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
