@@ -1,0 +1,499 @@
+{
+  "status": "READONLY_A2_REVIEW_PASSED",
+  "source_manifest_sha256": "8e4776cb7bbe763bf054937c6d4625b2bfffb355ca9995d56704a3674d73d4a7",
+  "evidence_manifest_sha256": "6e70ebe3ee15a047b58c5203aab018b2e1f659eee9d74ab8434a7ee684c79e82",
+  "files": 141,
+  "elapsed_seconds": 389.80110553186387,
+  "completions_and_top5_logprobs_exact": true,
+  "method_identity_exact": true,
+  "qualified": false,
+  "injection_allowed": false,
+  "bindings_passed": 0,
+  "total_contracts": 38,
+  "name_states": {
+    "unavailable": 0,
+    "unknown": 65,
+    "available_unvalidated": 0,
+    "validated": 0
+  },
+  "ranks": {
+    "0": {
+      "events": 15928,
+      "frames": [
+        {
+          "kind": "frame_begin",
+          "frame": 1,
+          "boundary": "execute_model",
+          "rank": 0,
+          "request_ids": null,
+          "scheduler_notices": [
+            {
+              "cmpl-a17e2b1e938a1f61-0-82f1c307": 11
+            }
+          ],
+          "sequence": 0
+        },
+        {
+          "kind": "frame_end",
+          "frame": 1,
+          "boundary": "execute_model",
+          "sequence": 4287
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 2,
+          "boundary": "sample_tokens",
+          "rank": 0,
+          "request_ids": null,
+          "scheduler_notices": [],
+          "sequence": 4288
+        },
+        {
+          "kind": "frame_end",
+          "frame": 2,
+          "boundary": "sample_tokens",
+          "sequence": 4324
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 3,
+          "boundary": "execute_model",
+          "rank": 0,
+          "request_ids": null,
+          "scheduler_notices": [
+            {
+              "cmpl-a17e2b1e938a1f61-0-82f1c307": 1
+            }
+          ],
+          "sequence": 4325
+        },
+        {
+          "kind": "frame_end",
+          "frame": 3,
+          "boundary": "execute_model",
+          "sequence": 8153
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 4,
+          "boundary": "sample_tokens",
+          "rank": 0,
+          "request_ids": null,
+          "scheduler_notices": [],
+          "sequence": 8154
+        },
+        {
+          "kind": "frame_end",
+          "frame": 4,
+          "boundary": "sample_tokens",
+          "sequence": 8190
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 5,
+          "boundary": "execute_model",
+          "rank": 0,
+          "request_ids": null,
+          "scheduler_notices": [
+            {
+              "cmpl-a17e2b1e938a1f61-0-82f1c307": 1
+            }
+          ],
+          "sequence": 8191
+        },
+        {
+          "kind": "frame_end",
+          "frame": 5,
+          "boundary": "execute_model",
+          "sequence": 12019
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 6,
+          "boundary": "sample_tokens",
+          "rank": 0,
+          "request_ids": null,
+          "scheduler_notices": [],
+          "sequence": 12020
+        },
+        {
+          "kind": "frame_end",
+          "frame": 6,
+          "boundary": "sample_tokens",
+          "sequence": 12056
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 7,
+          "boundary": "execute_model",
+          "rank": 0,
+          "request_ids": null,
+          "scheduler_notices": [
+            {
+              "cmpl-a17e2b1e938a1f61-0-82f1c307": 1
+            }
+          ],
+          "sequence": 12057
+        },
+        {
+          "kind": "frame_end",
+          "frame": 7,
+          "boundary": "execute_model",
+          "sequence": 15885
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 8,
+          "boundary": "sample_tokens",
+          "rank": 0,
+          "request_ids": null,
+          "scheduler_notices": [],
+          "sequence": 15886
+        },
+        {
+          "kind": "frame_end",
+          "frame": 8,
+          "boundary": "sample_tokens",
+          "sequence": 15922
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 9,
+          "boundary": "execute_model",
+          "rank": 0,
+          "request_ids": null,
+          "scheduler_notices": [
+            {}
+          ],
+          "sequence": 15923
+        },
+        {
+          "kind": "frame_end",
+          "frame": 9,
+          "boundary": "execute_model",
+          "sequence": 15927
+        }
+      ],
+      "schemas": {
+        "aten::lift_fresh(Tensor(a) self) -> Tensor(a)": 32,
+        "aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)": 528,
+        "aten::copy_(Tensor(a!) self, Tensor src, bool non_blocking=False) -> Tensor(a!)": 91,
+        "aten::flatten.using_ints(Tensor(a) self, int start_dim=0, int end_dim=-1) -> Tensor(a)": 4,
+        "aten::index_select.out(Tensor self, int dim, Tensor index, *, Tensor(a!) out) -> Tensor(a!)": 4,
+        "aten::add.out(Tensor self, Tensor other, *, Scalar alpha=1, Tensor(a!) out) -> Tensor(a!)": 4,
+        "aten::fill_.Scalar(Tensor(a!) self, Scalar value) -> Tensor(a!)": 48,
+        "aten::alias(Tensor(a) self) -> Tensor(a)": 5,
+        "aten::detach(Tensor(a) self) -> Tensor(a)": 23,
+        "aten::to.dtype_layout(Tensor(a) self, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, bool non_blocking=False, bool copy=False, MemoryFormat? memory_format=None) -> Tensor(a)": 57,
+        "aten::resolve_conj(Tensor(a) self) -> Tensor(a)": 50,
+        "aten::resolve_neg(Tensor(a) self) -> Tensor(a)": 50,
+        "aten::index.Tensor(Tensor self, Tensor?[] indices) -> Tensor": 72,
+        "aten::to.dtype(Tensor(a) self, ScalarType dtype, bool non_blocking=False, bool copy=False, MemoryFormat? memory_format=None) -> Tensor(a)": 30,
+        "aten::add.Tensor(Tensor self, Tensor other, *, Scalar alpha=1) -> Tensor": 672,
+        "aten::sub.Tensor(Tensor self, Tensor other, *, Scalar alpha=1) -> Tensor": 100,
+        "aten::lt.Tensor(Tensor self, Tensor other) -> Tensor": 4,
+        "aten::fill_.Tensor(Tensor(a!) self, Tensor value) -> Tensor(a!)": 4,
+        "aten::select.int(Tensor(a) self, int dim, SymInt index) -> Tensor(a)": 25,
+        "aten::item(Tensor self) -> Scalar": 31,
+        "aten::pin_memory(Tensor(a) self, Device? device=None) -> Tensor(a)": 7,
+        "aten::diff(Tensor self, int n=1, int dim=-1, Tensor? prepend=None, Tensor? append=None) -> Tensor": 15,
+        "aten::eq.Scalar(Tensor self, Scalar other) -> Tensor": 21,
+        "aten::__and__.Tensor(Tensor self, Tensor other) -> Tensor": 28,
+        "aten::gt.Scalar(Tensor self, Scalar other) -> Tensor": 27,
+        "aten::any(Tensor self) -> Tensor": 21,
+        "aten::floor_divide(Tensor self, Tensor other) -> Tensor": 21,
+        "aten::arange(Scalar end, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor": 9,
+        "aten::cat(Tensor[] tensors, int dim=0) -> Tensor": 23,
+        "aten::cumsum(Tensor self, int dim, *, ScalarType? dtype=None) -> Tensor": 18,
+        "aten::stack(Tensor[] tensors, int dim=0) -> Tensor": 9,
+        "aten::to.device(Tensor(a) self, Device device, ScalarType dtype, bool non_blocking=False, bool copy=False, MemoryFormat? memory_format=None) -> Tensor(a)": 9,
+        "aten::detach_(Tensor(a!) self) -> Tensor(a!)": 12,
+        "aten::reshape(Tensor(a) self, SymInt[] shape) -> Tensor(a)": 1542,
+        "aten::all(Tensor self) -> Tensor": 3,
+        "aten::is_nonzero(Tensor self) -> bool": 12,
+        "aten::neg(Tensor self) -> Tensor": 6,
+        "aten::sum(Tensor self, *, ScalarType? dtype=None) -> Tensor": 3,
+        "aten::unbind.int(Tensor(a -> *) self, int dim=0) -> Tensor(a)[]": 3,
+        "aten::full(SymInt[] size, Scalar fill_value, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor": 6,
+        "aten::empty_like(Tensor self, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, MemoryFormat? memory_format=None) -> Tensor": 204,
+        "aten::sub.out(Tensor self, Tensor other, *, Scalar alpha=1, Tensor(a!) out) -> Tensor(a!)": 12,
+        "aten::zeros(SymInt[] size, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor": 196,
+        "aten::ge.Scalar(Tensor self, Scalar other) -> Tensor": 4,
+        "aten::lt.Scalar(Tensor self, Scalar other) -> Tensor": 4,
+        "aten::mul.Tensor(Tensor self, Tensor other) -> Tensor": 72,
+        "aten::bitwise_not(Tensor self) -> Tensor": 4,
+        "aten::embedding(Tensor weight, Tensor indices, SymInt padding_idx=-1, bool scale_grad_by_freq=False, bool sparse=False) -> Tensor": 4,
+        "aten::unsqueeze(Tensor(a) self, int dim) -> Tensor(a)": 12,
+        "aten::masked_fill_.Scalar(Tensor(a!) self, Tensor mask, Scalar value) -> Tensor(a!)": 4,
+        "vllm::maybe_pad_and_reduce(Tensor x, bool is_ep_comm=False) -> Tensor": 4,
+        "_C_ascend::npu_gemma_rms_norm(Tensor x, Tensor gamma, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd)": 4,
+        "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)": 1216,
+        "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor": 1216,
+        "aten::split_with_sizes(Tensor(a -> *) self, SymInt[] split_sizes, int dim=0) -> Tensor(a)[]": 192,
+        "aten::chunk(Tensor(a -> *) self, int chunks, int dim=0) -> Tensor(a)[]": 192,
+        "aten::contiguous(Tensor(a) self, *, MemoryFormat memory_format=0) -> Tensor(a)": 96,
+        "vllm::qwen_gdn_attention_core(Tensor qkv_or_qkvz, Tensor b_or_ba, Tensor(a2!) a_or_z_out, Tensor(a3!) core_attn_out, str layer_name, bool use_aiter=False) -> ()": 192,
+        "aten::empty.memory_format(SymInt[] size, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, MemoryFormat? memory_format=None) -> Tensor": 256,
+        "vllm::all_reduce(Tensor tensor, str group_name) -> Tensor": 512,
+        "vllm::maybe_chunk_residual(Tensor x, Tensor residual) -> Tensor": 512,
+        "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)": 512,
+        "npu::npu_swiglu(Tensor input, int dim=-1) -> Tensor": 256,
+        "vllm::triton_split_qkv_rmsnorm_mrope(Tensor qkv, Tensor q_weight, Tensor k_weight, Tensor cos_sin, SymInt num_q_heads, SymInt num_kv_heads, SymInt head_size, float eps, SymInt[] mrope_section, bool is_interleaved, SymInt? rope_dim=None, Tensor? q_bias=None, Tensor? k_bias=None, bool has_gate=False) -> (Tensor, Tensor, Tensor, Tensor)": 64,
+        "aten::view(Tensor(a) self, SymInt[] size) -> Tensor(a)": 324,
+        "vllm::unified_attention_with_output(Tensor query, Tensor key, Tensor value, Tensor(a3!) output, str layer_name, Tensor? output_scale=None, Tensor(a6!)? output_block_scale=None, Tensor? kv_cache_dummy_dep=None) -> ()": 64,
+        "aten::sigmoid(Tensor self) -> Tensor": 64,
+        "aten::linear(Tensor input, Tensor weight, Tensor? bias=None) -> Tensor": 4,
+        "vllm::all_gather(Tensor tensor, SymInt dim, SymInt world_size, str group_name) -> Tensor": 4,
+        "aten::log_softmax.int(Tensor self, int dim, ScalarType? dtype=None) -> Tensor": 4,
+        "aten::argmax(Tensor self, int? dim=None, bool keepdim=False) -> Tensor": 4,
+        "aten::topk(Tensor self, SymInt k, int dim=-1, bool largest=True, bool sorted=True) -> (Tensor values, Tensor indices)": 4,
+        "aten::gather(Tensor self, int dim, Tensor index, *, bool sparse_grad=False) -> Tensor": 4,
+        "aten::ge.Tensor(Tensor self, Tensor other) -> Tensor": 4,
+        "aten::sum.dim_IntList(Tensor self, int[1]? dim, bool keepdim=False, *, ScalarType? dtype=None) -> Tensor": 4,
+        "aten::__ior__.Tensor(Tensor(a!) self, Tensor other) -> Tensor(a!)": 9
+      },
+      "capture_id": "cebc275c47f149e79ca50f08063cc761",
+      "truncated": false,
+      "errors": []
+    },
+    "1": {
+      "events": 15928,
+      "frames": [
+        {
+          "kind": "frame_begin",
+          "frame": 1,
+          "boundary": "execute_model",
+          "rank": 1,
+          "request_ids": null,
+          "scheduler_notices": [
+            {
+              "cmpl-a17e2b1e938a1f61-0-82f1c307": 11
+            }
+          ],
+          "sequence": 0
+        },
+        {
+          "kind": "frame_end",
+          "frame": 1,
+          "boundary": "execute_model",
+          "sequence": 4287
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 2,
+          "boundary": "sample_tokens",
+          "rank": 1,
+          "request_ids": null,
+          "scheduler_notices": [],
+          "sequence": 4288
+        },
+        {
+          "kind": "frame_end",
+          "frame": 2,
+          "boundary": "sample_tokens",
+          "sequence": 4324
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 3,
+          "boundary": "execute_model",
+          "rank": 1,
+          "request_ids": null,
+          "scheduler_notices": [
+            {
+              "cmpl-a17e2b1e938a1f61-0-82f1c307": 1
+            }
+          ],
+          "sequence": 4325
+        },
+        {
+          "kind": "frame_end",
+          "frame": 3,
+          "boundary": "execute_model",
+          "sequence": 8153
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 4,
+          "boundary": "sample_tokens",
+          "rank": 1,
+          "request_ids": null,
+          "scheduler_notices": [],
+          "sequence": 8154
+        },
+        {
+          "kind": "frame_end",
+          "frame": 4,
+          "boundary": "sample_tokens",
+          "sequence": 8190
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 5,
+          "boundary": "execute_model",
+          "rank": 1,
+          "request_ids": null,
+          "scheduler_notices": [
+            {
+              "cmpl-a17e2b1e938a1f61-0-82f1c307": 1
+            }
+          ],
+          "sequence": 8191
+        },
+        {
+          "kind": "frame_end",
+          "frame": 5,
+          "boundary": "execute_model",
+          "sequence": 12019
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 6,
+          "boundary": "sample_tokens",
+          "rank": 1,
+          "request_ids": null,
+          "scheduler_notices": [],
+          "sequence": 12020
+        },
+        {
+          "kind": "frame_end",
+          "frame": 6,
+          "boundary": "sample_tokens",
+          "sequence": 12056
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 7,
+          "boundary": "execute_model",
+          "rank": 1,
+          "request_ids": null,
+          "scheduler_notices": [
+            {
+              "cmpl-a17e2b1e938a1f61-0-82f1c307": 1
+            }
+          ],
+          "sequence": 12057
+        },
+        {
+          "kind": "frame_end",
+          "frame": 7,
+          "boundary": "execute_model",
+          "sequence": 15885
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 8,
+          "boundary": "sample_tokens",
+          "rank": 1,
+          "request_ids": null,
+          "scheduler_notices": [],
+          "sequence": 15886
+        },
+        {
+          "kind": "frame_end",
+          "frame": 8,
+          "boundary": "sample_tokens",
+          "sequence": 15922
+        },
+        {
+          "kind": "frame_begin",
+          "frame": 9,
+          "boundary": "execute_model",
+          "rank": 1,
+          "request_ids": null,
+          "scheduler_notices": [
+            {}
+          ],
+          "sequence": 15923
+        },
+        {
+          "kind": "frame_end",
+          "frame": 9,
+          "boundary": "execute_model",
+          "sequence": 15927
+        }
+      ],
+      "schemas": {
+        "aten::lift_fresh(Tensor(a) self) -> Tensor(a)": 32,
+        "aten::slice.Tensor(Tensor(a) self, int dim=0, SymInt? start=None, SymInt? end=None, SymInt step=1) -> Tensor(a)": 528,
+        "aten::copy_(Tensor(a!) self, Tensor src, bool non_blocking=False) -> Tensor(a!)": 91,
+        "aten::flatten.using_ints(Tensor(a) self, int start_dim=0, int end_dim=-1) -> Tensor(a)": 4,
+        "aten::index_select.out(Tensor self, int dim, Tensor index, *, Tensor(a!) out) -> Tensor(a!)": 4,
+        "aten::add.out(Tensor self, Tensor other, *, Scalar alpha=1, Tensor(a!) out) -> Tensor(a!)": 4,
+        "aten::fill_.Scalar(Tensor(a!) self, Scalar value) -> Tensor(a!)": 48,
+        "aten::alias(Tensor(a) self) -> Tensor(a)": 5,
+        "aten::detach(Tensor(a) self) -> Tensor(a)": 23,
+        "aten::to.dtype_layout(Tensor(a) self, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, bool non_blocking=False, bool copy=False, MemoryFormat? memory_format=None) -> Tensor(a)": 57,
+        "aten::resolve_conj(Tensor(a) self) -> Tensor(a)": 50,
+        "aten::resolve_neg(Tensor(a) self) -> Tensor(a)": 50,
+        "aten::index.Tensor(Tensor self, Tensor?[] indices) -> Tensor": 72,
+        "aten::to.dtype(Tensor(a) self, ScalarType dtype, bool non_blocking=False, bool copy=False, MemoryFormat? memory_format=None) -> Tensor(a)": 30,
+        "aten::add.Tensor(Tensor self, Tensor other, *, Scalar alpha=1) -> Tensor": 672,
+        "aten::sub.Tensor(Tensor self, Tensor other, *, Scalar alpha=1) -> Tensor": 100,
+        "aten::lt.Tensor(Tensor self, Tensor other) -> Tensor": 4,
+        "aten::fill_.Tensor(Tensor(a!) self, Tensor value) -> Tensor(a!)": 4,
+        "aten::select.int(Tensor(a) self, int dim, SymInt index) -> Tensor(a)": 25,
+        "aten::item(Tensor self) -> Scalar": 31,
+        "aten::pin_memory(Tensor(a) self, Device? device=None) -> Tensor(a)": 7,
+        "aten::diff(Tensor self, int n=1, int dim=-1, Tensor? prepend=None, Tensor? append=None) -> Tensor": 15,
+        "aten::eq.Scalar(Tensor self, Scalar other) -> Tensor": 21,
+        "aten::__and__.Tensor(Tensor self, Tensor other) -> Tensor": 28,
+        "aten::gt.Scalar(Tensor self, Scalar other) -> Tensor": 27,
+        "aten::any(Tensor self) -> Tensor": 21,
+        "aten::floor_divide(Tensor self, Tensor other) -> Tensor": 21,
+        "aten::arange(Scalar end, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor": 9,
+        "aten::cat(Tensor[] tensors, int dim=0) -> Tensor": 23,
+        "aten::cumsum(Tensor self, int dim, *, ScalarType? dtype=None) -> Tensor": 18,
+        "aten::stack(Tensor[] tensors, int dim=0) -> Tensor": 9,
+        "aten::to.device(Tensor(a) self, Device device, ScalarType dtype, bool non_blocking=False, bool copy=False, MemoryFormat? memory_format=None) -> Tensor(a)": 9,
+        "aten::detach_(Tensor(a!) self) -> Tensor(a!)": 12,
+        "aten::reshape(Tensor(a) self, SymInt[] shape) -> Tensor(a)": 1542,
+        "aten::all(Tensor self) -> Tensor": 3,
+        "aten::is_nonzero(Tensor self) -> bool": 12,
+        "aten::neg(Tensor self) -> Tensor": 6,
+        "aten::sum(Tensor self, *, ScalarType? dtype=None) -> Tensor": 3,
+        "aten::unbind.int(Tensor(a -> *) self, int dim=0) -> Tensor(a)[]": 3,
+        "aten::full(SymInt[] size, Scalar fill_value, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor": 6,
+        "aten::empty_like(Tensor self, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, MemoryFormat? memory_format=None) -> Tensor": 204,
+        "aten::sub.out(Tensor self, Tensor other, *, Scalar alpha=1, Tensor(a!) out) -> Tensor(a!)": 12,
+        "aten::zeros(SymInt[] size, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor": 196,
+        "aten::ge.Scalar(Tensor self, Scalar other) -> Tensor": 4,
+        "aten::lt.Scalar(Tensor self, Scalar other) -> Tensor": 4,
+        "aten::mul.Tensor(Tensor self, Tensor other) -> Tensor": 72,
+        "aten::bitwise_not(Tensor self) -> Tensor": 4,
+        "aten::embedding(Tensor weight, Tensor indices, SymInt padding_idx=-1, bool scale_grad_by_freq=False, bool sparse=False) -> Tensor": 4,
+        "aten::unsqueeze(Tensor(a) self, int dim) -> Tensor(a)": 12,
+        "aten::masked_fill_.Scalar(Tensor(a!) self, Tensor mask, Scalar value) -> Tensor(a!)": 4,
+        "vllm::maybe_pad_and_reduce(Tensor x, bool is_ep_comm=False) -> Tensor": 4,
+        "_C_ascend::npu_gemma_rms_norm(Tensor x, Tensor gamma, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd)": 4,
+        "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)": 1216,
+        "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor": 1216,
+        "aten::split_with_sizes(Tensor(a -> *) self, SymInt[] split_sizes, int dim=0) -> Tensor(a)[]": 192,
+        "aten::chunk(Tensor(a -> *) self, int chunks, int dim=0) -> Tensor(a)[]": 192,
+        "aten::contiguous(Tensor(a) self, *, MemoryFormat memory_format=0) -> Tensor(a)": 96,
+        "vllm::qwen_gdn_attention_core(Tensor qkv_or_qkvz, Tensor b_or_ba, Tensor(a2!) a_or_z_out, Tensor(a3!) core_attn_out, str layer_name, bool use_aiter=False) -> ()": 192,
+        "aten::empty.memory_format(SymInt[] size, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, MemoryFormat? memory_format=None) -> Tensor": 256,
+        "vllm::all_reduce(Tensor tensor, str group_name) -> Tensor": 512,
+        "vllm::maybe_chunk_residual(Tensor x, Tensor residual) -> Tensor": 512,
+        "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)": 512,
+        "npu::npu_swiglu(Tensor input, int dim=-1) -> Tensor": 256,
+        "vllm::triton_split_qkv_rmsnorm_mrope(Tensor qkv, Tensor q_weight, Tensor k_weight, Tensor cos_sin, SymInt num_q_heads, SymInt num_kv_heads, SymInt head_size, float eps, SymInt[] mrope_section, bool is_interleaved, SymInt? rope_dim=None, Tensor? q_bias=None, Tensor? k_bias=None, bool has_gate=False) -> (Tensor, Tensor, Tensor, Tensor)": 64,
+        "aten::view(Tensor(a) self, SymInt[] size) -> Tensor(a)": 324,
+        "vllm::unified_attention_with_output(Tensor query, Tensor key, Tensor value, Tensor(a3!) output, str layer_name, Tensor? output_scale=None, Tensor(a6!)? output_block_scale=None, Tensor? kv_cache_dummy_dep=None) -> ()": 64,
+        "aten::sigmoid(Tensor self) -> Tensor": 64,
+        "aten::linear(Tensor input, Tensor weight, Tensor? bias=None) -> Tensor": 4,
+        "vllm::all_gather(Tensor tensor, SymInt dim, SymInt world_size, str group_name) -> Tensor": 4,
+        "aten::log_softmax.int(Tensor self, int dim, ScalarType? dtype=None) -> Tensor": 4,
+        "aten::argmax(Tensor self, int? dim=None, bool keepdim=False) -> Tensor": 4,
+        "aten::topk(Tensor self, SymInt k, int dim=-1, bool largest=True, bool sorted=True) -> (Tensor values, Tensor indices)": 4,
+        "aten::gather(Tensor self, int dim, Tensor index, *, bool sparse_grad=False) -> Tensor": 4,
+        "aten::ge.Tensor(Tensor self, Tensor other) -> Tensor": 4,
+        "aten::sum.dim_IntList(Tensor self, int[1]? dim, bool keepdim=False, *, ScalarType? dtype=None) -> Tensor": 4,
+        "aten::__ior__.Tensor(Tensor(a!) self, Tensor other) -> Tensor(a!)": 9
+      },
+      "capture_id": "ea20bd176eff4c8ab221de049625e568",
+      "truncated": false,
+      "errors": []
+    }
+  }
+}

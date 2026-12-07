@@ -116,7 +116,7 @@ class Consumption(TorchDispatchMode):
 
 
 class Runtime:
-    def __init__(self, worker, *, exchange=None, group=None, mode='daily', native_config=None, native_factory=None, readonly=False):
+    def __init__(self, worker, *, exchange=None, group=None, mode='daily', native_config=None, native_factory=None, readonly=False, contract_store=None):
         started = time.monotonic()
         self.readonly = readonly
         self.worker = worker
@@ -125,7 +125,8 @@ class Runtime:
         self.model_device = next(self.model.parameters()).device
         require(mode in ('daily', 'acceptance'), 'B3_MODE_INVALID')
         self.mode = mode
-        self.boot_id = uuid.uuid4().hex
+        self.contract_store = contract_store
+        self.boot_id = contract_store.boot_id if contract_store is not None else uuid.uuid4().hex
         self.exchange = exchange
         if exchange is None:
             group, self.exchange = actual_group(worker)
@@ -216,7 +217,13 @@ class Runtime:
                     cfg = getattr(self.model, 'config', None)
                     vocabulary = getattr(cfg, 'vocab_size', None) or getattr(getattr(cfg, 'text_config', None), 'vocab_size', None)
                     require(type(vocabulary) is int and vocabulary > 0, 'B3_LOGITS_VOCABULARY_UNPROVEN')
-                applicability = self.group.applicability(definition['sharding'], self.mode)
+                from .model_profile import stored
+                scheduler_config = stored(stored(self.runner, 'vllm_config'), 'scheduler_config')
+                applicability = self.group.applicability(definition['sharding'], self.mode,
+                    max_num_seqs=stored(scheduler_config, 'max_num_seqs'))
+                if applicability.get('state') == 'unknown':
+                    from .unreviewed_path import UnreviewedPath
+                    raise UnreviewedPath(applicability['reason'])
                 require(applicability['applicable'], applicability.get('reason', 'B3_ENVIRONMENT_NOT_APPLICABLE'))
                 if definition['kind']=='communication':
                     from .communication import actual,NativeHCCL
@@ -342,8 +349,12 @@ class Runtime:
 
     def bootstrap(self):
         self._identity_current()
+        entries, shared = self.catalogue, None
+        if self.contract_store is not None:
+            from .contract_runtime import catalogue
+            entries, shared = catalogue(self)
         return dict(rank=self.rank, mode=self.mode, boot_id=self.boot_id, configure_seconds=self.configure_seconds,
-                    recipes=self.catalogue, configured_once=True,
+                    recipes=entries, configured_once=True, **({'shared_contracts': shared} if shared is not None else {}),
                     model_step_observer=any(obj is self.runner and name=='execute_model'
                         for obj,name,_ in self.permanent_bindings),
                     installed_dispatchers=len(self.dispatch_hooks), audit=self.audit())
@@ -645,7 +656,10 @@ class Runtime:
             self.consumer_failure_diagnostics=dict(sequence=self.sequence,requests=list(self.request_ids),
                 sites=[self.targets[i] for i in indices],operations=list(self.consumer_operations))
 
-    def enable(self, name, owner, generation):
+    def enable(self, name, owner, generation, *, control_contract=None):
+        if self.contract_store is not None:
+            from .contract_runtime import before_enable
+            before_enable(self, name, owner, generation, control_contract)
         require(not self.readonly, 'V11_READONLY_SURVEY_CANNOT_ENABLE')
         require(not self.quarantined, 'B3_RECOVERY_REQUIRED')
         require(self.owner is None, 'B3_ALREADY_ENABLED')

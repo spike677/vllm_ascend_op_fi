@@ -3,7 +3,8 @@ from dataclasses import dataclass
 
 
 GENERAL = frozenset(('replicated', 'row_sharded', 'column_sharded'))
-TP2_ONLY = frozenset(('vocabulary', 'kv_head', 'communication', 'batch_shared'))
+TOPOLOGY_SENSITIVE = frozenset(('vocabulary', 'kv_head', 'communication', 'batch_shared'))
+TP2_ONLY = TOPOLOGY_SENSITIVE  # compatibility import; not an inapplicability classification
 
 
 @dataclass(frozen=True)
@@ -21,15 +22,21 @@ class Group:
     def rank(self):
         return self.members[self.local_rank]
 
-    def applicability(self, kind, mode='daily'):
+    def applicability(self, kind, mode='daily', *, max_num_seqs=None):
         if mode not in ('daily', 'acceptance') or kind not in GENERAL | TP2_ONLY:
             raise ValueError('B3_ADMISSION_CATEGORY_INVALID')
+        if kind == 'communication' and len(self.members) == 1:
+            return dict(applicable=False, environment='NOT_APPLICABLE', state='unavailable',
+                        qualified=False, reason='COMMUNICATION_REQUIRES_MULTIPLE_RANKS')
+        if kind == 'batch_shared' and type(max_num_seqs) is int and max_num_seqs < 2:
+            return dict(applicable=False, environment='NOT_APPLICABLE', state='unavailable',
+                        qualified=False, reason='BATCH_SHARED_REQUIRES_MULTIPLE_SEQUENCES')
         if len(self.members) == 2:
-            return dict(applicable=True, environment='TP2_CANDIDATE', qualified=False)
+            return dict(applicable=True, environment='TP2_CANDIDATE', state='available_unvalidated', qualified=False)
         if kind in GENERAL:
-            return dict(applicable=True, environment='UNVERIFIED_ENVIRONMENT', qualified=False)
-        return dict(applicable=False, environment='NOT_APPLICABLE', qualified=False,
-                    reason='TP_NOT_VALIDATED_FOR_SHARD_OWNERSHIP')
+            return dict(applicable=True, environment='UNVERIFIED_ENVIRONMENT', state='available_unvalidated', qualified=False)
+        return dict(applicable=False, environment='TOPOLOGY_VALIDATION_REQUIRED', state='unknown', qualified=False,
+                    reason='TOPOLOGY_VALIDATION_REQUIRED:' + kind)
 
     def checked_replies(self, replies, *, sequence, owner, binding=None):
         if len(replies) != len(self.members) or {r.get('rank') for r in replies} != set(self.members):

@@ -1,6 +1,8 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T13:03:39.340622+08:00。M06 16/16、913原件、7共同项逐位对照通过；开发包完成，当前无NPU窗口，等待黄区0.30现场及Y1原文。
+更新时间：2026-12-07T17:30:47.099832+08:00。当前最高优先级：共享契约 A4/B19/C15（附件11d7bd49、39839cdc）。ca05只读A2已复核；ca06三类写入前拒绝和双rank审计归零已复核，窗口关闭。完整绑定仍0/38、65名unknown。CPU和无设备375项通过。接着做底座正向绑定；C20只影响17个KV公开名。A批未完成，rc1冻结，不打标签、不切LATEST。
+
+历史M06、V01–V04结果保留在下表；不能代替当前共享契约新身份的验证。实际窗口和下一步见[状态文件](entry-audit-20261207/implementation-state.json)。
 
 |任务|状态|依据|
 |---|---|---|
@@ -8,6 +10,7 @@
 |C08 库行8 PCP/DCP配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |历史 c23 L3摸底（rc1.1已取消）|原件保留；登记0；不发布rc1.1|c23-r2-close-summary.json|
 |V01 StackAdapter|QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER|v11-q04-closed.json|
+|V01 逐入口依赖与泛用化设计|DESIGN_V2_APPROVED_A_IMPLEMENTING|[设计v2](entry-audit-20261207/deployment-binding-design.md)、[A/B/C清单](entry-audit-20261207/first-batch-approval.md)|
 |V02 只读普查|QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER|v11-q04-closed.json|
 |V03 Qwen角色层与65/67等价|QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER|v11-q04-closed.json|
 |V04 V2-Lite 18/22/39|POSTPONED_BY_OWNER_M_BATCH_FIRST|no-device-v11-a04.json|

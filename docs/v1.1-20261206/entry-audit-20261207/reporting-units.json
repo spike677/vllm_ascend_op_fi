@@ -1,0 +1,786 @@
+{
+  "schema": "dcat.four-reporting-units.design.v1",
+  "status": "DESIGN_NOT_ONSITE_RESULT",
+  "units": {
+    "library_rows": 41,
+    "execution_rows": 29,
+    "configuration_rows": 2,
+    "nonexecuted_rows": 10,
+    "public_names": 65,
+    "internal_recipes": 67,
+    "entry_contracts": 38,
+    "shared_foundations": 1
+  },
+  "library_rows": [
+    {
+      "row": 1,
+      "category": "configuration",
+      "reason": "独立配置故障测试（不计65公开注入名）"
+    },
+    {
+      "row": 2,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 3,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 4,
+      "category": "not_executed",
+      "reason": "量化校准数据分布属于离线制品/配置问题，当前执行配方未实现；不计入本次1/8两项配置测试。"
+    },
+    {
+      "row": 5,
+      "category": "not_executed",
+      "reason": "特定模型RoPE功能缺失，不是当前注入配方；无该功能不能伪造命中。"
+    },
+    {
+      "row": 6,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 7,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 8,
+      "category": "configuration",
+      "reason": "独立配置故障测试（不计65公开注入名）"
+    },
+    {
+      "row": 9,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 10,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 11,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 12,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 13,
+      "category": "not_executed",
+      "reason": "V4 router/MoE路线，需生产→选择→dispatch证据与独立适配；不在当前65名。"
+    },
+    {
+      "row": 14,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 15,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 16,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 17,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 18,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 19,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 20,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 21,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 22,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 23,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 24,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 25,
+      "category": "not_executed",
+      "reason": "独立通信故障原需求未作为当前配方实现；不能借row38的量化all_reduce宣称覆盖。"
+    },
+    {
+      "row": 26,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 27,
+      "category": "not_executed",
+      "reason": "历史曾备注复用row15；当前67配方的source_rows没有27，未给独立覆盖判定，不借历史同名结果算本版执行。"
+    },
+    {
+      "row": 28,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 29,
+      "category": "not_executed",
+      "reason": "310P硬件前提不符；命名机理代理后置，当前未纳入。"
+    },
+    {
+      "row": 30,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 31,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 32,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 33,
+      "category": "not_executed",
+      "reason": "历史Source105及方向A有验证；当前候选范围未纳入，缺本版限定profile和验收链，不等于A2技术不支持。"
+    },
+    {
+      "row": 34,
+      "category": "not_executed",
+      "reason": "命名SplitK精度代理已有开发；新ULP完整验收与本版登记未闭合，当前范围暂停。"
+    },
+    {
+      "row": 35,
+      "category": "not_executed",
+      "reason": "历史曾关联row28代理，但分母输出代理不等价原累加序；当前source_rows未含35，不借旧映射覆盖。"
+    },
+    {
+      "row": 36,
+      "category": "not_executed",
+      "reason": "BIOS/硬件配置不由此运行时工具修改。"
+    },
+    {
+      "row": 37,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 38,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 39,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 40,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    },
+    {
+      "row": 41,
+      "category": "execution",
+      "reason": "当前配方清单有显式source_rows；本部署适用性/实测另报"
+    }
+  ],
+  "public_names": [
+    {
+      "name": "activation.bitflip_exponent",
+      "recipe_ids": [
+        "I53"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "activation.bitflip_sign",
+      "recipe_ids": [
+        "I52"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "activation.inf",
+      "recipe_ids": [
+        "I56"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "activation.nan",
+      "recipe_ids": [
+        "I55"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "activation.precision",
+      "recipe_ids": [
+        "I58"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "activation.random",
+      "recipe_ids": [
+        "I57"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "activation.swiglu_precision",
+      "recipe_ids": [
+        "I03"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "activation.zero",
+      "recipe_ids": [
+        "I54"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "attention.alias_write_loss",
+      "recipe_ids": [
+        "I20"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "attention.denominator_proxy",
+      "recipe_ids": [
+        "I33"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "attention.destination_misdirect",
+      "recipe_ids": [
+        "I32"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "comm.allreduce_quant.entry",
+      "recipe_ids": [
+        "I41"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "comm.allreduce_quant.native",
+      "recipe_ids": [
+        "I42"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.bitflip_exponent",
+      "recipe_ids": [
+        "I60"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.bitflip_sign",
+      "recipe_ids": [
+        "I59"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.key_quant.fp8_coarse.head_post",
+      "recipe_ids": [
+        "I15"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.key_quant.fp8_coarse.head_pre",
+      "recipe_ids": [
+        "I19"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.key_quant.fp8_coarse.token_post",
+      "recipe_ids": [
+        "I14"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.key_quant.fp8_coarse.token_pre",
+      "recipe_ids": [
+        "I18"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.key_quant.int4.head_post",
+      "recipe_ids": [
+        "I13"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.key_quant.int4.head_pre",
+      "recipe_ids": [
+        "I17"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.key_quant.int4.token_post",
+      "recipe_ids": [
+        "I12"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.key_quant.int4.token_pre",
+      "recipe_ids": [
+        "I16"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.misdirect.cross_block",
+      "recipe_ids": [
+        "I45"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.misdirect.in_block",
+      "recipe_ids": [
+        "I44"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.nan",
+      "recipe_ids": [
+        "I62"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.precision",
+      "recipe_ids": [
+        "I64"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.random",
+      "recipe_ids": [
+        "I63"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.tail_corruption",
+      "recipe_ids": [
+        "I46"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "kv.zero",
+      "recipe_ids": [
+        "I61"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "lm_head.accumulation_precision",
+      "recipe_ids": [
+        "I25"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "lm_head.vocabulary_collapse",
+      "recipe_ids": [
+        "I11"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "logits.inf",
+      "recipe_ids": [
+        "I66"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "logits.nan",
+      "recipe_ids": [
+        "I65"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "logits.random",
+      "recipe_ids": [
+        "I67"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "matmul.accumulation_range",
+      "recipe_ids": [
+        "I43"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "mlp.contribution_loss",
+      "recipe_ids": [
+        "I06"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "norm.output_gain",
+      "recipe_ids": [
+        "I24"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "norm.variance_over",
+      "recipe_ids": [
+        "I34"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "norm.variance_under",
+      "recipe_ids": [
+        "I35"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "projection.input_attenuation",
+      "recipe_ids": [
+        "I05"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "projection.input_buffer_swap",
+      "recipe_ids": [
+        "I26"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "projection.nonfinite",
+      "recipe_ids": [
+        "I30"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "quant.activation_requant",
+      "recipe_ids": [
+        "I10"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "quant.batch_scale_crowding",
+      "recipe_ids": [
+        "I08"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "quant.requant_path",
+      "recipe_ids": [
+        "I37"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "quant.rounding_bias",
+      "recipe_ids": [
+        "I40"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "quant.saturation",
+      "recipe_ids": [
+        "I07"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "quant.scale_overestimate",
+      "recipe_ids": [
+        "I09"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "quant.scale_transfer_corruption",
+      "recipe_ids": [
+        "I36"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "rope.position_clip",
+      "recipe_ids": [
+        "I04"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "rope.position_row_swap",
+      "recipe_ids": [
+        "I29"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "sampling.noise_bias",
+      "recipe_ids": [
+        "I31"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "vision.compute_precision",
+      "recipe_ids": [
+        "I21",
+        "I39",
+        "I47"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "vision.input_quant",
+      "recipe_ids": [
+        "I38"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "vision.operand_quant",
+      "recipe_ids": [
+        "I27"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "vision.output_gain",
+      "recipe_ids": [
+        "I23"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "vision.spatial_padding",
+      "recipe_ids": [
+        "I22"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "weight.bitflip_sign",
+      "recipe_ids": [
+        "I48"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "weight.precision",
+      "recipe_ids": [
+        "I51"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "weight.random",
+      "recipe_ids": [
+        "I50"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "weight.requant_bias",
+      "recipe_ids": [
+        "I01"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "weight.scale_corruption",
+      "recipe_ids": [
+        "I28"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "weight.sign_corruption",
+      "recipe_ids": [
+        "I02"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    },
+    {
+      "name": "weight.zero",
+      "recipe_ids": [
+        "I49"
+      ],
+      "onsite87_status": "unknown",
+      "reason": "本轮未建现场部署绑定；实际输出先经过FND01门禁，不代表允许inject"
+    }
+  ],
+  "entry_contract_ids": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C18",
+    "C19",
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25",
+    "C26",
+    "C27",
+    "C28",
+    "C29",
+    "C30",
+    "C31",
+    "C32",
+    "C33",
+    "C34",
+    "C35",
+    "C36",
+    "C37",
+    "C38"
+  ],
+  "foundation_id": "FND01"
+}

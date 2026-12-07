@@ -37,7 +37,7 @@ python -I /tools/m_preflight.py \
 |unavailable|当前组合明确不满足该能力条件；按具体原因选择其他能力或调整部署。|
 |unknown|必需的源码契约、绑定或身份信息不完整；先补齐，不直接开启。|
 
-当前 M 开发候选没有预填 validated 资格。65 个公开名仍逐项显示，视觉合并名保留内部配方元数据。61 个 Python 层能力和 4 个 Native 依赖能力分别审查；Python 层能力仍依赖实际框架算子。
+当前 M 开发候选没有预填 validated 资格。65 个公开名仍逐项显示，视觉合并名保留内部配方元数据。四个能力依赖自建原生故障库：projection.input_buffer_swap、attention.destination_misdirect、kv.tail_corruption 使用 postwrite；comm.allreduce_quant.native 使用 HCCL 拦截库。其他能力也受模型结构、vLLM/vLLM-Ascend 路径和 torch/torch_npu 算子约束；INT8 权重物理恢复还直接调用 CANN 的 aclrtMemcpy。“不编译自建库”不表示通用。逐配方审计见 [入口审计](entry-audit-20261207/audit-findings.md)，该审计为静态设计结果，不授予新环境资格。
 
 ## inject、query 与 clean
 

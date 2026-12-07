@@ -1,0 +1,816 @@
+{
+  "scope": "CPU policy fixtures only; non-topology proofs are synthetic, no device qualification",
+  "C20": "UNKNOWN",
+  "cases": {
+    "TP1": {
+      "counts": {
+        "unavailable": 2,
+        "unknown": 26,
+        "available_unvalidated": 37,
+        "validated": 0
+      },
+      "names": {
+        "activation.bitflip_exponent": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.bitflip_sign": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.inf": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.nan": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.random": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.swiglu_precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.zero": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "attention.alias_write_loss": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "attention.denominator_proxy": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "attention.destination_misdirect": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "comm.allreduce_quant.entry": {
+          "state": "unavailable",
+          "reason": "COMMUNICATION_REQUIRES_MULTIPLE_RANKS"
+        },
+        "comm.allreduce_quant.native": {
+          "state": "unavailable",
+          "reason": "COMMUNICATION_REQUIRES_MULTIPLE_RANKS"
+        },
+        "kv.bitflip_exponent": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.bitflip_sign": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.head_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.head_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.token_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.token_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.head_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.head_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.token_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.token_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.misdirect.cross_block": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.misdirect.in_block": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.nan": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.precision": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.random": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.tail_corruption": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.zero": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "lm_head.accumulation_precision": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "lm_head.vocabulary_collapse": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "logits.inf": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "logits.nan": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "logits.random": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "matmul.accumulation_range": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "mlp.contribution_loss": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "norm.output_gain": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "norm.variance_over": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "norm.variance_under": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "projection.input_attenuation": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "projection.input_buffer_swap": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "projection.nonfinite": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.activation_requant": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.batch_scale_crowding": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:batch_shared"
+        },
+        "quant.requant_path": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.rounding_bias": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.saturation": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.scale_overestimate": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.scale_transfer_corruption": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "rope.position_clip": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "rope.position_row_swap": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "sampling.noise_bias": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "vision.compute_precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.input_quant": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.operand_quant": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.output_gain": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.spatial_padding": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.bitflip_sign": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.random": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.requant_bias": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.scale_corruption": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.sign_corruption": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.zero": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        }
+      }
+    },
+    "TP4": {
+      "counts": {
+        "unavailable": 0,
+        "unknown": 28,
+        "available_unvalidated": 37,
+        "validated": 0
+      },
+      "names": {
+        "activation.bitflip_exponent": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.bitflip_sign": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.inf": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.nan": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.random": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.swiglu_precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.zero": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "attention.alias_write_loss": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "attention.denominator_proxy": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "attention.destination_misdirect": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "comm.allreduce_quant.entry": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:communication"
+        },
+        "comm.allreduce_quant.native": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:communication"
+        },
+        "kv.bitflip_exponent": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.bitflip_sign": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.head_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.head_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.token_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.token_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.head_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.head_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.token_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.token_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.misdirect.cross_block": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.misdirect.in_block": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.nan": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.precision": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.random": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.tail_corruption": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.zero": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "lm_head.accumulation_precision": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "lm_head.vocabulary_collapse": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "logits.inf": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "logits.nan": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "logits.random": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "matmul.accumulation_range": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "mlp.contribution_loss": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "norm.output_gain": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "norm.variance_over": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "norm.variance_under": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "projection.input_attenuation": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "projection.input_buffer_swap": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "projection.nonfinite": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.activation_requant": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.batch_scale_crowding": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:batch_shared"
+        },
+        "quant.requant_path": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.rounding_bias": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.saturation": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.scale_overestimate": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.scale_transfer_corruption": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "rope.position_clip": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "rope.position_row_swap": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "sampling.noise_bias": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "vision.compute_precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.input_quant": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.operand_quant": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.output_gain": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.spatial_padding": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.bitflip_sign": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.random": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.requant_bias": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.scale_corruption": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.sign_corruption": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.zero": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        }
+      }
+    },
+    "TP8+EP": {
+      "counts": {
+        "unavailable": 0,
+        "unknown": 28,
+        "available_unvalidated": 37,
+        "validated": 0
+      },
+      "names": {
+        "activation.bitflip_exponent": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.bitflip_sign": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.inf": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.nan": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.random": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.swiglu_precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "activation.zero": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "attention.alias_write_loss": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "attention.denominator_proxy": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "attention.destination_misdirect": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "comm.allreduce_quant.entry": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:communication"
+        },
+        "comm.allreduce_quant.native": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:communication"
+        },
+        "kv.bitflip_exponent": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.bitflip_sign": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.head_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.head_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.token_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.fp8_coarse.token_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.head_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.head_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.token_post": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.key_quant.int4.token_pre": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.misdirect.cross_block": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.misdirect.in_block": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.nan": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.precision": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.random": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.tail_corruption": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "kv.zero": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:kv_head"
+        },
+        "lm_head.accumulation_precision": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "lm_head.vocabulary_collapse": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "logits.inf": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "logits.nan": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "logits.random": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "matmul.accumulation_range": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "mlp.contribution_loss": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "norm.output_gain": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "norm.variance_over": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "norm.variance_under": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "projection.input_attenuation": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "projection.input_buffer_swap": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "projection.nonfinite": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.activation_requant": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.batch_scale_crowding": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:batch_shared"
+        },
+        "quant.requant_path": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.rounding_bias": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.saturation": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.scale_overestimate": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "quant.scale_transfer_corruption": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "rope.position_clip": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "rope.position_row_swap": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "sampling.noise_bias": {
+          "state": "unknown",
+          "reason": "TOPOLOGY_VALIDATION_REQUIRED:vocabulary"
+        },
+        "vision.compute_precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.input_quant": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.operand_quant": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.output_gain": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "vision.spatial_padding": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.bitflip_sign": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.precision": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.random": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.requant_bias": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.scale_corruption": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.sign_corruption": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        },
+        "weight.zero": {
+          "state": "available_unvalidated",
+          "reason": "ENVIRONMENT_NOT_YET_VALIDATED"
+        }
+      }
+    }
+  }
+}

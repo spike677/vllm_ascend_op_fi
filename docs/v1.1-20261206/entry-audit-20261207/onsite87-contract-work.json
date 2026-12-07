@@ -1,0 +1,483 @@
+{
+  "schema": "dcat.entry-contract-work-estimate.v1",
+  "status": "STATIC_ESTIMATE_NOT_IMPLEMENTATION_APPROVAL",
+  "updated_at": "2026-12-07T15:37:37.135041+08:00",
+  "environment": ".87 / v0.30 / V4 / TP8+EP",
+  "contract_count": 38,
+  "categories": {
+    "可直接复用候选": 6,
+    "同层换位置/分支复审": 4,
+    "调参数/契约复审": 17,
+    "未知/先核前提": 9,
+    "查 ABI；不符才重编": 2
+  },
+  "rejected_guard_to_contracts": {
+    "sampling.exponential": [
+      "C22"
+    ],
+    "gdn.device": [
+      "C03"
+    ],
+    "tp.parallel_state": [
+      "C23",
+      "C24",
+      "C25"
+    ],
+    "tp.communicator": [
+      "C23",
+      "C24",
+      "C25"
+    ],
+    "engine.step": [
+      "C17",
+      "C20",
+      "C36"
+    ],
+    "engine.free_request": [
+      "C20"
+    ],
+    "engine.free": [
+      "C20"
+    ],
+    "lm.vocab": [
+      "C08",
+      "C33"
+    ],
+    "lm.ascend_vocab": [
+      "C08",
+      "C33"
+    ],
+    "lm.utils": [
+      "C08",
+      "C33"
+    ],
+    "mla.backend": [
+      "C14"
+    ],
+    "mla.rotary": [
+      "C14"
+    ],
+    "mla.model": [
+      "C14"
+    ]
+  },
+  "contracts": [
+    {
+      "id": "C01",
+      "title": "真实模块返回替换",
+      "action": "direct_candidate",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "M05 的模块返回协议可保留；.87 实际角色/返回边界未知。隐藏融合边界不自动下沉。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C02",
+      "title": "结果到数值消费者的关联",
+      "action": "direct_candidate",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "复制链与数值消费区别可复用；新二进制 schema/alias 必须采实物，名字不能放行。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C03",
+      "title": "不透明 GDN 数值读取",
+      "action": "same_layer_site_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "0.30 DeviceOperator 由硬件工厂选 adaptor；在同一消费观测层重定位实际 reader。没有 GDN 时不强加依赖。",
+      "rejected_source_guard_keys": [
+        "gdn.device"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C04",
+      "title": "量化线性调用及输入角色",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "apply 可接 PreparedLinearInput；需选真实浮点 producer。M05 未开放 input_gain 的 Prepared 路径。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C05",
+      "title": "真实 DynamicQuant→QMM 配对",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "0.30 scale squeeze、output dtype 与 output unsqueeze；M05 已处理已审定七类，.87 需证实实际量化路径。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C06",
+      "title": "Prepared 浮点生产与一次消费",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "M05 已有真实浮点 producer ledger；需审该部署 prepare/apply 关联和分支覆盖，不从零重写。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C07",
+      "title": "真实 QMM 返回的替换",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "输出形状/消费者关联受 Prepared/unsqueeze 影响；row39 保持当前范围，不借此修其故障数学。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C08",
+      "title": "LM-head 实际矩阵乘边界",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "三份词表硬 SHA 不匹配；核对 shard、参数角色、真实 linear 与派生权重，不仅更换 SHA。",
+      "rejected_source_guard_keys": [
+        "lm.vocab",
+        "lm.ascend_vocab",
+        "lm.utils"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C09",
+      "title": "汇总 logits 到实际采样",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "0.30 compute_logits/sample_tokens 的实际请求行/分离采样需绑定；V4 实际 gathered 词表未知。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C10",
+      "title": "真实视觉 Conv3d 参数与消费",
+      "action": "same_layer_site_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "以实际 forward_oot/卷积数据流重新定位；若实际为 linear 且没有所需 Conv3d，现配方不可用，不自动换数学实现。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C11",
+      "title": "天然 attention base/view 丢写边界",
+      "action": "unknown",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "V4 是否存在天然 base/view/output 丢写边界未知；模块返回替换不能替代 alias 机理。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C12",
+      "title": "实际 FIA 返回边界",
+      "action": "direct_candidate",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "公开 FIA 入口已有可审分支；.87 是否执行 FIA、有效行与返回结构待观测。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C13",
+      "title": "融合 QKV RoPE 的参数消费",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "M-RoPE positions 展开/cache dtype-device；已有审定分支可复用。V4 无该前提时不是待写 adapter。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C14",
+      "title": "MLA 预处理内 Q/K rotary 消费",
+      "action": "same_layer_site_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "MLA preprocess 新增 written_kv，非空绕过 K writer；同层寻找真正消费点，不吞掉新增参数。",
+      "rejected_source_guard_keys": [
+        "mla.backend",
+        "mla.rotary",
+        "mla.model"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C15",
+      "title": "pre-RoPE 量化参考的只读重算",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "pre-RoPE 参考需证明与真实 fused 输入同源；不是仅有同名 cache 即可。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C16",
+      "title": "实际新 K/V 写入边界",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "PCP gather 与临时 slot_mapping/actual_tokens 改变角色；.87 cache/MLA 前提先普查，不放宽 ND/BF16 条件。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C17",
+      "title": "调度请求到 token/slot/page 的拥有者关联",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "Engine notice 到 rank/request/slot/page 的生命周期关系需要重审，不借用 Qwen TP2 映射。",
+      "rejected_source_guard_keys": [
+        "engine.step"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C18",
+      "title": "FIA 对真实 KV 的读取",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "FIA 完整 schema、cache 指针和 blocktable/长度在新二进制现场重核。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C19",
+      "title": "paged-attention 对真实 KV 的读取",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "paged-attention/splitfuse 分支需独立参数/读取证明；不能扩展 row41 的 FIA-only 契约。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C20",
+      "title": "页释放前 drain/restore/free 协议",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "三份 Engine/Scheduler/KVManager 硬 SHA 拒绝；TP2/同步屏障限制还需独立解决。当前 .87 TP8+EP 全部署不能开启。",
+      "rejected_source_guard_keys": [
+        "engine.step",
+        "engine.free_request",
+        "engine.free"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C21",
+      "title": "writer 完成后的同请求错槽写",
+      "action": "unknown",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "V4 cache 形态与同主可用目的槽未知；不把压缩 cache 强行当 K/V 四维布局。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C22",
+      "title": "真实随机噪声 division 边界",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "噪声改在 global_stream 生成，需保留 wait/record_stream 顺序；division 仍有，源码守卫却拒绝。",
+      "rejected_source_guard_keys": [
+        "sampling.exponential"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C23",
+      "title": "实际 TP 组与全 rank 元数据协议",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "TP 两份源码契约拒绝；绑定实际 TP/EP/CP 成员和元数据交换，不用 world_size=8 代替组证据。",
+      "rejected_source_guard_keys": [
+        "tp.parallel_state",
+        "tp.communicator"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C24",
+      "title": "TP all_reduce 真实发送入口",
+      "action": "same_layer_site_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "GroupCoordinator→custom-op/device communicator 可能换路径；同层实际 collective 数据流决定可见边界。",
+      "rejected_source_guard_keys": [
+        "tp.parallel_state",
+        "tp.communicator"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C25",
+      "title": "Native HcclAllReduce arm→call→disarm",
+      "action": "abi_check_rebuild_if_incompatible",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "复用 M5-r2 HCCL 库/构建工具先查 ABI、依赖和符号；仅不兼容时重编。真实 HCCL 拦截还需现场命中。",
+      "rejected_source_guard_keys": [
+        "tp.parallel_state",
+        "tp.communicator"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C26",
+      "title": "有主区域 acquire/submit ABI",
+      "action": "abi_check_rebuild_if_incompatible",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "复用 postwrite 库先查 ABI/符号/驱动设备；仅不兼容时重编。无设备 dlopen 不能证明 live storage 安全。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C27",
+      "title": "consumed→restore→release ABI",
+      "action": "unknown",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "Native consumed/event/version/restore 在 V4 的实际并发生命周期未知；不以临时 Tensor.copy_ 替代证明。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C28",
+      "title": "row20 同 storage 临时输入覆盖",
+      "action": "unknown",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "V4 的实际 norm 源与 DQ 输入等宽、BF16、连续独立等前提未证实；Prepared 路径当前拒绝。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C29",
+      "title": "FIA 全部有效行捕获",
+      "action": "unknown",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "V4 的 FIA 全有效行输出以及同层/同帧关联未证实；MoE 模块7行/8行观察不能代替 attention 数据。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C30",
+      "title": "row26 residual 整块临时覆盖",
+      "action": "unknown",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "现配方固定 FIA3072/residual5120、T≤3276；不满足即 unavailable；改宽度/范围需新版本，不算普通适配。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C31",
+      "title": "row41 post-writer V 尾部短租约",
+      "action": "unknown",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "V4 独立 V cache、单 decode token、尾32列/head 和 FIA reader 未证实；不因有 cache 属性就放行。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C32",
+      "title": "INT8 实权重的物理区域写入",
+      "action": "unknown",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "INT8 权重格式/物理存储/全部 full-attention o_proj 角色未证实；不是 W8A8 或非 INT8 则不可用。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C33",
+      "title": "ND scale/词表分片写入",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "词表归属与 ND scale 的参数角色需重核，三份词表守卫纳入统一契约；缺 scale/untied ND 前提直接不可用。",
+      "rejected_source_guard_keys": [
+        "lm.vocab",
+        "lm.ascend_vocab",
+        "lm.utils"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C34",
+      "title": "物理存储快照及 ACL 恢复",
+      "action": "unknown",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "不需要自建.so但直接依赖 ACL ABI 和物理布局；现场分配/恢复尚未知，不能称 Native 无关。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C35",
+      "title": "ND 子区域快照与恢复",
+      "action": "direct_candidate",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "ND 区域恢复协议可保留；C33 必须先证明同身份、非共享及读完成。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C36",
+      "title": "真实执行步/采样/请求帧",
+      "action": "parameter_contract_review",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "真实执行步/采样与请求元数据的读取需绑定0.30；空步和 padding 不计故障调用。",
+      "rejected_source_guard_keys": [
+        "engine.step"
+      ],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C37",
+      "title": "宿主入口与全局绑定所有权",
+      "action": "direct_candidate",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "严格 bound-self/function 和所属绑定协议保留；需要部署注册表接线，插件实际包装仍现场检查。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    },
+    {
+      "id": "C38",
+      "title": "clean/fence/audit 的统一关闭协议",
+      "action": "direct_candidate",
+      "evidence_level": "STATIC_SOURCE_ESTIMATE_NOT_ONSITE_BINDING",
+      "npu_verified": false,
+      "reason": "现有标准关闭顺序复用；关联子契约/全rank恢复没通过时不能报告可继续服务。",
+      "rejected_source_guard_keys": [],
+      "onsite_binding": "unknown"
+    }
+  ],
+  "confirmed_rebuilds": 0,
+  "onsite_passed_contracts": 0,
+  "code_changes_authorized": false,
+  "effort_interpretation": "全38项一次只读普查；17参数/契约+4同层位置为21项优先复审预算，可能复用M05；2项先查ABI，不承诺重编；9项未知先判前提。不是38项代码重写，也不是13守卫=全部工作。"
+}

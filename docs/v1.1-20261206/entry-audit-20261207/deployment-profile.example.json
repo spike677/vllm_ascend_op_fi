@@ -1,0 +1,3698 @@
+{
+  "schema": "dcat.deployment-bindings.design.v2",
+  "status": "DRAFT_NOT_VALIDATED_NOT_LOADABLE",
+  "environment": {
+    "deployment_identity_sha256": null,
+    "image_digest": null,
+    "model_artifact_sha256": null,
+    "source_manifest_sha256": null,
+    "binary_manifest_sha256": null,
+    "model_config_sha256": null,
+    "parallel_groups": null,
+    "launch_and_plugin_sha256": null
+  },
+  "foundation": {
+    "id": "FND01",
+    "required_contract_ids": [
+      "C23",
+      "C36",
+      "C37",
+      "C38"
+    ],
+    "status": "unknown",
+    "components": {
+      "launcher": "unknown",
+      "global_bindings": "unknown",
+      "control_plane": "unknown"
+    },
+    "injection_allowed": false
+  },
+  "role_bindings": {
+    "R01": {
+      "semantic_role": "attention.new_key_all_layers",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R02": {
+      "semantic_role": "decoder.dynamic_quant_projection",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R03": {
+      "semantic_role": "attention.output_projection",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R04": {
+      "semantic_role": "decoder.generic_activation",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R05": {
+      "semantic_role": "vision.patch_conv3d",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R06": {
+      "semantic_role": "attention.full_attention_backend",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R07": {
+      "semantic_role": "decoder.input_and_post_attention_norm",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R08": {
+      "semantic_role": "decoder.logits",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R09": {
+      "semantic_role": "attention.rope",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R10": {
+      "semantic_role": "decoder.lm_head",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R11": {
+      "semantic_role": "decoder.final_mlp_output_projection.last_valid_token",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R12": {
+      "semantic_role": "decoder.local_column_projection",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R13": {
+      "semantic_role": "decoder.mlp_output",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R14": {
+      "semantic_role": "decoder.native_residual_projection",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R15": {
+      "semantic_role": "decoder.swiglu_output",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    },
+    "R16": {
+      "semantic_role": "sampler.exponential_noise",
+      "status": "unknown",
+      "declarative_override_sha256": null,
+      "observed_type_mro": null,
+      "forward_identity": null,
+      "input_output_config_evidence": [],
+      "candidates": [],
+      "selected_sites": []
+    }
+  },
+  "contract_bindings": {
+    "C01": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C02": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C03": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C04": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C05": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C06": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C07": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C08": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C09": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C10": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C11": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C12": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C13": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C14": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C15": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C16": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C17": {
+      "contract_version": 1,
+      "fixed_layer": "control",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C18": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C19": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C20": {
+      "contract_version": 1,
+      "fixed_layer": "control",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C21": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C22": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C23": {
+      "contract_version": 1,
+      "fixed_layer": "control",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C24": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C25": {
+      "contract_version": 1,
+      "fixed_layer": "native",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C26": {
+      "contract_version": 1,
+      "fixed_layer": "native",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C27": {
+      "contract_version": 1,
+      "fixed_layer": "native",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C28": {
+      "contract_version": 1,
+      "fixed_layer": "native",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C29": {
+      "contract_version": 1,
+      "fixed_layer": "dispatch",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C30": {
+      "contract_version": 1,
+      "fixed_layer": "native",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C31": {
+      "contract_version": 1,
+      "fixed_layer": "native",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C32": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C33": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C34": {
+      "contract_version": 1,
+      "fixed_layer": "native",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C35": {
+      "contract_version": 1,
+      "fixed_layer": "module",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C36": {
+      "contract_version": 1,
+      "fixed_layer": "control",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C37": {
+      "contract_version": 1,
+      "fixed_layer": "control",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    },
+    "C38": {
+      "contract_version": 1,
+      "fixed_layer": "control",
+      "status": "unknown",
+      "sites": [],
+      "branch_coverage": [],
+      "rank_evidence": [],
+      "schema_evidence": [],
+      "producer_consumer_joins": [],
+      "recovery_evidence": [],
+      "reason": "NO_ONSITE_BINDING_EVIDENCE",
+      "invalidation_keys": [
+        "implementation",
+        "environment",
+        "model_artifact",
+        "roles",
+        "groups",
+        "launch_plugins",
+        "schema_abi"
+      ]
+    }
+  },
+  "recipe_references": [
+    {
+      "recipe_id": "I01",
+      "internal_name": "b3.row2.weight_requant",
+      "public_name": "weight.requant_bias",
+      "role_ids": [
+        "R03"
+      ],
+      "contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "8080b39c1a6cf2761511054b1b632fe11ebeae1bfb0b13e4070ccc2c1dd356b0",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I02",
+      "internal_name": "b3.row2.weight_bit_corruption",
+      "public_name": "weight.sign_corruption",
+      "role_ids": [
+        "R03"
+      ],
+      "contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "3317fa5efea28c468061358c12dfd2b8d871c60cb3cfc0c4e38c8d3cc7a3e06b",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I03",
+      "internal_name": "b3.row3.activation_precision",
+      "public_name": "activation.swiglu_precision",
+      "role_ids": [
+        "R15"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "ad666311ab549e99e0cacf5110e1ede8a95a09d3165894799ecd742de5f64324",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I04",
+      "internal_name": "b3.row6.position_clip",
+      "public_name": "rope.position_clip",
+      "role_ids": [
+        "R09"
+      ],
+      "contract_ids": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C13",
+            "C14"
+          ],
+          "selection": "model_family_approved_branch",
+          "rule": "只能选已审定模型族/配置分支；MLA 原白名单不放宽；执行写入层不变"
+        }
+      ],
+      "definition_identity": "be029f4f51e40d800c6e6c6ca10cf84ea64255406df7605d3e13e4407526f7eb",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I05",
+      "internal_name": "b3.row7.projection_input_loss",
+      "public_name": "projection.input_attenuation",
+      "role_ids": [
+        "R02"
+      ],
+      "contract_ids": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "6c62a6d7a22ddb5f762d5fecb4043dce0a50119ae7b1862ccd6312d1cf96a722",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I06",
+      "internal_name": "b3.row7.mlp_contribution_loss",
+      "public_name": "mlp.contribution_loss",
+      "role_ids": [
+        "R13"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "271e4018ab8e643daa3c5cb7308f73e8c67c4d6ae10183c276653c6d0a1091f2",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I07",
+      "internal_name": "b3.row9.quant_saturation",
+      "public_name": "quant.saturation",
+      "role_ids": [
+        "R02"
+      ],
+      "contract_ids": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "9c56c209a2963dfdab515876a9224eb32d72b55a352c0710ef1fcdee08545e4d",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I08",
+      "internal_name": "b3.row10.batch_scale_crowding",
+      "public_name": "quant.batch_scale_crowding",
+      "role_ids": [
+        "R02"
+      ],
+      "contract_ids": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "4fa7220896fac579c690e595e022617084b857712387e6e7ea2c31ac52e3552d",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I09",
+      "internal_name": "b3.row10.scale_overestimate",
+      "public_name": "quant.scale_overestimate",
+      "role_ids": [
+        "R02"
+      ],
+      "contract_ids": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "96f3e4d1267a1aac8b50a99eebed06955d80d99c839602e7ec8acfb7c1e362b1",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I10",
+      "internal_name": "b3.row11.activation_requant",
+      "public_name": "quant.activation_requant",
+      "role_ids": [
+        "R02"
+      ],
+      "contract_ids": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "129d4341913ba086789c65e2bfed4c86f82e6691aeb43411ce66342e0a576dfb",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I11",
+      "internal_name": "b3.row12.vocabulary_collapse",
+      "public_name": "lm_head.vocabulary_collapse",
+      "role_ids": [
+        "R10"
+      ],
+      "contract_ids": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "29f48a3b238c33eac6ea467cba89a0c91bdfde71f85293189593f8fc36d14868",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I12",
+      "internal_name": "b3.row14.key_integer_quant.token_post",
+      "public_name": "kv.key_quant.int4.token_post",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "dcb42629f79331a61181feacb6a0666ec9a4d44959ade2f25a116db3173bae0e",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I13",
+      "internal_name": "b3.row14.key_integer_quant.head_post",
+      "public_name": "kv.key_quant.int4.head_post",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "f8c33a6f22be7d067319ae836fe663cf8383ec354f484210b436d98d63b1c2b1",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I14",
+      "internal_name": "b3.row14.key_floating_quant.token_post",
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "1d001b281cc00325e3eba18f090e803b3a2ffa45c2836a506959cfe421d3afec",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I15",
+      "internal_name": "b3.row14.key_floating_quant.head_post",
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "b31c40725188f555c3065888f94a186ebc50303e6dc81b9a55bf9d0000a1a12c",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I16",
+      "internal_name": "b3.row14.key_integer_quant.token_pre",
+      "public_name": "kv.key_quant.int4.token_pre",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "c579adaca5299601d5c01f8ba8dbd0a2d481f0b8601fd49e9b2f71a2a079db3d",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I17",
+      "internal_name": "b3.row14.key_integer_quant.head_pre",
+      "public_name": "kv.key_quant.int4.head_pre",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "dbab0afcfbdee45ec5cfe8255343d3dd8245a7f0a19ccdbe5f9061fa427d13ab",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I18",
+      "internal_name": "b3.row14.key_floating_quant.token_pre",
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "19a72007b514a2f353cdda384779982b7e8be3eff2604168e0a023f093deeaae",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I19",
+      "internal_name": "b3.row14.key_floating_quant.head_pre",
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C15",
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "3f8f6bb0c9a1426dd13ade9c8885d9b7f2ddd62952da94de189c9488ac02e7d9",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I20",
+      "internal_name": "b3.row15.alias_write_loss",
+      "public_name": "attention.alias_write_loss",
+      "role_ids": [
+        "R06"
+      ],
+      "contract_ids": [
+        "C02",
+        "C11",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C11",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "289fab011da189c59487b9ca99252578e8c1811c37d359adafac197cc35a0cd4",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I21",
+      "internal_name": "b3.row16.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role_ids": [
+        "R05"
+      ],
+      "contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "2ef19222e63b735662e50ee3fb53c9f5f72768d9cbfc5bd18662205551dd166d",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I22",
+      "internal_name": "b3.row17.spatial_padding",
+      "public_name": "vision.spatial_padding",
+      "role_ids": [
+        "R05"
+      ],
+      "contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "14bb2f5b555cb8bb36870ede844cbbb81296db5bd7731930811e970e97aff3b2",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I23",
+      "internal_name": "b3.row17.visual_output_gain",
+      "public_name": "vision.output_gain",
+      "role_ids": [
+        "R05"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "ac1b9d7dc35766075aa19ce437fe15b3b334b3928a028f14e78014f6fb12279a",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I24",
+      "internal_name": "b3.row18.norm_output",
+      "public_name": "norm.output_gain",
+      "role_ids": [
+        "R07"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "8ce0dc0e878b36336f63bd0ea70b4dd1ebb6386673075cd0013053effb11d194",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I25",
+      "internal_name": "b3.row19.accumulation_precision",
+      "public_name": "lm_head.accumulation_precision",
+      "role_ids": [
+        "R10"
+      ],
+      "contract_ids": [
+        "C02",
+        "C08",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C08",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "1f14ed1732907ef1840405407d727dccf7c66abf2e5cd4be8f5b875f6391d97a",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I26",
+      "internal_name": "b3.row20.input_buffer_swap",
+      "public_name": "projection.input_buffer_swap",
+      "role_ids": [
+        "R14"
+      ],
+      "contract_ids": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C26",
+        "C27",
+        "C28",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C26",
+        "C27",
+        "C28",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "17dc7a04e73777d79c93ec5cf6d7c576d6b838e0876d0a6548bdf56f3ab4c8da",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I27",
+      "internal_name": "b3.row20.visual_operand_quant",
+      "public_name": "vision.operand_quant",
+      "role_ids": [
+        "R05"
+      ],
+      "contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "b065703f93eaa3f1295f1f15057cd961ffb309154b1cd2d275c43b7e7b5c96bd",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I28",
+      "internal_name": "b3.row21.weight_scale_corruption",
+      "public_name": "weight.scale_corruption",
+      "role_ids": [
+        "R03"
+      ],
+      "contract_ids": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "14896d9f9eb3db7998deb32e2bad9dcc9b357b487d51b369db438bf06e13041b",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I29",
+      "internal_name": "b3.row22.position_row_swap",
+      "public_name": "rope.position_row_swap",
+      "role_ids": [
+        "R09"
+      ],
+      "contract_ids": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C13",
+            "C14"
+          ],
+          "selection": "model_family_approved_branch",
+          "rule": "只能选已审定模型族/配置分支；MLA 原白名单不放宽；执行写入层不变"
+        }
+      ],
+      "definition_identity": "5df4b269380aa5281bcd5450ca2863d3c3e35e20197d8e41fddad33836008b7f",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I30",
+      "internal_name": "b3.row23.nonfinite_projection",
+      "public_name": "projection.nonfinite",
+      "role_ids": [
+        "R11"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "c9434ccebf42b0d5cc8fcdd16c78a27edf27f68d653853a89dfa6d6b9f055aeb",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I31",
+      "internal_name": "b3.row24.sampling_noise_bias",
+      "public_name": "sampling.noise_bias",
+      "role_ids": [
+        "R16"
+      ],
+      "contract_ids": [
+        "C22",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C22",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "24f812b9e65e3f16980fd8ff4b1dc0f828c60088972d727fdec3a8119ddfd5c1",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I32",
+      "internal_name": "b3.row26.attention_destination",
+      "public_name": "attention.destination_misdirect",
+      "role_ids": [
+        "R06"
+      ],
+      "contract_ids": [
+        "C23",
+        "C26",
+        "C27",
+        "C29",
+        "C30",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C23",
+        "C26",
+        "C27",
+        "C29",
+        "C30",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "2e16b9ffcb5f70ddc0725daef8590e57e484f56c8dd816beb9ba409670812bb0",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I33",
+      "internal_name": "b3.row28.attention_denominator_proxy",
+      "public_name": "attention.denominator_proxy",
+      "role_ids": [
+        "R06"
+      ],
+      "contract_ids": [
+        "C02",
+        "C12",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C12",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "e5d9f580b5b7358ff5a6fe95cff312ef96a29f0114dc14994be464c3691dcb11",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I34",
+      "internal_name": "b3.row30.norm_variance_over",
+      "public_name": "norm.variance_over",
+      "role_ids": [
+        "R07"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "8cb99fb4f7bbad0470f60d122f6f41279ec801d219555ed40dff980c3004508e",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I35",
+      "internal_name": "b3.row30.norm_variance_under",
+      "public_name": "norm.variance_under",
+      "role_ids": [
+        "R07"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "92635339f9694b12f7ccbdee7a7f2b8aba8171a65dee6b43709c500eb356a39a",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I36",
+      "internal_name": "b3.row31.scale_transfer_corruption",
+      "public_name": "quant.scale_transfer_corruption",
+      "role_ids": [
+        "R02"
+      ],
+      "contract_ids": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "507e66a39a09d71367d1d78386070eb1affdb746186b693bfb94cff2f0d41872",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I37",
+      "internal_name": "b3.row31.requant_path",
+      "public_name": "quant.requant_path",
+      "role_ids": [
+        "R02"
+      ],
+      "contract_ids": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C04",
+        "C05",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "57ebe7e4882662836c129e1649dd82d5f3bfff94abc750980ba391f589099f0e",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I38",
+      "internal_name": "b3.row32.visual_input_quant",
+      "public_name": "vision.input_quant",
+      "role_ids": [
+        "R05"
+      ],
+      "contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "065ee939cdd96fe9de10bf79d0e9c0daeb9cf0acaecb097d181609535e121d69",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I39",
+      "internal_name": "b3.row32.visual_compute_precision",
+      "public_name": "vision.compute_precision",
+      "role_ids": [
+        "R05"
+      ],
+      "contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "53751e210971f4a49a8a83ce31b48a6db8400b971faa1b3455e835e6396b172e",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I40",
+      "internal_name": "b3.row37.rounding_bias",
+      "public_name": "quant.rounding_bias",
+      "role_ids": [
+        "R02"
+      ],
+      "contract_ids": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C04",
+        "C05",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "6c4ccb17b132e13371dbbefafa520920d58b71eb10d595e03c08d9cf22a8507c",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I41",
+      "internal_name": "b3.row38.communication_quant.entry",
+      "public_name": "comm.allreduce_quant.entry",
+      "role_ids": [],
+      "contract_ids": [
+        "C23",
+        "C24",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C23",
+        "C24",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "8fa186e0f7207ac2c5fc7b78ed29923a85aacf3f7653fc28a70633d8fd7024e2",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I42",
+      "internal_name": "b3.row38.communication_quant.native",
+      "public_name": "comm.allreduce_quant.native",
+      "role_ids": [],
+      "contract_ids": [
+        "C23",
+        "C25",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C23",
+        "C25",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "6d522fb4242325698f4e8f468394ad3cb151f64cbf780d636c3702423f0edff7",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I43",
+      "internal_name": "b3.row39.accumulation_range",
+      "public_name": "matmul.accumulation_range",
+      "role_ids": [
+        "R12"
+      ],
+      "contract_ids": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C04",
+        "C05",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "definition_identity": "455aaaf3ef4a46b070d30b4e83028624c51d9e7c4d959e07aa2e662dcb8700a9",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I44",
+      "internal_name": "b3.row40.kv_misdirect.in_block",
+      "public_name": "kv.misdirect.in_block",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "3df152297b25bcb7957294ec84be669a33517a07a5e59daa28e28e1c2f9f336e",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I45",
+      "internal_name": "b3.row40.kv_misdirect.cross_block",
+      "public_name": "kv.misdirect.cross_block",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "72e8bb1722964c198485146d84e8d7c275b34f5949bde790affb626c260b4c0b",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I46",
+      "internal_name": "b3.row41.kv_tail_corruption",
+      "public_name": "kv.tail_corruption",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C17",
+        "C18",
+        "C23",
+        "C26",
+        "C27",
+        "C31",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C17",
+        "C18",
+        "C23",
+        "C26",
+        "C27",
+        "C31",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "94bfa01efcb9d10297247bdad94c2c37aededc6fc32d776e9b20d6ad1bb07567",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I47",
+      "internal_name": "b3.row20.visual_operand_cast",
+      "public_name": "vision.compute_precision",
+      "role_ids": [
+        "R05"
+      ],
+      "contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "05d1549dc34e6b87ff33baac060db682e6ad6175845b20a7b9ba0cdf8ecc7961",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I48",
+      "internal_name": "generic.weight.bitflip_sign",
+      "public_name": "weight.bitflip_sign",
+      "role_ids": [
+        "R03"
+      ],
+      "contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "5ad8a1204794b09cacdafae6d73f2cdc9a022a83a671658c5e8f8dfe97ced20c",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I49",
+      "internal_name": "generic.weight.zero",
+      "public_name": "weight.zero",
+      "role_ids": [
+        "R03"
+      ],
+      "contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "ee7ea16b11cf655c9492b0b1f7d9814c52103d32eb9a641e4dfc9ebdd86736fd",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I50",
+      "internal_name": "generic.weight.random",
+      "public_name": "weight.random",
+      "role_ids": [
+        "R03"
+      ],
+      "contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "259270f247b01112bb6da86830558e3378f23d551a48e7c83bbbc97b0cad120b",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I51",
+      "internal_name": "generic.weight.precision",
+      "public_name": "weight.precision",
+      "role_ids": [
+        "R03"
+      ],
+      "contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "c5745b811f43ef8fa5e2dd18036e28d8f2ba220df27d242f91c8cf188208b05e",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I52",
+      "internal_name": "generic.activation.bitflip_sign",
+      "public_name": "activation.bitflip_sign",
+      "role_ids": [
+        "R04"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "a5da6f4dcfc0b99fbc959844b281e29c0a3ad94b31da606fb4964ddcd0914a42",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I53",
+      "internal_name": "generic.activation.bitflip_exponent",
+      "public_name": "activation.bitflip_exponent",
+      "role_ids": [
+        "R04"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "d1aed897eb9c32ff9d01f4f939ce0d574286061977ee816151933201f982f4f9",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I54",
+      "internal_name": "generic.activation.zero",
+      "public_name": "activation.zero",
+      "role_ids": [
+        "R04"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "d7194fef0f526a6fea9259de220aa1b48db67457bec83fa232dc875b4998b763",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I55",
+      "internal_name": "generic.activation.nan",
+      "public_name": "activation.nan",
+      "role_ids": [
+        "R04"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "998227884549f6b99380f2a955731798261dd6d981f5ea1c4ad3f5ac94cde33e",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I56",
+      "internal_name": "generic.activation.inf",
+      "public_name": "activation.inf",
+      "role_ids": [
+        "R04"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "ceb53deda939ad51036017c8551d3c41d13967dde14a033b7138e117832ef7c8",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I57",
+      "internal_name": "generic.activation.random",
+      "public_name": "activation.random",
+      "role_ids": [
+        "R04"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "0b68db3b0ce8d7b836bd72f88669431dec433605b6937c456b4b22b8f9ca9872",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I58",
+      "internal_name": "generic.activation.precision",
+      "public_name": "activation.precision",
+      "role_ids": [
+        "R04"
+      ],
+      "contract_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C01",
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "definition_identity": "c15e70ba8dca877b08588248c03c0e62e4bfd96399ed0856ce882ec29f57b51b",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I59",
+      "internal_name": "generic.kv.bitflip_sign",
+      "public_name": "kv.bitflip_sign",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "b77e60a70875d0202740ed03dc936e6f2a082c24278b17bd39d0eac23796eb65",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I60",
+      "internal_name": "generic.kv.bitflip_exponent",
+      "public_name": "kv.bitflip_exponent",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "fc6cbd3ed060bc69f5c10f718b48cb72df1024c80072d14169ff50d545a758a0",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I61",
+      "internal_name": "generic.kv.zero",
+      "public_name": "kv.zero",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "aaa4a3a35f74080f437a614ec75aa5eb5d8d1c7ca0c11dec5cc6bb67136edf9a",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I62",
+      "internal_name": "generic.kv.nan",
+      "public_name": "kv.nan",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "4e8464ed2bd34c529fb2258097dfabe684018ab94ee2e6f2f5c28ee3f71d2437",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I63",
+      "internal_name": "generic.kv.random",
+      "public_name": "kv.random",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "fb215a4c55edb536296456b3970e67eb1e915442b9cbbcaf06917bd9df1aae64",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I64",
+      "internal_name": "generic.kv.precision",
+      "public_name": "kv.precision",
+      "role_ids": [
+        "R01"
+      ],
+      "contract_ids": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C16",
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "definition_identity": "de14661f574f94934fbfda106c354b7586648332729454b3a97d3ef5eb5dd272",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I65",
+      "internal_name": "generic.logits.nan",
+      "public_name": "logits.nan",
+      "role_ids": [
+        "R08"
+      ],
+      "contract_ids": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "9ba5875867f4023e49fc0b37d757a8cf62903f26afde77d5d9f5a8ab0f3b7a7d",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I66",
+      "internal_name": "generic.logits.inf",
+      "public_name": "logits.inf",
+      "role_ids": [
+        "R08"
+      ],
+      "contract_ids": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "010194eb0742086750ee86c26d1fdaf1ecbcf492cd0a954f02f10d411c8c269d",
+      "foundation_id": "FND01"
+    },
+    {
+      "recipe_id": "I67",
+      "internal_name": "generic.logits.random",
+      "public_name": "logits.random",
+      "role_ids": [
+        "R08"
+      ],
+      "contract_ids": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "required_contract_ids": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "branch_contracts": [],
+      "definition_identity": "d490cde3d50288a4b6dc682fba0390a412c48010c27cbeafa1d7ddb03d5c3735",
+      "foundation_id": "FND01"
+    }
+  ],
+  "public_statuses": [
+    {
+      "public_name": "activation.bitflip_exponent",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "activation.inf",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "activation.nan",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "activation.precision",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "activation.random",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "activation.zero",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.nan",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.precision",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.random",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "kv.zero",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "logits.inf",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "logits.nan",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "logits.random",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "norm.output_gain",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "norm.variance_over",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "norm.variance_under",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "quant.requant_path",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "quant.saturation",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "rope.position_clip",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "vision.input_quant",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "vision.output_gain",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "weight.precision",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "weight.random",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "weight.requant_bias",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    },
+    {
+      "public_name": "weight.zero",
+      "status": "unknown",
+      "injection_allowed": false,
+      "reason": "FOUNDATION_AND_BINDING_NOT_PROVEN"
+    }
+  ],
+  "validation": {
+    "read_only_complete": false,
+    "bounded_inject_hit_proven": false,
+    "clean_restore_proven": false,
+    "formal_L3_granted": false
+  },
+  "rules": {
+    "recipe_binding_copies_allowed": false,
+    "cross_layer_fallback_allowed": false,
+    "unknown_allows_inject": false,
+    "live_addresses_persisted": false,
+    "merged_public_name_requires_all_internal_recipes": true
+  },
+  "kv_page_dependency": {
+    "contract_id": "C20",
+    "required_by": [
+      "C16",
+      "C17",
+      "C21",
+      "C31"
+    ],
+    "failure_blocks": "only_dependent_KV_names"
+  }
+}

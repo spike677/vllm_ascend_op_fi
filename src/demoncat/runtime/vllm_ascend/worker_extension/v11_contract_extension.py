@@ -1,0 +1,39 @@
+"""v1.1 candidate entry: shared contracts are mandatory, not RPC-selectable."""
+import os
+from .b3_extension import B3Extension
+
+
+class V11ContractExtension(B3Extension):
+    def demoncat_b3(self, action, payload=None):
+        if action != 'enable':
+            return super().demoncat_b3(action, payload)
+        runtime = self._b3_runtime()
+        payload = payload or {}
+        try:
+            # Identity refusals participate in the same all-rank pre-write
+            # round inside Runtime.enable; do not reject one peer beforehand.
+            value = runtime.enable(payload.get('name'), payload.get('owner'), payload.get('generation'),
+                control_contract=payload.get('contract') if set(payload) == {'name','owner','generation','contract'} else None)
+            from fault_injection.b3.control_contract import validate
+            identity = validate(runtime, payload.get('contract'), digest=runtime.recipe_sha256)
+            return dict(ok=True, rank=runtime.rank, value=value, contract=identity)
+        except Exception as error:
+            return dict(ok=False, rank=runtime.rank, code=str(error), type=type(error).__name__, audit=runtime.audit())
+
+    def _b3_runtime(self):
+        if os.environ.get('DCAT_V11_CONTRACT_AUTHORITY') != 'dedicated-contract-candidate':
+            raise ValueError('V11_CONTRACT_STARTUP_AUTHORITY_REQUIRED')
+        if os.environ.get('DCAT_B3_AUTHORITY') != 'dedicated-candidate':
+            raise ValueError('B3_STARTUP_AUTHORITY_REQUIRED')
+        if not hasattr(self, '_b3_candidate'):
+            mode = os.environ.get('DCAT_B3_MODE', 'daily')
+            if mode == 'acceptance' and os.environ.get('DCAT_B3_ACCEPTANCE_AUTHORITY') != 'evidence-only':
+                raise ValueError('B3_ACCEPTANCE_AUTHORITY_REQUIRED')
+            from fault_injection.b3.contract_runtime import create_store
+            from fault_injection.b3.runtime import Runtime
+            # Inventory is independent of Runtime's old semantic resolver.
+            store = create_store(self)
+            self._b3_candidate = Runtime(self, mode=mode, contract_store=store)
+        if self._b3_candidate.contract_store is None:
+            raise ValueError('V11_SHARED_CONTRACT_STORE_REQUIRED')
+        return self._b3_candidate

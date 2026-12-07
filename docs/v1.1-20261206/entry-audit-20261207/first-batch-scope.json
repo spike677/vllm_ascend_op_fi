@@ -1,0 +1,80 @@
+{
+  "status": "APPROVED_IMPLEMENTATION_IN_PROGRESS",
+  "product_changes_authorized": true,
+  "phases": [
+    {
+      "id": "A",
+      "title": "注册表、发现规则与公共底座",
+      "contracts": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "dependencies": [],
+      "completion": "一契约一绑定与角色声明；失败传播；四态/失效；启动/全rank控制/身份失效与C20依赖隔离正负例；TP8+EP只读可定位阻塞，底座不通过全部署禁止inject"
+    },
+    {
+      "id": "B",
+      "title": "计算、量化、词表和权重共享契约",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C13",
+        "C14",
+        "C15",
+        "C22",
+        "C24",
+        "C32",
+        "C33",
+        "C34",
+        "C35"
+      ],
+      "dependencies": [
+        "A"
+      ],
+      "completion": "角色前提与真实schema/producer-consumer绑定；模型缺前提明确不可用；受影响A2回归；.87通过的绑定经M2与clean恢复才可升级状态"
+    },
+    {
+      "id": "C",
+      "title": "KV、attention与Native现有机理接线",
+      "contracts": [
+        "C11",
+        "C12",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31"
+      ],
+      "dependencies": [
+        "A",
+        "B中实际被引用的契约"
+      ],
+      "completion": "所有权、实际有效行、异步真实读取、原始字节恢复、跨rank拒绝/审计归零；ABI先查后决定重编，不换执行层"
+    }
+  ],
+  "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
+  "approved_adjustments": [
+    "独立模型能力清单是模型前提和unavailable原因的唯一来源",
+    "B按C01/C02→C04–C07→C32–C35→C08/C09→C10→C13–C15→C22→C24；C03按实际消费者依赖",
+    "无语义随机扰动仅列后续候选，不作为现有通用能力降级"
+  ],
+  "topology_revision_attachment_sha256": "1416aa6de6ea3cb1dea1c5ff53dfa24ad570cd206ee542af3ff7cec7f9b4b2b0"
+}

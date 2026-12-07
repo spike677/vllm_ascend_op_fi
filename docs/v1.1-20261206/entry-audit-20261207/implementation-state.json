@@ -1,0 +1,221 @@
+{
+  "schema": "dcat.entry-contract-implementation.v1",
+  "updated_at": "2026-12-07T17:30:47.099832+08:00",
+  "status": "A_IN_PROGRESS_CA06_REFUSALS_REVIEWED_POSITIVE_BINDINGS_PENDING",
+  "branch": "codex/blue-v11-contracts-20261207",
+  "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
+  "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
+  "phases": {
+    "A": {
+      "status": "IMPLEMENTING",
+      "contracts": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "model_capability_inventory": "CPU_AND_CA05_A2_READONLY_REVIEW_PASSED",
+      "shared_registry": "MANDATORY_ENTRY_CPU_AND_CA06_NPU_REFUSALS_PASSED",
+      "readonly_observer": "CA05_A2_REQUEST_ROWS_REVIEW_PASSED",
+      "remaining": [
+        "C23/C36/C37/C38正向启动、执行帧、所有权和标准关闭协议绑定",
+        "完整profile范围观测；底座尚未通过，不开启故障",
+        "黄区.87执行独立只读套件并回传"
+      ]
+    },
+    "B": {
+      "status": "PENDING_A",
+      "priority": [
+        [
+          "C01",
+          "C02"
+        ],
+        [
+          "C04",
+          "C05",
+          "C06",
+          "C07"
+        ],
+        [
+          "C32",
+          "C33",
+          "C34",
+          "C35"
+        ],
+        [
+          "C08",
+          "C09"
+        ],
+        [
+          "C10"
+        ],
+        [
+          "C13",
+          "C14",
+          "C15"
+        ],
+        [
+          "C22"
+        ],
+        [
+          "C24"
+        ]
+      ],
+      "C03": "WHEN_OBSERVED_CONSUMER_REQUIRES",
+      "N_rank_shards": [
+        "C33:实际词表分片",
+        "C23/C24:实际成员和全rank一致性"
+      ]
+    },
+    "C": {
+      "status": "STATIC_REVIEWED_IMPLEMENTATION_PENDING",
+      "N_rank_ownership": [
+        "C17:实际KV头/页归属和组成员",
+        "C20:可选安装页屏障，缺证只阻止KV",
+        "C25:实际通信组"
+      ]
+    }
+  },
+  "deployments": {
+    "A2_026_Qwen38_TP2": {
+      "bindings_passed": 0,
+      "total": 38,
+      "status": "CA05_READONLY_REVIEW_PASSED_0_COMPLETE_BINDINGS",
+      "name_states": {
+        "unavailable": 0,
+        "unknown": 65,
+        "available_unvalidated": 0,
+        "validated": 0
+      },
+      "evidence": "ca05-readonly-review.json"
+    },
+    "yellow87_030_V4_TP8_EP": {
+      "bindings_passed": 0,
+      "total": 38,
+      "status": "LIVE_SURVEY_PENDING",
+      "injection_allowed": false
+    }
+  },
+  "runtime_changed": true,
+  "NPU_window": {
+    "name": "ca06-foundation-w06",
+    "status": "CLOSED_REVIEW_PASSED",
+    "cards": [
+      2,
+      5
+    ],
+    "injection_allowed": false,
+    "isolation_policy": "NEVER_STOP_OTHERS",
+    "scope": "契约缺证写入前拒绝；不实际开启故障",
+    "window_closed": true,
+    "isolation_removed": true,
+    "archive_sha256": "e58dc6eba698fdf26776f05dc818a6b91f719dae500b1c1ebe749595c0e14473",
+    "review": "ca06-foundation-review.json"
+  },
+  "rc1_changed": false,
+  "tags_changed": false,
+  "LATEST_changed": false,
+  "deferred": [
+    {
+      "name": "semantics_free_random_tensor_perturbation",
+      "status": "FUTURE_EVALUATION_ONLY",
+      "requirements": [
+        "真实消费",
+        "所有权和恢复",
+        "新公开类别/配方版本"
+      ],
+      "existing_capability_fallback": false
+    }
+  ],
+  "readonly_extension_changed": true,
+  "cpu": {
+    "candidate": "ca06",
+    "tests": 375,
+    "failures": 0,
+    "errors": 0,
+    "local_skipped": 3,
+    "no_device_skipped": 0,
+    "no_device_status": "PASSED",
+    "source_manifest_sha256": "80b69bf941afcc6a24bc2537558f659eb6158e9a1bd0f7ff266a4566be124e18"
+  },
+  "upload": {
+    "authorized": "本聊天明确授权本包及后续同范围增量",
+    "status": "UPLOADED",
+    "previous_auto_review_rejection": "错误沿用13文件范围；本聊天明确授权后已解除"
+  },
+  "topology_revision_attachment_sha256": "1416aa6de6ea3cb1dea1c5ff53dfa24ad570cd206ee542af3ff7cec7f9b4b2b0",
+  "runtime_change_scope": "候选新v1.1入口强制共享契约全rank写入前门禁；旧B3入口保持原协议。C20拆分、拓扑分类、max_num_seqs读取；数学、Native、恢复协议和L3 TP2限制不改。",
+  "prior_windows": [
+    {
+      "name": "ca02-readonly-w01",
+      "status": "FAILED_BEFORE_INFERENCE",
+      "reason": "python -I屏蔽CANN Python路径，spawn Worker找不到acl；改用-P，不添加产品源码路径",
+      "closed": true,
+      "evidence_retained": true
+    },
+    {
+      "name": "ca02-readonly-w02",
+      "status": "FAILED_BEFORE_INFERENCE",
+      "reason": "vLLM已构建ASGI中间件栈，工具再次add_middleware失败；工具改用外层ASGI gate并补预构建测试",
+      "closed": true,
+      "evidence_retained": true
+    },
+    {
+      "name": "ca03-readonly-w03",
+      "status": "READONLY_A2_REVIEW_PASSED",
+      "closed": true,
+      "evidence_retained": true,
+      "events_per_rank": {
+        "0": 15928,
+        "1": 15928
+      },
+      "seconds": 389.80110553186387,
+      "exact_completions_and_top5_logprobs": true,
+      "method_identity_restored": true,
+      "bindings_passed": 0
+    },
+    {
+      "name": "ca04-readonly-w04",
+      "status": "READONLY_A2_REVIEW_PASSED",
+      "closed": true,
+      "evidence_retained": true,
+      "events_per_rank": {
+        "0": 15928,
+        "1": 15928
+      },
+      "seconds": 391.6072178282775,
+      "archive_sha256": "6c6c617af468d77496d097d556ea363bf695d35f69ae93f10ccb7b468b5c7743",
+      "exact_completions_and_top5_logprobs": true,
+      "method_identity_restored": true,
+      "bindings_passed": 0,
+      "original_reported_bindings": 1,
+      "correction": "C23同轮组元数据仅为部分证据，未完成准入/拒绝及collective消费者证明，原件不改"
+    },
+    {
+      "name": "ca05-readonly-w05",
+      "status": "READONLY_A2_REVIEW_PASSED",
+      "closed": true,
+      "events_per_rank": {
+        "0": 15940,
+        "1": 15940
+      },
+      "seconds": 391.23375390004367,
+      "request_rows": "4/4 logits-boundary rows joined per rank",
+      "archive_sha256": "de5180909705675e47188a17d1be4a3b6d53186b7a527e1ffc5cc8fa90267a3f",
+      "bindings_passed": 0,
+      "evidence_retained": true
+    }
+  ],
+  "readonly_kit": {
+    "name": "kit-a3",
+    "files": 20,
+    "manifest_sha256": "ece8d611ade963826004f4f8b29b50ba2867837e975e9dc48d065c259deaaf5a",
+    "installed_imports": "PASSED_IN_NO_DEVICE_IMAGE",
+    "A2": "采集部分与ca05/kit-a2逐字节相同且通过；新增启动生成器和0.30模块选择已过CPU/无设备",
+    "rc1_changes": false,
+    "yellow87": "PENDING_ONSITE",
+    "commands": "yellow87-readonly-commands.md",
+    "archive_sha256": "cb0f4a0d89531676d0dd64d9ac39a3952e616e87da75a5b68bbb88454de5f79b"
+  },
+  "working_tree_after_ca05": "ca06：0.30只读启动API兼容、命令生成器、畸形名称负例、A2负例控制器；无设备375/375。"
+}
