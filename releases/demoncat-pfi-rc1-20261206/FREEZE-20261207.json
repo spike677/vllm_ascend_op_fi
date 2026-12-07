@@ -1,0 +1,76 @@
+{
+  "schema": "dcat.rc1.freeze.v1",
+  "date": "2026-12-07",
+  "status": "FROZEN_BY_OWNER_DECISION",
+  "baseline_commit": "83c356bb83f723cb3882963e73228bbd214a72a6",
+  "product_release_commit": "54c8512545b602322204b4bf88ada03124653781",
+  "product_source_commit": "cf6dc0ace9641661fad41982645acf390dadb2ca",
+  "artifacts": [
+    {
+      "role": "rc1_product",
+      "path": "releases/blue-b3-text-rc1-20261206/blue-b3-text-rc1.zip",
+      "sha256": "a2462170b2a73f9eebb02591f51bb2739669409a7b81cb8659b31b5eb99c790a",
+      "bytes": 12627904
+    },
+    {
+      "role": "frozen_code_bundle",
+      "path": "releases/demoncat-pfi-rc1-20261207/demoncat-pfi-rc1-code-20261207.zip",
+      "sha256": "f756c6814466f71d33c95472ffd460370d5282f607f2253462c26350669ce102",
+      "bytes": 12651175
+    },
+    {
+      "role": "frozen_usage_bundle",
+      "path": "releases/demoncat-pfi-rc1-20261207/demoncat-pfi-rc1-usage-20261207.zip",
+      "sha256": "763b2303cd90e40a9121c2d9b89fce485381c53dfd509a42e7214488df5e1ad2",
+      "bytes": 838379
+    }
+  ],
+  "rc1_1_cancelled": true,
+  "new_tag": false,
+  "latest_changed": false,
+  "yellow_scope": [
+    "CFE",
+    "merge script",
+    "compatibility entry",
+    "dcat repository",
+    "yellow documentation"
+  ],
+  "immutable": [
+    "product wheels",
+    "native libraries",
+    "dcatpfi-b3-registry"
+  ],
+  "v1_1_pending": [
+    {
+      "id": "M-CFE-EXPORT",
+      "status": "PENDING_YELLOW_Y1_RULES",
+      "change": "export-cfe模板与正式ELF展开规则一致",
+      "rc1_patch": false
+    },
+    {
+      "id": "M-DCAT-COMPAT",
+      "status": "PENDING_YELLOW_Y1_RULES",
+      "change": "模拟器按正式ELF规则处理占位符、名字和参数",
+      "rc1_patch": false
+    },
+    {
+      "id": "V11-LIST-REASON",
+      "status": "TODO",
+      "change": "list显示拒绝原因",
+      "rc1_patch": false
+    },
+    {
+      "id": "V11-SHOW-RANKS",
+      "status": "TODO",
+      "change": "show汇总所有拒绝rank原因",
+      "rc1_patch": false
+    },
+    {
+      "id": "V11-NATIVE-PRECHECK",
+      "status": "TODO",
+      "change": "postwrite加载及符号预检前移",
+      "rc1_patch": false
+    }
+  ],
+  "yellow_evidence_basis": "USER_REPORTED_TEXT_ONLY_ORIGINALS_RETAINED_BY_YELLOW"
+}
