@@ -13,11 +13,11 @@ NAMES=('projection.input_attenuation','quant.scale_overestimate','quant.activati
 A19={'projection.input_attenuation','quant.scale_overestimate','quant.scale_transfer_corruption'}
 
 
-def originals():
+def originals(names=NAMES,a19=A19):
     parent=w.BASE/'rc1-acceptance-20261206';result={};manifests={}
-    for name in NAMES:
+    for name in names:
         batch=name=='quant.batch_scale_crowding'
-        source=parent/('a19' if name in A19 else 'a06')
+        source=parent/('a19' if name in a19 else 'a06')
         root=source/'daily-comparison'/name.replace('.','_')
         review=load(root/'review.json')
         assert review['status']=='PASSED' and review['mode']=='daily' and review['source_manifest_sha256']==C22_SHA,name

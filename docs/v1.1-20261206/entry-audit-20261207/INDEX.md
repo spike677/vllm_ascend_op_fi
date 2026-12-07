@@ -1,6 +1,6 @@
 # 共享契约 A/B 批检查点
 
-2026-12-07 更新：C01/C02 在 ca18 完成13/13实际故障和精确恢复，独立复审通过。该窗口共绑定6/38、可开启13/65（13未验证可用、52未知），窗口已关闭，新进程重新绑定。ca19量化组正在A2执行，尚不计入通过。
+2026-12-07 更新：C01/C02 在 ca18 完成13/13实际故障和精确恢复，独立复审通过。该窗口共绑定6/38、可开启13/65（13未验证可用、52未知），窗口已关闭，新进程重新绑定。ca19量化组8/8实际故障与恢复已独立复核通过，累计9/38、21/65。ca21权重组正在A2启动。
 
 - [B 批逐组状态](b-execution-plan.md)、[C01/C02 原件独立复审](ca18-module-independent-review.json)、[当前执行状态](implementation-state.json)。
 - [kit-a5 取件、离线评估和待件说明](offline-observation-review.md)、[ca05只读自测](ca05-offline-observation-selftest.json)、[无设备导入检查](kit-a5-no-device-review.json)。
@@ -15,3 +15,5 @@
 - [B/C的N-rank计划](bc-n-rank-plan.md)、[影响分析](a-impact-review.md)、[实现边界](foundation-binding-implementation.md)、[字节比较](ca14-byte-comparison.json)。
 
 原SHA256SUMS和audit-verification.json保留为实施前快照；当前文档清单见implementation-SHA256SUMS。ca04部分C23曾被误计为完整绑定，已更正为0。ca09、ca13失败原件保留且不计通过。rc1、标签和LATEST不变。
+
+- [量化组独立复核](ca19-quant-independent-review.json)、[权重组计划](parameter-binding-plan.md)、[ca21字节比较](ca21-byte-comparison.json)。

@@ -5,8 +5,14 @@ import pathlib
 import tarfile
 import tempfile
 import unittest
+import importlib.util
 
-from tools.assess_contract_survey import assess, checked_root, sha, unpack
+# Load the offline tool itself by path. Do not add the source checkout to
+# sys.path: no-device tests must keep all product imports in site-packages.
+_path=pathlib.Path(__file__).resolve().parents[2]/'tools/assess_contract_survey.py'
+_spec=importlib.util.spec_from_file_location('offline_contract_assessor_test_tool',_path)
+_tool=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(_tool)
+assess,checked_root,sha,unpack=(_tool.assess,_tool.checked_root,_tool.sha,_tool.unpack)
 from fault_injection.b3.entry_contract_catalog import REGISTRY
 from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.contract_dataflow import DataflowIndex

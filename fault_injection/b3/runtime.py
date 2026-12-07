@@ -128,6 +128,7 @@ class Runtime:
         self.contract_store = contract_store
         self.module_contracts = None
         self.quant_contracts = None
+        self.parameter_contracts = None
         self.boot_id = contract_store.boot_id if contract_store is not None else uuid.uuid4().hex
         self.exchange = exchange
         if exchange is None:
@@ -336,6 +337,8 @@ class Runtime:
             self.module_contracts = ModuleContracts(self)
             from .quant_contracts import QuantContracts
             self.quant_contracts = QuantContracts(self)
+            from .parameter_contracts import ParameterContracts
+            self.parameter_contracts = ParameterContracts(self)
         self.configure_seconds = time.monotonic() - started
 
     def _install_dispatchers(self):
@@ -427,6 +430,7 @@ class Runtime:
             try:
                 with (self.module_contracts.scope(scheduler) if self.module_contracts is not None else contextlib.nullcontext()), \
                         (self.quant_contracts.scope(scheduler) if self.quant_contracts is not None else contextlib.nullcontext()), \
+                        (self.parameter_contracts.scope(scheduler) if self.parameter_contracts is not None else contextlib.nullcontext()), \
                         (Consumption(self) if self.owner is not None else contextlib.nullcontext()):
                     value = original(scheduler, *args, **kwargs)
                 from .prepared_runtime import end_frame

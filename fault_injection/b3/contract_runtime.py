@@ -43,6 +43,8 @@ collective alone. A missing peer or exchange failure never permits a write.
         check_bound(runtime)
         from .quant_contracts import check_bound as quant_check_bound
         quant_check_bound(runtime)
+        from .parameter_contracts import check_bound as parameter_check_bound
+        parameter_check_bound(runtime)
         if store.foundation()['status'] == 'PASS':
             from .foundation_binding import current
             try:
@@ -88,6 +90,11 @@ def catalogue(runtime):
     from .quant_contracts import check_bound as quant_check_bound
     try:
         quant_check_bound(runtime)
+    except Exception:
+        pass
+    from .parameter_contracts import check_bound as parameter_check_bound
+    try:
+        parameter_check_bound(runtime)
     except Exception:
         pass
     if runtime.contract_store.foundation()['status'] == 'PASS':

@@ -25,7 +25,8 @@ class ContractControl(VerifiedControl):
         return values
 
     async def command(self, action, payload=None):
-        if action in ('module_contract_bind','quant_contract_bind'):
+        if action=='parameter_contract_probe':return await self.parameter_probe(payload)
+        if action in ('module_contract_bind','quant_contract_bind','parameter_contract_bind'):
             started=time.monotonic()
             if payload not in (None,{}):return self.refused('MODULE_BINDING_NO_EXTERNAL_PROOFS',started)
             async with self.gate.control():
@@ -121,3 +122,35 @@ class ContractControl(VerifiedControl):
                     except (Exception, asyncio.CancelledError):
                         pass
                 return await self.isolate(reason, started)
+
+    async def parameter_probe(self,payload):
+        started=time.monotonic()
+        if payload not in (None,{}):return self.refused('PARAMETER_PROBE_NO_EXTERNAL_PROOFS',started)
+        async with self.gate.control():
+            if self.active is not None or self.gate.quarantined or self.owned_pause:
+                return self.refused('PARAMETER_PROBE_REQUIRES_IDLE_HOST',started)
+            pause_attempted=False
+            try:
+                await self.bootstrap();clean_audit(await self.bounded_rpc('audit',{}),self.members)
+                pause_attempted=True
+                await asyncio.wait_for(self.pause(),20);self.owned_pause=True
+                from fault_injection.b3.foundation_binding import mac
+                statement=dict(schema='dcat.parameter-private-probe.v1',nonce=uuid.uuid4().hex,members=list(self.members),
+                    workers={str(r['rank']):r['value']['boot_id'] for r in self.catalogue},
+                    ingress_drained=True,own_scheduler_paused=True)
+                rows=await self.bounded_rpc('parameter_contract_probe',dict(statement=statement,mac=mac(statement)))
+                by_rank(rows,self.members);clean_audit(await self.bounded_rpc('audit',{}),self.members)
+                await asyncio.wait_for(self.resume(),20);self.owned_pause=False
+                return dict(exit_code=0,ranks=rows,service_healthy=True,live_parameter_mutation_recovery_tested=False,
+                    qualification_granted=False,elapsed_seconds=time.monotonic()-started)
+            except OtherControllerPaused as error:return self.refused(str(error),started,service_healthy=False)
+            except (Exception,asyncio.CancelledError) as error:
+                reason=str(error) or type(error).__name__
+                if self.owned_pause:
+                    try:
+                        clean_audit(await self.bounded_rpc('audit',{}),self.members)
+                        await asyncio.wait_for(self.resume(),20);self.owned_pause=False
+                        return self.refused(reason,started)
+                    except (Exception,asyncio.CancelledError):return await self.isolate(reason,started)
+                if pause_attempted:return await self.isolate(reason,started)
+                return self.refused(reason,started)

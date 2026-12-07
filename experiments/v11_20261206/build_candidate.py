@@ -10,6 +10,10 @@ def main(output):
     for folder in ('fault_injection/b3','experiments/b3_full_20261205','experiments/v11_20261206'):
         files.update(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix in ('.py','.cpp','.h','.txt','.sha256'))
     files.update((ROOT/'dcatpfi_tools').glob('b3_*.py'))
+    # Offline assessor/export tests must run from the unpacked candidate too.
+    # These support files enter the source archive, not the product wheel.
+    files.add(ROOT/'tools/assess_contract_survey.py')
+    files.add(ROOT/'docs/v1.1-20261206/entry-audit-20261207/kit-a5-launch-notes.md')
     ext=ROOT/'src/demoncat/runtime/vllm_ascend/worker_extension'
     files.update(ext.glob('b3_*.py'));files.add(ext/'v11_survey_extension.py');files.add(ext/'v11_contract_extension.py')
     manifest={str(p.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}

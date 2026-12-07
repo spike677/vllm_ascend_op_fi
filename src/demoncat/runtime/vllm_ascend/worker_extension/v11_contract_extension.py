@@ -5,6 +5,35 @@ from .b3_extension import B3Extension
 
 class V11ContractExtension(B3Extension):
     def demoncat_b3(self, action, payload=None):
+        if action in ('parameter_contract_start','parameter_contract_stop','parameter_contract_page',
+                      'parameter_contract_probe','parameter_contract_bind','parameter_snapshot_state'):
+            runtime=self._b3_runtime()
+            try:
+                p=runtime.parameter_contracts
+                if action=='parameter_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('PARAMETER_CAPTURE_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='parameter_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('PARAMETER_PAGE_INDEX_ONLY')
+                    value=p.page(payload['index'])
+                elif action=='parameter_contract_probe':value=p.probe(payload)
+                else:
+                    if payload not in (None,{}):raise ValueError('PARAMETER_NO_EXTERNAL_PROOFS')
+                    if action=='parameter_snapshot_state':value=p.snapshot_state()
+                    elif action=='parameter_contract_stop':
+                        p.stop();value=p.summary()
+                        from fault_injection.b3.parameter_contracts import review
+                        from fault_injection.b3.environment import fingerprint
+                        try:
+                            proof=review(p.last_report)
+                            value['review']=dict(status='OBSERVED',sha256=fingerprint(proof),parameters=len(proof['parameters']))
+                        except ValueError as error:value['review']=dict(status='UNKNOWN',reason=str(error))
+                    else:
+                        from fault_injection.b3.parameter_contracts import bind
+                        value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('quant_contract_start','quant_contract_stop','quant_contract_bind','quant_contract_page'):
             runtime=self._b3_runtime()
             try:
@@ -38,6 +67,7 @@ class V11ContractExtension(B3Extension):
             try:
                 if action=='module_contract_start':
                     if runtime.quant_contracts.observer is not None:raise ValueError('MODULE_OTHER_OBSERVER_ACTIVE')
+                    if runtime.parameter_contracts.observer is not None:raise ValueError('MODULE_PARAMETER_OBSERVER_ACTIVE')
                     if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('MODULE_CAPTURE_PHASE_ONLY')
                     value=runtime.module_contracts.begin(payload['phase'])
                 elif action=='module_contract_page':

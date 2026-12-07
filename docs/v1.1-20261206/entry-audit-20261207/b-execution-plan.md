@@ -9,8 +9,8 @@
 |组|状态|A2要求|
 |---|---|---|
 |C01/C02|ca18双rank 13/13独立复审通过|第3、7、18、23、30行及7项通用激活，完整fault/off logits与c22逐位比较|
-|C04–C07|ca19上卡中；C06当前分支未走到|量化入口、真实DQ/QMM、Prepared链和恢复|
-|C32–C35|待前组通过|真实权重/词表分片、消费及字节恢复；C33按实际N-rank分片|
+|C04–C07|ca19 8/8独立复审通过；C06当前分支未走到|量化入口、真实DQ/QMM、Prepared链和恢复|
+|C32–C35|ca21已通过CPU/无设备，A2已启动|真实权重/词表分片、消费及字节恢复；C33按实际N-rank分片|
 |C08/C09|待前组通过|LM-head和采样数值消费|
 |C10|待前组通过|真实视觉Conv3d参数与消费，视觉实例故障与恢复|
 |C13–C15|待前组通过|融合QKV RoPE、MLA预处理内Q/K rotary及pre-RoPE参考重算；按实际分支取证|
@@ -29,3 +29,5 @@ C06 的 Prepared 分支需要真实 prepare producer、对应 Prepared 对象和
 ca17：SwiGLU 的16条基线/故障/恢复原件独立复核通过（ca17-swiglu-item-review.json），不代表本组通过。MLP项故障时父模块返回被置零，未注入的子模块down_proj旧返回被丢弃；全目录观测错误要求旧返回也有数值消费，导致拒绝。标准clean成功，双rank每个真实MLP目标applied=consumed=12、failed=0。ca18将故障观测范围从全目录改为当前配方的全部实际目标，基线绑定仍查全目录；CPU加入嵌套父/子返回及错误范围负例。ca18重新跑13项。新加入的quant_contract_join.py只是下一组的纯元数据检查器（3项CPU用例），尚未接入运行时、不会解锁量化名字。
 
 2026-12-07 20:40：ca18-module-w14 完成13/13，各16条原始基线/故障/恢复与c22逐位一致，真实消费、标准clean、双rank审计通过，窗口关闭。独立复审见 ca18-module-independent-review.json，实际总耗时2378.17秒。ca19-quant-w15 已启动，预计新增C04/C05/C07及8个量化名字，必须以实际结果为准；C06保持未知。
+
+2026-12-07 21:24：ca19量化8项独立复核通过，实际1768.32秒；各16条（三轮）和c22逐位一致，两个rank每目标applied=consumed、failed=0，clean和审计通过。累计9/38、21/65；原件包SHA `4fdbb4fcbea1c35b426e4e3b4248522407cbf13ce7bb47228a1fcb05215a365c`。ca21权重组已启动，见parameter-binding-plan.md；C06不因同组其他契约通过而升级。

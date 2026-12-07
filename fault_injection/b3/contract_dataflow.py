@@ -94,7 +94,7 @@ class DataflowIndex:
 
     def consumers(self, producer_sequence, output_index=0, *, stop_at_first_numeric=False):
         producer = self.events[producer_sequence]
-        if producer['kind'] not in ('module_output', 'operator'):
+        if producer['kind'] not in ('module_output', 'operator', 'parameter_source'):
             raise ValueError('DATAFLOW_PRODUCER_REQUIRED')
         output = producer['outputs'][output_index]
         pending = {tensor_key(output): []}

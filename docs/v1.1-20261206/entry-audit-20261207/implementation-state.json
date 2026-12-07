@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T20:52:55.989449+08:00",
-  "status": "B_C01_C02_COMPLETE_CA19_QUANT_A2_RUNNING",
+  "updated_at": "2026-12-07T21:23:42.883159+08:00",
+  "status": "B_QUANT_COMPLETE_CA21_PARAMETER_A2_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -25,7 +25,7 @@
       "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "C01_C02_INDEPENDENT_REVIEW_PASSED_QUANT_A2_RUNNING",
+      "status": "MODULE_AND_QUANT_INDEPENDENT_REVIEW_PASSED_PARAMETER_A2_RUNNING",
       "first_group_names": 13,
       "cpu_tests": 410,
       "cpu_passed": 407,
@@ -59,14 +59,37 @@
         "cpu_tests": 425,
         "cpu_passed": 422,
         "skipped_to_image": 3,
-        "A2": "RUNNING",
+        "A2": "INDEPENDENT_REVIEW_PASSED",
         "C06": "Prepared not exercised by current float branch; remains unknown",
         "note": "development sources newer than ca18; separate candidate required",
         "candidate": "ca19",
         "no_device_tests": 425,
-        "source_manifest_sha256": "1f3d40a8d9c92cc0d4852c4f6b8b2620645a5752b9a5e3f0b40210260b63bcfd"
+        "source_manifest_sha256": "1f3d40a8d9c92cc0d4852c4f6b8b2620645a5752b9a5e3f0b40210260b63bcfd",
+        "review": "ca19-quant-independent-review.json"
       },
-      "first_group_review": "ca18-module-independent-review.json"
+      "first_group_review": "ca18-module-independent-review.json",
+      "parameter_group": {
+        "contracts": [
+          "C32",
+          "C33",
+          "C34",
+          "C35"
+        ],
+        "candidate": "ca21",
+        "status": "A2_STARTING",
+        "cpu": {
+          "tests": 446,
+          "passed": 443,
+          "skipped_to_image": 3
+        },
+        "no_device": {
+          "tests": 446,
+          "passed": 446,
+          "skipped": 0
+        },
+        "plan": "parameter-binding-plan.md",
+        "source_manifest_sha256": "aff6c52f5071d515b06d33ccee3547eb752acc92c2255ffcacfe1ef2ef44a9e2"
+      }
     },
     "C": {
       "status": "STATIC_REVIEWED_IMPLEMENTATION_PENDING",
@@ -82,16 +105,16 @@
     "A2_026_Qwen38_TP2": {
       "bindings_passed": 9,
       "total": 38,
-      "status": "CA19_LIVE_BINDINGS_QUANT_FAULT_REGRESSION_RUNNING",
+      "status": "CA19_MODULE_QUANT_FAULTS_AND_RESTORATION_INDEPENDENTLY_PASSED",
       "name_states": {
         "unavailable": 0,
         "unknown": 44,
         "available_unvalidated": 21,
         "validated": 0
       },
-      "evidence": "ca19-quant-w15/quant-bind.json",
+      "evidence": "ca19-quant-independent-review.json",
       "live_open_names": 21,
-      "last_verified_open_names": 13
+      "last_verified_open_names": 21
     },
     "yellow87_030_V4_TP8_EP": {
       "bindings_passed": 0,
@@ -102,18 +125,15 @@
   },
   "runtime_changed": true,
   "NPU_window": {
-    "name": "ca19-quant-w15",
-    "candidate": "ca19",
-    "status": "QUANT_BOUND_ITEM_RUNNING",
+    "name": "ca21-parameter-w16",
+    "candidate": "ca21",
+    "status": "STARTING",
+    "observed_at": "2026-12-07T21:23:42.883159+08:00",
+    "controller_pid": 566173,
     "isolation_installed": false,
     "policy": "NEVER_STOP_OTHERS",
     "limit_seconds": 7200,
-    "completed": [],
-    "observed_at": "2026-12-07T20:51:05.317963+08:00",
-    "bound_contracts": 9,
-    "open_names": 21,
-    "item": "projection.input_attenuation",
-    "phase": "baseline"
+    "completed": []
   },
   "rc1_changed": false,
   "tags_changed": false,
@@ -517,6 +537,28 @@
       "standard_clean": "PASSED",
       "audit": "BOTH_RANK_ZERO",
       "review": "ca18-module-independent-review.json"
+    },
+    {
+      "name": "ca19-quant-w15",
+      "status": "PASSED",
+      "seconds": 1768.3202734002843,
+      "completed": [
+        "projection.input_attenuation",
+        "quant.scale_overestimate",
+        "quant.activation_requant",
+        "quant.saturation",
+        "quant.requant_path",
+        "quant.scale_transfer_corruption",
+        "quant.rounding_bias",
+        "quant.batch_scale_crowding"
+      ],
+      "bindings": 9,
+      "open_names": 21,
+      "archive_sha256": "4fdbb4fcbea1c35b426e4e3b4248522407cbf13ce7bb47228a1fcb05215a365c",
+      "raw_manifest_sha256": "66363dd75d243d3e2479ee56c942ad9b2302a8a3be72cecf4c86cf591cb1ec58",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca19-quant-independent-review.json"
     }
   ],
   "readonly_kit": {

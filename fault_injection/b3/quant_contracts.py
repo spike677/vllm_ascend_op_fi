@@ -30,6 +30,7 @@ class QuantContracts(ModuleContracts):
         require(phase in ('baseline', 'fault', 'restored'), 'QUANT_CAPTURE_PHASE')
         require(self.observer is None and not r.in_step, 'QUANT_CAPTURE_BUSY')
         require(r.module_contracts.observer is None, 'QUANT_OTHER_OBSERVER_ACTIVE')
+        require(r.parameter_contracts.observer is None, 'QUANT_PARAMETER_OBSERVER_ACTIVE')
         require((r.owner is not None) == (phase == 'fault'), 'QUANT_CAPTURE_OWNER_PHASE')
         current(r)
         require(not r.audit()['recovery_required'], 'QUANT_RECOVERY_REQUIRED')
