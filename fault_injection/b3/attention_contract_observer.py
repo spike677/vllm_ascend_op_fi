@@ -47,6 +47,8 @@ class AttentionCalls:
         self.callback = self.profile
 
     def profile(self, frame, event, arg):
+        extra=getattr(self.o,'alias_profile',None)
+        if extra is not None:extra.profile(frame,event,arg)
         entries = self.codes.get(frame.f_code)
         if entries is None or event not in ('call', 'return'):
             return
@@ -118,6 +120,8 @@ class AttentionCalls:
             self.pending.clear()
             self.order.clear()
             self.o.boundaries.clear()
+            extra=getattr(self.o,'alias_profile',None)
+            if extra is not None:extra.close()
 
 
 class AttentionObserver(ReadonlyObserver):

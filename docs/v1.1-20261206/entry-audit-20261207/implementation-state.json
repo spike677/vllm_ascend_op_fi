@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T18:02:39.876500+00:00",
-  "status": "C12_CA39_A2_RUNNING",
+  "updated_at": "2026-12-07T18:24:33.083868+00:00",
+  "status": "C11_CA40_A2_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -25,7 +25,7 @@
       "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "C24_A2_COMPLETE_C11_C12_AND_KV_PENDING",
+      "status": "C12_A2_COMPLETE_C11_AND_KV_PENDING",
       "first_group_names": 13,
       "cpu_tests": 410,
       "cpu_passed": 407,
@@ -761,6 +761,22 @@
       "standard_clean": "PASSED",
       "audit": "BOTH_RANK_ZERO",
       "review": "ca37-collective-independent-review.json"
+    },
+    {
+      "name": "ca39-attention-w31",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 685.5121218278073,
+      "completed": [
+        "attention.denominator_proxy"
+      ],
+      "bindings": 7,
+      "open_names": 14,
+      "archive_sha256": "6a52d7a2275faa2974767499d14f6bb604ee0aa3c6f507860ba841c29407ee0f",
+      "raw_manifest_sha256": "284086aa64f9b7b7d20d31f8366ca8c7b1f2f4a39d02e1bd39f40f9a07893220",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca39-attention-independent-review.json"
     }
   ],
   "readonly_kit": {
@@ -790,11 +806,11 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 42,
+    "a2_fault_and_recovery_passed": 43,
     "total_public_names": 65,
-    "last_completed_deployment_open_names": 42,
-    "last_completed_deployment_bound_contracts": 19,
-    "current_deployment": "ca39-attention-w31",
+    "last_completed_deployment_open_names": 14,
+    "last_completed_deployment_bound_contracts": 7,
+    "current_deployment": "ca40-alias-w32",
     "current_deployment_open_names": null,
     "qualification_granted": false,
     "current_deployment_bound_contracts": null
@@ -817,12 +833,12 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca39-attention-w31",
+    "window": "ca40-alias-w32",
     "status": "STARTING",
     "closed": false,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "eb73c36c9bf77171194659a596597a244dc733a7c869ec2c5566744f1fc26968"
+    "source_manifest_sha256": "ff9251ee5591c3dcb28732999d6e93539064229c74b6a521f0eb80f14d25979a"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json"

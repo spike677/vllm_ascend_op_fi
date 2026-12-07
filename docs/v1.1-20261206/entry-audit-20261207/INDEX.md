@@ -1,3 +1,5 @@
+当前：A2 故障与恢复累计 **43/65**。ca39 C12 独立复核通过；该窗口开放 **14/65**、绑定 **7/38**，已关闭。C11 正在准备，尚未授予资格。详见 `ca39-attention-independent-review.json`。
+
 # 共享契约 A/B 批检查点
 
 最新：A2实际故障和恢复42/65，通信ca37独立通过；C20实际释放顺序独立通过但不计新增故障名。ca38正在进行只读attention观测。详见[状态文件](implementation-state.json)、[通信复核](ca37-collective-independent-review.json)与[固定层缺口表](fixed-layer-gap-report.md)。

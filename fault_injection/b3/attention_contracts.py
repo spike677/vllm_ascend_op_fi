@@ -30,19 +30,20 @@ def original_method(runtime, obj, name):
 
 
 class AttentionContracts(ModuleContracts):
+    target_name=NAME
     def begin(self, phase):
         r = self.runtime
         current(r)
         require(phase in ('baseline','fault','restored') and not r.in_step
                 and (r.owner is not None)==(phase=='fault'),'ATTENTION_OWNER_PHASE')
         self.recipe_name=r.recipe['name'] if phase=='fault' else None
-        require(phase!='fault' or self.recipe_name==NAME,'ATTENTION_FAULT_RECIPE_REQUIRED')
+        require(phase!='fault' or self.recipe_name==self.target_name,'ATTENTION_FAULT_RECIPE_REQUIRED')
         require(not r.audit()['recovery_required'], 'ATTENTION_RECOVERY_REQUIRED')
-        require(all(getattr(r, name).observer is None for name in (
+        require(all(getattr(getattr(r, name,None),'observer',None) is None for name in (
             'module_contracts','quant_contracts','parameter_contracts','logits_contracts',
-            'vision_contracts','rope_contracts','sampling_contracts','collective_contracts','attention_contracts')),
+            'vision_contracts','rope_contracts','sampling_contracts','collective_contracts','attention_contracts','alias_contracts')),
             'ATTENTION_CAPTURE_BUSY')
-        pairs = r.target_cache.get(NAME, [])
+        pairs = r.target_cache.get(self.target_name, [])
         require(pairs, 'ATTENTION_ACTUAL_TARGETS_REQUIRED')
         methods = []
         self.refs, self.sources = [], {}
@@ -78,6 +79,8 @@ class AttentionContracts(ModuleContracts):
                     if not getattr(o.local,'depth',0):return
                     if not isinstance(output,torch.Tensor):
                         o.capture_error('ATTENTION_MODULE_RETURN_REQUIRED');return
+                    extra=getattr(o,'alias_profile',None)
+                    if extra is not None:extra.module_return(site,output)
                     o.append(dict(kind='module_output',frame=o.local.frame,site=site,
                         outputs=o.values(output),inputs=o.values(args),return_kind='tensor'))
                 o.handles.append(module.register_forward_hook(post))

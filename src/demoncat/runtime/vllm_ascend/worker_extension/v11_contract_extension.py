@@ -30,9 +30,36 @@ class V11ContractExtension(B3Extension):
     def demoncat_b3(self, action, payload=None):
         if action.endswith('_contract_start'):
             runtime=self._b3_runtime()
-            p=getattr(runtime,'attention_contracts',None)
-            if p is not None and p.observer is not None:
-                return dict(ok=False,rank=runtime.rank,code='ATTENTION_OBSERVER_ACTIVE',type='ValueError',audit=runtime.audit())
+            for name in ('attention_contracts','alias_contracts'):
+                p=getattr(runtime,name,None)
+                if p is not None and p.observer is not None:
+                    return dict(ok=False,rank=runtime.rank,code=name.upper()+'_OBSERVER_ACTIVE',type='ValueError',audit=runtime.audit())
+        if action in ('alias_contract_start','alias_contract_stop','alias_contract_page','alias_contract_bind'):
+            runtime=self._b3_runtime()
+            try:
+                p=runtime.alias_contracts
+                if action=='alias_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('ALIAS_CAPTURE_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='alias_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('ALIAS_PAGE_INDEX_ONLY')
+                    value=p.page(payload['index'])
+                elif action=='alias_contract_stop':
+                    if payload not in (None,{}):raise ValueError('ALIAS_NO_EXTERNAL_PROOFS')
+                    p.stop();value=p.summary()
+                    from fault_injection.b3.attention_alias_binding import review
+                    from fault_injection.b3.environment import fingerprint
+                    try:
+                        proof=review(p.last_report)
+                        value['review']=dict(status='OBSERVED',sha256=fingerprint(proof),calls=len(proof['calls']),binding_granted=False)
+                    except ValueError as error:value['review']=dict(status='UNKNOWN',reason=str(error),binding_granted=False)
+                else:
+                    if payload not in (None,{}):raise ValueError('ALIAS_NO_EXTERNAL_PROOFS')
+                    from fault_injection.b3.attention_alias_binding import bind
+                    value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('attention_contract_start','attention_contract_stop','attention_contract_page','attention_contract_bind'):
             runtime=self._b3_runtime()
             try:

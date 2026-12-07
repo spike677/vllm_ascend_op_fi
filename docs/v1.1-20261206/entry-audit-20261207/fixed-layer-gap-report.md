@@ -28,7 +28,7 @@ A2 实测故障加恢复通过42/65；C20真实释放顺序已独立通过（不
 |C08|真实 hidden、词表权重、bias、alpha/beta、global/local vocab 切分|C02 后继读取并进入 gathered logits|A2_BOUND_IN_CA23|当前temperature=0的实际argmax通过；随机division另证|
 |C10|已识别视觉塔、真实卷积输入/weight/bias/stride/padding/dilation/groups|原卷积读取参数；C02 追踪输出下游|A2_BOUND_IN_CA25|5个公开名通过；真实forward_oot、卷积消费、恢复和审计均已核对|
 |C11|真实分配的 base、私有 view、impl output 参数|同一调用真实 writer 与后继 C02 消费|UNKNOWN|只释放私有 view；不能用置零结果代替天然未写 base|
-|C12|真实 FIA schema、query/key/value、有效行、实际返回结构|C02 下游实际读取|UNKNOWN|私有返回值释放，其他返回成员不变|
+|C12|真实 FIA schema、query/key/value、有效行、实际返回结构|C02 下游实际读取|A2_BOUND_IN_CA39|16组故障/恢复与c22逐位一致；C11独立审查|
 |C13|真实 positions、cos_sin、head/rotary 维度、Q/K 布局|原 fused rotary 读取；查表不算消费|A2_BOUND_IN_CA28|私有 cache 释放，不改原模型 cache|
 |C14|实际 MLA preprocess、Q/K 输入、written_kv 分支、位置/cache|真实 Q rotary 与 K writer；提前写分支须单独证明|UNKNOWN|只恢复本工具绑定和私有参数；不得重放已写 K 算子|
 |C15|原 fused RoPE 输入、恒等旋转参考、真实位置/缓存|C16 使用该参考形成真实新 K；原 rotary 消费另证|UNKNOWN|仅私有参考生命周期，无原 cache 写入|
