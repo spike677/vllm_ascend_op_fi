@@ -54,6 +54,12 @@ class KVBackendObserverTests(unittest.TestCase):
         boundaries=[e for e in o.events if e['kind']=='kv_backend_end']
         self.assertEqual([e['boundary'] for e in boundaries],['writer','reader'])
         self.assertEqual(len(boundaries[0]['written_sha256']),2)
+        starts=[e for e in o.events if e['kind']=='kv_backend_begin']
+        for row in starts:
+            self.assertEqual(row['slot_values'],[39,16,17])
+            self.assertEqual(row['block_table_values'],[[9,4]])
+            self.assertEqual(row['slot_tensor'][0]['shape'],[3])
+            self.assertEqual(row['block_table_tensor'][0]['shape'],[1,2])
 
     def test_existing_product_dispatch_mode_keeps_real_calls(self):
         backend,o,args=self.fixture();calls=[]

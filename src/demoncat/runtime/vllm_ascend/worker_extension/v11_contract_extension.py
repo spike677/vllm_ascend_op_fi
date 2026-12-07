@@ -30,10 +30,26 @@ class V11ContractExtension(B3Extension):
     def demoncat_b3(self, action, payload=None):
         if action.endswith('_contract_start'):
             runtime=self._b3_runtime()
-            for name in ('attention_contracts','alias_contracts'):
+            for name in ('attention_contracts','alias_contracts','kv_backend_contracts'):
                 p=getattr(runtime,name,None)
                 if p is not None and p.observer is not None:
                     return dict(ok=False,rank=runtime.rank,code=name.upper()+'_OBSERVER_ACTIVE',type='ValueError',audit=runtime.audit())
+        if action in ('kv_backend_contract_start','kv_backend_contract_stop','kv_backend_contract_page'):
+            runtime=self._b3_runtime()
+            try:
+                p=runtime.kv_backend_contracts
+                if action=='kv_backend_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('KV_SURVEY_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='kv_backend_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('KV_SURVEY_PAGE_INDEX_ONLY')
+                    value=p.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('KV_SURVEY_NO_EXTERNAL_PROOFS')
+                    p.stop();value=p.summary()
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('alias_contract_start','alias_contract_stop','alias_contract_page','alias_contract_bind'):
             runtime=self._b3_runtime()
             try:

@@ -43,6 +43,15 @@ class AliasJoinTests(unittest.TestCase):
             self.assertEqual(result['calls'][0]['witness'] is not None,fault)
             self.assertFalse(result['qualification_granted'])
 
+    def test_report_index_is_validated_once_and_tampered_page_still_refuses(self):
+        from fault_injection.b3.contract_dataflow import DataflowIndex
+        with patch('fault_injection.b3.attention_alias_join.DataflowIndex',wraps=DataflowIndex) as factory:
+            review(report())
+        self.assertEqual(factory.call_count,1)
+        value=report();value['pages'][0]['events'][0]['scheduler_notices']=[{'r':9}]
+        value['sha256']=fingerprint({k:v for k,v in value.items() if k!='sha256'})
+        with self.assertRaisesRegex(ValueError,'PAGE_SHA'):review(value)
+
     def test_forged_changed_base_missing_reader_or_private_return_refuse(self):
         for change in (
             lambda es:next(e for e in es if e['kind']=='alias_module_return').update(base_sha256='c'*64),

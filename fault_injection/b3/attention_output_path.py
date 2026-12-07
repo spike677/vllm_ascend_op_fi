@@ -72,7 +72,12 @@ def full_copy(events, begin, end, fia):
 
 
 def numeric_output_join(pages, begin, end, fia):
-    index=DataflowIndex(pages,RULES);events=index.events
+    return numeric_output_join_index(DataflowIndex(pages,RULES),begin,end,fia)
+
+
+def numeric_output_join_index(index, begin, end, fia):
+    """Reuse one already validated index within a single report review."""
+    events=index.events
     copied=full_copy(events,begin,end,fia);target=end['outputs'][0]
     parents=[e for e in events[:begin['sequence']] if e['kind']=='attention_begin'
         and e['boundary']=='writer' and e['frame']==begin['frame'] and e['site']==begin['site']]

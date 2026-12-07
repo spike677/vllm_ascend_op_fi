@@ -1,6 +1,6 @@
 """C11 full writer, natural view, private write and numeric-consumer joins."""
 from .attention_fia_contract import FIA,fresh_prefill
-from .attention_output_path import full_copy,numeric_output_join,region
+from .attention_output_path import full_copy,numeric_output_join_index,region
 from .attention_alias_fragment import natural_base
 from .contract_dataflow import capture_events,DataflowIndex,tensor_key
 from .module_contracts import RULES
@@ -61,7 +61,7 @@ def review(report):
         modules=[x for x in events[end['sequence']+1:] if x['kind']=='module_output' and x['site']==b['site'] and x['frame']==b['frame']]
         require(len(modules)==1,'ALIAS_MODULE_RETURN_REQUIRED');module=modules[0]
         if report['phase']!='fault':
-            base=natural_base(events,writer,module);joined=numeric_output_join(report['pages'],b,end,fia)
+            base=natural_base(events,writer,module);joined=numeric_output_join_index(index,b,end,fia)
             witness=None
         else:
             completed=[x for x in events if x['kind']=='alias_writer_end' and x['writer_call']==writer['call']]

@@ -41,7 +41,7 @@ class AttentionContracts(ModuleContracts):
         require(not r.audit()['recovery_required'], 'ATTENTION_RECOVERY_REQUIRED')
         require(all(getattr(getattr(r, name,None),'observer',None) is None for name in (
             'module_contracts','quant_contracts','parameter_contracts','logits_contracts',
-            'vision_contracts','rope_contracts','sampling_contracts','collective_contracts','attention_contracts','alias_contracts')),
+            'vision_contracts','rope_contracts','sampling_contracts','collective_contracts','attention_contracts','alias_contracts','kv_backend_contracts')),
             'ATTENTION_CAPTURE_BUSY')
         pairs = r.target_cache.get(self.target_name, [])
         require(pairs, 'ATTENTION_ACTUAL_TARGETS_REQUIRED')

@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T18:24:33.083868+00:00",
-  "status": "C11_CA40_A2_RUNNING",
+  "updated_at": "2026-12-07T18:37:41.493395+00:00",
+  "status": "C11_CA43_RETEST_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -777,6 +777,15 @@
       "standard_clean": "PASSED",
       "audit": "BOTH_RANK_ZERO",
       "review": "ca39-attention-independent-review.json"
+    },
+    {
+      "name": "ca40-alias-w32",
+      "status": "BEFORE_INJECTION_RPC_TIMEOUT",
+      "closed": true,
+      "seconds": 529.4836825351231,
+      "review": "ca40-alias-timeout-review.json",
+      "fault_activated": false,
+      "all_rank_audit_zero": true
     }
   ],
   "readonly_kit": {
@@ -792,7 +801,8 @@
   "working_tree_after_ca05": "ca14正向底座提交及四profile实测通过；此前ca13拒绝不计入通过。全部源码与ca14清单匹配。",
   "preflight_corrections": [
     "ca07/ca08未开设备窗口；旧M06配置不含8K/视觉，q03视觉项source_request仍是旧文本，改为读取原图片SHA并构造真实图文请求；CPU补对应检查。",
-    "ca12仅做CPU/无设备396项，未占卡；ca13追加源码逐文件摘要以独立核对绑定source_identity，不沿用ca12的验证身份。"
+    "ca12仅做CPU/无设备396项，未占卡；ca13追加源码逐文件摘要以独立核对绑定source_identity，不沿用ca12的验证身份。",
+    "ca41无设备556/556通过但未上卡；补实际slot与block table身份后ca42仅本地检查。ca43合入C11每报告一次索引复用，证明与ca40原件逐位一致；不沿用ca41的安装身份。"
   ],
   "b_task_attachment_sha256": "f19bdc62dbf532aada0770a5897f0dbbd7834caaa7aeb71f78c63159673fa744",
   "yellow86_readonly": {
@@ -810,7 +820,7 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 14,
     "last_completed_deployment_bound_contracts": 7,
-    "current_deployment": "ca40-alias-w32",
+    "current_deployment": "ca43-alias-w33",
     "current_deployment_open_names": null,
     "qualification_granted": false,
     "current_deployment_bound_contracts": null
@@ -833,12 +843,12 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca40-alias-w32",
+    "window": "ca43-alias-w33",
     "status": "STARTING",
     "closed": false,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "ff9251ee5591c3dcb28732999d6e93539064229c74b6a521f0eb80f14d25979a"
+    "source_manifest_sha256": "6baf652fc97febcea4214953517a50473ba5a7fd0bb5c9b33589cbe94fa671e7"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json"

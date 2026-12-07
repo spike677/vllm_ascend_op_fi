@@ -73,7 +73,8 @@ class BackendCalls:
         with _disable_current_modes():
             count=metadata.num_actual_tokens
             require(type(count) is int and count==notice['token_count'],'KV_BACKEND_ACTUAL_TOKENS')
-            slots=metadata.slot_mapping[:count].detach().cpu().tolist()
+            actual_slots=metadata.slot_mapping[:count]
+            slots=actual_slots.detach().cpu().tolist()
             table=metadata.block_tables.detach().cpu().tolist()
             lengths=metadata.seq_lens.detach().cpu().tolist()
             require(len(table)==len(lengths)==1,'KV_BACKEND_SINGLE_REQUEST_METADATA')
@@ -91,7 +92,13 @@ class BackendCalls:
             slots=slots,expected=expected)
         self.order.append(id(frame));o.active_boundaries.append(call)
         o.append(dict(kind='kv_backend_begin',frame=o.local.frame,call=call,site=site,boundary=kind,
+            rows=request_rows(o.runner),
+            geometry={n:getattr(obj,n,None) for n in ('num_heads','num_kv_heads','head_size','scale')},
+            metadata={n:copy.deepcopy(getattr(metadata,n,None)) for n in ('num_actual_tokens','actual_seq_lengths_q','seq_lens_list','causal')},
+            mask=o.values(getattr(metadata,'attn_mask',None)),
             mapping=mapping,notice=notice,caches=[o.values(t) for t in (key_cache,value_cache)],
+            slot_tensor=o.values(actual_slots),block_table_tensor=o.values(metadata.block_tables),
+            slot_values=slots,block_table_values=table,sequence_lengths=lengths,
             inputs={n:o.values(values.get(n)) for n in ('query','key','value','output')},
             expected_writer_sha256=None if expected is None else [digest(t) for t in expected]))
 

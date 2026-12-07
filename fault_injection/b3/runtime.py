@@ -133,6 +133,7 @@ class Runtime:
         self.collective_contracts = None
         self.attention_contracts = None
         self.alias_contracts = None
+        self.kv_backend_contracts = None
         self.sampling_contracts = None
         self.vision_contracts = None
         self.rope_contracts = None
@@ -360,6 +361,8 @@ class Runtime:
             self.attention_contracts = AttentionContracts(self)
             from .attention_alias_contracts import AliasContracts
             self.alias_contracts = AliasContracts(self)
+            from .kv_backend_contracts import KVBackendContracts
+            self.kv_backend_contracts = KVBackendContracts(self)
         self.configure_seconds = time.monotonic() - started
 
     def _install_dispatchers(self):
@@ -459,6 +462,7 @@ class Runtime:
                         (self.collective_contracts.scope(scheduler) if self.collective_contracts is not None else contextlib.nullcontext()), \
                         (self.attention_contracts.scope(scheduler) if self.attention_contracts is not None else contextlib.nullcontext()), \
                         (self.alias_contracts.scope(scheduler) if self.alias_contracts is not None else contextlib.nullcontext()), \
+                        (self.kv_backend_contracts.scope(scheduler) if self.kv_backend_contracts is not None else contextlib.nullcontext()), \
                         (Consumption(self) if self.owner is not None else contextlib.nullcontext()):
                     value = original(scheduler, *args, **kwargs)
                 from .prepared_runtime import end_frame
