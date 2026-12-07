@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T10:16:28.328996+08:00",
+  "updated_at": "2026-12-07T10:27:15.334046+08:00",
   "windows": {
     "s01": {
       "window": "s01",
@@ -121,31 +121,32 @@
     },
     "q03": {
       "window": "q03",
-      "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-07T02:17:09.648563+00:00",
+      "phase": "READY",
+      "heartbeat": "2026-12-07T02:27:53.538009+00:00",
       "current": {
-        "phase": null,
-        "item": null,
+        "phase": "RUNNING",
+        "item": "matmul.accumulation_range",
         "question": null,
-        "step": null,
-        "active": null,
+        "step": "visual-request",
+        "active": true,
         "reason": null
       },
-      "completed": [],
+      "completed": [
+        "quant.requant_path",
+        "quant.rounding_bias"
+      ],
       "failed": {},
-      "elapsed_seconds": 22.362367630004883,
+      "elapsed_seconds": 669.3755559921265,
       "readonly_proven": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null,
-      "tail": [
-        "INFO 12-07 02:16:57 [__init__.py:52] Available plugins for group vllm.platform_plugins:",
-        "INFO 12-07 02:16:57 [__init__.py:54] - ascend -> vllm_ascend:register",
-        "INFO 12-07 02:16:57 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
-        "INFO 12-07 02:16:57 [__init__.py:237] Platform plugin ascend is activated",
-        "INFO 12-07 02:16:57 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
-      ],
-      "stage_requests": {}
+      "tail": [],
+      "stage_requests": {
+        "baseline": 16,
+        "fault": 5,
+        "restored": 0
+      }
     }
   },
   "sealed_reviews": {

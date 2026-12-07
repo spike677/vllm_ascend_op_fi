@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T10:16:28.328996+08:00",
+  "updated_at": "2026-12-07T10:27:15.334046+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -14,31 +14,32 @@
     "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
     "live": {
       "window": "q03",
-      "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-07T02:17:09.648563+00:00",
+      "phase": "READY",
+      "heartbeat": "2026-12-07T02:27:53.538009+00:00",
       "current": {
-        "phase": null,
-        "item": null,
+        "phase": "RUNNING",
+        "item": "matmul.accumulation_range",
         "question": null,
-        "step": null,
-        "active": null,
+        "step": "visual-request",
+        "active": true,
         "reason": null
       },
-      "completed": [],
+      "completed": [
+        "quant.requant_path",
+        "quant.rounding_bias"
+      ],
       "failed": {},
-      "elapsed_seconds": 22.362367630004883,
+      "elapsed_seconds": 669.3755559921265,
       "readonly_proven": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null,
-      "tail": [
-        "INFO 12-07 02:16:57 [__init__.py:52] Available plugins for group vllm.platform_plugins:",
-        "INFO 12-07 02:16:57 [__init__.py:54] - ascend -> vllm_ascend:register",
-        "INFO 12-07 02:16:57 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
-        "INFO 12-07 02:16:57 [__init__.py:237] Platform plugin ascend is activated",
-        "INFO 12-07 02:16:57 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
-      ],
-      "stage_requests": {}
+      "tail": [],
+      "stage_requests": {
+        "baseline": 16,
+        "fault": 5,
+        "restored": 0
+      }
     }
   },
   "tasks": [
@@ -294,6 +295,48 @@
       "model_loaded": false,
       "npu_verified": false,
       "yellow_image_equivalence": false
+    },
+    {
+      "id": "M1",
+      "name": "逐能力四态准入",
+      "status": "PLAN_AWAITING_OWNER_CONFIRMATION",
+      "evidence": "multi-image-plan-20261207.md",
+      "registered": false
+    },
+    {
+      "id": "M2",
+      "name": "inject命中与消费门槛",
+      "status": "PLAN_AWAITING_OWNER_CONFIRMATION",
+      "evidence": "multi-image-plan-20261207.md",
+      "registered": false
+    },
+    {
+      "id": "M3",
+      "name": "list/show环境状态",
+      "status": "PLAN_AWAITING_OWNER_CONFIRMATION",
+      "evidence": "multi-image-plan-20261207.md",
+      "registered": false
+    },
+    {
+      "id": "M4",
+      "name": "0.30实际入口适配",
+      "status": "PLAN_AWAITING_OWNER_CONFIRMATION",
+      "evidence": "multi-image-plan-20261207.md",
+      "registered": false
+    },
+    {
+      "id": "M5",
+      "name": "Native环境组合包",
+      "status": "PLAN_AWAITING_OWNER_CONFIRMATION",
+      "evidence": "multi-image-plan-20261207.md",
+      "registered": false
+    },
+    {
+      "id": "M6",
+      "name": "环境预检与说明",
+      "status": "PLAN_AWAITING_OWNER_CONFIRMATION",
+      "evidence": "multi-image-plan-20261207.md",
+      "registered": false
     }
   ],
   "closed_windows": [
@@ -2373,31 +2416,32 @@
     },
     "q03": {
       "window": "q03",
-      "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-07T02:17:09.648563+00:00",
+      "phase": "READY",
+      "heartbeat": "2026-12-07T02:27:53.538009+00:00",
       "current": {
-        "phase": null,
-        "item": null,
+        "phase": "RUNNING",
+        "item": "matmul.accumulation_range",
         "question": null,
-        "step": null,
-        "active": null,
+        "step": "visual-request",
+        "active": true,
         "reason": null
       },
-      "completed": [],
+      "completed": [
+        "quant.requant_path",
+        "quant.rounding_bias"
+      ],
       "failed": {},
-      "elapsed_seconds": 22.362367630004883,
+      "elapsed_seconds": 669.3755559921265,
       "readonly_proven": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null,
-      "tail": [
-        "INFO 12-07 02:16:57 [__init__.py:52] Available plugins for group vllm.platform_plugins:",
-        "INFO 12-07 02:16:57 [__init__.py:54] - ascend -> vllm_ascend:register",
-        "INFO 12-07 02:16:57 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
-        "INFO 12-07 02:16:57 [__init__.py:237] Platform plugin ascend is activated",
-        "INFO 12-07 02:16:57 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
-      ],
-      "stage_requests": {}
+      "tail": [],
+      "stage_requests": {
+        "baseline": 16,
+        "fault": 5,
+        "restored": 0
+      }
     }
   },
   "v11_reviews": {
@@ -3071,5 +3115,16 @@
     "rc1_frozen_unchanged": true,
     "tag_created": false,
     "latest_changed": false
+  },
+  "v11_cross_output_review": {
+    "completed_windows": [
+      "q01",
+      "q02"
+    ],
+    "full_output_equal": 29,
+    "different": [
+      "attention.alias_write_loss"
+    ],
+    "qualification_granted": false
   }
 }

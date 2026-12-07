@@ -1,0 +1,243 @@
+{
+  "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-a2-20261206/q01-cross-output-review.json",
+  "sha256": "6ede4abf7df81fe4f089f7018f300465bb382da3b1146021f39ad5557a0466d8",
+  "result": {
+    "status": "BITWISE_OUTPUT_EQUIVALENCE_PASSED",
+    "window": "q01",
+    "c23_source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+    "v11_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+    "records": [
+      {
+        "name": "lm_head.accumulation_precision",
+        "reference_window": "a14",
+        "profile": "text",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "kv.bitflip_exponent",
+        "reference_window": "a14",
+        "profile": "text",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "kv.nan",
+        "reference_window": "a14",
+        "profile": "text",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "kv.misdirect.in_block",
+        "reference_window": "a14",
+        "profile": "text",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "comm.allreduce_quant.entry",
+        "reference_window": "a14",
+        "profile": "communication",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "attention.destination_misdirect",
+        "reference_window": "a14",
+        "profile": "text",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "weight.scale_corruption",
+        "reference_window": "a14",
+        "profile": "text",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "quant.batch_scale_crowding",
+        "reference_window": "a14",
+        "profile": "b8",
+        "request_sets_per_stage": 2,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "kv.key_quant.int4.token_post",
+        "reference_window": "a14",
+        "profile": "text",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "quant.saturation",
+        "reference_window": "a14",
+        "profile": "text",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "vision.operand_quant",
+        "reference_window": "a14",
+        "profile": "vision",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      },
+      {
+        "name": "kv.key_quant.fp8_coarse.token_pre",
+        "reference_window": "a14",
+        "profile": "text",
+        "request_sets_per_stage": 16,
+        "stages": [
+          "baseline",
+          "fault",
+          "restored"
+        ],
+        "full_logits_bitwise_equal": true,
+        "answers_equal": true,
+        "request_parameters_equal": true,
+        "target_names_equal": true,
+        "recipe_equal": true,
+        "functional_passed": true,
+        "qualification_granted": false
+      }
+    ],
+    "failed_item_output_comparisons": [],
+    "normalized_launch_fields": [
+      "container_name",
+      "control_port",
+      "candidate_mount_source",
+      "evidence_mount_source"
+    ],
+    "output_normalization_used": false,
+    "review_sha256": "36574b8dd672155b37a2ce45f07b0868997fd65501872f66b9e0df08d0ece8e1",
+    "original_manifest_sha256": "85b2eb611ba66d5284d638395d7639473f597449c2eee0fd232f4e958b8849d5",
+    "reference_manifests": {
+      "a14": "cd52751d2ebd2acf9017a0210b4a482ec8bb89f2fbbf32b4522189cc036965cb",
+      "a20": "1f79b77eaaca88eb0ce5d6b5891f3a9f81b7575038e7cc0d1f6483f6fb93e433"
+    },
+    "qualification_granted": false
+  }
+}

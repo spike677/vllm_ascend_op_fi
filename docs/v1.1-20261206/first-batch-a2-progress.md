@@ -1,6 +1,6 @@
 # V01–V04 A2 进度
 
-更新时间：2026-12-07T02:16:04.238434+00:00
+更新时间：2026-12-07T02:27:14.993003+00:00
 
 候选源码清单：`28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4`。CPU及独立无设备安装各235项通过。下表只把已经独立审查、封存并下载校验的结果列为完成；运行中的计数另列。全部为开发证据，正式登记0。
 
@@ -9,12 +9,16 @@
 |s01|Qwen只读与67配方对象对照|READONLY_SEALED_REVIEW_PASSED|双rank各67配方对象一致|无|`cb6123d29ed8a9ac0df46a1e5e1fa3f093e09287c54691d09a5623fc10a3f51f`|
 |q01|Qwen第1组（12项）|V11_DEVELOPMENT_WINDOW_REVIEW_PASSED|12|无|`7ad7b60e17dd9ef9a6a2cf249029f69b22aee47672d735921bde136ce5bc0dd5`|
 |q02|Qwen第2组（18项）|V11_DEVELOPMENT_WINDOW_REVIEW_PASSED|18|无|`a54404cb95451dd00672145901b7e40db89fe506907adbc854ad2d10a7107e26`|
-|q03|Qwen第3组（18项）|PREPARED|未审查|—|—|
+|q03|Qwen第3组（18项）|READY|运行中已完成2项，未封存|—|—|
 |q04|Qwen第4组（17项）|PREPARED|未审查|—|—|
 |s02|V2-Lite只读普查|POSTPONED_BY_OWNER|已准备，按新顺序暂缓|—|—|
 |v01|V2-Lite第18/22/39行|POSTPONED_BY_OWNER|已准备，按新顺序暂缓|—|—|
 
 Qwen已封存功能通过：30/65；已封存失败：0。未运行或未独立审查的项不能计入。
+
+另行跨版本原件对照：29项基线/故障/恢复完整输出逐位一致；不同项：attention.alias_write_loss。功能回归通过不自动等于逐位对照通过。
+
+alias的差异见 q02-alias-cross-output-note.json：16组故障输出中14组不同，基线和恢复一致；其原始empty缓冲区内容依赖分配历史是源码支持的推断，未将其标为实测根因，也未豁免逐位比较。
 
 c22→c23的65项完整输出对照已经全部一致，64项功能通过；第39行视觉QMM路径仍被拒绝，修复待负责人决定。v1.1的相同视觉路径不得据此豁免，仍保留实际结果。无标签、无LATEST切换。
 

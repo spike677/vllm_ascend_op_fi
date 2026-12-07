@@ -7,6 +7,8 @@
 1. `public030/stack-entry-review.md` 的 AST 报告只证明 `AscendRMSNorm.forward_oot` 函数体中移除了直接 `torch_npu.npu_add_rms_norm` 调用，不能仅据此断言整条 norm 路径不再执行该算子。M4需要沿辅助函数、实际绑定和运行分支追踪到消费点；sampling等签名相同也不足以直接判定语义兼容。M1使用自动化的逐能力契约，不采用“文件SHA不同即整体拒绝”，也不采用“签名一样即整体放行”。
 2. `experiments/v11_20261206/native030_build.py` 已同时编译 `libdcat_postwrite.so` 和 `libb3_hccl_quant.so`；`native030/build.json` 已记录无设备检查。M5补的是可复用构建入口、环境组合清单、依赖/ABI及包校验，保留已有工具，不重新声称首次实现HCCL构建。
 
+进一步核对固定0.30原文：`vllm_ascend/ops/layernorm.py`（SHA256 `1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6`）的 `AscendRMSNorm.forward_oot` 在有residual时改为调用 `torch.ops._C_ascend.npu_add_rms_norm_bias`，没有residual时仍调用 `torch_npu.npu_rms_norm`。这不是“norm计算消失”。不同故障依赖不同位置，不能把输出hook与指定底层算子拦截一并判为失效；M4应逐能力核对新算子及其消费边界。
+
 ## M1及M2边界
 
 - `validated`：当前组合和能力有可验证的实测记录；不自动授予L3。`available_unvalidated`：该能力的静态/运行结构契约完整通过，当前组合尚未实测；方案建议默认允许受M2约束的开启。`unavailable`：明确违反契约，给具体原因。`unknown`：必要信息无法取得、动态分支未覆盖或绑定来源不明；拒绝开启并列缺件。
@@ -39,6 +41,8 @@
 - [官方release列表](https://github.com/vllm-project/vllm-ascend/releases)
 
 当前没有已核实“现有驱动＋当前Qwen3.8量化制品＋第二官方镜像”的完整组合。M2先在已验证0.26环境做因果负例和回归；跨镜像实测由.87/0.30承担，蓝区新镜像候选补齐兼容证据、digest、磁盘及无设备预检后再安排。没有拉取镜像、升级驱动或启动额外窗口。若之后验证候选可用，逐项输出61个Python公开名四态及4个Native依赖名状态，不预填通过。
+
+模型架构补查：124实际只读config的 `architectures=[Qwen3_5ForConditionalGeneration]`、`model_type=qwen3_5`，text_config为64层、hidden_size5120。官方 [vLLM0.23注册表](https://github.com/vllm-project/vllm/blob/v0.23.0/vllm/model_executor/models/registry.py) 已有这个架构；[vLLM0.13注册表](https://github.com/vllm-project/vllm/blob/v0.13.0/vllm/model_executor/models/registry.py) 无此项。因而不能仅凭目录叫Qwen3.8就排除0.23，也不能因0.13的驱动建议吻合就选它。0.23仍须核对量化制品/Ascend实现及完整驱动配套，当前尚未上卡。
 
 ## .87一次性输入和验收输出
 

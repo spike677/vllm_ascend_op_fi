@@ -1,0 +1,39 @@
+{
+  "status": "FUNCTIONAL_PASSED_BITWISE_FAULT_OUTPUT_NOT_EQUAL",
+  "name": "attention.alias_write_loss",
+  "stage_difference_counts": {
+    "fault": 14
+  },
+  "all_other_17_items_bitwise_equal": true,
+  "baseline_and_restored_equal": true,
+  "source_files": [
+    {
+      "path": "fault_injection/b3/alias.py",
+      "c23_sha256": "625063c6fd172896a257a4b833c9753d1cf9ac5a5547b3dc6a28719250ae3014",
+      "v11_sha256": "625063c6fd172896a257a4b833c9753d1cf9ac5a5547b3dc6a28719250ae3014",
+      "byte_equal": true
+    },
+    {
+      "path": "fault_injection/b3/attention.py",
+      "c23_sha256": "8878ca4d9021935d8a733445519e56e1bf9f1db22ec800a758a24aed21ca43e2",
+      "v11_sha256": "62b0015c3e8ece5a4d620aa8fb97d422ced09f52291b9563627c67406b6b9125",
+      "byte_equal": false
+    },
+    {
+      "path": "fault_injection/b3/catalogue.py",
+      "c23_sha256": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+      "v11_sha256": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+      "byte_equal": true
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "c23_sha256": "d911956656196deb878b2317a5bd453d4842743e159a4437eb64178b65983aa9",
+      "v11_sha256": "cba49b05808ac42885917445e3b3f26b1e66133854fc30b1311a4065441a8b49",
+      "byte_equal": false
+    }
+  ],
+  "cause_inference": "The handler intentionally redirects the real writer to a private clone and returns the original aten::empty base without writing it. Fault output can depend on allocation history. No per-call original-base bytes were recorded in this daily mode, so allocation-history causality is not claimed as measured.",
+  "strict_bitwise_equivalence": false,
+  "product_changed": false,
+  "qualification_granted": false
+}
