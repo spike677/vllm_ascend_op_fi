@@ -63,6 +63,14 @@ def runtimes(size):
         store = ready_store(worker, size)
         result.append(Runtime(worker, group=Group(tuple(range(size)), rank), exchange=round_.exchange,
                               contract_store=store))
+        # This test isolates admission policy with synthetic contract records.
+        # Live callable references are still mandatory; module-contract tests
+        # separately exercise their creation from real CPU model execution.
+        from fault_injection.b3.module_contracts import function_identity
+        monitor=result[-1].module_contracts
+        for site,module in result[-1].target_cache[NAME]:
+            refs,sources=function_identity(module)
+            monitor.bound_refs.extend(refs);monitor.bound_sources[site]=sources
     return result
 
 

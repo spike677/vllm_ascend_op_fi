@@ -25,6 +25,23 @@ class ContractControl(VerifiedControl):
         return values
 
     async def command(self, action, payload=None):
+        if action in ('module_contract_bind','quant_contract_bind'):
+            started=time.monotonic()
+            if payload not in (None,{}):return self.refused('MODULE_BINDING_NO_EXTERNAL_PROOFS',started)
+            async with self.gate.control():
+                if self.active is not None or self.gate.quarantined or self.owned_pause:
+                    return self.refused('MODULE_BINDING_REQUIRES_IDLE_HOST',started)
+                try:
+                    await self.bootstrap()
+                    clean_audit(await self.bounded_rpc('audit',{}),self.members)
+                    rows=await self.bounded_rpc(action,{})
+                    by_rank(rows,self.members)
+                    self.catalogue=None
+                    await self.bootstrap()
+                    return dict(exit_code=0,ranks=rows,service_healthy=True,qualification_granted=False,
+                        elapsed_seconds=time.monotonic()-started)
+                except Exception as error:
+                    return self.refused(str(error),started)
         if action != 'foundation_check':
             return await super().command(action, payload)
         started = time.monotonic()

@@ -1,0 +1,32 @@
+{
+  "status": "PASSED_ITEM_ONLY_NOT_GROUP",
+  "name": "activation.swiglu_precision",
+  "source_manifest_sha256": "ee354a1b57ecdc9c28e1d6461b544cba12f59ec5cfd1a17d8d3b4fac5b879794",
+  "cases": 16,
+  "raw_full_logits_equal_c22": true,
+  "restored_equal_baseline": true,
+  "audit_zero": true,
+  "capture": [
+    {
+      "rank": 0,
+      "sites": 321,
+      "frames": 8,
+      "report_sha256": "2b57c509e175308844d73c84be15f784cf89e5b358df7ecf52a7f42b4ded6562",
+      "observed_schemas": [
+        "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+        "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+      ]
+    },
+    {
+      "rank": 1,
+      "sites": 321,
+      "frames": 8,
+      "report_sha256": "f26382efc14fc702710e0b7db082bee08c19c188ad7d5d0f5543f5e056934ed5",
+      "observed_schemas": [
+        "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+        "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+      ]
+    }
+  ],
+  "group_incomplete": true
+}

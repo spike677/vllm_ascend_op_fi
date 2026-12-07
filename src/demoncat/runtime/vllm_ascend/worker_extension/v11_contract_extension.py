@@ -5,6 +5,63 @@ from .b3_extension import B3Extension
 
 class V11ContractExtension(B3Extension):
     def demoncat_b3(self, action, payload=None):
+        if action in ('quant_contract_start','quant_contract_stop','quant_contract_bind','quant_contract_page'):
+            runtime=self._b3_runtime()
+            try:
+                if action=='quant_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('QUANT_CAPTURE_PHASE_ONLY')
+                    value=runtime.quant_contracts.begin(payload['phase'])
+                elif action=='quant_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('QUANT_CAPTURE_PAGE_INDEX_ONLY')
+                    value=runtime.quant_contracts.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('QUANT_BINDING_NO_EXTERNAL_PROOFS')
+                    if action=='quant_contract_stop':
+                        runtime.quant_contracts.stop()
+                        value=runtime.quant_contracts.summary()
+                        from fault_injection.b3.quant_contracts import review
+                        from fault_injection.b3.environment import fingerprint
+                        try:
+                            proof=review(runtime.quant_contracts.last_report)
+                            value['review']=dict(status='OBSERVED',sha256=fingerprint(proof),
+                                pairs=len(proof['pairs']),C06_observed=False)
+                        except ValueError as error:
+                            value['review']=dict(status='UNKNOWN',reason=str(error))
+                    else:
+                        from fault_injection.b3.quant_contracts import bind
+                        value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
+        if action in ('module_contract_start','module_contract_stop','module_contract_bind','module_contract_page'):
+            runtime=self._b3_runtime()
+            try:
+                if action=='module_contract_start':
+                    if runtime.quant_contracts.observer is not None:raise ValueError('MODULE_OTHER_OBSERVER_ACTIVE')
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('MODULE_CAPTURE_PHASE_ONLY')
+                    value=runtime.module_contracts.begin(payload['phase'])
+                elif action=='module_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('MODULE_CAPTURE_PAGE_INDEX_ONLY')
+                    value=runtime.module_contracts.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('MODULE_BINDING_NO_EXTERNAL_PROOFS')
+                    if action=='module_contract_stop':
+                        runtime.module_contracts.stop()
+                        value=runtime.module_contracts.summary()
+                        from fault_injection.b3.module_contracts import review
+                        from fault_injection.b3.environment import fingerprint
+                        try:
+                            proof=review(runtime.module_contracts.last_report)
+                            value['review']=dict(status='OBSERVED',sha256=fingerprint(proof),
+                                sites=len(proof['sites']),schemas=proof['observed_schemas'])
+                        except ValueError as error:
+                            value['review']=dict(status='UNKNOWN',reason=str(error))
+                    else:
+                        from fault_injection.b3.module_contracts import bind
+                        value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('foundation_report', 'foundation_idle_clean', 'foundation_finalize'):
             runtime = self._b3_runtime()
             try:

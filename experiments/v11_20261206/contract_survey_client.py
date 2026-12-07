@@ -36,7 +36,9 @@ def collect(base,output,members,request_file=None):
         report=call(base,'/v11/contracts');save('survey.json',report)
         if report.get('status')!='READONLY_COMPLETE' or report.get('members')!=members:
             raise ValueError('READONLY_GROUP_REPORT_INCOMPLETE')
-        state.update(bound_contracts=report['bound_contracts'],name_states=report['name_states'])
+        state.update(report_scope='readonly_observation_coverage',name_states=report['name_states'],
+                     live_binding_not_attempted=True,
+                     observation_coverage=dict(actual_forward_observed=False,per_rank={}))
         if request_file:
             params=json.loads(pathlib.Path(request_file).read_bytes());save('request.json',params)
             if params.get('stream') or params.get('max_tokens') not in (1,4,8):
@@ -53,11 +55,17 @@ def collect(base,output,members,request_file=None):
             if sorted(r['rank'] for r in stop['ranks'])!=sorted(members) or not all(r['complete'] for r in stop['ranks']):
                 raise ValueError('READONLY_CAPTURE_INCOMPLETE')
             totals={r['rank']:r['total_events'] for r in stop['ranks']}
+            coverage={rank:dict(modules=set(),schemas=set(),frames=set()) for rank in members}
             for cursor in range(0,max(totals.values()),128):
                 page=call(base,'/v11/contracts/capture/page',dict(rank_cursors={str(r):min(cursor,n) for r,n in totals.items()},limit=128))
                 for rank in page['ranks']:
                     if fingerprint({k:v for k,v in rank.items() if k!='sha256'})!=rank['sha256']:
                         raise ValueError('READONLY_CAPTURE_PAGE_SHA')
+                    seen=coverage[rank['rank']]
+                    for event in rank['events']:
+                        if event['kind']=='module_output':seen['modules'].add(event['site'])
+                        elif event['kind']=='operator':seen['schemas'].add(event['schema'])
+                        elif event['kind']=='frame_begin':seen['frames'].add(event['frame'])
                 save('capture-page-%06d.json'%cursor,page)
             restored=call(base,'/v1/completions',params);save('restored.json',restored)
             after=call(base,'/v11/contracts');save('survey-after.json',after)
@@ -66,6 +74,10 @@ def collect(base,output,members,request_file=None):
             if any(a['model_capabilities']!=b['model_capabilities'] for a,b in zip(report['ranks'],after['ranks'])):
                 raise ValueError('READONLY_METHOD_OR_MODEL_CHANGED')
             state.update(capture_events=totals,method_identity_restored=True,completion_exact=True)
+            state['observation_coverage']=dict(actual_forward_observed=True,
+                per_rank={str(rank):dict(module_sites=len(v['modules']),operator_schemas=len(v['schemas']),
+                    execution_frames=len(v['frames'])) for rank,v in coverage.items()},
+                contract_assessment='Use offline assessor with the recorded A2 reference; no live binding grant')
         state['status']='READONLY_COMPLETE'
     except Exception as error:
         state.update(status='FAILED',error=type(error).__name__+':'+str(error))

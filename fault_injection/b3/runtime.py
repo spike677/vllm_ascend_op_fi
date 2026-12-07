@@ -126,6 +126,8 @@ class Runtime:
         require(mode in ('daily', 'acceptance'), 'B3_MODE_INVALID')
         self.mode = mode
         self.contract_store = contract_store
+        self.module_contracts = None
+        self.quant_contracts = None
         self.boot_id = contract_store.boot_id if contract_store is not None else uuid.uuid4().hex
         self.exchange = exchange
         if exchange is None:
@@ -329,6 +331,11 @@ class Runtime:
         from .opaque_consumers import install as install_opaque_consumers
         if self.opaque_probe_error is None:install_opaque_consumers(self)
         self._pin_control_boundaries()
+        if contract_store is not None:
+            from .module_contracts import ModuleContracts
+            self.module_contracts = ModuleContracts(self)
+            from .quant_contracts import QuantContracts
+            self.quant_contracts = QuantContracts(self)
         self.configure_seconds = time.monotonic() - started
 
     def _install_dispatchers(self):
@@ -418,7 +425,9 @@ class Runtime:
                     counts=self.counts,skipped=getattr(self,'skipped_batch_frames',0))
             self.in_step = True
             try:
-                with Consumption(self) if self.owner is not None else contextlib.nullcontext():
+                with (self.module_contracts.scope(scheduler) if self.module_contracts is not None else contextlib.nullcontext()), \
+                        (self.quant_contracts.scope(scheduler) if self.quant_contracts is not None else contextlib.nullcontext()), \
+                        (Consumption(self) if self.owner is not None else contextlib.nullcontext()):
                     value = original(scheduler, *args, **kwargs)
                 from .prepared_runtime import end_frame
                 end_frame(self)

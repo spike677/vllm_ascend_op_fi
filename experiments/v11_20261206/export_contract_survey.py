@@ -44,6 +44,10 @@ def export(output, definitions):
     (output/'collect.py').write_bytes(source.read_bytes())
     source=ROOT/'experiments/v11_20261206/prepare_contract_launch.py'
     (output/'prepare-launch.py').write_bytes(source.read_bytes())
+    source=ROOT/'experiments/v11_20261206/readonly_launch_identity.py'
+    (output/source.name).write_bytes(source.read_bytes())
+    source=ROOT/'docs/v1.1-20261206/entry-audit-20261207/kit-a5-launch-notes.md'
+    (output/'README.md').write_bytes(source.read_bytes())
     (output/'check.py').write_text('''import hashlib, importlib, json, pathlib, sys
 root=pathlib.Path(__file__).resolve().parent
 manifest=json.loads((root/'manifest.json').read_bytes())

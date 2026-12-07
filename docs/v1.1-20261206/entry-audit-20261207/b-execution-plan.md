@@ -1,0 +1,31 @@
+# B 批执行记录
+
+依据负责人附件 `165f8862-6bdf-41ae-8a41-3f160c90e6d9`，2026-12-07 开始。A 检查点为 `50067f04`；本批继续在 `codex/blue-v11-contracts-20261207` 开发，rc1、标签和 LATEST 不变。
+
+顺序：C01/C02 → C04–C07 → C32–C35 → C08/C09 → C10 → C13–C15 → C22 → C24。以上18项加条件契约 C03 共19项；C03只有真实消费者需要时处理。每组 CPU 和无设备检查通过后，A2 TP2执行基线、实际注入、命中和消费、标准clean、完整恢复和双rank审计，再对照受影响名字的 c22 原件。空clean不计故障恢复。
+
+第一组实现：共享模块返回及完整schema的消费者关联；模块输出到复制/alias的边只延续关联，不算数值读取。A2既有ca05原件显示 norm/SwiGLU 的消费者为 npu_dynamic_quant，MLP/attention 经过 maybe_chunk_residual 后进入 npu_add_rms_norm_bias。此历史观察用于准备测试规则，不授予新部署绑定。新增绑定必须来自当前进程实际执行、全部目标和全rank一致的证据，不能通过外部PASS或用户地址输入生成。
+
+|组|状态|A2要求|
+|---|---|---|
+|C01/C02|ca18双rank 13/13独立复审通过|第3、7、18、23、30行及7项通用激活，完整fault/off logits与c22逐位比较|
+|C04–C07|ca19上卡中；C06当前分支未走到|量化入口、真实DQ/QMM、Prepared链和恢复|
+|C32–C35|待前组通过|真实权重/词表分片、消费及字节恢复；C33按实际N-rank分片|
+|C08/C09|待前组通过|LM-head和采样数值消费|
+|C10|待前组通过|真实视觉Conv3d参数与消费，视觉实例故障与恢复|
+|C13–C15|待前组通过|融合QKV RoPE、MLA预处理内Q/K rotary及pre-RoPE参考重算；按实际分支取证|
+|C22|待前组通过|随机采样真实division消费，独立q与业务RNG不变|
+|C24|待前组通过|实际TP通信组，N-rank CPU、A2 TP2消费和恢复|
+|C03|按实际数据流决定|不透明GDN仅在实际依赖时处理|
+
+实机已观察到绑定6/38、可开启13/65（13 available_unvalidated，52 unknown），ca18的13项故障回归和独立复审均已通过。live绑定仅属于其进程，关闭窗口后新进程必须重新建立；不把实现或CPU通过写成实机通过。每组更新implementation-state.json及本表，先回报第一组。失败保留原件和最初原因，标准clean及审计证明完整后才能继续；共享恢复问题停止窗口。TP4/8只做CPU，不声明NPU验证。故障数学、配方参数、第39行和Native20/26/41不改。
+
+2026-12-07 首轮说明：ca16 在基线消费审查中拒绝，没有开启故障。`maybe_chunk_residual` 的 `x` 只参与形状判断，返回的是另一份 residual；原规则误写成 x 的 alias。ca17 改为元数据角色，必须继续找到真实数值读取。双 rank 各321个目标的原件回放通过，但不计新包实测通过；ca17 已通过本地403项（另3项转镜像）、镜像无设备406/406，正在 ca17-module-w13 重测。详细原件与源码依据见 ca16-observation-rule-review.json。
+
+下一组准备边界：C04 观测真实 scheme.apply 的 layer、输入类型、bias及其原始返回；C05 保存完整 DQ/QMM schema、实际 options（不使用 schema 的默认值冒充本次参数），按同 site/frame/request 关联量化值和逐 token scale；C07 从实际 QMM 返回追踪到 C02 数值读取。第39行不改，Native20仍需后续C26–C28，不会仅凭量化绑定开放。
+
+C06 的 Prepared 分支需要真实 prepare producer、对应 Prepared 对象和一次性 apply/QMM 消费。0.26 普通浮点路径不产生这项现场证据；即使 CPU 模拟通过也不将 C06 标成 A2 已绑定。非 Prepared 路径按明确分支选择不依赖 C06，0.30 的 Prepared 现场结果另行报告。当前321个模块返回的首次数值读取均是已审 DQ 或融合残差 RMSNorm，不需要用不透明 GDN 作为读取证明，C03 保持未绑定。
+
+ca17：SwiGLU 的16条基线/故障/恢复原件独立复核通过（ca17-swiglu-item-review.json），不代表本组通过。MLP项故障时父模块返回被置零，未注入的子模块down_proj旧返回被丢弃；全目录观测错误要求旧返回也有数值消费，导致拒绝。标准clean成功，双rank每个真实MLP目标applied=consumed=12、failed=0。ca18将故障观测范围从全目录改为当前配方的全部实际目标，基线绑定仍查全目录；CPU加入嵌套父/子返回及错误范围负例。ca18重新跑13项。新加入的quant_contract_join.py只是下一组的纯元数据检查器（3项CPU用例），尚未接入运行时、不会解锁量化名字。
+
+2026-12-07 20:40：ca18-module-w14 完成13/13，各16条原始基线/故障/恢复与c22逐位一致，真实消费、标准clean、双rank审计通过，窗口关闭。独立复审见 ca18-module-independent-review.json，实际总耗时2378.17秒。ca19-quant-w15 已启动，预计新增C04/C05/C07及8个量化名字，必须以实际结果为准；C06保持未知。

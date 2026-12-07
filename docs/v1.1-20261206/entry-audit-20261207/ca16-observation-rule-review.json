@@ -1,0 +1,21 @@
+{
+  "status": "FAILED_BEFORE_ENABLE_CORRECTED_FOR_CA17",
+  "window": "ca16-module-w12",
+  "fault_enabled": false,
+  "both_rank_reason": "ALIAS_STORAGE_CHANGED",
+  "implementation_source": "vllm_ascend/ops/register_custom_ops.py:_maybe_chunk_residual_impl:22-36",
+  "source_sha256": "ab93899f54889999cd767b0db01334ad46f20e29fca0d96ce0fee31538fe2a52",
+  "finding": "x is shape-only metadata; return is residual or its padding/chunk, not alias of x. Actual x1 read is npu_add_rms_norm_bias.",
+  "correction": "Full-schema rule for x changed from alias to metadata, never counts as numeric consumption.",
+  "raw_replay": {
+    "ranks": [
+      0,
+      1
+    ],
+    "sites_per_rank": 321,
+    "status": "OBSERVED",
+    "qualification_granted": false
+  },
+  "archive_sha256": "70805aa79ef116ac4e4e5db025cf5281b0c01b8bfea96100c9a8e64dd9ab4014",
+  "next_live_window": "ca17-module-w13"
+}

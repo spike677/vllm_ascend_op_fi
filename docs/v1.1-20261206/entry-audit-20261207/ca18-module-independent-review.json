@@ -1,0 +1,639 @@
+{
+  "status": "PASSED",
+  "source_manifest_sha256": "fd23c3ed780181a9dafabaf2e320678a3e4d047ed2d438e119560456043443bc",
+  "raw_manifest_sha256": "830a513c526e2ca1951d51760d708da660ac188327985a3f04d4fff37d881d10",
+  "bindings": "6/38",
+  "open_names": "13/65",
+  "name_states": {
+    "unavailable": 0,
+    "unknown": 52,
+    "available_unvalidated": 13,
+    "validated": 0
+  },
+  "results": {
+    "activation.swiglu_precision": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 64,
+          "applied": 5952,
+          "consumed": 5952,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 64,
+          "applied": 5952,
+          "consumed": 5952,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 3.8354375660419464,
+      "clean_seconds": 0.32277070730924606
+    },
+    "mlp.contribution_loss": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 64,
+          "applied": 6144,
+          "consumed": 6144,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 64,
+          "applied": 6144,
+          "consumed": 6144,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 3.6126667032949626,
+      "clean_seconds": 0.3208492202684283
+    },
+    "norm.output_gain": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 3.719151792116463,
+      "clean_seconds": 0.32929660100489855
+    },
+    "projection.nonfinite": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 96,
+          "consumed": 96,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 96,
+          "consumed": 96,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 3.5251641487702727,
+      "clean_seconds": 0.31656076665967703
+    },
+    "norm.variance_over": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 3.7482917979359627,
+      "clean_seconds": 0.32784367399290204
+    },
+    "norm.variance_under": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 128,
+          "applied": 12288,
+          "consumed": 12288,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 3.7189485616981983,
+      "clean_seconds": 0.32985443715006113
+    },
+    "activation.bitflip_sign": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 23808,
+          "consumed": 23808,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 23808,
+          "consumed": 23808,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 4.334034071303904,
+      "clean_seconds": 0.34775293013080955
+    },
+    "activation.bitflip_exponent": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 4.253159841988236,
+      "clean_seconds": 0.34629281237721443
+    },
+    "activation.zero": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 4.285832559224218,
+      "clean_seconds": 0.3507491173222661
+    },
+    "activation.random": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 4.483595435973257,
+      "clean_seconds": 0.34774078987538815
+    },
+    "activation.precision": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 4.544793767854571,
+      "clean_seconds": 0.3452751520089805
+    },
+    "activation.nan": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 4.2857456067577,
+      "clean_seconds": 0.3523142486810684
+    },
+    "activation.inf": {
+      "status": "PASSED",
+      "cases": 16,
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 256,
+          "applied": 24576,
+          "consumed": 24576,
+          "failed": 0
+        }
+      ],
+      "inject_seconds": 4.447368312161416,
+      "clean_seconds": 0.349554224871099
+    }
+  },
+  "qualification_granted": false,
+  "c22_manifests": {
+    "a06": {
+      "manifest_sha256": "6bf19fabcdbff0cbd33787ed6ad5708672c26de02968b00e9f79dd0ab8679907",
+      "files": 6506,
+      "mismatches": []
+    },
+    "a19": {
+      "manifest_sha256": "5802adea0279e1501c5df1f6b533f4e96d6daa2677422ec4879a41ab6d0c8c3d",
+      "files": 7822,
+      "mismatches": []
+    }
+  },
+  "capture_proofs": {
+    "baseline": [
+      {
+        "rank": 0,
+        "sites": 321,
+        "frames": 4,
+        "report_sha256": "7762807d37083c169b85be191bad5f9c5b14c25bb2aa607f71a8419f51f08a15",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 321,
+        "frames": 4,
+        "report_sha256": "3d9ec2f682504e5d5d762259db0d96fe617c0015b27cdfbdbb3094732fef8840",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "activation.swiglu_precision": [
+      {
+        "rank": 0,
+        "sites": 64,
+        "frames": 8,
+        "report_sha256": "1c5a0ce23948e6484f45c8498b6a2e058deda5de83601af1dec197e8b002cf1a",
+        "observed_schemas": [
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 64,
+        "frames": 8,
+        "report_sha256": "20f168b253bb7552abcc536a954e6a7a212aa31f5a724cb40520b330f13c0750",
+        "observed_schemas": [
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "mlp.contribution_loss": [
+      {
+        "rank": 0,
+        "sites": 64,
+        "frames": 8,
+        "report_sha256": "29cf8e9bd2f21a61fa33c0ac63be615fc5a8a16e830b7a0064bc26817488b57c",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 64,
+        "frames": 8,
+        "report_sha256": "ef703a96881aa551499ee4e44c5ecc1ad8876b85e7e85fc973a8a5f85f26512d",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)"
+        ]
+      }
+    ],
+    "norm.output_gain": [
+      {
+        "rank": 0,
+        "sites": 128,
+        "frames": 8,
+        "report_sha256": "b808de21a834ea51e8b4df5122e8d4282fa507bafd65d1d33d152fbc76f4248d",
+        "observed_schemas": [
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 128,
+        "frames": 8,
+        "report_sha256": "131ad5493e455319a86cc1500ca032c77a4e6dca10231b01cf94a00cf45b9848",
+        "observed_schemas": [
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "projection.nonfinite": [
+      {
+        "rank": 0,
+        "sites": 1,
+        "frames": 8,
+        "report_sha256": "a0cf2d715c2f816b755a48cfe50ce6ab7dbb6a5dce87da512cd508ca28309c14",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 1,
+        "frames": 8,
+        "report_sha256": "650bfd83c5483d868eaa4b0341c872f3c27e40230d052f769d5e3aacfb85a8c6",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)"
+        ]
+      }
+    ],
+    "norm.variance_over": [
+      {
+        "rank": 0,
+        "sites": 128,
+        "frames": 8,
+        "report_sha256": "dc60e117558ffdc49442323c480172792209f2499bf6ea47e3a1f44ac422a552",
+        "observed_schemas": [
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 128,
+        "frames": 8,
+        "report_sha256": "05f9d4d96e70bfc96c9e4763d401765b57950ae5099ed30577ecb09b2ab8be74",
+        "observed_schemas": [
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "norm.variance_under": [
+      {
+        "rank": 0,
+        "sites": 128,
+        "frames": 8,
+        "report_sha256": "70e12cb55344509ab50fb4e0267f7830e694fc345b3419f0a471bab029986545",
+        "observed_schemas": [
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 128,
+        "frames": 8,
+        "report_sha256": "be4894fcffeb7f781e29b52e341b040bf46d34991cca770be399cad410823bc3",
+        "observed_schemas": [
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "activation.bitflip_sign": [
+      {
+        "rank": 0,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "080c274e3bf314d07edc7fe7cba9efd4da81d29b8c6f7a60b6deba4ea319364e",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "54b36407b575bf5b2f3cde2472d38d033aa2fcf30d3b79882a3bd0132964b22b",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "activation.bitflip_exponent": [
+      {
+        "rank": 0,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "fca8e3ea932da6bc916433580f4142001ea1fc1db4d77503e1a4138ad8204dcb",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "66adddc932bc53ac3c2cd94300e4e04c2014ff2fb04685b0dfb47b4c7330addb",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "activation.zero": [
+      {
+        "rank": 0,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "aaedc20a4f31ac2ab8ce78598ba3d03eebacd23a7678c65e09f8302e8e5e5f58",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "2c561fc0c7d4ef9285e9d07c80840f45bbd12cbe6d09d7d09d721e6b5651faac",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "activation.random": [
+      {
+        "rank": 0,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "9273e3fa4f74bbb516fae0db4b97989ed1d5af4359ef34c724ac6e16871458ec",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "2dc4034413e1817e59df14c69526a6b482f4e5616e84903266740dece648d861",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "activation.precision": [
+      {
+        "rank": 0,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "225b6e8c1c3791f3078f8a878a0b314db669ebe027d1499efbee812ebd1245aa",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "e0b8f45a17660470a1ed63fbd2077e7fc6cc11e0a8c7a64f190402330a28741a",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "activation.nan": [
+      {
+        "rank": 0,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "9212a8347b8ff44f692a957ce451097e86d4a2248321dc3a0ab1f4f2c9fc7eb6",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "9a1f30a54b14fb0974098418220e319598c94dd164b89e910828337e4f1991f1",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ],
+    "activation.inf": [
+      {
+        "rank": 0,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "94ae98c5a07c016bce0cbb87927df352b6640ce5953aa321b37968e868c56753",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      },
+      {
+        "rank": 1,
+        "sites": 256,
+        "frames": 8,
+        "report_sha256": "55ec63946a4ee095bab4002e46b02a9660b415ed739979550384d9f1238d7bd4",
+        "observed_schemas": [
+          "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+          "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+        ]
+      }
+    ]
+  },
+  "seconds": 2378.1730209998786
+}

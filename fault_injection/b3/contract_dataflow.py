@@ -92,7 +92,7 @@ class DataflowIndex:
         if opened is not None:
             raise ValueError('DATAFLOW_FRAME_NOT_CLOSED')
 
-    def consumers(self, producer_sequence, output_index=0):
+    def consumers(self, producer_sequence, output_index=0, *, stop_at_first_numeric=False):
         producer = self.events[producer_sequence]
         if producer['kind'] not in ('module_output', 'operator'):
             raise ValueError('DATAFLOW_PRODUCER_REQUIRED')
@@ -151,6 +151,8 @@ class DataflowIndex:
                         blockers.append(dict(sequence=event['sequence'], reason='ALIAS_STORAGE_CHANGED'))
                         continue
                     pending[newkey] = pending[key] + [edge]
+            if found and stop_at_first_numeric:
+                break
         result = dict(status='OBSERVED' if found and not blockers else 'UNKNOWN',
                       producer_sequence=producer_sequence, frame=frame, consumers=found, blockers=blockers,
                       reason=None if found and not blockers else 'NUMERIC_CONSUMER_OR_JOIN_UNPROVEN',

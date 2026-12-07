@@ -1,0 +1,945 @@
+{
+  "schema": "dcat.offline-contract-observation.v1",
+  "status": "OBSERVATION_ASSESSED",
+  "observation_counts": {
+    "一致": 9,
+    "未走到": 29
+  },
+  "contracts": {
+    "C01": {
+      "title": "真实模块返回替换",
+      "observation": "一致",
+      "compared_fields": [
+        "actual module returns",
+        "scheduled valid rows"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "live all-rank binding",
+        "fault consumption and exact recovery"
+      ],
+      "binding_granted": false
+    },
+    "C02": {
+      "title": "结果到数值消费者的关联",
+      "observation": "一致",
+      "compared_fields": [
+        "actual module returns",
+        "scheduled valid rows",
+        "first numeric consumer with full schema"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "live all-rank binding",
+        "fault consumption and exact recovery"
+      ],
+      "binding_granted": false
+    },
+    "C03": {
+      "title": "不透明 GDN 数值读取",
+      "observation": "一致",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "live all-rank binding",
+        "fault consumption and exact recovery"
+      ],
+      "binding_granted": false
+    },
+    "C04": {
+      "title": "量化线性调用及输入角色",
+      "observation": "一致",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "live all-rank binding",
+        "fault consumption and exact recovery",
+        "scheme.apply / Prepared producer boundaries and actual scalar options absent from kit-a4"
+      ],
+      "binding_granted": false
+    },
+    "C05": {
+      "title": "真实 DynamicQuant→QMM 配对",
+      "observation": "一致",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "live all-rank binding",
+        "fault consumption and exact recovery",
+        "scheme.apply / Prepared producer boundaries and actual scalar options absent from kit-a4"
+      ],
+      "binding_granted": false
+    },
+    "C06": {
+      "title": "Prepared 浮点生产与一次消费",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol",
+        "scheme.apply / Prepared producer boundaries and actual scalar options absent from kit-a4"
+      ],
+      "binding_granted": false
+    },
+    "C07": {
+      "title": "真实 QMM 返回的替换",
+      "observation": "一致",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "live all-rank binding",
+        "fault consumption and exact recovery",
+        "scheme.apply / Prepared producer boundaries and actual scalar options absent from kit-a4"
+      ],
+      "binding_granted": false
+    },
+    "C08": {
+      "title": "LM-head 实际矩阵乘边界",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C09": {
+      "title": "汇总 logits 到实际采样",
+      "observation": "一致",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "live all-rank binding",
+        "fault consumption and exact recovery"
+      ],
+      "binding_granted": false
+    },
+    "C10": {
+      "title": "真实视觉 Conv3d 参数与消费",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C11": {
+      "title": "天然 attention base/view 丢写边界",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C12": {
+      "title": "实际 FIA 返回边界",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C13": {
+      "title": "融合 QKV RoPE 的参数消费",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C14": {
+      "title": "MLA 预处理内 Q/K rotary 消费",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C15": {
+      "title": "pre-RoPE 量化参考的只读重算",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C16": {
+      "title": "实际新 K/V 写入边界",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C17": {
+      "title": "调度请求到 token/slot/page 的拥有者关联",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C18": {
+      "title": "FIA 对真实 KV 的读取",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C19": {
+      "title": "paged-attention 对真实 KV 的读取",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C20": {
+      "title": "页释放前 drain/restore/free 协议",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C21": {
+      "title": "writer 完成后的同请求错槽写",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C22": {
+      "title": "真实随机噪声 division 边界",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C23": {
+      "title": "实际 TP 组与全 rank 元数据协议",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C24": {
+      "title": "TP all_reduce 真实发送入口",
+      "observation": "一致",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "live all-rank binding",
+        "fault consumption and exact recovery"
+      ],
+      "binding_granted": false
+    },
+    "C25": {
+      "title": "Native HcclAllReduce arm→call→disarm",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C26": {
+      "title": "有主区域 acquire/submit ABI",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C27": {
+      "title": "consumed→restore→release ABI",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C28": {
+      "title": "row20 同 storage 临时输入覆盖",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C29": {
+      "title": "FIA 全部有效行捕获",
+      "observation": "未走到",
+      "compared_fields": [
+        "observed full operator schemas only"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C30": {
+      "title": "row26 residual 整块临时覆盖",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C31": {
+      "title": "row41 post-writer V 尾部短租约",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C32": {
+      "title": "INT8 实权重的物理区域写入",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C33": {
+      "title": "ND scale/词表分片写入",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C34": {
+      "title": "物理存储快照及 ACL 恢复",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C35": {
+      "title": "ND 子区域快照与恢复",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C36": {
+      "title": "真实执行步/采样/请求帧",
+      "observation": "一致",
+      "compared_fields": [
+        "execute/sample boundary and stored request rows; no host control protocol"
+      ],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "live all-rank binding",
+        "fault consumption and exact recovery"
+      ],
+      "binding_granted": false
+    },
+    "C37": {
+      "title": "宿主入口与全局绑定所有权",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    },
+    "C38": {
+      "title": "clean/fence/audit 的统一关闭协议",
+      "observation": "未走到",
+      "compared_fields": [],
+      "differences": [],
+      "full_contract_proven": false,
+      "missing_evidence": [
+        "this readonly request did not execute the required boundary/protocol"
+      ],
+      "binding_granted": false
+    }
+  },
+  "c01_c02_target_proofs": [
+    {
+      "rank": 0,
+      "targets": 321,
+      "observed_sites": 321,
+      "missing_sites": [],
+      "failures": [],
+      "numeric_schemas": [
+        "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+        "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+      ],
+      "complete": true
+    },
+    {
+      "rank": 1,
+      "targets": 321,
+      "observed_sites": 321,
+      "missing_sites": [],
+      "failures": [],
+      "numeric_schemas": [
+        "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+        "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+      ],
+      "complete": true
+    }
+  ],
+  "c01_c02_reference_proofs": [
+    {
+      "rank": 0,
+      "targets": 321,
+      "observed_sites": 321,
+      "missing_sites": [],
+      "failures": [],
+      "numeric_schemas": [
+        "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+        "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+      ],
+      "complete": true
+    },
+    {
+      "rank": 1,
+      "targets": 321,
+      "observed_sites": 321,
+      "missing_sites": [],
+      "failures": [],
+      "numeric_schemas": [
+        "_C_ascend::npu_add_rms_norm_bias(Tensor x1, Tensor x2, Tensor gamma, Tensor? beta=None, float epsilon=9.9999999999999995e-07) -> (Tensor y, Tensor rstd, Tensor x)",
+        "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)"
+      ],
+      "complete": true
+    }
+  ],
+  "public_names": {
+    "activation.bitflip_exponent": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "activation.bitflip_sign": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "activation.inf": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "activation.nan": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "activation.precision": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "activation.random": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "activation.swiglu_precision": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "activation.zero": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "attention.alias_write_loss": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "attention.denominator_proxy": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "attention.destination_misdirect": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "comm.allreduce_quant.entry": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "comm.allreduce_quant.native": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.bitflip_exponent": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.bitflip_sign": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.key_quant.fp8_coarse.head_post": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.key_quant.fp8_coarse.head_pre": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.key_quant.fp8_coarse.token_post": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.key_quant.fp8_coarse.token_pre": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.key_quant.int4.head_post": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.key_quant.int4.head_pre": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.key_quant.int4.token_post": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.key_quant.int4.token_pre": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.misdirect.cross_block": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.misdirect.in_block": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.nan": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.precision": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.random": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.tail_corruption": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "kv.zero": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "lm_head.accumulation_precision": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "lm_head.vocabulary_collapse": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "logits.inf": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "logits.nan": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "logits.random": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "matmul.accumulation_range": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "mlp.contribution_loss": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "norm.output_gain": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "norm.variance_over": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "norm.variance_under": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "projection.input_attenuation": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "projection.input_buffer_swap": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "projection.nonfinite": {
+      "assessment": "可进入现场绑定验证",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "quant.activation_requant": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "quant.batch_scale_crowding": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "quant.requant_path": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "quant.rounding_bias": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "quant.saturation": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "quant.scale_overestimate": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "quant.scale_transfer_corruption": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "rope.position_clip": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "rope.position_row_swap": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "sampling.noise_bias": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "vision.compute_precision": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "vision.input_quant": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "vision.operand_quant": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "vision.output_gain": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "vision.spatial_padding": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "weight.bitflip_sign": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "weight.precision": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "weight.random": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "weight.requant_bias": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "weight.scale_corruption": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "weight.sign_corruption": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    },
+    "weight.zero": {
+      "assessment": "需补观测或适配评估",
+      "reasons": [],
+      "allowed": false,
+      "qualification_granted": false
+    }
+  },
+  "actual_forward_observed": true,
+  "metadata_inventory_actual_forward_observed": {
+    "0": false,
+    "1": false
+  },
+  "reference_manifests": {
+    "SHA256SUMS.json": "4ef6bd9687833f98a251917226225c9c1f4b2b55320299cbad15d4b077f794ec"
+  },
+  "target_manifests": {
+    "SHA256SUMS.json": "4ef6bd9687833f98a251917226225c9c1f4b2b55320299cbad15d4b077f794ec"
+  },
+  "injection_allowed": false,
+  "qualification_granted": false,
+  "limitation": "一致只覆盖 compared_fields；不表示完整契约通过，控制/写入/恢复不能由只读事件证明。",
+  "binding_summary_sha256": "2ce6da64aaa2d2938fcf8b27d708e4712da5b7db6d7d08dbe08cecfbcb63259f"
+}
