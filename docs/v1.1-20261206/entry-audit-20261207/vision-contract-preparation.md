@@ -15,3 +15,5 @@
 M2图文准备：只在内部验证的独占gate（closing且inflight=0）调用实际engine_client.reset_encoder_cache，30秒有界；缺接口、失败或超时拒绝，不能以重置回包代替命中/消费。请求只允许精确布尔enable_thinking=False。历史AcceptanceVision.post在原request文件落盘后添加该选项；新回执直接保存实际提交参数。每条外部图文测试也按历史路径先reset encoder cache。
 
 c22的五项原件均已逐文件SHA校验（各214个JSON），各16组，图片SHA ff724b9768113616b5f6265d58b92706c19ab397dcd6128f08b682074e3c66b8。比较回答正文与完整logits；历史摘要没有保存的chat message附加字段不能声称已比对。
+
+ca24真实视觉基线绑定C10通过（16/38，部署允许38/65），首项在inject前因控制器漏配合并名的内部配方而拒绝，双rank未attach且审计零。ca25只改测试控制器：为5公开名背后的7内部名全部配置同一视觉验证请求。CPU467项（464通过、3转镜像），无设备467/467；wheel内全部成员逐字节不变，ZIP元数据使wheel包SHA变化。ca25-vision-w20重新实跑5项，累计故障加恢复仍为33/65。

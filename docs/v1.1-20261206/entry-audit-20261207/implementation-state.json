@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T22:38:30.838181+08:00",
-  "status": "CA23_LOGITS_COMPLETE_CA24_VISION_RUNNING",
+  "updated_at": "2026-12-07T22:54:02.473991+08:00",
+  "status": "CA25_VISION_CONTROLLER_MAPPING_RETEST_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -121,14 +121,17 @@
         "raw_archive_sha256": "59c900bad5d66212a1ab3ed792d24c3abe411b62926d248f8b053dbbe7026164"
       },
       "vision_preparation": {
-        "status": "A2_RUNNING",
-        "candidate": "ca24",
-        "source_manifest_sha256": "c9eac3aa22201f632f078df7a18103e47647e8a028fe52d5e441e6f79c429494",
+        "status": "A2_RETEST_RUNNING",
+        "candidate": "ca25",
+        "source_manifest_sha256": "4d6416ca6f9bf029c77ee8f1de4600e822b62c67c232a878d4cfb19d236c4c17",
         "cpu_tests": 465,
         "no_device_passed": 465,
         "plan": "vision-contract-preparation.md",
-        "window": "ca24-vision-w19",
-        "controller_pid": 821135
+        "window": "ca25-vision-w20",
+        "controller_pid": 873021,
+        "no_device_tests": 467,
+        "prior_failure": "ca24-vision-failure-review.json",
+        "repair_scope": "CONTROLLER_ONLY_WHEEL_MEMBER_BYTES_UNCHANGED"
       }
     },
     "C": {
@@ -167,9 +170,9 @@
   },
   "runtime_changed": true,
   "NPU_window": {
-    "window": "ca24-vision-w19",
+    "window": "ca25-vision-w20",
     "status": "RUNNING",
-    "controller_pid": 821135,
+    "controller_pid": 873021,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS"
   },
@@ -616,6 +619,14 @@
       "standard_clean": "PASSED",
       "audit": "BOTH_RANK_ZERO",
       "review": "ca23-logits-independent-review.json"
+    },
+    {
+      "name": "ca24-vision-w19",
+      "status": "BEFORE_INJECTION_REFUSED",
+      "closed": true,
+      "reason": "M2_RECIPE_VALIDATION_PROFILE_MISSING",
+      "seconds": 609.4740368672647,
+      "review": "ca24-vision-failure-review.json"
     }
   ],
   "readonly_kit": {
@@ -649,7 +660,7 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 33,
     "last_completed_deployment_bound_contracts": 15,
-    "current_deployment": "ca24-vision-w19",
+    "current_deployment": "ca25-vision-w20",
     "current_deployment_open_names": "PENDING_NEW_LIVE_BINDING",
     "qualification_granted": false,
     "current_deployment_bound_contracts": "PENDING_NEW_LIVE_BINDING"

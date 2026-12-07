@@ -34,14 +34,9 @@ def main(candidate='ca24',window='ca24-vision-w19'):
     records=originals();w.save('c22-originals.json',records)
     first=records[NAMES[0]]['requests'][0]
     assert all(r['requests'][0]==first for r in records.values() if not r['batch']),'VALIDATION_FIRST_REQUEST_DIVERGED'
-    internal=dict(first);internal.pop('return_token_ids',None)
-    # return_token_ids is an output presentation field; model inputs unchanged.
     sys.path.insert(0,str(w.CANDIDATE/'source'))
-    from fault_injection.b3.entry_contract_catalog import REGISTRY
-    selected={r['public_name']:n for n,r in REGISTRY['recipes'].items() if r['public_name'] in NAMES}
-    validation=dict(schema='dcat.inject-validation.v1',profiles={
-        'vision':dict(endpoint='chat',timeout_seconds=120,request=internal)},
-        recipes={selected[n]:'vision' for n in NAMES})
+    from contract_b_vision_validation import validation_config
+    validation=validation_config(first,NAMES)
     digest=w.save('validation.json',validation)
     script=script.replace('cd /tmp\n','export DCAT_B3_VALIDATION_CONFIG=/evidence/validation.json\nexport DCAT_B3_VALIDATION_SHA256='+digest+'\ncd /tmp\n')
     (w.ROOT/'launch.sh').write_text(script);w.save('launch.json',launch)
