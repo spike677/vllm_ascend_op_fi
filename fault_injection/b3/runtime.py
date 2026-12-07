@@ -129,6 +129,7 @@ class Runtime:
         self.module_contracts = None
         self.quant_contracts = None
         self.parameter_contracts = None
+        self.logits_contracts = None
         self.boot_id = contract_store.boot_id if contract_store is not None else uuid.uuid4().hex
         self.exchange = exchange
         if exchange is None:
@@ -339,6 +340,8 @@ class Runtime:
             self.quant_contracts = QuantContracts(self)
             from .parameter_contracts import ParameterContracts
             self.parameter_contracts = ParameterContracts(self)
+            from .logits_contracts import LogitsContracts
+            self.logits_contracts = LogitsContracts(self)
         self.configure_seconds = time.monotonic() - started
 
     def _install_dispatchers(self):
@@ -431,6 +434,7 @@ class Runtime:
                 with (self.module_contracts.scope(scheduler) if self.module_contracts is not None else contextlib.nullcontext()), \
                         (self.quant_contracts.scope(scheduler) if self.quant_contracts is not None else contextlib.nullcontext()), \
                         (self.parameter_contracts.scope(scheduler) if self.parameter_contracts is not None else contextlib.nullcontext()), \
+                        (self.logits_contracts.scope(scheduler) if self.logits_contracts is not None else contextlib.nullcontext()), \
                         (Consumption(self) if self.owner is not None else contextlib.nullcontext()):
                     value = original(scheduler, *args, **kwargs)
                 from .prepared_runtime import end_frame
@@ -464,7 +468,7 @@ class Runtime:
         self._pin(self.runner, 'execute_model', execute, permanent=True)
         if callable(getattr(self.runner, 'sample_tokens', None)):
             sample_original = self.runner.sample_tokens
-            def sample(*args, **kwargs):
+            def sample_body(*args, **kwargs):
                 if self.owner is None or self.recipe['kind'] != 'logits':
                     if self.foundation_protocol is not None:self.foundation_protocol.append('sample_begin')
                     result = sample_original(*args, **kwargs)
@@ -479,6 +483,9 @@ class Runtime:
                     self.pending.clear()
                     self.pending_origins.clear()
                 return result
+            def sample(*args, **kwargs):
+                with (self.logits_contracts.sample_scope(args,kwargs) if self.logits_contracts is not None else contextlib.nullcontext()):
+                    return sample_body(*args,**kwargs)
             self._pin(self.runner, 'sample_tokens', sample, permanent=True)
         logits_original = self.model.compute_logits
 
@@ -536,6 +543,7 @@ class Runtime:
                                 else:self.failure=self.failure or 'B3_MEASUREMENT_32MIB_BUDGET'
                             entry.append(dict(flags=flags, request_row_join=joined,full=full))
                         while len(self.logits)>256:self.logits.pop(next(iter(self.logits)))
+            if self.logits_contracts is not None:self.logits_contracts.capture_logits(out)
             return out
         self._pin(self.model, 'compute_logits', logits, permanent=True)
 

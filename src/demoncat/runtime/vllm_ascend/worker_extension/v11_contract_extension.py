@@ -5,6 +5,32 @@ from .b3_extension import B3Extension
 
 class V11ContractExtension(B3Extension):
     def demoncat_b3(self, action, payload=None):
+        if action in ('logits_contract_start','logits_contract_stop','logits_contract_page','logits_contract_bind'):
+            runtime=self._b3_runtime()
+            try:
+                p=runtime.logits_contracts
+                if action=='logits_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('LOGITS_CAPTURE_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='logits_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('LOGITS_PAGE_INDEX_ONLY')
+                    value=p.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('LOGITS_NO_EXTERNAL_PROOFS')
+                    if action=='logits_contract_stop':
+                        p.stop();value=p.summary()
+                        from fault_injection.b3.logits_contracts import review
+                        from fault_injection.b3.environment import fingerprint
+                        try:
+                            proof=review(p.last_report)
+                            value['review']=dict(status='OBSERVED',sha256=fingerprint(proof),heads=len(proof['heads']),samples=len(proof['samples']))
+                        except ValueError as error:value['review']=dict(status='UNKNOWN',reason=str(error))
+                    else:
+                        from fault_injection.b3.logits_contracts import bind
+                        value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('parameter_contract_start','parameter_contract_stop','parameter_contract_page',
                       'parameter_contract_probe','parameter_contract_bind','parameter_snapshot_state'):
             runtime=self._b3_runtime()
@@ -38,6 +64,7 @@ class V11ContractExtension(B3Extension):
             runtime=self._b3_runtime()
             try:
                 if action=='quant_contract_start':
+                    if runtime.logits_contracts.observer is not None:raise ValueError('QUANT_LOGITS_OBSERVER_ACTIVE')
                     if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('QUANT_CAPTURE_PHASE_ONLY')
                     value=runtime.quant_contracts.begin(payload['phase'])
                 elif action=='quant_contract_page':
@@ -66,6 +93,7 @@ class V11ContractExtension(B3Extension):
             runtime=self._b3_runtime()
             try:
                 if action=='module_contract_start':
+                    if runtime.logits_contracts.observer is not None:raise ValueError('MODULE_LOGITS_OBSERVER_ACTIVE')
                     if runtime.quant_contracts.observer is not None:raise ValueError('MODULE_OTHER_OBSERVER_ACTIVE')
                     if runtime.parameter_contracts.observer is not None:raise ValueError('MODULE_PARAMETER_OBSERVER_ACTIVE')
                     if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('MODULE_CAPTURE_PHASE_ONLY')

@@ -24,6 +24,7 @@ class ParameterContracts(ModuleContracts):
 
     def begin(self,phase):
         r=self.runtime
+        require(getattr(getattr(r,'logits_contracts',None),'observer',None) is None,'PARAMETER_LOGITS_OBSERVER_ACTIVE')
         require(phase in ('baseline','fault','restored'),'PARAMETER_CAPTURE_PHASE')
         require(self.observer is None and not r.in_step and r.module_contracts.observer is None and
                 r.quant_contracts.observer is None,'PARAMETER_CAPTURE_BUSY')

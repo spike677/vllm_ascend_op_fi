@@ -1,0 +1,65 @@
+{
+  "status": "PASSED",
+  "from_candidate": "ca21",
+  "to_candidate": "ca22",
+  "changed": {
+    "src/demoncat/runtime/vllm_ascend/worker_extension/v11_contract_extension.py": {
+      "before": "ca47977307820f42a3f95ba261f098aaa00cafb19915eda0d511b1d0c0d0871e",
+      "after": "6550543e058046d4ce639065a3b086679625fa3a65fe512ea85481e86d0b748b"
+    },
+    "dcatpfi_tools/b3_contract_control.py": {
+      "before": "cf56d0a687a687bda4a2a31b449e0624f44a011406d5da93f4d397c3fe4551d4",
+      "after": "1179e4e412121abfaee7a1a2c27a9d9522451bf68a7ba5d17117d71c78347cbb"
+    },
+    "fault_injection/b3/runtime.py": {
+      "before": "561b8dc573e168742262754dacb39058daae07c5c27fece9df48e8a7e12ed086",
+      "after": "82be2a031139b1b8d668a3f5fb8ce4ad4db2bf8ce812bc0b9449e77ac576f167"
+    },
+    "fault_injection/b3/contract_runtime.py": {
+      "before": "36ff13a64394f863262c905bb2fbe2909bed8b7ac003bdd29f1bb89c30a050b5",
+      "after": "c46f9e19ffe6adb50c037db69d7442be3dfe2ace73389daf9607426964db216e"
+    },
+    "fault_injection/b3/parameter_contracts.py": {
+      "before": "3d118e00233a141f751d5ddda34a07274d1a86844583188e8da0c50abed132f9",
+      "after": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+    }
+  },
+  "added": {
+    "experiments/v11_20261206/test_logits_contracts.py": "ca07b0078f0d22ebf0c844cf0bdac732a5a855603adee68f89838667679a3213",
+    "experiments/v11_20261206/contract_b_logits_window.py": "6a45be3c3248456e845508f15121909938a29122614d17c265e38fe9b7e5e8b4",
+    "fault_injection/b3/logits_contract_join.py": "a82f501573454f117a7c5e70c84b00f9b90e9baf64577d39a67ea3621cd8d540",
+    "experiments/v11_20261206/test_logits_contract_observer.py": "f7bb155288768c5475f10ac854c5122c15e2a8df2077df37480bc99c12db2576",
+    "experiments/v11_20261206/contract_b_logits_cases.py": "5e2cdcfa5b5076902a8862ed277be93cdb00af4d3ac7a0e472833d6b4ba71a22",
+    "fault_injection/b3/logits_contracts.py": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a",
+    "fault_injection/b3/logits_contract_observer.py": "8e3daa70dbe36517907700121397ff0456f50e8fd62c7931479532733987c5eb"
+  },
+  "protected_mathematics_names_native_unchanged": [
+    "recipes.py",
+    "generic_catalogue.py",
+    "catalogue.py",
+    "weights.py",
+    "matmul.py",
+    "sampling.py",
+    "native.py",
+    "row26.py",
+    "primitives.py",
+    "generic.py",
+    "quant.py",
+    "communication.py",
+    "vision.py",
+    "storage.py"
+  ],
+  "source_manifest_sha256": "fe6f27e81408213b3b023a30e52e0c125e3b4b544c6f97f2188c34ff5cd4b750",
+  "CPU": {
+    "tests": 454,
+    "passed": 451,
+    "skipped_to_image": 3
+  },
+  "no_device": {
+    "tests": 454,
+    "passed": 454,
+    "skipped": 0,
+    "seconds": 13.387748364824802
+  },
+  "A2": "PENDING_PARAMETER_GROUP_COMPLETION"
+}

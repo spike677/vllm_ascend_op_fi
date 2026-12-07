@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T21:23:42.883159+08:00",
+  "updated_at": "2026-12-07T21:43:50.802565+08:00",
   "status": "B_QUANT_COMPLETE_CA21_PARAMETER_A2_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -76,7 +76,7 @@
           "C35"
         ],
         "candidate": "ca21",
-        "status": "A2_STARTING",
+        "status": "A2_RUNNING_4_OF_8",
         "cpu": {
           "tests": 446,
           "passed": 443,
@@ -89,6 +89,27 @@
         },
         "plan": "parameter-binding-plan.md",
         "source_manifest_sha256": "aff6c52f5071d515b06d33ccee3547eb752acc92c2255ffcacfe1ef2ef44a9e2"
+      },
+      "logits_group": {
+        "contracts": [
+          "C08",
+          "C09"
+        ],
+        "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING_PARAMETER_GROUP",
+        "names": 4,
+        "fault_math_changed": false,
+        "candidate": "ca22",
+        "cpu": {
+          "tests": 454,
+          "passed": 451,
+          "skipped_to_image": 3
+        },
+        "no_device": {
+          "tests": 454,
+          "passed": 454,
+          "skipped": 0
+        },
+        "source_manifest_sha256": "fe6f27e81408213b3b023a30e52e0c125e3b4b544c6f97f2188c34ff5cd4b750"
       }
     },
     "C": {
@@ -105,7 +126,7 @@
     "A2_026_Qwen38_TP2": {
       "bindings_passed": 9,
       "total": 38,
-      "status": "CA19_MODULE_QUANT_FAULTS_AND_RESTORATION_INDEPENDENTLY_PASSED",
+      "status": "CA21_LIVE_BINDINGS_PARAMETER_FAULT_REGRESSION_3_OF_8",
       "name_states": {
         "unavailable": 0,
         "unknown": 44,
@@ -113,8 +134,10 @@
         "validated": 0
       },
       "evidence": "ca19-quant-independent-review.json",
-      "live_open_names": 21,
-      "last_verified_open_names": 21
+      "live_open_names": 29,
+      "last_verified_open_names": 21,
+      "live_bindings": 13,
+      "last_verified_bindings": 9
     },
     "yellow87_030_V4_TP8_EP": {
       "bindings_passed": 0,
@@ -127,13 +150,38 @@
   "NPU_window": {
     "name": "ca21-parameter-w16",
     "candidate": "ca21",
-    "status": "STARTING",
-    "observed_at": "2026-12-07T21:23:42.883159+08:00",
+    "status": "ITEM_RUNNING",
+    "observed_at": "2026-12-07T21:40:22.550829+08:00",
     "controller_pid": 566173,
     "isolation_installed": false,
     "policy": "NEVER_STOP_OTHERS",
     "limit_seconds": 7200,
-    "completed": []
+    "completed": [
+      "weight.requant_bias",
+      "weight.sign_corruption",
+      "lm_head.vocabulary_collapse",
+      "weight.scale_corruption"
+    ],
+    "item": "weight.bitflip_sign",
+    "phase": "fault",
+    "bound_contracts": 13,
+    "open_names": 29,
+    "read_only": false,
+    "injection_allowed": true,
+    "container": "dcat-contract-ca21-parameter-w16",
+    "deadline_seconds": 7200,
+    "isolation_policy": "NEVER_STOP_OTHERS",
+    "fault_active": true,
+    "updated_at": "2026-12-07T13:44:30.180333+00:00",
+    "elapsed_seconds": 1253.7950245370157,
+    "source_manifest_sha256": "aff6c52f5071d515b06d33ccee3547eb752acc92c2255ffcacfe1ef2ef44a9e2",
+    "name_states": {
+      "unavailable": 0,
+      "unknown": 36,
+      "available_unvalidated": 29,
+      "validated": 0
+    },
+    "case": 13
   },
   "rc1_changed": false,
   "tags_changed": false,
