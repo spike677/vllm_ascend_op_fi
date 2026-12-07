@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-07T17:17:07.276727+00:00",
+  "updated_at": "2026-12-07T17:25:35.762773+00:00",
   "evidence_window": "ca31-sampling-w23",
   "window_closed": true,
   "a2_fault_recovery_passed": 41,
   "last_completed_deployment_open_names": 41,
-  "current_window": "ca35-release-w27",
-  "current_open_names": 13,
+  "current_window": "ca37-collective-w29",
+  "current_open_names": null,
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
     "module": {
@@ -263,10 +263,10 @@
         },
         {
           "contract_id": "C20",
-          "status": "UNKNOWN",
+          "status": "A2_RELEASE_ORDER_BOUND_IN_CA35",
           "input": "Engine/Scheduler/KV manager 真实 free 边界、C17 租约及已消费字节",
           "consumer": "实际 allocator/page manager；all-rank 归零",
-          "gap": "恢复原有效槽；合法新写不得被旧快照覆盖，失败隔离"
+          "gap": "真实页释放16+49请求/每rank及SwiGLU故障恢复通过；KV字节写入恢复仍待C16/17/18/19实测"
         },
         {
           "contract_id": "C23",

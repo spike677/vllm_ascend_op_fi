@@ -15,6 +15,7 @@ from .module_contracts import ModuleContracts
 from .sampling_contracts import method_body
 from .collective_contract_observer import CollectiveObserver
 from .collective_contract_join import review_pages
+from .collective_reference import observe_policy, classify, fixture, reference
 
 NAME = 'b3.row38.communication_quant.entry'
 
@@ -66,13 +67,15 @@ class CollectiveContracts(ModuleContracts):
             sources.append(dict(source_path=path,source_sha256=hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()))
         self.sources = {'@tp':sources}
         self.context = dict(members=list(group.ranks),group_name=group.unique_name,custom_op=bool(group.use_custom_op_call))
+        self.round_observation = observe_policy(r.model_device)
         self.observer = CollectiveObserver(r.model,r.runner,rank=r.rank,max_events=100000,max_bytes=128*1024*1024)
-        self.observer.configure(*self.backend,phase == 'fault',custom=ps.all_reduce)
+        self.observer.configure(*self.backend,phase == 'fault',custom=ps.all_reduce,
+            reference_policy=self.round_observation['policy'])
         return dict(rank=r.rank,phase=phase,roles=self.role_sites,capture_id=self.observer.capture_id)
 
     def stop(self):
         report = super().stop(); r = self.runtime
-        report.update(schema='dcat.collective-contract-observation.v1',context=self.context,
+        report.update(schema='dcat.collective-contract-observation.v1',context=self.context,round_observation=self.round_observation,
             counts=None if self.phase != 'fault' else {s:r.counts[i].detach().cpu().tolist() for s,i in r.indices.items()})
         report['sha256'] = fingerprint({k:v for k,v in report.items() if k != 'sha256'})
         return report
@@ -96,6 +99,8 @@ class CollectiveContracts(ModuleContracts):
 def review(report):
     require(report['sha256'] == fingerprint({k:v for k,v in report.items() if k != 'sha256'}), 'COLLECTIVE_REPORT_SHA')
     require(report['complete'] and not report['errors'], 'COLLECTIVE_CAPTURE_INCOMPLETE')
+    observed=report['round_observation']
+    require(observed==classify(fixture(),reference(fixture(),observed['policy'])), 'COLLECTIVE_ROUND_OBSERVATION_JOIN')
     proof = review_pages(report['pages'], report['phase'] == 'fault')
     require(all(x['members'] == report['context']['members'] and x['group_name'] == report['context']['group_name']
         and x['custom_op'] == report['context']['custom_op'] for x in proof['calls']), 'COLLECTIVE_CONTEXT_JOIN')
@@ -112,7 +117,7 @@ def bind(runtime):
         require(store.foundation()['status'] == 'PASS' and p.last_report and p.last_report['phase'] == 'baseline', 'COLLECTIVE_BASELINE_REQUIRED')
         proof = review(p.last_report); audit = runtime.audit()
         require(not audit['recovery_required'] and all(audit[k] == 0 for k in ZERO), 'COLLECTIVE_BIND_AUDIT_NONZERO')
-        evidence = dict(inputs=[proof['frame_sha256']],outputs=[p.last_report['sha256']],consumer=[proof['sha256']],
+        evidence = dict(inputs=[proof['frame_sha256'],p.round_observation['sha256']],outputs=[p.last_report['sha256']],consumer=[proof['sha256']],
             recovery_boundary=[fingerprint(audit),store.bindings['C38']['binding_sha256']],invalidation=[fingerprint(p.sources)])
         record = dict(status='PASS',layer=REGISTRY['contracts']['C24']['fixed_layer'],deployment_sha256=store.identity,
             boot_id=runtime.boot_id,inventory_sha256=store.inventory['sha256'],proofs=evidence,source_identity_sha256=fingerprint(p.sources),
@@ -121,10 +126,11 @@ def bind(runtime):
     except Exception as error:
         reason = str(error) or type(error).__name__
     rows = runtime.exchange(dict(rank=runtime.rank,members=list(runtime.group.members),reason=reason,
-        frames=None if proof is None else proof['frame_sha256'],sources=fingerprint(p.sources)))
+        frames=None if proof is None else proof['frame_sha256'],sources=fingerprint(p.sources),
+        round_policy=None if proof is None else p.round_observation['sha256']))
     require(len(rows) == len(runtime.group.members) and {x['rank'] for x in rows} == set(runtime.group.members)
         and all(x['reason'] is None and x['members'] == list(runtime.group.members) for x in rows)
-        and all(len({x[k] for x in rows}) == 1 for k in ('frames','sources')), 'COLLECTIVE_ALL_RANK_BINDING_REFUSED:' + str(rows))
+        and all(len({x[k] for x in rows}) == 1 for k in ('frames','sources','round_policy')), 'COLLECTIVE_ALL_RANK_BINDING_REFUSED:' + str(rows))
     store.record('C24',record); p.bound_refs = list(p.refs); p.bound_sources = copy.deepcopy(p.sources)
     return dict(rank=runtime.rank,binding=store.bindings['C24'],qualification_granted=False)
 

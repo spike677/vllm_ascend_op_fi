@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T17:17:07.276727+00:00",
-  "status": "C20_BOUND_SWI_GLU_FAULT_RECOVERY_RUNNING",
+  "updated_at": "2026-12-07T17:25:35.762773+00:00",
+  "status": "C20_REVIEW_PASSED_CA37_COLLECTIVE_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -201,7 +201,16 @@
         "seconds": 811.8774169581011,
         "raw_archive_sha256": "f922fb3e3f6523203deb3886455d8a3b86ca732470415f5d0581ac161d0b5e02"
       },
-      "collective_latest_failure": "ca35-collective-failure-review.json"
+      "collective_latest_failure": "ca35-collective-failure-review.json",
+      "collective_next_candidate": {
+        "candidate": "ca37",
+        "published": false,
+        "frozen": false,
+        "files": 354,
+        "source_manifest_sha256": "6a1dc073b71842dd978e820a84cc70472623d3ec5cf62924ac104568850d7a3b",
+        "wheel_sha256": "fe1b5e36e425ac4e14e197b8e1d0b1d0ab2d0fb65585fab0f3ab4e75f9b50612",
+        "archive_sha256": "642a229a0790c8bf1ebbdf5e79c93022e58a3e1b67ac177323179835b0d383c3"
+      }
     },
     "C": {
       "status": "C20_CPU_NO_DEVICE_PASSED_A2_PENDING",
@@ -217,7 +226,9 @@
       "skipped_to_image": 3,
       "no_device_tests": 512,
       "kv_mutation_recovery_tested": false,
-      "superseded_prepared_candidate": "ca34"
+      "superseded_prepared_candidate": "ca34",
+      "C20": "CA35_A2_INDEPENDENT_REVIEW_PASSED_BASELINE_RELEASE_AND_SWI_GLU_REGRESSION",
+      "release_review": "ca35-release-independent-review.json"
     }
   },
   "deployments": {
@@ -765,10 +776,10 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 41,
     "last_completed_deployment_bound_contracts": 18,
-    "current_deployment": "ca35-release-w27",
-    "current_deployment_open_names": 13,
+    "current_deployment": "ca37-collective-w29",
+    "current_deployment_open_names": null,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 7
+    "current_deployment_bound_contracts": null
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -788,13 +799,10 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca35-release-w27",
-    "status": "ITEM_RUNNING",
+    "window": "ca37-collective-w29",
+    "status": "STARTING",
     "deadline_seconds": 7200,
-    "isolation_policy": "NEVER_STOP_OTHERS",
-    "phase": "baseline",
-    "bound_contracts": 7,
-    "open_names": 13
+    "isolation_policy": "NEVER_STOP_OTHERS"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json"
 }

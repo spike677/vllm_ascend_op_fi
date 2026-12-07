@@ -41,3 +41,5 @@ ca22-logits-w17：LM-head完成16组，logits.random在M2_COUNT_FRAME_JOIN_UNPRO
 ca33：双 rank 各516次完整通信调用。decode嵌入层一rank贡献零值时，另一rank输入可在SUM后保持不变；caller_unchanged是局部基线事实，原比较错误地纳入共同帧摘要。ca35保留逐rank原事实及故障模式的强制原输入不变检查，只修共同摘要；原件离线复核共同摘要一致，实际故障仍须新窗口。ca34仅准备无设备检查，未上卡；C20内容已带入ca35但通信窗口未启用KV屏障。
 
 ca35：通信基线绑定19/38、部署可开启42/65，但故障观测CPU/NPU操作数参考字节不一致。16条基线及前2条故障完整logits与c22相同；双rank各1548次真实消费、failed=0，标准clean及资源审计归零。完整16条故障/恢复未完成，不计新增A2通过。原件SHA de3ecef4ae5a5de4a213dab61b1003d1fcd0051a213299547ca5c44d67990fe5，见ca35-collective-failure-review.json。C24单项暂留未通过，独立C20窗口ca35-release-w27继续。
+
+ca35固定输入双卡数值诊断：8案例非零差异0，差异为round的负零/正零。ca37只改参考观测：捕获前用固定小张量实测该后端零符号语义（不用模型操作数、不用业务RNG），全rank政策摘要一致才绑定；故障操作数仍严格逐字节等于独立CPU参考，不归一化实际操作数。通信实现、quant2、Runtime、配方及Native未变。ca36仅CPU夹具缺model_device失败，未打包/上卡；修正夹具后ca37 CPU525通过+3镜像项，无设备528/528，已启动ca37-collective-w29，结果未出。

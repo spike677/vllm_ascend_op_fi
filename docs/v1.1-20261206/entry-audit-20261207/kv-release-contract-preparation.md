@@ -9,3 +9,6 @@ N-rank 只在本次专用 v1.1 authority 启用，原 B.3 路径不变。CPU 覆
 A2 下一窗口在 ca33 完成后启动：实际恢复屏障开启，先跑 16 条 c22 基线，检查真实 before_execute→before_free→allocator 返回及双 rank 回执，绑定 C20；再以 activation.swiglu_precision 跑 16 条基线、故障、恢复，核对完整 logits 和回答与 c22 逐位一致。请求全过程同步记录释放回执。清理、审计、readiness、关窗原件封存。
 
 这个窗口只证明释放控制协议和已有非 KV 项不退化；不证明 KV 写入后的字节恢复。17 个 KV 名字仍须 C16/C17 与实际 reader 契约，不能因 C20 单项绑定而开放。累计故障通过数不因本次底座绑定增加。下一步在该协议基础上接实际 KV 写入、页/slot 所有者及 FIA/PA 读取，再做真实故障恢复。
+
+
+A2 ca35-release-w27 已独立复核通过（634.30秒）：每rank 16条baseline和49条regression请求，均完成before_execute→before_free全rank恢复确认→实际allocator返回→after_free。本窗口启用7/38、13/65；SwiGLU 16条三轮完整logits与c22逐位一致，实际消费及clean/audit通过。没有KV故障写入，mutation_recovery_tested仍false。原件包SHA 87b6dc423d40647fa89a32333b62859cdaceec62f7bd1680efbd6ad1b95fa0c3；见ca35-release-independent-review.json。

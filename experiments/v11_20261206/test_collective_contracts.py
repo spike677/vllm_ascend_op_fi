@@ -21,7 +21,7 @@ class CollectiveBindingTests(unittest.TestCase):
         store=fixture(2);store.observe_failure('C24','NOT_OBSERVED')
         group,o=setup();group._all_reduce_out_place=types.MethodType(out_place,group)
         self.group=group
-        r=types.SimpleNamespace(model=o.model,runner=o.runner,rank=0,boot_id=store.boot_id,owner=None,in_step=False,
+        r=types.SimpleNamespace(model=o.model,model_device=torch.device('cpu'),runner=o.runner,rank=0,boot_id=store.boot_id,owner=None,in_step=False,
             group=types.SimpleNamespace(members=(0,1)),comm_group=group,contract_store=store,
             target_cache={NAME:[('@tp',group)]},audit=lambda:dict(recovery_required=False,**{k:0 for k in ZERO}))
         for name in ('module_contracts','quant_contracts','parameter_contracts','logits_contracts','vision_contracts','rope_contracts','sampling_contracts'):
@@ -58,6 +58,11 @@ class CollectiveBindingTests(unittest.TestCase):
 
     def test_different_rank_group_proof_refuses_binding(self):
         self.capture();self.r.exchange=lambda row:[row,dict(copy.deepcopy(row),rank=1,frames='different')]
+        with self.assertRaisesRegex(ValueError,'ALL_RANK'):bind(self.r)
+        self.assertNotEqual(self.r.contract_store.bindings['C24']['status'],'PASS')
+
+    def test_different_backend_round_policy_refuses_binding(self):
+        self.capture();self.r.exchange=lambda row:[row,dict(copy.deepcopy(row),rank=1,round_policy='different')]
         with self.assertRaisesRegex(ValueError,'ALL_RANK'):bind(self.r)
         self.assertNotEqual(self.r.contract_store.bindings['C24']['status'],'PASS')
 

@@ -9,6 +9,7 @@ from .contract_observer import ReadonlyObserver, request_rows
 from .foundation_binding import require
 from .sampling_contract_observer import digest
 from .quant_contract_observer import actual_options
+from .collective_reference import reference
 
 SCHEMA = 'vllm::all_reduce(Tensor tensor, str group_name) -> Tensor'
 
@@ -81,9 +82,7 @@ class CollectiveCalls:
                             actual = operand.detach().cpu()
                             expected = active['before']
                             if self.fault:
-                                scale = expected.float().abs().amax()
-                                safe = torch.where(scale == 0, torch.ones_like(scale), scale)
-                                expected = (torch.round(expected.float() / safe).clamp(-1, 1) * scale).to(expected.dtype)
+                                expected = reference(expected, o.reference_policy)
                             require(digest(actual) == digest(expected), 'COLLECTIVE_OPERAND_REFERENCE_DIFFER')
                         private = operand.untyped_storage()._cdata != active['caller'].untyped_storage()._cdata
                         require(private if self.fault else operand is active['caller'], 'COLLECTIVE_OPERAND_OWNERSHIP')
@@ -106,7 +105,13 @@ class CollectiveCalls:
                 self.pending[id(frame)] = row
                 o.append(row)
             else:
-                begin = self.pending.pop(id(frame))
+                # The first observation failure is already retained. Do not
+                # add an unrelated KeyError for that same boundary's return.
+                begin = self.pending.pop(id(frame), None)
+                if begin is None:
+                    if method == 'entry':
+                        self.active = None
+                    return
                 require(self.active is not None, 'COLLECTIVE_RETURN_WITHOUT_ENTRY')
                 active = self.active
                 o.append(dict(kind='collective_boundary_end', frame=o.local.frame, call=active['call'],
@@ -143,7 +148,9 @@ class CollectiveCalls:
 
 
 class CollectiveObserver(ReadonlyObserver):
-    def configure(self, group, wrapper, original, communicator, distributed, fault, custom=None):
+    def configure(self, group, wrapper, original, communicator, distributed, fault, custom=None, reference_policy='signed_zero'):
+        require(reference_policy in ('signed_zero','positive_zero'), 'COLLECTIVE_REFERENCE_POLICY')
+        self.reference_policy = reference_policy
         self.option_stack = []
         self.calls = CollectiveCalls(self, group, wrapper, original, communicator, distributed, fault, custom)
 
