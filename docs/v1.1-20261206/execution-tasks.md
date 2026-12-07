@@ -1,15 +1,15 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T00:57:47.235468+00:00。当前窗口：a20 WINDOW_CLOSED；日常原件完成34/35，失败1。
+更新时间：2026-12-07T09:04:50.059903+08:00。当前窗口：v1.1 s01 WINDOW_CLOSED；完成0项，失败0项。
 
 |任务|状态|依据|
 |---|---|---|
 |C01 库行1 RoPE配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |C08 库行8 PCP/DCP配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |L3 rc1 65公开名 / 67内部配方登记|r2 独立审查64通过、1失败；登记0；待范围确认|c23-r2-close-summary.json|
-|V01 StackAdapter|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
-|V02 只读普查|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
-|V03 Qwen角色层与65/67等价|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
+|V01 StackAdapter|QWEN_READONLY_A2_PASSED_DAILY_PENDING|v11-s01-closed.json|
+|V02 只读普查|QWEN_READONLY_A2_PASSED_DAILY_PENDING|v11-s01-closed.json|
+|V03 Qwen角色层与65/67等价|QWEN_READONLY_A2_PASSED_DAILY_PENDING|v11-s01-closed.json|
 |V04 V2-Lite 18/22/39|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
 |V06_STATIC V4静态草稿|T0_T7_AND_CORRECTION_REVIEWED|v4-feature-profile-draft.md|
 |V4_ONSITE 第三批V4/0.30现场注入|WAIT_EVIDENCE||
@@ -53,3 +53,5 @@ r2 L3 独立复核：64/65；正式登记0；日常逐位对照30/30；不发布
 2026-12-06T23:44:54.382159+00:00：a19 已关闭并封存，补采原件34项审查通过、1项视觉QMM拒绝，双rank清理归零。c23 对照尚未运行，新增通过对数为0。正式登记0，不打标签、不切LATEST。原件与本地归档逐字节核验完成。
 
 2026-12-07T00:58:34.253413+00:00：a20 已关闭并封存，补采原件34项审查通过、1项视觉QMM拒绝，双rank清理归零。新增34项跨候选逐位对照通过，功能通过合计64/65；第39行的原始输出也单独逐位对照一致，故完整输出对照覆盖65项，但其功能检查仍失败、需负责人决定。正式登记0，不打标签、不切LATEST。原件与本地归档逐字节核验完成。
+
+2026-12-07T01:05:17.736733+00:00：v1.1 s01 已关闭并完成独立审查、原件归档和本地逐字节校验。状态 READONLY_SEALED_REVIEW_PASSED；失败项 无；开发证据，不登记资格。

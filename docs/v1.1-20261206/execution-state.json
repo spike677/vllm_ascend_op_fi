@@ -1,59 +1,14 @@
 {
-  "updated_at": "2026-12-07T00:58:34.253413+00:00",
+  "updated_at": "2026-12-07T01:05:17.736733+00:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "window": "a20",
+    "name": "v11-a2-20261206/s01",
     "phase": "WINDOW_CLOSED",
-    "sealed_review": {
-      "updated_utc": "2026-12-07T00:58:34.253413+00:00",
-      "window": "a20",
-      "receipt": {
-        "status": "SUPPLEMENT_ORIGINALS_REVIEWED_NOT_QUALIFIED",
-        "window": "a20",
-        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/supplement-daily-archives/a20-originals.tar.gz",
-        "sha256": "49e9a502d550087d1f6d6608299f5472f792f118b80f4706bd25c42a95314bfe",
-        "bytes": 3532938,
-        "review_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a20-supplement-review.json",
-        "review_sha256": "a5a119dd1191fa74d27a21d6634cd605f02707816b40efab9636669689a736e5",
-        "passed": 34,
-        "failed": 1,
-        "paired": 34,
-        "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
-        "original_manifest_sha256": "1f79b77eaaca88eb0ce5d6b5891f3a9f81b7575038e7cc0d1f6483f6fb93e433",
-        "verified_original_files": 8171,
-        "qualification_granted": false
-      },
-      "archive_verification": {
-        "status": "PASSED",
-        "window": "a20",
-        "archive_sha256": "49e9a502d550087d1f6d6608299f5472f792f118b80f4706bd25c42a95314bfe",
-        "verified_original_files": 8171,
-        "original_manifest_sha256": "1f79b77eaaca88eb0ce5d6b5891f3a9f81b7575038e7cc0d1f6483f6fb93e433",
-        "extracted": false
-      },
-      "failed_names": [
-        "matmul.accumulation_range"
-      ],
-      "daily_originals_passed": 34,
-      "cross_candidate_pairs": 34,
-      "failed_output_comparisons": [
-        {
-          "name": "matmul.accumulation_range",
-          "status": "BITWISE_OUTPUT_EQUAL_BUT_FUNCTIONAL_CHECK_FAILED",
-          "request_sets_per_stage": 16,
-          "full_logits_compared": true,
-          "normalization_used": false,
-          "c22_functional_status": "FAILED",
-          "c23_functional_status": "FAILED",
-          "qualification_granted": false
-        }
-      ],
-      "qualification_granted": false
-    }
+    "sealed_review": "v11-s01-closed.json"
   },
   "tasks": [
     {
@@ -218,9 +173,9 @@
     {
       "id": "V01",
       "name": "StackAdapter",
-      "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
+      "status": "QWEN_READONLY_A2_PASSED_DAILY_PENDING",
       "tests": 235,
-      "evidence": "no-device-v11-a04.json",
+      "evidence": "v11-s01-closed.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
@@ -231,14 +186,15 @@
       "public030_evidence": "public030/full-common-tree-evidence.json",
       "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
       "cpu_tests": 235,
-      "survey_window": "s01"
+      "survey_window": "s01",
+      "registered": false
     },
     {
       "id": "V02",
       "name": "只读普查",
-      "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
+      "status": "QWEN_READONLY_A2_PASSED_DAILY_PENDING",
       "tests": 235,
-      "evidence": "no-device-v11-a04.json",
+      "evidence": "v11-s01-closed.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
@@ -247,14 +203,15 @@
       "candidate": "v11-a04",
       "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
       "cpu_tests": 235,
-      "survey_window": "s01"
+      "survey_window": "s01",
+      "registered": false
     },
     {
       "id": "V03",
       "name": "Qwen角色层与65/67等价",
-      "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING",
+      "status": "QWEN_READONLY_A2_PASSED_DAILY_PENDING",
       "tests": 235,
-      "evidence": "no-device-v11-a04.json",
+      "evidence": "v11-s01-closed.json",
       "remaining": [
         "Qwen实际逐rank 65/67 census对照",
         "全部受影响项A2回归"
@@ -264,7 +221,8 @@
       "previous_a03_no_device": "no-device-v11-a03.json",
       "cpu_tests": 235,
       "candidate_source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
-      "survey_window": "s01"
+      "survey_window": "s01",
+      "registered": false
     },
     {
       "id": "V04",
@@ -2260,5 +2218,100 @@
     ],
     "formal_registered": 0,
     "total_output_equal_including_functional_failures": 65
+  },
+  "v11_windows": {
+    "s01": {
+      "window": "s01",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-07T01:05:17.627582+00:00",
+      "current": {
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
+        "reason": null
+      },
+      "completed": [],
+      "failed": {},
+      "elapsed_seconds": 331.48187923431396,
+      "readonly_proven": true,
+      "cleanup": null,
+      "isolation_removed": true,
+      "error": null,
+      "tail": [
+        "(APIServer pid=1) INFO:     Application shutdown complete.",
+        "/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 62 leaked semaphore objects to clean up at shutdown",
+        "  warnings.warn('resource_tracker: There appear to be %d '",
+        "/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown",
+        "  warnings.warn('resource_tracker: There appear to be %d '"
+      ]
+    }
+  },
+  "v11_reviews": {
+    "s01": {
+      "updated_utc": "2026-12-07T01:05:17.736733+00:00",
+      "window": "s01",
+      "receipt": {
+        "window": "s01",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-a2-20261206/sealed-archives/s01-originals.tar.gz",
+        "sha256": "cb6123d29ed8a9ac0df46a1e5e1fa3f093e09287c54691d09a5623fc10a3f51f",
+        "bytes": 752274,
+        "review_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-a2-20261206/s01-independent-review.json",
+        "review_sha256": "bbbf6187702762cbc5579d8f0a30f1303f3fc72abfb066df4b764d9b03de6016",
+        "original_manifest_sha256": "b9cf4c5b6d0f5ece72ceb75a477291fee35dcecc4522454baa5915e513b880c1",
+        "verified_original_files": 196,
+        "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+        "review_status": "READONLY_SEALED_REVIEW_PASSED",
+        "failed_names": [],
+        "qualification_granted": false,
+        "container_state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-12-07T01:00:01.475896248Z",
+          "FinishedAt": "2026-12-07T01:05:28.67129276Z"
+        }
+      },
+      "archive_verification": {
+        "status": "PASSED",
+        "window": "s01",
+        "archive_sha256": "cb6123d29ed8a9ac0df46a1e5e1fa3f093e09287c54691d09a5623fc10a3f51f",
+        "verified_original_files": 196,
+        "original_manifest_sha256": "b9cf4c5b6d0f5ece72ceb75a477291fee35dcecc4522454baa5915e513b880c1",
+        "extracted": false
+      },
+      "started_epoch": 1796605200.4316053,
+      "ended_utc": "2026-12-07T01:05:29.537306+00:00",
+      "readonly_proven": true,
+      "final_cleanup_proven": null,
+      "records": [],
+      "ranks": [
+        {
+          "rank": 0,
+          "readonly": true,
+          "recipes": 67,
+          "supported": 67,
+          "c22_equal": true,
+          "sha256": "5ded70eed143e8ec0b55566a0b925cde47dbb6dd79e257a5ca4a976f502e55ea"
+        },
+        {
+          "rank": 1,
+          "readonly": true,
+          "recipes": 67,
+          "supported": 67,
+          "c22_equal": true,
+          "sha256": "e4c70b4e955e40382b9f3edc4100c5a3b2901657db7837a9b19ef5c788cf64a7"
+        }
+      ],
+      "failed_names": [],
+      "qualification_granted": false
+    }
   }
 }
