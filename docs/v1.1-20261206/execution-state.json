@@ -1,48 +1,43 @@
 {
-  "updated_at": "2026-12-07T09:30:37.378967+08:00",
+  "updated_at": "2026-12-07T09:33:59.451187+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "v11-a2-20261206/q01",
+    "name": "v11-a2-20261206/q02",
     "cards": [
       2,
       5
     ],
     "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
     "live": {
-      "window": "q01",
-      "phase": "READY",
-      "heartbeat": "2026-12-07T01:31:18.856247+00:00",
+      "window": "q02",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-07T01:34:38.596926+00:00",
       "current": {
-        "phase": "RUNNING",
-        "item": "vision.operand_quant",
+        "phase": null,
+        "item": null,
         "question": null,
-        "step": "visual-request",
-        "active": false,
+        "step": null,
+        "active": null,
         "reason": null
       },
-      "completed": [
-        "lm_head.accumulation_precision",
-        "kv.bitflip_exponent",
-        "kv.nan",
-        "kv.misdirect.in_block",
-        "comm.allreduce_quant.entry",
-        "attention.destination_misdirect",
-        "weight.scale_corruption",
-        "quant.batch_scale_crowding",
-        "kv.key_quant.int4.token_post",
-        "quant.saturation"
-      ],
+      "completed": [],
       "failed": {},
-      "elapsed_seconds": 1487.7195928096771,
+      "elapsed_seconds": 13.947040557861328,
       "readonly_proven": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null,
-      "tail": []
+      "tail": [
+        "INFO 12-07 01:34:38 [__init__.py:52] Available plugins for group vllm.platform_plugins:",
+        "INFO 12-07 01:34:38 [__init__.py:54] - ascend -> vllm_ascend:register",
+        "INFO 12-07 01:34:38 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
+        "INFO 12-07 01:34:38 [__init__.py:237] Platform plugin ascend is activated",
+        "INFO 12-07 01:34:38 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
+      ]
     }
   },
   "tasks": [
@@ -2284,13 +2279,13 @@
     },
     "q01": {
       "window": "q01",
-      "phase": "READY",
-      "heartbeat": "2026-12-07T01:31:18.856247+00:00",
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-07T01:33:15.248702+00:00",
       "current": {
-        "phase": "RUNNING",
-        "item": "vision.operand_quant",
+        "phase": "COMPLETED",
+        "item": "kv.key_quant.fp8_coarse.token_pre",
         "question": null,
-        "step": "visual-request",
+        "step": "audit",
         "active": false,
         "reason": null
       },
@@ -2304,15 +2299,50 @@
         "weight.scale_corruption",
         "quant.batch_scale_crowding",
         "kv.key_quant.int4.token_post",
-        "quant.saturation"
+        "quant.saturation",
+        "vision.operand_quant",
+        "kv.key_quant.fp8_coarse.token_pre"
       ],
       "failed": {},
-      "elapsed_seconds": 1487.7195928096771,
+      "elapsed_seconds": 1626.3709547519684,
+      "readonly_proven": null,
+      "cleanup": true,
+      "isolation_removed": true,
+      "error": null,
+      "tail": [
+        "(APIServer pid=1) INFO:     Application shutdown complete.",
+        "/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 62 leaked semaphore objects to clean up at shutdown",
+        "  warnings.warn('resource_tracker: There appear to be %d '",
+        "/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown",
+        "  warnings.warn('resource_tracker: There appear to be %d '"
+      ]
+    },
+    "q02": {
+      "window": "q02",
+      "phase": "VLLM_STARTING",
+      "heartbeat": "2026-12-07T01:34:38.596926+00:00",
+      "current": {
+        "phase": null,
+        "item": null,
+        "question": null,
+        "step": null,
+        "active": null,
+        "reason": null
+      },
+      "completed": [],
+      "failed": {},
+      "elapsed_seconds": 13.947040557861328,
       "readonly_proven": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null,
-      "tail": []
+      "tail": [
+        "INFO 12-07 01:34:38 [__init__.py:52] Available plugins for group vllm.platform_plugins:",
+        "INFO 12-07 01:34:38 [__init__.py:54] - ascend -> vllm_ascend:register",
+        "INFO 12-07 01:34:38 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.",
+        "INFO 12-07 01:34:38 [__init__.py:237] Platform plugin ascend is activated",
+        "INFO 12-07 01:34:38 [platform.py:61] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet."
+      ]
     }
   },
   "v11_reviews": {
@@ -2377,6 +2407,359 @@
           "sha256": "e4c70b4e955e40382b9f3edc4100c5a3b2901657db7837a9b19ef5c788cf64a7"
         }
       ],
+      "failed_names": [],
+      "qualification_granted": false
+    },
+    "q01": {
+      "updated_utc": "2026-12-07T01:33:38.455803+00:00",
+      "window": "q01",
+      "receipt": {
+        "window": "q01",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-a2-20261206/sealed-archives/q01-originals.tar.gz",
+        "sha256": "7ad7b60e17dd9ef9a6a2cf249029f69b22aee47672d735921bde136ce5bc0dd5",
+        "bytes": 1841191,
+        "review_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-a2-20261206/q01-independent-review.json",
+        "review_sha256": "36574b8dd672155b37a2ce45f07b0868997fd65501872f66b9e0df08d0ece8e1",
+        "original_manifest_sha256": "85b2eb611ba66d5284d638395d7639473f597449c2eee0fd232f4e958b8849d5",
+        "verified_original_files": 2765,
+        "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+        "review_status": "V11_DEVELOPMENT_WINDOW_REVIEW_PASSED",
+        "failed_names": [],
+        "qualification_granted": false,
+        "container_state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-12-07T01:06:32.420978728Z",
+          "FinishedAt": "2026-12-07T01:33:21.685202539Z"
+        }
+      },
+      "archive_verification": {
+        "status": "PASSED",
+        "window": "q01",
+        "archive_sha256": "7ad7b60e17dd9ef9a6a2cf249029f69b22aee47672d735921bde136ce5bc0dd5",
+        "verified_original_files": 2765,
+        "original_manifest_sha256": "85b2eb611ba66d5284d638395d7639473f597449c2eee0fd232f4e958b8849d5",
+        "extracted": false
+      },
+      "started_epoch": 1796605591.501845,
+      "ended_utc": "2026-12-07T01:33:22.189627+00:00",
+      "readonly_proven": null,
+      "final_cleanup_proven": true,
+      "records": [
+        {
+          "name": "lm_head.accumulation_precision",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.bitflip_exponent",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.nan",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.misdirect.in_block",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "comm.allreduce_quant.entry",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "communication",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "attention.destination_misdirect",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "weight.scale_corruption",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "quant.batch_scale_crowding",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "b8",
+          "effect_request_sets": 2,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": [
+            {
+              "status": "SCHEDULER_JOIN_PASSED",
+              "requests": [
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-0-9a912606",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-1-b545e116",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-2-bf8c3be7",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-3-a7f8a283",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-4-85775c8e",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-5-b6dc0fcf",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-6-bca09af4",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-7-aa32246e"
+              ],
+              "cohorts": [
+                {
+                  "sequence": 2070,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-0-9a912606",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-1-b545e116",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-2-bf8c3be7",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-3-a7f8a283",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-4-85775c8e",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-5-b6dc0fcf",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-6-bca09af4",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-7-aa32246e"
+                  ]
+                },
+                {
+                  "sequence": 2071,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-0-9a912606",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-1-b545e116",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-2-bf8c3be7",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-3-a7f8a283",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-4-85775c8e",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-5-b6dc0fcf",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-6-bca09af4",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-7-aa32246e"
+                  ]
+                },
+                {
+                  "sequence": 2072,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-0-9a912606",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-1-b545e116",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-2-bf8c3be7",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-3-a7f8a283",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-4-85775c8e",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-5-b6dc0fcf",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-6-bca09af4",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-7-aa32246e"
+                  ]
+                },
+                {
+                  "sequence": 2073,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-1-b545e116",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-2-bf8c3be7",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-3-a7f8a283",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-4-85775c8e",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-5-b6dc0fcf",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-6-bca09af4",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-4-7-aa32246e"
+                  ]
+                }
+              ],
+              "max_actual_batch": 8,
+              "qualification_granted": false
+            },
+            {
+              "status": "SCHEDULER_JOIN_PASSED",
+              "requests": [
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-0-b77eaeb3",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-1-9d3111e8",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-2-9d927298",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-3-9282a23d",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-4-8934f865",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-5-be210371",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-6-ad76ad15",
+                "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-7-b0ba9670"
+              ],
+              "cohorts": [
+                {
+                  "sequence": 2075,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-0-b77eaeb3",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-1-9d3111e8",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-2-9d927298",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-3-9282a23d",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-4-8934f865",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-5-be210371",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-6-ad76ad15",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-7-b0ba9670"
+                  ]
+                },
+                {
+                  "sequence": 2076,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-0-b77eaeb3",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-1-9d3111e8",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-2-9d927298",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-3-9282a23d",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-4-8934f865",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-5-be210371",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-6-ad76ad15",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-7-b0ba9670"
+                  ]
+                },
+                {
+                  "sequence": 2077,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-0-b77eaeb3",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-1-9d3111e8",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-2-9d927298",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-3-9282a23d",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-4-8934f865",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-5-be210371",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-6-ad76ad15",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-7-b0ba9670"
+                  ]
+                },
+                {
+                  "sequence": 2078,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-1-9d3111e8",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-2-9d927298",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-3-9282a23d",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-4-8934f865",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-5-be210371",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-6-ad76ad15",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-7-b0ba9670"
+                  ]
+                },
+                {
+                  "sequence": 2079,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-1-9d3111e8",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-2-9d927298",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-3-9282a23d",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-4-8934f865",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-5-be210371",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-6-ad76ad15",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-7-b0ba9670"
+                  ]
+                },
+                {
+                  "sequence": 2080,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-1-9d3111e8",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-2-9d927298",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-3-9282a23d",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-4-8934f865",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-5-be210371",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-6-ad76ad15",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-7-b0ba9670"
+                  ]
+                },
+                {
+                  "sequence": 2081,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-1-9d3111e8",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-2-9d927298",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-3-9282a23d",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-4-8934f865",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-5-be210371",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-6-ad76ad15",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-7-b0ba9670"
+                  ]
+                },
+                {
+                  "sequence": 2082,
+                  "requests": [
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-1-9d3111e8",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-2-9d927298",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-3-9282a23d",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-4-8934f865",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-5-be210371",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-6-ad76ad15",
+                    "cmpl-v11-regression-quant_batch_scale_crowding-fault-8-7-b0ba9670"
+                  ]
+                }
+              ],
+              "max_actual_batch": 8,
+              "qualification_granted": false
+            }
+          ],
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.key_quant.int4.token_post",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 10,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "quant.saturation",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 16,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "vision.operand_quant",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "vision",
+          "effect_request_sets": 12,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        },
+        {
+          "name": "kv.key_quant.fp8_coarse.token_pre",
+          "status": "DEVELOPMENT_DAILY_PASSED",
+          "profile": "text",
+          "effect_request_sets": 10,
+          "exact_restoration": true,
+          "rank_count": 2,
+          "batch_proof": null,
+          "qualification_granted": false
+        }
+      ],
+      "ranks": null,
       "failed_names": [],
       "qualification_granted": false
     }
