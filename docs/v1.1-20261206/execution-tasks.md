@@ -1,12 +1,12 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T11:35:35.678522+08:00。当前窗口：v1.1 q04 WINDOW_CLOSED；完成17项，失败0项。
+更新时间：2026-12-07T12:25:33.746912+08:00。M05 已完成 9/9、原件封存、卡位释放；当前继续 M4 CPU 接线。
 
 |任务|状态|依据|
 |---|---|---|
 |C01 库行1 RoPE配置故障|A2_REVIEW_PASSED|configuration-review.json|
 |C08 库行8 PCP/DCP配置故障|A2_REVIEW_PASSED|configuration-review.json|
-|L3 rc1 65公开名 / 67内部配方登记|r2 独立审查64通过、1失败；登记0；待范围确认|c23-r2-close-summary.json|
+|历史 c23 L3摸底（rc1.1已取消）|原件保留；登记0；不发布rc1.1|c23-r2-close-summary.json|
 |V01 StackAdapter|QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER|v11-q04-closed.json|
 |V02 只读普查|QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER|v11-q04-closed.json|
 |V03 Qwen角色层与65/67等价|QWEN_A2_REVIEWED_64_PASSED_1_PREEXISTING_BLOCKER|v11-q04-closed.json|
@@ -14,12 +14,12 @@
 |V06_STATIC V4静态草稿|T0_T7_AND_CORRECTION_REVIEWED|v4-feature-profile-draft.md|
 |V4_ONSITE 第三批V4/0.30现场注入|WAIT_EVIDENCE||
 |V07_BUILD 公开A3 CANN9.2.1无设备Native构建|NO_DEVICE_BUILD_PASSED_YELLOW_A3_PENDING|native030/build.json|
-|M1 逐能力四态准入|A2_CANDIDATE_RUNNING|m-implementation-state.json|
-|M2 inject命中与消费门槛|A2_REPRESENTATIVES_RUNNING|m-implementation-state.json|
-|M3 list/show环境状态|A2_DISPLAY_PROBE_PENDING|m-implementation-state.json|
-|M4 0.30实际入口适配|PENDING|m-implementation-state.json|
+|M1 逐能力四态准入|A2代表项通过，0.30接线待完成|m05-independent-review.json|
+|M2 inject命中与消费门槛|8正例＋1负例通过|m05-independent-review.json|
+|M3 list/show环境状态|A2_ALL_65_NAMES_67_RECIPES_DISPLAY_PASSED|m-implementation-state.json|
+|M4 0.30实际入口适配|CPU_BRANCH_FIXTURES_PASSED_RUNTIME_INTEGRATION_PENDING|m-implementation-state.json|
 |M5 Native环境组合包|NO_DEVICE_BUNDLE_VERIFIED_YELLOW_NPU_PENDING|m-implementation-state.json|
-|M6 环境预检与说明|PENDING|m-implementation-state.json|
+|M6 环境预检与说明|无设备预检及A2命令复核通过|m05-result-20261207.md|
 |M7 export-cfe正式ELF模板|PENDING_YELLOW_Y1_RULES|m-implementation-state.json|
 |M8 dcat_compat正式ELF规则|PENDING_YELLOW_Y1_RULES|m-implementation-state.json|
 

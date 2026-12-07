@@ -1,0 +1,268 @@
+{
+  "status": "PASSED",
+  "window": "m05",
+  "candidate": "m04",
+  "public_names": 65,
+  "internal_recipes": 67,
+  "catalogue_rank_states": {
+    "available_unvalidated": 134
+  },
+  "positive_passed": 8,
+  "negative_passed": 1,
+  "items": [
+    {
+      "name": "norm.output_gain",
+      "status": "PASSED",
+      "negative": false,
+      "inject_code": 0,
+      "inject_seconds": 3.3461152496747673,
+      "clean_seconds": 0.3212209837511182,
+      "output_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 128,
+          "applied": 512,
+          "consumed": 512,
+          "frames": 4,
+          "requests": 1
+        },
+        {
+          "rank": 1,
+          "targets": 128,
+          "applied": 512,
+          "consumed": 512,
+          "frames": 4,
+          "requests": 1
+        }
+      ],
+      "full_logits_and_answer_restored": true,
+      "final_audit_zero": true
+    },
+    {
+      "name": "weight.requant_bias",
+      "status": "PASSED",
+      "negative": false,
+      "inject_code": 0,
+      "inject_seconds": 4.858438167255372,
+      "clean_seconds": 0.9945538332685828,
+      "output_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 16,
+          "applied": 16,
+          "consumed": 64,
+          "frames": 4,
+          "requests": 1
+        },
+        {
+          "rank": 1,
+          "targets": 16,
+          "applied": 16,
+          "consumed": 64,
+          "frames": 4,
+          "requests": 1
+        }
+      ],
+      "full_logits_and_answer_restored": true,
+      "final_audit_zero": true
+    },
+    {
+      "name": "kv.key_quant.int4.token_post",
+      "status": "PASSED",
+      "negative": false,
+      "inject_code": 0,
+      "inject_seconds": 3.2560979439876974,
+      "clean_seconds": 0.6684223623014987,
+      "output_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 16,
+          "applied": 48,
+          "consumed": 32,
+          "frames": 3,
+          "requests": 1
+        },
+        {
+          "rank": 1,
+          "targets": 16,
+          "applied": 48,
+          "consumed": 32,
+          "frames": 3,
+          "requests": 1
+        }
+      ],
+      "full_logits_and_answer_restored": true,
+      "final_audit_zero": true
+    },
+    {
+      "name": "projection.input_buffer_swap",
+      "status": "PASSED",
+      "negative": false,
+      "inject_code": 0,
+      "inject_seconds": 5.340965310111642,
+      "clean_seconds": 0.3263130239211023,
+      "output_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 176,
+          "applied": 704,
+          "consumed": 704,
+          "frames": 4,
+          "requests": 1
+        },
+        {
+          "rank": 1,
+          "targets": 176,
+          "applied": 704,
+          "consumed": 704,
+          "frames": 4,
+          "requests": 1
+        }
+      ],
+      "full_logits_and_answer_restored": true,
+      "final_audit_zero": true
+    },
+    {
+      "name": "attention.destination_misdirect",
+      "status": "PASSED",
+      "negative": false,
+      "inject_code": 0,
+      "inject_seconds": 3.381679876241833,
+      "clean_seconds": 0.307675305288285,
+      "output_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 16,
+          "applied": 64,
+          "consumed": 64,
+          "frames": 4,
+          "requests": 1
+        },
+        {
+          "rank": 1,
+          "targets": 16,
+          "applied": 64,
+          "consumed": 64,
+          "frames": 4,
+          "requests": 1
+        }
+      ],
+      "full_logits_and_answer_restored": true,
+      "final_audit_zero": true
+    },
+    {
+      "name": "kv.tail_corruption",
+      "status": "PASSED",
+      "negative": false,
+      "inject_code": 0,
+      "inject_seconds": 2.796001076232642,
+      "clean_seconds": 0.3057960579171777,
+      "output_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 16,
+          "applied": 32,
+          "consumed": 32,
+          "frames": 3,
+          "requests": 1
+        },
+        {
+          "rank": 1,
+          "targets": 16,
+          "applied": 32,
+          "consumed": 32,
+          "frames": 3,
+          "requests": 1
+        }
+      ],
+      "full_logits_and_answer_restored": true,
+      "final_audit_zero": true
+    },
+    {
+      "name": "comm.allreduce_quant.native",
+      "status": "PASSED",
+      "negative": false,
+      "inject_code": 0,
+      "inject_seconds": 4.964819447137415,
+      "clean_seconds": 0.31523226387798786,
+      "output_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 516,
+          "consumed": 516,
+          "frames": 4,
+          "requests": 1
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 516,
+          "consumed": 516,
+          "frames": 4,
+          "requests": 1
+        }
+      ],
+      "full_logits_and_answer_restored": true,
+      "final_audit_zero": true
+    },
+    {
+      "name": "quant.batch_scale_crowding",
+      "status": "PASSED",
+      "negative": false,
+      "inject_code": 0,
+      "inject_seconds": 11.195331986993551,
+      "clean_seconds": 0.3432385600171983,
+      "output_changed": true,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 192,
+          "applied": 768,
+          "consumed": 768,
+          "frames": 5,
+          "requests": 8
+        },
+        {
+          "rank": 1,
+          "targets": 192,
+          "applied": 768,
+          "consumed": 768,
+          "frames": 5,
+          "requests": 8
+        }
+      ],
+      "full_logits_and_answer_restored": true,
+      "final_audit_zero": true
+    },
+    {
+      "name": "vision.compute_precision",
+      "status": "PASSED",
+      "negative": true,
+      "inject_code": 4,
+      "inject_seconds": 3.9923980929888785,
+      "clean_seconds": null,
+      "output_changed": null,
+      "counts": [],
+      "full_logits_and_answer_restored": true,
+      "final_audit_zero": true
+    }
+  ],
+  "source_manifest_sha256": "c1d32d6227bf13bfd591f66e5a1d578fa688f01371a691f8e917cf59f02b1ee1",
+  "verified_files": 604,
+  "original_manifest_sha256": "20bfd56c444c8259999d473ad34a91e1b45d437c8d78fdfc9e9413ec75a5715b",
+  "archive_sha256": "09591d679a7fc518217a9989043644534945a49505de90bfab8d92f23af7d76b",
+  "window_seconds": 487.058969,
+  "final_cleanup_proven": true,
+  "isolation_removed": true,
+  "evidence_scope": "Runtime verified current-owner frame joins; archived receipts retain per-rank targets, counts, request IDs and output hashes. Full raw internal M2 frame pages were not separately archived, so this review does not claim independent replay of those pages.",
+  "qualification_granted": false,
+  "elf_rules_verified": false
+}

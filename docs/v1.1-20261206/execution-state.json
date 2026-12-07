@@ -1,28 +1,59 @@
 {
-  "updated_at": "2026-12-07T03:37:48.911978+00:00",
+  "updated_at": "2026-12-07T12:25:33.746912+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "m-a2-20261207/m02",
-    "candidate": "m03",
+    "name": "m-a2-20261207/m05",
+    "candidate": "m04",
     "cards": [
       2,
       5
     ],
     "live": {
-      "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-07T03:38:29.384977+00:00",
-      "elapsed_seconds": 44.35662770271301,
-      "current": {},
-      "completed": [],
+      "phase": "WINDOW_CLOSED",
+      "heartbeat": "2026-12-07T04:21:23.954055+00:00",
+      "elapsed_seconds": 495.7861416339874,
+      "current": {
+        "phase": "COMPLETED",
+        "active": false,
+        "started_utc": "2026-12-07T04:18:45.377868+00:00",
+        "updated_utc": "2026-12-07T04:21:26.101701+00:00",
+        "item": "vision.compute_precision",
+        "step": "audit",
+        "step_started_utc": "2026-12-07T04:21:26.083506+00:00",
+        "completed": [
+          "norm.output_gain",
+          "weight.requant_bias",
+          "kv.key_quant.int4.token_post",
+          "projection.input_buffer_swap",
+          "attention.destination_misdirect",
+          "kv.tail_corruption",
+          "comm.allreduce_quant.native",
+          "quant.batch_scale_crowding",
+          "vision.compute_precision"
+        ],
+        "remaining": []
+      },
+      "completed": [
+        "norm.output_gain",
+        "weight.requant_bias",
+        "kv.key_quant.int4.token_post",
+        "projection.input_buffer_swap",
+        "attention.destination_misdirect",
+        "kv.tail_corruption",
+        "comm.allreduce_quant.native",
+        "quant.batch_scale_crowding",
+        "vision.compute_precision"
+      ],
       "failed": {},
       "error": null,
-      "cleanup": null,
-      "isolation_removed": null
-    }
+      "cleanup": true,
+      "isolation_removed": true
+    },
+    "active": false
   },
   "tasks": [
     {
@@ -281,28 +312,28 @@
     {
       "id": "M1",
       "name": "逐能力四态准入",
-      "status": "A2_CANDIDATE_RUNNING",
+      "status": "A2_REPRESENTATIVES_PASSED_0_30_INTEGRATION_PENDING",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
     {
       "id": "M2",
       "name": "inject命中与消费门槛",
-      "status": "A2_REPRESENTATIVES_RUNNING",
+      "status": "A2_8_POSITIVE_1_NEGATIVE_PASSED",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
     {
       "id": "M3",
       "name": "list/show环境状态",
-      "status": "A2_DISPLAY_PROBE_PENDING",
+      "status": "A2_ALL_65_NAMES_67_RECIPES_DISPLAY_PASSED",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
     {
       "id": "M4",
       "name": "0.30实际入口适配",
-      "status": "PENDING",
+      "status": "CPU_BRANCH_FIXTURES_PASSED_RUNTIME_INTEGRATION_PENDING",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
@@ -316,7 +347,7 @@
     {
       "id": "M6",
       "name": "环境预检与说明",
-      "status": "PENDING",
+      "status": "NO_DEVICE_PREFLIGHT_AND_A2_COMMAND_REVIEW_PASSED",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
@@ -3663,5 +3694,6 @@
     "failed_item_output_only_equal": [
       "matmul.accumulation_range"
     ]
-  }
+  },
+  "current_work": "M4_RUNTIME_INTEGRATION_CPU"
 }
