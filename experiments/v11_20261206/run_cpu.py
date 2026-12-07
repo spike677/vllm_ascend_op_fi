@@ -14,7 +14,8 @@ result=unittest.TextTestRunner(verbosity=2).run(suite)
 files={str(p.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest()
        for folder in (ROOT/'fault_injection/b3',HERE) for p in sorted(folder.glob('*.py'))}
 receipt=dict(status='PASSED' if result.wasSuccessful() else 'FAILED',tests=result.testsRun,
-             failures=len(result.failures),errors=len(result.errors),seconds=time.monotonic()-started,
+             failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),
+             skip_reasons=[reason for _,reason in result.skipped],seconds=time.monotonic()-started,
              files=files,npu_verified=False,qualification_granted=False)
 if len(sys.argv)>1:pathlib.Path(sys.argv[1]).write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf8')
 print(json.dumps({k:v for k,v in receipt.items() if k!='files'}))

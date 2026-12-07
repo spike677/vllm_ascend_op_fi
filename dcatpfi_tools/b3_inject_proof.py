@@ -34,7 +34,7 @@ def proof(*, statuses, frames, members, owner, generation, recipe, digest, reque
     frame_map = by_rank(frames, members)
     initial_map = by_rank(initial, members)
     result = []
-    request_sets = []
+    schedules = []
     for rank in members:
         status, page, before = status_map[rank], frame_map[rank], initial_map[rank]
         for row in (status, before):
@@ -52,6 +52,7 @@ def proof(*, statuses, frames, members, owner, generation, recipe, digest, reque
         observed = set()
         sequence = -1
         batch_seen = False
+        schedule = []
         for frame in rows:
             require(frame.get('rank') == rank and frame.get('owner') == owner
                 and frame.get('generation') == generation and frame.get('recipe_sha256') == digest,
@@ -62,6 +63,7 @@ def proof(*, statuses, frames, members, owner, generation, recipe, digest, reque
             require(scheduled and all(type(v) is int and v > 0 for v in scheduled.values()), 'M2_SCHEDULE_UNPROVEN')
             require(set(scheduled) <= set(request_ids), 'M2_FOREIGN_REQUEST_IN_VALIDATION')
             observed.update(scheduled)
+            schedule.append((sequence, sorted(scheduled.items())))
             batch_seen |= len(scheduled) >= 2
             require(not frame.get('failure'), 'M2_FRAME_FAILED')
             delta = frame.get('target_count_delta', [])
@@ -92,9 +94,10 @@ def proof(*, statuses, frames, members, owner, generation, recipe, digest, reque
                 require(now['applied'] > 0, 'M2_ZERO_HIT:' + now['name'])
                 if recipe.get('kind') != 'weight':
                     require(old['applied'] == 0 and delta[0] > 0, 'M2_STALE_WRITE_COUNT')
-        request_sets.append(observed)
+        schedules.append(schedule)
         result.append(dict(rank=rank, targets=targets, guarded_zero_write_targets=sorted(allowed_zero),
                            frames=len(rows), requests=sorted(observed)))
+    require(all(s == schedules[0] for s in schedules), 'M2_RANK_SCHEDULE_MISMATCH')
     require(any(t['applied'] > 0 for r in result for t in r['targets']), 'M2_GROUP_ZERO_HIT')
     return dict(status='HIT_AND_CONSUMER_PROVEN', owner=owner, generation=generation,
                 recipe_sha256=digest, ranks=result, qualification_granted=False)

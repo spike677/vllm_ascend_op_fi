@@ -60,6 +60,14 @@ class EnvironmentTests(unittest.TestCase):
         self.assertIn('unrelated', before['local_dependencies'])
         self.assertNotEqual(before, after)
 
+    def test_empty_type_parameters_are_portable_between_python_versions(self):
+        import ast
+        from fault_injection.b3.source_contracts import _canonical
+        node=ast.parse('def f(x): return x').body[0]
+        baseline=_canonical(node)
+        if hasattr(node,'type_params'):del node.type_params
+        self.assertEqual(_canonical(node),baseline)
+
     def test_four_states_and_exact_validation_identity(self):
         env = dict(capability='example', model='m', recipe='r', targets=['layer0'], product='p')
         checks = [dict(status='PASS', evidence={'signature': 'x'})]

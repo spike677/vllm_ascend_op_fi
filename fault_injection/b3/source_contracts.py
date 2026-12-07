@@ -8,6 +8,7 @@ not require a new hash allowlist. Runtime bindings/layouts are a separate gate.
 import ast
 import copy
 import hashlib
+import json
 from pathlib import Path
 
 
@@ -23,7 +24,17 @@ def _canonical(node):
                 value = item.body[0].value
                 if isinstance(value, ast.Constant) and isinstance(value.value, str):
                     item.body.pop(0)
-    return ast.dump(node, include_attributes=False)
+    def stable(value):
+        if isinstance(value, ast.AST):
+            return dict(node=type(value).__name__, fields={field:stable(item)
+                for field,item in ast.iter_fields(value)
+                if not (field=='type_params' and not item)})
+        if isinstance(value, list):return [stable(item) for item in value]
+        if isinstance(value, bytes):return {'bytes':value.hex()}
+        if isinstance(value, complex):return {'complex':[value.real,value.imag]}
+        if value is Ellipsis:return {'ellipsis':True}
+        return value
+    return json.dumps(stable(node),sort_keys=True,separators=(',',':'),ensure_ascii=True)
 
 
 def describe_source(raw, entries):
@@ -54,7 +65,7 @@ def describe_source(raw, entries):
         if len(candidates) != 1 or not isinstance(candidates[0], (ast.FunctionDef, ast.AsyncFunctionDef)):
             raise ContractError('ENTRY_AMBIGUOUS_OR_NOT_FUNCTION:' + entry)
         function = candidates[0]
-        selected[entry] = dict(signature=ast.dump(function.args, include_attributes=False),
+        selected[entry] = dict(signature=_canonical(function.args),
             decorators=[_canonical(n) for n in function.decorator_list],
             calls=sorted({ast.unparse(n.func) for n in ast.walk(function) if isinstance(n, ast.Call)}),
             returns=sorted({_canonical(n.value) if n.value else 'None'

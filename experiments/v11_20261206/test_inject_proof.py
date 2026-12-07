@@ -81,6 +81,12 @@ class InjectProofTests(unittest.TestCase):
         with self.assertRaisesRegex(ProofRejected, 'AUDIT_NOT_ZERO'):
             clean_audit(rows, (0, 1))
 
+    def test_same_request_with_different_rank_step_is_rejected(self):
+        value=fixture()
+        value['frames'][1]['value']['frames'][0]['sequence']+=1
+        with self.assertRaisesRegex(ProofRejected,'RANK_SCHEDULE_MISMATCH'):
+            proof(**value)
+
 
 if __name__ == '__main__':
     unittest.main()

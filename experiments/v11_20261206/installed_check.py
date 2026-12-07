@@ -22,6 +22,7 @@ def main(root):
                     getattr(module,'__file__',None) and root in pathlib.Path(module.__file__).resolve().parents}
     if source_imports:raise RuntimeError('SOURCE_IMPORTS:'+str(source_imports))
     report=dict(status='PASSED' if result.wasSuccessful() else 'FAILED',tests=result.testsRun,errors=len(result.errors),failures=len(result.failures),
+                skipped=len(result.skipped),skip_reasons=[reason for _,reason in result.skipped],
                 seconds=time.monotonic()-start,installed=installed,source_imports=source_imports,no_devices=True,
                 source_manifest_sha256=hashlib.sha256((root/'source-manifest.json').read_bytes()).hexdigest(),qualification_granted=False)
     (root/'no-device.json').write_text(json.dumps(report,indent=2)+'\n')

@@ -4,8 +4,8 @@
 
 |任务|当前实现|尚须完成|
 |---|---|---|
-|M1|逐能力环境四态；已知源码身份或完整局部依赖 AST 契约；实际绑定、目标与 TP 检查；未知分支拒绝|无设备安装、实际实例绑定复核、缓存失效与逐能力依赖覆盖复查|
-|M2|日常 inject 专用内部验证入口；基线→开启→验证请求→owner/代际/调度帧/真实消费核对；失败标准 clean、完整输出恢复、双 rank 审计|服务路由无设备验证；A2 正例及“点存在但未执行”负例|
+|M1|逐能力环境四态；已知源码身份或完整局部依赖 AST 契约；实际绑定、目标与 TP 检查；未知分支拒绝|实际实例绑定复核、缓存失效与逐能力依赖覆盖复查|
+|M2|日常 inject 专用内部验证入口；基线→开启→验证请求→owner/代际/调度帧/真实消费核对；失败标准 clean、完整输出恢复、双 rank 审计|服务路由无设备已通过；A2 正例及“点存在但未执行”负例待测|
 |M3|list/show 四态和原因，show 环境身份；未验证警告；JSON 原件保留完整证据|实际环境回显核对|
 |M4|0.30 源码夹具初筛已记录，尚未实施语义适配|norm、PreparedLinearInput、PCP、decoder、RoPE 及黄区清单|
 |M5|沿用已构建 postwrite/HCCL 的 V07 工具|环境组合包与 ABI/依赖清单|
@@ -19,7 +19,7 @@
 
 所有环境探测通过但没有该精确环境验证记录时，状态为 available_unvalidated，默认允许尝试 inject；这不授予 L3。CPU 模拟单独标注，不能生成已验证环境。M3 不把缺少探测字段的旧回包显示为可用。
 
-验证请求由启动时的 `DCAT_B3_VALIDATION_CONFIG` 和 `DCAT_B3_VALIDATION_SHA256` 固定。缺件先拒绝开启。清单为 `dcat.inject-validation.v1`，包含 profiles 和内部配方到 profile 的 recipes 映射；profile 为 text、b8、8k、vision、communication。每阶段最多120秒、生成1/4/8 token、不流式、不执行NLL/PPL题套。B8使用8条输入，8K使用4097–8184个明确token，视觉使用真实图像请求。最终示例清单和启动配置随M6提供；本记录不宣称已具备A2可执行包。
+验证请求由启动时的 `DCAT_B3_VALIDATION_CONFIG` 和 `DCAT_B3_VALIDATION_SHA256` 固定。缺件先拒绝开启。清单为 `dcat.inject-validation.v1`，包含 profiles 和内部配方到 profile 的 recipes 映射；profile 为 text、b8、8k、vision、communication。每阶段最多120秒、生成1/4/8 token、不流式、不执行NLL/PPL题套。B8使用8条输入，8K使用4097–8184个明确token，视觉使用真实图像请求。最终示例清单和启动配置随M6提供；m02已完成无设备安装，独立A2窗口已准备，等待q04封存。
 
 控制锁期间外部请求排队，内部验证直接调用同一服务对象，不通过外部HTTP入口重入锁。消费计数绑定本次owner、代际、recipe SHA、实际请求ID和完整调度帧；Batch必须实际出现合批；LM-head合法非目标rank仍须真实消费。零命中、缺消费、旧计数或缺rank不能返回成功。
 
@@ -27,8 +27,14 @@
 
 ## 验证和限制
 
-当前CPU门禁290项通过。11个固定0.26源码入口和11份仅注释漂移样本通过契约检查。公开0.30只有gdn.kernel、rope.kernel两个局部契约相同；其余9个保持unknown。这是源码初筛，不是0.30兼容验收，更不是61项Python能力通过。
+m02本地收集293项：292项执行通过，FastAPI路由项因本地缺依赖跳过；无设备容器293项全部执行通过、无跳过。服务路由覆盖同锁内部验证、正常开启/业务/清理、零命中自动清理及400错误保持。另有窗口工具3项边界测试和远端10项工具预检通过，不计入m02的293项。11个固定0.26源码入口和11份仅注释漂移样本通过契约检查。公开0.30只有gdn.kernel、rope.kernel两个局部契约相同；其余9个保持unknown。这是源码初筛，不是0.30兼容验收，更不是61项Python能力通过。
 
 第39行的QuantMode、故障数学与Native不修。quant.py的改动仅把原有源码/布局检查抽为逐配方预检，避免一个不适用配方阻止整个目录构建。M1、M2增加准入和证据流程，必须以新候选的安装、服务和A2证据判定，不能沿用a04的成功作为新实现成功。
 
 新增M7/M8依据附件1e2573fe，SHA256 `75d33a2cfdf6ace3c425f794ecdd4cdc7ee4cdbaf3af6312c373b08ee1af5d46`。黄区仅改CFE、合并脚本、兼容入口、dcat仓库和黄区文档；wheel、Native、dcatpfi-b3-registry不动。黄区实测是用户转述结论，原件留黄区；待收到Y1原文才确定M批次的实现。
+
+## m02检查点
+
+AST归一化改为跨Python版本的字段编码，空type_params不造成误拒；语义变化仍拒绝。双rank验证增加实际调度序列及请求token数一致性检查。新回执见m02-cpu.json、m02-no-device-review.json、m02-source-fixture-review.json。源码清单为`3237fd9569adc3255b723a71b9397c467d0048be098b02ce25d1e982489df989`。
+
+M的第一个A2窗口使用m02只读安装包，8个正例加视觉零命中负例；独立工具身份记录在m-window-prepared.json。通过实际registry入口验证，尚不宣称符合黄区正式ELF字符/占位符规则。q04未完成独立复审和封存前不启动。窗口工具新增文件不修改已经打好的m02安装包；工具和输入清单分别绑定SHA。

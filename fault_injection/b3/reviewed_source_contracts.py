@@ -8,164 +8,32 @@ CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttention
                                                                                                      'self.forward_impl',
                                                                                                      'self.reshape_and_cache'],
                                                                                            'decorators': [],
-                                                                                           'returns': ["Call(func=Attribute(value=Name(id='output', "
-                                                                                                       'ctx=Load()), '
-                                                                                                       "attr='fill_', "
-                                                                                                       'ctx=Load()), '
-                                                                                                       'args=[Constant(value=0)], '
-                                                                                                       'keywords=[])',
-                                                                                                       "Name(id='output', "
-                                                                                                       'ctx=Load())'],
-                                                                                           'signature': 'arguments(posonlyargs=[], '
-                                                                                                        "args=[arg(arg='self'), "
-                                                                                                        "arg(arg='layer', "
-                                                                                                        "annotation=Name(id='AttentionLayer', "
-                                                                                                        'ctx=Load())), '
-                                                                                                        "arg(arg='query', "
-                                                                                                        "annotation=Attribute(value=Name(id='torch', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        "attr='Tensor', "
-                                                                                                        'ctx=Load())), '
-                                                                                                        "arg(arg='key', "
-                                                                                                        "annotation=Attribute(value=Name(id='torch', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        "attr='Tensor', "
-                                                                                                        'ctx=Load())), '
-                                                                                                        "arg(arg='value', "
-                                                                                                        "annotation=Attribute(value=Name(id='torch', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        "attr='Tensor', "
-                                                                                                        'ctx=Load())), '
-                                                                                                        "arg(arg='kv_cache', "
-                                                                                                        "annotation=Subscript(value=Name(id='tuple', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        "slice=Attribute(value=Name(id='torch', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        "attr='Tensor', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        'ctx=Load())), '
-                                                                                                        "arg(arg='attn_metadata', "
-                                                                                                        "annotation=Name(id='AscendMetadata', "
-                                                                                                        'ctx=Load())), '
-                                                                                                        "arg(arg='output', "
-                                                                                                        "annotation=BinOp(left=Attribute(value=Name(id='torch', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        "attr='Tensor', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        'op=BitOr(), '
-                                                                                                        'right=Constant(value=None))), '
-                                                                                                        "arg(arg='output_scale', "
-                                                                                                        "annotation=BinOp(left=Attribute(value=Name(id='torch', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        "attr='Tensor', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        'op=BitOr(), '
-                                                                                                        'right=Constant(value=None))), '
-                                                                                                        "arg(arg='output_block_scale', "
-                                                                                                        "annotation=BinOp(left=Attribute(value=Name(id='torch', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        "attr='Tensor', "
-                                                                                                        'ctx=Load()), '
-                                                                                                        'op=BitOr(), '
-                                                                                                        'right=Constant(value=None)))], '
-                                                                                                        'kwonlyargs=[], '
-                                                                                                        'kw_defaults=[], '
-                                                                                                        'defaults=[Constant(value=None), '
-                                                                                                        'Constant(value=None), '
-                                                                                                        'Constant(value=None)])'},
+                                                                                           'returns': ['{"fields":{"args":[{"fields":{"kind":null,"value":0},"node":"Constant"}],"func":{"fields":{"attr":"fill_","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"output"},"node":"Name"}},"node":"Attribute"},"keywords":[]},"node":"Call"}',
+                                                                                                       '{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"output"},"node":"Name"}'],
+                                                                                           'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"AttentionLayer"},"node":"Name"},"arg":"layer","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"query","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"key","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"value","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"slice":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"tuple"},"node":"Name"}},"node":"Subscript"},"arg":"kv_cache","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"AscendMetadata"},"node":"Name"},"arg":"attn_metadata","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"output","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"output_scale","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"output_block_scale","type_comment":null},"node":"arg"}],"defaults":[{"fields":{"kind":null,"value":null},"node":"Constant"},{"fields":{"kind":null,"value":null},"node":"Constant"},{"fields":{"kind":null,"value":null},"node":"Constant"}],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'},
                                                     'AscendAttentionBackendImpl.forward_impl': {'calls': ['record_attention_compute_start',
                                                                                                           'self.forward_fused_infer_attention',
                                                                                                           'self.forward_paged_attention',
                                                                                                           'using_paged_attention'],
                                                                                                 'decorators': [],
-                                                                                                'returns': ["Name(id='output', "
-                                                                                                            'ctx=Load())'],
-                                                                                                'signature': 'arguments(posonlyargs=[], '
-                                                                                                             "args=[arg(arg='self'), "
-                                                                                                             "arg(arg='query', "
-                                                                                                             "annotation=Attribute(value=Name(id='torch', "
-                                                                                                             'ctx=Load()), '
-                                                                                                             "attr='Tensor', "
-                                                                                                             'ctx=Load())), '
-                                                                                                             "arg(arg='key', "
-                                                                                                             "annotation=Attribute(value=Name(id='torch', "
-                                                                                                             'ctx=Load()), '
-                                                                                                             "attr='Tensor', "
-                                                                                                             'ctx=Load())), '
-                                                                                                             "arg(arg='value', "
-                                                                                                             "annotation=Attribute(value=Name(id='torch', "
-                                                                                                             'ctx=Load()), '
-                                                                                                             "attr='Tensor', "
-                                                                                                             'ctx=Load())), '
-                                                                                                             "arg(arg='kv_cache', "
-                                                                                                             "annotation=Subscript(value=Name(id='tuple', "
-                                                                                                             'ctx=Load()), '
-                                                                                                             "slice=Attribute(value=Name(id='torch', "
-                                                                                                             'ctx=Load()), '
-                                                                                                             "attr='Tensor', "
-                                                                                                             'ctx=Load()), '
-                                                                                                             'ctx=Load())), '
-                                                                                                             "arg(arg='attn_metadata', "
-                                                                                                             "annotation=Name(id='AscendMetadata', "
-                                                                                                             'ctx=Load())), '
-                                                                                                             "arg(arg='output', "
-                                                                                                             "annotation=Attribute(value=Name(id='torch', "
-                                                                                                             'ctx=Load()), '
-                                                                                                             "attr='Tensor', "
-                                                                                                             'ctx=Load()))], '
-                                                                                                             'kwonlyargs=[], '
-                                                                                                             'kw_defaults=[], '
-                                                                                                             'defaults=[])'}},
-                                        'local_dependencies': {'AscendAttentionBackendImpl': '8d81a38da96bbd855b2f8284dc486c0f5fdcfd20dca6a6e080f962175beebc15',
-                                                               'AscendAttentionState': '84e7527bb4f56325fdb1f79f7ca111cf2f875015acc60aebdbcf46528315d57a',
-                                                               'AscendMetadata': '6d0f613a18a5e0fdd8cd633e36a24d35d56da90573a0e5bd9e69f29ae8c0c0f7'},
-                                        'module_context': '09e96284468b4428cc43be4651454a249b0382cd332b30f5215d956874ee1cfa'},
+                                                                                                'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"output"},"node":"Name"}'],
+                                                                                                'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"query","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"key","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"value","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"slice":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"tuple"},"node":"Name"}},"node":"Subscript"},"arg":"kv_cache","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"AscendMetadata"},"node":"Name"},"arg":"attn_metadata","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"output","type_comment":null},"node":"arg"}],"defaults":[],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                        'local_dependencies': {'AscendAttentionBackendImpl': '6e137885ae4b7646e89abbd2d1b8356aae6279834c257be4d82ef4e70956d02b',
+                                                               'AscendAttentionState': '3c746600d0aca55f1d1efeca1e7cbf204f2fc048d94c5b16146fe3c4ceac92e3',
+                                                               'AscendMetadata': 'c484d2c636451f0c7150d2efdad2f9999dbe58e91ce3b31c698f9e1d80cb5d4b'},
+                                        'module_context': 'b3105bae785bb1740547f1565172f717cb962ceaf84b66c2d7dd1746bda63337'},
                         'id': '026.attention.backend',
                         'origin_sha256': '4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076'}],
  'gdn.device': [{'description': {'entries': {'BaseDeviceAdaptor.fused_gdn_gating': {'calls': ['fused_gdn_gating_patch'],
-                                                                                    'decorators': ["Name(id='staticmethod', "
-                                                                                                   'ctx=Load())'],
-                                                                                    'returns': ["Call(func=Name(id='fused_gdn_gating_patch', "
-                                                                                                'ctx=Load()), '
-                                                                                                "args=[Name(id='A_log', "
-                                                                                                'ctx=Load()), '
-                                                                                                "Name(id='a', "
-                                                                                                'ctx=Load()), '
-                                                                                                "Name(id='b', "
-                                                                                                'ctx=Load()), '
-                                                                                                "Name(id='dt_bias', "
-                                                                                                'ctx=Load())], '
-                                                                                                'keywords=[])'],
-                                                                                    'signature': 'arguments(posonlyargs=[], '
-                                                                                                 "args=[arg(arg='A_log', "
-                                                                                                 "annotation=Attribute(value=Name(id='torch', "
-                                                                                                 'ctx=Load()), '
-                                                                                                 "attr='Tensor', "
-                                                                                                 'ctx=Load())), '
-                                                                                                 "arg(arg='a', "
-                                                                                                 "annotation=Attribute(value=Name(id='torch', "
-                                                                                                 'ctx=Load()), '
-                                                                                                 "attr='Tensor', "
-                                                                                                 'ctx=Load())), '
-                                                                                                 "arg(arg='b', "
-                                                                                                 "annotation=Attribute(value=Name(id='torch', "
-                                                                                                 'ctx=Load()), '
-                                                                                                 "attr='Tensor', "
-                                                                                                 'ctx=Load())), '
-                                                                                                 "arg(arg='dt_bias', "
-                                                                                                 "annotation=Attribute(value=Name(id='torch', "
-                                                                                                 'ctx=Load()), '
-                                                                                                 "attr='Tensor', "
-                                                                                                 'ctx=Load()))], '
-                                                                                                 'kwonlyargs=[], '
-                                                                                                 'kw_defaults=[], '
-                                                                                                 'defaults=[])'}},
-                                 'local_dependencies': {'A5DeviceAdaptor': 'e108bb8ca6fe0ff83ff0686878f26b20a9ddcbc6ca0fec86c117d1302854e1db',
-                                                        'Ascend310PDeviceAdaptor': '897643269781aff53e5113280a617ebd281fd4d401541aaeaaa2883945259559',
-                                                        'BaseDeviceAdaptor': '8dcc859033f0593d94d363ed632f2984456465e4b58a2ccab526e0a8dea67d7c',
-                                                        '_npu_mla_prolog_v3_no_rope': 'caa76e06b074d804fe8eaedac0a9172fd016c1c3e10cf81765e340a5ea72d433',
-                                                        'get_device_adaptor': '44e80372534ec5df091026aa0599ae7cfb32b89dba838b4ef703b37716f3e2b7'},
-                                 'module_context': 'a9c6f1d9a57fb23ce014c156b84c10af59b975e21fa539abcf89f2a8be9d62ee'},
+                                                                                    'decorators': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"staticmethod"},"node":"Name"}'],
+                                                                                    'returns': ['{"fields":{"args":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"A_log"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"a"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"b"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"dt_bias"},"node":"Name"}],"func":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"fused_gdn_gating_patch"},"node":"Name"},"keywords":[]},"node":"Call"}'],
+                                                                                    'signature': '{"fields":{"args":[{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"A_log","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"a","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"b","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"dt_bias","type_comment":null},"node":"arg"}],"defaults":[],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                 'local_dependencies': {'A5DeviceAdaptor': '11557a9f9a967c1936abb9e0c8759b7e422413bab0924633879efb301d651a2a',
+                                                        'Ascend310PDeviceAdaptor': 'f23fafdc1fa853547c31f2bd4126b0a16056f9449e37ad03374b17b68f5408eb',
+                                                        'BaseDeviceAdaptor': '9d78b0084bf8e983cac325b9cd3bf0192b72fc18af1de5313ea63fab0a3fc6ec',
+                                                        '_npu_mla_prolog_v3_no_rope': '6fb4802cde5f9ddc46216f49e568940452b47e8d55bd28833736407bc79ace65',
+                                                        'get_device_adaptor': 'eb54243c6810d0646e8f1ab99a9aa899e96a17616a8258da252d037d1d0b611a'},
+                                 'module_context': 'ad69af642160d7d38b65e676284b67d33285cc6c6827f80d535dd627e4e15757'},
                  'id': '026.gdn.device',
                  'origin_sha256': '9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827'}],
  'gdn.kernel': [{'description': {'entries': {'fused_gdn_gating_patch': {'calls': ['fused_gdn_gating_kernel[grid]',
@@ -173,35 +41,11 @@ CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttention
                                                                                   'torch.empty',
                                                                                   'triton.cdiv'],
                                                                         'decorators': [],
-                                                                        'returns': ["Tuple(elts=[Name(id='g', "
-                                                                                    'ctx=Load()), '
-                                                                                    "Name(id='beta_output', "
-                                                                                    'ctx=Load())], ctx=Load())'],
-                                                                        'signature': 'arguments(posonlyargs=[], '
-                                                                                     "args=[arg(arg='A_log', "
-                                                                                     "annotation=Attribute(value=Name(id='torch', "
-                                                                                     "ctx=Load()), attr='Tensor', "
-                                                                                     "ctx=Load())), arg(arg='a', "
-                                                                                     "annotation=Attribute(value=Name(id='torch', "
-                                                                                     "ctx=Load()), attr='Tensor', "
-                                                                                     "ctx=Load())), arg(arg='b', "
-                                                                                     "annotation=Attribute(value=Name(id='torch', "
-                                                                                     "ctx=Load()), attr='Tensor', "
-                                                                                     "ctx=Load())), arg(arg='dt_bias', "
-                                                                                     "annotation=Attribute(value=Name(id='torch', "
-                                                                                     "ctx=Load()), attr='Tensor', "
-                                                                                     "ctx=Load())), arg(arg='beta', "
-                                                                                     "annotation=Name(id='float', "
-                                                                                     'ctx=Load())), '
-                                                                                     "arg(arg='threshold', "
-                                                                                     "annotation=Name(id='float', "
-                                                                                     'ctx=Load()))], kwonlyargs=[], '
-                                                                                     'kw_defaults=[], '
-                                                                                     'defaults=[Constant(value=1.0), '
-                                                                                     'Constant(value=20.0)])'}},
-                                 'local_dependencies': {'fused_gdn_gating_kernel': 'f7b96642a66727b86a64687a83c6ec74ae002112b497587cbf2c5b16ccfbea2a',
-                                                        'fused_gdn_gating_patch': 'e38bb5f76542247bf1382bc936e6be04d15158b1c148bbd67e0437d3f8565686'},
-                                 'module_context': '066e7e01bf90be2a33c79dcef044ddc15903e95ccfd37478252851d55713056c'},
+                                                                        'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"elts":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"g"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"beta_output"},"node":"Name"}]},"node":"Tuple"}'],
+                                                                        'signature': '{"fields":{"args":[{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"A_log","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"a","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"b","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"dt_bias","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"float"},"node":"Name"},"arg":"beta","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"float"},"node":"Name"},"arg":"threshold","type_comment":null},"node":"arg"}],"defaults":[{"fields":{"kind":null,"value":1.0},"node":"Constant"},{"fields":{"kind":null,"value":20.0},"node":"Constant"}],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                 'local_dependencies': {'fused_gdn_gating_kernel': 'a4abe05f0a3aff6a290b23faf811ec9e4dff07eafd0b9fd14ae1830d81b3488c',
+                                                        'fused_gdn_gating_patch': '37940be7d058f340e004f4b8920f452bf5492ece469060fedd8b0d5e2cd6b51b'},
+                                 'module_context': '2ad37328de5931f98d9147aa888e7bcd36c5397137538df3216826d218d95e4d'},
                  'id': '026.gdn.kernel',
                  'origin_sha256': '5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058'}],
  'native.decoder': [{'description': {'entries': {'Qwen3NextDecoderLayer.forward': {'calls': ['ValueError',
@@ -219,41 +63,13 @@ CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttention
                                                                                              'tensor_model_parallel_reduce_scatter',
                                                                                              'torch.nn.functional.pad'],
                                                                                    'decorators': [],
-                                                                                   'returns': ["Tuple(elts=[Name(id='hidden_states', "
-                                                                                               'ctx=Load()), '
-                                                                                               "Name(id='residual', "
-                                                                                               'ctx=Load())], '
-                                                                                               'ctx=Load())'],
-                                                                                   'signature': 'arguments(posonlyargs=[], '
-                                                                                                "args=[arg(arg='self'), "
-                                                                                                "arg(arg='hidden_states', "
-                                                                                                "annotation=Attribute(value=Name(id='torch', "
-                                                                                                'ctx=Load()), '
-                                                                                                "attr='Tensor', "
-                                                                                                'ctx=Load())), '
-                                                                                                "arg(arg='residual', "
-                                                                                                "annotation=BinOp(left=Attribute(value=Name(id='torch', "
-                                                                                                'ctx=Load()), '
-                                                                                                "attr='Tensor', "
-                                                                                                'ctx=Load()), '
-                                                                                                'op=BitOr(), '
-                                                                                                'right=Constant(value=None))), '
-                                                                                                "arg(arg='positions', "
-                                                                                                "annotation=Attribute(value=Name(id='torch', "
-                                                                                                'ctx=Load()), '
-                                                                                                "attr='Tensor', "
-                                                                                                'ctx=Load()))], '
-                                                                                                'kwonlyargs=[], '
-                                                                                                'kw_defaults=[], '
-                                                                                                "kwarg=arg(arg='kwargs', "
-                                                                                                "annotation=Name(id='object', "
-                                                                                                'ctx=Load())), '
-                                                                                                'defaults=[Constant(value=None)])'}},
-                                     'local_dependencies': {'Qwen3NextAttention': 'b01b8689f281c183dcb35a5422dce4e0ebefa3671a2dbe45d99ce44c89fc77c7',
-                                                            'Qwen3NextDecoderLayer': 'e0b2db2ef14c500ad5b05bba52b9588b9ea1147612da68755ff270dbe08f2b44',
-                                                            'Qwen3NextSparseMoeBlock': '7604ad2c8b0ecf8ad965e713866a19203e1f86483eaac52d77ca216a882eb5a6',
-                                                            '_is_shared_expert_fse_compatible': '33173c2b12940343f735595634f121fa2884183d2e1f5b3e103d8611f7cf6c99'},
-                                     'module_context': '3b05c705a0ede6bb8f73c2432a132b338978d09f093acef505f279dd02f2fbf9'},
+                                                                                   'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"elts":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"hidden_states"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"residual"},"node":"Name"}]},"node":"Tuple"}'],
+                                                                                   'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"hidden_states","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"residual","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"positions","type_comment":null},"node":"arg"}],"defaults":[{"fields":{"kind":null,"value":null},"node":"Constant"}],"kw_defaults":[],"kwarg":{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"object"},"node":"Name"},"arg":"kwargs","type_comment":null},"node":"arg"},"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                     'local_dependencies': {'Qwen3NextAttention': '3379f79f70198af41b48d12d19d8aaa69d5152740578ee384e1dad479bfdd661',
+                                                            'Qwen3NextDecoderLayer': 'e137f166ed2f85f62db798e071e6ba68118d94e12797812f49e093a69946423a',
+                                                            'Qwen3NextSparseMoeBlock': '0d75e926130e1645ede1a2f4fbf46c9432d3d8e6b78594303acebe2243be2af7',
+                                                            '_is_shared_expert_fse_compatible': 'e35baf77442380d1077812199b14307b9c7fc4be3f921307daec9dca7c3624d7'},
+                                     'module_context': 'f52b0aea1dbc0f8deb39eff515648018f8316a297e24a352d3557d755bbaedc3'},
                      'id': '026.native.decoder',
                      'origin_sha256': 'b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b'}],
  'native.norm': [{'description': {'entries': {'AscendGemmaRMSNorm.forward_oot': {'calls': ['DeviceOperator.npu_gemma_rms_norm',
@@ -262,29 +78,9 @@ CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttention
                                                                                            'torch.ops.vllm.maybe_chunk_residual',
                                                                                            'torch_npu.npu_add_rms_norm'],
                                                                                  'decorators': [],
-                                                                                 'returns': ["Name(id='x', ctx=Load())",
-                                                                                             "Tuple(elts=[Name(id='x', "
-                                                                                             'ctx=Load()), '
-                                                                                             "Name(id='residual', "
-                                                                                             'ctx=Load())], '
-                                                                                             'ctx=Load())'],
-                                                                                 'signature': 'arguments(posonlyargs=[], '
-                                                                                              "args=[arg(arg='self'), "
-                                                                                              "arg(arg='x', "
-                                                                                              "annotation=Attribute(value=Name(id='torch', "
-                                                                                              'ctx=Load()), '
-                                                                                              "attr='Tensor', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='residual', "
-                                                                                              "annotation=BinOp(left=Attribute(value=Name(id='torch', "
-                                                                                              'ctx=Load()), '
-                                                                                              "attr='Tensor', "
-                                                                                              'ctx=Load()), '
-                                                                                              'op=BitOr(), '
-                                                                                              'right=Constant(value=None)))], '
-                                                                                              'kwonlyargs=[], '
-                                                                                              'kw_defaults=[], '
-                                                                                              'defaults=[Constant(value=None)])'},
+                                                                                 'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"elts":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"x"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"residual"},"node":"Name"}]},"node":"Tuple"}',
+                                                                                             '{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"x"},"node":"Name"}'],
+                                                                                 'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"x","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"residual","type_comment":null},"node":"arg"}],"defaults":[{"fields":{"kind":null,"value":null},"node":"Constant"}],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'},
                                               'AscendRMSNorm.forward_oot': {'calls': ['enable_custom_op',
                                                                                       'torch.ops._C_ascend.npu_add_rms_norm_bias',
                                                                                       'torch.ops.vllm.maybe_chunk_residual',
@@ -292,28 +88,12 @@ CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttention
                                                                                       'torch_npu.npu_rms_norm',
                                                                                       'x.add_'],
                                                                             'decorators': [],
-                                                                            'returns': ["Name(id='x', ctx=Load())",
-                                                                                        "Tuple(elts=[Name(id='x', "
-                                                                                        'ctx=Load()), '
-                                                                                        "Name(id='residual', "
-                                                                                        'ctx=Load())], ctx=Load())'],
-                                                                            'signature': 'arguments(posonlyargs=[], '
-                                                                                         "args=[arg(arg='self'), "
-                                                                                         "arg(arg='x', "
-                                                                                         "annotation=Attribute(value=Name(id='torch', "
-                                                                                         "ctx=Load()), attr='Tensor', "
-                                                                                         'ctx=Load())), '
-                                                                                         "arg(arg='residual', "
-                                                                                         "annotation=BinOp(left=Attribute(value=Name(id='torch', "
-                                                                                         "ctx=Load()), attr='Tensor', "
-                                                                                         'ctx=Load()), op=BitOr(), '
-                                                                                         'right=Constant(value=None)))], '
-                                                                                         'kwonlyargs=[], '
-                                                                                         'kw_defaults=[], '
-                                                                                         'defaults=[Constant(value=None)])'}},
-                                  'local_dependencies': {'AscendGemmaRMSNorm': '3987ff9223a8f35f1da6bcfcf2ea8496c12b2ae4ab54e0277c886ac853e46cb2',
-                                                         'AscendRMSNorm': 'a529fbdcb719402317a90e736069d2dcfbcc8bf0da8a6e9bc1a94067d9c786de'},
-                                  'module_context': '935cdab617fe59ec44b3feb58613f1d8611ef181e4a4d3b11dd71e53a4057231'},
+                                                                            'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"elts":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"x"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"residual"},"node":"Name"}]},"node":"Tuple"}',
+                                                                                        '{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"x"},"node":"Name"}'],
+                                                                            'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"x","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"residual","type_comment":null},"node":"arg"}],"defaults":[{"fields":{"kind":null,"value":null},"node":"Constant"}],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                  'local_dependencies': {'AscendGemmaRMSNorm': 'a133267b47366fb55955cd45947bbbeea660d097659e7e04ed2c7af1c2ca9483',
+                                                         'AscendRMSNorm': '8b356e78bf62a991a81a4b9b07b6ac0e9aeda2e9842af5921b7256108d6e5d70'},
+                                  'module_context': 'bf3e3d26cf535ae09904de7cd99d960c2b76486b91bdce886304ddd68173da23'},
                   'id': '026.native.norm',
                   'origin_sha256': 'b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755'}],
  'quant.dynamic': [{'description': {'entries': {'AscendW8A8DynamicLinearMethod.apply': {'calls': ['getattr',
@@ -326,38 +106,8 @@ CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttention
                                                                                                   'torch_npu.npu_dynamic_quant',
                                                                                                   'torch_npu.npu_quant_matmul'],
                                                                                         'decorators': [],
-                                                                                        'returns': ["Name(id='output', "
-                                                                                                    'ctx=Load())'],
-                                                                                        'signature': 'arguments(posonlyargs=[], '
-                                                                                                     "args=[arg(arg='self'), "
-                                                                                                     "arg(arg='layer', "
-                                                                                                     "annotation=Attribute(value=Attribute(value=Name(id='torch', "
-                                                                                                     'ctx=Load()), '
-                                                                                                     "attr='nn', "
-                                                                                                     'ctx=Load()), '
-                                                                                                     "attr='Module', "
-                                                                                                     'ctx=Load())), '
-                                                                                                     "arg(arg='x', "
-                                                                                                     "annotation=Attribute(value=Name(id='torch', "
-                                                                                                     'ctx=Load()), '
-                                                                                                     "attr='Tensor', "
-                                                                                                     'ctx=Load())), '
-                                                                                                     "arg(arg='bias', "
-                                                                                                     "annotation=BinOp(left=Attribute(value=Name(id='torch', "
-                                                                                                     'ctx=Load()), '
-                                                                                                     "attr='Tensor', "
-                                                                                                     'ctx=Load()), '
-                                                                                                     'op=BitOr(), '
-                                                                                                     'right=Constant(value=None))), '
-                                                                                                     "arg(arg='tp_rank', "
-                                                                                                     "annotation=BinOp(left=Name(id='int', "
-                                                                                                     'ctx=Load()), '
-                                                                                                     'op=BitOr(), '
-                                                                                                     'right=Constant(value=None)))], '
-                                                                                                     'kwonlyargs=[], '
-                                                                                                     'kw_defaults=[], '
-                                                                                                     'defaults=[Constant(value=None), '
-                                                                                                     'Constant(value=0)])'},
+                                                                                        'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"output"},"node":"Name"}'],
+                                                                                        'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Module","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"attr":"nn","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"}},"node":"Attribute"},"arg":"layer","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"x","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"bias","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"int"},"node":"Name"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"tp_rank","type_comment":null},"node":"arg"}],"defaults":[{"fields":{"kind":null,"value":null},"node":"Constant"},{"fields":{"kind":null,"value":0},"node":"Constant"}],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'},
                                                 'AscendW8A8DynamicLinearMethod.process_weights_after_loading': {'calls': ['enable_dsa_cp',
                                                                                                                           'getattr',
                                                                                                                           'layer.weight.data.transpose',
@@ -383,14 +133,9 @@ CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttention
                                                                                                                           'maybe_trans_nz'],
                                                                                                                 'decorators': [],
                                                                                                                 'returns': [],
-                                                                                                                'signature': 'arguments(posonlyargs=[], '
-                                                                                                                             "args=[arg(arg='self'), "
-                                                                                                                             "arg(arg='layer')], "
-                                                                                                                             'kwonlyargs=[], '
-                                                                                                                             'kw_defaults=[], '
-                                                                                                                             'defaults=[])'}},
-                                    'local_dependencies': {'AscendW8A8DynamicLinearMethod': '8bb9faae8ea284b477c88df7b8c505499f9ada916a98bd13a1da33684964cb7a'},
-                                    'module_context': 'b639cf9233ae0bf6bec2321e2a1bebd69da477684fb5438fe9ba911392557cda'},
+                                                                                                                'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":null,"arg":"layer","type_comment":null},"node":"arg"}],"defaults":[],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                    'local_dependencies': {'AscendW8A8DynamicLinearMethod': 'a54adbd26bbf83f2ff05564b4857214022064c38bbcf75a9e200ce30d53f219d'},
+                                    'module_context': '2358268b7f1722f5dd15037fc59220ca1782289e870f719a9719f9da71245d80'},
                     'id': '026.quant.dynamic',
                     'origin_sha256': 'ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de'}],
  'rope.attention': [{'description': {'entries': {'AscendQwen3NextAttention.forward': {'calls': ['cos_sin.to',
@@ -416,120 +161,23 @@ CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttention
                                                                                                 'torch.ops.vllm.triton_split_qkv_rmsnorm_mrope',
                                                                                                 'torch.sigmoid'],
                                                                                       'decorators': [],
-                                                                                      'returns': ["Name(id='out', "
-                                                                                                  'ctx=Load())'],
-                                                                                      'signature': 'arguments(posonlyargs=[], '
-                                                                                                   "args=[arg(arg='self'), "
-                                                                                                   "arg(arg='positions', "
-                                                                                                   "annotation=Attribute(value=Name(id='torch', "
-                                                                                                   'ctx=Load()), '
-                                                                                                   "attr='Tensor', "
-                                                                                                   'ctx=Load())), '
-                                                                                                   "arg(arg='hidden_states', "
-                                                                                                   "annotation=Attribute(value=Name(id='torch', "
-                                                                                                   'ctx=Load()), '
-                                                                                                   "attr='Tensor', "
-                                                                                                   'ctx=Load())), '
-                                                                                                   "arg(arg='output', "
-                                                                                                   "annotation=Attribute(value=Name(id='torch', "
-                                                                                                   'ctx=Load()), '
-                                                                                                   "attr='Tensor', "
-                                                                                                   'ctx=Load()))], '
-                                                                                                   'kwonlyargs=[], '
-                                                                                                   'kw_defaults=[], '
-                                                                                                   'defaults=[Constant(value=None)])'}},
-                                     'local_dependencies': {'AscendQwen3NextAttention': 'f88c236f76cc6200e879117a3da3c09da96f05249f63f92f408e6ac65c254643',
-                                                            '_ascend_all_gather_hidden_and_residual': '165ce6409307cb6cdb49ebc54a32f0a1c52a720658b46300f73a4baaf82a721e'},
-                                     'module_context': '5318ac258595b031b9de9fae2a59b962c8c4c0e49b80dd6d6040cc245d063d54'},
+                                                                                      'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"out"},"node":"Name"}'],
+                                                                                      'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"positions","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"hidden_states","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"output","type_comment":null},"node":"arg"}],"defaults":[{"fields":{"kind":null,"value":null},"node":"Constant"}],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                     'local_dependencies': {'AscendQwen3NextAttention': '76b4f6fb180fb69f79d245c7d241b7bd86f296d6d98846b72ad13acc1b0b3cee',
+                                                            '_ascend_all_gather_hidden_and_residual': 'b1e222f3f9fb14a98d092d3e6f3f68c5d86a7ad87338e5a05fdac45a5add9f77'},
+                                     'module_context': '81a2b4b0aa8726b41b706420f203bec7f702519c7877c68c5f0fefde745bcd7a'},
                      'id': '026.rope.attention',
                      'origin_sha256': 'cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127'}],
  'rope.kernel': [{'description': {'entries': {'triton_split_qkv_rmsnorm_mrope': {'calls': ['get_vectorcore_num',
                                                                                            'split_qkv_rmsnorm_mrope_kernel[block_dim,]',
                                                                                            'torch.empty'],
                                                                                  'decorators': [],
-                                                                                 'returns': ["Tuple(elts=[Name(id='q_output', "
-                                                                                             'ctx=Load()), '
-                                                                                             "Name(id='k_output', "
-                                                                                             'ctx=Load()), '
-                                                                                             "Name(id='v_output', "
-                                                                                             'ctx=Load()), '
-                                                                                             "Name(id='gate_output', "
-                                                                                             'ctx=Load())], '
-                                                                                             'ctx=Load())'],
-                                                                                 'signature': 'arguments(posonlyargs=[], '
-                                                                                              "args=[arg(arg='qkv', "
-                                                                                              "annotation=Attribute(value=Name(id='torch', "
-                                                                                              'ctx=Load()), '
-                                                                                              "attr='Tensor', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='q_weight', "
-                                                                                              "annotation=Attribute(value=Name(id='torch', "
-                                                                                              'ctx=Load()), '
-                                                                                              "attr='Tensor', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='k_weight', "
-                                                                                              "annotation=Attribute(value=Name(id='torch', "
-                                                                                              'ctx=Load()), '
-                                                                                              "attr='Tensor', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='cos_sin', "
-                                                                                              "annotation=Attribute(value=Name(id='torch', "
-                                                                                              'ctx=Load()), '
-                                                                                              "attr='Tensor', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='num_q_heads', "
-                                                                                              "annotation=Name(id='int', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='num_kv_heads', "
-                                                                                              "annotation=Name(id='int', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='head_size', "
-                                                                                              "annotation=Name(id='int', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='eps', "
-                                                                                              "annotation=Name(id='float', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='mrope_section', "
-                                                                                              "annotation=Subscript(value=Name(id='list', "
-                                                                                              'ctx=Load()), '
-                                                                                              "slice=Name(id='int', "
-                                                                                              'ctx=Load()), '
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='is_interleaved', "
-                                                                                              "annotation=Name(id='bool', "
-                                                                                              'ctx=Load())), '
-                                                                                              "arg(arg='rope_dim', "
-                                                                                              "annotation=BinOp(left=Name(id='int', "
-                                                                                              'ctx=Load()), '
-                                                                                              'op=BitOr(), '
-                                                                                              'right=Constant(value=None))), '
-                                                                                              "arg(arg='q_bias', "
-                                                                                              "annotation=BinOp(left=Attribute(value=Name(id='torch', "
-                                                                                              'ctx=Load()), '
-                                                                                              "attr='Tensor', "
-                                                                                              'ctx=Load()), '
-                                                                                              'op=BitOr(), '
-                                                                                              'right=Constant(value=None))), '
-                                                                                              "arg(arg='k_bias', "
-                                                                                              "annotation=BinOp(left=Attribute(value=Name(id='torch', "
-                                                                                              'ctx=Load()), '
-                                                                                              "attr='Tensor', "
-                                                                                              'ctx=Load()), '
-                                                                                              'op=BitOr(), '
-                                                                                              'right=Constant(value=None))), '
-                                                                                              "arg(arg='has_gate', "
-                                                                                              "annotation=Name(id='bool', "
-                                                                                              'ctx=Load()))], '
-                                                                                              'kwonlyargs=[], '
-                                                                                              'kw_defaults=[], '
-                                                                                              'defaults=[Constant(value=None), '
-                                                                                              'Constant(value=None), '
-                                                                                              'Constant(value=None), '
-                                                                                              'Constant(value=False)])'}},
-                                  'local_dependencies': {'split_qkv_rmsnorm_mrope_kernel': 'de12e0a72add94afda75277c4b2e166c519f3ab7da4122bec05dac750a96da2b',
-                                                         'triton_split_qkv_rmsnorm_mrope': '451ba63bad791fbf67929ec876761eac22bbedc7b3ad7eebbfa0588c1f3fc202',
-                                                         'triton_split_qkv_rmsnorm_mrope_fake': '5f114b88563cb067fe606ef82690255e2e7f318d36b9aa131cc3f46e92eff0ac'},
-                                  'module_context': 'c1fc58b2b681e9aae9e785da1a054443dac3cc4d5e814eeb1e551cd169e1d7b9'},
+                                                                                 'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"elts":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"q_output"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"k_output"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"v_output"},"node":"Name"},{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"gate_output"},"node":"Name"}]},"node":"Tuple"}'],
+                                                                                 'signature': '{"fields":{"args":[{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"qkv","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"q_weight","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"k_weight","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"cos_sin","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"int"},"node":"Name"},"arg":"num_q_heads","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"int"},"node":"Name"},"arg":"num_kv_heads","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"int"},"node":"Name"},"arg":"head_size","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"float"},"node":"Name"},"arg":"eps","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"slice":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"int"},"node":"Name"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"list"},"node":"Name"}},"node":"Subscript"},"arg":"mrope_section","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"bool"},"node":"Name"},"arg":"is_interleaved","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"int"},"node":"Name"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"rope_dim","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"q_bias","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"left":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"op":{"fields":{},"node":"BitOr"},"right":{"fields":{"kind":null,"value":null},"node":"Constant"}},"node":"BinOp"},"arg":"k_bias","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"bool"},"node":"Name"},"arg":"has_gate","type_comment":null},"node":"arg"}],"defaults":[{"fields":{"kind":null,"value":null},"node":"Constant"},{"fields":{"kind":null,"value":null},"node":"Constant"},{"fields":{"kind":null,"value":null},"node":"Constant"},{"fields":{"kind":null,"value":false},"node":"Constant"}],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                  'local_dependencies': {'split_qkv_rmsnorm_mrope_kernel': 'a7f32531575e1b8c9b7b1590f56784823e8f17953f67b2ec10d67ac1d6819e23',
+                                                         'triton_split_qkv_rmsnorm_mrope': '6dd00e9cdce8737882842d84ee9a4bd9c4d785621fa5f3b355d5cc940c166819',
+                                                         'triton_split_qkv_rmsnorm_mrope_fake': '9066bca2944e660d91ecbb52d1c04b74d0995ca342ca296485fd236bbddd58c7'},
+                                  'module_context': 'a2cc16adbfb7422738601c2a2071704f86031ec90048263953ab8c104931e5c4'},
                   'id': '026.rope.kernel',
                   'origin_sha256': 'ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d'}],
  'sampling.exponential': [{'description': {'entries': {'random_sample': {'calls': ['generators.items',
@@ -546,120 +194,52 @@ CONTRACTS = {'attention.backend': [{'description': {'entries': {'AscendAttention
                                                                                    'torch.npu.current_stream',
                                                                                    'torch.npu.current_stream().wait_stream'],
                                                                          'decorators': [],
-                                                                         'returns': ["Call(func=Attribute(value=Call(func=Attribute(value=Call(func=Attribute(value=Name(id='probs', "
-                                                                                     "ctx=Load()), attr='div_', "
-                                                                                     "ctx=Load()), args=[Name(id='q', "
-                                                                                     'ctx=Load())], keywords=[]), '
-                                                                                     "attr='argmax', ctx=Load()), "
-                                                                                     'args=[], '
-                                                                                     "keywords=[keyword(arg='dim', "
-                                                                                     'value=UnaryOp(op=USub(), '
-                                                                                     'operand=Constant(value=1)))]), '
-                                                                                     "attr='view', ctx=Load()), "
-                                                                                     'args=[UnaryOp(op=USub(), '
-                                                                                     'operand=Constant(value=1))], '
-                                                                                     'keywords=[])'],
-                                                                         'signature': 'arguments(posonlyargs=[], '
-                                                                                      "args=[arg(arg='probs', "
-                                                                                      "annotation=Attribute(value=Name(id='torch', "
-                                                                                      "ctx=Load()), attr='Tensor', "
-                                                                                      'ctx=Load())), '
-                                                                                      "arg(arg='generators', "
-                                                                                      "annotation=Subscript(value=Name(id='dict', "
-                                                                                      'ctx=Load()), '
-                                                                                      "slice=Tuple(elts=[Name(id='int', "
-                                                                                      'ctx=Load()), '
-                                                                                      "Attribute(value=Name(id='torch', "
-                                                                                      "ctx=Load()), attr='Generator', "
-                                                                                      'ctx=Load())], ctx=Load()), '
-                                                                                      'ctx=Load()))], kwonlyargs=[], '
-                                                                                      'kw_defaults=[], defaults=[])'}},
-                                           'local_dependencies': {'_apply_top_k_top_p_pytorch': 'a8fc4587874ac06b9bf8adfca33da857ca6b96a951d1817be15ca45c7cb206d4',
-                                                                  '_apply_top_k_top_p_torch_npu': 'a92523ed49b4f8ebd85afc297e2daf7c7330e297d6a1278640dd979149b96345',
-                                                                  'random_sample': '2f20ef5f5ee99bdcdca80f26fee98e4c1c8115f830247ac6ac5618f164198f02'},
-                                           'module_context': '2afb39393c643f3c21644b3c2db759b81ac2972f38d913140fdec9ed5db61429'},
+                                                                         'returns': ['{"fields":{"args":[{"fields":{"op":{"fields":{},"node":"USub"},"operand":{"fields":{"kind":null,"value":1},"node":"Constant"}},"node":"UnaryOp"}],"func":{"fields":{"attr":"view","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"args":[],"func":{"fields":{"attr":"argmax","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"args":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"q"},"node":"Name"}],"func":{"fields":{"attr":"div_","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"probs"},"node":"Name"}},"node":"Attribute"},"keywords":[]},"node":"Call"}},"node":"Attribute"},"keywords":[{"fields":{"arg":"dim","value":{"fields":{"op":{"fields":{},"node":"USub"},"operand":{"fields":{"kind":null,"value":1},"node":"Constant"}},"node":"UnaryOp"}},"node":"keyword"}]},"node":"Call"}},"node":"Attribute"},"keywords":[]},"node":"Call"}'],
+                                                                         'signature': '{"fields":{"args":[{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"probs","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"ctx":{"fields":{},"node":"Load"},"slice":{"fields":{"ctx":{"fields":{},"node":"Load"},"elts":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"int"},"node":"Name"},{"fields":{"attr":"Generator","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"}]},"node":"Tuple"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"dict"},"node":"Name"}},"node":"Subscript"},"arg":"generators","type_comment":null},"node":"arg"}],"defaults":[],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                           'local_dependencies': {'_apply_top_k_top_p_pytorch': '46f259973c16c2e3f2cb777d7690e262219e52f4412588a2c4a030baf467f368',
+                                                                  '_apply_top_k_top_p_torch_npu': '01f5fa7a803e55d5812020091421ae7f87dadacf6f8d8c508c2062436b4defae',
+                                                                  'random_sample': 'a2e4838af7f2af027c1e8dac5fc9b5223407b0bce632911d48727616a0529d55'},
+                                           'module_context': '18562fea0a6821a4a38645ce15566df4af3a4b08ca102ed77a922c16d4c828f6'},
                            'id': '026.sampling.exponential',
                            'origin_sha256': '59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d'}],
  'tp.communicator': [{'description': {'entries': {'DeviceCommunicatorBase.all_reduce': {'calls': ['dist.all_reduce'],
                                                                                         'decorators': [],
-                                                                                        'returns': ["Name(id='input_', "
-                                                                                                    'ctx=Load())'],
-                                                                                        'signature': 'arguments(posonlyargs=[], '
-                                                                                                     "args=[arg(arg='self'), "
-                                                                                                     "arg(arg='input_', "
-                                                                                                     "annotation=Attribute(value=Name(id='torch', "
-                                                                                                     'ctx=Load()), '
-                                                                                                     "attr='Tensor', "
-                                                                                                     'ctx=Load()))], '
-                                                                                                     'kwonlyargs=[], '
-                                                                                                     'kw_defaults=[], '
-                                                                                                     'defaults=[])'}},
-                                      'local_dependencies': {'All2AllManagerBase': '766e63caf5acc3a7ab2b9b4cd4e2dcd6a2eec6b208eac8723d9b07d454cf506d',
-                                                             'DeviceCommunicatorBase': '247d9897d92450b022b6e223be29d940b498a6e90973d8fefc9dfd5c74609300'},
-                                      'module_context': 'c996011bacab6fdeffb1519c03baed73586e2cad7f37caaf15a8141f15387262'},
+                                                                                        'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"input_"},"node":"Name"}'],
+                                                                                        'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"input_","type_comment":null},"node":"arg"}],"defaults":[],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                      'local_dependencies': {'All2AllManagerBase': '48a358b05c4150ab09c3f1d26da185e0e92e56970aa05d771ca95659a778b4e5',
+                                                             'DeviceCommunicatorBase': '2847e75e31ddafaeec891c5b4e5009b1b04f19fda96ea026d53070ae7f2257f3'},
+                                      'module_context': 'd5bf35a2cc0d96da75f5452e600ad998cac3163423e69232be427806155f5b36'},
                       'id': '026.tp.communicator',
                       'origin_sha256': 'c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221'}],
  'tp.parallel_state': [{'description': {'entries': {'GroupCoordinator.all_reduce': {'calls': ['self._all_reduce_out_place',
                                                                                               'torch.ops.vllm.all_reduce'],
                                                                                     'decorators': [],
-                                                                                    'returns': ["Call(func=Attribute(value=Attribute(value=Attribute(value=Name(id='torch', "
-                                                                                                'ctx=Load()), '
-                                                                                                "attr='ops', "
-                                                                                                'ctx=Load()), '
-                                                                                                "attr='vllm', "
-                                                                                                'ctx=Load()), '
-                                                                                                "attr='all_reduce', "
-                                                                                                'ctx=Load()), '
-                                                                                                "args=[Name(id='input_', "
-                                                                                                'ctx=Load())], '
-                                                                                                "keywords=[keyword(arg='group_name', "
-                                                                                                "value=Attribute(value=Name(id='self', "
-                                                                                                'ctx=Load()), '
-                                                                                                "attr='unique_name', "
-                                                                                                'ctx=Load()))])',
-                                                                                                "Call(func=Attribute(value=Name(id='self', "
-                                                                                                'ctx=Load()), '
-                                                                                                "attr='_all_reduce_out_place', "
-                                                                                                'ctx=Load()), '
-                                                                                                "args=[Name(id='input_', "
-                                                                                                'ctx=Load())], '
-                                                                                                'keywords=[])',
-                                                                                                "Name(id='input_', "
-                                                                                                'ctx=Load())'],
-                                                                                    'signature': 'arguments(posonlyargs=[], '
-                                                                                                 "args=[arg(arg='self'), "
-                                                                                                 "arg(arg='input_', "
-                                                                                                 "annotation=Attribute(value=Name(id='torch', "
-                                                                                                 'ctx=Load()), '
-                                                                                                 "attr='Tensor', "
-                                                                                                 'ctx=Load()))], '
-                                                                                                 'kwonlyargs=[], '
-                                                                                                 'kw_defaults=[], '
-                                                                                                 'defaults=[])'},
+                                                                                    'returns': ['{"fields":{"args":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"input_"},"node":"Name"}],"func":{"fields":{"attr":"_all_reduce_out_place","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"self"},"node":"Name"}},"node":"Attribute"},"keywords":[]},"node":"Call"}',
+                                                                                                '{"fields":{"args":[{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"input_"},"node":"Name"}],"func":{"fields":{"attr":"all_reduce","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"attr":"vllm","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"attr":"ops","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"}},"node":"Attribute"}},"node":"Attribute"},"keywords":[{"fields":{"arg":"group_name","value":{"fields":{"attr":"unique_name","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"self"},"node":"Name"}},"node":"Attribute"}},"node":"keyword"}]},"node":"Call"}',
+                                                                                                '{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"input_"},"node":"Name"}'],
+                                                                                    'signature': '{"fields":{"args":[{"fields":{"annotation":null,"arg":"self","type_comment":null},"node":"arg"},{"fields":{"annotation":{"fields":{"attr":"Tensor","ctx":{"fields":{},"node":"Load"},"value":{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"torch"},"node":"Name"}},"node":"Attribute"},"arg":"input_","type_comment":null},"node":"arg"}],"defaults":[],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'},
                                                     'get_tp_group': {'calls': [],
                                                                      'decorators': [],
-                                                                     'returns': ["Name(id='_TP', ctx=Load())"],
-                                                                     'signature': 'arguments(posonlyargs=[], args=[], '
-                                                                                  'kwonlyargs=[], kw_defaults=[], '
-                                                                                  'defaults=[])'}},
-                                        'local_dependencies': {'GraphCaptureContext': 'a0e32f088be7183a03a35725848e20d417faf51c2b7e83f36c30a549e3d1b12a',
-                                                               'GroupCoordinator': 'fd866660c37cd20bbd5836d3da6b70b051a723aa318e6e4697342044f4dcdbcf',
-                                                               'Handle': '83707210a28bb33dcfcc6d92af81ca2c4ce27e4b6e273bb747bb89cd8d6e04a1',
-                                                               '_create_subgroups_split_group': '6db4beca7278da8248f6d8ac0084dc6139ae2ce11f0e3f821f2359aded1044ed',
-                                                               '_device_backend_str': '6f15a07f9255df5539562642587c53d4d1df6b838684eea775f146733fe220f6',
-                                                               '_get_unique_name': 'aae75f8b725eb416c0f4a1d27d5a91e47fe95773458ed3de37b13c8f69801b7c',
-                                                               '_platform_device_type': 'f18e706a061b95ce4face93a9f0f674e775a4b0f71738beb28fa533ee816f46d',
-                                                               '_register_group': '2b043d9aebbb60e5d5566dc08c2556340e7d31be8c8ee22054c4e73fed9b2300',
-                                                               '_split_tensor_dict': '4b416ba76b6b571f632a53c15353016e72d304d96b87df5b1b7ae420fe45254d',
-                                                               'all_gather': 'fa05b175f854ad2ae8d2cda0bcb7fc399caa726c6bd77ea822b4456f7a4a1d1c',
-                                                               'all_gather_fake': '50779eaa99e7ed9b8ecccd2c22893f0e3717efe0f9518841520c976e9695d755',
-                                                               'all_reduce': '7a2c7f0ffbd7f5955b4fca9a46827de3b6791806657c1df017342ec834ee1aec',
-                                                               'all_reduce_fake': '650b9ac1430471cf6bb6e97dd3b8b0bd297172e5767091dd6481e04aed7ea64f',
-                                                               'get_tp_group': '1d06d582f8213cebf1235a88fb322dc8d5238ebfc1d06880208e05d6b38c281b',
-                                                               'patched_fused_scaled_matmul_reduce_scatter': '4c284873efa1123e07e34b35102263f7ac1bed831019e1fda085122605432a46',
-                                                               'patched_fused_scaled_matmul_reduce_scatter_fake': '3320944294c2bb4d30e7e0466d9958bb1e3530a63aeb2bab28ca472659c27504',
-                                                               'reduce_scatter': '9921b4b70b0160cb7f8c9c719abfeefae22b793fdb7e570c62339be6398a388f',
-                                                               'reduce_scatter_fake': 'cb0e90c7aa60f0f0bd60d11f4068930629b12f6a497d1889f38ba3625070a14c'},
-                                        'module_context': '84effcf3c0b68c85d65e762a13709cade2f5c6ab5ffb3177bfc02c4e19c8f9df'},
+                                                                     'returns': ['{"fields":{"ctx":{"fields":{},"node":"Load"},"id":"_TP"},"node":"Name"}'],
+                                                                     'signature': '{"fields":{"args":[],"defaults":[],"kw_defaults":[],"kwarg":null,"kwonlyargs":[],"posonlyargs":[],"vararg":null},"node":"arguments"}'}},
+                                        'local_dependencies': {'GraphCaptureContext': '1c7d942ed189f9a9be954f8a7e05074dc9bc621ed5feec47a38e4fd2e8609282',
+                                                               'GroupCoordinator': 'a942fc09dbcd0973859f1444644a3b47ea9fc9adf2c7c617b7237cef779235cf',
+                                                               'Handle': '590e4ab2eebaa42b579d9ddea5a8b25c16867e627e88e2642f66d01097171e6f',
+                                                               '_create_subgroups_split_group': 'e4609f204a1cbf5659f5414d1568fe6d60782e2b97e3e22045736bd8cc6a6608',
+                                                               '_device_backend_str': '4d2945674caf0356ec62e78e62a1d1657b313a3dff9045c180157b216709b25b',
+                                                               '_get_unique_name': '4528eb84e6ed927949a79f13ee56f381249d80da2f347a0d0cbb21c8f52d269a',
+                                                               '_platform_device_type': 'dec9d3dae66c9f2afabb5bb6a31fd32e53bf9180d2bffe3f5cef0999b90a2100',
+                                                               '_register_group': '2c7efe6275a61640f0805b9d256a917d158ba0fc1373e160881b6b9619c38f5e',
+                                                               '_split_tensor_dict': '5b625cc1d543413e6859807127aee613095f81ddfa407f346c948e13878fab80',
+                                                               'all_gather': '4dd482d299600ac3cf54bb5cfd344248a7004c1b9fee5da59fc272e80e1f5050',
+                                                               'all_gather_fake': '84e0f6f7a3c1e7f499cde5e428b8d9734c3a44613a50f28935d8c0d4218b400c',
+                                                               'all_reduce': '2dcb87cc278bd76e8e557f2d0943cee49ebc66e6f86aa2fb760de3d0a1b30037',
+                                                               'all_reduce_fake': '1cadb89e20b0019df0fc5f270003b50c9ca845506f660b9bf820cc8867994901',
+                                                               'get_tp_group': 'fddd23dccd790695bd9d46f8d786072e7df56548c40bae19ea5ebf7651e86250',
+                                                               'patched_fused_scaled_matmul_reduce_scatter': 'd1b94bcacfeb11333c5fbed5e7e8caee3c7cb25b0cf95c01c07f549c7f6b6f5e',
+                                                               'patched_fused_scaled_matmul_reduce_scatter_fake': '8589fdd3e8956e9c6099e4cb4df6b3a8754c4570c3e720a2abb8a929882f83e2',
+                                                               'reduce_scatter': 'b8834149c67da83f6a34380d624bfaeeb10e5dfc2a9571c6c0ead1052cdfd146',
+                                                               'reduce_scatter_fake': 'a7992570230867a595f652c2ad7a58193e104d6865a7884ff505b8aa6a928f53'},
+                                        'module_context': '116fc711b9a92b2cbc07a994893305ef2ad88007a572c3f7a2d29bc2f113db2e'},
                         'id': '026.tp.parallel_state',
                         'origin_sha256': 'ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f'}]}
