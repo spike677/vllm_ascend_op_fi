@@ -5,7 +5,7 @@ from unittest.mock import patch
 import torch
 from test_rope_contract_observer import OP
 from test_contract_topology import fixture
-from fault_injection.b3.rope_contracts import RopeContracts,definitions,review,bind,check_bound
+from fault_injection.b3.rope_contracts import RopeContracts,definitions,review,bind,check_bound,validate_parent
 from fault_injection.b3.foundation_binding import ZERO
 from fault_injection.b3 import rope_contract_observer as observer,rope_contract_join as join
 
@@ -54,5 +54,21 @@ class RopeContractsTests(unittest.TestCase):
         r=runtime();self.capture(r);r.model.head_dim=99
         with self.assertRaisesRegex(ValueError,'ALL_RANK'):bind(r)
         self.assertNotEqual(r.contract_store.bindings['C13']['status'],'PASS')
+
+    def test_owned_dispatcher_uses_original_source_and_refuses_foreign(self):
+        r=runtime();module=r.model;original=module.forward
+        def wrapper(*args,_module=module,_original=original,**kwargs):return _original(*args,**kwargs)
+        module.forward=wrapper;r.permanent_bindings=[(module,'forward',wrapper)]
+        r.model_device=types.SimpleNamespace(type='npu')
+        with patch('fault_injection.b3.rope_contracts.source_matches',return_value=True) as check:
+            found=validate_parent(r,module)
+            self.assertIs(found.__self__,module);self.assertIs(found.__func__,Parent.forward)
+            import inspect
+            check.assert_called_once_with(r,'rope.attention',inspect.getsourcefile(Parent.forward))
+        r.permanent_bindings=[]
+        with self.assertRaisesRegex(ValueError,'FOREIGN_FORWARD'):validate_parent(r,module)
+        r.permanent_bindings=[(module,'forward',wrapper)]
+        wrapper.__kwdefaults__['_original']=Parent().forward
+        with self.assertRaisesRegex(ValueError,'OWNED_ORIGINAL'):validate_parent(r,module)
 
 if __name__=='__main__':unittest.main()

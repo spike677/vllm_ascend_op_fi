@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T23:18:46.572517+08:00",
-  "status": "CA25_VISION_PASSED_CA27_ROPE_RUNNING",
+  "updated_at": "2026-12-07T23:31:57.529638+08:00",
+  "status": "CA28_ROPE_OWNED_BINDING_RETEST_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -136,25 +136,26 @@
         "seconds": 1103.2081105872057
       },
       "rope_preparation": {
-        "candidate": "ca27",
-        "status": "A2_RUNNING",
-        "source_manifest_sha256": "86e23cd43e1b356e5323c1bcca93eb5a77649d648f3f5eb56034453c41301105",
-        "cpu_tests": 475,
-        "cpu_passed": 472,
+        "candidate": "ca28",
+        "status": "A2_RETEST_RUNNING",
+        "source_manifest_sha256": "dc6986bed3f8c2e5a254173fd8cb6e31af578c41d90dc0eccc0511d2a38e45f2",
+        "cpu_tests": 476,
+        "cpu_passed": 473,
         "skipped_to_image": 3,
-        "no_device_tests": 475,
+        "no_device_tests": 476,
         "contracts": [
           "C13"
         ],
         "C14": "MLA_NOT_OBSERVED",
         "C15": "REQUIRES_KV_WRITER_READER_RECOVERY_PROOF",
         "long_prompt_tokens": 4659,
-        "review": "ca27-byte-comparison.json",
+        "review": "ca28-byte-comparison.json",
         "A2": false,
         "prior_candidate": "ca26",
-        "window": "ca27-rope-w21",
+        "window": "ca28-rope-w22",
         "extra": "ONE_READONLY_SAMPLING_REQUEST_AFTER_ROPE_NO_INJECTION",
-        "controller_pid": 957126
+        "controller_pid": 1002244,
+        "prior_failure": "ca27-rope-failure-review.json"
       }
     },
     "C": {
@@ -171,7 +172,7 @@
     "A2_026_Qwen38_TP2": {
       "bindings_passed": 16,
       "total": 38,
-      "status": "CA25_CLOSED_PASSED_CA27_STARTING",
+      "status": "CA25_CLOSED_PASSED_CA28_STARTING",
       "name_states": {
         "unavailable": 0,
         "unknown": 27,
@@ -193,14 +194,12 @@
   },
   "runtime_changed": true,
   "NPU_window": {
-    "name": "ca27-rope-w21",
+    "window": "ca28-rope-w22",
     "status": "STARTING",
-    "started_at": "2026-12-07T23:18:57+08:00",
-    "controller_pid": 957126,
+    "controller_pid": 1002244,
+    "started_at": "2026-12-07T23:32:13+08:00",
     "deadline_seconds": 7200,
-    "isolation_policy": "NEVER_STOP_OTHERS",
-    "home_free_GiB": 84.2565,
-    "next": "C13 actual fused rotary; then readonly sampling evidence"
+    "isolation_policy": "NEVER_STOP_OTHERS"
   },
   "rc1_changed": false,
   "tags_changed": false,
@@ -673,6 +672,14 @@
       "standard_clean": "PASSED",
       "audit": "BOTH_RANK_ZERO",
       "review": "ca25-vision-independent-review.json"
+    },
+    {
+      "name": "ca27-rope-w21",
+      "status": "BEFORE_INJECTION_REFUSED",
+      "closed": true,
+      "seconds": 592.4152562599629,
+      "reason": "B3_FUSED_ROPE_SOURCE_CHANGED",
+      "review": "ca27-rope-failure-review.json"
     }
   ],
   "readonly_kit": {
@@ -706,7 +713,7 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 38,
     "last_completed_deployment_bound_contracts": 16,
-    "current_deployment": "ca27-rope-w21",
+    "current_deployment": "ca28-rope-w22",
     "current_deployment_open_names": null,
     "qualification_granted": false,
     "current_deployment_bound_contracts": null
@@ -729,13 +736,11 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "name": "ca27-rope-w21",
+    "window": "ca28-rope-w22",
     "status": "STARTING",
-    "started_at": "2026-12-07T23:18:57+08:00",
-    "controller_pid": 957126,
+    "controller_pid": 1002244,
+    "started_at": "2026-12-07T23:32:13+08:00",
     "deadline_seconds": 7200,
-    "isolation_policy": "NEVER_STOP_OTHERS",
-    "home_free_GiB": 84.2565,
-    "next": "C13 actual fused rotary; then readonly sampling evidence"
+    "isolation_policy": "NEVER_STOP_OTHERS"
   }
 }

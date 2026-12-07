@@ -9,10 +9,29 @@ from .foundation_binding import current,require,ZERO
 from .module_contracts import ModuleContracts,function_identity
 from .rope_contract_observer import RopeObserver,install_parents
 from .rope_contract_join import review_pages
-from .rope import validate,multimodal_branch
+from .rope import multimodal_branch
+from .stack import source_matches
 
 
 def definitions():return {n:r for n,r in REGISTRY['recipes'].items() if 'attention.rope' in r['roles']}
+
+
+def validate_parent(runtime,module):
+    """Resolve only our recorded dispatcher to its original bound method."""
+    fn=module.forward;declared=inspect.getattr_static(type(module),'forward')
+    original=fn
+    if not (inspect.ismethod(fn) and fn.__self__ is module and fn.__func__ is declared):
+        require(any(obj is module and name=='forward' and wrapper is fn
+            for obj,name,wrapper in getattr(runtime,'permanent_bindings',[])),'ROPE_FOREIGN_FORWARD')
+        defaults=getattr(fn,'__kwdefaults__',{}) or {}
+        original=defaults.get('_original')
+        require(defaults.get('_module') is module and inspect.ismethod(original)
+            and original.__self__ is module and original.__func__ is declared,'ROPE_OWNED_ORIGINAL_UNPROVEN')
+    if runtime.model_device.type!='cpu':
+        require(source_matches(runtime,'rope.attention',inspect.getsourcefile(original)),'B3_FUSED_ROPE_SOURCE_CHANGED')
+    cache=module.rotary_emb.cos_sin_cache
+    require(cache.ndim==2 and cache.shape[0]>=2 and cache.shape[-1]%2==0,'B3_ROPE_CACHE_LAYOUT')
+    return original
 
 
 def geometry(module):
@@ -43,7 +62,7 @@ class RopeContracts(ModuleContracts):
         require(phase!='fault' or self.active_sites==sorted(parents),'ROPE_ACTIVE_TARGETS')
         self.role_sites={'attention.rope':sorted(parents)};self.refs=[];self.sources={};self.layouts={};self.cache_refs={}
         for site,module in parents.items():
-            require(multimodal_branch(module),'ROPE_MLA_OR_OTHER_BRANCH_UNOBSERVED');validate(r,module)
+            require(multimodal_branch(module),'ROPE_MLA_OR_OTHER_BRANCH_UNOBSERVED');validate_parent(r,module)
             parent=site.rsplit('.',1)[0];refs,sources=function_identity(module)
             declared=inspect.getattr_static(type(module),'forward');refs.append((type(module),'forward',declared,None))
             path=inspect.getsourcefile(declared);require(path,'ROPE_SOURCE_REQUIRED')
