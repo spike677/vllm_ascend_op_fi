@@ -9,8 +9,11 @@ from torch.utils._python_dispatch import TorchDispatchMode, _disable_current_mod
 
 
 def validate_residual_sources(runtime):
-    if runtime.model_device.type=='cpu':return
     layers=[m for m in runtime.modules.values() if hasattr(m,'input_layernorm') and hasattr(m,'post_attention_layernorm')]
+    if any(getattr(layer,'use_attn_reduce_scatter_for_moe',False) for layer in layers):
+        from .unreviewed_path import UnreviewedPath
+        raise UnreviewedPath('M4_NATIVE_SEQUENCE_PARALLEL_ROW_JOIN_UNPROVEN')
+    if runtime.model_device.type=='cpu':return
     if not layers:raise ValueError('B3_NATIVE_RESIDUAL_DECODER_UNPROVEN')
     for layer in layers:
         for role,obj in (('decoder',layer),('norm',layer.input_layernorm),('norm',layer.post_attention_layernorm)):

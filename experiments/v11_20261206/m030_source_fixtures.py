@@ -52,6 +52,23 @@ def main():
             self.assertIs(calls[0][0],x);self.assertIs(calls[0][1],residual);self.assertIs(calls[0][3],norm.bias)
             self.assertTrue(torch.equal(output,x+1));self.assertTrue(torch.equal(res,residual+2));self.assertNotEqual(res.data_ptr(),residual.data_ptr())
 
+        def test_actual_norm_body_with_row26_restore_protocol(self):
+            sys.path[:0]=[str(root/'experiments/v11_20261206'),str(root/'experiments/b3_full_20261205')]
+            from test_030_runtime_paths import add_bias
+            from test_row26 import context,proof
+            from fault_injection.b3.row26 import ResidualMode
+            fake=types.SimpleNamespace(ops=types.SimpleNamespace(_C_ascend=types.SimpleNamespace(npu_add_rms_norm_bias=add_bias)))
+            method=function('vllm-ascend','vllm_ascend/ops/layernorm.py','AscendRMSNorm.forward_oot',dict(torch=fake,enable_custom_op=lambda:True))
+            modules={n:types.ModuleType(n) for n in ('torch_npu','vllm_ascend','vllm_ascend.vllm_ascend_C')}
+            norm=types.SimpleNamespace(weight=torch.ones(5120,dtype=torch.bfloat16),bias=None,variance_epsilon=1e-6)
+            r=context();source=torch.full((2,3072),3,dtype=torch.bfloat16);residual=torch.full((2,5120),9,dtype=torch.bfloat16);saved=residual.clone()
+            with patch.dict(sys.modules,modules),ResidualMode(r,'s',proof(r,source),residual):
+                output,result_residual=method(norm,torch.ones_like(residual),residual)
+            self.assertTrue(torch.equal(result_residual[:,:3072],source+1))
+            self.assertTrue(torch.equal(result_residual[:,3072:],saved[:,3072:]+1))
+            self.assertTrue(torch.equal(residual.view(torch.uint8),saved.view(torch.uint8)))
+            self.assertEqual(r.counts.tolist(),[[1,1,0]]);self.assertEqual(r.native.count(),0)
+
         def test_decoder_full_linear_and_sequence_parallel_layouts(self):
             for sp in (False,True):
                 for kind in ('full_attention','linear_attention'):
@@ -99,6 +116,61 @@ def main():
             self.assertEqual(result.shape,(3,1,2));self.assertEqual(calls[0][1].data_ptr(),a.data_ptr());self.assertEqual(calls[0][2]['pertoken_scale'].data_ptr(),b.data_ptr())
             self.assertIsNone(prepare(scheme,layer,torch.ones(2,1,4)));self.assertEqual(len(calls),1)
             with self.assertRaises(AssertionError):apply(scheme,layer,Prepared(q,None,torch.bfloat16))
+
+        def test_actual_030_functions_with_installed_prepared_adapter(self):
+            sys.path.insert(0,str(root/'experiments/v11_20261206'))
+            from test_prepared_runtime import setup,dynamic,matmul,PreparedLinearInput
+            from fault_injection.b3.runtime import Consumption
+            from fault_injection.b3.prepared_runtime import end_frame,pending
+            from fault_injection.b3.primitives import activation_quant
+            path='vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py';prefix='AscendW8A8DynamicLinearMethod.'
+            namespace=dict(torch=torch,PreparedLinearInput=PreparedLinearInput,
+                torch_npu=types.SimpleNamespace(npu_dynamic_quant=lambda x,**kw:dynamic(x),npu_quant_matmul=matmul))
+            apply=function('vllm-ascend',path,prefix+'apply',namespace)
+            prepare=function('vllm-ascend',path,prefix+'prepare_input_for_overlap',namespace)
+            scheme_type=type('AscendW8A8DynamicLinearMethod',(),dict(act_quant_type=torch.int8,apply=apply,prepare_input_for_overlap=prepare))
+            x=torch.tensor([[-4.,-1.,.5,7.],[2.,3.,-5.,1.]],dtype=torch.bfloat16)
+            for handler in ('saturation','requant','floor','batch','scale_over','scale_transfer','requant_output'):
+                runtime,layer,scheme=setup(handler,scheme_type())
+                value=scheme.prepare_input_for_overlap(layer,x)
+                before=(x.clone(),value.quantized.clone(),value.scale.clone())
+                q,s=value.quantized,value.scale
+                if handler in ('saturation','requant','floor','batch'):q,s=activation_quant(x,s,handler)
+                if handler=='scale_over':s=s*64
+                if handler=='scale_transfer':s=s/256
+                expected=matmul(q,layer.weight,layer.weight_scale,s)
+                if handler=='requant_output':
+                    scale=value.scale.reshape(-1,1)/256
+                    expected=(torch.round(expected.float()/scale).clamp(-128,127)*scale).to(expected.dtype)
+                with Consumption(runtime):actual=scheme.apply(layer,value)+0
+                end_frame(runtime)
+                self.assertTrue(torch.equal(actual,expected));self.assertIsNone(runtime.failure)
+                self.assertEqual(runtime.counts.tolist(),[[1,1,0]]);self.assertEqual(pending(runtime),0)
+                self.assertTrue(all(torch.equal(a,b) for a,b in zip(before,(x,value.quantized,value.scale))))
+
+        def test_030_source_admission_uses_reviewed_full_contracts(self):
+            from fault_injection.b3.stack import StackAdapter
+            from fault_injection.b3.source_contracts import check_source_contract
+            from fault_injection.b3.reviewed_source_contracts_030 import CONTRACTS
+            import tempfile
+            for key,path in [('quant.dynamic','vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py'),('quant.prepared','vllm_ascend/quantization/prepared_linear_input.py')]:
+                original=args.public/'vllm-ascend'/path
+                self.assertTrue(StackAdapter().check_source(key,original)['admissible'])
+                with tempfile.TemporaryDirectory() as directory:
+                    target=pathlib.Path(directory)/'source.py';raw=original.read_text(encoding='utf8')
+                    target.write_text('# packaging comment\n'+raw,encoding='utf8')
+                    self.assertTrue(check_source_contract(target,CONTRACTS[key])['admissible'])
+                    changed=(raw.replace('frozen=True','frozen=False') if key=='quant.prepared' else raw.replace('pertoken_scale=pertoken_scale,','pertoken_scale=pertoken_scale*2,'))
+                    self.assertNotEqual(changed,raw);target.write_text(changed,encoding='utf8')
+                    self.assertFalse(check_source_contract(target,CONTRACTS[key])['admissible'])
+
+        def test_all_six_reviewed_contracts_match_only_the_pinned_branches(self):
+            from experiments.v11_20261206.build_030_source_contracts import SPECS
+            from fault_injection.b3.stack import StackAdapter
+            self.assertEqual(len(SPECS),6)
+            for key,(path,_) in SPECS.items():
+                result=StackAdapter().check_source(key,args.public/'vllm-ascend'/path)
+                self.assertTrue(result['admissible'],(key,result))
 
         def pcp(self,fail=False):
             calls=[]
@@ -149,7 +221,7 @@ def main():
                 self.assertTrue(torch.equal(calls[-1]['cos_sin'],expected));self.assertTrue(torch.equal(output,torch.full((2,2),3.)))
 
     result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(SourceTests))
-    report=dict(status='PASSED' if result.wasSuccessful() else 'FAILED',tests=result.testsRun,errors=len(result.errors),failures=len(result.failures),source_functions=list({(v['path'],v['entry']):v for v in reviewed}.values()),scope='unchanged public function bodies with CPU call recorders; no framework import or NPU',product_admission_changed=False,npu_verified=False,qualification_granted=False)
+    report=dict(status='PASSED' if result.wasSuccessful() else 'FAILED',tests=result.testsRun,errors=len(result.errors),failures=len(result.failures),source_functions=list({(v['path'],v['entry']):v for v in reviewed}.values()),scope='unchanged public function bodies with CPU call recorders; no framework import or NPU',prepared_runtime_adapter_tested=True,npu_verified=False,qualification_granted=False)
     args.output.write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({k:v for k,v in report.items() if k!='source_functions'}));return not result.wasSuccessful()
 
 if __name__=='__main__':raise SystemExit(main())

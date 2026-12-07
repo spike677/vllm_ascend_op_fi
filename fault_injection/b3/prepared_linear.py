@@ -1,6 +1,7 @@
 """Join 0.30 overlap preparation to its later QMM without guessing provenance.
 
-This adapter is not wired into M03. A producer must record an actual return
+The runtime adapter records the actual producer return and consumes it once.
+A producer must record an actual return
 from prepare_input_for_overlap; reading PreparedLinearInput alone cannot
 prove the original floating input, frame, request, or owner.
 """

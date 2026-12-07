@@ -81,6 +81,13 @@ class EnvironmentTests(unittest.TestCase):
             self.assertEqual(assess(checks=incomplete, environment=env)['state'], 'unknown')
         self.assertEqual(assess(checks=[dict(status='FAIL', reason='shape', evidence={'shape': 0})], environment=env)['state'], 'unavailable')
 
+    def test_dataclass_declaration_fields_and_decorator_are_in_contract(self):
+        source='from dataclasses import dataclass\n@dataclass(frozen=True)\nclass Prepared:\n    q: int\n    scale: float\n'
+        expected=describe_source(source,['Prepared'])
+        for changed in (source.replace('q: int','q: float'),source.replace('frozen=True','frozen=False'),source.replace('scale: float','extra: float')):
+            self.assertNotEqual(describe_source(changed,['Prepared']),expected)
+        self.assertEqual(describe_source('# comment\n'+source,['Prepared']),expected)
+
     def test_single_rank_unknown_or_failure_cannot_be_hidden(self):
         def row(rank, state):
             return dict(rank=rank, environment=dict(state=state, reason=state))

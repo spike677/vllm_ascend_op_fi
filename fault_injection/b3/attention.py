@@ -11,6 +11,10 @@ def validate(runtime,impl):
     if runtime.model_device.type!='cpu':
         if not source_matches(runtime,'attention.backend',inspect.getsourcefile(type(impl))):
             raise ValueError('B3_ATTENTION_SOURCE_CHANGED')
+    parallel=getattr(getattr(impl,'vllm_config',None),'parallel_config',None)
+    if getattr(impl,'pcp_enabled',False) or getattr(parallel,'prefill_context_parallel_size',1)!=1:
+        from .unreviewed_path import UnreviewedPath
+        raise UnreviewedPath('M4_PCP_GATHERED_REQUEST_PAGE_OWNERSHIP_UNPROVEN')
 
 
 class AttentionMode(TorchDispatchMode):

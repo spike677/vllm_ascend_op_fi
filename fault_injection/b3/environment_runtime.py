@@ -120,7 +120,7 @@ def evaluate(runtime, name, pairs, entry):
             checks.append(dict(status='UNKNOWN' if error else 'PASS', reason=error,
                                evidence=dict(opaque_consumer_contract=not bool(error))))
     else:
-        checks.append(dict(status='UNKNOWN' if any(not v.get('admissible') for v in sources) else 'FAIL',
+        checks.append(dict(status='UNKNOWN' if entry.get('unreviewed_path') or any(not v.get('admissible') for v in sources) else 'FAIL',
             reason=entry.get('reason', 'PROVIDER_NOT_APPLICABLE'), evidence=dict(provider_admission=False)))
     if runtime.model_device.type != 'npu':
         checks.append(dict(status='UNKNOWN', reason='CPU_SIMULATION_ONLY', evidence={'device':runtime.model_device.type}))

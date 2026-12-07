@@ -24,15 +24,31 @@ def substitute(func,args,kwargs,changes):
 
 
 class QuantMode(TorchDispatchMode):
-    def __init__(self,runtime,site,source):
+    def __init__(self,runtime,site,source,prepared_pair=None):
         super().__init__();self.r=runtime;self.site=site;self.source=source
-        self.pair=None;self.calls=0
+        self.pair=prepared_pair;self.prepared=prepared_pair is not None;self.calls=0
         self.native_applied=False
         self.trace_events=[];self.trace_refused=False
 
     def failed(self,code):
         self.r.failure=self.r.failure or code
         self.r.counts[self.r.indices[self.site],2].add_(1)
+
+    def replace_pair(self,q,scale):
+        handler=self.r.recipe['handler'];old_q,old_scale=q,scale
+        if handler in ('saturation','requant','floor','batch'):
+            if handler=='batch' and len(self.r.request_ids)<2:
+                self.r.skipped_batch_frames=getattr(self.r,'skipped_batch_frames',0)+1
+            else:
+                q,scale=activation_quant(self.source,scale,handler)
+                if getattr(self.r,'acceptance_trace',None) is not None:
+                    from .quant_trace import prepare
+                    try:
+                        rq,rs=activation_quant(self.source.detach().cpu(),old_scale.detach().cpu(),handler)
+                        self.trace_events=prepare(self.r,self.site,[('quantized',old_q,q,rq),('scale',old_scale,scale,rs)])
+                    except ValueError as error:
+                        self.failed(str(error));self.trace_refused=True;q,scale=old_q,old_scale
+        return q,scale
 
     def __torch_dispatch__(self,func,types,args=(),kwargs=None):
         kwargs=kwargs or {};name=func._schema.name.split('::')[-1]
@@ -75,19 +91,7 @@ class QuantMode(TorchDispatchMode):
                 if not isinstance(result,(tuple,list)) or len(result)!=2:
                     self.failed('B3_DYNAMIC_QUANT_RETURN_CHANGED');return result
                 q,scale=result
-                old_q,old_scale=q,scale
-                if handler in ('saturation','requant','floor','batch'):
-                    if handler=='batch' and len(self.r.request_ids)<2:
-                        self.r.skipped_batch_frames=getattr(self.r,'skipped_batch_frames',0)+1
-                    else:
-                        q,scale=activation_quant(self.source,scale,handler)
-                        if getattr(self.r,'acceptance_trace',None) is not None:
-                            from .quant_trace import prepare
-                            try:
-                                rq,rs=activation_quant(self.source.detach().cpu(),old_scale.detach().cpu(),handler)
-                                self.trace_events=prepare(self.r,self.site,[('quantized',old_q,q,rq),('scale',old_scale,scale,rs)])
-                            except ValueError as error:
-                                self.failed(str(error));self.trace_refused=True;q,scale=old_q,old_scale
+                q,scale=self.replace_pair(q,scale)
                 self.pair=(q,scale)
             return q,scale
         if name=='npu_quant_matmul':
@@ -97,9 +101,12 @@ class QuantMode(TorchDispatchMode):
                     self.failed('B3_REAL_QMM_PAIR_UNPROVEN')
                     return func(*args,**kwargs)
                 ps=self.pair[1];changes={}
+                if self.prepared and handler in ('saturation','requant','floor','batch'):
+                    q,ps=self.replace_pair(*self.pair)
+                    changes.update(x1=q,pertoken_scale=ps)
                 if handler=='scale_over':changes['pertoken_scale']=ps*64
                 if handler=='scale_transfer':changes['pertoken_scale']=ps/256
-                if changes and getattr(self.r,'acceptance_trace',None) is not None:
+                if handler in ('scale_over','scale_transfer') and changes and getattr(self.r,'acceptance_trace',None) is not None:
                     from .quant_trace import prepare
                     try:
                         oracle=ps.detach().cpu()*64 if handler=='scale_over' else ps.detach().cpu()/256
@@ -179,17 +186,23 @@ def validate_pairs(runtime, pairs):
             raise ValueError('B3_QUANT_SCHEME_LAYOUT_CHANGED')
         if runtime.model_device.type!='cpu' and not source_matches(runtime,'quant.dynamic',inspect.getsourcefile(type(scheme))):
             raise ValueError('B3_QUANT_SCHEME_SOURCE_CHANGED')
+        from .prepared_runtime import declared_prepared_type
+        declared_prepared_type(runtime,scheme)
 
 
 def install(runtime):
     for site,module in validated_sites(runtime).items():
         scheme=module.quant_method.quant_method
         original=scheme.apply
-        def apply(layer,x,*args,_site=site,_module=module,_original=original,**kwargs):
+        from .prepared_runtime import install_producer,apply_prepared
+        prepared_type=install_producer(runtime,site,module,scheme)
+        def apply(layer,x,*args,_site=site,_module=module,_original=original,_prepared_type=prepared_type,**kwargs):
             r=runtime
             if r.owner is None or _site not in r.indices or r.recipe['kind'] not in ('quant','input','native_input'):
                 return _original(layer,x,*args,**kwargs)
             if layer is not _module:raise ValueError('B3_QUANT_MODULE_IDENTITY_CHANGED')
+            if not isinstance(x,torch.Tensor):
+                return apply_prepared(r,_site,_prepared_type,_original,layer,x,args,kwargs)
             if r.recipe['kind']=='input':
                 original=x
                 x=x/256

@@ -55,12 +55,13 @@ class StackAdapter:
         expected = SOURCES.get(key, ADDITIONAL_SOURCES.get(key))
         actual = self.source_reader(path) if path else None
         value = compare(key, expected, actual, kind='source_sha256')
-        if expected is not None and actual is not None and actual != expected:
+        if actual is not None and actual != expected:
             from .source_contracts import check_source_contract
             from .reviewed_source_contracts import CONTRACTS
+            from .reviewed_source_contracts_030 import CONTRACTS as CONTRACTS_030
             cache_key = (key, str(path), actual)
             if cache_key not in self.probe_cache:
-                self.probe_cache[cache_key] = check_source_contract(path, CONTRACTS.get(key, []))
+                self.probe_cache[cache_key] = check_source_contract(path, CONTRACTS.get(key, [])+CONTRACTS_030.get(key, []))
             probe = self.probe_cache[cache_key]
             value['source_probe'] = probe
             # Preserve DRIFT as an identity observation, independently of the

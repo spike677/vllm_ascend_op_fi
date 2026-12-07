@@ -280,7 +280,8 @@ class Runtime:
                 if definition['scope'] in resolver.exclusions:
                     self.catalogue[name]['excluded_targets']=resolver.exclusions[definition['scope']]
             except ValueError as exc:
-                self.catalogue[name] = dict(name=name, supported=False, reason=str(exc))
+                from .unreviewed_path import UnreviewedPath
+                self.catalogue[name] = dict(name=name, supported=False, reason=str(exc),unreviewed_path=isinstance(exc,UnreviewedPath))
             environment = environment_runtime.evaluate(self, name, pairs, self.catalogue[name])
             self.catalogue[name]['environment'] = environment
             if self.model_device.type == 'npu' and not environment['allowed']:
@@ -398,6 +399,8 @@ class Runtime:
             try:
                 with Consumption(self) if self.owner is not None else contextlib.nullcontext():
                     value = original(scheduler, *args, **kwargs)
+                from .prepared_runtime import end_frame
+                end_frame(self)
                 if self.pending and not (self.owner is not None and self.recipe['kind'] == 'logits'):
                     self.failure = self.failure or 'B3_CONSUMER_UNPROVEN'
                     self._record_unconsumed()
@@ -899,6 +902,8 @@ class Runtime:
         self.pending.clear()
         self.pending_origins.clear()
         self.trace_pending.clear()
+        from .prepared_runtime import clear_after_recovery
+        clear_after_recovery(self)
         self.weight_trace_regions.clear();self.weight_trace_readers.clear()
         self.weight_pointers.clear()
         self.kv_pointers.clear()
@@ -911,6 +916,7 @@ class Runtime:
                     audit=self.audit())
 
     def audit(self):
+        from .prepared_runtime import pending as prepared_pending
         hccl=self.hccl_native.audit() if self.hccl_native is not None else dict(state=0,buffer_bytes=0,library_sha256=None)
         return dict(rank=self.rank, owner=self.owner,
                     active_hooks=len(self.targets) if self.owner is not None and self.recipe['kind'] in ('transient', 'logits') else len(self.hooks),
@@ -920,7 +926,7 @@ class Runtime:
                     method_pins=len(self.method_pins), snapshots=len(self.snapshots),
                     native_regions=self.native.count() if self.native is not None else 0,
                     hccl_state=hccl['state'],hccl_buffer_bytes=hccl['buffer_bytes'],hccl_library_sha256=hccl['library_sha256'],
-                    pending=len(self.pending), recovery_required=(self.quarantined or hccl['state']!=0 or hccl['buffer_bytes']!=0))
+                    pending=len(self.pending)+prepared_pending(self), recovery_required=(self.quarantined or hccl['state']!=0 or hccl['buffer_bytes']!=0))
 
     def status(self):
         counts = self.counts.cpu().tolist() if hasattr(self, 'counts') else []

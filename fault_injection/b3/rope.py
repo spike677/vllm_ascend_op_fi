@@ -8,6 +8,15 @@ from .quant import substitute
 ATTENTION_SHA = SOURCES['rope.attention']
 KERNEL_SHA = SOURCES['rope.kernel']
 
+def multimodal_branch(module):
+    model_type=getattr(getattr(module,'config',None),'model_type',None)
+    return isinstance(model_type,str) and 'qwen3_5' in model_type and hasattr(module.rotary_emb,'mrope_section')
+
+def fused_positions(module,positions):
+    if isinstance(positions,torch.Tensor) and positions.ndim==1 and multimodal_branch(module):
+        return positions.unsqueeze(0).expand(3,-1)
+    return positions
+
 
 def validate(runtime, module, pre=False):
     from . import mla_rope
@@ -19,6 +28,9 @@ def validate(runtime, module, pre=False):
     if runtime.model_device.type != 'cpu':
         if not source_matches(runtime,'rope.attention',inspect.getsourcefile(module.forward)):
             raise ValueError('B3_FUSED_ROPE_SOURCE_CHANGED')
+        if type(module).__name__=='AscendQwen3NextAttention' and not multimodal_branch(module):
+            from .unreviewed_path import UnreviewedPath
+            raise UnreviewedPath('M4_NON_MULTIMODAL_ROPE_PATH_UNREVIEWED')
         if pre:
             from vllm_ascend.ops.triton.linearnorm.split_qkv_rmsnorm_mrope import triton_split_qkv_rmsnorm_mrope
             if not source_matches(runtime,'rope.kernel',inspect.getsourcefile(triton_split_qkv_rmsnorm_mrope)):
@@ -62,7 +74,7 @@ class RopeMode(TorchDispatchMode):
                     self.r.pre_rope[self.site] = (key, pre)
             return actual
         with _disable_current_modes():
-            positions = self.positions
+            positions = fused_positions(self.module,self.positions)
             cache = self.module.rotary_emb.cos_sin_cache
             if (not isinstance(positions,torch.Tensor) or positions.ndim != 2 or positions.shape[0] != 3 or
                     positions.dtype not in (torch.int32,torch.int64) or not cos.is_contiguous()):

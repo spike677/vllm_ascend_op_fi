@@ -62,10 +62,13 @@ def describe_source(raw, entries):
         root = definitions[names[0]]
         candidates = [root] if len(names) == 1 else [n for n in root.body
             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == names[1]]
-        if len(candidates) != 1 or not isinstance(candidates[0], (ast.FunctionDef, ast.AsyncFunctionDef)):
+        if len(candidates) != 1 or not isinstance(candidates[0], (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             raise ContractError('ENTRY_AMBIGUOUS_OR_NOT_FUNCTION:' + entry)
         function = candidates[0]
-        selected[entry] = dict(signature=_canonical(function.args),
+        signature=(_canonical(function.args) if not isinstance(function,ast.ClassDef) else
+                   dict(kind='class',bases=[_canonical(n) for n in function.bases],
+                        keywords=[_canonical(n) for n in function.keywords]))
+        selected[entry] = dict(signature=signature,
             decorators=[_canonical(n) for n in function.decorator_list],
             calls=sorted({ast.unparse(n.func) for n in ast.walk(function) if isinstance(n, ast.Call)}),
             returns=sorted({_canonical(n.value) if n.value else 'None'
