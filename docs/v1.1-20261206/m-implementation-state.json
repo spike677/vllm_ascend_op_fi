@@ -1,0 +1,68 @@
+{
+  "updated_at": "2026-12-07T03:08:01.091618+00:00",
+  "branch": "codex/blue-v11-multiimage-20261207",
+  "approval": "call_2f4a78b814804c7f8e1a16ac922db4ba: 按计划实施",
+  "status": "IMPLEMENTING_NOT_RELEASED",
+  "tasks": {
+    "M1": "CODE_AND_CPU_INTEGRATION_IN_PROGRESS",
+    "M2": "CODE_AND_CPU_PASSED_A2_PENDING",
+    "M3": "CODE_AND_CPU_PASSED_A2_PENDING",
+    "M4": "PENDING",
+    "M5": "PENDING",
+    "M6": "PENDING",
+    "M7_EXPORT_CFE": "PENDING_YELLOW_Y1_RULES",
+    "M8_DCAT_COMPAT": "PENDING_YELLOW_Y1_RULES"
+  },
+  "cpu": {
+    "status": "PASSED",
+    "tests": 290,
+    "receipt": "m01-cpu.json",
+    "sha256": "f424b82c52364fbd0935115c22e84f9bce4f7e6d40c2f6f669e4493123a93dae"
+  },
+  "implementation_limits": [
+    "M1尚需实际安装绑定预检及逐能力依赖检查",
+    "M2尚需服务路由测试和A2命中/未执行负例",
+    "尚未发布候选，不迁移资格"
+  ],
+  "next_steps": [
+    "q03独立复审封存，随后q04",
+    "M1–M3补齐边界测试及无设备安装，再准备M2 A2代表项"
+  ],
+  "decisions": {
+    "rc1_frozen": true,
+    "rc11_cancelled": true,
+    "tag_created": false,
+    "latest_changed": false,
+    "row39_repair": "WAIT_OWNER_DECISION",
+    "y1_authority_sha256": "75d33a2cfdf6ace3c425f794ecdd4cdc7ee4cdbaf3af6312c373b08ee1af5d46",
+    "y1_rules_verified": false,
+    "yellow_originals": "RETAINED_IN_YELLOW_USER_REPORTED_ONLY",
+    "expected_placeholder_conversion_is_not_verified": true,
+    "yellow_edit_scope": [
+      "CFE",
+      "merge scripts",
+      "compatibility entry",
+      "dcat repository",
+      "Yellow documents"
+    ],
+    "yellow_frozen": [
+      "wheel",
+      "Native libraries",
+      "dcatpfi-b3-registry"
+    ]
+  },
+  "candidate": {
+    "candidate": "m01",
+    "published": false,
+    "frozen": false,
+    "files": 204,
+    "source_manifest_sha256": "08db75ec614aac022fcdcdecc3f072f66eabd60e045eb2a8fc4e5c3152358e30",
+    "wheel_sha256": "1ca243745c1c6703a8f5be63745115487059b6574c40314f0c23a269cb6f11f1",
+    "archive_sha256": "efb859f8b08d150978ecf445184579e33e43e69c0f4e00cb05fd4f7aee480d14"
+  },
+  "no_device": {
+    "status": "PASSED",
+    "tests": 290,
+    "receipt": "m01-no-device-review.json"
+  }
+}

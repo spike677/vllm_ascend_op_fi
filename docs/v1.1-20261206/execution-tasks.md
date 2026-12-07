@@ -1,6 +1,6 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T10:34:50.309623+08:00。当前窗口：v1.1 q03 READY；完成4项，失败1项。
+更新时间：2026-12-07T11:08:38.477102+08:00。当前窗口：v1.1 q04 READY；完成0项，失败0项。
 
 |任务|状态|依据|
 |---|---|---|
@@ -14,12 +14,14 @@
 |V06_STATIC V4静态草稿|T0_T7_AND_CORRECTION_REVIEWED|v4-feature-profile-draft.md|
 |V4_ONSITE 第三批V4/0.30现场注入|WAIT_EVIDENCE||
 |V07_BUILD 公开A3 CANN9.2.1无设备Native构建|NO_DEVICE_BUILD_PASSED_YELLOW_A3_PENDING|native030/build.json|
-|M1 逐能力四态准入|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
-|M2 inject命中与消费门槛|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
-|M3 list/show环境状态|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
+|M1 逐能力四态准入|CODE_AND_CPU_INTEGRATION_IN_PROGRESS|m-implementation-state.json|
+|M2 inject命中与消费门槛|CODE_AND_CPU_PASSED_A2_PENDING|m-implementation-state.json|
+|M3 list/show环境状态|CODE_AND_CPU_PASSED_A2_PENDING|m-implementation-state.json|
 |M4 0.30实际入口适配|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
 |M5 Native环境组合包|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
 |M6 环境预检与说明|APPROVED_NOT_STARTED|multi-image-plan-20261207.md|
+|M7 export-cfe正式ELF模板|PENDING_YELLOW_Y1_RULES|m-implementation-state.json|
+|M8 dcat_compat正式ELF规则|PENDING_YELLOW_Y1_RULES|m-implementation-state.json|
 
 当前有效顺序（2026-12-07附件e111a041）：q02→q03→q04完成并封存；M1–M6计划已获负责人“按计划实施”确认，独立开发分支推进；s02、v01、V04实机与V05以后暂缓。第39行视觉QMM修复待负责人决定。详见 multi-image-plan-20261207.md、multi-image-priority-state.json。无标签、无LATEST切换、正式登记0。以下为历史记录，不覆盖此安排。
 
@@ -65,3 +67,7 @@ r2 L3 独立复核：64/65；正式登记0；日常逐位对照30/30；不发布
 2026-12-07T01:33:38.455803+00:00：v1.1 q01 已关闭并完成独立审查、原件归档和本地逐字节校验。状态 V11_DEVELOPMENT_WINDOW_REVIEW_PASSED；失败项 无；开发证据，不登记资格。
 
 2026-12-07T02:16:04.121299+00:00：v1.1 q02 已关闭并完成独立审查、原件归档和本地逐字节校验。状态 V11_DEVELOPMENT_WINDOW_REVIEW_PASSED；失败项 无；开发证据，不登记资格。
+
+2026-12-07T02:57:58.718655+00:00：M批次独立分支实现中；rc1冻结、取消rc1.1。M7/M8等待Y1字符规则、$x$/#x#取值与缺值行为、退出码原文，预期转换不作为已验证事实。rc1既有证据保留，不再按旧计划发布rc1.1；当前q03/q04继续。
+
+2026-12-07T03:00:32.850939+00:00：v1.1 q03 已关闭并完成独立审查、原件归档和本地逐字节校验。状态 V11_DEVELOPMENT_PARTIAL_REVIEW_FAILED_ITEM_PRESERVED；失败项 matmul.accumulation_range；开发证据，不登记资格。
