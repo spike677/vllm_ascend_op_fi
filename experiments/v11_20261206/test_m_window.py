@@ -1,9 +1,26 @@
 import copy,unittest
-from m_inject_review import review_inject, review_baseline
+from m_inject_review import review_inject, review_baseline, registry_arguments, review_catalogue
 from m_window import validate_root,validate_launch
 from pathlib import Path
 
 class MWindowTests(unittest.TestCase):
+    def test_registry_is_not_dcat_grammar(self):
+        for verb,action in [('show','show'),('inject','enable'),('query','status'),('clean','disable')]:
+            self.assertEqual(registry_arguments(verb,'norm.output_gain'),[action,'norm.output_gain'])
+        self.assertEqual(registry_arguments('list'),['list'])
+        with self.assertRaises(ValueError):registry_arguments('inject')
+
+    def test_catalogue_requires_all_public_names_and_both_ranks(self):
+        PUBLIC={'public'+str(i):dict(internal_names=['internal'+str(i)]) for i in range(65)}
+        PUBLIC['public0']['internal_names']+=['internal65','internal66']
+        recipes={n:dict(environment=dict(state='available_unvalidated',environment_sha256='a'*64)) for v in PUBLIC.values() for n in v['internal_names']}
+        data=dict(public_catalogue=PUBLIC,ranks=[dict(rank=r,ok=True,value=dict(recipes=recipes)) for r in (0,1)])
+        text='\n'.join(n+'  可用；环境未验证' for n in PUBLIC)
+        self.assertEqual(review_catalogue(data,text)['internal_names'],67)
+        with self.assertRaisesRegex(ValueError,'DISPLAY_NAME_MISSING'):review_catalogue(data,text.split('\n',1)[1])
+        data['ranks'].pop()
+        with self.assertRaisesRegex(ValueError,'RANKS_MISSING'):review_catalogue(data,text)
+
     def test_cold_is_not_the_repeat_baseline(self):
         cold=dict(nonfinite=False,hashes=['cold'],choices=['17'])
         baseline=dict(nonfinite=False,hashes=['stable'],choices=['17'])

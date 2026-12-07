@@ -1,4 +1,29 @@
 """Independent criteria for M representative inject receipts."""
+def registry_arguments(verb, name=None):
+    action={'list':'list','show':'show','inject':'enable','query':'status','clean':'disable'}[verb]
+    if verb in ('show','inject','clean') and not name:
+        raise ValueError('M_REGISTRY_NAME_REQUIRED')
+    return [action]+([name] if name else [])
+
+def review_catalogue(result, stdout):
+    public=result['public_catalogue'];ranks=result['ranks']
+    if len(public)!=65 or len(ranks)!=2 or {r['rank'] for r in ranks}!={0,1}:
+        raise ValueError('M3_CATALOGUE_OR_RANKS_MISSING')
+    internal={n for row in public.values() for n in row['internal_names']}
+    if len(internal)!=67:raise ValueError('M3_INTERNAL_RECIPES_MISSING')
+    states={}
+    for r in ranks:
+        if not r['ok'] or not internal.issubset(r['value']['recipes']):raise ValueError('M3_RECIPES_MISSING')
+        for name in internal:
+            env=r['value']['recipes'][name]['environment']
+            if env['state'] not in ('validated','available_unvalidated','unavailable','unknown') or len(env['environment_sha256'])!=64:
+                raise ValueError('M3_STATE_OR_IDENTITY_MISSING')
+            states[env['state']]=states.get(env['state'],0)+1
+    lines=stdout.splitlines()
+    for name in public:
+        if sum(s.startswith(name+'  ') for s in lines)!=1:raise ValueError('M3_DISPLAY_NAME_MISSING:'+name)
+    return dict(status='PASSED',public_names=65,internal_names=67,rank_states=states,qualification_granted=False)
+
 def review_inject(result,negative):
     evidence=result.get('verification',{})
     if negative:

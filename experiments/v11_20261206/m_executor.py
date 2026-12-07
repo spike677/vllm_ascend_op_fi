@@ -5,7 +5,7 @@ from server_executor import Executor,write
 from queue_policy import target_counts_valid
 from rc1_acceptance_review import audit_zero
 
-from m_inject_review import review_inject, review_baseline
+from m_inject_review import review_inject, review_baseline, registry_arguments, review_catalogue
 
 class MExecutor(Executor):
     def cli(self,path,label,verb,name):
@@ -13,11 +13,16 @@ class MExecutor(Executor):
         started=time.monotonic()
         # Registry is the unchanged product endpoint; no claim about Yellow ELF placeholder semantics.
         command=['docker','exec','-e','DCAT_B3_OPERATIONS=/evidence/cli-operations',self.container,
-                 'dcatpfi-b3-registry',verb]+([name] if name else [])
+                 'dcatpfi-b3-registry']+registry_arguments(verb,name)
         completed=subprocess.run(command,capture_output=True,text=True,timeout=600)
         (path/(label+'.stdout')).write_text(completed.stdout);(path/(label+'.stderr')).write_text(completed.stderr)
+        write(path/(label+'-process.json'),dict(command=command,returncode=completed.returncode,seconds=time.monotonic()-started))
         matches=[s[10:] for s in completed.stdout.splitlines() if s.startswith('JSON_FILE=')]
-        if len(matches)!=1:raise ValueError('M_CLI_RECEIPT_MISSING')
+        if len(matches)!=1:
+            audit=self.control_call(path,label+'-receipt-failure-audit','audit')
+            if audit_zero(audit,self.plan['members']):
+                self.state['active']=False;self.save()
+            raise ValueError('M_CLI_RECEIPT_MISSING')
         receipt=(self.root/pathlib.Path(matches[0]).relative_to('/evidence')).resolve();receipt.relative_to(self.root)
         result=json.loads(receipt.read_bytes())
         write(path/(label+'.json'),dict(response=result,returncode=completed.returncode,seconds=time.monotonic()-started,
@@ -30,6 +35,9 @@ class MExecutor(Executor):
     def run_item(self,item):
         name=item['name'];path=self.output/name.replace('.','_');path.mkdir()
         self.state.update(item=name,active=False);self.save()
+        if not (self.output/'list.json').exists():
+            catalogue=self.cli(self.output,'list','list',None)
+            write(self.output/'list-review.json',review_catalogue(catalogue,(self.output/'list.stdout').read_text()))
         self.cli(path,'show','show',name)
         before=self.control_call(path,'before-audit','audit')
         if not audit_zero(before,self.plan['members']):raise ValueError('M_INITIAL_AUDIT_NOT_ZERO')

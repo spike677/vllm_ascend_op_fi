@@ -45,7 +45,7 @@ python -I /tools/m_preflight.py \
 
 启动请求清单的 schema 为 `dcat.inject-validation.v1`，包含 `profiles` 和内部配方到 profile 的 `recipes` 映射。文本、B8、8K、视觉、通信分别配置；B8 是 8 条输入，8K 是 4097–8184 个明确 token，视觉带真实图像。各阶段最多 120 秒、生成 1/4/8 token、非流式；不能用一条文本 prompt 证明视觉点已执行。A2 的文本请求走视觉目标是故意构造的零命中负例，不是推荐配置。
 
-使用 `dcatpfi-b3-registry list`、`show <公开名>` 查看状态，`inject <公开名>` 开启，`query <公开名>` 查看，`clean <公开名>` 清理。命令参数不加入验证请求，验证请求由启动清单固定。原件由 JSON_FILE 指向，终端最后一行显示“详情”。
+使用 `dcatpfi-b3-registry list`、`show <公开名>` 查看状态，`enable <公开名>` 开启，`status <公开名>` 查看，`disable <公开名>` 清理。dcat 用户动词仍为 inject/query/clean，由前端转成 registry 动词；不能把 dcat 动词直接传给 registry。命令参数不加入验证请求，验证请求由启动清单固定。原件由 JSON_FILE 指向，终端最后一行显示“详情”。
 
 |结果|服务状态与处理|
 |---|---|
