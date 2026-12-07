@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T09:57:51.264006+08:00",
+  "updated_at": "2026-12-07T10:10:56.495378+08:00",
   "windows": {
     "s01": {
       "window": "s01",
@@ -71,13 +71,13 @@
     "q02": {
       "window": "q02",
       "phase": "READY",
-      "heartbeat": "2026-12-07T01:58:31.168991+00:00",
+      "heartbeat": "2026-12-07T02:11:34.719901+00:00",
       "current": {
         "phase": "RUNNING",
-        "item": "attention.alias_write_loss",
+        "item": "quant.scale_transfer_corruption",
         "question": null,
-        "step": "1-8",
-        "active": false,
+        "step": "0-4",
+        "active": true,
         "reason": null
       },
       "completed": [
@@ -90,17 +90,24 @@
         "projection.input_attenuation",
         "quant.scale_overestimate",
         "quant.activation_requant",
-        "lm_head.vocabulary_collapse"
+        "lm_head.vocabulary_collapse",
+        "attention.alias_write_loss",
+        "projection.input_buffer_swap",
+        "projection.nonfinite",
+        "sampling.noise_bias",
+        "attention.denominator_proxy",
+        "norm.variance_over",
+        "norm.variance_under"
       ],
       "failed": {},
-      "elapsed_seconds": 1445.779027223587,
+      "elapsed_seconds": 2231.0235340595245,
       "readonly_proven": null,
       "cleanup": null,
       "isolation_removed": null,
       "error": null,
       "tail": [],
       "stage_requests": {
-        "baseline": 3,
+        "baseline": 16,
         "fault": 0,
         "restored": 0
       }

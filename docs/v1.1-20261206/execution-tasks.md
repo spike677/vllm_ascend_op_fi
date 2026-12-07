@@ -1,6 +1,6 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T09:57:51.264006+08:00。当前窗口：v1.1 q02 READY；完成10项，失败0项。
+更新时间：2026-12-07T10:10:56.495378+08:00。当前窗口：v1.1 q02 READY；完成17项，失败0项。
 
 |任务|状态|依据|
 |---|---|---|
@@ -10,12 +10,12 @@
 |V01 StackAdapter|QWEN_READONLY_A2_PASSED_DAILY_PENDING|v11-s01-closed.json|
 |V02 只读普查|QWEN_READONLY_A2_PASSED_DAILY_PENDING|v11-s01-closed.json|
 |V03 Qwen角色层与65/67等价|QWEN_READONLY_A2_PASSED_DAILY_PENDING|v11-s01-closed.json|
-|V04 V2-Lite 18/22/39|CPU_AND_NO_DEVICE_PASSED_A2_PENDING|no-device-v11-a04.json|
+|V04 V2-Lite 18/22/39|POSTPONED_BY_OWNER_M_BATCH_FIRST|no-device-v11-a04.json|
 |V06_STATIC V4静态草稿|T0_T7_AND_CORRECTION_REVIEWED|v4-feature-profile-draft.md|
 |V4_ONSITE 第三批V4/0.30现场注入|WAIT_EVIDENCE||
 |V07_BUILD 公开A3 CANN9.2.1无设备Native构建|NO_DEVICE_BUILD_PASSED_YELLOW_A3_PENDING|native030/build.json|
 
-当前有效顺序：a19/a20 已完成并封存，65项输出逐位一致、64项功能通过，第39行视觉QMM仍失败、待负责人决定。rc1 无其他可跑项，继续独立 V01–V04 A2：s01 → q01–q04 → s02 → v01。无标签、无 LATEST 切换、正式登记0。以下为历史记录，旧候选、旧数量及旧发布前置条件不覆盖此安排。
+当前有效顺序（2026-12-07附件e111a041）：q02→q03→q04完成并封存；M1–M6先提交一页计划、确认后实施；s02、v01、V04实机与V05以后暂缓。第39行视觉QMM修复待负责人决定。详见 multi-image-plan-20261207.md、multi-image-priority-state.json。无标签、无LATEST切换、正式登记0。以下为历史记录，不覆盖此安排。
 
 c22 验收路径摸底已结束：40 项采集及独立审查通过、25 项失败、正式登记 0。c22 日常对照原件 30/30 项已完成并封存（a06）。
 

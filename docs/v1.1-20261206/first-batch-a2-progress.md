@@ -1,6 +1,6 @@
 # V01–V04 A2 进度
 
-更新时间：2026-12-07T01:58:14.778774+00:00
+更新时间：2026-12-07T02:10:54.310272+00:00
 
 候选源码清单：`28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4`。CPU及独立无设备安装各235项通过。下表只把已经独立审查、封存并下载校验的结果列为完成；运行中的计数另列。全部为开发证据，正式登记0。
 
@@ -8,11 +8,11 @@
 |---|---|---|---:|---|---|
 |s01|Qwen只读与67配方对象对照|READONLY_SEALED_REVIEW_PASSED|双rank各67配方对象一致|无|`cb6123d29ed8a9ac0df46a1e5e1fa3f093e09287c54691d09a5623fc10a3f51f`|
 |q01|Qwen第1组（12项）|V11_DEVELOPMENT_WINDOW_REVIEW_PASSED|12|无|`7ad7b60e17dd9ef9a6a2cf249029f69b22aee47672d735921bde136ce5bc0dd5`|
-|q02|Qwen第2组（18项）|READY|运行中已完成10项，未封存|—|—|
+|q02|Qwen第2组（18项）|READY|运行中已完成16项，未封存|—|—|
 |q03|Qwen第3组（18项）|PREPARED|未审查|—|—|
 |q04|Qwen第4组（17项）|PREPARED|未审查|—|—|
-|s02|V2-Lite只读普查|PREPARED|未审查|—|—|
-|v01|V2-Lite第18/22/39行|PREPARED|未审查|—|—|
+|s02|V2-Lite只读普查|POSTPONED_BY_OWNER|已准备，按新顺序暂缓|—|—|
+|v01|V2-Lite第18/22/39行|POSTPONED_BY_OWNER|已准备，按新顺序暂缓|—|—|
 
 Qwen已封存功能通过：12/65；已封存失败：0。未运行或未独立审查的项不能计入。
 
@@ -32,5 +32,7 @@ c22→c23的65项完整输出对照已经全部一致，64项功能通过；第3
 |quant.saturation|text|16|通过|
 |vision.operand_quant|vision|12|通过|
 |kv.key_quant.fp8_coarse.token_pre|text|10|通过|
+
+当前顺序：q02–q04 完成并封存；M1–M6 计划待确认；s02、v01、V04实机及V05以后暂停。见 multi-image-plan-20261207.md。
 
 B8的一组为同批8请求；其他项的一组为一条请求。只读普查证明选点与静态适用性，不等于真实消费者或注入效果通过。
