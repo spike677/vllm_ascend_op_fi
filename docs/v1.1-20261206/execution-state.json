@@ -1,14 +1,49 @@
 {
-  "updated_at": "2026-12-07T01:05:17.736733+00:00",
+  "updated_at": "2026-12-07T09:30:37.378967+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "v11-a2-20261206/s01",
-    "phase": "WINDOW_CLOSED",
-    "sealed_review": "v11-s01-closed.json"
+    "name": "v11-a2-20261206/q01",
+    "cards": [
+      2,
+      5
+    ],
+    "source_manifest_sha256": "28300c007d4e39fbae5dea76f8e2c4335b2ba60695f9fff1baca37d94152f3b4",
+    "live": {
+      "window": "q01",
+      "phase": "READY",
+      "heartbeat": "2026-12-07T01:31:18.856247+00:00",
+      "current": {
+        "phase": "RUNNING",
+        "item": "vision.operand_quant",
+        "question": null,
+        "step": "visual-request",
+        "active": false,
+        "reason": null
+      },
+      "completed": [
+        "lm_head.accumulation_precision",
+        "kv.bitflip_exponent",
+        "kv.nan",
+        "kv.misdirect.in_block",
+        "comm.allreduce_quant.entry",
+        "attention.destination_misdirect",
+        "weight.scale_corruption",
+        "quant.batch_scale_crowding",
+        "kv.key_quant.int4.token_post",
+        "quant.saturation"
+      ],
+      "failed": {},
+      "elapsed_seconds": 1487.7195928096771,
+      "readonly_proven": null,
+      "cleanup": null,
+      "isolation_removed": null,
+      "error": null,
+      "tail": []
+    }
   },
   "tasks": [
     {
@@ -1840,7 +1875,7 @@
     "v4_contract": "COMPLETE_WAIT_ONSITE",
     "nan_root_cause": "PROVEN_EXISTING_WHERE_CHAIN_STRICT_BYTE_CHECKS_RETAINED"
   },
-  "active": false,
+  "active": true,
   "latest_execution_policy": {
     "updated_utc": "2026-12-06T22:36:05.930733+00:00",
     "authority_path": "C:\\Users\\admin\\.codex\\attachments\\6eab612a-4117-4618-aad3-d4f6b54e25a7\\已粘贴的文本.txt",
@@ -2246,6 +2281,38 @@
         "/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown",
         "  warnings.warn('resource_tracker: There appear to be %d '"
       ]
+    },
+    "q01": {
+      "window": "q01",
+      "phase": "READY",
+      "heartbeat": "2026-12-07T01:31:18.856247+00:00",
+      "current": {
+        "phase": "RUNNING",
+        "item": "vision.operand_quant",
+        "question": null,
+        "step": "visual-request",
+        "active": false,
+        "reason": null
+      },
+      "completed": [
+        "lm_head.accumulation_precision",
+        "kv.bitflip_exponent",
+        "kv.nan",
+        "kv.misdirect.in_block",
+        "comm.allreduce_quant.entry",
+        "attention.destination_misdirect",
+        "weight.scale_corruption",
+        "quant.batch_scale_crowding",
+        "kv.key_quant.int4.token_post",
+        "quant.saturation"
+      ],
+      "failed": {},
+      "elapsed_seconds": 1487.7195928096771,
+      "readonly_proven": null,
+      "cleanup": null,
+      "isolation_removed": null,
+      "error": null,
+      "tail": []
     }
   },
   "v11_reviews": {
