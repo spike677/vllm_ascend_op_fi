@@ -67,7 +67,7 @@ class CollectiveContracts(ModuleContracts):
         self.sources = {'@tp':sources}
         self.context = dict(members=list(group.ranks),group_name=group.unique_name,custom_op=bool(group.use_custom_op_call))
         self.observer = CollectiveObserver(r.model,r.runner,rank=r.rank,max_events=100000,max_bytes=128*1024*1024)
-        self.observer.configure(*self.backend,phase == 'fault')
+        self.observer.configure(*self.backend,phase == 'fault',custom=ps.all_reduce)
         return dict(rank=r.rank,phase=phase,roles=self.role_sites,capture_id=self.observer.capture_id)
 
     def stop(self):

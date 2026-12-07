@@ -32,13 +32,15 @@ def review_pages(pages, fault=False):
                 and len(set(begin['members'])) == len(begin['members']), 'COLLECTIVE_GROUP_REQUIRED')
             part = events[begin['sequence']+1:end['sequence']]
             boundaries = [x for x in part if x['kind'].startswith('collective_boundary_')]
-            expected = [(m,'begin') for m in ('entry','original','communicator','distributed')]
-            expected += [(m,'end') for m in ('distributed','communicator','original','entry')]
+            methods = ['entry','original'] + (['custom'] if begin['custom_op'] else []) + ['communicator','distributed']
+            expected = [(m,'begin') for m in methods] + [(m,'end') for m in reversed(methods)]
             require([(x['method'],x['kind'].rsplit('_',1)[-1]) for x in boundaries] == expected, 'COLLECTIVE_REAL_CHAIN_INCOMPLETE')
-            for i in range(4):
-                require(boundaries[i]['boundary'] == boundaries[7-i]['boundary']
-                    and boundaries[i]['call'] == boundaries[7-i]['call'] == begin['call'], 'COLLECTIVE_BOUNDARY_JOIN')
-            original, communicator, distributed = boundaries[1:4]
+            n = len(methods)
+            for i in range(n):
+                require(boundaries[i]['boundary'] == boundaries[2*n-1-i]['boundary']
+                    and boundaries[i]['call'] == boundaries[2*n-1-i]['call'] == begin['call'], 'COLLECTIVE_BOUNDARY_JOIN')
+            starts = {x['method']:x for x in boundaries[:n]}
+            original, communicator, distributed = [starts[m] for m in ('original','communicator','distributed')]
             operand = one(original['inputs']); caller = one(begin['inputs'])
             require(original['reference_sha256'] == original['operand_sha256'], 'COLLECTIVE_REFERENCE_UNPROVEN')
             require(same(operand, one(communicator['inputs'])) and same(operand, one(distributed['inputs']))
@@ -49,10 +51,16 @@ def review_pages(pages, fault=False):
                 require(end['caller_unchanged'] and begin['before_sha256'] == end['after_sha256'], 'COLLECTIVE_CALLER_NOT_RESTORED')
             output = one(end['outputs'])
             require(output['shape'] == caller['shape'] and output['dtype'] == caller['dtype'], 'COLLECTIVE_OUTPUT_LAYOUT')
-            for x in boundaries[5:]:
+            for x in boundaries[n+1:]:
                 require(same(one(x['outputs']), output), 'COLLECTIVE_OUTPUT_CHAIN')
             ops = [x for x in part if x['kind'] == 'operator' and x['schema'] == SCHEMA]
-            require(len(ops) == int(begin['custom_op']), 'COLLECTIVE_CUSTOM_OP_PATH')
+            # Nested registered operators may hide dispatch events. The exact registered
+            # Python function remains mandatory, including its actual args/return.
+            require(len(ops) <= int(begin['custom_op']), 'COLLECTIVE_CUSTOM_OP_PATH')
+            if begin['custom_op']:
+                custom = starts['custom']
+                require(custom['schema'] == SCHEMA and custom['group_name'] == begin['group_name']
+                    and same(one(custom['inputs']), operand), 'COLLECTIVE_CUSTOM_OP_ARGUMENTS')
             if ops:
                 require(same(one(ops[0]['inputs']['tensor']), operand) and same(one(ops[0]['outputs']),output), 'COLLECTIVE_CUSTOM_OP_OPERAND')
                 require(ops[0].get('actual_options_complete') is True

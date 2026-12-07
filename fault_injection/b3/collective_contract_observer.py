@@ -34,11 +34,14 @@ class CollectiveOptions(TorchDispatchMode):
 
 
 class CollectiveCalls:
-    def __init__(self, observer, group, wrapper, original, communicator, distributed, fault):
+    def __init__(self, observer, group, wrapper, original, communicator, distributed, fault, custom=None):
         self.o, self.group, self.fault = observer, group, fault
         self.codes = {wrapper.__code__: 'entry', original.__func__.__code__: 'original',
             communicator.__func__.__code__: 'communicator', distributed.__code__: 'distributed'}
         require(len(self.codes) == 4, 'COLLECTIVE_DISTINCT_BOUNDARIES_REQUIRED')
+        if custom is not None:
+            require(custom.__code__ not in self.codes, 'COLLECTIVE_CUSTOM_BOUNDARY_REQUIRED')
+            self.codes[custom.__code__] = 'custom'
         self.active = None
         self.pending = {}
         self.callback = self.profile
@@ -88,6 +91,10 @@ class CollectiveCalls:
                     else:
                         require(operand is active['operand'], 'COLLECTIVE_COMMUNICATOR_OPERAND_CHANGED')
                     metadata['inputs'] = o.values(operand)
+                elif method == 'custom':
+                    require(self.group.use_custom_op_call and values['tensor'] is active['operand']
+                        and values['group_name'] == self.group.unique_name, 'COLLECTIVE_CUSTOM_ARGUMENTS')
+                    metadata.update(inputs=o.values(values['tensor']), group_name=values['group_name'], schema=SCHEMA)
                 elif method == 'distributed':
                     require(values['tensor'] is active['operand'] and values['group'] is self.group.device_group,
                         'COLLECTIVE_DISTRIBUTED_GROUP_OR_OPERAND')
@@ -136,9 +143,9 @@ class CollectiveCalls:
 
 
 class CollectiveObserver(ReadonlyObserver):
-    def configure(self, group, wrapper, original, communicator, distributed, fault):
+    def configure(self, group, wrapper, original, communicator, distributed, fault, custom=None):
         self.option_stack = []
-        self.calls = CollectiveCalls(self, group, wrapper, original, communicator, distributed, fault)
+        self.calls = CollectiveCalls(self, group, wrapper, original, communicator, distributed, fault, custom)
 
     def append(self, event):
         if event['kind'] == 'operator' and event['schema'] == SCHEMA:

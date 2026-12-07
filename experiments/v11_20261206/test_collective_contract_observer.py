@@ -97,6 +97,12 @@ class CollectiveObserverTests(unittest.TestCase):
         self.assertIn('COLLECTIVE_FOREIGN_PROFILER',o.errors)
 
     def test_custom_op_actual_group_options_and_deep_consumer(self):
+        self.custom_case(False)
+
+    def test_nested_custom_op_still_proves_exact_registered_function(self):
+        self.custom_case(True)
+
+    def custom_case(self,nested):
         group,o=setup(True);group.use_custom_op_call=True
         lib=torch.library.Library('vllm','FRAGMENT')
         try:
@@ -105,12 +111,21 @@ class CollectiveObserverTests(unittest.TestCase):
                 self.assertEqual(group_name,group.unique_name)
                 return group.device_communicator.all_reduce(tensor)
             lib.impl('all_reduce',implementation,'CPU')
+            o.calls.codes[implementation.__code__] = 'custom'
+            lib.define('collective_outer(Tensor x) -> Tensor')
+            lib.impl('collective_outer',lambda x:group.all_reduce(x),'CPU')
             with o.scope('execute_model',(types.SimpleNamespace(num_scheduled_tokens={'p':3}),),{}):
-                group.all_reduce(torch.arange(24,dtype=torch.bfloat16).reshape(3,8))
+                value=torch.arange(24,dtype=torch.bfloat16).reshape(3,8)
+                (torch.ops.vllm.collective_outer if nested else group.all_reduce)(value)
         finally:lib._destroy()
         self.assertEqual(o.errors,[])
         proof=review_pages(pages(o),True)
         self.assertTrue(proof['calls'][0]['custom_op'])
+        modified=copy.deepcopy(pages(o))
+        for e in modified[0]['events']:
+            if e.get('method')=='custom':e['method']='unobserved'
+        modified[0]['sha256']=fingerprint({k:v for k,v in modified[0].items() if k!='sha256'})
+        with self.assertRaisesRegex(ValueError,'REAL_CHAIN_INCOMPLETE'):review_pages(modified,True)
 
 
 if __name__=='__main__':unittest.main()
