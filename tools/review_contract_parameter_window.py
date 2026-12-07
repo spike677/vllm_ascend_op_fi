@@ -45,6 +45,12 @@ def review(root):
         assert row['ok'];v=row['value'];assert v['sha256']==fingerprint({k:value for k,value in v.items() if k!='sha256'})
         assert not v['live_parameter_mutation_recovery_tested'];descriptors.append(v['local_vocabulary'])
         for parameter in v['parameters']:
+            if 'probe' not in parameter:
+                local=review_vocab([r['value']['local_vocabulary'] for r in probe['ranks']],[0,1],[10,11,12])
+                assert parameter['site']=='language_model.lm_head' and parameter['parameter']=='weight'
+                assert parameter['zero_write_proven'] is True and parameter['local_rows']==[]
+                assert local['by_rank'][str(row['rank'])]['zero_write_proven']
+                continue
             p=parameter['probe'];assert p['original_bytes_unchanged'] and p['status']=='PRIVATE_ROUNDTRIP_PASSED'
             assert p['private_recovery']['before_sha256']==p['private_recovery']['restored_sha256']!=p['private_changed_sha256']
     ownership=review_vocab(descriptors,[0,1],[10,11,12])

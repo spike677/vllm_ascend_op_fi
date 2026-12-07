@@ -17,3 +17,6 @@
 原SHA256SUMS和audit-verification.json保留为实施前快照；当前文档清单见implementation-SHA256SUMS。ca04部分C23曾被误计为完整绑定，已更正为0。ca09、ca13失败原件保留且不计通过。rc1、标签和LATEST不变。
 
 - [量化组独立复核](ca19-quant-independent-review.json)、[权重组计划](parameter-binding-plan.md)、[ca21字节比较](ca21-byte-comparison.json)。
+
+- 权重组8/8：[独立复核](ca21-parameter-independent-review.json)，A2累计故障与恢复29/65。ca22 logits窗口运行中，当前部署可开启数独立记录。
+- [黄区双窗口固定候选方案](yellow86-live-binding-plan.md)：ca21，21+8项，窗口1改max-num-seqs=8，等待负责人批准。

@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T21:43:50.802565+08:00",
-  "status": "B_QUANT_COMPLETE_CA21_PARAMETER_A2_RUNNING",
+  "updated_at": "2026-12-07T21:59:43.485991+08:00",
+  "status": "B_PARAMETER_REVIEW_PASSED_CA22_LOGITS_A2_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -25,7 +25,7 @@
       "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "MODULE_AND_QUANT_INDEPENDENT_REVIEW_PASSED_PARAMETER_A2_RUNNING",
+      "status": "MODULE_QUANT_PARAMETER_COMPLETE_LOGITS_RUNNING",
       "first_group_names": 13,
       "cpu_tests": 410,
       "cpu_passed": 407,
@@ -76,7 +76,7 @@
           "C35"
         ],
         "candidate": "ca21",
-        "status": "A2_RUNNING_4_OF_8",
+        "status": "INDEPENDENT_REVIEW_PASSED",
         "cpu": {
           "tests": 446,
           "passed": 443,
@@ -88,14 +88,17 @@
           "skipped": 0
         },
         "plan": "parameter-binding-plan.md",
-        "source_manifest_sha256": "aff6c52f5071d515b06d33ccee3547eb752acc92c2255ffcacfe1ef2ef44a9e2"
+        "source_manifest_sha256": "aff6c52f5071d515b06d33ccee3547eb752acc92c2255ffcacfe1ef2ef44a9e2",
+        "review": "ca21-parameter-independent-review.json",
+        "seconds": 1742.6074331449345,
+        "raw_archive_sha256": "2a50232732b56886e8a77af7a041eaebe3eb393ca6d5426ee8b8628725eb5746"
       },
       "logits_group": {
         "contracts": [
           "C08",
           "C09"
         ],
-        "status": "CPU_AND_NO_DEVICE_PASSED_A2_PENDING_PARAMETER_GROUP",
+        "status": "A2_RUNNING",
         "names": 4,
         "fault_math_changed": false,
         "candidate": "ca22",
@@ -109,7 +112,9 @@
           "passed": 454,
           "skipped": 0
         },
-        "source_manifest_sha256": "fe6f27e81408213b3b023a30e52e0c125e3b4b544c6f97f2188c34ff5cd4b750"
+        "source_manifest_sha256": "fe6f27e81408213b3b023a30e52e0c125e3b4b544c6f97f2188c34ff5cd4b750",
+        "window": "ca22-logits-w17",
+        "controller_pid": 686947
       }
     },
     "C": {
@@ -634,5 +639,31 @@
     "offline_assessor_selftest": "ca05-offline-observation-selftest.json",
     "live_plan": "yellow86-live-binding-plan.md",
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
+  },
+  "reporting_counts": {
+    "a2_fault_and_recovery_passed": 29,
+    "total_public_names": 65,
+    "last_completed_deployment_open_names": 29,
+    "last_completed_deployment_bound_contracts": 13,
+    "current_deployment": "ca22-logits-w17",
+    "current_deployment_open_names": "PENDING_LIVE_BINDING",
+    "qualification_granted": false
+  },
+  "latest_adjustments": {
+    "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
+    "yellow_windows": [
+      {
+        "names": 21,
+        "max_num_seqs": 8
+      },
+      {
+        "names": 8,
+        "focus": "ACL_CANN_9_2_1"
+      }
+    ],
+    "yellow_candidate": "ca21",
+    "approval": "PENDING_OWNER_REVIEW",
+    "eager_fact": "PENDING_MINIMAL_IMPLEMENTATION_NEXT_CANDIDATE",
+    "gap_report": "GROUP_BY_FIXED_LAYER_WITH_INTERCEPTION_TABLE"
   }
 }
