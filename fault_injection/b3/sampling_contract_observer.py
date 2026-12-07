@@ -84,7 +84,7 @@ class SamplingOptions(TorchDispatchMode):
     def __torch_dispatch__(self, func, types, args=(), kwargs=None):
         kwargs = kwargs or {}; o = self.o
         schema = str(func._schema)
-        if schema not in (EXP, DIV, ARGMAX):
+        if schema not in (EXP, DIV, ARGMAX) or o.profile_calls.active is None:
             return func(*args, **kwargs)
         metadata = {}
         try:
@@ -138,7 +138,7 @@ class SamplingObserver(ReadonlyObserver):
         self.installed = True
 
     def append(self, event):
-        if event['kind'] == 'operator' and event['schema'] in (EXP, DIV, ARGMAX):
+        if event['kind'] == 'operator' and event['schema'] in (EXP, DIV, ARGMAX) and self.profile_calls.active is not None:
             stack = getattr(self.local, 'sampling_options', [])
             if not stack or stack[-1]['schema'] != event['schema']:
                 self.capture_error('SAMPLING_OPTIONS_MISSING')

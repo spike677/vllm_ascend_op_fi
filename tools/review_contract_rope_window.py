@@ -32,7 +32,7 @@ def raw_case(folder,index):
     for row in flattened:checked_hashes(row['hashes'])
     return flattened
 
-def review(root):
+def review(root,tokenization_original):
     from experiments.v11_20261206.contract_b_quant_cases import flatten_output
     from tools.review_contract_module_window import NAMES as MODULE_NAMES
     from tools.review_contract_quant_window import NAMES as QUANT_NAMES
@@ -44,7 +44,9 @@ def review(root):
     for name,value in manifest.items():
         path=root/name;assert path.resolve().is_relative_to(root.resolve());assert sha(path)==value,'RAW_SHA:'+name
     originals=read(root/'c22-originals.json');assert set(originals)==set(state['completed'])==set(NAMES)
-    assert sha(root/'tokenize-response.json')=='0f94b041fd3cc4240568c9891e626c8bdec62963a160beb68782817ff999c551'
+    # The controller seals a pretty-printed copy; retain and verify the HTTP original too.
+    assert sha(tokenization_original)=='0f94b041fd3cc4240568c9891e626c8bdec62963a160beb68782817ff999c551'
+    assert read(root/'tokenize-response.json')==read(tokenization_original),'TOKENIZATION_CONTENT_CHANGED'
     tokens=read(root/'tokenize-response.json');assert tokens['count']==len(tokens['tokens'])==4659
     assert read(root/'tokenize-request.json')==dict(model=originals['rope.position_clip']['requests'][0]['model'],prompt=originals['rope.position_clip']['requests'][0]['prompt'],add_special_tokens=True)
     old_manifests=read(root/'c22-original-manifests-review.json')
@@ -102,7 +104,9 @@ if __name__=='__main__':
     dcatpfi_tools.__path__=[str(source/'dcatpfi_tools')]
     import experiments
     experiments.__path__=[str(source/'experiments')]
-    result=review(root)
+    result=review(root,pathlib.Path(sys.argv[6]))
+    result['tokenization_original_sha256']=sha(pathlib.Path(sys.argv[6]))
+    result['tokenization_sealed_copy_sha256']=sha(root/'tokenize-response.json')
     result['baseline_wheel_sha256']=sha(baseline)
     pathlib.Path(sys.argv[2]).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps({k:v for k,v in result.items() if k not in ('results','capture_proofs')}))

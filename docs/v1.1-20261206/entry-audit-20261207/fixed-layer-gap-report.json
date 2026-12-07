@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-07T23:18:46.572517+08:00",
-  "evidence_window": "ca25-vision-w20",
+  "updated_at": "2026-12-07T23:56:15.825616+08:00",
+  "evidence_window": "ca28-rope-w22",
   "window_closed": true,
-  "a2_fault_recovery_passed": 38,
-  "last_completed_deployment_open_names": 38,
-  "current_window": "ca27-rope-w21",
+  "a2_fault_recovery_passed": 40,
+  "last_completed_deployment_open_names": 40,
+  "current_window": "ca31-sampling-w23",
   "current_open_names": null,
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
@@ -86,7 +86,7 @@
     },
     "dispatch": {
       "total": 15,
-      "bound": 5,
+      "bound": 6,
       "contracts": [
         {
           "contract_id": "C02",
@@ -146,10 +146,10 @@
         },
         {
           "contract_id": "C13",
-          "status": "UNKNOWN",
+          "status": "A2_BOUND_IN_CA28",
           "input": "真实 positions、cos_sin、head/rotary 维度、Q/K 布局",
           "consumer": "原 fused rotary 读取；查表不算消费",
-          "gap": "私有 cache 释放，不改原模型 cache"
+          "gap": "仅真实 fused MRoPE；C14 MLA 未观测，C15 等待真实 KV writer/reader/恢复"
         },
         {
           "contract_id": "C14",

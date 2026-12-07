@@ -46,7 +46,11 @@ class SamplingObserverTests(unittest.TestCase):
         with o.scope('execute_model', (types.SimpleNamespace(num_scheduled_tokens={'p': 3, 'q': 3}),), {}):
             pass
         with o.scope('sample_tokens', (), {}):
-            actual = call(probs.clone(), generators)
+            prepared = probs.clone()
+            # Temperature/top-k preparation uses division too. It is outside
+            # random_sample and must not be mistaken for its noise consumer.
+            prepared.div_(torch.ones_like(prepared))
+            actual = call(prepared, generators)
         self.assertTrue(torch.equal(actual, expected))
         self.assertTrue(torch.equal(torch.random.get_rng_state(), global_before))
         for i in range(2):
@@ -56,7 +60,7 @@ class SamplingObserverTests(unittest.TestCase):
         producers = [e for e in operators if e['schema'] == EXP]
         self.assertEqual(len(producers), 2)
         self.assertEqual([e['generator_rows'] for e in producers], [[0], [1]])
-        division = [e for e in operators if e['schema'] == DIV]
+        division = [e for e in operators if e['schema'] == DIV and 'sampling_call' in e]
         self.assertEqual(len(division), 1)
         self.assertEqual(division[0]['private_noise'], fault)
         self.assertEqual(division[0]['actual_sha256'], division[0]['reference_sha256'])

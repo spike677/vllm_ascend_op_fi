@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T23:45:59.617258+08:00",
-  "status": "CA28_ROPE_OWNED_BINDING_RETEST_RUNNING",
+  "updated_at": "2026-12-07T23:56:15.825616+08:00",
+  "status": "CA28_ROPE_PASSED_CA31_SAMPLING_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -25,7 +25,7 @@
       "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "MODULE_QUANT_PARAMETER_LOGITS_VISION_COMPLETE_ROPE_RUNNING",
+      "status": "ROPE_COMPLETE_SAMPLING_RUNNING",
       "first_group_names": 13,
       "cpu_tests": 410,
       "cpu_passed": 407,
@@ -158,16 +158,30 @@
         "prior_failure": "ca27-rope-failure-review.json"
       },
       "sampling_preparation": {
-        "status": "CPU_NO_DEVICE_PREFLIGHT_PASSED_WAIT_ROPE",
-        "candidate": "ca30",
-        "source_manifest_sha256": "2690b95bb88b9991182a995224683956f5d41b697005938e6812e6e55b62dbfa",
-        "cpu_passed": 484,
-        "skipped_to_image": 3,
-        "no_device_passed": 487,
-        "actual_stream_backend": "ca29 no-device passed; ca30 product wheel members byte-identical",
-        "temperature": 1,
-        "original_cases": 16,
-        "qualification_granted": false
+        "candidate": "ca31",
+        "status": "A2_RUNNING",
+        "cpu": {
+          "passed": 484,
+          "skipped_to_image": 3
+        },
+        "no_device": {
+          "passed": 487,
+          "skipped": 0
+        },
+        "controller_preflight": "PASSED",
+        "source_manifest_sha256": "b9f58d8c7525e4795f809ad663808342181f15ae973f9b575d3bda20ed3090ae"
+      },
+      "rope_group": {
+        "candidate": "ca28",
+        "contracts": [
+          "C13"
+        ],
+        "status": "INDEPENDENT_REVIEW_PASSED",
+        "review": "ca28-rope-independent-review.json",
+        "seconds": 957.1599485860206,
+        "raw_archive_sha256": "6d1f38093a1e54678cc0b33cdf9f102a6dca280ce6cfdc8d6ebe47c999136b2c",
+        "C14": "UNKNOWN_MLA_NOT_OBSERVED",
+        "C15": "UNKNOWN_REQUIRES_C16_C20"
       }
     },
     "C": {
@@ -721,14 +735,14 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 38,
+    "a2_fault_and_recovery_passed": 40,
     "total_public_names": 65,
-    "last_completed_deployment_open_names": 38,
-    "last_completed_deployment_bound_contracts": 16,
-    "current_deployment": "ca28-rope-w22",
-    "current_deployment_open_names": 40,
+    "last_completed_deployment_open_names": 40,
+    "last_completed_deployment_bound_contracts": 17,
+    "current_deployment": "ca31-sampling-w23",
+    "current_deployment_open_names": null,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 17
+    "current_deployment_bound_contracts": null
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -748,10 +762,10 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca28-rope-w22",
+    "window": "ca31-sampling-w23",
     "status": "STARTING",
-    "controller_pid": 1002244,
-    "started_at": "2026-12-07T23:32:13+08:00",
+    "controller_pid": 1083371,
+    "started_at": "2026-12-07T23:56:17+08:00",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS"
   }

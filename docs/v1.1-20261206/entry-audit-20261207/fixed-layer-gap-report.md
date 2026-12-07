@@ -1,6 +1,6 @@
 # 按固定层分组的契约缺口与拦截能力
 
-这是ca25结束时的已核对证据；不代表已关闭进程仍可开启。A2故障加恢复通过38/65，上一完整部署允许38/65、绑定16/38；ca27新窗口正在启动，允许数待live回执。黄区eager已确认，入口存在不等于绑定通过。
+ca28 原件独立复核通过并已关闭：A2 故障与恢复通过 40/65，上一完整部署允许 40/65、绑定 17/38；ca31 采样窗口启动中，当前允许数等待 live 回执。黄区 eager 已确认，入口存在不等于绑定通过。
 
 ## module
 
@@ -29,7 +29,7 @@
 |C10|已识别视觉塔、真实卷积输入/weight/bias/stride/padding/dilation/groups|原卷积读取参数；C02 追踪输出下游|A2_BOUND_IN_CA25|5个公开名通过；真实forward_oot、卷积消费、恢复和审计均已核对|
 |C11|真实分配的 base、私有 view、impl output 参数|同一调用真实 writer 与后继 C02 消费|UNKNOWN|只释放私有 view；不能用置零结果代替天然未写 base|
 |C12|真实 FIA schema、query/key/value、有效行、实际返回结构|C02 下游实际读取|UNKNOWN|私有返回值释放，其他返回成员不变|
-|C13|真实 positions、cos_sin、head/rotary 维度、Q/K 布局|原 fused rotary 读取；查表不算消费|UNKNOWN|私有 cache 释放，不改原模型 cache|
+|C13|真实 positions、cos_sin、head/rotary 维度、Q/K 布局|原 fused rotary 读取；查表不算消费|A2_BOUND_IN_CA28|私有 cache 释放，不改原模型 cache|
 |C14|实际 MLA preprocess、Q/K 输入、written_kv 分支、位置/cache|真实 Q rotary 与 K writer；提前写分支须单独证明|UNKNOWN|只恢复本工具绑定和私有参数；不得重放已写 K 算子|
 |C15|原 fused RoPE 输入、恒等旋转参考、真实位置/缓存|C16 使用该参考形成真实新 K；原 rotary 消费另证|UNKNOWN|仅私有参考生命周期，无原 cache 写入|
 |C18|FIA 完整 schema、cache 指针/shape、block table、有效长度|原 FIA 算子完成，不用 wrapper 进入当消费|UNKNOWN|读取完成后交 C20 或 C27 的对应恢复协议|

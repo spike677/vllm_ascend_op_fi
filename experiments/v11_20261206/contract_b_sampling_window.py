@@ -17,7 +17,7 @@ from contract_b_rope_cases import NAMES as ROPE_NAMES, stop_capture as rope_stop
 from contract_b_sampling_cases import NAMES, originals, generate, stop_capture, checks
 from contract_foundation_window import zero
 
-def main(candidate='ca30',window='ca30-sampling-w23'):
+def main(candidate='ca31',window='ca31-sampling-w23'):
     w.CANDIDATE=w.BASE/'v11-contracts-20261207'/candidate
     w.ROOT=w.BASE/'v11-contracts-20261207'/window
     w.CONTAINER='dcat-contract-'+window;w.PORT=18974
