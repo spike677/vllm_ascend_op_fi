@@ -15,6 +15,15 @@ def check_requests(base,fault,off):
     need(base['choices']==off['choices'] and base['hashes']==off['hashes'] and not base['nonfinite'] and not off['nonfinite'],'RESTORATION')
     return fault['nonfinite'] or [c.get('text') for c in base['choices']]!=[c.get('text') for c in fault['choices']]
 
+def check_daily_parameters(item,request,count):
+    # Sampling-noise bias requires the predeclared stochastic sampler route.
+    # All other reviewed daily items retain the deterministic temperature 0.
+    sampling=item['name']=='sampling.noise_bias'
+    need((item['internal_name']=='b3.row24.sampling_noise_bias')==sampling,'SAMPLING_IDENTITY')
+    expected_temperature=1.0 if sampling else 0
+    need(item.get('temperature',0)==expected_temperature,'PLANNED_TEMPERATURE')
+    need(request['max_tokens']==count and request['temperature']==expected_temperature and request['seed']==42,'PARAMETERS')
+
 def identity_context(window,candidate):
     window=pathlib.Path(window);candidate=pathlib.Path(candidate);validate_candidate(candidate)
     state=load(window/'window-state.json')
@@ -66,7 +75,7 @@ def daily_item(window,plan,boot,item):
     for label in labels:
         values=[request(p/stage,label,members,profile,image_sha256=plan.get('image',{}).get('sha256')) for stage in ('baseline','fault','restored')]
         base,fault,off=values;expected_inputs(base['request'],profile,item['questions'],0 if profile=='b8' else int(label.split('-')[0]),item.get('prefix',''))
-        need(base['request']['max_tokens']==int(label.split('-')[-1]) and base['request']['temperature']==0 and base['request']['seed']==42,'PARAMETERS')
+        check_daily_parameters(item,base['request'],int(label.split('-')[-1]))
         effects.append(check_requests(base,fault,off));fault_ids|=fault['ids'];batch_sets.append(sorted(fault['ids']))
     need(any(effects),'NO_EFFECT')
     for rank in members:need(set(query[rank]['value']['requests'])==fault_ids,'CONSUMER_REQUEST_JOIN')
