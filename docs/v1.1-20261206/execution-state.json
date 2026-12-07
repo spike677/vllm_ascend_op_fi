@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T00:44:44.579695+00:00",
+  "updated_at": "2026-12-07T00:58:34.253413+00:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -7,60 +7,52 @@
   "latest_changed": false,
   "current_window": {
     "window": "a20",
-    "phase": "READY",
-    "live": {
+    "phase": "WINDOW_CLOSED",
+    "sealed_review": {
+      "updated_utc": "2026-12-07T00:58:34.253413+00:00",
       "window": "a20",
-      "phase": "READY",
-      "current": {
-        "item": "activation.zero",
-        "step": "5-4",
-        "phase": "RUNNING",
-        "reason": null,
-        "active": false
+      "receipt": {
+        "status": "SUPPLEMENT_ORIGINALS_REVIEWED_NOT_QUALIFIED",
+        "window": "a20",
+        "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/supplement-daily-archives/a20-originals.tar.gz",
+        "sha256": "49e9a502d550087d1f6d6608299f5472f792f118b80f4706bd25c42a95314bfe",
+        "bytes": 3532938,
+        "review_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a20-supplement-review.json",
+        "review_sha256": "a5a119dd1191fa74d27a21d6634cd605f02707816b40efab9636669689a736e5",
+        "passed": 34,
+        "failed": 1,
+        "paired": 34,
+        "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+        "original_manifest_sha256": "1f79b77eaaca88eb0ce5d6b5891f3a9f81b7575038e7cc0d1f6483f6fb93e433",
+        "verified_original_files": 8171,
+        "qualification_granted": false
       },
-      "completed": [
-        "logits.nan",
-        "logits.inf",
-        "logits.random",
-        "vision.compute_precision",
-        "vision.spatial_padding",
-        "vision.output_gain",
-        "rope.position_clip",
-        "norm.output_gain",
-        "weight.requant_bias",
-        "activation.swiglu_precision",
-        "mlp.contribution_loss",
-        "rope.position_row_swap",
-        "weight.sign_corruption",
-        "projection.input_attenuation",
-        "quant.scale_overestimate",
-        "lm_head.vocabulary_collapse",
-        "attention.alias_write_loss",
-        "projection.input_buffer_swap",
-        "projection.nonfinite",
-        "sampling.noise_bias",
-        "attention.denominator_proxy",
-        "norm.variance_over",
-        "norm.variance_under",
-        "quant.scale_transfer_corruption",
-        "kv.tail_corruption",
-        "weight.bitflip_sign",
-        "weight.zero",
-        "weight.random",
-        "activation.bitflip_sign",
-        "activation.bitflip_exponent"
+      "archive_verification": {
+        "status": "PASSED",
+        "window": "a20",
+        "archive_sha256": "49e9a502d550087d1f6d6608299f5472f792f118b80f4706bd25c42a95314bfe",
+        "verified_original_files": 8171,
+        "original_manifest_sha256": "1f79b77eaaca88eb0ce5d6b5891f3a9f81b7575038e7cc0d1f6483f6fb93e433",
+        "extracted": false
+      },
+      "failed_names": [
+        "matmul.accumulation_range"
       ],
-      "failed": {},
-      "elapsed_minutes": 59.4,
-      "heartbeat": "2026-12-07T00:45:24.782552+00:00",
-      "cleanup": null,
-      "isolation_removed": null,
-      "error": null,
-      "stage_requests": {
-        "baseline": 10,
-        "fault": 0,
-        "restored": 0
-      }
+      "daily_originals_passed": 34,
+      "cross_candidate_pairs": 34,
+      "failed_output_comparisons": [
+        {
+          "name": "matmul.accumulation_range",
+          "status": "BITWISE_OUTPUT_EQUAL_BUT_FUNCTIONAL_CHECK_FAILED",
+          "request_sets_per_stage": 16,
+          "full_logits_compared": true,
+          "normalization_used": false,
+          "c22_functional_status": "FAILED",
+          "c23_functional_status": "FAILED",
+          "qualification_granted": false
+        }
+      ],
+      "qualification_granted": false
     }
   },
   "tasks": [
@@ -1890,7 +1882,7 @@
     "v4_contract": "COMPLETE_WAIT_ONSITE",
     "nan_root_cause": "PROVEN_EXISTING_WHERE_CHAIN_STRICT_BYTE_CHECKS_RETAINED"
   },
-  "active": true,
+  "active": false,
   "latest_execution_policy": {
     "updated_utc": "2026-12-06T22:36:05.930733+00:00",
     "authority_path": "C:\\Users\\admin\\.codex\\attachments\\6eab612a-4117-4618-aad3-d4f6b54e25a7\\已粘贴的文本.txt",
@@ -2108,11 +2100,11 @@
       },
       "a20": {
         "window": "a20",
-        "phase": "READY",
+        "phase": "WINDOW_CLOSED",
         "current": {
-          "item": "activation.zero",
-          "step": "5-4",
-          "phase": "RUNNING",
+          "item": "matmul.accumulation_range",
+          "step": "audit",
+          "phase": "PAUSED",
           "reason": null,
           "active": false
         },
@@ -2146,23 +2138,29 @@
           "weight.zero",
           "weight.random",
           "activation.bitflip_sign",
-          "activation.bitflip_exponent"
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.nan",
+          "activation.inf",
+          "activation.random"
         ],
-        "failed": {},
-        "elapsed_minutes": 59.4,
-        "heartbeat": "2026-12-07T00:45:24.782552+00:00",
-        "cleanup": null,
-        "isolation_removed": null,
+        "failed": {
+          "matmul.accumulation_range": "Traceback (most recent call last):\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a20/tools-r3/server_executor.py\", line 279, in run\n    self.run_item(item)\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a20/tools-r3/rc1_daily_executor.py\", line 16, in run_item\n    try:return Executor.run_item(self,item)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a20/tools-r3/server_executor.py\", line 193, in run_item\n    if not passed:raise RuntimeError('ITEM_REVIEW_FAILED:'+name)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: ITEM_REVIEW_FAILED:matmul.accumulation_range\n"
+        },
+        "elapsed_minutes": 72.45,
+        "heartbeat": "2026-12-07T00:58:12.338407+00:00",
+        "cleanup": true,
+        "isolation_removed": true,
         "error": null,
         "stage_requests": {
-          "baseline": 10,
-          "fault": 0,
-          "restored": 0
+          "baseline": 16,
+          "fault": 16,
+          "restored": 16
         }
       }
     },
     "qualification_granted": false,
-    "updated_utc": "2026-12-07T00:44:44.579695+00:00",
+    "updated_utc": "2026-12-07T00:58:34.253413+00:00",
     "current_window": "a20",
     "sealed_reviews": {
       "a19": {
@@ -2207,13 +2205,60 @@
         "daily_originals_passed": 34,
         "cross_candidate_pairs": 0,
         "qualification_granted": false
+      },
+      "a20": {
+        "updated_utc": "2026-12-07T00:58:34.253413+00:00",
+        "window": "a20",
+        "receipt": {
+          "status": "SUPPLEMENT_ORIGINALS_REVIEWED_NOT_QUALIFIED",
+          "window": "a20",
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/supplement-daily-archives/a20-originals.tar.gz",
+          "sha256": "49e9a502d550087d1f6d6608299f5472f792f118b80f4706bd25c42a95314bfe",
+          "bytes": 3532938,
+          "review_path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/rc1-acceptance-20261206/a20-supplement-review.json",
+          "review_sha256": "a5a119dd1191fa74d27a21d6634cd605f02707816b40efab9636669689a736e5",
+          "passed": 34,
+          "failed": 1,
+          "paired": 34,
+          "source_manifest_sha256": "0f8fa3d93359ae79ea54a8f540f63dd8cedc93b2605297c76e9e5cfeb5cb748c",
+          "original_manifest_sha256": "1f79b77eaaca88eb0ce5d6b5891f3a9f81b7575038e7cc0d1f6483f6fb93e433",
+          "verified_original_files": 8171,
+          "qualification_granted": false
+        },
+        "archive_verification": {
+          "status": "PASSED",
+          "window": "a20",
+          "archive_sha256": "49e9a502d550087d1f6d6608299f5472f792f118b80f4706bd25c42a95314bfe",
+          "verified_original_files": 8171,
+          "original_manifest_sha256": "1f79b77eaaca88eb0ce5d6b5891f3a9f81b7575038e7cc0d1f6483f6fb93e433",
+          "extracted": false
+        },
+        "failed_names": [
+          "matmul.accumulation_range"
+        ],
+        "daily_originals_passed": 34,
+        "cross_candidate_pairs": 34,
+        "failed_output_comparisons": [
+          {
+            "name": "matmul.accumulation_range",
+            "status": "BITWISE_OUTPUT_EQUAL_BUT_FUNCTIONAL_CHECK_FAILED",
+            "request_sets_per_stage": 16,
+            "full_logits_compared": true,
+            "normalization_used": false,
+            "c22_functional_status": "FAILED",
+            "c23_functional_status": "FAILED",
+            "qualification_granted": false
+          }
+        ],
+        "qualification_granted": false
       }
     },
-    "status": "C22_SUPPLEMENT_SEALED_C23_PENDING",
-    "total_bitwise_pairs_passed": 30,
+    "status": "64_BITWISE_PASSED_1_DAILY_PATH_BLOCKED",
+    "total_bitwise_pairs_passed": 64,
     "known_blocked_names": [
       "matmul.accumulation_range"
     ],
-    "formal_registered": 0
+    "formal_registered": 0,
+    "total_output_equal_including_functional_failures": 65
   }
 }
