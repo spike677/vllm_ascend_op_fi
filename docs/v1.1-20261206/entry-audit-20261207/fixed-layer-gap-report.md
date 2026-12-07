@@ -1,6 +1,6 @@
 # 按固定层分组的契约缺口与拦截能力
 
-A2 实测故障加恢复通过 41/65。ca35 通信窗口曾允许42/65、绑定19/38，但故障观测参考比对未通过，已clean、审计归零并关闭，不计新增通过。当前ca35-release-w27验证C20，允许数等待本进程live回执。黄区eager已确认；未观察分支保持unknown。
+A2 实测故障加恢复通过41/65；另C20真实释放顺序已独立通过（不新增故障名，不声称KV写入恢复）。ca35通信参考比对未通过；ca37正在复测，当前可开启数等待本进程live回执。窗口关闭后绑定不跨进程继承。
 
 ## module
 
@@ -54,7 +54,7 @@ A2 实测故障加恢复通过 41/65。ca35 通信窗口曾允许42/65、绑定1
 |契约|入口/输入|消费义务|A2证据状态|剩余缺口|
 |---|---|---|---|---|
 |C17|本步 scheduler notice、实际 writer 参数、request 与页代际|C16/C21/C31 的写入必须使用本步记录|UNKNOWN|只读账本，结束清本代；不能复用旧页快照|
-|C20|Engine/Scheduler/KV manager 真实 free 边界、C17 租约及已消费字节|实际 allocator/page manager；all-rank 归零|UNKNOWN|恢复原有效槽；合法新写不得被旧快照覆盖，失败隔离|
+|C20|Engine/Scheduler/KV manager 真实 free 边界、C17 租约及已消费字节|实际 allocator/page manager；all-rank 归零|A2_RELEASE_ORDER_BOUND_IN_CA35|真实16+49请求/每rank释放顺序通过；KV写入恢复待C16/17/18/19|
 |C23|真实 TP/EP/CP/PP 成员、rank、dtype/layout/shape 元数据|C24/C25 collective，不能以 rank 数推定组|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C36|runner/model 实体、execute_model 调度输入、sample_tokens 与请求行|所有 contract 的本次调用；空 housekeeping 不当命中|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C37|可信启动对象、普通 bound self/function、部署身份、schema|C36 与各固定层 contract；startup/configure 的能力缓存|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
