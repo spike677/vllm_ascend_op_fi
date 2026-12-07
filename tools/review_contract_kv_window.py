@@ -38,7 +38,10 @@ def review(root,*,misdirect=False):
     for name,digest in read(root/'SHA256SUMS.json').items():
         path=root/name;assert path.resolve().is_relative_to(root.resolve()) and sha(path)==digest,name
     originals=read(root/'c22-originals.json')
-    assert set(originals)==set(NAMES)==set(state['completed'])|set(state.get('failed_items',[]))
+    tested=state.get('selected_names',list(NAMES))
+    assert tested and len(tested)==len(set(tested)) and set(tested)<=set(NAMES)
+    if not misdirect:assert set(tested)==set(NAMES)
+    assert set(originals)==set(tested)==set(state['completed'])|set(state.get('failed_items',[]))
     assert {k:v['sha256'] for k,v in read(root/'c22-original-manifests-review.json').items()}=={
         'a06':'6bf19fabcdbff0cbd33787ed6ad5708672c26de02968b00e9f79dd0ab8679907'}
     catalogue=read(root/'catalogue-after-binding.json');assert sorted(r['rank'] for r in catalogue['ranks'])==[0,1]
@@ -46,7 +49,7 @@ def review(root,*,misdirect=False):
         assert row['ok'];shared=row['value']['shared_contracts'];assert shared['bound_contracts']==bound_count
         assert {n for n,v in shared['public_names'].items() if v['allowed']}==allowed
     proof={'baseline':capture(root,'kv-baseline',misdirect=misdirect)};results={}
-    for name in NAMES:
+    for name in tested:
         folder=root/'items'/name.replace('.','_');original=originals[name];receipts={}
         assert len(original['requests'])==16
         for verb in ('show','inject','query','clean'):

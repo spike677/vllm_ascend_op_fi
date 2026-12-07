@@ -12,7 +12,14 @@ from contract_c_misdirect_cases import NAMES,originals,generate,start_capture,st
 from contract_foundation_window import zero
 
 
-def main(candidate='ca51',window='ca51-misdirect-w42'):
+def validation_manifest(internal,request):
+    body=dict(request);body.pop('return_token_ids',None)
+    return dict(schema='dcat.inject-validation.v1',profiles=dict(text=dict(
+        endpoint='completion',timeout_seconds=120,request=body)),recipes={internal:'text'})
+
+
+def main(candidate='ca52',window='ca52-misdirect-in-w43',selected_name='kv.misdirect.in_block'):
+    assert selected_name in NAMES,'MISDIRECT_SINGLE_CASE_REQUIRED'
     w.CANDIDATE=w.BASE/'v11-contracts-20261207'/candidate
     w.ROOT=w.BASE/'v11-contracts-20261207'/window
     w.CONTAINER='dcat-contract-'+window;w.PORT=18974
@@ -26,17 +33,16 @@ def main(candidate='ca51',window='ca51-misdirect-w42'):
     old=w.BASE/'v11-contracts-20261207/ca14-binding-w11'
     launch=[s.replace(str(old),str(w.ROOT)).replace(str(old.parent/'ca14'),str(w.CANDIDATE))
         .replace('dcat-contract-ca14-binding-w11',w.CONTAINER) for s in load(old/'launch.json')]
-    records=originals();w.save('c22-originals.json',records);first=records['kv.misdirect.cross_block']['requests'][0]
+    all_records=originals();records={selected_name:all_records[selected_name]}
+    w.save('c22-originals.json',records);first=all_records['kv.misdirect.cross_block']['requests'][0]
+    w.STATE['selected_names']=[selected_name]
     sys.path.insert(0,str(w.CANDIDATE/'source'))
     from fault_injection.b3.entry_contract_catalog import REGISTRY
     selected={r['public_name']:n for n,r in REGISTRY['recipes'].items() if r['public_name'] in NAMES}
-    profiles={};assignments={}
-    for i,name in enumerate(NAMES):
-        internal=dict(records[name]['requests'][0]);internal.pop('return_token_ids',None)
-        profile='case'+str(i);profiles[profile]=dict(endpoint='completion',timeout_seconds=180,request=internal)
-        assignments[selected[name]]=profile
-    validation=dict(schema='dcat.inject-validation.v1',profiles=profiles,recipes=assignments)
+    validation=validation_manifest(selected[selected_name],records[selected_name]['requests'][0])
     digest=w.save('validation.json',validation)
+    from dcatpfi_tools.b3_validation_requests import ValidationRequests
+    ValidationRequests(w.ROOT/'validation.json',digest,None).plan(selected[selected_name])
     script=(old/'launch.sh').read_text().replace('cd /tmp\n','export DCAT_B3_KV_ENGINE=1\nexport DCAT_B3_VALIDATION_CONFIG=/evidence/validation.json\nexport DCAT_B3_VALIDATION_SHA256='+digest+'\ncd /tmp\n')
     (w.ROOT/'launch.sh').write_text(script);w.save('launch.json',launch)
     w.state('STARTING',source_manifest_sha256=receipt['source_manifest_sha256'])
@@ -65,7 +71,7 @@ def main(candidate='ca51',window='ca51-misdirect-w42'):
                 from contract_c_kv_cases import NAMES as previous_names
                 assert allowed==set(NAMES)|set(previous_names),('UNEXPECTED_KV_UNLOCK',allowed)
             w.state('KV_BOUND',bound_contracts=9,open_names=12,name_states=shared['name_states'])
-            for name in NAMES:checks(name,records[name])
+            checks(selected_name,records[selected_name])
             audit=rpc('audit');zero(audit);w.save('audit-final.json',audit)
             w.save('readiness.json',w.request('/b3/readiness'))
             w.state('PASSED' if not w.STATE['failed_items'] else 'COMPARISON_FAILED_RECOVERED',bound_contracts=9,open_names=12)

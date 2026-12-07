@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T20:45:59.234504+00:00",
-  "status": "CA50_KV_PASSED_CA51_MISDIRECT_STARTING",
+  "updated_at": "2026-12-07T20:55:41.472779+00:00",
+  "status": "CA52_MISDIRECT_IN_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -905,6 +905,15 @@
       "standard_clean": "PASSED",
       "audit": "BOTH_RANK_ZERO",
       "review": "ca50-kv-independent-review.json"
+    },
+    {
+      "name": "ca51-misdirect-w42",
+      "status": "BEFORE_INFERENCE_STARTUP_CONFIG_REFUSED",
+      "closed": true,
+      "review": "ca51-misdirect-failure-review.json",
+      "seconds": 320.9736468438059,
+      "fault_activated": false,
+      "all_rank_audit_zero": true
     }
   ],
   "readonly_kit": {
@@ -939,7 +948,7 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 10,
     "last_completed_deployment_bound_contracts": 8,
-    "current_deployment": "ca51-misdirect-w42",
+    "current_deployment": "ca52-misdirect-in-w43",
     "current_deployment_open_names": 0,
     "qualification_granted": false,
     "current_deployment_bound_contracts": 0
@@ -962,22 +971,20 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca51-misdirect-w42",
+    "window": "ca52-misdirect-in-w43",
     "status": "STARTING",
     "closed": false,
-    "controller_pid": 2062130,
-    "read_only": false,
+    "controller_pid": 2095520,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "61ca2b5e4b266db085c1c34d173b9f7a362019ff5cced085a5fcfb2cecb37695"
+    "source_manifest_sha256": "90387f9335f6166fa41ff112e4955496f5b3814020f04b6cd162f0ed1a9ac801"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
   "next_candidate": {
-    "candidate": "ca51",
-    "status": "A2_WINDOW_STARTED",
-    "source_manifest_sha256": "61ca2b5e4b266db085c1c34d173b9f7a362019ff5cced085a5fcfb2cecb37695",
-    "plan": "ca51-misdirect-execution-plan.md"
+    "candidate": "ca52",
+    "status": "A2_IN_BLOCK_RUNNING",
+    "plan": "ca52-misdirect-execution-plan.md"
   }
 }
