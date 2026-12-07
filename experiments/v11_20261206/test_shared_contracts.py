@@ -134,7 +134,8 @@ class SharedContractsTests(unittest.TestCase):
         self.assertEqual(result['group_contract_bindings']['C23']['status'],'UNKNOWN')
         self.assertEqual(result['group_contract_bindings']['C23']['observation_status'],'OBSERVED')
         self.assertFalse(result['injection_allowed'])
-        self.assertEqual(result['name_states']['unknown'],65)
+        self.assertEqual(result['name_states']['unknown'],60)
+        self.assertEqual(result['name_states']['unavailable'],5)  # no visual tower in fixture
         self.assertEqual(combine_reports(rows,[0,1])['bound_contracts'],0)
         self.assertEqual(combine_reports(rows,[0,1],control_round='b'*32)['reason'],'CONTRACT_SURVEY_CONTROL_ROUND_DIVERGED')
         rows[1]['model_capabilities']['topology']['tp']['value']['local_rank']=0
@@ -235,7 +236,8 @@ class SharedContractsTests(unittest.TestCase):
             row['sha256'] = fingerprint(row); rows.append(row)
         result = combine_reports(rows, [0, 1])
         self.assertEqual(result['status'], 'READONLY_COMPLETE')
-        self.assertEqual(result['name_states']['unknown'], 65)
+        self.assertEqual(result['name_states']['unknown'], 60)
+        self.assertEqual(result['name_states']['unavailable'], 5)  # no visual tower in fixture
         self.assertFalse(result['injection_allowed'])
         self.assertEqual(combine_reports(rows[:1], [0, 1])['status'], 'UNKNOWN')
         rows[1]['deployment']['bindings']['C01']['status'] = 'PASS'

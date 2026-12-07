@@ -158,6 +158,16 @@ def collect_topology(worker):
     return result
 
 
+def normalized_topology(topology):
+    groups = copy.deepcopy(topology) if topology is not None else {k: fact(None, [], 'RUNTIME_GROUP_NOT_OBSERVED')
+                             for k in ('tp', 'ep', 'pcp', 'dcp', 'pp')}
+    for k in ('tp', 'ep', 'pcp', 'dcp', 'pp'):
+        item = groups.get(k)
+        if item is None or item.get('status') != 'known' or not valid_group(item.get('value')):
+            groups[k] = fact(None, [] if item is None else item.get('evidence', []), 'RUNTIME_GROUP_NOT_PROVEN')
+    return groups
+
+
 def build_inventory(model, *, topology=None, environment=None, runtime_config=None):
     modules = [module_record(p, m) for p, m in module_tree(model)]
     config = stored(model, 'config')
@@ -230,12 +240,7 @@ def build_inventory(model, *, topology=None, environment=None, runtime_config=No
                      'head_dim', 'kv_lora_rank', 'qk_rope_head_dim', 'v_head_dim', 'vocab_size')},
                        ['model_config', 'actual_module_geometry']),
     )
-    groups = copy.deepcopy(topology) if topology is not None else {k: fact(None, [], 'RUNTIME_GROUP_NOT_OBSERVED')
-                             for k in ('tp', 'ep', 'pcp', 'dcp', 'pp')}
-    for k in ('tp', 'ep', 'pcp', 'dcp', 'pp'):
-        item = groups.get(k)
-        if item is None or item.get('status') != 'known' or not valid_group(item.get('value')):
-            groups[k] = fact(None, [] if item is None else item.get('evidence', []), 'RUNTIME_GROUP_NOT_PROVEN')
+    groups = normalized_topology(topology)
     result = dict(schema='dcat.model-capabilities.v1', environment=plain(environment or {}),
         config=cfg, config_source=config_source, vision_config=vision_config, modules=modules, features=features,
         topology=groups, complete_module_tree=True, read_only=True,

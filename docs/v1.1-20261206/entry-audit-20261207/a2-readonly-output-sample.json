@@ -1,0 +1,920 @@
+{
+  "schema": "dcat.readonly-survey-handoff-sample.v1",
+  "source_candidate": "ca05",
+  "source_manifest_sha256": "588b0974def62507d969183afa245a24daca7675d9b5df2f95fee5a9b1a234f4",
+  "original_file": "ca05-readonly-w05/survey-before.json",
+  "original_sha256": "4ad0a2662e50e21972696a8afc3c53bd9a0a564029497452238b2e37aa4e5f9a",
+  "raw_archive_sha256": "de5180909705675e47188a17d1be4a3b6d53186b7a527e1ffc5cc8fa90267a3f",
+  "rank_samples": {
+    "0": {
+      "rank": 0,
+      "members": [
+        0,
+        1
+      ],
+      "environment": {
+        "software": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post4",
+          "vllm": "0.26.0+empty",
+          "vllm-ascend": "0.26.0rc1",
+          "transformers": "5.14.1"
+        },
+        "implementation_sha256": "d0a6660d59dcc7d37a7f41eed5e6fbe43661006c49f3ffd4654b0ea9184b8fd3",
+        "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+        "model_artifact_manifest_sha256": null,
+        "launch": {
+          "tensor_parallel_size": 2,
+          "pipeline_parallel_size": 1,
+          "enable_expert_parallel": false,
+          "prefill_context_parallel_size": 1,
+          "decode_context_parallel_size": 1,
+          "max_num_seqs": 8
+        },
+        "mode": "read_only_contract_survey"
+      },
+      "inventory_sha256": "a3927063e92c0c2510d90f2ac29c0eaa4630005f91ab5fe4a65062df9fd606db",
+      "model_type": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "config": {
+        "hidden_size": 5120,
+        "intermediate_size": 17408,
+        "num_hidden_layers": 64,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 4,
+        "head_dim": 256,
+        "vocab_size": 248320,
+        "layer_types": [
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention"
+        ],
+        "rope_parameters": {
+          "mrope_interleaved": true,
+          "mrope_section": [
+            11,
+            11,
+            10
+          ],
+          "partial_rotary_factor": 0.25,
+          "rope_theta": 10000000,
+          "rope_type": "default"
+        },
+        "linear_num_key_heads": 16,
+        "linear_num_value_heads": 48,
+        "linear_key_head_dim": 128,
+        "linear_value_head_dim": 128
+      },
+      "topology": {
+        "tp": {
+          "status": "known",
+          "value": {
+            "members": [
+              0,
+              1
+            ],
+            "local_rank": 0,
+            "rank": 0,
+            "source": "runtime_group"
+          },
+          "evidence": {
+            "api": "get_tp_group",
+            "process_group_checked": true,
+            "source": {
+              "key": "tp.parallel_state",
+              "kind": "source_sha256",
+              "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "actual": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "status": "MATCH",
+              "qualified": false,
+              "reason": null,
+              "admissible": true,
+              "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+              "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+            }
+          },
+          "reason": null
+        },
+        "ep": {
+          "status": "unknown",
+          "value": null,
+          "evidence": [
+            "get_ep_group"
+          ],
+          "reason": "RUNTIME_GROUP_NOT_PROVEN"
+        },
+        "pcp": {
+          "status": "known",
+          "value": {
+            "members": [
+              0
+            ],
+            "local_rank": 0,
+            "rank": 0,
+            "source": "runtime_group"
+          },
+          "evidence": {
+            "api": "get_pcp_group",
+            "process_group_checked": true,
+            "source": {
+              "key": "tp.parallel_state",
+              "kind": "source_sha256",
+              "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "actual": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "status": "MATCH",
+              "qualified": false,
+              "reason": null,
+              "admissible": true,
+              "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+              "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+            }
+          },
+          "reason": null
+        },
+        "dcp": {
+          "status": "known",
+          "value": {
+            "members": [
+              0
+            ],
+            "local_rank": 0,
+            "rank": 0,
+            "source": "runtime_group"
+          },
+          "evidence": {
+            "api": "get_dcp_group",
+            "process_group_checked": true,
+            "source": {
+              "key": "tp.parallel_state",
+              "kind": "source_sha256",
+              "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "actual": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "status": "MATCH",
+              "qualified": false,
+              "reason": null,
+              "admissible": true,
+              "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+              "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+            }
+          },
+          "reason": null
+        },
+        "pp": {
+          "status": "known",
+          "value": {
+            "members": [
+              0
+            ],
+            "local_rank": 0,
+            "rank": 0,
+            "source": "runtime_group"
+          },
+          "evidence": {
+            "api": "get_pp_group",
+            "process_group_checked": true,
+            "source": {
+              "key": "tp.parallel_state",
+              "kind": "source_sha256",
+              "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "actual": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "status": "MATCH",
+              "qualified": false,
+              "reason": null,
+              "admissible": true,
+              "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+              "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+            }
+          },
+          "reason": null
+        }
+      },
+      "features": {
+        "vision_conv3d": {
+          "status": "known",
+          "value": true,
+          "evidence": {
+            "modules": [
+              "visual.patch_embed.proj"
+            ],
+            "complete_tree": true
+          },
+          "reason": null
+        },
+        "gdn": {
+          "status": "known",
+          "value": true,
+          "evidence": {
+            "modules": [
+              "language_model.model.layers.0.linear_attn",
+              "language_model.model.layers.1.linear_attn",
+              "language_model.model.layers.2.linear_attn",
+              "language_model.model.layers.4.linear_attn",
+              "language_model.model.layers.5.linear_attn",
+              "language_model.model.layers.6.linear_attn",
+              "language_model.model.layers.8.linear_attn",
+              "language_model.model.layers.9.linear_attn",
+              "language_model.model.layers.10.linear_attn",
+              "language_model.model.layers.12.linear_attn",
+              "language_model.model.layers.13.linear_attn",
+              "language_model.model.layers.14.linear_attn",
+              "language_model.model.layers.16.linear_attn",
+              "language_model.model.layers.17.linear_attn",
+              "language_model.model.layers.18.linear_attn",
+              "language_model.model.layers.20.linear_attn",
+              "language_model.model.layers.21.linear_attn",
+              "language_model.model.layers.22.linear_attn",
+              "language_model.model.layers.24.linear_attn",
+              "language_model.model.layers.25.linear_attn",
+              "language_model.model.layers.26.linear_attn",
+              "language_model.model.layers.28.linear_attn",
+              "language_model.model.layers.29.linear_attn",
+              "language_model.model.layers.30.linear_attn",
+              "language_model.model.layers.32.linear_attn",
+              "language_model.model.layers.33.linear_attn",
+              "language_model.model.layers.34.linear_attn",
+              "language_model.model.layers.36.linear_attn",
+              "language_model.model.layers.37.linear_attn",
+              "language_model.model.layers.38.linear_attn",
+              "language_model.model.layers.40.linear_attn",
+              "language_model.model.layers.41.linear_attn",
+              "language_model.model.layers.42.linear_attn",
+              "language_model.model.layers.44.linear_attn",
+              "language_model.model.layers.45.linear_attn",
+              "language_model.model.layers.46.linear_attn",
+              "language_model.model.layers.48.linear_attn",
+              "language_model.model.layers.49.linear_attn",
+              "language_model.model.layers.50.linear_attn",
+              "language_model.model.layers.52.linear_attn",
+              "language_model.model.layers.53.linear_attn",
+              "language_model.model.layers.54.linear_attn",
+              "language_model.model.layers.56.linear_attn",
+              "language_model.model.layers.57.linear_attn",
+              "language_model.model.layers.58.linear_attn",
+              "language_model.model.layers.60.linear_attn",
+              "language_model.model.layers.61.linear_attn",
+              "language_model.model.layers.62.linear_attn"
+            ],
+            "layer_types": [
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention"
+            ]
+          },
+          "reason": null
+        },
+        "mla": {
+          "status": "unknown",
+          "value": null,
+          "evidence": {
+            "candidates": [],
+            "config": {
+              "kv_lora_rank": null
+            }
+          },
+          "reason": "MLA_CONFIGURATION_AND_MODULE_JOIN_UNPROVEN"
+        },
+        "moe": {
+          "status": "unknown",
+          "value": null,
+          "evidence": {
+            "candidates": [],
+            "config": {
+              "n_routed_experts": null,
+              "num_experts": null
+            }
+          },
+          "reason": "MOE_CONFIGURATION_AND_MODULE_JOIN_UNPROVEN"
+        },
+        "key_widths": {
+          "status": "known",
+          "value": {
+            "hidden_size": 5120,
+            "intermediate_size": 17408,
+            "head_dim": 256,
+            "vocab_size": 248320
+          },
+          "evidence": [
+            "model_config",
+            "actual_module_geometry"
+          ],
+          "reason": null
+        }
+      },
+      "bound_contracts": 0
+    },
+    "1": {
+      "rank": 1,
+      "members": [
+        0,
+        1
+      ],
+      "environment": {
+        "software": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post4",
+          "vllm": "0.26.0+empty",
+          "vllm-ascend": "0.26.0rc1",
+          "transformers": "5.14.1"
+        },
+        "implementation_sha256": "d0a6660d59dcc7d37a7f41eed5e6fbe43661006c49f3ffd4654b0ea9184b8fd3",
+        "image_digest": "sha256:c9c9432b69767cf1855efad44f20eaa8ab02520ae05b75c936e67ea4e7eb2702",
+        "model_artifact_manifest_sha256": null,
+        "launch": {
+          "tensor_parallel_size": 2,
+          "pipeline_parallel_size": 1,
+          "enable_expert_parallel": false,
+          "prefill_context_parallel_size": 1,
+          "decode_context_parallel_size": 1,
+          "max_num_seqs": 8
+        },
+        "mode": "read_only_contract_survey"
+      },
+      "inventory_sha256": "aad6884eac1f1692adafff678f433f998eeaf56a82a169f9f2ae6758144ea4cd",
+      "model_type": "vllm.model_executor.models.qwen3_5.Qwen3_5ForConditionalGeneration",
+      "config": {
+        "hidden_size": 5120,
+        "intermediate_size": 17408,
+        "num_hidden_layers": 64,
+        "num_attention_heads": 24,
+        "num_key_value_heads": 4,
+        "head_dim": 256,
+        "vocab_size": 248320,
+        "layer_types": [
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention",
+          "linear_attention",
+          "linear_attention",
+          "linear_attention",
+          "full_attention"
+        ],
+        "rope_parameters": {
+          "mrope_interleaved": true,
+          "mrope_section": [
+            11,
+            11,
+            10
+          ],
+          "partial_rotary_factor": 0.25,
+          "rope_theta": 10000000,
+          "rope_type": "default"
+        },
+        "linear_num_key_heads": 16,
+        "linear_num_value_heads": 48,
+        "linear_key_head_dim": 128,
+        "linear_value_head_dim": 128
+      },
+      "topology": {
+        "tp": {
+          "status": "known",
+          "value": {
+            "members": [
+              0,
+              1
+            ],
+            "local_rank": 1,
+            "rank": 1,
+            "source": "runtime_group"
+          },
+          "evidence": {
+            "api": "get_tp_group",
+            "process_group_checked": true,
+            "source": {
+              "key": "tp.parallel_state",
+              "kind": "source_sha256",
+              "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "actual": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "status": "MATCH",
+              "qualified": false,
+              "reason": null,
+              "admissible": true,
+              "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+              "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+            }
+          },
+          "reason": null
+        },
+        "ep": {
+          "status": "unknown",
+          "value": null,
+          "evidence": [
+            "get_ep_group"
+          ],
+          "reason": "RUNTIME_GROUP_NOT_PROVEN"
+        },
+        "pcp": {
+          "status": "known",
+          "value": {
+            "members": [
+              1
+            ],
+            "local_rank": 0,
+            "rank": 1,
+            "source": "runtime_group"
+          },
+          "evidence": {
+            "api": "get_pcp_group",
+            "process_group_checked": true,
+            "source": {
+              "key": "tp.parallel_state",
+              "kind": "source_sha256",
+              "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "actual": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "status": "MATCH",
+              "qualified": false,
+              "reason": null,
+              "admissible": true,
+              "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+              "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+            }
+          },
+          "reason": null
+        },
+        "dcp": {
+          "status": "known",
+          "value": {
+            "members": [
+              1
+            ],
+            "local_rank": 0,
+            "rank": 1,
+            "source": "runtime_group"
+          },
+          "evidence": {
+            "api": "get_dcp_group",
+            "process_group_checked": true,
+            "source": {
+              "key": "tp.parallel_state",
+              "kind": "source_sha256",
+              "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "actual": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "status": "MATCH",
+              "qualified": false,
+              "reason": null,
+              "admissible": true,
+              "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+              "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+            }
+          },
+          "reason": null
+        },
+        "pp": {
+          "status": "known",
+          "value": {
+            "members": [
+              1
+            ],
+            "local_rank": 0,
+            "rank": 1,
+            "source": "runtime_group"
+          },
+          "evidence": {
+            "api": "get_pp_group",
+            "process_group_checked": true,
+            "source": {
+              "key": "tp.parallel_state",
+              "kind": "source_sha256",
+              "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "actual": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+              "status": "MATCH",
+              "qualified": false,
+              "reason": null,
+              "admissible": true,
+              "path": "/vllm-workspace/vllm/vllm/distributed/parallel_state.py",
+              "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+            }
+          },
+          "reason": null
+        }
+      },
+      "features": {
+        "vision_conv3d": {
+          "status": "known",
+          "value": true,
+          "evidence": {
+            "modules": [
+              "visual.patch_embed.proj"
+            ],
+            "complete_tree": true
+          },
+          "reason": null
+        },
+        "gdn": {
+          "status": "known",
+          "value": true,
+          "evidence": {
+            "modules": [
+              "language_model.model.layers.0.linear_attn",
+              "language_model.model.layers.1.linear_attn",
+              "language_model.model.layers.2.linear_attn",
+              "language_model.model.layers.4.linear_attn",
+              "language_model.model.layers.5.linear_attn",
+              "language_model.model.layers.6.linear_attn",
+              "language_model.model.layers.8.linear_attn",
+              "language_model.model.layers.9.linear_attn",
+              "language_model.model.layers.10.linear_attn",
+              "language_model.model.layers.12.linear_attn",
+              "language_model.model.layers.13.linear_attn",
+              "language_model.model.layers.14.linear_attn",
+              "language_model.model.layers.16.linear_attn",
+              "language_model.model.layers.17.linear_attn",
+              "language_model.model.layers.18.linear_attn",
+              "language_model.model.layers.20.linear_attn",
+              "language_model.model.layers.21.linear_attn",
+              "language_model.model.layers.22.linear_attn",
+              "language_model.model.layers.24.linear_attn",
+              "language_model.model.layers.25.linear_attn",
+              "language_model.model.layers.26.linear_attn",
+              "language_model.model.layers.28.linear_attn",
+              "language_model.model.layers.29.linear_attn",
+              "language_model.model.layers.30.linear_attn",
+              "language_model.model.layers.32.linear_attn",
+              "language_model.model.layers.33.linear_attn",
+              "language_model.model.layers.34.linear_attn",
+              "language_model.model.layers.36.linear_attn",
+              "language_model.model.layers.37.linear_attn",
+              "language_model.model.layers.38.linear_attn",
+              "language_model.model.layers.40.linear_attn",
+              "language_model.model.layers.41.linear_attn",
+              "language_model.model.layers.42.linear_attn",
+              "language_model.model.layers.44.linear_attn",
+              "language_model.model.layers.45.linear_attn",
+              "language_model.model.layers.46.linear_attn",
+              "language_model.model.layers.48.linear_attn",
+              "language_model.model.layers.49.linear_attn",
+              "language_model.model.layers.50.linear_attn",
+              "language_model.model.layers.52.linear_attn",
+              "language_model.model.layers.53.linear_attn",
+              "language_model.model.layers.54.linear_attn",
+              "language_model.model.layers.56.linear_attn",
+              "language_model.model.layers.57.linear_attn",
+              "language_model.model.layers.58.linear_attn",
+              "language_model.model.layers.60.linear_attn",
+              "language_model.model.layers.61.linear_attn",
+              "language_model.model.layers.62.linear_attn"
+            ],
+            "layer_types": [
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention",
+              "linear_attention",
+              "linear_attention",
+              "linear_attention",
+              "full_attention"
+            ]
+          },
+          "reason": null
+        },
+        "mla": {
+          "status": "unknown",
+          "value": null,
+          "evidence": {
+            "candidates": [],
+            "config": {
+              "kv_lora_rank": null
+            }
+          },
+          "reason": "MLA_CONFIGURATION_AND_MODULE_JOIN_UNPROVEN"
+        },
+        "moe": {
+          "status": "unknown",
+          "value": null,
+          "evidence": {
+            "candidates": [],
+            "config": {
+              "n_routed_experts": null,
+              "num_experts": null
+            }
+          },
+          "reason": "MOE_CONFIGURATION_AND_MODULE_JOIN_UNPROVEN"
+        },
+        "key_widths": {
+          "status": "known",
+          "value": {
+            "hidden_size": 5120,
+            "intermediate_size": 17408,
+            "head_dim": 256,
+            "vocab_size": 248320
+          },
+          "evidence": [
+            "model_config",
+            "actual_module_geometry"
+          ],
+          "reason": null
+        }
+      },
+      "bound_contracts": 0
+    }
+  },
+  "public_name_states": {
+    "unavailable": 0,
+    "unknown": 65,
+    "available_unvalidated": 0,
+    "validated": 0
+  },
+  "public_names": {
+    "activation.bitflip_exponent": "unknown",
+    "activation.bitflip_sign": "unknown",
+    "activation.inf": "unknown",
+    "activation.nan": "unknown",
+    "activation.precision": "unknown",
+    "activation.random": "unknown",
+    "activation.swiglu_precision": "unknown",
+    "activation.zero": "unknown",
+    "attention.alias_write_loss": "unknown",
+    "attention.denominator_proxy": "unknown",
+    "attention.destination_misdirect": "unknown",
+    "comm.allreduce_quant.entry": "unknown",
+    "comm.allreduce_quant.native": "unknown",
+    "kv.bitflip_exponent": "unknown",
+    "kv.bitflip_sign": "unknown",
+    "kv.key_quant.fp8_coarse.head_post": "unknown",
+    "kv.key_quant.fp8_coarse.head_pre": "unknown",
+    "kv.key_quant.fp8_coarse.token_post": "unknown",
+    "kv.key_quant.fp8_coarse.token_pre": "unknown",
+    "kv.key_quant.int4.head_post": "unknown",
+    "kv.key_quant.int4.head_pre": "unknown",
+    "kv.key_quant.int4.token_post": "unknown",
+    "kv.key_quant.int4.token_pre": "unknown",
+    "kv.misdirect.cross_block": "unknown",
+    "kv.misdirect.in_block": "unknown",
+    "kv.nan": "unknown",
+    "kv.precision": "unknown",
+    "kv.random": "unknown",
+    "kv.tail_corruption": "unknown",
+    "kv.zero": "unknown",
+    "lm_head.accumulation_precision": "unknown",
+    "lm_head.vocabulary_collapse": "unknown",
+    "logits.inf": "unknown",
+    "logits.nan": "unknown",
+    "logits.random": "unknown",
+    "matmul.accumulation_range": "unknown",
+    "mlp.contribution_loss": "unknown",
+    "norm.output_gain": "unknown",
+    "norm.variance_over": "unknown",
+    "norm.variance_under": "unknown",
+    "projection.input_attenuation": "unknown",
+    "projection.input_buffer_swap": "unknown",
+    "projection.nonfinite": "unknown",
+    "quant.activation_requant": "unknown",
+    "quant.batch_scale_crowding": "unknown",
+    "quant.requant_path": "unknown",
+    "quant.rounding_bias": "unknown",
+    "quant.saturation": "unknown",
+    "quant.scale_overestimate": "unknown",
+    "quant.scale_transfer_corruption": "unknown",
+    "rope.position_clip": "unknown",
+    "rope.position_row_swap": "unknown",
+    "sampling.noise_bias": "unknown",
+    "vision.compute_precision": "unknown",
+    "vision.input_quant": "unknown",
+    "vision.operand_quant": "unknown",
+    "vision.output_gain": "unknown",
+    "vision.spatial_padding": "unknown",
+    "weight.bitflip_sign": "unknown",
+    "weight.precision": "unknown",
+    "weight.random": "unknown",
+    "weight.requant_bias": "unknown",
+    "weight.scale_corruption": "unknown",
+    "weight.sign_corruption": "unknown",
+    "weight.zero": "unknown"
+  },
+  "injection_allowed": false,
+  "qualification_granted": false,
+  "note": "Real TP2 readonly inventory sample from ca05; not a ca14 binding or qualification receipt. Full immutable source file is in the cited archive."
+}

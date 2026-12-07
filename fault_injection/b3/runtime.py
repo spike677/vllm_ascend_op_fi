@@ -300,7 +300,14 @@ class Runtime:
             validated_sites(self)
             self.configure_seconds=time.monotonic()-started
             return
+        self.foundation_protocol = None
+        if contract_store is not None:
+            from .foundation_protocol import FoundationProtocol
+            self.foundation_protocol = FoundationProtocol(self)
         if self.model_device.type == 'npu' and not self.target_cache:
+            # The v1.1 foundation observes real execution independently of
+            # recipe availability; no numerical dispatcher is installed here.
+            if contract_store is not None:self._pin_control_boundaries()
             self.configure_seconds=time.monotonic()-started
             return
         self._install_dispatchers()
@@ -398,6 +405,9 @@ class Runtime:
                 self.quarantined = True
                 raise RuntimeError('B3_RECOVERY_REQUIRED_WORKER_BLOCKED')
             self.request_ids = ids
+            if self.foundation_protocol is not None:
+                self.foundation_protocol.append('execute_begin', scheduled=dict(scheduler.num_scheduled_tokens),
+                    metadata_replies=rows)
             new=[i for i in ids if i not in self.requests]
             self.request_count+=len(new);self.requests.extend(new);self.requests=self.requests[-256:]
             if self.owner is not None:self.frame_count+=1
@@ -434,6 +444,8 @@ class Runtime:
                 self.quarantined = True
             if any(r['failure'] for r in rows):
                 self.failure = self.failure or 'B3_PEER_FAILURE'
+            if self.foundation_protocol is not None:
+                self.foundation_protocol.append('execute_end', metadata_replies=rows, failure=self.failure)
             return value
 
         self._pin(self.runner, 'execute_model', execute, permanent=True)
@@ -441,7 +453,10 @@ class Runtime:
             sample_original = self.runner.sample_tokens
             def sample(*args, **kwargs):
                 if self.owner is None or self.recipe['kind'] != 'logits':
-                    return sample_original(*args, **kwargs)
+                    if self.foundation_protocol is not None:self.foundation_protocol.append('sample_begin')
+                    result = sample_original(*args, **kwargs)
+                    if self.foundation_protocol is not None:self.foundation_protocol.append('sample_end')
+                    return result
                 with Consumption(self):
                     result = sample_original(*args, **kwargs)
                 if self.pending:
@@ -465,6 +480,7 @@ class Runtime:
                     self.counts[0,2].add_(1)
             else:
                 out = logits_original(*args, **kwargs)
+            if self.foundation_protocol is not None:self.foundation_protocol.logits(out)
             if out is not None and self.request_ids:
                 if self.owner is not None and self.recipe['kind'] == 'logits':
                     # compute_logits returns the gathered vocabulary. An

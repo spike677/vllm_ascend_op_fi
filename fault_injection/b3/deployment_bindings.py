@@ -141,14 +141,16 @@ class DeploymentBindings:
                 definition['sharding'], max_num_seqs=capacity)
         if fnd['status'] == 'FAIL':
             state, reason = 'unavailable', 'FOUNDATION_FAILED'
-        elif fnd['status'] != 'PASS':
-            state, reason = 'unknown', 'FOUNDATION_UNPROVEN'
         elif failed:
             state, reason = 'unavailable', failed[0]['reason']
         elif topology_check['state'] == 'unavailable':
             state, reason = 'unavailable', topology_check['reason']
         elif any(c['status'] == 'FAIL' for c in bad):
             state, reason = 'unavailable', next(c['reason'] for c in bad if c['status'] == 'FAIL')
+        elif fnd['status'] != 'PASS':
+            # Missing foundation evidence still blocks every enable. It must
+            # not erase a separately proven impossibility of this mechanism.
+            state, reason = 'unknown', 'FOUNDATION_UNPROVEN'
         elif topology_check['state'] == 'unknown':
             state, reason = 'unknown', topology_check['reason']
         elif bad or missing or branches_missing or role_missing:

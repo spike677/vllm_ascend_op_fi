@@ -5,6 +5,21 @@ from .b3_extension import B3Extension
 
 class V11ContractExtension(B3Extension):
     def demoncat_b3(self, action, payload=None):
+        if action in ('foundation_report', 'foundation_idle_clean', 'foundation_finalize'):
+            runtime = self._b3_runtime()
+            try:
+                if action == 'foundation_report':
+                    if payload not in (None, {}):raise ValueError('FOUNDATION_REPORT_NO_ARGUMENTS')
+                    value = runtime.foundation_protocol.report()
+                elif action == 'foundation_idle_clean':
+                    from fault_injection.b3.foundation_protocol import idle_clean
+                    value = idle_clean(runtime, payload)
+                else:
+                    from fault_injection.b3.foundation_binding import finalize
+                    value = finalize(runtime, payload)
+                return dict(ok=True, rank=runtime.rank, value=value)
+            except Exception as error:
+                return dict(ok=False, rank=runtime.rank, code=str(error), type=type(error).__name__, audit=runtime.audit())
         if action != 'enable':
             return super().demoncat_b3(action, payload)
         runtime = self._b3_runtime()

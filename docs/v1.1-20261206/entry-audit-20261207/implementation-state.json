@@ -1,13 +1,13 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T17:30:47.099832+08:00",
-  "status": "A_IN_PROGRESS_CA06_REFUSALS_REVIEWED_POSITIVE_BINDINGS_PENDING",
+  "updated_at": "2026-12-07T18:41:44.219252+08:00",
+  "status": "A2_FOUNDATION_COMPLETE_YELLOW_READONLY_PENDING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
   "phases": {
     "A": {
-      "status": "IMPLEMENTING",
+      "status": "A2_COMPLETE_YELLOW_READONLY_PENDING",
       "contracts": [
         "C23",
         "C36",
@@ -18,13 +18,14 @@
       "shared_registry": "MANDATORY_ENTRY_CPU_AND_CA06_NPU_REFUSALS_PASSED",
       "readonly_observer": "CA05_A2_REQUEST_ROWS_REVIEW_PASSED",
       "remaining": [
-        "C23/C36/C37/C38正向启动、执行帧、所有权和标准关闭协议绑定",
-        "完整profile范围观测；底座尚未通过，不开启故障",
-        "黄区.87执行独立只读套件并回传"
-      ]
+        "黄区.87按kit-a4命令执行独立只读普查；尚未验证0.30现场绑定"
+      ],
+      "execution_frames": "CA10_TEXT_B8_8K_VISION_FULL_LOGITS_IDLE_CLEAN_PASSED",
+      "host_control": "CA11_A2_FOUR_PROFILES_OWNED_PAUSE_CLEAN_RESUME_REVIEW_PASSED",
+      "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "PENDING_A",
+      "status": "A2_FOUNDATION_READY_IMPLEMENTATION_PENDING",
       "priority": [
         [
           "C01",
@@ -65,7 +66,8 @@
       "N_rank_shards": [
         "C33:实际词表分片",
         "C23/C24:实际成员和全rank一致性"
-      ]
+      ],
+      "plan": "bc-n-rank-plan.md"
     },
     "C": {
       "status": "STATIC_REVIEWED_IMPLEMENTATION_PENDING",
@@ -73,21 +75,22 @@
         "C17:实际KV头/页归属和组成员",
         "C20:可选安装页屏障，缺证只阻止KV",
         "C25:实际通信组"
-      ]
+      ],
+      "plan": "bc-n-rank-plan.md"
     }
   },
   "deployments": {
     "A2_026_Qwen38_TP2": {
-      "bindings_passed": 0,
+      "bindings_passed": 4,
       "total": 38,
-      "status": "CA05_READONLY_REVIEW_PASSED_0_COMPLETE_BINDINGS",
+      "status": "FOUNDATION_4_OF_38_PASSED",
       "name_states": {
         "unavailable": 0,
         "unknown": 65,
         "available_unvalidated": 0,
         "validated": 0
       },
-      "evidence": "ca05-readonly-review.json"
+      "evidence": "ca14-protocol-review.json"
     },
     "yellow87_030_V4_TP8_EP": {
       "bindings_passed": 0,
@@ -98,19 +101,18 @@
   },
   "runtime_changed": true,
   "NPU_window": {
-    "name": "ca06-foundation-w06",
-    "status": "CLOSED_REVIEW_PASSED",
+    "name": "ca14-binding-w11",
+    "status": "CLOSED_PASSED",
     "cards": [
       2,
       5
     ],
     "injection_allowed": false,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "scope": "契约缺证写入前拒绝；不实际开启故障",
+    "previous_window_closed": true,
+    "controller_pid": 8814,
     "window_closed": true,
-    "isolation_removed": true,
-    "archive_sha256": "e58dc6eba698fdf26776f05dc818a6b91f719dae500b1c1ebe749595c0e14473",
-    "review": "ca06-foundation-review.json"
+    "isolation_removed": true
   },
   "rc1_changed": false,
   "tags_changed": false,
@@ -129,14 +131,14 @@
   ],
   "readonly_extension_changed": true,
   "cpu": {
-    "candidate": "ca06",
-    "tests": 375,
+    "candidate": "ca14",
+    "tests": 398,
     "failures": 0,
     "errors": 0,
     "local_skipped": 3,
     "no_device_skipped": 0,
     "no_device_status": "PASSED",
-    "source_manifest_sha256": "80b69bf941afcc6a24bc2537558f659eb6158e9a1bd0f7ff266a4566be124e18"
+    "source_manifest_sha256": "f00b43023bcf26b934a5f53fc6a8f7a3e2df63a33772a279cdf1e2a217292521"
   },
   "upload": {
     "authorized": "本聊天明确授权本包及后续同范围增量",
@@ -144,7 +146,7 @@
     "previous_auto_review_rejection": "错误沿用13文件范围；本聊天明确授权后已解除"
   },
   "topology_revision_attachment_sha256": "1416aa6de6ea3cb1dea1c5ff53dfa24ad570cd206ee542af3ff7cec7f9b4b2b0",
-  "runtime_change_scope": "候选新v1.1入口强制共享契约全rank写入前门禁；旧B3入口保持原协议。C20拆分、拓扑分类、max_num_seqs读取；数学、Native、恢复协议和L3 TP2限制不改。",
+  "runtime_change_scope": "新v1.1入口门禁、C20依赖隔离、独立底座执行帧观测和无owner的标准空clean检查；旧B3数学/Native/生命周期协议不改。",
   "prior_windows": [
     {
       "name": "ca02-readonly-w01",
@@ -204,18 +206,69 @@
       "archive_sha256": "de5180909705675e47188a17d1be4a3b6d53186b7a527e1ffc5cc8fa90267a3f",
       "bindings_passed": 0,
       "evidence_retained": true
+    },
+    {
+      "name": "ca09-protocol-w07",
+      "status": "FAILED_TOOL_LENGTH_ASSUMPTION_CONFIRMED",
+      "closed": true,
+      "archive_sha256": "4b689d1007089c985f19672ad527abf5dc4a5e26b28cb4f7d20e7532ac1bee57",
+      "review": "ca09-failure-review.json"
+    },
+    {
+      "name": "ca10-protocol-w08",
+      "status": "FOUNDATION_PROTOCOL_A2_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 373.9991086940281,
+      "archive_sha256": "b2aa104a3e30ab27cc4caf142e50795380bf4ccc596e47a80f842a0ae23784b9",
+      "evidence_manifest_sha256": "d86085b54db98e6d0bd2d25dccaab734e8481a9c2524147efc8767968d314f5b",
+      "review": "ca10-protocol-review.json",
+      "mutation_recovery_tested": false,
+      "bindings_passed": 0
+    },
+    {
+      "name": "ca11-host-protocol-w09",
+      "status": "FOUNDATION_PROTOCOL_A2_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 413.024121706374,
+      "archive_sha256": "86867bac249923a9b4bfde70bc1f4d9e84808997a7137865b306280b2d6dff5f",
+      "review": "ca11-protocol-review.json",
+      "mutation_recovery_tested": false,
+      "bindings_passed": 0
+    },
+    {
+      "name": "ca13-binding-w10",
+      "status": "FAILED_BINDING_REFUSAL",
+      "closed": true,
+      "seconds": 376.2270304351114,
+      "archive_sha256": "149307fd0dbd47dbc7eb3d306e175b0fb6f69646fe3b82a84b36a45ab541623c",
+      "review": "ca13-failure-review.json",
+      "fault_enabled": false
+    },
+    {
+      "name": "ca14-binding-w11",
+      "status": "FOUNDATION_PROTOCOL_A2_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 453.7738137319684,
+      "archive_sha256": "ddf272a1df1897e1167d3f9d5a51777a5bb22970a81ff501dfa62569c4baf84c",
+      "review": "ca14-protocol-review.json",
+      "complete_bindings": 4,
+      "qualification_granted": false
     }
   ],
   "readonly_kit": {
-    "name": "kit-a3",
+    "name": "kit-a4",
     "files": 20,
-    "manifest_sha256": "ece8d611ade963826004f4f8b29b50ba2867837e975e9dc48d065c259deaaf5a",
+    "manifest_sha256": "a92abc6b2ea141e9db8b9a5a6350938c1001b7857f2ec78a868d328f9c815ddd",
     "installed_imports": "PASSED_IN_NO_DEVICE_IMAGE",
-    "A2": "采集部分与ca05/kit-a2逐字节相同且通过；新增启动生成器和0.30模块选择已过CPU/无设备",
+    "A2": "观测器与ca05逐字节相同；仅修正已证不可用与底座未知的状态优先级，CPU和无设备导入通过；.87待执行。",
     "rc1_changes": false,
     "yellow87": "PENDING_ONSITE",
     "commands": "yellow87-readonly-commands.md",
-    "archive_sha256": "cb0f4a0d89531676d0dd64d9ac39a3952e616e87da75a5b68bbb88454de5f79b"
+    "archive_sha256": "60f950eb139be0fdfa4192ad9b12b482c770f1a076d3da11c50fc0d6956a81e3"
   },
-  "working_tree_after_ca05": "ca06：0.30只读启动API兼容、命令生成器、畸形名称负例、A2负例控制器；无设备375/375。"
+  "working_tree_after_ca05": "ca14正向底座提交及四profile实测通过；此前ca13拒绝不计入通过。全部源码与ca14清单匹配。",
+  "preflight_corrections": [
+    "ca07/ca08未开设备窗口；旧M06配置不含8K/视觉，q03视觉项source_request仍是旧文本，改为读取原图片SHA并构造真实图文请求；CPU补对应检查。",
+    "ca12仅做CPU/无设备396项，未占卡；ca13追加源码逐文件摘要以独立核对绑定source_identity，不沿用ca12的验证身份。"
+  ]
 }

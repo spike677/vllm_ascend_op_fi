@@ -39,6 +39,14 @@ collective alone. A missing peer or exchange failure never permits a write.
         if not isinstance(owner, str) or not owner or type(generation) is not int or generation <= runtime.generation:
             raise ValueError('B3_OWNER_GENERATION_REQUIRED')
         runtime._identity_current()
+        if store.foundation()['status'] == 'PASS':
+            from .foundation_binding import current
+            try:
+                current(runtime)
+            except Exception as error:
+                for cid in ('C23','C36','C37','C38'):
+                    store.observe_failure(cid,str(error) or type(error).__name__)
+                raise
         if store.boot_id != runtime.boot_id:
             raise ValueError('CONTRACT_WORKER_BOOT_CHANGED')
         group = store.inventory['topology']['tp']
@@ -68,6 +76,13 @@ collective alone. A missing peer or exchange failure never permits a write.
 
 def catalogue(runtime):
     """Legacy per-recipe checks may restrict shared admission, never widen it."""
+    if runtime.contract_store.foundation()['status'] == 'PASS':
+        from .foundation_binding import current
+        try:
+            current(runtime)
+        except Exception as error:
+            for cid in ('C23','C36','C37','C38'):
+                runtime.contract_store.observe_failure(cid,str(error) or type(error).__name__)
     report = runtime.contract_store.report(RECIPES)
     entries = {}
     for name, old in runtime.catalogue.items():

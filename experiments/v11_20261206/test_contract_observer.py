@@ -117,7 +117,8 @@ class ObserverTests(unittest.TestCase):
         from unittest.mock import patch
         with patch('fault_injection.b3.runtime.Runtime.__init__', side_effect=AssertionError('old Runtime called')):
             report = inspect_worker(worker, topology=groups(size=8), environment={'image': 'cpu-simulation'}, boot_id='test')
-        self.assertEqual(report['deployment']['name_states']['unknown'], 65)
+        self.assertEqual(report['deployment']['name_states']['unknown'], 60)
+        self.assertEqual(report['deployment']['name_states']['unavailable'], 5)  # no visual tower in fixture
         self.assertNotIn('C20', report['deployment']['foundation']['blocking_contracts'])
         self.assertEqual(report['deployment']['total_contracts'], 38)
         self.assertFalse(report['injection_allowed'])

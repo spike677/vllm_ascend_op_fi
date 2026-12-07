@@ -59,7 +59,11 @@ def install(api_server):
                         return await invoke(data,validation_request.get(),chat,c,internal=True)
                     validation=ValidationRequests(os.environ.get('DCAT_B3_VALIDATION_CONFIG'),
                         os.environ.get('DCAT_B3_VALIDATION_SHA256'),internal)
-                    control=VerifiedControl(rpc,pause,resume,members=members,
+                    controller=VerifiedControl
+                    if os.environ.get('DCAT_V11_CONTRACT_AUTHORITY')=='dedicated-contract-candidate':
+                        from .b3_contract_control import ContractControl
+                        controller=ContractControl
+                    control=controller(rpc,pause,resume,members=members,
                         mode=os.environ.get('DCAT_B3_MODE','daily'),validation=validation)
             return control
         router=APIRouter()
@@ -125,6 +129,11 @@ def install(api_server):
 
 
 def main():
+    if os.environ.get('DCAT_V11_CONTRACT_AUTHORITY')=='dedicated-contract-candidate':
+        # Fresh per launch; inherited by mp Workers, never returned or archived.
+        # Callers cannot submit a PASS receipt to the shared registry.
+        import secrets
+        os.environ['DCAT_V11_HOST_ATTESTATION_KEY']=secrets.token_hex(32)
     import uvloop
     from vllm.entrypoints.openai import api_server
     api_server.cli_env_setup()

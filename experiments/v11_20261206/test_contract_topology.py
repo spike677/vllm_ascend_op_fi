@@ -30,6 +30,18 @@ def fixture(size, *, capacity=8, hidden=5120, ep=False):
     return d
 
 class TopologyTests(unittest.TestCase):
+    def test_unknown_foundation_does_not_hide_proven_impossibility(self):
+        env={'cpu_fixture':True,'launch':{'max_num_seqs':1}}
+        inventory=build_inventory(Model(visual=False,hidden=4096),topology=groups(size=1),environment=env)
+        d=DeploymentBindings(env,inventory,'CPU-only-no-binding')
+        report=d.report(RECIPES)
+        self.assertEqual(report['foundation']['status'],'UNKNOWN')
+        for name in ('comm.allreduce_quant.entry','comm.allreduce_quant.native',
+                     'quant.batch_scale_crowding','attention.destination_misdirect','vision.spatial_padding'):
+            self.assertEqual(report['public_names'][name]['state'],'unavailable',name)
+        self.assertTrue(all(not row['allowed'] for row in report['public_names'].values()))
+        self.assertEqual(report['public_names']['norm.output_gain']['state'],'unknown')
+
     def test_tp1_tp4_tp8_ep_all_65_states_and_c20_isolation(self):
         for size,ep in ((1,False),(4,False),(8,True)):
             with self.subTest(size=size,ep=ep):

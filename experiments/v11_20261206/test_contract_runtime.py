@@ -24,14 +24,24 @@ class Round:
         self.size = size
         self.condition = threading.Condition()
         self.rows = {}
+        self.barrier = threading.Barrier(size, timeout=3)
 
     def exchange(self, row):
         with self.condition:
             self.rows[row['rank']] = copy.deepcopy(row)
-            self.condition.notify_all()
-            if not self.condition.wait_for(lambda: len(self.rows) == self.size, timeout=2):
-                raise TimeoutError('CPU_GROUP_PEER_MISSING')
-            return list(self.rows.values())
+        self.barrier.wait()
+        with self.condition:
+            result = copy.deepcopy(list(self.rows.values()))
+        leader = self.barrier.wait()
+        if leader == 0:
+            with self.condition:self.rows.clear()
+        self.barrier.wait()
+        return result
+
+
+class ControlRunner(Runner):
+    def sample_tokens(self):
+        return None
 
 
 def ready_store(worker, size):
@@ -49,7 +59,7 @@ def runtimes(size):
     round_ = Round(size)
     result = []
     for rank in range(size):
-        worker = types.SimpleNamespace(rank=rank, model_runner=Runner())
+        worker = types.SimpleNamespace(rank=rank, model_runner=ControlRunner())
         store = ready_store(worker, size)
         result.append(Runtime(worker, group=Group(tuple(range(size)), rank), exchange=round_.exchange,
                               contract_store=store))
