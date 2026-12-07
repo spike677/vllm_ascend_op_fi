@@ -18,4 +18,4 @@ CPU 结果：m4-runtime-paths-r3-cpu.json 共 325 项，执行 324 项，1 项�
 
 改动文件：prepared_runtime.py、prepared_linear.py（文档）、quant.py、runtime.py 负责生产消费和清理；source_contracts.py、stack.py、reviewed_source_contracts_030.py 负责源码契约；attention.py、native.py、rope.py、unreviewed_path.py、environment_runtime.py 负责分支和 unknown 状态。Native 二进制、共享 owned_copy/complete_copy、row39 数学及已冻结 rc1 均未改动。另附 CPU 测试、源函数体夹具和生成工具。
 
-后续：安装候选无设备检查 → A2 的全部 7 个量化 handler、RoPE、KV 和 Native 受影响路径回归 → 封存原件和逐文件对比。A2 为 0.26 TP2，只证明旧路径未退化；0.30 的实际 schema、producer/consumer、PCP/SP 分支及 .87 自定义镜像仍须黄区现场验证。
+后续检查已完成：325 项安装候选无设备测试、M06 的 15 正例＋1 负例（含全部 7 个量化 handler、RoPE、KV、Native）、913 份原件封存及逐文件比对。M04/M05 的 7 个共同项完整业务输出逐位一致，详见 m06-result-20261207.md。A2 为 0.26 TP2，只证明本轮旧路径未退化；0.30 的实际 schema、producer/consumer、PCP/SP 分支及 .87 自定义镜像仍须黄区现场验证。

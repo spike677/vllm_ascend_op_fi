@@ -1,6 +1,6 @@
 # M 环境兼容使用说明（开发候选）
 
-当前候选是独立 M 开发包；rc1 产品和截图基线不变。M1–M3 的 A2 验证正在进行，本文不表示已经发布或登记资格。M7、M8 等待黄区 Y1 规则原文；这里的命令经过产品 registry 入口，不宣称已经验证正式 dcat ELF 的占位符规则。
+当前候选是独立 M 开发包；rc1 产品和截图基线不变。M1–M3 的 M04 候选已通过 A2 的 8 正例及 1 负例；M05 加入 M4 接线，325 项无设备检查及 M06 的 15 正例＋1 负例通过。本文不表示已经正式发布或登记资格。M7、M8 等待黄区 Y1 规则原文；这里的命令经过产品 registry 入口，不宣称已经验证正式 dcat ELF 的占位符规则。
 
 ## 启动与预检
 
@@ -58,4 +58,4 @@ python -I /tools/m_preflight.py \
 
 M5 的 CANN 9.2.1 开发组合包带两个库、构建记录、依赖路径及 SHA、ELF/符号检查和全部包文件校验。标准 A3 镜像的无设备加载成功不能替代黄区自定义镜像实测。四个 Native 依赖项须在现场证明实际消费、clean、完整恢复和全 rank 审计；不直接替换 rc1 的库。
 
-0.30 的 norm、PreparedLinearInput、PCP、decoder 和多模态 RoPE 仍按实际分支逐项适配。未覆盖分支保持 unknown，不将两个相同的局部源码契约写成整个 0.30 已适配。
+0.30 的 norm、PreparedLinearInput、decoder 和多模态 RoPE 已接入审定分支，PCP 与 SP 的行归属缺口保持 unknown。具体范围见 m4-runtime-review-20261207.md，现场步骤见 m4-yellow-030-observation-and-acceptance.md；CPU 和 A2 0.26 回归不能替代 0.30 实测。

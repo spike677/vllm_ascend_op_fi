@@ -28,10 +28,10 @@ def review(archive,source_manifest):
         assert set(names)=={prefix+n for n in set(manifest)|{'SHA256SUMS.json','controller.log'}}
         for n,h in manifest.items(): assert sha(raw(n))==h,n
         source=json.loads(source_manifest.read_bytes());source_sha=sha(source_manifest.read_bytes())
-        state=load('window-state.json');plan=load('plan.json');installed=load('installed-identity.json')
+        state=load('window-state.json');plan=load('plan.json');installed=load('installed-identity.json');config=load('window-config.json')
         assert state['phase']=='WINDOW_CLOSED' and state['executor_returncode']==0
         assert state['final_cleanup_proven'] and state['isolation_removed']
-        assert state['source_manifest_sha256']==plan['source_manifest_sha256']==installed['source_manifest_sha256']==source_sha
+        assert state['source_manifest_sha256']==plan['source_manifest_sha256']==installed['source_manifest_sha256']==config['source_manifest_sha256']==source_sha
         for module,v in installed['installed'].items():
             assert '/site-packages/' in v['path']
             key=v['path'].split('/site-packages/',1)[1]
@@ -118,8 +118,9 @@ def review(archive,source_manifest):
                 inject_seconds=load(path+'/inject-process.json')['seconds'],clean_seconds=clean_seconds,
                 output_changed=v.get('output_changed'),counts=counts,full_logits_and_answer_restored=True,final_audit_zero=True))
         duration=(datetime.datetime.fromisoformat(state['ended_utc'])-datetime.datetime.fromtimestamp(state['cards_taken_epoch'],datetime.timezone.utc)).total_seconds()
-        return dict(status='PASSED',window=prefix.rstrip('/'),candidate='m04',public_names=65,internal_recipes=67,
-            catalogue_rank_states=env_states,positive_passed=8,negative_passed=1,items=summaries,
+        return dict(status='PASSED',window=prefix.rstrip('/'),candidate=config['candidate_name'],public_names=65,internal_recipes=67,
+            catalogue_rank_states=env_states,positive_passed=sum(not r['negative'] for r in summaries),negative_passed=sum(r['negative'] for r in summaries),items=summaries,
+            reviewer_sha256=sha(pathlib.Path(__file__).read_bytes()),
             source_manifest_sha256=source_sha,verified_files=len(manifest),original_manifest_sha256=sha(raw('SHA256SUMS.json')),
             archive_sha256=sha(archive.read_bytes()),window_seconds=duration,final_cleanup_proven=True,isolation_removed=True,
             evidence_scope='Runtime verified current-owner frame joins; archived receipts retain per-rank targets, counts, request IDs and output hashes. Full raw internal M2 frame pages were not separately archived, so this review does not claim independent replay of those pages.',
