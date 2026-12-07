@@ -1,6 +1,6 @@
 # v1.1 第一批执行任务表
 
-更新时间：2026-12-07T12:25:33.746912+08:00。M05 已完成 9/9、原件封存、卡位释放；当前继续 M4 CPU 接线。
+更新时间：2026-12-07T13:03:39.340622+08:00。M06 16/16、913原件、7共同项逐位对照通过；开发包完成，当前无NPU窗口，等待黄区0.30现场及Y1原文。
 
 |任务|状态|依据|
 |---|---|---|
@@ -14,10 +14,10 @@
 |V06_STATIC V4静态草稿|T0_T7_AND_CORRECTION_REVIEWED|v4-feature-profile-draft.md|
 |V4_ONSITE 第三批V4/0.30现场注入|WAIT_EVIDENCE||
 |V07_BUILD 公开A3 CANN9.2.1无设备Native构建|NO_DEVICE_BUILD_PASSED_YELLOW_A3_PENDING|native030/build.json|
-|M1 逐能力四态准入|A2代表项通过，0.30接线待完成|m05-independent-review.json|
+|M1 逐能力四态准入|A2通过；第二环境待现场证据|m06-result-20261207.md|
 |M2 inject命中与消费门槛|8正例＋1负例通过|m05-independent-review.json|
 |M3 list/show环境状态|A2_ALL_65_NAMES_67_RECIPES_DISPLAY_PASSED|m-implementation-state.json|
-|M4 0.30实际入口适配|CPU_BRANCH_FIXTURES_PASSED_RUNTIME_INTEGRATION_PENDING|m-implementation-state.json|
+|M4 0.30实际入口适配|CPU/安装/A2回归通过，黄区0.30待测|m4-yellow-030-observation-and-acceptance.md|
 |M5 Native环境组合包|NO_DEVICE_BUNDLE_VERIFIED_YELLOW_NPU_PENDING|m-implementation-state.json|
 |M6 环境预检与说明|无设备预检及A2命令复核通过|m05-result-20261207.md|
 |M7 export-cfe正式ELF模板|PENDING_YELLOW_Y1_RULES|m-implementation-state.json|

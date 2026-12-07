@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-07T12:25:33.746912+08:00",
+  "updated_at": "2026-12-07T13:03:39.340622+08:00",
   "branch": "codex/blue-v11-multiimage-20261207",
   "approval": "call_2f4a78b814804c7f8e1a16ac922db4ba: 按计划实施",
-  "status": "IMPLEMENTING_NOT_RELEASED",
+  "status": "BLUE_COMPLETE_YELLOW_ONSITE_AND_Y1_PENDING",
   "tasks": {
-    "M1": "A2_REPRESENTATIVES_PASSED_0_30_INTEGRATION_PENDING",
+    "M1": "A2_PASSED_SECOND_ENVIRONMENT_PENDING",
     "M2": "A2_8_POSITIVE_1_NEGATIVE_PASSED",
     "M3": "A2_ALL_65_NAMES_67_RECIPES_DISPLAY_PASSED",
-    "M4": "CPU_BRANCH_FIXTURES_PASSED_RUNTIME_INTEGRATION_PENDING",
+    "M4": "CPU_INSTALLED_A2_PASSED_YELLOW_030_PENDING",
     "M5": "NO_DEVICE_BUNDLE_VERIFIED_YELLOW_NPU_PENDING",
     "M6": "NO_DEVICE_PREFLIGHT_AND_A2_COMMAND_REVIEW_PASSED",
     "M7_EXPORT_CFE": "PENDING_YELLOW_Y1_RULES",
@@ -15,20 +15,20 @@
   },
   "cpu": {
     "status": "PASSED",
-    "tests": 305,
-    "executed": 304,
+    "tests": 325,
+    "executed": 324,
     "skipped": 1,
-    "receipt": "m04-cpu.json"
+    "receipt": "m05-cpu.json"
   },
   "implementation_limits": [
-    "M3实机显示通过，均为available_unvalidated；没有授予资格",
-    "M2在M04上8正例1负例通过；内部完整帧页未单独归档",
-    "M4 CPU分支测试和生产消费账本尚未接入候选"
+    "M05候选15正例1负例A2通过；65公开名显示核对通过，正式登记0",
+    "0.30 NPU现场验收未完成；PCP/SP等未覆盖路径unknown",
+    "内部M2完整帧页未单独归档；独立复核不宣称重放",
+    "M7/M8等待黄区Y1原文"
   ],
   "next_steps": [
-    "M4运行时接线与后续候选",
-    "M5环境组合包开发交付、黄区现场验收待执行",
-    "汇总M1–M6证据与黄区观测单"
+    "黄区按M4执行单回传实际路径和Native证据",
+    "收到Y1原文后确定M7/M8实现；rc1不改"
   ],
   "decisions": {
     "rc1_frozen": true,
@@ -54,58 +54,72 @@
     ]
   },
   "candidate": {
-    "candidate": "m04",
+    "candidate": "m05",
     "published": false,
     "frozen": false,
-    "files": 215,
-    "source_manifest_sha256": "c1d32d6227bf13bfd591f66e5a1d578fa688f01371a691f8e917cf59f02b1ee1",
-    "wheel_sha256": "6c5dffafe5c5ee44ad1c588ab7a8c8308ed1c41a2ed2aa973c5acebbe3e48581",
-    "archive_sha256": "4585f3b8ed51f1d297fc8045df83d4a3745bd1910547c963717382e6fb8a6a9c"
+    "files": 225,
+    "source_manifest_sha256": "a3366580f2b16f3d782bb36b609c920126369b8765139439e75778becede3b15",
+    "wheel_sha256": "5d142786a8854e8469d424e4b53e9ab103c36f4193f36471f08b0bdb668e91a1",
+    "archive_sha256": "e8b8af9b2b33223cb7351767d201aed385afdc4f936ae54f149238c2ea9971ab"
   },
   "no_device": {
     "status": "PASSED",
-    "tests": 305,
-    "executed": 305,
+    "tests": 325,
+    "executed": 325,
     "skipped": 0,
-    "receipt": "m04-no-device-review.json"
+    "receipt": "m05-no-device-review.json"
   },
   "a2_window": {
-    "name": "m-a2-20261207/m05",
-    "candidate": "m04",
+    "name": "m-a2-20261207/m06",
+    "candidate": "m05",
     "live": {
       "phase": "WINDOW_CLOSED",
-      "heartbeat": "2026-12-07T04:21:23.954055+00:00",
-      "elapsed_seconds": 495.7861416339874,
+      "heartbeat": "2026-12-07T04:59:44.968679+00:00",
+      "elapsed_seconds": 574.4831800460815,
       "current": {
         "phase": "COMPLETED",
         "active": false,
-        "started_utc": "2026-12-07T04:18:45.377868+00:00",
-        "updated_utc": "2026-12-07T04:21:26.101701+00:00",
+        "started_utc": "2026-12-07T04:56:02.801014+00:00",
+        "updated_utc": "2026-12-07T04:59:50.088070+00:00",
         "item": "vision.compute_precision",
         "step": "audit",
-        "step_started_utc": "2026-12-07T04:21:26.083506+00:00",
+        "step_started_utc": "2026-12-07T04:59:50.068382+00:00",
         "completed": [
+          "quant.saturation",
+          "quant.activation_requant",
+          "quant.rounding_bias",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "quant.requant_path",
+          "quant.batch_scale_crowding",
           "norm.output_gain",
-          "weight.requant_bias",
+          "projection.input_attenuation",
           "kv.key_quant.int4.token_post",
+          "kv.key_quant.int4.token_pre",
+          "rope.position_row_swap",
           "projection.input_buffer_swap",
           "attention.destination_misdirect",
           "kv.tail_corruption",
-          "comm.allreduce_quant.native",
-          "quant.batch_scale_crowding",
           "vision.compute_precision"
         ],
         "remaining": []
       },
       "completed": [
+        "quant.saturation",
+        "quant.activation_requant",
+        "quant.rounding_bias",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "quant.requant_path",
+        "quant.batch_scale_crowding",
         "norm.output_gain",
-        "weight.requant_bias",
+        "projection.input_attenuation",
         "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "rope.position_row_swap",
         "projection.input_buffer_swap",
         "attention.destination_misdirect",
         "kv.tail_corruption",
-        "comm.allreduce_quant.native",
-        "quant.batch_scale_crowding",
         "vision.compute_precision"
       ],
       "failed": {},
@@ -151,6 +165,12 @@
       "status": "PASSED_SEALED",
       "candidate": "m04",
       "evidence": "m05-independent-review.json"
+    },
+    {
+      "name": "m-a2-20261207/m06",
+      "status": "PASSED_SEALED",
+      "candidate": "m05",
+      "evidence": "m06-independent-review.json"
     }
   ],
   "preflight_cases": {
@@ -160,9 +180,31 @@
     "no_devices": true
   },
   "a2_review": {
-    "receipt": "m05-independent-review.json",
-    "passed": 9,
+    "receipt": "m06-independent-review.json",
+    "passed": 16,
+    "positive": 15,
+    "negative": 1,
     "qualified": 0,
-    "archive_sha256": "09591d679a7fc518217a9989043644534945a49505de90bfab8d92f23af7d76b"
+    "archive_sha256": "fe472fcf29ba096170df08adfead82195e7f2f807517505bb1e3a31c32a5080b"
+  },
+  "development_bundle": {
+    "path": "artifacts/multiimage-m05-20261207/multiimage-m05-dev.zip",
+    "status": "DEVELOPMENT_BUNDLE_VERIFIED",
+    "version": "m05",
+    "zip_sha256": "33129c4ab91216285e2e46e37355a547dacd7ecd58b07760c44232aa0744974d",
+    "bytes": 2550366,
+    "files": 31,
+    "manifest_entries": 30,
+    "source_commit": "eaaafee5922206f94418ab5d9e92cbba49f1943a",
+    "source_manifest_sha256": "a3366580f2b16f3d782bb36b609c920126369b8765139439e75778becede3b15",
+    "wheel_sha256": "5d142786a8854e8469d424e4b53e9ab103c36f4193f36471f08b0bdb668e91a1",
+    "cpu_tests": 325,
+    "installed_tests": 325,
+    "a2_positive": 15,
+    "a2_negative": 1,
+    "qualification_granted": false,
+    "npu030_verified": false,
+    "tag_created": false,
+    "latest_changed": false
   }
 }

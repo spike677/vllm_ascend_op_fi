@@ -1,51 +1,65 @@
 {
-  "updated_at": "2026-12-07T12:25:33.746912+08:00",
+  "updated_at": "2026-12-07T13:03:39.340622+08:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
   "tag_created": false,
   "latest_changed": false,
   "current_window": {
-    "name": "m-a2-20261207/m05",
-    "candidate": "m04",
+    "name": "m-a2-20261207/m06",
+    "candidate": "m05",
     "cards": [
       2,
       5
     ],
     "live": {
       "phase": "WINDOW_CLOSED",
-      "heartbeat": "2026-12-07T04:21:23.954055+00:00",
-      "elapsed_seconds": 495.7861416339874,
+      "heartbeat": "2026-12-07T04:59:44.968679+00:00",
+      "elapsed_seconds": 574.4831800460815,
       "current": {
         "phase": "COMPLETED",
         "active": false,
-        "started_utc": "2026-12-07T04:18:45.377868+00:00",
-        "updated_utc": "2026-12-07T04:21:26.101701+00:00",
+        "started_utc": "2026-12-07T04:56:02.801014+00:00",
+        "updated_utc": "2026-12-07T04:59:50.088070+00:00",
         "item": "vision.compute_precision",
         "step": "audit",
-        "step_started_utc": "2026-12-07T04:21:26.083506+00:00",
+        "step_started_utc": "2026-12-07T04:59:50.068382+00:00",
         "completed": [
+          "quant.saturation",
+          "quant.activation_requant",
+          "quant.rounding_bias",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "quant.requant_path",
+          "quant.batch_scale_crowding",
           "norm.output_gain",
-          "weight.requant_bias",
+          "projection.input_attenuation",
           "kv.key_quant.int4.token_post",
+          "kv.key_quant.int4.token_pre",
+          "rope.position_row_swap",
           "projection.input_buffer_swap",
           "attention.destination_misdirect",
           "kv.tail_corruption",
-          "comm.allreduce_quant.native",
-          "quant.batch_scale_crowding",
           "vision.compute_precision"
         ],
         "remaining": []
       },
       "completed": [
+        "quant.saturation",
+        "quant.activation_requant",
+        "quant.rounding_bias",
+        "quant.scale_overestimate",
+        "quant.scale_transfer_corruption",
+        "quant.requant_path",
+        "quant.batch_scale_crowding",
         "norm.output_gain",
-        "weight.requant_bias",
+        "projection.input_attenuation",
         "kv.key_quant.int4.token_post",
+        "kv.key_quant.int4.token_pre",
+        "rope.position_row_swap",
         "projection.input_buffer_swap",
         "attention.destination_misdirect",
         "kv.tail_corruption",
-        "comm.allreduce_quant.native",
-        "quant.batch_scale_crowding",
         "vision.compute_precision"
       ],
       "failed": {},
@@ -312,7 +326,7 @@
     {
       "id": "M1",
       "name": "逐能力四态准入",
-      "status": "A2_REPRESENTATIVES_PASSED_0_30_INTEGRATION_PENDING",
+      "status": "A2_PASSED_SECOND_ENVIRONMENT_PENDING",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
@@ -333,7 +347,7 @@
     {
       "id": "M4",
       "name": "0.30实际入口适配",
-      "status": "CPU_BRANCH_FIXTURES_PASSED_RUNTIME_INTEGRATION_PENDING",
+      "status": "CPU_INSTALLED_A2_PASSED_YELLOW_030_PENDING",
       "evidence": "m-implementation-state.json",
       "registered": false
     },
@@ -1943,7 +1957,7 @@
     "v4_contract": "COMPLETE_WAIT_ONSITE",
     "nan_root_cause": "PROVEN_EXISTING_WHERE_CHAIN_STRICT_BYTE_CHECKS_RETAINED"
   },
-  "active": true,
+  "active": false,
   "latest_execution_policy": {
     "updated_utc": "2026-12-06T22:36:05.930733+00:00",
     "authority_path": "C:\\Users\\admin\\.codex\\attachments\\6eab612a-4117-4618-aad3-d4f6b54e25a7\\已粘贴的文本.txt",
@@ -3695,5 +3709,5 @@
       "matmul.accumulation_range"
     ]
   },
-  "current_work": "M4_RUNTIME_INTEGRATION_CPU"
+  "current_work": "M_BATCH_BLUE_COMPLETE_WAITING_YELLOW_ONSITE_AND_Y1"
 }
