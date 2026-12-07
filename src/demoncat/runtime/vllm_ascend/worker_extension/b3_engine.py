@@ -40,7 +40,8 @@ def install():
             members=tuple(identities[0]['value']['members'])
             if sorted(r['rank'] for r in identities)!=sorted(members) or any(tuple(r['value']['members'])!=members for r in identities):
                 raise RuntimeError('B3_ENGINE_TP_GROUP_MISMATCH')
-            if len(members)!=2:
+            contract_mode=os.environ.get('DCAT_V11_CONTRACT_AUTHORITY')=='dedicated-contract-candidate'
+            if len(members)!=2 and not contract_mode:
                 engine._b3_engine_barrier=False
                 return original(engine,*args,**kwargs)
             selected=[];layers=[];sizes={}
@@ -53,13 +54,23 @@ def install():
             if len(selected)!=1:raise ValueError('B3_KV_SINGLE_FULL_ATTENTION_GROUP_REQUIRED')
             gid=selected[0]
             def notify(action,payload):
+                if action=='after_free':
+                    return engine.model_executor.collective_rpc('demoncat_v11_kv_release',timeout=120,
+                        args=(action,barrier.packet(action,payload)))
                 count=barrier.step_counts[payload['request_id']] if action=='before_execute' else 0
                 request=engine.scheduler.requests.get(payload['request_id'])
                 end=request.num_computed_tokens if request is not None else 0
                 enriched=dict(payload,full_attention_layers=layers,group_id=gid,allocation_block_size=sizes[gid],
                               token_start=end-count,token_count=count)
+                if contract_mode:
+                    return engine.model_executor.collective_rpc('demoncat_v11_kv_release',timeout=120,
+                        args=(action,barrier.packet(action,enriched)))
                 return engine.model_executor.collective_rpc('demoncat_b3_page',timeout=120,args=(action,enriched))
-            barrier=Barrier(engine,notify=notify,world_size=len(members),group_ids=tuple(selected))
+            barrier_class=Barrier
+            if contract_mode:
+                from .v11_kv_release import ContractBarrier
+                barrier_class=ContractBarrier
+            barrier=barrier_class(engine,notify=notify,world_size=len(members),group_ids=tuple(selected))
             barrier.members=members;barrier.install();engine._b3_engine_barrier=barrier
         return original(engine,*args,**kwargs)
     step._b3_engine_barrier=True

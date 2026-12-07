@@ -4,7 +4,57 @@ from .b3_extension import B3Extension
 
 
 class V11ContractExtension(B3Extension):
+    def _v11_release_monitor(self):
+        runtime=self._b3_runtime()
+        if not hasattr(runtime,'kv_release_monitor'):
+            from fault_injection.b3.kv_release_contract_monitor import KVReleaseMonitor
+            from .v11_kv_release import verify_worker_sources
+            runtime.kv_release_monitor=KVReleaseMonitor(runtime.rank,runtime.group.members,runtime.boot_id,verify_worker_sources)
+            from fault_injection.b3.kv_release_contracts import ReleaseContracts
+            runtime.kv_release_contracts=ReleaseContracts(runtime)
+        return runtime.kv_release_monitor
+
+    def demoncat_v11_kv_release(self,action,packet):
+        runtime=self._b3_runtime()
+        if os.environ.get('DCAT_B3_KV_ENGINE')!='1':raise ValueError('V11_KV_ENGINE_AUTHORITY_REQUIRED')
+        monitor=self._v11_release_monitor()
+        try:
+            payload=monitor.receive(action,packet)
+            if action=='after_free':
+                return dict(rank=runtime.rank,engine_ordinal=monitor.ordinal,observed=True)
+            return monitor.acknowledged(action,payload,runtime.page_notice(action,payload))
+        except Exception:
+            runtime.quarantined=True
+            raise
+
     def demoncat_b3(self, action, payload=None):
+        if action in ('kv_release_contract_start','kv_release_contract_stop','kv_release_contract_page','kv_release_contract_bind'):
+            runtime=self._b3_runtime()
+            self._v11_release_monitor()
+            try:
+                p=runtime.kv_release_contracts
+                if action=='kv_release_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('KV_RELEASE_CAPTURE_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='kv_release_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('KV_RELEASE_PAGE_INDEX_ONLY')
+                    value=p.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('KV_RELEASE_NO_EXTERNAL_PROOFS')
+                    if action=='kv_release_contract_stop':
+                        p.stop();value=p.summary()
+                        from fault_injection.b3.kv_release_contracts import review
+                        from fault_injection.b3.environment import fingerprint
+                        try:
+                            proof=review(p.last_report)
+                            value['review']=dict(status='OBSERVED',sha256=fingerprint(proof),calls=len(proof['calls']))
+                        except ValueError as error:value['review']=dict(status='UNKNOWN',reason=str(error))
+                    else:
+                        from fault_injection.b3.kv_release_contracts import bind
+                        value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('collective_contract_start','collective_contract_stop','collective_contract_page','collective_contract_bind'):
             runtime=self._b3_runtime()
             try:

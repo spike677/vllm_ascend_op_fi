@@ -16,6 +16,7 @@ def main(output):
     files.add(ROOT/'docs/v1.1-20261206/entry-audit-20261207/kit-a5-launch-notes.md')
     ext=ROOT/'src/demoncat/runtime/vllm_ascend/worker_extension'
     files.update(ext.glob('b3_*.py'));files.add(ext/'v11_survey_extension.py');files.add(ext/'v11_contract_extension.py')
+    files.add(ext/'v11_kv_release.py')
     manifest={str(p.relative_to(ROOT)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
     raw=json.dumps(manifest,sort_keys=True).encode();(output/'source-manifest.json').write_bytes(raw)
     info='dcatpfi_b3_candidate-0.0.0.dev1.dist-info'

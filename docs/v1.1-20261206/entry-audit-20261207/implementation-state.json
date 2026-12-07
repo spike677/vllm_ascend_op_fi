@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T00:33:58.395279+08:00",
+  "updated_at": "2026-12-08T00:39:45.662654+08:00",
   "status": "CA33_COLLECTIVE_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -203,13 +203,19 @@
       }
     },
     "C": {
-      "status": "STATIC_REVIEWED_IMPLEMENTATION_PENDING",
+      "status": "C20_CPU_NO_DEVICE_PASSED_A2_PENDING",
       "N_rank_ownership": [
         "C17:实际KV头/页归属和组成员",
         "C20:可选安装页屏障，缺证只阻止KV",
         "C25:实际通信组"
       ],
-      "plan": "bc-n-rank-plan.md"
+      "plan": "kv-release-contract-preparation.md",
+      "candidate": "ca34",
+      "cpu_tests": 512,
+      "cpu_passed": 509,
+      "skipped_to_image": 3,
+      "no_device_tests": 512,
+      "kv_mutation_recovery_tested": false
     }
   },
   "deployments": {
