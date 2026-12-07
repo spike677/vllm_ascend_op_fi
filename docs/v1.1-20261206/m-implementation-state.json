@@ -1,35 +1,34 @@
 {
-  "updated_at": "2026-12-07T03:50:48.039982+00:00",
+  "updated_at": "2026-12-07T04:15:15.694160+00:00",
   "branch": "codex/blue-v11-multiimage-20261207",
   "approval": "call_2f4a78b814804c7f8e1a16ac922db4ba: 按计划实施",
   "status": "IMPLEMENTING_NOT_RELEASED",
   "tasks": {
     "M1": "A2_CANDIDATE_RUNNING",
     "M2": "A2_REPRESENTATIVES_RUNNING",
-    "M3": "A2_DISPLAY_PROBE_PENDING",
-    "M4": "PENDING",
+    "M3": "A2_ALL_65_NAMES_67_RECIPES_DISPLAY_PASSED",
+    "M4": "CPU_BRANCH_FIXTURES_PASSED_RUNTIME_INTEGRATION_PENDING",
     "M5": "NO_DEVICE_BUNDLE_VERIFIED_YELLOW_NPU_PENDING",
-    "M6": "NO_DEVICE_PREFLIGHT_7_CASES_PASSED_RUNTIME_REVIEW_PENDING",
+    "M6": "NO_DEVICE_PREFLIGHT_7_AND_REGISTRY_9_CASES_PASSED_RUNTIME_REVIEW_PENDING",
     "M7_EXPORT_CFE": "PENDING_YELLOW_Y1_RULES",
     "M8_DCAT_COMPAT": "PENDING_YELLOW_Y1_RULES"
   },
   "cpu": {
     "status": "PASSED",
-    "tests": 298,
-    "executed": 297,
+    "tests": 305,
+    "executed": 304,
     "skipped": 1,
-    "skip_reason": "Local FastAPI absent; same test executed in no-device image",
-    "receipt": "m03-cpu.json"
+    "receipt": "m04-cpu.json"
   },
   "implementation_limits": [
-    "M1双rank九项实际绑定探测通过，M2代表项正在复测",
-    "M6无设备七项通过，说明仍需实际结果复核",
-    "开发候选未发布，不授予或迁移资格"
+    "M3实机显示通过，均为available_unvalidated；没有授予资格",
+    "M2请求ID关联修复两个宿主文件；M04已通过305项无设备检查，A2待完成",
+    "M4 CPU分支测试和生产消费账本尚未接入候选"
   ],
   "next_steps": [
-    "M03固定产品、修正预热工具后继续9项代表检查",
-    "M4公开0.30源码分支适配与CPU测试",
-    "复核M2实际消费、恢复与负例"
+    "M04候选在m05窗口重做9项代表检查",
+    "M4运行时接线与后续候选",
+    "汇总M1–M6证据与黄区观测单"
   ],
   "decisions": {
     "rc1_frozen": true,
@@ -55,28 +54,28 @@
     ]
   },
   "candidate": {
-    "candidate": "m03",
+    "candidate": "m04",
     "published": false,
     "frozen": false,
-    "files": 212,
-    "source_manifest_sha256": "840abbf2253c6ca383608f3d5834c521ec6f9b2c6ff16709889f586e36e36b6a",
-    "wheel_sha256": "3f8d1da2b023a46b9ff422065735ecff8f9c7340fd414ae34879a48313227b32",
-    "archive_sha256": "5cac6d7685278a34d0530f0c233ecc39ed3afc5bebc55ee9566def2a5461e955"
+    "files": 215,
+    "source_manifest_sha256": "c1d32d6227bf13bfd591f66e5a1d578fa688f01371a691f8e917cf59f02b1ee1",
+    "wheel_sha256": "6c5dffafe5c5ee44ad1c588ab7a8c8308ed1c41a2ed2aa973c5acebbe3e48581",
+    "archive_sha256": "4585f3b8ed51f1d297fc8045df83d4a3745bd1910547c963717382e6fb8a6a9c"
   },
   "no_device": {
     "status": "PASSED",
-    "tests": 298,
-    "executed": 298,
+    "tests": 305,
+    "executed": 305,
     "skipped": 0,
-    "receipt": "m03-no-device-review.json"
+    "receipt": "m04-no-device-review.json"
   },
   "a2_window": {
-    "name": "m-a2-20261207/m03",
-    "candidate": "m03",
+    "name": "m-a2-20261207/m05",
+    "candidate": "m04",
     "live": {
       "phase": "VLLM_STARTING",
-      "heartbeat": "2026-12-07T03:51:28.049571+00:00",
-      "elapsed_seconds": 92.21635556221008,
+      "heartbeat": "2026-12-07T04:15:57.329280+00:00",
+      "elapsed_seconds": 153.7841715812683,
       "current": {},
       "completed": [],
       "failed": {},
@@ -108,6 +107,32 @@
       "status": "RUNNING",
       "candidate": "m03",
       "change": "工具改为冷请求有限性检查＋预热后两次逐位基线比较"
+    },
+    {
+      "name": "m-a2-20261207/m03",
+      "status": "CLI_PARSE_FAILURE_CONTAINER_STOPPED",
+      "reason": "dcat verbs sent to registry parser; no enable RPC",
+      "final_audit_missing": true,
+      "evidence": "m03-closed-cli-failure.json"
+    },
+    {
+      "name": "m-a2-20261207/m04",
+      "status": "RUNNING",
+      "candidate": "m03",
+      "change": "Fixed registry grammar, all-name display review, audit on missing receipt"
+    },
+    {
+      "name": "m-a2-20261207/m04",
+      "status": "M2_BASELINE_REQUEST_JOIN_REFUSED_SAFELY_CLOSED",
+      "reason": "M2_OUTPUT_CHOICE_INDEX_UNPROVEN",
+      "cleanup_proven": true,
+      "evidence": "m04-closed-request-join.json"
+    },
+    {
+      "name": "m-a2-20261207/m05",
+      "status": "RUNNING",
+      "candidate": "m04",
+      "source_commit": "672f149f"
     }
   ],
   "preflight_cases": {

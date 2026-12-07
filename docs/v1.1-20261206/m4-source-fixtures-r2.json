@@ -1,0 +1,68 @@
+{
+  "status": "PASSED",
+  "tests": 8,
+  "errors": 0,
+  "failures": 0,
+  "source_functions": [
+    {
+      "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "entry": "AscendQwen3_5DecoderLayer.forward",
+      "sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+      "line": 135,
+      "body_sha256": "73ae596a1047a8ab179aa44dd7c97f76cb274c9cda18ada797e600f3de3a68ef"
+    },
+    {
+      "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "entry": "_uses_multimodal_rope",
+      "sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+      "line": 46,
+      "body_sha256": "f49e6c26bc90c3e4ec1cdf09d92eecaa23603ddf5e942fcc62650413bde0ad12"
+    },
+    {
+      "path": "vllm_ascend/patch/worker/patch_qwen3_5.py",
+      "entry": "AscendQwen3NextAttention.forward",
+      "sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+      "line": 52,
+      "body_sha256": "ff0964f260e89f47169d4d2317ab5b4e55e156aa208c9f2f381ce8416e60fc4f"
+    },
+    {
+      "path": "vllm_ascend/ops/layernorm.py",
+      "entry": "AscendRMSNorm.forward_oot",
+      "sha256": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6",
+      "line": 81,
+      "body_sha256": "a5aeba027c57fa35fa0e1c3d4fe3dd8a3b352b71ea8f5647a062ebebe6d51723"
+    },
+    {
+      "path": "vllm_ascend/attention/context_parallel/common_cp.py",
+      "entry": "get_pcp_num_replicated_tokens",
+      "sha256": "066b2859dcc663569e19a22ce88871aff7dd16e10b5102565218b6156fb0afb5",
+      "line": 23,
+      "body_sha256": "5599569a0f3d3d2939b539cb1453ee5aa769c7eede50830e2acef9600fc60072"
+    },
+    {
+      "path": "vllm_ascend/attention/attention_v1.py",
+      "entry": "AscendAttentionBackendImpl._reshape_and_cache_pcp",
+      "sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+      "line": 1209,
+      "body_sha256": "3a9206cc3e8a69d8b4014f2939dc1ccd8525c3f69709258b310264f83f7fdc1b"
+    },
+    {
+      "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "entry": "AscendW8A8DynamicLinearMethod.apply",
+      "sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+      "line": 104,
+      "body_sha256": "98f3e2922e22e04cd8a421ef8d7d63cd4b736db45fd5459e2eff4ec79aede7af"
+    },
+    {
+      "path": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+      "entry": "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap",
+      "sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+      "line": 94,
+      "body_sha256": "502eec91650362a354a04a70cded649004c0d84fd36acf4262408abe3b586fc5"
+    }
+  ],
+  "scope": "unchanged public function bodies with CPU call recorders; no framework import or NPU",
+  "product_admission_changed": false,
+  "npu_verified": false,
+  "qualification_granted": false
+}
