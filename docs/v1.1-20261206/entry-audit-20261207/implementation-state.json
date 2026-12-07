@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T22:49:53.293926+00:00",
-  "status": "CA61_NATIVE_INPUT_RUNNING",
+  "updated_at": "2026-12-07T23:04:38.241525+00:00",
+  "status": "CA62_NATIVE_TAIL_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1042,6 +1042,26 @@
       "audit_zero": true,
       "reason": "Native source entry has no method name",
       "archive_sha256": "b4a7815d2e6955923ecba9b4b42d43efa76036a29e3347b99cee9e21f43bf17b"
+    },
+    {
+      "window": "ca61-native-input-w52",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "controller_pid": 2484159,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "4706986ef3caacc6e2043835ac3668c58b2555f7eef2538ad708fcf36c320c04",
+      "bound_contracts": 9,
+      "open_names": 1,
+      "repair_number": 2,
+      "phase": "restored",
+      "fault_active": false,
+      "capture_calls_per_rank": 1408,
+      "capture_pages_per_rank": 145,
+      "downloaded_page_pairs": 57,
+      "seconds": 803.8498202231713,
+      "archive_sha256": "7a497e47e14f38db74f91964e4b975eb3eea168c19d0d56cb22607bddd23246b",
+      "review": "ca61-native-input-independent-review.json"
     }
   ],
   "readonly_kit": {
@@ -1072,11 +1092,11 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 59,
+    "a2_fault_and_recovery_passed": 60,
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
-    "last_completed_deployment_bound_contracts": 8,
-    "current_deployment": "ca61-native-input-w52",
+    "last_completed_deployment_bound_contracts": 9,
+    "current_deployment": "ca62-native-tail-w53",
     "current_deployment_open_names": 0,
     "qualification_granted": false,
     "current_deployment_bound_contracts": 0
@@ -1099,26 +1119,19 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca61-native-input-w52",
+    "window": "ca62-native-tail-w53",
     "status": "STARTING",
     "closed": false,
-    "controller_pid": 2484159,
+    "controller_pid": 2538008,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "4706986ef3caacc6e2043835ac3668c58b2555f7eef2538ad708fcf36c320c04",
+    "source_manifest_sha256": "063abf0a54fdf21956de7f484e72229d5096884f33ccbde61a35b709ba2cf4bb",
     "bound_contracts": 0,
     "open_names": 0,
-    "repair_number": 2
+    "repair_number": 1
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
-  "next_candidate": {
-    "candidate": "ca62",
-    "status": "CPU_PASSED_NO_DEVICE_PENDING",
-    "cpu_tests": 657,
-    "skipped_to_image": 3,
-    "repair_number": 1,
-    "item": "kv.tail_corruption"
-  }
+  "next_candidate": null
 }

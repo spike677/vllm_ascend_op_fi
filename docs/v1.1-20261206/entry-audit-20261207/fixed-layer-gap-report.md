@@ -1,6 +1,6 @@
 # 固定层契约缺口与拦截能力
 
-A2故障与恢复累计59/65。当前ca59尚未绑定，开放0/65。eager是现场事实；非eager记unknown，原因“需要 eager”。表中是跨窗口历史证据，不授予新部署绑定。
+A2故障与恢复累计60/65；当前ca62尚未绑定，开放0/65。更新时间：2026-12-07T23:04:38.241525+00:00。历史证据不授予新部署绑定。eager为已观察事实，非eager为unknown（需要 eager）。
 
 ## module
 
@@ -44,7 +44,7 @@ A2故障与恢复累计59/65。当前ca59尚未绑定，开放0/65。eager是现
 |C25|C23 组、send/recv/count/dtype/op/comm/stream、受信 preload|真实 HcclAllReduce 符号命中|A2_FAULT_RECOVERY_PASSED_CA55|原 c22 ELF、真实 HcclAllReduce、量化参考、disarm、buffer=0；16 组三阶段完整 logits 与 c22 逐位一致。|
 |C26|连续 Tensor/Storage、owner/gen/thread/stream/version、预算|C28/C30/C31 对应真实 reader|A2_FAULT_RECOVERY_PASSED_CA57|第26行实际整块Native写入、真实norm消费、逐字节恢复及双rank零审计通过；其他Native路径需单独关联|
 |C27|C26 lease、实际 reader 完成 event、版本/代际|原 storage 的后继合法业务读取|A2_FAULT_RECOVERY_PASSED_CA57|第26行实际整块Native写入、真实norm消费、逐字节恢复及双rank零审计通过；其他Native路径需单独关联|
-|C28|同层 norm/residual 源、实际 DQ 浮点输入、BF16 连续且独立|真实 DQ 完成后恢复，后续 QMM 消费 q/scale|UNKNOWN|C26+C27；恢复输入原字节，不改 shared owned_copy|
+|C28|同层 norm/residual 源、实际 DQ 浮点输入、BF16 连续且独立|真实 DQ 完成后恢复，后续 QMM 消费 q/scale|A2_FAULT_RECOVERY_PASSED_CA61|同层norm源、实际输入Native整块租约、DQ读取/恢复后QMM消费q和scale已证明；不授予C02/GDN输出消费。16组三阶段与c22逐位一致，双rank审计零。|
 |C30|同层 FIA [T,3072]、连续 BF16 residual [T,5120]、T≤3276|真实 add-rms-norm residual 参数读取，返回不得 alias 该旧区域|A2_FAULT_RECOVERY_PASSED_CA57|第26行实际整块Native写入、真实norm消费、逐字节恢复及双rank零审计通过；其他Native路径需单独关联|
 |C31|真实新 decode V、owned slot、尾32列/head、FIA 路由|C18 真实 paged FIA(value_cache) 完成|UNKNOWN|C27 恢复 writer 后的新 V，非 C20 的旧槽快照|
 |C34|Tensor 物理 allocation、原始字节、ACL ABI、完成同步|恢复后的原投影算子和恢复请求|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
@@ -60,4 +60,3 @@ A2故障与恢复累计59/65。当前ca59尚未绑定，开放0/65。eager是现
 |C37|可信启动对象、普通 bound self/function、部署身份、schema|C36 与各固定层 contract；startup/configure 的能力缓存|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C38|owner/gen、inflight、所有租约/快照/Native/HCCL状态、暂停归属|所有 rank、宿主 readiness、恢复请求|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 
-完整schema及函数对象身份保存在各组 capture 原件的 sources、operator.schema、actual_options 与对应独立复核中；函数名或相似schema不足以复用绑定。Native库身份和原件归档SHA分别见ca55、ca57结果与后续Native专项记录。

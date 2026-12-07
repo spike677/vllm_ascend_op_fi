@@ -1,6 +1,6 @@
-# 最新状态：59/65
+# 最新状态：60/65
 
-第26行独立复核通过，详见[结果](ca57-native-row26-result.md)。第20行ca59启动中；第41行ca60完成CPU准备。以下为历史节点。
+第26与20行独立复核通过，见[26结果](ca57-native-row26-result.md)、[20结果](ca61-native-input-result.md)。第41行ca62修正版上卡中；实时阶段以[执行状态](implementation-state.json)为准。以下为历史节点。
 
 # 最新状态：58/65
 
