@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T00:49:31.745556+08:00",
-  "status": "CA35_COLLECTIVE_RETRY_RUNNING",
+  "updated_at": "2026-12-07T17:17:07.276727+00:00",
+  "status": "C20_BOUND_SWI_GLU_FAULT_RECOVERY_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -25,7 +25,7 @@
       "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "COLLECTIVE_OBSERVER_NESTED_CUSTOM_OP_FIX",
+      "status": "C24_FAULT_OBSERVATION_UNPROVEN",
       "first_group_names": 13,
       "cpu_tests": 410,
       "cpu_passed": 407,
@@ -185,7 +185,7 @@
       },
       "collective_preparation": {
         "candidate": "ca35",
-        "status": "A2_RUNNING",
+        "status": "BASELINE_BOUND_REAL_FAULT_PENDING",
         "cpu_passed": 492,
         "no_device_passed": 495,
         "plan": "collective-contract-preparation.md",
@@ -200,7 +200,8 @@
         "review": "ca31-sampling-independent-review.json",
         "seconds": 811.8774169581011,
         "raw_archive_sha256": "f922fb3e3f6523203deb3886455d8a3b86ca732470415f5d0581ac161d0b5e02"
-      }
+      },
+      "collective_latest_failure": "ca35-collective-failure-review.json"
     },
     "C": {
       "status": "C20_CPU_NO_DEVICE_PASSED_A2_PENDING",
@@ -764,10 +765,10 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 41,
     "last_completed_deployment_bound_contracts": 18,
-    "current_deployment": "ca35-collective-w26",
-    "current_deployment_open_names": null,
+    "current_deployment": "ca35-release-w27",
+    "current_deployment_open_names": 13,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": null
+    "current_deployment_bound_contracts": 7
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -787,9 +788,13 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca35-collective-w26",
-    "status": "STARTING",
+    "window": "ca35-release-w27",
+    "status": "ITEM_RUNNING",
     "deadline_seconds": 7200,
-    "isolation_policy": "NEVER_STOP_OTHERS"
-  }
+    "isolation_policy": "NEVER_STOP_OTHERS",
+    "phase": "baseline",
+    "bound_contracts": 7,
+    "open_names": 13
+  },
+  "attention_cpu_preparation": "attention-observer-cpu-preparation.json"
 }

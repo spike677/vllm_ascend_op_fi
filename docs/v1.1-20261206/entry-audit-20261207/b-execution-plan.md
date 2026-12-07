@@ -39,3 +39,5 @@ ca22-logits-w17：LM-head完成16组，logits.random在M2_COUNT_FRAME_JOIN_UNPRO
 2026-12-08：RoPE独立复核通过，累计故障恢复40/65；ca31当前部署允许41/65、绑定18/38，采样故障回归尚未结束。C24准备见collective-contract-preparation.md。
 
 ca33：双 rank 各516次完整通信调用。decode嵌入层一rank贡献零值时，另一rank输入可在SUM后保持不变；caller_unchanged是局部基线事实，原比较错误地纳入共同帧摘要。ca35保留逐rank原事实及故障模式的强制原输入不变检查，只修共同摘要；原件离线复核共同摘要一致，实际故障仍须新窗口。ca34仅准备无设备检查，未上卡；C20内容已带入ca35但通信窗口未启用KV屏障。
+
+ca35：通信基线绑定19/38、部署可开启42/65，但故障观测CPU/NPU操作数参考字节不一致。16条基线及前2条故障完整logits与c22相同；双rank各1548次真实消费、failed=0，标准clean及资源审计归零。完整16条故障/恢复未完成，不计新增A2通过。原件SHA de3ecef4ae5a5de4a213dab61b1003d1fcd0051a213299547ca5c44d67990fe5，见ca35-collective-failure-review.json。C24单项暂留未通过，独立C20窗口ca35-release-w27继续。

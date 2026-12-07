@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-08T00:49:31.747139+08:00",
+  "updated_at": "2026-12-07T17:17:07.276727+00:00",
   "evidence_window": "ca31-sampling-w23",
   "window_closed": true,
   "a2_fault_recovery_passed": 41,
   "last_completed_deployment_open_names": 41,
-  "current_window": "ca35-collective-w26",
-  "current_open_names": null,
+  "current_window": "ca35-release-w27",
+  "current_open_names": 13,
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
     "module": {
@@ -56,10 +56,10 @@
         },
         {
           "contract_id": "C24",
-          "status": "UNKNOWN",
+          "status": "BASELINE_BOUND_FAULT_REFERENCE_UNPROVEN",
           "input": "C23 组、真实调用方 buffer、实际 reducer 路由",
           "consumer": "真实原 collective；融合路由必须证明进入此边界",
-          "gap": "调用方 buffer 原样；释放私有 operand"
+          "gap": "ca35双rank基线绑定通过；故障CPU/NPU操作数参考字节不一致，标准clean及审计成功；完整故障恢复未完成"
         },
         {
           "contract_id": "C32",
