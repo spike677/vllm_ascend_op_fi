@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T22:02:40.740742+08:00",
-  "status": "B_PARAMETER_REVIEW_PASSED_CA22_LOGITS_A2_RUNNING",
+  "updated_at": "2026-12-07T22:16:41.824224+08:00",
+  "status": "CA23_LOGITS_SAMPLER_FRAME_RETEST_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -98,23 +98,34 @@
           "C08",
           "C09"
         ],
-        "status": "A2_RUNNING",
+        "status": "CA23_A2_RUNNING_AFTER_FRAME_EVIDENCE_FIX",
         "names": 4,
         "fault_math_changed": false,
-        "candidate": "ca22",
+        "candidate": "ca23",
         "cpu": {
-          "tests": 454,
-          "passed": 451,
+          "tests": 459,
+          "passed": 456,
           "skipped_to_image": 3
         },
         "no_device": {
-          "tests": 454,
-          "passed": 454,
+          "tests": 459,
+          "passed": 459,
           "skipped": 0
         },
-        "source_manifest_sha256": "fe6f27e81408213b3b023a30e52e0c125e3b4b544c6f97f2188c34ff5cd4b750",
-        "window": "ca22-logits-w17",
-        "controller_pid": 686947
+        "source_manifest_sha256": "46da7975f1431a8b3f425e5e5cadfbb14f780d6e9e7a1da579a734a32de04b20",
+        "window": "ca23-logits-w18",
+        "controller_pid": 745493,
+        "previous_failure_review": "ca22-logits-failure-review.json"
+      },
+      "vision_preparation": {
+        "status": "CPU_PREPARATION_NOT_IN_CA23",
+        "files": ".codex-tmp/vision-prepared",
+        "wiring_patch": ".codex-tmp/vision-wiring-pending.patch",
+        "remaining": [
+          "Wire actual image C10 observer after ca23",
+          "M2 image encoder-cache reset and exact enable_thinking=False request contract",
+          "CPU plus no-device then actual 5-name visual regression"
+        ]
       }
     },
     "C": {
@@ -645,8 +656,8 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 29,
     "last_completed_deployment_bound_contracts": 13,
-    "current_deployment": "ca22-logits-w17",
-    "current_deployment_open_names": "PENDING_LIVE_BINDING",
+    "current_deployment": "ca23-logits-w18",
+    "current_deployment_open_names": "PENDING_NEW_LIVE_BINDING",
     "qualification_granted": false
   },
   "latest_adjustments": {
@@ -663,7 +674,7 @@
     ],
     "yellow_candidate": "ca21",
     "approval": "PENDING_OWNER_REVIEW",
-    "eager_fact": "IMPLEMENTED_CPU_454_PASSED_3_IMAGE_PENDING_NOT_IN_CA22",
+    "eager_fact": "CA23_NO_DEVICE_PASSED_A2_RUNNING",
     "gap_report": "fixed-layer-gap-report.md"
   }
 }

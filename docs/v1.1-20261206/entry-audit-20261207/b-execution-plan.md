@@ -33,3 +33,5 @@ ca17：SwiGLU 的16条基线/故障/恢复原件独立复核通过（ca17-swiglu
 2026-12-07 21:24：ca19量化8项独立复核通过，实际1768.32秒；各16条（三轮）和c22逐位一致，两个rank每目标applied=consumed、failed=0，clean和审计通过。累计9/38、21/65；原件包SHA `4fdbb4fcbea1c35b426e4e3b4248522407cbf13ce7bb47228a1fcb05215a365c`。ca21权重组已启动，见parameter-binding-plan.md；C06不因同组其他契约通过而升级。
 
 2026-12-07：ca21权重8项独立复核通过，1742.61秒，累计A2实测故障加恢复29/65。ca21窗口内可开启29/65、绑定13/38，关闭后不迁移live绑定。ca22-logits-w17已启动，当前部署数量以新进程绑定回执为准。独立工具修正非词表归属rank无probe字段的读取：必须核对实际全组词表分片与空local_rows，未改产品或原件。原件包SHA 2a50232732b56886e8a77af7a041eaebe3eb393ca6d5426ee8b8628725eb5746。
+
+ca22-logits-w17：LM-head完成16组，logits.random在M2_COUNT_FRAME_JOIN_UNPROVEN拒绝，双rank实际4/4/0，自动clean和新恢复完整logits通过，窗口关闭。原因是execute结束封口先于sample消费，详见ca22-logits-failure-review.json。ca23只补采样帧证据与已批准eager事实门禁；无设备459/459，ca23-logits-w18重跑4项。视觉接线暂存，不进入ca23。

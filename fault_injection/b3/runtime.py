@@ -454,6 +454,8 @@ class Runtime:
                 self.in_step = False
                 if frame_record is not None:
                     self.frame_evidence.finish(frame_record,self.counts,getattr(self,'skipped_batch_frames',0),failure=self.failure)
+                    if self.recipe['kind']=='logits' and not self.quarantined:
+                        self.frame_evidence.expect_sample(frame_record)
             rows = self.exchange(dict(rank=self.rank, members=self.group.members,sequence=self.sequence,owner=self.owner,
                                       failure=self.failure, quarantined=self.quarantined,**binding))
             rows = self._checked_step_replies(rows,binding)
@@ -484,8 +486,18 @@ class Runtime:
                     self.pending_origins.clear()
                 return result
             def sample(*args, **kwargs):
-                with (self.logits_contracts.sample_scope(args,kwargs) if self.logits_contracts is not None else contextlib.nullcontext()):
-                    return sample_body(*args,**kwargs)
+                before=self.counts.clone() if self.frame_evidence is not None and self.frame_evidence.pending_sample is not None else None
+                failed=False
+                try:
+                    with (self.logits_contracts.sample_scope(args,kwargs) if self.logits_contracts is not None else contextlib.nullcontext()):
+                        return sample_body(*args,**kwargs)
+                except BaseException:
+                    failed=True
+                    raise
+                finally:
+                    if before is not None and not failed:
+                        self.frame_evidence.finish_sample(rank=self.rank,sequence=self.sequence,owner=self.owner,
+                            generation=self.generation,counts_before=before,counts=self.counts,failure=self.failure)
             self._pin(self.runner, 'sample_tokens', sample, permanent=True)
         logits_original = self.model.compute_logits
 
