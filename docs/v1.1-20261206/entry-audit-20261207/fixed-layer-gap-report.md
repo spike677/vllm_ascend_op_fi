@@ -1,6 +1,6 @@
 # 按固定层分组的契约缺口与拦截能力
 
-这是ca21结束时的已核对证据；不代表已关闭进程仍可开启。A2故障加恢复通过29/65，ca22当前部署另以live回执报告。黄区eager已确认；这里只确认拦截前提，不把入口存在当作绑定通过。
+这是ca23结束时的已核对证据；不代表已关闭进程仍可开启。A2故障加恢复通过33/65，上一完整部署允许33/65、绑定15/38；ca24新窗口的允许数以新live回执为准。黄区eager已确认，入口存在不等于绑定通过。
 
 ## module
 
@@ -9,7 +9,7 @@
 |C01|已识别语义角色、实际 forward 返回 Tensor 或 tuple[0]、有效行|C02 数值消费者；实际经过不透明 GDN 时另需 C03|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C04|语义投影模块的真实输入（浮点或C06已关联的Prepared）、bias、scheme、rank|C05 的 DQ/QMM；Prepared 分支须先满足 C06 及该 handler 支持范围|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C06|prepare 阶段真实浮点输入、量化对、owner/gen/site/frame/request|C05 的真实 QMM；按已审定 handler 选择此分支|UNKNOWN|Prepared分支未走到|
-|C09|compute_logits 实际返回、gathered vocab、请求行、有效与 padding 行|实际 sample_tokens 内 C02 证明；有限/非有限均需归因|A2_RUNNING|待当前logits窗口原件|
+|C09|compute_logits 实际返回、gathered vocab、请求行、有效与 padding 行|实际 sample_tokens 内 C02 证明；有限/非有限均需归因|A2_BOUND_IN_CA23|当前temperature=0的实际argmax通过；随机division另证|
 |C16|真实 writer K/V、slot_mapping、cache、metadata、有效 token|C18 或 C19 的实际 cache reader|UNKNOWN|C20 在合法释放前恢复；writer 新写覆盖旧租约按现有账本处理|
 |C21|C16 真实 post-write K/V、同主源/目的槽、原字节|C18/C19 必须读到错槽结果|UNKNOWN|恢复 post-write 正确值；合法后写优先；C20 清页|
 |C24|C23 组、真实调用方 buffer、实际 reducer 路由|真实原 collective；融合路由必须证明进入此边界|UNKNOWN|调用方 buffer 原样；释放私有 operand|
@@ -25,7 +25,7 @@
 |C03|实际被选择的 device adaptor、gating 输入及生产者关联|真实 GDN kernel；不能以设备类型或 kind 推定|UNKNOWN|实际数值读取不需要GDN|
 |C05|真实浮点 producer、量化值、逐 token scale、权重及 scale|同 site/frame/request 的 QMM 同时读到对应量化值和 scale|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C07|C05 的真实操作数、原 QMM 输出、输出行/列语义|C02 的后继数值消费者|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
-|C08|真实 hidden、词表权重、bias、alpha/beta、global/local vocab 切分|C02 后继读取并进入 gathered logits|A2_RUNNING|待当前logits窗口原件|
+|C08|真实 hidden、词表权重、bias、alpha/beta、global/local vocab 切分|C02 后继读取并进入 gathered logits|A2_BOUND_IN_CA23|当前temperature=0的实际argmax通过；随机division另证|
 |C10|已识别视觉塔、真实卷积输入/weight/bias/stride/padding/dilation/groups|原卷积读取参数；C02 追踪输出下游|UNKNOWN|私有参数释放；不改原权重，C38 收尾|
 |C11|真实分配的 base、私有 view、impl output 参数|同一调用真实 writer 与后继 C02 消费|UNKNOWN|只释放私有 view；不能用置零结果代替天然未写 base|
 |C12|真实 FIA schema、query/key/value、有效行、实际返回结构|C02 下游实际读取|UNKNOWN|私有返回值释放，其他返回成员不变|

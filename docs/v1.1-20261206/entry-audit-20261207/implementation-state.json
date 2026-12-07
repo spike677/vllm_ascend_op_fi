@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T22:22:03.507838+08:00",
-  "status": "CA23_LOGITS_SAMPLER_FRAME_RETEST_RUNNING",
+  "updated_at": "2026-12-07T22:38:30.838181+08:00",
+  "status": "CA23_LOGITS_COMPLETE_CA24_VISION_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -25,7 +25,7 @@
       "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "MODULE_QUANT_PARAMETER_COMPLETE_LOGITS_RUNNING",
+      "status": "MODULE_QUANT_PARAMETER_LOGITS_COMPLETE_VISION_RUNNING",
       "first_group_names": 13,
       "cpu_tests": 410,
       "cpu_passed": 407,
@@ -98,7 +98,7 @@
           "C08",
           "C09"
         ],
-        "status": "CA23_A2_RUNNING_AFTER_FRAME_EVIDENCE_FIX",
+        "status": "INDEPENDENT_REVIEW_PASSED",
         "names": 4,
         "fault_math_changed": false,
         "candidate": "ca23",
@@ -115,15 +115,20 @@
         "source_manifest_sha256": "46da7975f1431a8b3f425e5e5cadfbb14f780d6e9e7a1da579a734a32de04b20",
         "window": "ca23-logits-w18",
         "controller_pid": 745493,
-        "previous_failure_review": "ca22-logits-failure-review.json"
+        "previous_failure_review": "ca22-logits-failure-review.json",
+        "review": "ca23-logits-independent-review.json",
+        "seconds": 1125.7170961350203,
+        "raw_archive_sha256": "59c900bad5d66212a1ab3ed792d24c3abe411b62926d248f8b053dbbe7026164"
       },
       "vision_preparation": {
-        "status": "CA24_CPU_NO_DEVICE_PREFLIGHT_PASSED_A2_PENDING_CA23",
+        "status": "A2_RUNNING",
         "candidate": "ca24",
         "source_manifest_sha256": "c9eac3aa22201f632f078df7a18103e47647e8a028fe52d5e441e6f79c429494",
         "cpu_tests": 465,
         "no_device_passed": 465,
-        "plan": "vision-contract-preparation.md"
+        "plan": "vision-contract-preparation.md",
+        "window": "ca24-vision-w19",
+        "controller_pid": 821135
       }
     },
     "C": {
@@ -162,40 +167,11 @@
   },
   "runtime_changed": true,
   "NPU_window": {
-    "name": "ca21-parameter-w16",
-    "candidate": "ca21",
-    "status": "ITEM_RUNNING",
-    "observed_at": "2026-12-07T21:40:22.550829+08:00",
-    "controller_pid": 566173,
-    "isolation_installed": false,
-    "policy": "NEVER_STOP_OTHERS",
-    "limit_seconds": 7200,
-    "completed": [
-      "weight.requant_bias",
-      "weight.sign_corruption",
-      "lm_head.vocabulary_collapse",
-      "weight.scale_corruption"
-    ],
-    "item": "weight.bitflip_sign",
-    "phase": "fault",
-    "bound_contracts": 13,
-    "open_names": 29,
-    "read_only": false,
-    "injection_allowed": true,
-    "container": "dcat-contract-ca21-parameter-w16",
+    "window": "ca24-vision-w19",
+    "status": "RUNNING",
+    "controller_pid": 821135,
     "deadline_seconds": 7200,
-    "isolation_policy": "NEVER_STOP_OTHERS",
-    "fault_active": true,
-    "updated_at": "2026-12-07T13:44:30.180333+00:00",
-    "elapsed_seconds": 1253.7950245370157,
-    "source_manifest_sha256": "aff6c52f5071d515b06d33ccee3547eb752acc92c2255ffcacfe1ef2ef44a9e2",
-    "name_states": {
-      "unavailable": 0,
-      "unknown": 36,
-      "available_unvalidated": 29,
-      "validated": 0
-    },
-    "case": 13
+    "isolation_policy": "NEVER_STOP_OTHERS"
   },
   "rc1_changed": false,
   "tags_changed": false,
@@ -621,6 +597,25 @@
       "standard_clean": "PASSED",
       "audit": "BOTH_RANK_ZERO",
       "review": "ca19-quant-independent-review.json"
+    },
+    {
+      "name": "ca23-logits-w18",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 1125.7170961350203,
+      "completed": [
+        "lm_head.accumulation_precision",
+        "logits.random",
+        "logits.nan",
+        "logits.inf"
+      ],
+      "bindings": 15,
+      "open_names": 33,
+      "archive_sha256": "59c900bad5d66212a1ab3ed792d24c3abe411b62926d248f8b053dbbe7026164",
+      "raw_manifest_sha256": "3b030af546219b53a05d75d9cf93fbd3e4c2f3abfdeb7edabe7ff98a13f23b98",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca23-logits-independent-review.json"
     }
   ],
   "readonly_kit": {
@@ -650,13 +645,14 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 29,
+    "a2_fault_and_recovery_passed": 33,
     "total_public_names": 65,
-    "last_completed_deployment_open_names": 29,
-    "last_completed_deployment_bound_contracts": 13,
-    "current_deployment": "ca23-logits-w18",
+    "last_completed_deployment_open_names": 33,
+    "last_completed_deployment_bound_contracts": 15,
+    "current_deployment": "ca24-vision-w19",
     "current_deployment_open_names": "PENDING_NEW_LIVE_BINDING",
-    "qualification_granted": false
+    "qualification_granted": false,
+    "current_deployment_bound_contracts": "PENDING_NEW_LIVE_BINDING"
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -672,7 +668,7 @@
     ],
     "yellow_candidate": "ca21",
     "approval": "PENDING_OWNER_REVIEW",
-    "eager_fact": "CA23_NO_DEVICE_PASSED_A2_RUNNING",
+    "eager_fact": "CA23_A2_PASSED",
     "gap_report": "fixed-layer-gap-report.md"
   }
 }

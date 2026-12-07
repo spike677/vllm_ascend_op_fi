@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-07T22:02:21.541496+08:00",
-  "evidence_window": "ca21-parameter-w16",
+  "updated_at": "2026-12-07T22:29:36.337965+08:00",
+  "evidence_window": "ca23-logits-w18",
   "window_closed": true,
-  "a2_fault_recovery_passed": 29,
-  "last_completed_deployment_open_names": 29,
-  "current_window": "ca22-logits-w17",
+  "a2_fault_recovery_passed": 33,
+  "last_completed_deployment_open_names": 33,
+  "current_window": "ca24-vision-w19",
   "current_open_names": "PENDING_LIVE_BINDING",
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
     "module": {
       "total": 10,
-      "bound": 5,
+      "bound": 6,
       "contracts": [
         {
           "contract_id": "C01",
@@ -35,10 +35,10 @@
         },
         {
           "contract_id": "C09",
-          "status": "A2_RUNNING",
+          "status": "A2_BOUND_IN_CA23",
           "input": "compute_logits 实际返回、gathered vocab、请求行、有效与 padding 行",
           "consumer": "实际 sample_tokens 内 C02 证明；有限/非有限均需归因",
-          "gap": "待当前logits窗口原件"
+          "gap": "已验证当前temperature=0的真实argmax；随机division由C22另证"
         },
         {
           "contract_id": "C16",
@@ -86,7 +86,7 @@
     },
     "dispatch": {
       "total": 15,
-      "bound": 3,
+      "bound": 4,
       "contracts": [
         {
           "contract_id": "C02",
@@ -118,10 +118,10 @@
         },
         {
           "contract_id": "C08",
-          "status": "A2_RUNNING",
+          "status": "A2_BOUND_IN_CA23",
           "input": "真实 hidden、词表权重、bias、alpha/beta、global/local vocab 切分",
           "consumer": "C02 后继读取并进入 gathered logits",
-          "gap": "待当前logits窗口原件"
+          "gap": "已验证当前temperature=0的真实argmax；随机division由C22另证"
         },
         {
           "contract_id": "C10",

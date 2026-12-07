@@ -11,3 +11,5 @@ C09 在原有执行边界记录最终compute_logits结果，在真实runner._sam
 A2四项：lm_head.accumulation_precision、logits.random、logits.nan、logits.inf；每项沿用c22同一组16条请求，正式inject内的首条M2请求计作第一条故障，不重复发，不重置计数或随机序号。完整回答和logits比对c22三轮原件，真实消费者、standard clean、双rank审计均需通过。预计15/38、33/65，结果未出前不计通过。
 
 源码字节比较见ca22-byte-comparison.json；配方数学、参数、名称、Native和第39行不变。CPU包含实际linear/gather/argmax、真实HeadMode的私有输出、NaN输入消费、方法恢复，以及缺rank、错组、跨步、错请求行和外来包装拒绝。原始记录仍逐文件SHA封存；失败标准清理、保留首次原因，仅结束本任务窗口。
+
+ca23独立复核4/4通过：1125.717秒、15/38契约、33/65可开启；累计A2故障加恢复33/65。ca22首次M2拒绝的原件和标准清理证明保留，修复与新身份见ca23-byte-comparison.json、ca23-logits-independent-review.json。
