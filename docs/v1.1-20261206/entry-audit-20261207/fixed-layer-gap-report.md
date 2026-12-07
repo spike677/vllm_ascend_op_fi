@@ -1,6 +1,6 @@
 # 按固定层分组的契约缺口与拦截能力
 
-这是ca23结束时的已核对证据；不代表已关闭进程仍可开启。A2故障加恢复通过33/65，上一完整部署允许33/65、绑定15/38；ca25新窗口的允许数以新live回执为准。黄区eager已确认，入口存在不等于绑定通过。
+这是ca25结束时的已核对证据；不代表已关闭进程仍可开启。A2故障加恢复通过38/65，上一完整部署允许38/65、绑定16/38；ca27新窗口正在启动，允许数待live回执。黄区eager已确认，入口存在不等于绑定通过。
 
 ## module
 
@@ -26,7 +26,7 @@
 |C05|真实浮点 producer、量化值、逐 token scale、权重及 scale|同 site/frame/request 的 QMM 同时读到对应量化值和 scale|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C07|C05 的真实操作数、原 QMM 输出、输出行/列语义|C02 的后继数值消费者|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C08|真实 hidden、词表权重、bias、alpha/beta、global/local vocab 切分|C02 后继读取并进入 gathered logits|A2_BOUND_IN_CA23|当前temperature=0的实际argmax通过；随机division另证|
-|C10|已识别视觉塔、真实卷积输入/weight/bias/stride/padding/dilation/groups|原卷积读取参数；C02 追踪输出下游|UNKNOWN|私有参数释放；不改原权重，C38 收尾|
+|C10|已识别视觉塔、真实卷积输入/weight/bias/stride/padding/dilation/groups|原卷积读取参数；C02 追踪输出下游|A2_BOUND_IN_CA25|5个公开名通过；真实forward_oot、卷积消费、恢复和审计均已核对|
 |C11|真实分配的 base、私有 view、impl output 参数|同一调用真实 writer 与后继 C02 消费|UNKNOWN|只释放私有 view；不能用置零结果代替天然未写 base|
 |C12|真实 FIA schema、query/key/value、有效行、实际返回结构|C02 下游实际读取|UNKNOWN|私有返回值释放，其他返回成员不变|
 |C13|真实 positions、cos_sin、head/rotary 维度、Q/K 布局|原 fused rotary 读取；查表不算消费|UNKNOWN|私有 cache 释放，不改原模型 cache|

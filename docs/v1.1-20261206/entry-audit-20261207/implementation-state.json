@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T23:10:29.131983+08:00",
-  "status": "CA25_VISION_CONTROLLER_MAPPING_RETEST_RUNNING",
+  "updated_at": "2026-12-07T23:18:46.572517+08:00",
+  "status": "CA25_VISION_PASSED_CA27_ROPE_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -25,7 +25,7 @@
       "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "MODULE_QUANT_PARAMETER_LOGITS_COMPLETE_VISION_RUNNING",
+      "status": "MODULE_QUANT_PARAMETER_LOGITS_VISION_COMPLETE_ROPE_RUNNING",
       "first_group_names": 13,
       "cpu_tests": 410,
       "cpu_passed": 407,
@@ -121,21 +121,23 @@
         "raw_archive_sha256": "59c900bad5d66212a1ab3ed792d24c3abe411b62926d248f8b053dbbe7026164"
       },
       "vision_preparation": {
-        "status": "A2_RETEST_RUNNING",
+        "status": "INDEPENDENT_REVIEW_PASSED",
         "candidate": "ca25",
         "source_manifest_sha256": "4d6416ca6f9bf029c77ee8f1de4600e822b62c67c232a878d4cfb19d236c4c17",
-        "cpu_tests": 465,
-        "no_device_passed": 465,
+        "cpu_tests": 467,
+        "no_device_passed": 467,
         "plan": "vision-contract-preparation.md",
         "window": "ca25-vision-w20",
         "controller_pid": 873021,
         "no_device_tests": 467,
         "prior_failure": "ca24-vision-failure-review.json",
-        "repair_scope": "CONTROLLER_ONLY_WHEEL_MEMBER_BYTES_UNCHANGED"
+        "repair_scope": "CONTROLLER_ONLY_WHEEL_MEMBER_BYTES_UNCHANGED",
+        "review": "ca25-vision-independent-review.json",
+        "seconds": 1103.2081105872057
       },
       "rope_preparation": {
         "candidate": "ca27",
-        "status": "CPU_NO_DEVICE_CONTROLLER_PREFLIGHT_PASSED_WAIT_VISION",
+        "status": "A2_RUNNING",
         "source_manifest_sha256": "86e23cd43e1b356e5323c1bcca93eb5a77649d648f3f5eb56034453c41301105",
         "cpu_tests": 475,
         "cpu_passed": 472,
@@ -151,7 +153,8 @@
         "A2": false,
         "prior_candidate": "ca26",
         "window": "ca27-rope-w21",
-        "extra": "ONE_READONLY_SAMPLING_REQUEST_AFTER_ROPE_NO_INJECTION"
+        "extra": "ONE_READONLY_SAMPLING_REQUEST_AFTER_ROPE_NO_INJECTION",
+        "controller_pid": 957126
       }
     },
     "C": {
@@ -166,20 +169,20 @@
   },
   "deployments": {
     "A2_026_Qwen38_TP2": {
-      "bindings_passed": 9,
+      "bindings_passed": 16,
       "total": 38,
-      "status": "CA21_LIVE_BINDINGS_PARAMETER_FAULT_REGRESSION_3_OF_8",
+      "status": "CA25_CLOSED_PASSED_CA27_STARTING",
       "name_states": {
         "unavailable": 0,
-        "unknown": 44,
-        "available_unvalidated": 21,
+        "unknown": 27,
+        "available_unvalidated": 38,
         "validated": 0
       },
-      "evidence": "ca19-quant-independent-review.json",
-      "live_open_names": 29,
-      "last_verified_open_names": 21,
-      "live_bindings": 13,
-      "last_verified_bindings": 9
+      "evidence": "ca25-vision-independent-review.json",
+      "live_open_names": null,
+      "last_verified_open_names": 38,
+      "live_bindings": null,
+      "last_verified_bindings": 16
     },
     "yellow87_030_V4_TP8_EP": {
       "bindings_passed": 0,
@@ -190,11 +193,14 @@
   },
   "runtime_changed": true,
   "NPU_window": {
-    "window": "ca25-vision-w20",
-    "status": "RUNNING",
-    "controller_pid": 873021,
+    "name": "ca27-rope-w21",
+    "status": "STARTING",
+    "started_at": "2026-12-07T23:18:57+08:00",
+    "controller_pid": 957126,
     "deadline_seconds": 7200,
-    "isolation_policy": "NEVER_STOP_OTHERS"
+    "isolation_policy": "NEVER_STOP_OTHERS",
+    "home_free_GiB": 84.2565,
+    "next": "C13 actual fused rotary; then readonly sampling evidence"
   },
   "rc1_changed": false,
   "tags_changed": false,
@@ -647,6 +653,26 @@
       "reason": "M2_RECIPE_VALIDATION_PROFILE_MISSING",
       "seconds": 609.4740368672647,
       "review": "ca24-vision-failure-review.json"
+    },
+    {
+      "name": "ca25-vision-w20",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 1103.2081105872057,
+      "completed": [
+        "vision.compute_precision",
+        "vision.input_quant",
+        "vision.operand_quant",
+        "vision.spatial_padding",
+        "vision.output_gain"
+      ],
+      "bindings": 16,
+      "open_names": 38,
+      "archive_sha256": "4596b9562402e94cc8d276b34d00730cc25ba66002a3edd8b3d16a8e577b6578",
+      "raw_manifest_sha256": "0a573c9fad4ba33374f261c9390d7bc733f0d14b7890bfbf78827107612b0113",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca25-vision-independent-review.json"
     }
   ],
   "readonly_kit": {
@@ -676,14 +702,14 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 33,
+    "a2_fault_and_recovery_passed": 38,
     "total_public_names": 65,
-    "last_completed_deployment_open_names": 33,
-    "last_completed_deployment_bound_contracts": 15,
-    "current_deployment": "ca25-vision-w20",
-    "current_deployment_open_names": 38,
+    "last_completed_deployment_open_names": 38,
+    "last_completed_deployment_bound_contracts": 16,
+    "current_deployment": "ca27-rope-w21",
+    "current_deployment_open_names": null,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 16
+    "current_deployment_bound_contracts": null
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -701,5 +727,15 @@
     "approval": "PENDING_OWNER_REVIEW",
     "eager_fact": "CA23_A2_PASSED",
     "gap_report": "fixed-layer-gap-report.md"
+  },
+  "current_window": {
+    "name": "ca27-rope-w21",
+    "status": "STARTING",
+    "started_at": "2026-12-07T23:18:57+08:00",
+    "controller_pid": 957126,
+    "deadline_seconds": 7200,
+    "isolation_policy": "NEVER_STOP_OTHERS",
+    "home_free_GiB": 84.2565,
+    "next": "C13 actual fused rotary; then readonly sampling evidence"
   }
 }

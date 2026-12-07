@@ -97,11 +97,14 @@ if __name__=='__main__':
     for name,value in read(manifest).items():assert sha(source/name)==value,'SOURCE_DRIFT:'+name
     sys.path[:0]=[str(source),str(source/'experiments/v11_20261206')]
     import fault_injection
-    fault_injection.__path__=[str(source/'fault_injection')]
+    baseline=pathlib.Path(sys.argv[5]).resolve()
+    assert sha(baseline)=='bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8','BASELINE_WHEEL_CHANGED'
+    fault_injection.__path__=[str(source/'fault_injection'),str(baseline)+'/fault_injection']
     import dcatpfi_tools
     dcatpfi_tools.__path__=[str(source/'dcatpfi_tools')]
     import experiments
     experiments.__path__=[str(source/'experiments')]
     result=review(root)
+    result['baseline_wheel_sha256']=sha(baseline)
     pathlib.Path(sys.argv[2]).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps({k:v for k,v in result.items() if k not in ('results','capture_proofs')}))

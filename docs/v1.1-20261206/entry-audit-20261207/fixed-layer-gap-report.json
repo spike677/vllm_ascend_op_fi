@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-07T22:29:36.337965+08:00",
-  "evidence_window": "ca23-logits-w18",
+  "updated_at": "2026-12-07T23:18:46.572517+08:00",
+  "evidence_window": "ca25-vision-w20",
   "window_closed": true,
-  "a2_fault_recovery_passed": 33,
-  "last_completed_deployment_open_names": 33,
-  "current_window": "ca25-vision-w20",
-  "current_open_names": 38,
+  "a2_fault_recovery_passed": 38,
+  "last_completed_deployment_open_names": 38,
+  "current_window": "ca27-rope-w21",
+  "current_open_names": null,
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
     "module": {
@@ -86,7 +86,7 @@
     },
     "dispatch": {
       "total": 15,
-      "bound": 4,
+      "bound": 5,
       "contracts": [
         {
           "contract_id": "C02",
@@ -125,10 +125,10 @@
         },
         {
           "contract_id": "C10",
-          "status": "UNKNOWN",
+          "status": "A2_BOUND_IN_CA25",
           "input": "已识别视觉塔、真实卷积输入/weight/bias/stride/padding/dilation/groups",
           "consumer": "原卷积读取参数；C02 追踪输出下游",
-          "gap": "私有参数释放；不改原权重，C38 收尾"
+          "gap": "5个公开名实测通过；实际Conv3d.forward_oot身份和下游消费已证明"
         },
         {
           "contract_id": "C11",
