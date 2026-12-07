@@ -15,7 +15,7 @@
 |C10|ca25视觉五项独立复核通过|真实视觉Conv3d参数与消费，视觉实例故障与恢复|
 |C13–C15|ca28 C13两项通过；C14/15仍unknown|融合QKV RoPE、MLA预处理内Q/K rotary及pre-RoPE参考重算；按实际分支取证|
 |C22|ca31采样故障与恢复独立复核通过|随机采样真实division消费，独立q与业务RNG不变|
-|C24|ca32无设备495项与启动预检通过，A2窗口进行中|实际TP通信组，N-rank CPU、A2 TP2消费和恢复|
+|C24|ca33基线完整观测；跨rank局部事实误拒已修，ca35无设备513项通过，复测中|实际TP通信组，N-rank CPU、A2 TP2消费和恢复|
 |C03|按实际数据流决定|不透明GDN仅在实际依赖时处理|
 
 实机已观察到绑定6/38、可开启13/65（13 available_unvalidated，52 unknown），ca18的13项故障回归和独立复审均已通过。live绑定仅属于其进程，关闭窗口后新进程必须重新建立；不把实现或CPU通过写成实机通过。每组更新implementation-state.json及本表，先回报第一组。失败保留原件和最初原因，标准clean及审计证明完整后才能继续；共享恢复问题停止窗口。TP4/8只做CPU，不声明NPU验证。故障数学、配方参数、第39行和Native20/26/41不改。
@@ -37,3 +37,5 @@ ca17：SwiGLU 的16条基线/故障/恢复原件独立复核通过（ca17-swiglu
 ca22-logits-w17：LM-head完成16组，logits.random在M2_COUNT_FRAME_JOIN_UNPROVEN拒绝，双rank实际4/4/0，自动clean和新恢复完整logits通过，窗口关闭。原因是execute结束封口先于sample消费，详见ca22-logits-failure-review.json。ca23只补采样帧证据与已批准eager事实门禁；无设备459/459，ca23-logits-w18重跑4项。视觉接线暂存，不进入ca23。
 
 2026-12-08：RoPE独立复核通过，累计故障恢复40/65；ca31当前部署允许41/65、绑定18/38，采样故障回归尚未结束。C24准备见collective-contract-preparation.md。
+
+ca33：双 rank 各516次完整通信调用。decode嵌入层一rank贡献零值时，另一rank输入可在SUM后保持不变；caller_unchanged是局部基线事实，原比较错误地纳入共同帧摘要。ca35保留逐rank原事实及故障模式的强制原输入不变检查，只修共同摘要；原件离线复核共同摘要一致，实际故障仍须新窗口。ca34仅准备无设备检查，未上卡；C20内容已带入ca35但通信窗口未启用KV屏障。

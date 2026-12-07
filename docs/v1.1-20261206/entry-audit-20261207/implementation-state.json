@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T00:39:45.662654+08:00",
-  "status": "CA33_COLLECTIVE_RUNNING",
+  "updated_at": "2026-12-08T00:49:31.745556+08:00",
+  "status": "CA35_COLLECTIVE_RETRY_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -184,12 +184,12 @@
         "C15": "UNKNOWN_REQUIRES_C16_C20"
       },
       "collective_preparation": {
-        "candidate": "ca33",
+        "candidate": "ca35",
         "status": "A2_RUNNING",
         "cpu_passed": 492,
         "no_device_passed": 495,
         "plan": "collective-contract-preparation.md",
-        "failure_review": "ca32-collective-failure-review.json"
+        "failure_review": "ca33-collective-failure-review.json"
       },
       "sampling_group": {
         "candidate": "ca31",
@@ -210,12 +210,13 @@
         "C25:实际通信组"
       ],
       "plan": "kv-release-contract-preparation.md",
-      "candidate": "ca34",
+      "candidate": "ca35",
       "cpu_tests": 512,
       "cpu_passed": 509,
       "skipped_to_image": 3,
       "no_device_tests": 512,
-      "kv_mutation_recovery_tested": false
+      "kv_mutation_recovery_tested": false,
+      "superseded_prepared_candidate": "ca34"
     }
   },
   "deployments": {
@@ -763,7 +764,7 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 41,
     "last_completed_deployment_bound_contracts": 18,
-    "current_deployment": "ca33-collective-w25",
+    "current_deployment": "ca35-collective-w26",
     "current_deployment_open_names": null,
     "qualification_granted": false,
     "current_deployment_bound_contracts": null
@@ -786,7 +787,7 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca33-collective-w25",
+    "window": "ca35-collective-w26",
     "status": "STARTING",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS"

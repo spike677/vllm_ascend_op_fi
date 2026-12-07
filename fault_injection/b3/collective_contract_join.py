@@ -68,4 +68,8 @@ def review_pages(pages, fault=False):
             calls.append(dict(frame=begin['frame'],requests=ids,members=begin['members'],group_name=begin['group_name'],
                 shape=caller['shape'],custom_op=begin['custom_op'],caller_unchanged=end['caller_unchanged']))
     require(opened is None and calls, 'COLLECTIVE_NO_COMPLETE_CALLS')
-    return dict(calls=calls,sha256=fingerprint(calls),frame_sha256=fingerprint(calls),qualification_granted=False)
+    # Baseline in-place SUM can leave one rank's operand unchanged when
+    # every peer contributes zero. That local fact is not a group invariant.
+    # Fault calls still require caller_unchanged above on every rank.
+    joined=[{k:v for k,v in call.items() if k!='caller_unchanged'} for call in calls]
+    return dict(calls=calls,sha256=fingerprint(calls),frame_sha256=fingerprint(joined),qualification_granted=False)

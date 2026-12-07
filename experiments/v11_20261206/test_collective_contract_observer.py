@@ -67,6 +67,21 @@ class CollectiveObserverTests(unittest.TestCase):
             if fault:self.assertTrue(torch.equal(value,before))
             self.assertIsNone(sys.getprofile())
 
+    def test_baseline_local_unchanged_is_not_a_cross_rank_invariant(self):
+        o,*_=self.exercise(False);original=review_pages(pages(o),False)
+        modified=copy.deepcopy(pages(o))
+        for event in modified[0]['events']:
+            if event['kind']=='collective_end':event['caller_unchanged']=not event['caller_unchanged']
+        modified[0]['sha256']=fingerprint({k:v for k,v in modified[0].items() if k!='sha256'})
+        peer=review_pages(modified,False)
+        self.assertEqual(original['frame_sha256'],peer['frame_sha256'])
+        self.assertNotEqual(original['sha256'],peer['sha256'])
+        o,*_=self.exercise(True);modified=copy.deepcopy(pages(o))
+        for event in modified[0]['events']:
+            if event['kind']=='collective_end':event['caller_unchanged']=False
+        modified[0]['sha256']=fingerprint({k:v for k,v in modified[0].items() if k!='sha256'})
+        with self.assertRaisesRegex(ValueError,'CALLER_NOT_RESTORED'):review_pages(modified,True)
+
     def test_caller_mutation_is_not_hidden(self):
         o,*_=self.exercise(True,True)
         self.assertTrue(any('CALLER_MUTATED' in x for x in o.errors))
