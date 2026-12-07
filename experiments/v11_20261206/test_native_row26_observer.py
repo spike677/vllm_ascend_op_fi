@@ -38,13 +38,14 @@ class Native26ObserverTests(unittest.TestCase):
         r=types.SimpleNamespace(native=native() if fault else None,native_config={},owner='owner' if fault else None,
             generation=1,in_step=True,sequence=1,request_ids=['p'],boot_id='boot',indices={site:0},
             counts=torch.zeros(1,3,dtype=torch.int64),failure=None)
-        norm=Norm(r,backend);runner=types.SimpleNamespace(input_batch=types.SimpleNamespace(_req_ids=['p'],req_id_to_index={'p':0}))
+        norm=Norm(r,backend);runner=types.SimpleNamespace(input_batch=types.SimpleNamespace(_req_ids=[],req_id_to_index={}))
         o=AttentionObserver(torch.nn.Module(),runner,rank=0)
         o.configure([(site,backend,'writer',backend.forward),(site,backend,'compute',backend.forward_impl)],())
         calls=Row26Calls(o,r,{site:norm},baseline=not fault);o.alias_profile=calls;o.native_operator_result=calls.operator;calls.install()
         residual=torch.full((2,5120),0.5,dtype=torch.bfloat16);before=residual.clone()
         with patch.object(torch,'npu',types.SimpleNamespace(Event=Event),create=True),patch('fault_injection.b3.native.factory',side_effect=lambda *a:native()):
             with o.scope('execute_model',(types.SimpleNamespace(num_scheduled_tokens={'p':2}),),{}):
+                runner.input_batch._req_ids=['p'];runner.input_batch.req_id_to_index={'p':0}
                 backend.output=backend.forward(torch.full((2,12,256),2,dtype=torch.bfloat16),types.SimpleNamespace(num_actual_tokens=2))
                 output=norm(torch.ones_like(residual),residual)
         o.remove();self.assertTrue(torch.equal(residual,before))
@@ -85,6 +86,18 @@ class Native26ObserverTests(unittest.TestCase):
             page[key]=[e for e in page[key] if e['kind']!=kind]
             broken['sha256']=fingerprint({k:v for k,v in broken.items() if k!='sha256'})
             with self.assertRaises((ValueError,KeyError,IndexError)):review(broken)
+
+    def test_actual_compute_rows_cannot_use_stale_or_wrong_request(self):
+        for rows in (dict(status='OBSERVED',request_ids=[],request_to_row={}),
+                     dict(status='OBSERVED',request_ids=['other'],request_to_row={'other':0}),
+                     dict(status='OBSERVED',request_ids=['p'],request_to_row={'p':1})):
+            r=self.report(False)
+            for page in r['pages']:
+                for e in page['events']:
+                    if e['kind']=='attention_begin' and e['boundary']=='compute':e['rows']=rows
+                page['sha256']=fingerprint({k:v for k,v in page.items() if k!='sha256'})
+            r['sha256']=fingerprint({k:v for k,v in r.items() if k!='sha256'})
+            with self.assertRaisesRegex(ValueError,'NATIVE26_ACTUAL_TOKEN_ROWS'):review(r)
 
 
 if __name__=='__main__':unittest.main()

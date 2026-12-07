@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T21:57:50.382330+00:00",
+  "updated_at": "2026-12-07T22:17:45.124988+00:00",
   "status": "CA55_NATIVE_HCCL_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -962,6 +962,23 @@
       "seconds": 784.4543196898885,
       "review": "ca55-native-hccl-independent-review.json",
       "archive_sha256": "6a2f5f2fd493e2e176da461ec5ad3f08e072e59771d33794270b865c3dfc5fc2"
+    },
+    {
+      "window": "ca56-native-row26-w47",
+      "status": "BASELINE_OBSERVATION_REJECTED",
+      "closed": true,
+      "controller_pid": 2308184,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "3b0cc7262091f818a4e92c5a2d220244ec6f130dd6a9e353e670b18eb54a932b",
+      "bound_contracts": 0,
+      "open_names": 0,
+      "seconds": 445.3707241900265,
+      "fault_enabled": false,
+      "reason": "NATIVE26_ACTUAL_TOKEN_ROWS",
+      "source": "execute_model entry InputBatch stale; actual attention compute already populated",
+      "audit_zero": true,
+      "archive_sha256": "34eb437bde02e2a26adc7a618f2529c89a268ffa02a74f98584f602e850c88f2"
     }
   ],
   "readonly_kit": {
@@ -996,10 +1013,10 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 5,
-    "current_deployment": "ca56-native-row26-w47",
-    "current_deployment_open_names": 0,
+    "current_deployment": "ca57-native-row26-w48",
+    "current_deployment_open_names": 1,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 0
+    "current_deployment_bound_contracts": 8
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -1019,25 +1036,27 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca56-native-row26-w47",
-    "status": "STARTING",
+    "window": "ca57-native-row26-w48",
+    "status": "ITEM_RUNNING",
     "closed": false,
-    "controller_pid": 2308184,
+    "controller_pid": 2349869,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "3b0cc7262091f818a4e92c5a2d220244ec6f130dd6a9e353e670b18eb54a932b",
-    "bound_contracts": 0,
-    "open_names": 0
+    "source_manifest_sha256": "ce9af91effa91fe7e0ad86172860e2119d401fc24912c00c24537d6301e9e4ff",
+    "repair_number": 1,
+    "bound_contracts": 8,
+    "open_names": 1,
+    "phase": "baseline"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
   "next_candidate": {
-    "candidate": "ca56",
-    "status": "A2_WINDOW_STARTED",
-    "scope": "Native row26 existing whole-region path observation; no Native or fault-math change",
-    "source_manifest_sha256": "3b0cc7262091f818a4e92c5a2d220244ec6f130dd6a9e353e670b18eb54a932b",
-    "cpu_tests": 641,
-    "cpu_skipped": 3
+    "candidate": "ca58",
+    "status": "NO_DEVICE_PASSED_WAITING_CA57",
+    "cpu_tests": 646,
+    "no_device_tests": 646,
+    "scope": "Native input C04/C05/C26/C27/C28",
+    "source_manifest_sha256": "0d8ec1c38aad8a5f9c1fa4a586393549060d36ef7349bc6b6df81079da9f5805"
   }
 }

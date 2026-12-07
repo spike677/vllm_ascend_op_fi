@@ -54,9 +54,17 @@ def review(report):
         expected={'native26_fia','native26_norm_before','native26_norm_reader','native26_norm_after'}|({'native26_fault'} if fault else set())
         require(site in sites and set(g)==expected and all(len(v)==1 for v in g.values()),'NATIVE26_FRAME_CHAIN')
         g={k:v[0] for k,v in g.items()};f=g['native26_fia'];b=g['native26_norm_before'];a=g['native26_norm_after'];reader=g['native26_norm_reader']
-        notices=frames[frame]['scheduler_notices'];requests=frames[frame]['rows']
+        notices=frames[frame]['scheduler_notices']
+        # InputBatch is populated inside execute_model. Join the actual
+        # attention computation, not its stale entry snapshot.
+        boundaries=[e for e in events if e['kind']=='attention_begin' and e['call']==f['boundary']]
+        require(len(boundaries)==1 and boundaries[0]['frame']==frame and boundaries[0]['site']==site
+            and boundaries[0]['boundary']=='compute' and boundaries[0]['sequence']<f['sequence']
+            and boundaries[0]['metadata']['num_actual_tokens']==f['rows'],'NATIVE26_ACTUAL_COMPUTE_BOUNDARY')
+        requests=boundaries[0]['rows']
         require(len(notices)==1 and len(notices[0])==1 and requests['status']=='OBSERVED'
             and set(requests['request_ids'])==set(notices[0])==set(f['requests'])
+            and requests['request_to_row']=={rid:i for i,rid in enumerate(requests['request_ids'])}
             and f['rows']==sum(notices[0].values())==b['proof']['rows'],'NATIVE26_ACTUAL_TOKEN_ROWS')
         require(f['sequence']<b['sequence']<reader['sequence']<a['sequence']
             and all(e['source_sequence']==f['sequence'] for e in (b,reader,a)),'NATIVE26_SAME_STEP_SOURCE_JOIN')
