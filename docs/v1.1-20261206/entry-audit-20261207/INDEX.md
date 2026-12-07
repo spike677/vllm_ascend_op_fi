@@ -1,12 +1,16 @@
-# 最新状态：60/65
+# 最新状态：61/65，当前验证窗口已全部关闭
 
-第26与20行独立复核通过，见[26结果](ca57-native-row26-result.md)、[20结果](ca61-native-input-result.md)。第41行ca62修正版上卡中；实时阶段以[执行状态](implementation-state.json)为准。以下为历史节点。
+详见[一页结果](a2-contracts-current-summary.md)、[65名台账](a2-65-progress.json)、[固定层缺口表](fixed-layer-gap-report.md)。剩余3名本轮阻塞、第39行按要求不改；黄区双窗口方案待批准。当前可开启0/65。以下保留历史节点。
 
-# 最新状态：58/65
+## 历史状态：60/65
+
+第26与20行独立复核通过，见[26结果](ca57-native-row26-result.md)、[20结果](ca61-native-input-result.md)。第41行ca63最后一次观测修复上卡中；实时阶段以[执行状态](implementation-state.json)为准。以下为历史节点。
+
+## 历史状态：58/65
 
 C25 Native HCCL 独立复核通过；窗口已关闭。见 [结果](ca55-native-hccl-result.md)。下一项为 Native 第 26 行观测准备。以下保留历史节点。
 
-# 当前进度：57/65 独立通过，ca55 Native HCCL 运行中
+## 历史进度：57/65 独立通过，ca55 Native HCCL 运行中
 
 C15四项独立复核通过；当前 ca55 启动中、尚无可开启项。详见 ca54-pre-rope-result.md 与 ca55-native-hccl-execution-plan.md。以下为历史记录。
 

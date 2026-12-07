@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-07T23:04:38.241525+00:00",
-  "cumulative_fault_recovery": 60,
+  "updated_at": "2026-12-07T23:33:38.316401+00:00",
+  "cumulative_fault_recovery": 61,
   "total_public_names": 65,
-  "current_window": "ca62-native-tail-w53",
+  "current_window": null,
   "current_open_names": 0,
   "last_completed_deployment_open_names": 1,
   "rows": [
@@ -1812,9 +1812,34 @@
         "C37",
         "C38"
       ],
-      "status": "PENDING",
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
       "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven"
+      "reason": "Required live contracts and actual fault/recovery remain unproven",
+      "evidence": "ca63-native-tail-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 1232,
+            "consumed": 1232,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 1232,
+            "consumed": 1232,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.760424507781863,
+        "clean_seconds": 0.31689859507605433
+      }
     },
     {
       "public_name": "rope.position_clip",

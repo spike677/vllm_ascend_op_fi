@@ -17,11 +17,11 @@ class Backend:
         self.value_cache.view(-1,2,64).index_copy_(0,attn_metadata.slot_mapping,value)
         return query,key,value,output
     def reader(self,query,key,value,kv_cache,attn_metadata,output):
-        if self.r.owner is None:return paged(self.value_cache,attn_metadata.block_tables)[0]
+        if self.r.owner is None or getattr(self,'outer_mode',False):return paged(self.value_cache,attn_metadata.block_tables)[0]
         with KVTail(self.r,'layer.3',self):return paged(self.value_cache,attn_metadata.block_tables)[0]
 
 class NativeTailObserverTests(unittest.TestCase):
-    def exercise(self,fault):
+    def exercise(self,fault,outer_mode=False):
         notice=dict(request_id='p',request_generation='gen',full_attention_layers=['layer.3'],group_id=0,
             pages=[[0,9]],allocation_block_size=4,token_start=3,token_count=1)
         r=types.SimpleNamespace(native=native() if fault else None,native_config={},owner='owner' if fault else None,
@@ -32,6 +32,11 @@ class NativeTailObserverTests(unittest.TestCase):
         o=KVBackendObserver(torch.nn.Module(),runner,rank=0)
         o.configure(r,[('layer.3',b,'writer',b.writer),('layer.3',b,'reader',b.reader)],())
         o.native_tail=TailCalls(o,r,baseline=not fault)
+        if fault and outer_mode:
+            b.outer_mode=True;original=b.reader
+            def outer(*args):
+                with KVTail(r,'layer.3',b):return original(*args)
+            b.reader=outer
         meta=types.SimpleNamespace(num_actual_tokens=1,slot_mapping=torch.tensor([39]),block_tables=torch.tensor([[9]]),seq_lens=torch.tensor([4]))
         value=torch.ones(1,2,64,dtype=torch.bfloat16);args=(value,value,value,(b.key_cache,b.value_cache),meta,torch.zeros_like(value))
         with patch.object(torch,'npu',types.SimpleNamespace(Event=Event),create=True),patch('fault_injection.b3.native_tail_observer.factory',side_effect=lambda *a:native()):
@@ -71,7 +76,9 @@ class NativeTailObserverTests(unittest.TestCase):
         begin=next(v for v in fault.events if v['kind']=='kv_backend_begin' and v['call']==e['reader_call'])
         proof=dict(io=dict(calls=[dict(site=e['site'],frame=e['frame'],mapping=begin['mapping'],
             writer=dict(written_sha256=['key',e['reference']['original_sha256']]),
-            reader=dict(actual_cache_reader=True,call=e['reader_call'],operator_sequence=e['reader_sequence']))]),heads={})
+            reader=dict(actual_cache_reader=True,call=e['reader_call'],operator_sequence=next(v['sequence'] for v in fault.events if v['kind']=='operator' and 'npu_fused_infer_attention_score' in v['schema'])))]),heads={})
+        inner=fault.events[e['reader_sequence']];outer=fault.events[proof['io']['calls'][0]['reader']['operator_sequence']]
+        for name in ('query','key','value','block_table'):outer['inputs'].setdefault(name,inner['inputs'][name])
         report=dict(phase='fault',roles={'attention.full_attention_backend':[e['site']]},
             pages=[fault.page(i,256) for i in range(0,len(fault.events),256)])
         with patch('fault_injection.b3.native_tail_join.backend_review',return_value=proof):
@@ -86,5 +93,13 @@ class NativeTailObserverTests(unittest.TestCase):
             page['sha256']=fingerprint({k:v for k,v in page.items() if k!='sha256'})
         with patch('fault_injection.b3.native_tail_join.backend_review',return_value=proof):
             with self.assertRaisesRegex(ValueError,'READER_PROOF'):review(bad,{})
+
+    def test_runtime_outer_native_mode_records_reader_before_restoration(self):
+        o,_=self.exercise(True,outer_mode=True)
+        entry=next(e for e in o.events if e['kind']=='native41_fault')
+        leases=[o.events[i] for i in entry['lease_sequences']]
+        self.assertEqual(review_lease(leases,entry['reference'],entry['target'][0],entry['reader_sequence'])['leases'],1)
+        outer=next(e for e in o.events if e['kind']=='operator' and 'npu_fused_infer_attention_score' in e['schema'])
+        self.assertLess(leases[-1]['sequence'],outer['sequence'])
 
 if __name__=='__main__':unittest.main()

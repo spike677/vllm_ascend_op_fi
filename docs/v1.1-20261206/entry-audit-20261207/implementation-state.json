@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T23:04:38.241525+00:00",
+  "updated_at": "2026-12-07T23:33:38.316401+00:00",
   "status": "CA62_NATIVE_TAIL_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -1062,6 +1062,44 @@
       "seconds": 803.8498202231713,
       "archive_sha256": "7a497e47e14f38db74f91964e4b975eb3eea168c19d0d56cb22607bddd23246b",
       "review": "ca61-native-input-independent-review.json"
+    },
+    {
+      "window": "ca62-native-tail-w53",
+      "status": "FAULT_OBSERVATION_FAILED_CLEAN_PASSED",
+      "closed": true,
+      "controller_pid": 2538008,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "063abf0a54fdf21956de7f484e72229d5096884f33ccbde61a35b709ba2cf4bb",
+      "bound_contracts": 10,
+      "open_names": 1,
+      "repair_number": 1,
+      "phase": "closed",
+      "fault_active": false,
+      "audit_zero": true,
+      "seconds": 520.655135,
+      "archive_sha256": "0bf5ade4157938ddcf55cfe095843396ba2d545a6bde998924ba8613720eac29",
+      "reason": "NATIVE41_ACTUAL_READER_RETURN: outer observation after Native restoration"
+    },
+    {
+      "window": "ca63-native-tail-w54",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "controller_pid": 2598047,
+      "deadline_seconds": 7200,
+      "isolation_policy": "NEVER_STOP_OTHERS",
+      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+      "bound_contracts": 10,
+      "open_names": 1,
+      "repair_number": 2,
+      "phase": "closed",
+      "fault_active": false,
+      "capture_calls_per_rank": 112,
+      "capture_complete": true,
+      "audit_zero": true,
+      "seconds": 588.422041747719,
+      "archive_sha256": "ecfed3d5ff9516a6889e56659b2bd84e6368e55ae36b7842f008eee831550994",
+      "review": "ca63-native-tail-independent-review.json"
     }
   ],
   "readonly_kit": {
@@ -1092,11 +1130,11 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 60,
+    "a2_fault_and_recovery_passed": 61,
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
-    "last_completed_deployment_bound_contracts": 9,
-    "current_deployment": "ca62-native-tail-w53",
+    "last_completed_deployment_bound_contracts": 10,
+    "current_deployment": null,
     "current_deployment_open_names": 0,
     "qualification_granted": false,
     "current_deployment_bound_contracts": 0
@@ -1118,20 +1156,15 @@
     "eager_fact": "CA23_A2_PASSED",
     "gap_report": "fixed-layer-gap-report.md"
   },
-  "current_window": {
-    "window": "ca62-native-tail-w53",
-    "status": "STARTING",
-    "closed": false,
-    "controller_pid": 2538008,
-    "deadline_seconds": 7200,
-    "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "063abf0a54fdf21956de7f484e72229d5096884f33ccbde61a35b709ba2cf4bb",
-    "bound_contracts": 0,
-    "open_names": 0,
-    "repair_number": 1
-  },
+  "current_window": null,
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
-  "next_candidate": null
+  "next_candidate": null,
+  "remaining_work": [
+    "C11 alias: 6/16 fault outputs equal c22, two repairs exhausted this round",
+    "C21 in_block/cross_block: actual post-write bytes unproven, two repairs exhausted; shared dependent cross_block not run",
+    "row39 unchanged per owner decision",
+    "Yellow .86 ca21 two-window plan awaits owner approval; no execution"
+  ]
 }

@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-07T23:04:38.241525+00:00",
-  "evidence_window": "ca61-native-input-w52",
+  "updated_at": "2026-12-07T23:33:38.316401+00:00",
+  "evidence_window": "ca63-native-tail-w54",
   "window_closed": true,
-  "a2_fault_recovery_passed": 60,
+  "a2_fault_recovery_passed": 61,
   "last_completed_deployment_open_names": 1,
-  "current_window": "ca62-native-tail-w53",
+  "current_window": null,
   "current_open_names": 0,
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
@@ -236,10 +236,10 @@
         },
         {
           "contract_id": "C31",
-          "status": "UNKNOWN",
+          "status": "A2_FAULT_RECOVERY_PASSED_CA63",
           "input": "真实新 decode V、owned slot、尾32列/head、FIA 路由",
           "consumer": "C18 真实 paged FIA(value_cache) 完成",
-          "gap": "C27 恢复 writer 后的新 V，非 C20 的旧槽快照"
+          "gap": "第41行实际新decode V尾32列/head、Native写入、真实FIA读取、新V精确恢复已证明。16组三阶段同c22逐位一致。PA、多token decode及其他布局仍未知。"
         },
         {
           "contract_id": "C34",
@@ -249,7 +249,7 @@
           "gap": "已验证范围见各组实际目标，不能推及未观测分支"
         }
       ],
-      "historically_proven_contracts": 6
+      "historically_proven_contracts": 7
     },
     "control": {
       "total": 6,

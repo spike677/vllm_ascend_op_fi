@@ -68,6 +68,8 @@ def review(root):
             assert rows==original['stages'][stage],'C22_DIFFER:'+name+':'+stage
             for row in rows:checked_hashes(row['hashes'])
         counts=[]
+        from experiments.v11_20261206.contract_c_native_tail_cases import check_counts
+        check_counts(receipts['query'],fault)
         query=receipts['query']['ranks'];assert sorted(r['rank'] for r in query)==[0,1]
         for row in query:
             assert row['ok'] and not row['value']['failure'];targets=row['value']['targets'];assert targets

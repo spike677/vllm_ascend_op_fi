@@ -1,10 +1,33 @@
 """Observe original KVTail and Native leases against actual writer/reader frames."""
-from torch.utils._python_dispatch import _disable_current_modes
+from torch.utils._python_dispatch import _disable_current_modes,TorchDispatchMode
 from .foundation_binding import require
 from .native import KVTail,factory
 from .native_lease_observer import NativeLeaseCalls
 from .native_tail_fragment import region
 from .native_region_probe import digest,private_roundtrip
+
+
+class ActualTailReader(TorchDispatchMode):
+    """Observe once inside the original KVTail call, before its restoration."""
+    def __init__(self,o,entry,impl,schema):super().__init__();self.o,self.entry,self.impl,self.schema=o,entry,impl,schema
+    def __torch_dispatch__(self,func,types,args=(),kwargs=None):
+        kwargs=kwargs or {}
+        if str(func._schema)!=self.schema:return func(*args,**kwargs)
+        before=None;inputs=None
+        try:
+            with _disable_current_modes():
+                value,_=region(self.impl.value_cache,self.entry['reference']['slot'],self.entry['mapping'])
+                before=digest(value)
+                values={f.name:v for f,v in zip(func._schema.arguments,args)};values.update(kwargs)
+                inputs={n:self.o.values(values.get(n)) for n in ('query','key','value','block_table')}
+        except Exception as error:self.o.capture_error('NATIVE41_READER:'+str(error))
+        result=func(*args,**kwargs)
+        try:
+            self.o.append(dict(kind='native41_reader',frame=self.o.local.frame,site=self.entry['site'],
+                reader_call=self.entry['reader_call'],schema=self.schema,inputs=inputs,
+                written_sha256=before,outputs=self.o.values(result)))
+        except Exception as error:self.o.capture_error('NATIVE41_READER:'+str(error))
+        return result
 
 
 class TailCalls:
@@ -45,10 +68,12 @@ class TailCalls:
                 with _disable_current_modes():
                     require(bool(source['valid'].item()),'NATIVE41_PRODUCT_WRITER_PROOF')
                     value,proof=region(mode.impl.value_cache,source['slot'],b['mapping'])
-                self.pending[id(frame)]=dict(start=len(o.events),reader_call=b['call'],reference=proof,target=o.values(value))
+                entry=dict(start=len(o.events),site=mode.site,reader_call=b['call'],mapping=b['mapping'],reference=proof,target=o.values(value))
+                entry['reader_mode']=ActualTailReader(o,entry,mode.impl,str(func._schema))
+                entry['reader_mode'].__enter__();self.pending[id(frame)]=entry
             elif id(frame) in self.pending:
-                entry=self.pending.pop(id(frame));events=o.events[entry['start']:]
-                ops=[e for e in events if e['kind']=='operator' and e['schema']==str(func._schema)]
+                entry=self.pending.pop(id(frame));entry['reader_mode'].__exit__(None,None,None);events=o.events[entry['start']:]
+                ops=[e for e in events if e['kind']=='native41_reader' and e['schema']==str(func._schema) and e['reader_call']==entry['reader_call']]
                 leases=[e for e in events if e['kind']=='native_lease']
                 require(len(ops)==1 and leases and not self.leases.leases and arg is v['result'],'NATIVE41_ACTUAL_READER_RETURN')
                 require(digest(v['saved'])==digest(v['region'])==entry['reference']['original_sha256'],'NATIVE41_RESTORED_NEW_V')
@@ -57,9 +82,12 @@ class TailCalls:
                     reader_sequence=ops[0]['sequence'],lease_sequences=[e['sequence'] for e in leases],
                     restored_sha256=digest(v['region'])))
         except Exception as error:
-            self.pending.pop(id(frame),None);o.capture_error('NATIVE41:'+str(error))
+            pending=self.pending.pop(id(frame),None)
+            if pending is not None:pending['reader_mode'].__exit__(None,None,None)
+            o.capture_error('NATIVE41:'+str(error))
 
     def close(self):
         self.leases.close_frame()
         if self.pending:self.o.capture_error('NATIVE41_INCOMPLETE_FRAME')
+        for pending in reversed(list(self.pending.values())):pending['reader_mode'].__exit__(None,None,None)
         self.pending.clear()

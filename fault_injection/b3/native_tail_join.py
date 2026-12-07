@@ -47,7 +47,11 @@ def review(report,release):
             and ref['heads']==m['local_heads'] and ref['head_size']==m['head_width'],'NATIVE41_SLOT_HEAD_JOIN')
         require(ref['original_sha256']==call['writer']['written_sha256'][1],'NATIVE41_FRESH_WRITER_BYTES')
         if fault:
-            require(row['reader_sequence']==call['reader']['operator_sequence'],'NATIVE41_REAL_FIA')
+            inner=events[row['reader_sequence']];outer=events[call['reader']['operator_sequence']]
+            require(inner['kind']=='native41_reader' and inner['reader_call']==call['reader']['call']
+                and inner['schema']==outer['schema'] and inner['outputs']==outer['outputs']
+                and all(inner['inputs'][n]==outer['inputs'].get(n,[]) for n in ('query','key','value','block_table'))
+                and inner['written_sha256']==ref['expected_sha256'],'NATIVE41_REAL_FIA')
             leases=[events[i] for i in row['lease_sequences']]
             require(all(e['frame']==row['frame'] for e in leases),'NATIVE41_LEASE_FRAME')
             proof=review_lease(leases,ref,row['target'][0],row['reader_sequence'])

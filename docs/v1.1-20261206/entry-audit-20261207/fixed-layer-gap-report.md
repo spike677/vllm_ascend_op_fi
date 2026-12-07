@@ -1,6 +1,8 @@
 # 固定层契约缺口与拦截能力
 
-A2故障与恢复累计60/65；当前ca62尚未绑定，开放0/65。更新时间：2026-12-07T23:04:38.241525+00:00。历史证据不授予新部署绑定。eager为已观察事实，非eager为unknown（需要 eager）。
+A2故障与恢复累计61/65；当前无运行中的验证部署，可开启0/65。最后窗口ca63绑定10/38、开放1/65，已关闭。历史证据不授予新部署绑定。eager为已观察事实，非eager为unknown（需要 eager）。
+
+完整入口、函数来源和失效条件见[契约定义](entry-contract-catalog.md)；实际schema、函数SHA和消费原件见[逐项证据索引](a2-65-progress.json)。下表的A2状态只适用于各项实际观测分支。
 
 ## module
 
@@ -46,7 +48,7 @@ A2故障与恢复累计60/65；当前ca62尚未绑定，开放0/65。更新时�
 |C27|C26 lease、实际 reader 完成 event、版本/代际|原 storage 的后继合法业务读取|A2_FAULT_RECOVERY_PASSED_CA57|第26行实际整块Native写入、真实norm消费、逐字节恢复及双rank零审计通过；其他Native路径需单独关联|
 |C28|同层 norm/residual 源、实际 DQ 浮点输入、BF16 连续且独立|真实 DQ 完成后恢复，后续 QMM 消费 q/scale|A2_FAULT_RECOVERY_PASSED_CA61|同层norm源、实际输入Native整块租约、DQ读取/恢复后QMM消费q和scale已证明；不授予C02/GDN输出消费。16组三阶段与c22逐位一致，双rank审计零。|
 |C30|同层 FIA [T,3072]、连续 BF16 residual [T,5120]、T≤3276|真实 add-rms-norm residual 参数读取，返回不得 alias 该旧区域|A2_FAULT_RECOVERY_PASSED_CA57|第26行实际整块Native写入、真实norm消费、逐字节恢复及双rank零审计通过；其他Native路径需单独关联|
-|C31|真实新 decode V、owned slot、尾32列/head、FIA 路由|C18 真实 paged FIA(value_cache) 完成|UNKNOWN|C27 恢复 writer 后的新 V，非 C20 的旧槽快照|
+|C31|真实新 decode V、owned slot、尾32列/head、FIA 路由|C18 真实 paged FIA(value_cache) 完成|A2_FAULT_RECOVERY_PASSED_CA63|第41行实际新decode V尾32列/head、Native写入、真实FIA读取、新V精确恢复已证明。16组三阶段同c22逐位一致。PA、多token decode及其他布局仍未知。|
 |C34|Tensor 物理 allocation、原始字节、ACL ABI、完成同步|恢复后的原投影算子和恢复请求|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 
 ## control
