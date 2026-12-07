@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-07T21:04:17.348024+00:00",
+  "updated_at": "2026-12-07T21:15:41.867519+00:00",
   "evidence_window": "ca50-kv-w41",
   "window_closed": true,
   "a2_fault_recovery_passed": 53,
-  "last_completed_deployment_open_names": 10,
-  "current_window": "ca53-misdirect-in-w44",
+  "last_completed_deployment_open_names": 12,
+  "current_window": "ca54-pre-rope-w45",
   "current_open_names": 0,
   "yellow86": "RAW_PENDING_NO_BINDINGS_CLAIMED",
   "by_fixed_layer": {
@@ -49,10 +49,10 @@
         },
         {
           "contract_id": "C21",
-          "status": "UNKNOWN",
+          "status": "BLOCKED_POSTWRITE_BYTES_PROOF",
           "input": "C16 真实 post-write K/V、同主源/目的槽、原字节",
           "consumer": "C18/C19 必须读到错槽结果",
-          "gap": "恢复 post-write 正确值；合法后写优先；C20 清页"
+          "gap": "只读绑定通过；真实故障写后字节证明拒绝，已标准恢复/审计归零。两轮修复后本轮停止，原因尚未证明。"
         },
         {
           "contract_id": "C24",

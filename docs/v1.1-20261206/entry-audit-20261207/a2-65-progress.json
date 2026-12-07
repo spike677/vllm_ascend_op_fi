@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-07T21:04:17.348024+00:00",
+  "updated_at": "2026-12-07T21:15:41.867519+00:00",
   "cumulative_fault_recovery": 53,
   "total_public_names": 65,
-  "current_window": "ca53-misdirect-in-w44",
+  "current_window": "ca54-pre-rope-w45",
   "current_open_names": 0,
-  "last_completed_deployment_open_names": 10,
+  "last_completed_deployment_open_names": 12,
   "rows": [
     {
       "public_name": "quant.batch_scale_crowding",
@@ -1509,9 +1509,10 @@
         "C37",
         "C38"
       ],
-      "status": "PENDING",
+      "status": "BLOCKED_C21_POSTWRITE_BYTE_PROOF",
       "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven"
+      "reason": "Two repair attempts used; in_block real fault byte proof rejected, clean/audit passed; cross_block shares unproven C21 evidence path; no new pass claimed",
+      "evidence": "ca53-misdirect-failure-review.json"
     },
     {
       "public_name": "kv.misdirect.in_block",
@@ -1530,9 +1531,10 @@
         "C37",
         "C38"
       ],
-      "status": "PENDING",
+      "status": "BLOCKED_C21_POSTWRITE_BYTE_PROOF",
       "qualification_granted": false,
-      "reason": "Required live contracts and actual fault/recovery remain unproven"
+      "reason": "Two repair attempts used; in_block real fault byte proof rejected, clean/audit passed; cross_block shares unproven C21 evidence path; no new pass claimed",
+      "evidence": "ca53-misdirect-failure-review.json"
     },
     {
       "public_name": "kv.tail_corruption",

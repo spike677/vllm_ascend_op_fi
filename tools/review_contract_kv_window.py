@@ -7,7 +7,7 @@ from tools.review_contract_alias_window import raw_case
 from tools.review_contract_kv_survey import reconstruct
 
 
-def capture(root,label,internal_name=None,*,misdirect=False):
+def capture(root,label,internal_name=None,*,misdirect=False,pre_rope=False):
     from fault_injection.b3.kv_backend_binding import review
     from fault_injection.b3.kv_head_contract import all_rank_heads
     reports=reconstruct(root,label+'-kv_backend-summary.json',label+'-kv_backend-page-')
@@ -20,16 +20,23 @@ def capture(root,label,internal_name=None,*,misdirect=False):
     if misdirect:
         from fault_injection.b3.kv_misdirect_join import review as misdirect_review
         extra['misdirect_proofs']=[misdirect_review(r,p['io'])['sha256'] for r,p in zip(reports,proofs)]
+    if pre_rope:
+        from fault_injection.b3.pre_rope_join import review as pre_review
+        extra['pre_rope_proofs']=[pre_review(r,p['io'])['sha256'] for r,p in zip(reports,proofs)]
     return dict(extra,heads={s:h['owners'] for s,h in heads.items()},ranks=[dict(rank=r['rank'],calls=len(p['io']['calls']),
         cache_readers=sum(c['reader'].get('actual_cache_reader') is True for c in p['io']['calls']),
         report_sha256=r['sha256'],proof_sha256=p['sha256'],counts=r['counts']) for r,p in zip(reports,proofs)])
 
 
-def review(root,*,misdirect=False):
+def review(root,*,misdirect=False,pre_rope=False):
+    assert not (misdirect and pre_rope)
     from experiments.v11_20261206.contract_c_kv_cases import NAMES,check_counts
     allowed=set(NAMES);bound_count=8
     if misdirect:
         from experiments.v11_20261206.contract_c_misdirect_cases import NAMES,check_counts
+        allowed|=set(NAMES);bound_count=9
+    if pre_rope:
+        from experiments.v11_20261206.contract_c_pre_rope_cases import NAMES,check_counts
         allowed|=set(NAMES);bound_count=9
     from experiments.v11_20261206.contract_b_quant_cases import flatten_output
     from fault_injection.b3.entry_contract_catalog import REGISTRY
@@ -48,7 +55,7 @@ def review(root,*,misdirect=False):
     for row in catalogue['ranks']:
         assert row['ok'];shared=row['value']['shared_contracts'];assert shared['bound_contracts']==bound_count
         assert {n for n,v in shared['public_names'].items() if v['allowed']}==allowed
-    proof={'baseline':capture(root,'kv-baseline',misdirect=misdirect)};results={}
+    proof={'baseline':capture(root,'kv-baseline',misdirect=misdirect,pre_rope=pre_rope)};results={}
     for name in tested:
         folder=root/'items'/name.replace('.','_');original=originals[name];receipts={}
         assert len(original['requests'])==16
@@ -68,7 +75,7 @@ def review(root,*,misdirect=False):
         for row in baseline+fault+restored:checked_hashes(row['hashes'])
         check_counts(receipts['query'],fault);audit(read(folder/'audit.json'))
         internal=next(n for n,r in REGISTRY['recipes'].items() if r['public_name']==name)
-        proof[name]=capture(root,name.replace('.','_')+'-fault',internal,misdirect=misdirect)
+        proof[name]=capture(root,name.replace('.','_')+'-fault',internal,misdirect=misdirect,pre_rope=pre_rope)
         effect=any(a!=b for a,b in zip(baseline,fault));matches=fault==original['stages']['fault']
         restored_regions=[]
         for row in receipts['clean']['ranks']:
@@ -105,6 +112,8 @@ def review(root,*,misdirect=False):
 if __name__=='__main__':
     misdirect='--misdirect' in sys.argv
     if misdirect:sys.argv.remove('--misdirect')
+    pre_rope='--pre-rope' in sys.argv
+    if pre_rope:sys.argv.remove('--pre-rope')
     root,output,source,manifest,baseline=(pathlib.Path(x).resolve() for x in sys.argv[1:])
     assert sha(manifest)==read(root/'state.json')['source_manifest_sha256']
     for name,digest in read(manifest).items():assert sha(source/name)==digest,name
@@ -113,5 +122,5 @@ if __name__=='__main__':
     import fault_injection,dcatpfi_tools,experiments
     fault_injection.__path__=[str(source/'fault_injection'),str(baseline)+'/fault_injection']
     dcatpfi_tools.__path__=[str(source/'dcatpfi_tools')];experiments.__path__=[str(source/'experiments')]
-    result=review(root,misdirect=misdirect);output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    result=review(root,misdirect=misdirect,pre_rope=pre_rope);output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print(json.dumps({k:v for k,v in result.items() if k not in ('results','capture_proofs')}))

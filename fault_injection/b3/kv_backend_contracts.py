@@ -19,8 +19,9 @@ SCATTER='npu::npu_scatter_pa_kv_cache(Tensor key, Tensor value, Tensor(a!) key_c
 class KVBackendContracts(AttentionContracts):
     target_name=NAME
 
-    def begin(self,phase,*,misdirect=False):
+    def begin(self,phase,*,misdirect=False,pre_rope=False):
         r=self.runtime
+        require(not (misdirect and pre_rope),'KV_CAPTURE_SINGLE_EXTRA_CONTRACT')
         require(phase in ('baseline','fault','restored') and (r.owner is not None)==(phase=='fault'),'KV_CAPTURE_OWNER_PHASE')
         require(phase!='fault' or r.recipe['kind']=='kv','KV_CAPTURE_RECIPE_REQUIRED')
         self.target_name=r.recipe['name'] if phase=='fault' else NAME
@@ -76,15 +77,32 @@ class KVBackendContracts(AttentionContracts):
             if parent is not None:self.refs.append((parent,'qkv_proj',projection,None))
         o=KVBackendObserver(r.model,r.runner,rank=r.rank,max_events=100000,max_bytes=128*1024*1024)
         self.misdirect_refs=[];self.misdirect_sources=[]
+        self.pre_rope_refs=[];self.pre_rope_sources=[];self.pre_rope_parents={};self.pre_rope_layouts={};self.pre_rope_caches={}
         if misdirect:
             require(phase!='fault' or r.recipe['handler']=='misdirect','KV_MISDIRECT_CAPTURE_RECIPE')
             from .kv_misdirect_sources import collect as misdirect_collect
             self.misdirect_refs,self.misdirect_sources=misdirect_collect()
-        o.configure(r,methods,(SCATTER,FIA),misdirect_baseline=misdirect and phase=='baseline');self.observer=o
+        if pre_rope:
+            require(phase!='fault' or r.recipe.get('scale_source')=='pre','PRE_ROPE_CAPTURE_RECIPE')
+            self.pre_rope_parents={site:r.modules[site.rsplit('.',1)[0]] for site in self.layouts}
+            from .pre_rope_sources import collect as pre_collect
+            self.pre_rope_refs,self.pre_rope_sources,self.pre_rope_layouts,self.pre_rope_caches=pre_collect(r,self.pre_rope_parents)
+        try:o.configure(r,methods,(SCATTER,FIA),misdirect_baseline=misdirect and phase=='baseline',
+            pre_rope_parents=self.pre_rope_parents if pre_rope else None)
+        except BaseException:o.remove();raise
+        self.observer=o
         return dict(rank=r.rank,phase=phase,sites=len(self.layouts),capture_id=o.capture_id,binding_granted=False)
 
     def check_current(self, *, bound=True):
         super().check_current(bound=bound)
+        if not bound and self.pre_rope_refs:
+            from .pre_rope_sources import collect as pre_collect,check_objects
+            refs,sources,_,_=pre_collect(self.runtime,self.pre_rope_parents)
+            require(sources==self.pre_rope_sources and len(refs)==len(self.pre_rope_refs)
+                and all(a is x and n==m and f is g and s is t
+                    for (a,n,f,s),(x,m,g,t) in zip(refs,self.pre_rope_refs)),
+                'PRE_ROPE_CAPTURE_SOURCE_CHANGED')
+            check_objects(self.pre_rope_parents,self.pre_rope_layouts,self.pre_rope_caches)
         if not bound and self.misdirect_refs:
             from .kv_misdirect_sources import collect as misdirect_collect
             refs,sources=misdirect_collect()
@@ -113,6 +131,7 @@ class KVBackendContracts(AttentionContracts):
         result=super().stop()
         result.update(schema='dcat.kv-backend-survey.v1',head_sources=self.head_sources,block_table_sources=self.table_sources,route_sources=self.route_sources,
             misdirect_sources=self.misdirect_sources,
+            pre_rope_sources=self.pre_rope_sources,pre_rope_layouts=self.pre_rope_layouts,
             engine_id=self.runtime.kv_release_monitor.engine_id,engine_sources=self.runtime.kv_release_monitor.sources,
             binding_granted=False)
         result['sha256']=fingerprint({k:v for k,v in result.items() if k!='sha256'})

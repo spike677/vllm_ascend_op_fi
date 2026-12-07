@@ -34,6 +34,27 @@ class V11ContractExtension(B3Extension):
                 p=getattr(runtime,name,None)
                 if p is not None and p.observer is not None:
                     return dict(ok=False,rank=runtime.rank,code=name.upper()+'_OBSERVER_ACTIVE',type='ValueError',audit=runtime.audit())
+        if action in ('pre_rope_contract_start','pre_rope_contract_bind','pre_rope_contract_review'):
+            runtime=self._b3_runtime()
+            try:
+                p=runtime.kv_backend_contracts
+                if action=='pre_rope_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('PRE_ROPE_PHASE_ONLY')
+                    value=p.begin(payload['phase'],pre_rope=True)
+                else:
+                    if payload not in (None,{}):raise ValueError('PRE_ROPE_NO_EXTERNAL_PROOFS')
+                    if action=='pre_rope_contract_bind':
+                        from fault_injection.b3.pre_rope_binding import bind
+                        value=bind(runtime)
+                    else:
+                        from fault_injection.b3.kv_backend_binding import review as backend_review
+                        from fault_injection.b3.pre_rope_join import review
+                        io=backend_review(p.last_report,runtime.kv_release_contracts.last_report)['io']
+                        proof=review(p.last_report,io)
+                        value=dict(status='OBSERVED',sha256=proof['sha256'],binding_granted=False)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('kv_misdirect_contract_start','kv_misdirect_contract_bind','kv_misdirect_contract_review'):
             runtime=self._b3_runtime()
             try:

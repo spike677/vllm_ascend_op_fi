@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T21:04:17.348024+00:00",
-  "status": "CA53_MISDIRECT_IN_RUNNING",
+  "updated_at": "2026-12-07T21:15:41.867519+00:00",
+  "status": "CA54_PRE_ROPE_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -923,6 +923,15 @@
       "seconds": 414.7182077569887,
       "fault_activated": false,
       "all_rank_audit_zero": true
+    },
+    {
+      "name": "ca53-misdirect-in-w44",
+      "status": "BLOCKED_POSTWRITE_BYTES_PROOF",
+      "closed": true,
+      "review": "ca53-misdirect-failure-review.json",
+      "seconds": 520.8400961789303,
+      "standard_clean": "PASSED",
+      "all_rank_audit_zero": true
     }
   ],
   "readonly_kit": {
@@ -955,9 +964,9 @@
   "reporting_counts": {
     "a2_fault_and_recovery_passed": 53,
     "total_public_names": 65,
-    "last_completed_deployment_open_names": 10,
-    "last_completed_deployment_bound_contracts": 8,
-    "current_deployment": "ca53-misdirect-in-w44",
+    "last_completed_deployment_open_names": 12,
+    "last_completed_deployment_bound_contracts": 9,
+    "current_deployment": "ca54-pre-rope-w45",
     "current_deployment_open_names": 0,
     "qualification_granted": false,
     "current_deployment_bound_contracts": 0
@@ -980,21 +989,21 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca53-misdirect-in-w44",
+    "window": "ca54-pre-rope-w45",
     "status": "STARTING",
     "closed": false,
-    "controller_pid": 2126279,
+    "controller_pid": 2167023,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "e3677e21160d94a7a8359dc5a66fb077a68cc1f63e512bc855a44ecaeb560006"
+    "source_manifest_sha256": "ce73d015125a310612a9bf5ff265197fecef2c79598b58e0ccfbafab208fdc83"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
   "next_candidate": {
-    "candidate": "ca53",
-    "status": "A2_IN_BLOCK_RUNNING",
-    "cpu_tests": 602,
-    "no_device_passed": 602
+    "candidate": "ca54",
+    "status": "A2_WINDOW_STARTED",
+    "source_manifest_sha256": "ce73d015125a310612a9bf5ff265197fecef2c79598b58e0ccfbafab208fdc83",
+    "plan": "ca54-pre-rope-execution-plan.md"
   }
 }

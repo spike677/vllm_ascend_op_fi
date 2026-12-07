@@ -97,6 +97,7 @@ class BackendCalls:
         if kind=='writer' and o.misdirect_baseline:
             from .kv_misdirect_observer import baseline_start
             self.pending[id(frame)]['misdirect_baseline']=baseline_start(mapping,(key_cache,value_cache))
+        if kind=='writer' and o.pre_rope is not None:o.pre_rope.writer_start(site,values['key'],call)
         self.order.append(id(frame));o.active_boundaries.append(call)
         o.append(dict(kind='kv_backend_begin',frame=o.local.frame,call=call,site=site,boundary=kind,
             rows=request_rows(o.runner),
@@ -135,6 +136,7 @@ class BackendCalls:
             entry['context'].close();self.pending.pop(id(frame));self.order.pop();o.active_boundaries.pop()
 
     def profile(self,frame,event,arg):
+        if self.o.pre_rope is not None:self.o.pre_rope.profile(frame,event,arg)
         if self.o.misdirect is not None:self.o.misdirect.profile(frame,event,arg)
         entries=self.codes.get(frame.f_code)
         if entries is None or event not in ('call','return'):return
@@ -157,13 +159,19 @@ class BackendCalls:
                 self.o.capture_error('KV_MISDIRECT_INCOMPLETE');self.o.misdirect.pending.clear()
             for key in reversed(self.order):self.pending[key]['context'].close()
             self.pending.clear();self.order.clear();self.o.active_boundaries.clear()
+            if self.o.pre_rope is not None:self.o.pre_rope.close_frame()
 
 
 class KVBackendObserver(ReadonlyObserver):
-    def configure(self,runtime,methods,schemas,*,misdirect_baseline=False):
+    def configure(self,runtime,methods,schemas,*,misdirect_baseline=False,pre_rope_parents=None):
         self.schemas=frozenset(schemas);self.option_stack=[];self.active_boundaries=[]
         self.misdirect_baseline=misdirect_baseline
         self.misdirect=None
+        self.pre_rope=None
+        if pre_rope_parents is not None:
+            from .pre_rope_observer import PreRopeCalls
+            self.pre_rope=PreRopeCalls(self,runtime,pre_rope_parents,baseline=getattr(runtime,'owner',None) is None)
+            self.pre_rope.install_baseline_parents()
         if getattr(runtime,'owner',None) is not None and (getattr(runtime,'recipe',None) or {}).get('handler')=='misdirect':
             from .kv_misdirect_observer import MisdirectCalls
             self.misdirect=MisdirectCalls(self,runtime)
