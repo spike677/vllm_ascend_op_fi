@@ -1,0 +1,63 @@
+"""Join actual TP entry, private operand and completed distributed collective."""
+from .contract_dataflow import capture_events, tensor_key
+from .foundation_binding import require
+from .environment import fingerprint
+
+SCHEMA = 'vllm::all_reduce(Tensor tensor, str group_name) -> Tensor'
+
+
+def one(values):
+    require(len(values) == 1, 'COLLECTIVE_SINGLE_TENSOR')
+    tensor_key(values[0]); return values[0]
+
+
+def same(a, b):
+    return all(a[k] == b[k] for k in ('storage_id', 'shape', 'stride', 'offset', 'dtype', 'device'))
+
+
+def review_pages(pages, fault=False):
+    events = capture_events(pages); opened = None; calls = []
+    frames = {e['frame']: e for e in events if e['kind'] == 'frame_begin'}
+    for end in events:
+        if end['kind'] == 'collective_begin':
+            require(opened is None, 'COLLECTIVE_OVERLAP'); opened = end
+        elif end['kind'] == 'collective_end':
+            begin = opened; opened = None
+            require(begin is not None and begin['frame'] == end['frame'] and begin['call'] == end['call'], 'COLLECTIVE_CALL_JOIN')
+            frame = frames[begin['frame']]; rows = begin['rows']; ids = rows['request_ids']
+            require(frame['boundary'] == 'execute_model' and rows['status'] == 'OBSERVED' and ids
+                and rows['request_to_row'] == {rid:i for i,rid in enumerate(ids)}
+                and len(frame['scheduler_notices']) == 1 and set(frame['scheduler_notices'][0]) == set(ids), 'COLLECTIVE_REQUEST_FRAME')
+            require(begin['fault'] is fault and len(begin['members']) > 1
+                and len(set(begin['members'])) == len(begin['members']), 'COLLECTIVE_GROUP_REQUIRED')
+            part = events[begin['sequence']+1:end['sequence']]
+            boundaries = [x for x in part if x['kind'].startswith('collective_boundary_')]
+            expected = [(m,'begin') for m in ('entry','original','communicator','distributed')]
+            expected += [(m,'end') for m in ('distributed','communicator','original','entry')]
+            require([(x['method'],x['kind'].rsplit('_',1)[-1]) for x in boundaries] == expected, 'COLLECTIVE_REAL_CHAIN_INCOMPLETE')
+            for i in range(4):
+                require(boundaries[i]['boundary'] == boundaries[7-i]['boundary']
+                    and boundaries[i]['call'] == boundaries[7-i]['call'] == begin['call'], 'COLLECTIVE_BOUNDARY_JOIN')
+            original, communicator, distributed = boundaries[1:4]
+            operand = one(original['inputs']); caller = one(begin['inputs'])
+            require(original['reference_sha256'] == original['operand_sha256'], 'COLLECTIVE_REFERENCE_UNPROVEN')
+            require(same(operand, one(communicator['inputs'])) and same(operand, one(distributed['inputs']))
+                and distributed['reduce_op'] == 'SUM' and distributed['async_op'] is False, 'COLLECTIVE_CONSUMER_UNPROVEN')
+            require(original['private_operand'] is fault, 'COLLECTIVE_PRIVATE_OPERAND_REQUIRED')
+            require((operand['storage_id'] != caller['storage_id']) if fault else same(operand,caller), 'COLLECTIVE_CALLER_ALIAS')
+            if fault:
+                require(end['caller_unchanged'] and begin['before_sha256'] == end['after_sha256'], 'COLLECTIVE_CALLER_NOT_RESTORED')
+            output = one(end['outputs'])
+            require(output['shape'] == caller['shape'] and output['dtype'] == caller['dtype'], 'COLLECTIVE_OUTPUT_LAYOUT')
+            for x in boundaries[5:]:
+                require(same(one(x['outputs']), output), 'COLLECTIVE_OUTPUT_CHAIN')
+            ops = [x for x in part if x['kind'] == 'operator' and x['schema'] == SCHEMA]
+            require(len(ops) == int(begin['custom_op']), 'COLLECTIVE_CUSTOM_OP_PATH')
+            if ops:
+                require(same(one(ops[0]['inputs']['tensor']), operand) and same(one(ops[0]['outputs']),output), 'COLLECTIVE_CUSTOM_OP_OPERAND')
+                require(ops[0].get('actual_options_complete') is True
+                    and ops[0]['actual_options'] == {'group_name':begin['group_name']}, 'COLLECTIVE_GROUP_NAME_OPTIONS')
+            calls.append(dict(frame=begin['frame'],requests=ids,members=begin['members'],group_name=begin['group_name'],
+                shape=caller['shape'],custom_op=begin['custom_op'],caller_unchanged=end['caller_unchanged']))
+    require(opened is None and calls, 'COLLECTIVE_NO_COMPLETE_CALLS')
+    return dict(calls=calls,sha256=fingerprint(calls),frame_sha256=fingerprint(calls),qualification_granted=False)

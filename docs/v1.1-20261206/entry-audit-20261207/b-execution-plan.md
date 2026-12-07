@@ -11,11 +11,11 @@
 |C01/C02|ca18双rank 13/13独立复审通过|第3、7、18、23、30行及7项通用激活，完整fault/off logits与c22逐位比较|
 |C04–C07|ca19 8/8独立复审通过；C06当前分支未走到|量化入口、真实DQ/QMM、Prepared链和恢复|
 |C32–C35|ca21 8/8独立复核通过|真实权重/词表分片、消费及字节恢复；C33按实际N-rank分片|
-|C08/C09|ca22 CPU/无设备454项通过，A2窗口已启动|LM-head和采样数值消费|
-|C10|待前组通过|真实视觉Conv3d参数与消费，视觉实例故障与恢复|
-|C13–C15|待前组通过|融合QKV RoPE、MLA预处理内Q/K rotary及pre-RoPE参考重算；按实际分支取证|
-|C22|待前组通过|随机采样真实division消费，独立q与业务RNG不变|
-|C24|待前组通过|实际TP通信组，N-rank CPU、A2 TP2消费和恢复|
+|C08/C09|ca23四项独立复核通过|LM-head和采样数值消费|
+|C10|ca25视觉五项独立复核通过|真实视觉Conv3d参数与消费，视觉实例故障与恢复|
+|C13–C15|ca28 C13两项通过；C14/15仍unknown|融合QKV RoPE、MLA预处理内Q/K rotary及pre-RoPE参考重算；按实际分支取证|
+|C22|ca31现场绑定通过，故障回归进行中|随机采样真实division消费，独立q与业务RNG不变|
+|C24|ca32无设备495项与启动预检通过，待采样组完成后上卡|实际TP通信组，N-rank CPU、A2 TP2消费和恢复|
 |C03|按实际数据流决定|不透明GDN仅在实际依赖时处理|
 
 实机已观察到绑定6/38、可开启13/65（13 available_unvalidated，52 unknown），ca18的13项故障回归和独立复审均已通过。live绑定仅属于其进程，关闭窗口后新进程必须重新建立；不把实现或CPU通过写成实机通过。每组更新implementation-state.json及本表，先回报第一组。失败保留原件和最初原因，标准clean及审计证明完整后才能继续；共享恢复问题停止窗口。TP4/8只做CPU，不声明NPU验证。故障数学、配方参数、第39行和Native20/26/41不改。
@@ -35,3 +35,5 @@ ca17：SwiGLU 的16条基线/故障/恢复原件独立复核通过（ca17-swiglu
 2026-12-07：ca21权重8项独立复核通过，1742.61秒，累计A2实测故障加恢复29/65。ca21窗口内可开启29/65、绑定13/38，关闭后不迁移live绑定。ca22-logits-w17已启动，当前部署数量以新进程绑定回执为准。独立工具修正非词表归属rank无probe字段的读取：必须核对实际全组词表分片与空local_rows，未改产品或原件。原件包SHA 2a50232732b56886e8a77af7a041eaebe3eb393ca6d5426ee8b8628725eb5746。
 
 ca22-logits-w17：LM-head完成16组，logits.random在M2_COUNT_FRAME_JOIN_UNPROVEN拒绝，双rank实际4/4/0，自动clean和新恢复完整logits通过，窗口关闭。原因是execute结束封口先于sample消费，详见ca22-logits-failure-review.json。ca23只补采样帧证据与已批准eager事实门禁；无设备459/459，ca23-logits-w18重跑4项。视觉接线暂存，不进入ca23。
+
+2026-12-08：RoPE独立复核通过，累计故障恢复40/65；ca31当前部署允许41/65、绑定18/38，采样故障回归尚未结束。C24准备见collective-contract-preparation.md。
