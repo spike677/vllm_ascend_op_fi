@@ -1,0 +1,120 @@
+{
+  "checked_at": "2026-12-07T02:44:25.382567+00:00",
+  "status": "PRECHECK_COMPLETE_UPGRADE_NOT_READY",
+  "upgrade_executed": false,
+  "separate_from_2125": true,
+  "hardware": {
+    "model": "Ascend910B4",
+    "count": 1,
+    "npu_id": 5,
+    "hbm_mib": 32768,
+    "health": "OK"
+  },
+  "versions": {
+    "driver": "25.5.2",
+    "firmware": "7.8.0.7.220",
+    "host_cann": "9.0.0",
+    "os": "openEuler 22.03 LTS",
+    "kernel": "5.10.0-60.18.0.50.oe2203.aarch64",
+    "docker": "18.09.0",
+    "ascend_docker_runtime": "5.0.0"
+  },
+  "occupancy": {
+    "container": "gyl_test",
+    "engine_pid": 2837397,
+    "engine_hbm_mib": 27602,
+    "total_hbm_used_mib": 30556,
+    "other_device_container": "Qwen2.5-VL-7B-Instruct",
+    "other_restart_policy": "always",
+    "another_interactive_login_observed": true
+  },
+  "disk_available_bytes": {
+    "root_and_AIdata": 403275673600,
+    "docker_var": 157241757696,
+    "home": 12796616704
+  },
+  "rollback_files": [
+    {
+      "path": "/root/Ascend-hdk-910b-npu-driver_25.5.2_linux-aarch64.run",
+      "sha256": "96863152f7aa416246119690c5f9f290e573b3e4e864e5d0e78e47a060db0bfd"
+    },
+    {
+      "path": "/root/Ascend-hdk-910b-npu-firmware_7.8.0.7.220.run",
+      "sha256": "a3d20d5c42a1f382dcc52fc68016cffd3b7e88e2bcf6d80f6be28ba1a48bde82"
+    }
+  ],
+  "rollback_status": "LOCAL_PACKAGES_HASHED_DOWNGRADE_PROCEDURE_AND_OOB_ACCESS_UNPROVEN",
+  "bmc": {
+    "local_ipmi_query": "PASSED",
+    "remote_console_access": "UNVERIFIED"
+  },
+  "image": {
+    "tag": "quay.io/ascend/vllm-ascend:v0.30.0",
+    "index_digest_computed": "sha256:28351d337b7f9367073344240fa4e28d99794d549d577eaf317689950064150a",
+    "arm64_manifest_digest": "sha256:61584d790fa3668e7c43f0eb50a3e3a86d94b3eed15bce5ac82391ed383df229",
+    "compressed_layer_bytes": 8807957844
+  },
+  "target_image_cann": "9.2.1",
+  "target_image_downloaded_to_2123": false,
+  "model": {
+    "total_bytes": 30389967433,
+    "weights_bytes": 30366594248,
+    "on_2123": "NOT_FOUND_IN_SCANNED_PATHS",
+    "tp1_capacity": "NOT_PROVEN"
+  },
+  "compatibility": {
+    "new_stack": "Official current installation page lists HDK26.2.RC1+CANN9.2.1; exact host OS/kernel and installer still to verify",
+    "new_driver_old_cann_9_1": "NOT_PROVEN",
+    "old_driver_new_cann_9_2_1": "NOT_APPROVED_FOR_RUN"
+  },
+  "blockers": [
+    "Existing inference and restart-always NPU containers; no 2123 downtime authorization",
+    "32GiB device, not64GiB; full Qwen3.8 TP1 model capacity unproven",
+    "Remote BMC/console recovery not verified",
+    "Exact target installers, OS/kernel compatibility, official downgrade procedure not sealed",
+    "No verified HDK26.2.RC1+CANN9.1.0 compatibility proof or TP1 baseline"
+  ],
+  "raw_evidence": [
+    {
+      "local_path": ".codex-tmp\\2123-precheck-20261207\\readonly-details.json",
+      "bytes": 9591,
+      "sha256": "d8af69b318b8b02eab701c987e1613ade637a38730adc8a0685b87fdae9b5e32"
+    },
+    {
+      "local_path": ".codex-tmp\\2123-precheck-20261207\\readonly-precheck.json",
+      "bytes": 46207,
+      "sha256": "c27835d97ae82c1b82d73a2e6b165311e965e479dde7818e8f1c3a15715f342f"
+    },
+    {
+      "local_path": ".codex-tmp\\2123-precheck-20261207\\registry-check.json",
+      "bytes": 4255,
+      "sha256": "18618617b9a8bd568afb7123149abe16054b44db5dc51ef3b793c49cce533d32"
+    },
+    {
+      "local_path": ".codex-tmp\\2123-precheck-20261207\\source-model-budget.json",
+      "bytes": 4723,
+      "sha256": "e4fd2a78a475e6e88a517047e906187e365391ca307971bd27febbf523854627"
+    },
+    {
+      "local_path": ".codex-tmp\\2123-precheck-20261207\\v030-image-arm64-manifest.json",
+      "bytes": 3487,
+      "sha256": "61584d790fa3668e7c43f0eb50a3e3a86d94b3eed15bce5ac82391ed383df229"
+    },
+    {
+      "local_path": ".codex-tmp\\2123-precheck-20261207\\v030-image-config.json",
+      "bytes": 30930,
+      "sha256": "74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db"
+    },
+    {
+      "local_path": ".codex-tmp\\2123-precheck-20261207\\v030-image-index.json",
+      "bytes": 685,
+      "sha256": "28351d337b7f9367073344240fa4e28d99794d549d577eaf317689950064150a"
+    }
+  ],
+  "sources": [
+    "https://docs.vllm.ai/projects/ascend/en/v0.30.0/getting_started/installation.html",
+    "https://docs.vllm.ai/projects/ascend/en/v0.30.0/community/versioning_policy.html",
+    "https://www.hiascend.com/developer/download/compatibility",
+    "https://quay.io/v2/ascend/vllm-ascend/manifests/v0.30.0"
+  ]
+}
