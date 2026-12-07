@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T00:27:02.773309+00:00",
+  "updated_at": "2026-12-07T00:44:44.579695+00:00",
   "authorization": "attachment:6a864ac7-3754-47b4-b696-21b96ee4cc3d",
   "branch": "codex/blue-v1.1-plan-20261206",
   "base": "cf6dc0ace9641661fad41982645acf390dadb2ca",
@@ -12,11 +12,11 @@
       "window": "a20",
       "phase": "READY",
       "current": {
-        "item": "attention.denominator_proxy",
-        "step": "1-8",
+        "item": "activation.zero",
+        "step": "5-4",
         "phase": "RUNNING",
         "reason": null,
-        "active": true
+        "active": false
       },
       "completed": [
         "logits.nan",
@@ -38,17 +38,27 @@
         "attention.alias_write_loss",
         "projection.input_buffer_swap",
         "projection.nonfinite",
-        "sampling.noise_bias"
+        "sampling.noise_bias",
+        "attention.denominator_proxy",
+        "norm.variance_over",
+        "norm.variance_under",
+        "quant.scale_transfer_corruption",
+        "kv.tail_corruption",
+        "weight.bitflip_sign",
+        "weight.zero",
+        "weight.random",
+        "activation.bitflip_sign",
+        "activation.bitflip_exponent"
       ],
       "failed": {},
-      "elapsed_minutes": 41.71,
-      "heartbeat": "2026-12-07T00:27:40.540558+00:00",
+      "elapsed_minutes": 59.4,
+      "heartbeat": "2026-12-07T00:45:24.782552+00:00",
       "cleanup": null,
       "isolation_removed": null,
       "error": null,
       "stage_requests": {
-        "baseline": 16,
-        "fault": 3,
+        "baseline": 10,
+        "fault": 0,
         "restored": 0
       }
     }
@@ -2100,11 +2110,11 @@
         "window": "a20",
         "phase": "READY",
         "current": {
-          "item": "attention.denominator_proxy",
-          "step": "1-8",
+          "item": "activation.zero",
+          "step": "5-4",
           "phase": "RUNNING",
           "reason": null,
-          "active": true
+          "active": false
         },
         "completed": [
           "logits.nan",
@@ -2126,23 +2136,33 @@
           "attention.alias_write_loss",
           "projection.input_buffer_swap",
           "projection.nonfinite",
-          "sampling.noise_bias"
+          "sampling.noise_bias",
+          "attention.denominator_proxy",
+          "norm.variance_over",
+          "norm.variance_under",
+          "quant.scale_transfer_corruption",
+          "kv.tail_corruption",
+          "weight.bitflip_sign",
+          "weight.zero",
+          "weight.random",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent"
         ],
         "failed": {},
-        "elapsed_minutes": 41.71,
-        "heartbeat": "2026-12-07T00:27:40.540558+00:00",
+        "elapsed_minutes": 59.4,
+        "heartbeat": "2026-12-07T00:45:24.782552+00:00",
         "cleanup": null,
         "isolation_removed": null,
         "error": null,
         "stage_requests": {
-          "baseline": 16,
-          "fault": 3,
+          "baseline": 10,
+          "fault": 0,
           "restored": 0
         }
       }
     },
     "qualification_granted": false,
-    "updated_utc": "2026-12-07T00:27:02.773309+00:00",
+    "updated_utc": "2026-12-07T00:44:44.579695+00:00",
     "current_window": "a20",
     "sealed_reviews": {
       "a19": {
