@@ -26,7 +26,21 @@ class KVBackendContracts(AttentionContracts):
         require(monitor is not None and monitor.capturing and not monitor.tickets,'KV_SURVEY_RELEASE_CAPTURE_REQUIRED')
         super().begin(phase)
         self.observer.remove();self.observer=None
-        methods=[];self.head_sources={}
+        methods=[];self.head_sources={};self.table_sources=[]
+        tables=getattr(getattr(r.runner,'input_batch',None),'block_table',None)
+        require(tables is not None and getattr(tables,'block_tables',None),'KV_SURVEY_ACTUAL_BLOCK_TABLE_REQUIRED')
+        for group,table in enumerate(tables.block_tables):
+            if getattr(table,'is_mamba_group',False):continue
+            functions=[]
+            for name in ('_convert_physical_to_logical_blocks','compute_slot_mapping'):
+                fn=getattr(table,name,None)
+                require(inspect.ismethod(fn) and fn.__self__ is table
+                    and fn.__func__ is getattr(type(table),name,None),'KV_SURVEY_BLOCK_TABLE_METHOD')
+                path=inspect.getsourcefile(fn.__func__);require(path is not None,'KV_SURVEY_BLOCK_TABLE_SOURCE')
+                self.refs.extend([(table,name,fn.__func__,table),(type(table),name,fn.__func__,None)])
+                functions.append(dict(name=name,module=fn.__module__,qualname=fn.__qualname__,source_path=path,
+                    source_sha256=hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()))
+            self.table_sources.append(dict(group=group,type=type(table).__module__+'.'+type(table).__qualname__,functions=functions))
         for site,module in r.target_cache[NAME]:
             impl=module.impl
             require(getattr(impl,'kv_sharing_target_layer_name',None) is None,'KV_SURVEY_SHARED_CACHE_UNREVIEWED')
@@ -46,8 +60,10 @@ class KVBackendContracts(AttentionContracts):
         return dict(rank=r.rank,phase=phase,sites=len(self.layouts),capture_id=o.capture_id,binding_granted=False)
 
     def stop(self):
+        require(all(hashlib.sha256(pathlib.Path(fn['source_path']).read_bytes()).hexdigest()==fn['source_sha256']
+            for row in self.table_sources for fn in row['functions']),'KV_SURVEY_BLOCK_TABLE_SOURCE_CHANGED')
         result=super().stop()
-        result.update(schema='dcat.kv-backend-survey.v1',head_sources=self.head_sources,
+        result.update(schema='dcat.kv-backend-survey.v1',head_sources=self.head_sources,block_table_sources=self.table_sources,
             engine_id=self.runtime.kv_release_monitor.engine_id,engine_sources=self.runtime.kv_release_monitor.sources,
             binding_granted=False)
         result['sha256']=fingerprint({k:v for k,v in result.items() if k!='sha256'})

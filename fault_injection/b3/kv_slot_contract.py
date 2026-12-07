@@ -18,8 +18,10 @@ def slot_map(notice, site, cache_shape, slots, block_table, sequence_length):
     require(type(cache_shape) in (tuple,list) and len(cache_shape)==4
         and all(positive(v) for v in cache_shape), 'KV_SLOT_CACHE_LAYOUT')
     blocks,block_size,heads,width=cache_shape
-    require(notice.get('allocation_block_size')==block_size and type(notice.get('allocation_block_size')) is int,
+    allocation=notice.get('allocation_block_size')
+    require(positive(allocation) and allocation>=block_size and allocation%block_size==0,
         'KV_SLOT_BLOCK_LAYOUT')
+    split=allocation//block_size
     group=notice.get('group_id')
     require(type(group) is int and group>=0, 'KV_SLOT_GROUP')
     pages=notice.get('pages')
@@ -27,20 +29,25 @@ def slot_map(notice, site, cache_shape, slots, block_table, sequence_length):
         and all(type(v) is int and v>=0 for v in p) for p in pages)
         and len({tuple(p) for p in pages})==len(pages), 'KV_SLOT_PAGE_SET')
     owned=[page for gid,page in pages if gid==group]
-    require(owned and all(page<blocks for page in owned), 'KV_SLOT_PAGE_BOUNDS')
+    require(owned and all((page+1)*split<=blocks for page in owned), 'KV_SLOT_PAGE_BOUNDS')
     start,count=notice.get('token_start'),notice.get('token_count')
     require(type(start) is int and start>=0 and positive(count), 'KV_SLOT_VALID_TOKEN_RANGE')
     require(type(sequence_length) is int and sequence_length==start+count, 'KV_SLOT_SEQUENCE_LENGTH')
+    # Engine owns physical allocation pages. The backend block table expands
+    # each page into consecutive kernel blocks, as observed in BlockTable.
+    logical=[page*split+i for page in owned for i in range(split)]
     required=(sequence_length+block_size-1)//block_size
-    require(required<=len(owned) and type(block_table) is list and len(block_table)>=required
+    require(required<=len(logical) and type(block_table) is list and len(block_table)>=required
         and all(type(v) is int for v in block_table)
-        and block_table[:required]==owned[:required], 'KV_SLOT_ACTUAL_BLOCK_TABLE')
-    expected=[owned[pos//block_size]*block_size+pos%block_size for pos in range(start,start+count)]
+        and block_table[:required]==logical[:required], 'KV_SLOT_ACTUAL_BLOCK_TABLE')
+    expected=[owned[pos//allocation]*allocation+pos%allocation for pos in range(start,start+count)]
     require(type(slots) is list and all(type(v) is int for v in slots) and slots==expected,
         'KV_SLOT_WRITER_MAPPING')
     proof=dict(request_id=notice['request_id'],generation=notice['request_generation'],site=site,
         group=group,token_start=start,token_count=count,slots=slots,pages=owned,
-        local_heads=heads,head_width=width,cache_shape=list(cache_shape))
+        local_heads=heads,head_width=width,cache_shape=list(cache_shape),
+        allocation_block_size=allocation,kernel_block_size=block_size,
+        blocks_per_allocation=split,logical_pages=logical)
     return dict(proof,sha256=fingerprint(proof),qualification_granted=False)
 
 

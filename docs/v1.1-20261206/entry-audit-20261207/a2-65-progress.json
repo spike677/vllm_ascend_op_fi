@@ -1,0 +1,2254 @@
+{
+  "updated_at": "2026-12-07T19:07:15.298284+00:00",
+  "cumulative_fault_recovery": 43,
+  "total_public_names": 65,
+  "current_window": "ca44-alias-w36",
+  "current_open_names": null,
+  "last_completed_deployment_open_names": 14,
+  "rows": [
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "internal_names": [
+        "b3.row10.batch_scale_crowding"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca19-quant-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 2304,
+            "consumed": 2304,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 2304,
+            "consumed": 2304,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 5.606332508847117,
+        "clean_seconds": 0.3844686448574066
+      }
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "internal_names": [
+        "b3.row10.scale_overestimate"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca19-quant-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.9617256931960583,
+        "clean_seconds": 0.34181923465803266
+      }
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "internal_names": [
+        "b3.row11.activation_requant"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca19-quant-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.249721477273852,
+        "clean_seconds": 0.33694698195904493
+      }
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "internal_names": [
+        "b3.row12.vocabulary_collapse"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca21-parameter-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 1,
+            "consumed": 84,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 0,
+            "consumed": 84,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "physical_parameter_bytes_restored": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.1489951480180025,
+        "clean_seconds": 0.6480812598019838
+      }
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_post"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_pre"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_post"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_pre"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_post"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_pre"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_post"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_pre"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "internal_names": [
+        "b3.row15.alias_write_loss"
+      ],
+      "contracts": [
+        "C02",
+        "C11",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "FAULT_OUTPUT_DIFFERS_C22_NOT_PASSED",
+      "qualification_granted": false,
+      "reason": "ca40 binding RPC timed out before injection; same proof, validated index reused",
+      "evidence": "ca43-alias-failure-review.json"
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "internal_names": [
+        "b3.row16.visual_compute_precision",
+        "b3.row20.visual_operand_cast",
+        "b3.row32.visual_compute_precision"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca25-vision-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.860391914844513,
+        "clean_seconds": 0.31011326191946864
+      }
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "internal_names": [
+        "b3.row17.spatial_padding"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca25-vision-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.0882419077679515,
+        "clean_seconds": 0.3123500761575997
+      }
+    },
+    {
+      "public_name": "vision.output_gain",
+      "internal_names": [
+        "b3.row17.visual_output_gain"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca25-vision-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.8237189818173647,
+        "clean_seconds": 0.3138442668132484
+      }
+    },
+    {
+      "public_name": "norm.output_gain",
+      "internal_names": [
+        "b3.row18.norm_output"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 128,
+            "applied": 12288,
+            "consumed": 12288,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 128,
+            "applied": 12288,
+            "consumed": 12288,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 3.719151792116463,
+        "clean_seconds": 0.32929660100489855
+      }
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "internal_names": [
+        "b3.row19.accumulation_precision"
+      ],
+      "contracts": [
+        "C02",
+        "C08",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca23-logits-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 94,
+            "consumed": 94,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 94,
+            "consumed": 94,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.8394120149314404,
+        "clean_seconds": 0.3138470062986016
+      }
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "internal_names": [
+        "b3.row2.weight_bit_corruption"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca21-parameter-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1536,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1536,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "physical_parameter_bytes_restored": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 5.0316994693130255,
+        "clean_seconds": 1.0017219670116901
+      }
+    },
+    {
+      "public_name": "weight.requant_bias",
+      "internal_names": [
+        "b3.row2.weight_requant"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca21-parameter-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1536,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1536,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "physical_parameter_bytes_restored": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 5.56570784561336,
+        "clean_seconds": 0.985186280682683
+      }
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "internal_names": [
+        "b3.row20.input_buffer_swap"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C26",
+        "C27",
+        "C28",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "internal_names": [
+        "b3.row20.visual_operand_quant"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca25-vision-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.833216625265777,
+        "clean_seconds": 0.3094286788254976
+      }
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "internal_names": [
+        "b3.row21.weight_scale_corruption"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca21-parameter-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 32,
+            "consumed": 1536,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 32,
+            "consumed": 1536,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "physical_parameter_bytes_restored": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.178372111171484,
+        "clean_seconds": 0.6670375228859484
+      }
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "internal_names": [
+        "b3.row22.position_row_swap"
+      ],
+      "contracts": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca28-rope-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 1488,
+            "consumed": 1488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 1488,
+            "consumed": 1488,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.6428397493436933,
+        "clean_seconds": 0.30928798113018274
+      }
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "internal_names": [
+        "b3.row23.nonfinite_projection"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 96,
+            "consumed": 96,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 96,
+            "consumed": 96,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 3.5251641487702727,
+        "clean_seconds": 0.31656076665967703
+      }
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "internal_names": [
+        "b3.row24.sampling_noise_bias"
+      ],
+      "contracts": [
+        "C22",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca31-sampling-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 93,
+            "consumed": 93,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 93,
+            "consumed": 93,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.650721719954163,
+        "clean_seconds": 0.3200811338610947
+      }
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "internal_names": [
+        "b3.row26.attention_destination"
+      ],
+      "contracts": [
+        "C23",
+        "C26",
+        "C27",
+        "C29",
+        "C30",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "internal_names": [
+        "b3.row28.attention_denominator_proxy"
+      ],
+      "contracts": [
+        "C02",
+        "C12",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca39-attention-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 256,
+            "consumed": 256,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 256,
+            "consumed": 256,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.534897551871836,
+        "clean_seconds": 0.3231965722516179
+      }
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "internal_names": [
+        "b3.row3.activation_precision"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 64,
+            "applied": 5952,
+            "consumed": 5952,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 64,
+            "applied": 5952,
+            "consumed": 5952,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 3.8354375660419464,
+        "clean_seconds": 0.32277070730924606
+      }
+    },
+    {
+      "public_name": "norm.variance_over",
+      "internal_names": [
+        "b3.row30.norm_variance_over"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 128,
+            "applied": 12288,
+            "consumed": 12288,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 128,
+            "applied": 12288,
+            "consumed": 12288,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 3.7482917979359627,
+        "clean_seconds": 0.32784367399290204
+      }
+    },
+    {
+      "public_name": "norm.variance_under",
+      "internal_names": [
+        "b3.row30.norm_variance_under"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 128,
+            "applied": 12288,
+            "consumed": 12288,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 128,
+            "applied": 12288,
+            "consumed": 12288,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 3.7189485616981983,
+        "clean_seconds": 0.32985443715006113
+      }
+    },
+    {
+      "public_name": "quant.requant_path",
+      "internal_names": [
+        "b3.row31.requant_path"
+      ],
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca19-quant-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.214552524033934,
+        "clean_seconds": 0.3401435730047524
+      }
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "internal_names": [
+        "b3.row31.scale_transfer_corruption"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca19-quant-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.97915544686839,
+        "clean_seconds": 0.34027572628110647
+      }
+    },
+    {
+      "public_name": "vision.input_quant",
+      "internal_names": [
+        "b3.row32.visual_input_quant"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca25-vision-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 16,
+            "consumed": 16,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.9262916781008244,
+        "clean_seconds": 0.3166881091892719
+      }
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "internal_names": [
+        "b3.row37.rounding_bias"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca19-quant-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.244773162063211,
+        "clean_seconds": 0.34104616940021515
+      }
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "internal_names": [
+        "b3.row38.communication_quant.entry"
+      ],
+      "contracts": [
+        "C23",
+        "C24",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca37-collective-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 12384,
+            "consumed": 12384,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 12384,
+            "consumed": 12384,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 5.226554880384356,
+        "clean_seconds": 0.3219410330057144
+      }
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "internal_names": [
+        "b3.row38.communication_quant.native"
+      ],
+      "contracts": [
+        "C23",
+        "C25",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "internal_names": [
+        "b3.row39.accumulation_range"
+      ],
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "UNCHANGED_PER_OWNER_DECISION",
+      "qualification_granted": false,
+      "reason": "Row39 fault math not modified; not counted as new fault/recovery pass"
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "internal_names": [
+        "b3.row40.kv_misdirect.cross_block"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "internal_names": [
+        "b3.row40.kv_misdirect.in_block"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "internal_names": [
+        "b3.row41.kv_tail_corruption"
+      ],
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C23",
+        "C26",
+        "C27",
+        "C31",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "rope.position_clip",
+      "internal_names": [
+        "b3.row6.position_clip"
+      ],
+      "contracts": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca28-rope-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 1344,
+            "consumed": 1344,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 1344,
+            "consumed": 1344,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.587185538839549,
+        "clean_seconds": 0.32450420409440994
+      }
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "internal_names": [
+        "b3.row7.mlp_contribution_loss"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 64,
+            "applied": 6144,
+            "consumed": 6144,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 64,
+            "applied": 6144,
+            "consumed": 6144,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 3.6126667032949626,
+        "clean_seconds": 0.3208492202684283
+      }
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "internal_names": [
+        "b3.row7.projection_input_loss"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca19-quant-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 18432,
+            "consumed": 18432,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.9471443840302527,
+        "clean_seconds": 0.3456660988740623
+      }
+    },
+    {
+      "public_name": "quant.saturation",
+      "internal_names": [
+        "b3.row9.quant_saturation"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca19-quant-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 192,
+            "applied": 18048,
+            "consumed": 18048,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 192,
+            "applied": 18048,
+            "consumed": 18048,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.207218853756785,
+        "clean_seconds": 0.3389628008008003
+      }
+    },
+    {
+      "public_name": "activation.bitflip_exponent",
+      "internal_names": [
+        "generic.activation.bitflip_exponent"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 4.253159841988236,
+        "clean_seconds": 0.34629281237721443
+      }
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "internal_names": [
+        "generic.activation.bitflip_sign"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 23808,
+            "consumed": 23808,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 23808,
+            "consumed": 23808,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 4.334034071303904,
+        "clean_seconds": 0.34775293013080955
+      }
+    },
+    {
+      "public_name": "activation.inf",
+      "internal_names": [
+        "generic.activation.inf"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 4.447368312161416,
+        "clean_seconds": 0.349554224871099
+      }
+    },
+    {
+      "public_name": "activation.nan",
+      "internal_names": [
+        "generic.activation.nan"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 4.2857456067577,
+        "clean_seconds": 0.3523142486810684
+      }
+    },
+    {
+      "public_name": "activation.precision",
+      "internal_names": [
+        "generic.activation.precision"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 4.544793767854571,
+        "clean_seconds": 0.3452751520089805
+      }
+    },
+    {
+      "public_name": "activation.random",
+      "internal_names": [
+        "generic.activation.random"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 4.483595435973257,
+        "clean_seconds": 0.34774078987538815
+      }
+    },
+    {
+      "public_name": "activation.zero",
+      "internal_names": [
+        "generic.activation.zero"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca18-module-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 256,
+            "applied": 24576,
+            "consumed": 24576,
+            "failed": 0
+          }
+        ],
+        "inject_seconds": 4.285832559224218,
+        "clean_seconds": 0.3507491173222661
+      }
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "internal_names": [
+        "generic.kv.bitflip_exponent"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "internal_names": [
+        "generic.kv.bitflip_sign"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.nan",
+      "internal_names": [
+        "generic.kv.nan"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.precision",
+      "internal_names": [
+        "generic.kv.precision"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.random",
+      "internal_names": [
+        "generic.kv.random"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "kv.zero",
+      "internal_names": [
+        "generic.kv.zero"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "PENDING",
+      "qualification_granted": false,
+      "reason": "Required live contracts and actual fault/recovery remain unproven"
+    },
+    {
+      "public_name": "logits.inf",
+      "internal_names": [
+        "generic.logits.inf"
+      ],
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca23-logits-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 96,
+            "consumed": 96,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 96,
+            "consumed": 96,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.5870404290035367,
+        "clean_seconds": 0.3177624410018325
+      }
+    },
+    {
+      "public_name": "logits.nan",
+      "internal_names": [
+        "generic.logits.nan"
+      ],
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca23-logits-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 96,
+            "consumed": 96,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 96,
+            "consumed": 96,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.5988714271225035,
+        "clean_seconds": 0.3163239541463554
+      }
+    },
+    {
+      "public_name": "logits.random",
+      "internal_names": [
+        "generic.logits.random"
+      ],
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca23-logits-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 1,
+            "applied": 96,
+            "consumed": 96,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 1,
+            "applied": 96,
+            "consumed": 96,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.662022809032351,
+        "clean_seconds": 0.31446639681234956
+      }
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "internal_names": [
+        "generic.weight.bitflip_sign"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca21-parameter-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1488,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "physical_parameter_bytes_restored": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.840245984960347,
+        "clean_seconds": 0.9988187220878899
+      }
+    },
+    {
+      "public_name": "weight.precision",
+      "internal_names": [
+        "generic.weight.precision"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca21-parameter-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1488,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "physical_parameter_bytes_restored": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.965293080080301,
+        "clean_seconds": 1.0075445668771863
+      }
+    },
+    {
+      "public_name": "weight.random",
+      "internal_names": [
+        "generic.weight.random"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca21-parameter-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1536,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1536,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "physical_parameter_bytes_restored": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 5.044785018078983,
+        "clean_seconds": 0.9966620081104338
+      }
+    },
+    {
+      "public_name": "weight.zero",
+      "internal_names": [
+        "generic.weight.zero"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
+      "qualification_granted": false,
+      "evidence": "ca21-parameter-independent-review.json",
+      "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1536,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 16,
+            "consumed": 1536,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "physical_parameter_bytes_restored": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.63595488620922,
+        "clean_seconds": 0.9886813638731837
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T18:37:41.493395+00:00",
-  "status": "C11_CA43_RETEST_RUNNING",
+  "updated_at": "2026-12-07T19:03:50.641997+00:00",
+  "status": "C11_RECOVERY_RETEST_KV_HYBRID_LAYOUT_CORRECTION",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -786,6 +786,46 @@
       "review": "ca40-alias-timeout-review.json",
       "fault_activated": false,
       "all_rank_audit_zero": true
+    },
+    {
+      "name": "ca43-alias-w33",
+      "status": "C22_FAULT_OUTPUT_MISMATCH",
+      "closed": true,
+      "seconds": 658.5956987892278,
+      "review": "ca43-alias-failure-review.json",
+      "exact_fault_cases": 6,
+      "total_cases": 16,
+      "standard_clean": "PASSED",
+      "all_rank_audit_zero": true,
+      "restored_outputs_collected": false
+    },
+    {
+      "name": "ca43-kv-survey-w34",
+      "status": "READONLY_CAPTURE_FAILED",
+      "error": "AssertionError:KV_CAPTURE_INCOMPLETE",
+      "seconds": 415.5540679721162,
+      "source_manifest_sha256": "6baf652fc97febcea4214953517a50473ba5a7fd0bb5c9b33589cbe94fa671e7",
+      "errors": {
+        "0": [
+          "KV_BACKEND:KV_SLOT_BLOCK_LAYOUT"
+        ],
+        "1": [
+          "KV_BACKEND:KV_SLOT_BLOCK_LAYOUT"
+        ]
+      },
+      "fault_activated": false,
+      "all_rank_audit_zero": true,
+      "window_closed": true,
+      "raw_archive_sha256": "9e1145983ce1b0668656ea7a62f8293535d51f612ae1503f0425d79f34413b62",
+      "raw_manifest_sha256": "90af18310c9e40e6d893384f3de6687a9a49875f9bcad181a44b78b53eabf3a7",
+      "qualification_granted": false
+    },
+    {
+      "name": "ca44-alias-w35",
+      "status": "PRELAUNCH_PORT_IN_USE",
+      "closed": true,
+      "fault_activated": false,
+      "no_model_started": true
     }
   ],
   "readonly_kit": {
@@ -820,7 +860,7 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 14,
     "last_completed_deployment_bound_contracts": 7,
-    "current_deployment": "ca43-alias-w33",
+    "current_deployment": "ca44-alias-w36",
     "current_deployment_open_names": null,
     "qualification_granted": false,
     "current_deployment_bound_contracts": null
@@ -843,12 +883,12 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca43-alias-w33",
+    "window": "ca44-alias-w36",
     "status": "STARTING",
     "closed": false,
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "source_manifest_sha256": "6baf652fc97febcea4214953517a50473ba5a7fd0bb5c9b33589cbe94fa671e7"
+    "source_manifest_sha256": "b69b283709e101b8b45b04668ccb19f5e2d4d5aa7146553501c347c7f2424ed6"
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json"

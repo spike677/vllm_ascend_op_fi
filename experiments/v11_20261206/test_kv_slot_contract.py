@@ -21,6 +21,19 @@ class KVSlotContractTests(unittest.TestCase):
             args[field]=value
             with self.subTest(field=field),self.assertRaises(ValueError):slot_map(**args)
 
+    def test_physical_pages_split_into_actual_kernel_blocks(self):
+        n=notice();n.update(allocation_block_size=8,token_start=7,token_count=3)
+        proof=slot_map(n,'layer.3',[24,4,2,8],[79,32,33],[18,19,8,9],10)
+        self.assertEqual(proof['blocks_per_allocation'],2)
+        self.assertEqual(proof['pages'],[9,4])
+        self.assertEqual(proof['logical_pages'],[18,19,8,9])
+        for table in ([9,4],[19,18,8,9],[18,19,9,8]):
+            with self.assertRaises(ValueError):slot_map(n,'layer.3',[24,4,2,8],[79,32,33],table,10)
+        with self.assertRaises(ValueError):slot_map(n,'layer.3',[19,4,2,8],[79,32,33],[18,19,8],10)
+        for size in (True,0,2,6):
+            n['allocation_block_size']=size
+            with self.assertRaises(ValueError):slot_map(n,'layer.3',[24,4,2,8],[79,32,33],[18,19,8],10)
+
     def test_tp1_tp4_tp8_explicit_partition_and_replication(self):
         for members,total,ids,replicas in (((3,),4,[[0,1,2,3]],1),
                 ((1,3,5,7),4,[[0],[1],[2],[3]],1),

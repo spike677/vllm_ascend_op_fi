@@ -78,6 +78,10 @@ class BackendCalls:
             table=metadata.block_tables.detach().cpu().tolist()
             lengths=metadata.seq_lens.detach().cpu().tolist()
             require(len(table)==len(lengths)==1,'KV_BACKEND_SINGLE_REQUEST_METADATA')
+            tables=getattr(getattr(o.runner,'input_batch',None),'block_table',None)
+            actual_table=None if tables is None else tables[notice['group_id']]
+            table_layout={n:getattr(actual_table,n,None) for n in
+                ('physical_block_size','logical_block_size','blocks_per_phys_block','block_size','use_hybrid_blocks','dcp_world_size','dcp_rank')}
             mapping=slot_map(notice,site,list(key_cache.shape),slots,table[0],lengths[0])
             expected=None
             if kind=='writer':
@@ -96,7 +100,8 @@ class BackendCalls:
             geometry={n:getattr(obj,n,None) for n in ('num_heads','num_kv_heads','head_size','scale')},
             metadata={n:copy.deepcopy(getattr(metadata,n,None)) for n in ('num_actual_tokens','actual_seq_lengths_q','seq_lens_list','causal')},
             mask=o.values(getattr(metadata,'attn_mask',None)),
-            mapping=mapping,notice=notice,caches=[o.values(t) for t in (key_cache,value_cache)],
+            mapping=mapping,notice=notice,block_table_layout=table_layout,
+            caches=[o.values(t) for t in (key_cache,value_cache)],
             slot_tensor=o.values(actual_slots),block_table_tensor=o.values(metadata.block_tables),
             slot_values=slots,block_table_values=table,sequence_lengths=lengths,
             inputs={n:o.values(values.get(n)) for n in ('query','key','value','output')},

@@ -46,7 +46,9 @@ def checks(name,record):
             targets=rank['value']['targets']
             assert targets and rank['ok'] and not rank['value']['failure']
             assert all(t['applied']==t['consumed']>0 and t['failed']==0 for t in targets),'QUANT_CONSUMER_COUNTS'
-        assert stages['fault']==record['stages']['fault'],'C22_FAULT_DIFFER:'+name
+        # An output comparison failure does not prevent collecting recovery
+        # evidence after successful standard clean. It still fails this item.
+        fault_matches_c22=stages['fault']==record['stages']['fault']
     finally:
         if capturing:
             rows=rpc('alias_contract_stop');w.save(name.replace('.','_')+'-failure-capture.json',rows)
@@ -56,7 +58,10 @@ def checks(name,record):
     assert stages['restored']==stages['baseline']==record['stages']['restored'],'C22_RESTORED_DIFFER:'+name
     audit=rpc('audit');zero(audit);w.save(str(folder.relative_to(w.ROOT))+'/audit.json',audit)
     assert any(a!=b for a,b in zip(stages['baseline'],stages['fault'])),'NO_EFFECT'
-    w.save(str(folder.relative_to(w.ROOT))+'/review.json',dict(status='PASSED',stages=stages,
+    w.save(str(folder.relative_to(w.ROOT))+'/review.json',dict(status='PASSED' if fault_matches_c22 else 'FAILED',stages=stages,
         source_manifest_sha256=w.STATE['source_manifest_sha256'],c22_source_manifest_sha256=C22_SHA,
-        actual_fault_recovery=True,full_logits_equal_to_c22=True,all_rank_audit_zero=True,qualification_granted=False))
+        actual_fault_recovery=True,full_logits_equal_to_c22=fault_matches_c22,
+        baseline_restored_equal=True,all_rank_audit_zero=True,qualification_granted=False,
+        failure=None if fault_matches_c22 else 'C22_FAULT_DIFFER:'+name))
+    assert fault_matches_c22,'C22_FAULT_DIFFER:'+name
     w.STATE.setdefault('completed',[]).append(name);w.state('ITEM_PASSED',item=name)

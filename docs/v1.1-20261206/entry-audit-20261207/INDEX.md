@@ -1,4 +1,4 @@
-当前：A2 故障与恢复累计 **43/65**。ca39 C12 独立复核通过；该窗口开放 **14/65**、绑定 **7/38**，已关闭。C11 正在准备，尚未授予资格。详见 `ca39-attention-independent-review.json`。
+当前：A2 故障与恢复累计 **43/65**。C11 ca43 故障对照 6/16 与 c22 一致，标准 clean/双 rank 审计零，但不计通过；ca44 正补恢复原件。KV ca43 只读布局检查拒绝后已关闭，ca46 修正物理页/kernel 块对应，CPU/无设备通过，尚未上卡。详见 `ca43-alias-failure-review.json`、`ca46-kv-hybrid-layout-review.md`。
 
 # 共享契约 A/B 批检查点
 
