@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T17:35:14.968216+00:00",
-  "status": "C20_REVIEW_PASSED_CA37_COLLECTIVE_RUNNING",
+  "updated_at": "2026-12-07T17:47:22.136062+00:00",
+  "status": "C24_INDEPENDENT_REVIEW_PASSED_ATTENTION_SURVEY_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -25,7 +25,7 @@
       "foundation_bindings": "C23_C36_C37_C38_CA14_A2_REVIEW_PASSED"
     },
     "B": {
-      "status": "C24_FAULT_OBSERVATION_UNPROVEN",
+      "status": "C24_A2_COMPLETE_C11_C12_AND_KV_PENDING",
       "first_group_names": 13,
       "cpu_tests": 410,
       "cpu_passed": 407,
@@ -210,7 +210,8 @@
         "source_manifest_sha256": "6a1dc073b71842dd978e820a84cc70472623d3ec5cf62924ac104568850d7a3b",
         "wheel_sha256": "fe1b5e36e425ac4e14e197b8e1d0b1d0ab2d0fb65585fab0f3ab4e75f9b50612",
         "archive_sha256": "642a229a0790c8bf1ebbdf5e79c93022e58a3e1b67ac177323179835b0d383c3"
-      }
+      },
+      "collective_review": "ca37-collective-independent-review.json"
     },
     "C": {
       "status": "C20_A2_REVIEW_PASSED_C11_C12_PREPARING",
@@ -744,6 +745,22 @@
       "seconds": 592.4152562599629,
       "reason": "B3_FUSED_ROPE_SOURCE_CHANGED",
       "review": "ca27-rope-failure-review.json"
+    },
+    {
+      "name": "ca37-collective-w29",
+      "status": "INDEPENDENT_REVIEW_PASSED",
+      "closed": true,
+      "seconds": 1045.5521567161195,
+      "completed": [
+        "comm.allreduce_quant.entry"
+      ],
+      "bindings": 19,
+      "open_names": 42,
+      "archive_sha256": "3d848e4d275d24bbb72af389aed6541e02141c33369b6bc22cdb744da70df981",
+      "raw_manifest_sha256": "54d2fb0bd6650f86af93880e43eee0bf0968703afc57fb76f0f8470fbea33226",
+      "standard_clean": "PASSED",
+      "audit": "BOTH_RANK_ZERO",
+      "review": "ca37-collective-independent-review.json"
     }
   ],
   "readonly_kit": {
@@ -773,11 +790,11 @@
     "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
   },
   "reporting_counts": {
-    "a2_fault_and_recovery_passed": 41,
+    "a2_fault_and_recovery_passed": 42,
     "total_public_names": 65,
-    "last_completed_deployment_open_names": 41,
-    "last_completed_deployment_bound_contracts": 18,
-    "current_deployment": "ca37-collective-w29",
+    "last_completed_deployment_open_names": 42,
+    "last_completed_deployment_bound_contracts": 19,
+    "current_deployment": "ca38-attention-survey-w30",
     "current_deployment_open_names": null,
     "qualification_granted": false,
     "current_deployment_bound_contracts": null
@@ -800,10 +817,12 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca37-collective-w29",
+    "window": "ca38-attention-survey-w30",
     "status": "STARTING",
     "deadline_seconds": 7200,
-    "isolation_policy": "NEVER_STOP_OTHERS"
+    "isolation_policy": "NEVER_STOP_OTHERS",
+    "read_only": true,
+    "injection_allowed": false
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json"
 }

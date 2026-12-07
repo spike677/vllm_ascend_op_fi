@@ -1,6 +1,6 @@
 # 按固定层分组的契约缺口与拦截能力
 
-A2 实测故障加恢复通过41/65；另C20真实释放顺序已独立通过（不新增故障名，不声称KV写入恢复）。ca35通信参考比对未通过；ca37正在复测，当前可开启数等待本进程live回执。窗口关闭后绑定不跨进程继承。
+A2 实测故障加恢复通过42/65；C20真实释放顺序已独立通过（不新增故障名，不声称KV写入恢复）。ca37通信窗口独立复核通过，关闭前可开启42/65；当前ca38只读attention窗口正在启动。绑定不跨进程继承。
 
 ## module
 
@@ -12,7 +12,7 @@ A2 实测故障加恢复通过41/65；另C20真实释放顺序已独立通过（
 |C09|compute_logits 实际返回、gathered vocab、请求行、有效与 padding 行|实际 sample_tokens 内 C02 证明；有限/非有限均需归因|A2_BOUND_IN_CA23|当前temperature=0的实际argmax通过；随机division另证|
 |C16|真实 writer K/V、slot_mapping、cache、metadata、有效 token|C18 或 C19 的实际 cache reader|UNKNOWN|C20 在合法释放前恢复；writer 新写覆盖旧租约按现有账本处理|
 |C21|C16 真实 post-write K/V、同主源/目的槽、原字节|C18/C19 必须读到错槽结果|UNKNOWN|恢复 post-write 正确值；合法后写优先；C20 清页|
-|C24|C23 组、真实调用方 buffer、实际 reducer 路由|真实原 collective；融合路由必须证明进入此边界|BASELINE_BOUND_FAULT_REFERENCE_UNPROVEN|ca35标准clean成功；故障参考字节差异待定性，不计完整回归通过|
+|C24|C23 组、真实调用方 buffer、实际 reducer 路由|真实原 collective；融合路由必须证明进入此边界|A2_FAULT_RECOVERY_PASSED_CA37|真实同步SUM与调用者原字节已证实；16组三阶段逐位等于c22；其他通信路由未知|
 |C32|真实 INT8 参数、所有权、物理分配/NZ布局、实际投影角色|C02 实际量化 matmul 读取|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C33|真实 ND scale 或 LM-head 参数、词表归属、合法区域|C02 真实 QMM/linear，明确各 rank 的词表角色|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|
 |C35|C33 同身份 ND 区域、真实原字节、读取完成|恢复请求真实消费者|A2_BOUND_IN_CA21|已验证范围见各组实际目标，不能推及未观测分支|

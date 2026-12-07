@@ -131,6 +131,7 @@ class Runtime:
         self.parameter_contracts = None
         self.logits_contracts = None
         self.collective_contracts = None
+        self.attention_contracts = None
         self.sampling_contracts = None
         self.vision_contracts = None
         self.rope_contracts = None
@@ -354,6 +355,8 @@ class Runtime:
             self.sampling_contracts = SamplingContracts(self)
             from .collective_contracts import CollectiveContracts
             self.collective_contracts = CollectiveContracts(self)
+            from .attention_contracts import AttentionContracts
+            self.attention_contracts = AttentionContracts(self)
         self.configure_seconds = time.monotonic() - started
 
     def _install_dispatchers(self):
@@ -451,6 +454,7 @@ class Runtime:
                         (self.rope_contracts.scope(scheduler) if self.rope_contracts is not None else contextlib.nullcontext()), \
                         (self.sampling_contracts.scope(scheduler) if self.sampling_contracts is not None else contextlib.nullcontext()), \
                         (self.collective_contracts.scope(scheduler) if self.collective_contracts is not None else contextlib.nullcontext()), \
+                        (self.attention_contracts.scope(scheduler) if self.attention_contracts is not None else contextlib.nullcontext()), \
                         (Consumption(self) if self.owner is not None else contextlib.nullcontext()):
                     value = original(scheduler, *args, **kwargs)
                 from .prepared_runtime import end_frame
