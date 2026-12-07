@@ -43,14 +43,15 @@ class PublicNamesTests(unittest.TestCase):
         self.assertEqual(row_filter('row14'),14)
         for v in ('14','row0','row14*','row99'):
             with self.assertRaises(ValueError):row_filter(v)
-        rows=dict(exit_code=0,ranks=[dict(value=dict(recipes={n:dict(supported=True,recipe=r) for n,r in RECIPES.items()}))])
+        env=dict(state='available_unvalidated',environment_sha256='a'*64)
+        rows=dict(exit_code=0,ranks=[dict(rank=0,value=dict(recipes={n:dict(supported=True,recipe=r,environment=env) for n,r in RECIPES.items()}))])
         code,record,calls,out=self.run_cli(['list','--row','14'],rows)
         self.assertEqual(code,0);self.assertEqual(calls[0].args[1],'list')
         self.assertEqual(len(record['public_catalogue']),8)
         self.assertNotIn('vision.compute_precision',out)
         self.assertIn('int4',out);self.assertIn('fp8_coarse',out)
         name='vision.compute_precision';e=PUBLIC[name]
-        lines=b3_cli.render(b3_cli.parse(['show',name]),dict(exit_code=0,ranks=[dict(value=dict(supported=True,recipe=RECIPES[e['internal_name']],targets=[]))]))
+        lines=b3_cli.render(b3_cli.parse(['show',name]),dict(exit_code=0,ranks=[dict(rank=0,value=dict(supported=True,environment=env,recipe=RECIPES[e['internal_name']],targets=[]))]))
         self.assertIn('16,20,32',lines[0]);self.assertEqual(len(lines)+1,5)
 
     def test_control_failure_not_misreported_as_input_rejection(self):

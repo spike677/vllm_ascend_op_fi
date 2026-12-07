@@ -11,6 +11,15 @@ import urllib.error
 import uuid
 from .b3_display import description,location
 from .b3_public_names import PUBLIC,internal_name,row_filter
+from fault_injection.b3.environment import aggregate
+
+
+def environment_state(rows):
+    members=[r.get('rank') for r in rows]
+    result=aggregate([dict(rank=r.get('rank'),environment=r.get('value',{}).get('environment',{})) for r in rows],members)
+    labels={'validated':'已验证','available_unvalidated':'可用；环境未验证',
+            'unavailable':'当前环境不适用','unknown':'兼容性未知'}
+    return result,labels[result['state']]
 
 
 def parse(argv):
@@ -29,7 +38,9 @@ def call(base,action,payload):
     if not base.startswith('http://127.0.0.1:'):raise ValueError('B3_PRIVATE_CONTROL_URL_REQUIRED')
     request=urllib.request.Request(base+'/b3/control',data=json.dumps(dict(action=action,payload=payload)).encode(),
         headers={'Content-Type':'application/json'})
-    with urllib.request.urlopen(request,timeout=180) as response:return json.loads(response.read())
+    # Baseline, injected probe, and (on rejection) recovery each have an
+    # explicit <=120s bound. Leave time for bounded control and drain calls.
+    with urllib.request.urlopen(request,timeout=600) as response:return json.loads(response.read())
 
 
 def execute(values,request):
@@ -57,6 +68,7 @@ def _render(values,result):
     if code:
         return [f'[未完成] {name}',str(result.get('code','部分 rank 拒绝，请查看详情')),
                 '服务已隔离，需要重启专用实例' if result.get('recovery_required') else
+                '已恢复，可以继续服务' if result.get('recovery_proven') else
                 '未改动状态，服务可继续' if result.get('state_unchanged') and result.get('service_healthy',True) else '请查看服务状态']
     if values.verb=='list':
         rows=result['ranks'];recipes=rows[0]['value']['recipes'];lines=[]
@@ -66,17 +78,20 @@ def _render(values,result):
                 key=e['internal_name']
                 if e['kind']!=kind or key not in recipes:continue
                 if values.row is not None and values.row not in e['source_rows']:continue
-                good=all(r['value']['recipes'].get(key,{}).get('supported') for r in rows)
-                unverified=any(r['value']['recipes'].get(key,{}).get('applicability',{}).get('environment')=='UNVERIFIED_ENVIRONMENT' for r in rows)
-                label=('可用；当前 TP 组合未验证' if unverified else '可用') if good else '当前环境不适用'
+                selected=[dict(rank=r.get('rank'),value=r['value']['recipes'].get(key,{})) for r in rows]
+                environment,label=environment_state(selected)
+                if not environment['allowed']:label+='；'+str(environment.get('reason') or '详情中列出原因')
                 lines.append(name+'  '+label)
         return lines
     if values.verb=='show':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
-        if not all(r.get('supported') for r in rows):return [name,'当前环境不适用',str(first.get('reason','详情中列出原因'))]
+        environment,label=environment_state(result['ranks'])
+        if not all(r.get('supported') for r in rows) or not environment['allowed']:
+            return [name,label,str(environment.get('reason') or first.get('reason','详情中列出原因'))]
         title,effect=description(first['recipe'])
         unverified=any(r.get('applicability',{}).get('environment')=='UNVERIFIED_ENVIRONMENT' for r in rows)
-        state='状态：可用；警告：当前 TP 组合未验证' if unverified else '状态：可用'
+        identity=first.get('environment',{}).get('environment_sha256','未提供')
+        state='状态：'+label+'；环境 '+identity[:12]
         metadata=PUBLIC.get(name,{})
         sources=metadata.get('source_rows',[])
         suffix=('（库行 '+','.join(map(str,sources))+'）') if sources else ('（通用能力）' if metadata else '')
@@ -90,7 +105,8 @@ def _render(values,result):
                 '；失败 '+str(sum(t['failed'] for r in rows for t in r.get('targets',[])))]
     elapsed=result.get('elapsed_seconds',0)
     return [f'[已完成] {name} · {elapsed:.3f} 秒',
-            '已恢复，可以继续服务' if values.verb=='clean' else '已开启，可发送推理请求']
+            '已恢复，可以继续服务' if values.verb=='clean' else
+            '已开启，本次命中和消费已证实' if result.get('verification',{}).get('status')=='HIT_AND_CONSUMER_PROVEN' else '已开启，可发送推理请求']
 
 
 def main(argv=None):

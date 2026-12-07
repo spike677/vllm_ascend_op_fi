@@ -47,13 +47,33 @@ class StackAdapter:
     def __init__(self, source_reader=sha256_file):
         self.source_reader = source_reader
         self.observations = {}
+        self.current_recipe = None
+        self.recipe_observations = {}
+        self.probe_cache = {}
 
     def check_source(self, key, path):
         expected = SOURCES.get(key, ADDITIONAL_SOURCES.get(key))
         actual = self.source_reader(path) if path else None
         value = compare(key, expected, actual, kind='source_sha256')
+        if expected is not None and actual is not None and actual != expected:
+            from .source_contracts import check_source_contract
+            from .reviewed_source_contracts import CONTRACTS
+            cache_key = (key, str(path), actual)
+            if cache_key not in self.probe_cache:
+                self.probe_cache[cache_key] = check_source_contract(path, CONTRACTS.get(key, []))
+            probe = self.probe_cache[cache_key]
+            value['source_probe'] = probe
+            # Preserve DRIFT as an identity observation, independently of the
+            # reviewed structural probe. No new file SHA is learned or trusted.
+            value['admissible'] = probe['admissible'] and probe.get('actual_sha256') == actual
+        else:
+            value['admissible'] = value['status'] == 'MATCH'
         value.update(path=str(path) if path else None, review_base=SOURCE_BASE if key in SOURCES else 'v2-actual-source-review.json')
         self.observations[(key, str(path))] = value
+        if self.current_recipe is not None:
+            rows = self.recipe_observations.setdefault(self.current_recipe, [])
+            if not any((r['key'],r['path'],r['actual']) == (value['key'],value['path'],value['actual']) for r in rows):
+                rows.append(dict(value))
         return dict(value)
 
     def check(self, key, expected, actual, *, kind):
@@ -74,7 +94,7 @@ def source_matches(runtime, key, path):
     adapter = getattr(runtime, 'stack_adapter', None)
     if adapter is None:
         adapter = StackAdapter(runtime._source_sha)
-    return adapter.check_source(key, path)['status'] == 'MATCH'
+    return adapter.check_source(key, path)['admissible']
 
 
 def class_name(obj):

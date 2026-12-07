@@ -165,8 +165,13 @@ def validated_sites(runtime):
         definition=runtime.catalogue[name]['recipe']
         if definition['kind'] in ('quant','input','native_input'):
             sites.update(pairs)
+    validate_pairs(runtime, sites.items())
+    return sites
+
+
+def validate_pairs(runtime, pairs):
     seen=set()
-    for site,module in sites.items():
+    for site,module in pairs:
         scheme=module.quant_method.quant_method
         if id(scheme) in seen:raise ValueError('B3_QUANT_SHARED_SCHEME_REFUSED')
         seen.add(id(scheme))
@@ -174,7 +179,6 @@ def validated_sites(runtime):
             raise ValueError('B3_QUANT_SCHEME_LAYOUT_CHANGED')
         if runtime.model_device.type!='cpu' and not source_matches(runtime,'quant.dynamic',inspect.getsourcefile(type(scheme))):
             raise ValueError('B3_QUANT_SCHEME_SOURCE_CHANGED')
-    return sites
 
 
 def install(runtime):

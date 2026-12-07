@@ -1,10 +1,14 @@
 """Additive 0.26 B.3 API; ordinary requests share the real vLLM scheduler."""
 import asyncio
+import contextvars
+import copy
 import hashlib
 import json
 import os
 import uuid
 from .b3_control import Control,checked,OtherControllerPaused
+from .b3_verified_control import VerifiedControl
+from .b3_validation_requests import ValidationRequests
 
 
 def install_engine():
@@ -22,13 +26,15 @@ def install(api_server):
     original=api_server.build_app
     def build_app(*args,**kwargs):
         app=original(*args,**kwargs);control=None;initializing=asyncio.Lock()
+        validation_request=contextvars.ContextVar('b3_validation_request')
         async def get_control(request):
             nonlocal control
             async with initializing:
                 if control is None:
                     engine=request.app.state.engine_client
                     async def rpc(action,payload):
-                        return await engine.collective_rpc('demoncat_b3',args=(action,payload))
+                        return await asyncio.wait_for(engine.collective_rpc('demoncat_b3',args=(action,payload)),
+                                                      180 if action=='bootstrap' else 30)
                     identities=await rpc('group',{})
                     members=tuple(identities[0]['value']['members'])
                     if not checked(identities,members) or any(tuple(r['value']['members'])!=members for r in identities):
@@ -47,21 +53,58 @@ def install(api_server):
                         reply=await endpoint('/resume','POST')
                         if reply.get('status')!='resumed' or (await endpoint('/is_paused'))['is_paused']:
                             raise RuntimeError('B3_RESUME_UNPROVEN')
-                    control=Control(rpc,pause,resume,members=members,mode=os.environ.get('DCAT_B3_MODE','daily'))
+                    async def internal(data,chat,c):
+                        if not c.gate.closing or c.gate.inflight:
+                            raise RuntimeError('M2_EXCLUSIVE_VALIDATION_GATE_REQUIRED')
+                        return await invoke(data,validation_request.get(),chat,c,internal=True)
+                    validation=ValidationRequests(os.environ.get('DCAT_B3_VALIDATION_CONFIG'),
+                        os.environ.get('DCAT_B3_VALIDATION_SHA256'),internal)
+                    control=VerifiedControl(rpc,pause,resume,members=members,
+                        mode=os.environ.get('DCAT_B3_MODE','daily'),validation=validation)
             return control
         router=APIRouter()
         @router.post('/b3/control')
         async def command(request:Request):
             body=await request.json()
             c=await get_control(request)
-            return JSONResponse(await c.command(body['action'],body.get('payload',{})))
+            token=validation_request.set(request)
+            try:return JSONResponse(await c.command(body['action'],body.get('payload',{})))
+            finally:validation_request.reset(token)
         @router.get('/b3/readiness')
         async def readiness(request:Request):
             c=await get_control(request)
             return JSONResponse(dict(ready=not c.gate.quarantined,recovery_required=c.gate.quarantined,
                                      inflight=c.gate.inflight,mode=c.mode),status_code=503 if c.gate.quarantined else 200)
-        async def generate(raw_request,chat):
+        async def invoke(data,raw_request,chat,c,internal=False):
             from vllm.entrypoints.openai.engine.protocol import ErrorResponse
+            rid=data.setdefault('request_id',uuid.uuid4().hex)
+            key=hashlib.sha256(json.dumps({k:v for k,v in data.items() if k!='request_id'},sort_keys=True).encode()).hexdigest()
+            if chat:
+                from vllm.entrypoints.openai.chat_completion.protocol import ChatCompletionRequest
+                result=await raw_request.app.state.openai_serving_chat.create_chat_completion(ChatCompletionRequest(**data),raw_request)
+            else:
+                from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+                result=await raw_request.app.state.openai_serving_completion.create_completion(CompletionRequest(**data),raw_request)
+            if isinstance(result,ErrorResponse):
+                if internal:raise ValueError('B3_GENERATION_REJECTED:'+str(result.model_dump()))
+                return JSONResponse(result.model_dump(),status_code=result.error.code),None
+            body=result.model_dump()
+            if not all(row['value'].get('model_step_observer',True) for row in c.catalogue):
+                if internal:raise ValueError('M2_MODEL_STEP_OBSERVER_UNAVAILABLE')
+                # An all-unknown environment exposes list/show and leaves
+                # ordinary inference usable; it cannot inject any capability.
+                json.dumps(body,allow_nan=False)
+                return body,[]
+            evidence=await c.rpc('evidence',dict(request_id='chatcmpl-'+rid if chat else 'cmpl-'+rid))
+            status=await c.rpc('status',{})
+            attribution=copy.deepcopy(evidence)
+            if chat:
+                for response in attribution:
+                    response['value']['requests']={key.replace('chatcmpl-','cmpl-',1):value
+                        for key,value in response['value']['requests'].items()}
+            body=c.nonfinite(body,attribution,status,request_id=rid,baseline_key=key)
+            return body,evidence
+        async def generate(raw_request,chat):
             c=await get_control(raw_request)
             await c.bootstrap()
             if c.gate.quarantined:return JSONResponse(dict(error='B3_SERVICE_ISOLATED_RESTART_REQUIRED'),status_code=503)
@@ -69,25 +112,8 @@ def install(api_server):
                 data=await raw_request.json()
                 if data.get('stream') or data.get('max_tokens') not in (1,4,8):
                     return JSONResponse(dict(error='B3_CANDIDATE_NONSTREAM_1_4_8_REQUIRED'),status_code=400)
-                rid=data.setdefault('request_id',uuid.uuid4().hex)
-                key=hashlib.sha256(json.dumps({k:v for k,v in data.items() if k!='request_id'},sort_keys=True).encode()).hexdigest()
-                if chat:
-                    from vllm.entrypoints.openai.chat_completion.protocol import ChatCompletionRequest
-                    result=await raw_request.app.state.openai_serving_chat.create_chat_completion(ChatCompletionRequest(**data),raw_request)
-                else:
-                    from vllm.entrypoints.openai.completion.protocol import CompletionRequest
-                    result=await raw_request.app.state.openai_serving_completion.create_completion(CompletionRequest(**data),raw_request)
-                if isinstance(result,ErrorResponse):return JSONResponse(result.model_dump(),status_code=result.error.code)
-                body=result.model_dump()
-                # This observation does not serialize business requests. Each
-                # Worker record is joined to this request's actual sampled row.
-                evidence=await c.rpc('evidence',dict(request_id='cmpl-'+rid if not chat else 'chatcmpl-'+rid))
-                status=await c.rpc('status',{})
-                if chat:
-                    for response in evidence:
-                        response['value']['requests']={key.replace('chatcmpl-','cmpl-',1):value
-                            for key,value in response['value']['requests'].items()}
-                body=c.nonfinite(body,evidence,status,request_id=rid,baseline_key=key)
+                body,_=await invoke(data,raw_request,chat,c)
+                if isinstance(body,JSONResponse):return body
                 return JSONResponse(body)
         @router.post('/v1/completions')
         async def completion(request:Request):return await generate(request,False)

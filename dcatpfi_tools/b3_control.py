@@ -79,6 +79,12 @@ class Control:
         if any(row is None for row in rows):raise ValueError('B3_UNKNOWN_RECIPE')
         if any(row.get('supported') is not True for row in rows):
             raise ValueError('B3_NOT_APPLICABLE:'+json.dumps([r.get('reason') for r in rows],ensure_ascii=False))
+        if any('environment' in row for row in rows):
+            from fault_injection.b3.environment import aggregate
+            environment=aggregate([dict(rank=r['rank'],environment=row.get('environment',{}))
+                for r,row in zip(self.catalogue,rows)],self.members)
+            if not environment['allowed']:
+                raise ValueError('M1_ENVIRONMENT_NOT_AVAILABLE:'+str(environment['reason']))
         if len({row['recipe_sha256'] for row in rows})!=1:raise ValueError('B3_RECIPE_RANK_IDENTITY_MISMATCH')
         return rows[0]['recipe'],rows[0]['recipe_sha256']
 
@@ -91,63 +97,67 @@ class Control:
             return dict(exit_code=0 if checked(rows,self.members) else 4,ranks=rows,source='BOOTSTRAP_CACHE',
                         elapsed_seconds=time.monotonic()-started)
         async with self.gate.control():
-            if action not in ('enable','clean'):
-                if action not in ('status','audit','evidence','measurement','score','acceptance_trace','frames'):raise ValueError('B3_UNKNOWN_CONTROL')
-                rows=await self.rpc(action,payload)
-                return dict(exit_code=0 if checked(rows,self.members) else 4,ranks=rows,elapsed_seconds=time.monotonic()-started)
-            if self.gate.quarantined:
-                return dict(exit_code=5,code='B3_SERVICE_ISOLATED_RESTART_REQUIRED',recovery_required=True)
-            await self.bootstrap()
-            if action=='enable':
-                if self.active is not None:return self.refused('B3_ALREADY_ENABLED',started)
-                try:definition,digest=self.selected(payload['name'])
-                except (ValueError,KeyError) as error:return self.refused(str(error),started)
-                owner=payload.get('owner','b3-daily')
-                if not isinstance(owner,str) or not owner:return self.refused('B3_OWNER_REQUIRED',started)
-                self.generation+=1
-                request=dict(name=payload['name'],owner=owner,generation=self.generation)
-            else:
-                if self.active is None:return self.refused('B3_NOT_ENABLED',started)
-                definition,digest=self.active;owner=self.owner
-                request=dict(owner=owner,generation=self.generation)
-            persistent=definition['kind'] in ('weight','kv')
-            contract=dict(call_id=uuid.uuid4().hex,mode=self.mode,recipe_sha256=digest,members=list(self.members),
-                          boot_ids={str(r['rank']):r['value']['boot_id'] for r in self.catalogue})
-            request['contract']=contract
-            attempted=False;pause_attempted=False
-            try:
-                if persistent:
-                    pause_attempted=True
-                    await self.pause();self.owned_pause=True
-                attempted=True
-                rows=await self.rpc(action,request)
-                good=checked(rows,self.members)
-                if good and any(r.get('contract')!=dict(call_id=contract['call_id'],mode=self.mode,recipe_sha256=digest,
-                    boot_id=contract['boot_ids'][str(r['rank'])]) for r in rows):
-                    raise RuntimeError('B3_CONTROL_REPLY_IDENTITY_MISMATCH')
-                if not good:
-                    if action=='clean':raise RuntimeError('B3_CLEAN_UNPROVEN')
-                    rollback=await self.rpc('rollback_if_owner',request)
-                    if not checked(rollback,self.members) or any(r['value'].get('recovery_required') or
-                            r['value'].get('audit',{}).get('recovery_required') for r in rollback):
-                        raise RuntimeError('B3_PARTIAL_ENABLE_ROLLBACK_UNPROVEN')
-                if self.owned_pause:
-                    await self.resume();self.owned_pause=False
-                if good:self.active,self.owner=((definition,digest),owner) if action=='enable' else (None,None)
-                return dict(exit_code=0 if good else 4,ranks=rows,elapsed_seconds=time.monotonic()-started,
-                            service_healthy=True,state_unchanged=not good,scheduler_paused=False,mode=self.mode)
-            except OtherControllerPaused as error:
+            return await self._controlled_command(action, payload, started)
+
+    async def _controlled_command(self, action, payload, started):
+        """Caller holds ingress control; internal verification never re-enters it."""
+        if action not in ('enable','clean'):
+            if action not in ('status','audit','evidence','measurement','score','acceptance_trace','frames'):raise ValueError('B3_UNKNOWN_CONTROL')
+            rows=await self.rpc(action,payload)
+            return dict(exit_code=0 if checked(rows,self.members) else 4,ranks=rows,elapsed_seconds=time.monotonic()-started)
+        if self.gate.quarantined:
+            return dict(exit_code=5,code='B3_SERVICE_ISOLATED_RESTART_REQUIRED',recovery_required=True)
+        await self.bootstrap()
+        if action=='enable':
+            if self.active is not None:return self.refused('B3_ALREADY_ENABLED',started)
+            try:definition,digest=self.selected(payload['name'])
+            except (ValueError,KeyError) as error:return self.refused(str(error),started)
+            owner=payload.get('owner','b3-daily')
+            if not isinstance(owner,str) or not owner:return self.refused('B3_OWNER_REQUIRED',started)
+            self.generation+=1
+            request=dict(name=payload['name'],owner=owner,generation=self.generation)
+        else:
+            if self.active is None:return self.refused('B3_NOT_ENABLED',started)
+            definition,digest=self.active;owner=self.owner
+            request=dict(owner=owner,generation=self.generation)
+        persistent=definition['kind'] in ('weight','kv')
+        contract=dict(call_id=uuid.uuid4().hex,mode=self.mode,recipe_sha256=digest,members=list(self.members),
+                      boot_ids={str(r['rank']):r['value']['boot_id'] for r in self.catalogue})
+        request['contract']=contract
+        attempted=False;pause_attempted=False
+        try:
+            if persistent:
+                pause_attempted=True
+                await self.pause();self.owned_pause=True
+            attempted=True
+            rows=await self.rpc(action,request)
+            good=checked(rows,self.members)
+            if good and any(r.get('contract')!=dict(call_id=contract['call_id'],mode=self.mode,recipe_sha256=digest,
+                boot_id=contract['boot_ids'][str(r['rank'])]) for r in rows):
+                raise RuntimeError('B3_CONTROL_REPLY_IDENTITY_MISMATCH')
+            if not good:
+                if action=='clean':raise RuntimeError('B3_CLEAN_UNPROVEN')
+                rollback=await self.rpc('rollback_if_owner',request)
+                if not checked(rollback,self.members) or any(r['value'].get('recovery_required') or
+                        r['value'].get('audit',{}).get('recovery_required') for r in rollback):
+                    raise RuntimeError('B3_PARTIAL_ENABLE_ROLLBACK_UNPROVEN')
+            if self.owned_pause:
+                await self.resume();self.owned_pause=False
+            if good:self.active,self.owner=((definition,digest),owner) if action=='enable' else (None,None)
+            return dict(exit_code=0 if good else 4,ranks=rows,elapsed_seconds=time.monotonic()-started,
+                        service_healthy=True,state_unchanged=not good,scheduler_paused=False,mode=self.mode)
+        except OtherControllerPaused as error:
+            return self.refused(str(error),started,service_healthy=False)
+        except Exception as error:
+            if not attempted and not pause_attempted:
                 return self.refused(str(error),started,service_healthy=False)
-            except Exception as error:
-                if not attempted and not pause_attempted:
-                    return self.refused(str(error),started,service_healthy=False)
-                # A timed-out RPC may have written. Without every rank's proof,
-                # keep this host's pause and reject new business requests.
-                self.gate.quarantined=True
-                try:await asyncio.wait_for(self.rpc('quarantine',dict(reason=str(error))),10)
-                except Exception:pass
-                return dict(exit_code=5,code=str(error),recovery_required=True,scheduler_paused=self.owned_pause,
-                            next_action='restart_dedicated_service',elapsed_seconds=time.monotonic()-started)
+            # A timed-out RPC may have written. Without every rank's proof,
+            # keep this host's pause and reject new business requests.
+            self.gate.quarantined=True
+            try:await asyncio.wait_for(self.rpc('quarantine',dict(reason=str(error))),10)
+            except Exception:pass
+            return dict(exit_code=5,code=str(error),recovery_required=True,scheduler_paused=self.owned_pause,
+                        next_action='restart_dedicated_service',elapsed_seconds=time.monotonic()-started)
 
     @staticmethod
     def refused(code,started,service_healthy=True):

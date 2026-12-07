@@ -1,4 +1,4 @@
-import tempfile,types,unittest
+import copy,tempfile,types,unittest
 from pathlib import Path
 from unittest.mock import patch
 import subprocess
@@ -23,8 +23,12 @@ class SurveyTests(unittest.TestCase):
         other=types.SimpleNamespace(rank=0,model_runner=Runner())
         product=Runtime(other,group=group,exchange=exchange)
         for name,value in product.catalogue.items():
-            census=report['recipes'][name]['catalogue']
-            self.assertEqual(census,value,name)
+            census=copy.deepcopy(report['recipes'][name]['catalogue'])
+            actual=copy.deepcopy(value)
+            # A new Worker gets a different cache key. Every semantic field,
+            # target and source observation must still match the read-only run.
+            self.assertNotEqual(census['environment'].pop('cache_key'),actual['environment'].pop('cache_key'))
+            self.assertEqual(census,actual,name)
         self.assertTrue(report['readonly_verified']);self.assertFalse(report['qualified'])
         self.assertEqual(report['c22_target_comparison']['status'],'MATCHED')
         self.assertEqual(report['c22_target_comparison']['internal_recipes'],67)

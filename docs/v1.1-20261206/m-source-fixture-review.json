@@ -1,0 +1,578 @@
+{
+  "status": "PASSED",
+  "source_contracts": 11,
+  "baseline_passed": 11,
+  "comment_drift_passed": 11,
+  "public030_probe_only": true,
+  "npu_verified": false,
+  "records": [
+    {
+      "key": "attention.backend",
+      "baseline": {
+        "sha256": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "f1490f7721f9910307f1c50e726facda58465d4b7c62ca6e2237ccba30c97413",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": false,
+        "runtime_structure_required": true,
+        "actual_sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+        "status": "UNKNOWN",
+        "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+        "alternatives": [
+          {
+            "contract": "026.attention.backend",
+            "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+            "differences": [
+              "entries",
+              "local_dependencies",
+              "module_context"
+            ],
+            "entry_observations": {
+              "AscendAttentionBackendImpl.forward": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='layer', annotation=Name(id='AttentionLayer', ctx=Load())), arg(arg='query', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='key', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='value', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='kv_cache', annotation=Subscript(value=Name(id='tuple', ctx=Load()), slice=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), ctx=Load())), arg(arg='attn_metadata', annotation=Name(id='AscendMetadata', ctx=Load())), arg(arg='output', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Constant(value=None))), arg(arg='output_scale', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Constant(value=None))), arg(arg='output_block_scale', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Constant(value=None)))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=None), Constant(value=None), Constant(value=None)])",
+                "decorators": [],
+                "calls": [
+                  "NotImplementedError",
+                  "isinstance",
+                  "kv_cache.dim",
+                  "len",
+                  "output.fill_",
+                  "self._forward_encoder_attention",
+                  "self._reshape_and_cache_pcp",
+                  "self.forward_impl",
+                  "self.reshape_and_cache"
+                ],
+                "returns": [
+                  "Call(func=Attribute(value=Name(id='output', ctx=Load()), attr='fill_', ctx=Load()), args=[Constant(value=0)], keywords=[])",
+                  "Name(id='output', ctx=Load())"
+                ]
+              },
+              "AscendAttentionBackendImpl.forward_impl": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='query', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='key', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='value', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='kv_cache', annotation=Subscript(value=Name(id='tuple', ctx=Load()), slice=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), ctx=Load())), arg(arg='attn_metadata', annotation=Name(id='AscendMetadata', ctx=Load())), arg(arg='output', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[])",
+                "decorators": [],
+                "calls": [
+                  "attention_transfer_window",
+                  "self.forward_fused_infer_attention",
+                  "self.forward_paged_attention",
+                  "using_paged_attention"
+                ],
+                "returns": [
+                  "Name(id='output', ctx=Load())"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "gdn.device",
+      "baseline": {
+        "sha256": "9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "3663f6570f7a041081b5797e81d67480de6d30dcb989176aa368f9faf8921ee6",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": false,
+        "runtime_structure_required": true,
+        "actual_sha256": "f4392f346816c85f138d7e033a924c6b628ae684cd4fcd7a6d8818518351b5c9",
+        "status": "UNKNOWN",
+        "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+        "alternatives": [
+          {
+            "contract": "026.gdn.device",
+            "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+            "differences": [
+              "local_dependencies",
+              "module_context"
+            ],
+            "entry_observations": {
+              "BaseDeviceAdaptor.fused_gdn_gating": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='A_log', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='a', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='b', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='dt_bias', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[])",
+                "decorators": [
+                  "Name(id='staticmethod', ctx=Load())"
+                ],
+                "calls": [
+                  "fused_gdn_gating_patch"
+                ],
+                "returns": [
+                  "Call(func=Name(id='fused_gdn_gating_patch', ctx=Load()), args=[Name(id='A_log', ctx=Load()), Name(id='a', ctx=Load()), Name(id='b', ctx=Load()), Name(id='dt_bias', ctx=Load())], keywords=[])"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "gdn.kernel",
+      "baseline": {
+        "sha256": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "ab74d0651c70ee1aca2b21935b50d97dbf5e65b9a869e2789552173ac2b15d37",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": true,
+        "runtime_structure_required": true,
+        "actual_sha256": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+        "status": "PROBE_PASSED",
+        "reason": null,
+        "contract": "026.gdn.kernel",
+        "entry_observations": {
+          "fused_gdn_gating_patch": {
+            "signature": "arguments(posonlyargs=[], args=[arg(arg='A_log', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='a', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='b', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='dt_bias', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='beta', annotation=Name(id='float', ctx=Load())), arg(arg='threshold', annotation=Name(id='float', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=1.0), Constant(value=20.0)])",
+            "decorators": [],
+            "calls": [
+              "fused_gdn_gating_kernel[grid]",
+              "get_vectorcore_num",
+              "torch.empty",
+              "triton.cdiv"
+            ],
+            "returns": [
+              "Tuple(elts=[Name(id='g', ctx=Load()), Name(id='beta_output', ctx=Load())], ctx=Load())"
+            ]
+          }
+        },
+        "dependency_names": [
+          "fused_gdn_gating_kernel",
+          "fused_gdn_gating_patch"
+        ]
+      }
+    },
+    {
+      "key": "native.decoder",
+      "baseline": {
+        "sha256": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "b45ddec6712628ff70565b64013d6d3dfbccc213378253a1c5b3dfe2e887ae02",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": false,
+        "runtime_structure_required": true,
+        "actual_sha256": "4fa5112ac2bf7886d41d9e1f6c3da8793620d1ec49c961b31e9609459a6a7f7a",
+        "status": "UNKNOWN",
+        "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+        "alternatives": [
+          {
+            "contract": "026.native.decoder",
+            "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+            "differences": [
+              "entries",
+              "local_dependencies",
+              "module_context"
+            ],
+            "entry_observations": {
+              "Qwen3NextDecoderLayer.forward": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='hidden_states', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='residual', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Constant(value=None))), arg(arg='positions', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()))], kwonlyargs=[], kw_defaults=[], kwarg=arg(arg='kwargs', annotation=Name(id='object', ctx=Load())), defaults=[])",
+                "decorators": [],
+                "calls": [
+                  "ValueError",
+                  "get_tensor_model_parallel_world_size",
+                  "len",
+                  "self.attn_layer_scale.to",
+                  "self.ffn_layer_scale.to",
+                  "self.input_layernorm",
+                  "self.linear_attn",
+                  "self.mlp",
+                  "self.post_attention_layernorm",
+                  "self.self_attn",
+                  "tensor_model_parallel_all_gather",
+                  "tensor_model_parallel_reduce_scatter",
+                  "torch.nn.functional.pad"
+                ],
+                "returns": [
+                  "Tuple(elts=[Name(id='hidden_states', ctx=Load()), Name(id='residual', ctx=Load())], ctx=Load())"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "native.norm",
+      "baseline": {
+        "sha256": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "8b85f78648541db1dceb671edd241d57c67275e31809326e18010e43d8981164",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": false,
+        "runtime_structure_required": true,
+        "actual_sha256": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6",
+        "status": "UNKNOWN",
+        "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+        "alternatives": [
+          {
+            "contract": "026.native.norm",
+            "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+            "differences": [
+              "entries",
+              "local_dependencies",
+              "module_context"
+            ],
+            "entry_observations": {
+              "AscendGemmaRMSNorm.forward_oot": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='x', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='residual', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Constant(value=None)))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=None)])",
+                "decorators": [],
+                "calls": [
+                  "DeviceOperator.npu_gemma_rms_norm",
+                  "enable_custom_op",
+                  "torch.ops._C_ascend.npu_add_rms_norm_bias",
+                  "torch_npu.npu_add_rms_norm"
+                ],
+                "returns": [
+                  "Name(id='x', ctx=Load())",
+                  "Tuple(elts=[Name(id='x', ctx=Load()), Name(id='residual', ctx=Load())], ctx=Load())"
+                ]
+              },
+              "AscendRMSNorm.forward_oot": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='x', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='residual', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Constant(value=None)))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=None)])",
+                "decorators": [],
+                "calls": [
+                  "enable_custom_op",
+                  "torch.ops._C_ascend.npu_add_rms_norm_bias",
+                  "torch_npu.npu_rms_norm",
+                  "x.add_"
+                ],
+                "returns": [
+                  "Name(id='x', ctx=Load())",
+                  "Tuple(elts=[Name(id='x', ctx=Load()), Name(id='residual', ctx=Load())], ctx=Load())"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "quant.dynamic",
+      "baseline": {
+        "sha256": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "963a168d6ec0d1bcb8fef85da9cad77ce2af1397e2440630cd6edbfc1c071933",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": false,
+        "runtime_structure_required": true,
+        "actual_sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+        "status": "UNKNOWN",
+        "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+        "alternatives": [
+          {
+            "contract": "026.quant.dynamic",
+            "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+            "differences": [
+              "entries",
+              "local_dependencies",
+              "module_context"
+            ],
+            "entry_observations": {
+              "AscendW8A8DynamicLinearMethod.apply": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='layer', annotation=Attribute(value=Attribute(value=Name(id='torch', ctx=Load()), attr='nn', ctx=Load()), attr='Module', ctx=Load())), arg(arg='x', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Name(id='PreparedLinearInput', ctx=Load()))), arg(arg='bias', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Constant(value=None))), arg(arg='tp_rank', annotation=BinOp(left=Name(id='int', ctx=Load()), op=BitOr(), right=Constant(value=None)))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=None), Constant(value=0)])",
+                "decorators": [],
+                "calls": [
+                  "isinstance",
+                  "output.unsqueeze",
+                  "pertoken_scale.dim",
+                  "pertoken_scale.squeeze",
+                  "quantized_x.squeeze",
+                  "torch_npu.npu_dynamic_quant",
+                  "torch_npu.npu_quant_matmul"
+                ],
+                "returns": [
+                  "Name(id='output', ctx=Load())"
+                ]
+              },
+              "AscendW8A8DynamicLinearMethod.process_weights_after_loading": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='layer')], kwonlyargs=[], kw_defaults=[], defaults=[])",
+                "decorators": [],
+                "calls": [
+                  "layer.weight.data.transpose",
+                  "layer.weight.data.transpose(0, 1).contiguous",
+                  "layer.weight_offset.data.flatten",
+                  "layer.weight_scale.data.flatten",
+                  "layer.weight_scale.data.to",
+                  "maybe_trans_nz"
+                ],
+                "returns": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "rope.attention",
+      "baseline": {
+        "sha256": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "817c478b3fb71e443baa42d9a1740210903c43c2ac61ad70719451f87b1d33bd",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": false,
+        "runtime_structure_required": true,
+        "actual_sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+        "status": "UNKNOWN",
+        "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+        "alternatives": [
+          {
+            "contract": "026.rope.attention",
+            "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+            "differences": [
+              "entries",
+              "local_dependencies",
+              "module_context"
+            ],
+            "entry_observations": {
+              "AscendQwen3NextAttention.forward": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='positions', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='hidden_states', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='output', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=None)])",
+                "decorators": [],
+                "calls": [
+                  "_uses_multimodal_rope",
+                  "cos_sin.to",
+                  "gate.reshape",
+                  "k.view",
+                  "positions.unsqueeze",
+                  "positions.unsqueeze(0).expand",
+                  "q.reshape",
+                  "q.view",
+                  "q_gate.view",
+                  "qkv.split",
+                  "self.attn",
+                  "self.k_norm",
+                  "self.k_norm(k.view(-1, self.num_kv_heads, self.head_dim)).view",
+                  "self.o_proj",
+                  "self.q_norm",
+                  "self.q_norm(q.view(-1, self.num_heads, self.head_dim)).view",
+                  "self.qkv_proj",
+                  "self.rotary_emb",
+                  "torch.chunk",
+                  "torch.ops.vllm.triton_split_qkv_rmsnorm_mrope",
+                  "torch.sigmoid"
+                ],
+                "returns": [
+                  "Name(id='out', ctx=Load())"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "rope.kernel",
+      "baseline": {
+        "sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "1e8d043feddcbafb0a1555371f557e4146eee6f3a69bc9b589ba2b45c32f2196",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": true,
+        "runtime_structure_required": true,
+        "actual_sha256": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+        "status": "PROBE_PASSED",
+        "reason": null,
+        "contract": "026.rope.kernel",
+        "entry_observations": {
+          "triton_split_qkv_rmsnorm_mrope": {
+            "signature": "arguments(posonlyargs=[], args=[arg(arg='qkv', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='q_weight', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='k_weight', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='cos_sin', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='num_q_heads', annotation=Name(id='int', ctx=Load())), arg(arg='num_kv_heads', annotation=Name(id='int', ctx=Load())), arg(arg='head_size', annotation=Name(id='int', ctx=Load())), arg(arg='eps', annotation=Name(id='float', ctx=Load())), arg(arg='mrope_section', annotation=Subscript(value=Name(id='list', ctx=Load()), slice=Name(id='int', ctx=Load()), ctx=Load())), arg(arg='is_interleaved', annotation=Name(id='bool', ctx=Load())), arg(arg='rope_dim', annotation=BinOp(left=Name(id='int', ctx=Load()), op=BitOr(), right=Constant(value=None))), arg(arg='q_bias', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Constant(value=None))), arg(arg='k_bias', annotation=BinOp(left=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()), op=BitOr(), right=Constant(value=None))), arg(arg='has_gate', annotation=Name(id='bool', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=None), Constant(value=None), Constant(value=None), Constant(value=False)])",
+            "decorators": [],
+            "calls": [
+              "get_vectorcore_num",
+              "split_qkv_rmsnorm_mrope_kernel[block_dim,]",
+              "torch.empty"
+            ],
+            "returns": [
+              "Tuple(elts=[Name(id='q_output', ctx=Load()), Name(id='k_output', ctx=Load()), Name(id='v_output', ctx=Load()), Name(id='gate_output', ctx=Load())], ctx=Load())"
+            ]
+          }
+        },
+        "dependency_names": [
+          "split_qkv_rmsnorm_mrope_kernel",
+          "triton_split_qkv_rmsnorm_mrope",
+          "triton_split_qkv_rmsnorm_mrope_fake"
+        ]
+      }
+    },
+    {
+      "key": "sampling.exponential",
+      "baseline": {
+        "sha256": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "fa4948846914f52ae4517ca99c5037a7ac673f4988b122bb4af08ac9dea356ed",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": false,
+        "runtime_structure_required": true,
+        "actual_sha256": "867f1770614bb594baf5ecfb858aa4a20dc413cbfbe4f94e06b3786900b581ee",
+        "status": "UNKNOWN",
+        "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+        "alternatives": [
+          {
+            "contract": "026.sampling.exponential",
+            "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+            "differences": [
+              "local_dependencies",
+              "module_context"
+            ],
+            "entry_observations": {
+              "random_sample": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='probs', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load())), arg(arg='generators', annotation=Subscript(value=Name(id='dict', ctx=Load()), slice=Tuple(elts=[Name(id='int', ctx=Load()), Attribute(value=Name(id='torch', ctx=Load()), attr='Generator', ctx=Load())], ctx=Load()), ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[])",
+                "decorators": [],
+                "calls": [
+                  "generators.items",
+                  "global_stream",
+                  "len",
+                  "npu_stream_switch",
+                  "probs.div_",
+                  "probs.div_(q).argmax",
+                  "probs.div_(q).argmax(dim=-1).view",
+                  "q.exponential_",
+                  "q.record_stream",
+                  "q[i].exponential_",
+                  "torch.empty_like",
+                  "torch.npu.current_stream",
+                  "torch.npu.current_stream().wait_stream"
+                ],
+                "returns": [
+                  "Call(func=Attribute(value=Call(func=Attribute(value=Call(func=Attribute(value=Name(id='probs', ctx=Load()), attr='div_', ctx=Load()), args=[Name(id='q', ctx=Load())], keywords=[]), attr='argmax', ctx=Load()), args=[], keywords=[keyword(arg='dim', value=UnaryOp(op=USub(), operand=Constant(value=1)))]), attr='view', ctx=Load()), args=[UnaryOp(op=USub(), operand=Constant(value=1))], keywords=[])"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "tp.communicator",
+      "baseline": {
+        "sha256": "c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "0001e54a84f105c3e20e5175f609fb063d86a3a235ef9f6eeb151e0ca0d2656b",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": false,
+        "runtime_structure_required": true,
+        "actual_sha256": "4a7670f12ed7c7621b25d476e2687c24ca01f3be183fff4a6a25337596fe506b",
+        "status": "UNKNOWN",
+        "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+        "alternatives": [
+          {
+            "contract": "026.tp.communicator",
+            "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+            "differences": [
+              "local_dependencies",
+              "module_context"
+            ],
+            "entry_observations": {
+              "DeviceCommunicatorBase.all_reduce": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='input_', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[])",
+                "decorators": [],
+                "calls": [
+                  "dist.all_reduce"
+                ],
+                "returns": [
+                  "Name(id='input_', ctx=Load())"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "tp.parallel_state",
+      "baseline": {
+        "sha256": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+        "status": "PROBE_PASSED"
+      },
+      "comment_drift": {
+        "sha256": "28503cb0c132b78d8cf08bf4e40be0ac842bafff0e3a2386d7951efd89bf4fda",
+        "status": "PROBE_PASSED"
+      },
+      "public030": {
+        "qualified": false,
+        "admissible": false,
+        "runtime_structure_required": true,
+        "actual_sha256": "d9b10ad56833ebc08a753e1a050ef0989c30d4134021b7b7b00150b7bd01adc6",
+        "status": "UNKNOWN",
+        "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+        "alternatives": [
+          {
+            "contract": "026.tp.parallel_state",
+            "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+            "differences": [
+              "local_dependencies",
+              "module_context"
+            ],
+            "entry_observations": {
+              "GroupCoordinator.all_reduce": {
+                "signature": "arguments(posonlyargs=[], args=[arg(arg='self'), arg(arg='input_', annotation=Attribute(value=Name(id='torch', ctx=Load()), attr='Tensor', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[])",
+                "decorators": [],
+                "calls": [
+                  "self._all_reduce_out_place",
+                  "torch.ops.vllm.all_reduce"
+                ],
+                "returns": [
+                  "Call(func=Attribute(value=Attribute(value=Attribute(value=Name(id='torch', ctx=Load()), attr='ops', ctx=Load()), attr='vllm', ctx=Load()), attr='all_reduce', ctx=Load()), args=[Name(id='input_', ctx=Load())], keywords=[keyword(arg='group_name', value=Attribute(value=Name(id='self', ctx=Load()), attr='unique_name', ctx=Load()))])",
+                  "Call(func=Attribute(value=Name(id='self', ctx=Load()), attr='_all_reduce_out_place', ctx=Load()), args=[Name(id='input_', ctx=Load())], keywords=[])",
+                  "Name(id='input_', ctx=Load())"
+                ]
+              },
+              "get_tp_group": {
+                "signature": "arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[])",
+                "decorators": [],
+                "calls": [],
+                "returns": [
+                  "Name(id='_TP', ctx=Load())"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

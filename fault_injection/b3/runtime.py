@@ -172,6 +172,8 @@ class Runtime:
         self.target_cache, self.catalogue, self.dispatch_hooks = {}, {}, []
         self.file_hash_cache = {}
         self.stack_adapter = StackAdapter(self._source_sha)
+        from . import environment_runtime
+        environment_runtime.initialize(self)
         self.weight_metadata = {}
         self.vocabulary_guards = {}
         self.pre_rope = {}
@@ -185,9 +187,18 @@ class Runtime:
         self.native_mapping_diagnostics = {}
         self.comm_group = self.hccl_native = None
         self.collective_sequence = 0
+        # A changed opaque consumer makes dependent capabilities unknown; it
+        # must not abort construction of unrelated capability descriptions.
+        from .opaque_consumers import validated_reader
+        self.opaque_probe_error = None
+        try:validated_reader(self)
+        except (ValueError, ImportError, AttributeError) as error:
+            self.opaque_probe_error = str(error)
         # One initialization RPC resolves every pilot role. An unsupported
         # recipe cannot prevent unrelated, supported roles from bootstrapping.
         for name, definition in RECIPES.items():
+            self.stack_adapter.current_recipe = name
+            pairs = []
             try:
                 if mla_initial:mla_admission.validate_recipe(self,resolver,name)
                 ready_handlers = {'gain256', 'gain8', 'gain_eighth', 'zero', 'mantissa0',
@@ -219,6 +230,9 @@ class Runtime:
                 else:
                     pairs = resolver.resolve(definition['scope'])
                 require(bool(pairs), 'B3_SEMANTIC_ROLE_EMPTY')
+                if definition['kind'] in ('quant','input','native_input'):
+                    from .quant import validate_pairs
+                    validate_pairs(self, pairs)
                 if definition['kind'].startswith('native_'):
                     from .native import configuration,factory
                     if self.native_config is None:self.native_config=configuration()
@@ -256,6 +270,8 @@ class Runtime:
                 if definition['kind'] == 'kv':
                     require(all(type(getattr(m, 'impl', None)).__name__ == 'AscendAttentionBackendImpl' for _, m in pairs),
                             'B3_KV_BACKEND_ADAPTER_REQUIRED')
+                    from .attention import validate
+                    for _,m in pairs:validate(self,m.impl)
                 if definition['kind'] in ('native_input','native_attention'):
                     from .native import validate_residual_sources
                     validate_residual_sources(self)
@@ -265,10 +281,18 @@ class Runtime:
                     self.catalogue[name]['excluded_targets']=resolver.exclusions[definition['scope']]
             except ValueError as exc:
                 self.catalogue[name] = dict(name=name, supported=False, reason=str(exc))
+            environment = environment_runtime.evaluate(self, name, pairs, self.catalogue[name])
+            self.catalogue[name]['environment'] = environment
+            if self.model_device.type == 'npu' and not environment['allowed']:
+                self.catalogue[name].update(supported=False, reason=environment['reason'])
+                self.target_cache.pop(name, None)
+        self.stack_adapter.current_recipe = None
         if readonly:
             from .quant import validated_sites
-            from .opaque_consumers import validated_reader
-            validated_sites(self);validated_reader(self)
+            validated_sites(self)
+            self.configure_seconds=time.monotonic()-started
+            return
+        if self.model_device.type == 'npu' and not self.target_cache:
             self.configure_seconds=time.monotonic()-started
             return
         self._install_dispatchers()
@@ -288,7 +312,7 @@ class Runtime:
         from .communication import install as install_communication
         install_communication(self)
         from .opaque_consumers import install as install_opaque_consumers
-        install_opaque_consumers(self)
+        if self.opaque_probe_error is None:install_opaque_consumers(self)
         self._pin_control_boundaries()
         self.configure_seconds = time.monotonic() - started
 
@@ -319,6 +343,8 @@ class Runtime:
         self._identity_current()
         return dict(rank=self.rank, mode=self.mode, boot_id=self.boot_id, configure_seconds=self.configure_seconds,
                     recipes=self.catalogue, configured_once=True,
+                    model_step_observer=any(obj is self.runner and name=='execute_model'
+                        for obj,name,_ in self.permanent_bindings),
                     installed_dispatchers=len(self.dispatch_hooks), audit=self.audit())
 
     def fence(self):
@@ -904,7 +930,7 @@ class Runtime:
                     requests=list(self.requests), failure=self.failure, audit=self.audit(),
                     consumer_failure_diagnostics=self.consumer_failure_diagnostics,
                     request_count=self.request_count,frame_count=self.frame_count,
-                    count_basis='scheduled_frame',mode=self.mode,
+                    count_basis='scheduled_frame',mode=self.mode,measurement=self.measurement,
                     acceptance_trace=self.acceptance_trace.summary() if self.acceptance_trace else None,
                     acceptance_trace_scope='PER_RECIPE_PROOF_ADAPTER_SEE_CAPABILITIES',
                     vocabulary_guards=self.vocabulary_guards,
