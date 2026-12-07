@@ -37,7 +37,7 @@ class ServingRouteTests(unittest.IsolatedAsyncioTestCase):
 
         class Engine(Backend):
             def __init__(self):
-                super().__init__(); self.rid=None; self.reject_request=False
+                super().__init__(); self.rid=None; self.reject_request=False; self.request_sequence=0
 
             async def collective_rpc(self, method, args):
                 action,payload=args
@@ -62,7 +62,8 @@ class ServingRouteTests(unittest.IsolatedAsyncioTestCase):
             async def create_completion(self, request, raw_request):
                 if self.reject_request:return ErrorResponse()
                 await asyncio.sleep(.001)
-                self.rid='cmpl-'+request.request_id
+                self.request_sequence+=1
+                self.rid='cmpl-'+request.request_id+'-0-'+format(self.request_sequence,'08x')
                 self.fault_ran=self.owner is not None
                 return Result('fault' if self.fault_ran and not self.zero else 'baseline')
 

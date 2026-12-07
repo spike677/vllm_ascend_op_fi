@@ -1,6 +1,7 @@
 """Pure review of one inject's bounded, exclusive validation requests."""
 import hashlib
 import json
+import re
 
 
 class ProofRejected(ValueError):
@@ -113,9 +114,20 @@ def clean_audit(rows, members):
     return dict(status='ALL_RANKS_CLEAN', ranks=rows)
 
 
-def output_fingerprint(body, evidence, members, *, request_id):
+def output_fingerprint(body, evidence, members, *, request_id, expected_choices=None):
     """Normalize transport request IDs only; preserve choice order and logits."""
     values = by_rank(evidence, members)
+    choices = [dict(index=c['index'], text=c.get('text'), message=c.get('message'),
+                    finish_reason=c.get('finish_reason')) for c in body.get('choices', [])]
+    if expected_choices is None:expected_choices=len(choices)
+    require(type(expected_choices) is int and 1<=expected_choices<=8, 'M2_EXPECTED_CHOICES_REQUIRED')
+    expected_indices=set(range(expected_choices))
+    if body.get('status')!='NONFINITE_RESULT':
+        require(len(choices)==expected_choices and all(type(c['index']) is int for c in choices)
+            and {c['index'] for c in choices}==expected_indices, 'M2_OUTPUT_CHOICE_COVERAGE_UNPROVEN')
+    request_sets=[set(v.get('requests',{})) for v in values.values()]
+    require(all(s==request_sets[0] for s in request_sets), 'M2_OUTPUT_RANK_REQUEST_JOIN_UNPROVEN')
+    require(request_id.startswith(('cmpl-','chatcmpl-')), 'M2_OUTPUT_REQUEST_PREFIX_UNPROVEN')
     normalized = []
     for rank in members:
         requests = values[rank].get('requests', {})
@@ -125,17 +137,27 @@ def output_fingerprint(body, evidence, members, *, request_id):
         indexed = []
         for rid, items in requests.items():
             require(rid == request_id or rid.startswith(request_id + '-'), 'M2_OUTPUT_REQUEST_JOIN_UNPROVEN')
-            suffix = rid[len(request_id):].lstrip('-')
-            require(not suffix or all(p.isdecimal() for p in suffix.split('-')), 'M2_OUTPUT_CHOICE_INDEX_UNPROVEN')
-            indexed.append((tuple(int(p) for p in suffix.split('-')) if suffix else (), items))
+            suffix = rid[len(request_id):]
+            # vLLM InputProcessor.assign_request_id appends exactly eight hex
+            # characters to external_req_id. Completion adds the prompt index
+            # before that nonce; chat has one input and no prompt-index suffix.
+            if request_id.startswith('chatcmpl-'):
+                require(expected_choices==1 and re.fullmatch(r'(?:-[0-9a-f]{8})?',suffix) is not None,
+                        'M2_OUTPUT_CHOICE_INDEX_UNPROVEN')
+                index=0
+            else:
+                match=re.fullmatch(r'-(0|[1-9][0-9]*)(?:-[0-9a-f]{8})?',suffix)
+                require(match is not None, 'M2_OUTPUT_CHOICE_INDEX_UNPROVEN')
+                index=int(match.group(1))
+            indexed.append(((index,), items))
+        require(len(indexed)==expected_choices and {i[0] for i,_ in indexed}==expected_indices,
+                'M2_OUTPUT_CHOICE_COVERAGE_UNPROVEN')
         steps = [items for _, items in sorted(indexed)]
         require(all(items and all(item.get('request_row_join') is True
             and isinstance(item.get('logits_sha256'), str) and len(item['logits_sha256']) == 64
             for item in items) for items in steps), 'M2_FULL_LOGITS_EVIDENCE_MISSING')
         normalized.append(dict(rank=rank, requests=[dict(index=list(index), steps=items)
                                                     for index, items in sorted(indexed)]))
-    choices = [dict(index=c['index'], text=c.get('text'), message=c.get('message'),
-                    finish_reason=c.get('finish_reason')) for c in body.get('choices', [])]
     payload = dict(choices=sorted(choices, key=lambda c: c['index']), logits=normalized,
                    nonfinite=body.get('status') == 'NONFINITE_RESULT')
     return dict(sha256=hashlib.sha256(json.dumps(payload, sort_keys=True, allow_nan=False).encode()).hexdigest(),

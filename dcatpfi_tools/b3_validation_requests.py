@@ -75,7 +75,9 @@ class ValidationRequests:
         request_sets = [set(v.get('requests', {})) for v in values.values()]
         if not request_sets or not request_sets[0] or any(s != request_sets[0] for s in request_sets):
             raise ProofRejected('M2_VALIDATION_REQUEST_RANK_JOIN')
-        output = output_fingerprint(body, evidence, control.members, request_id=prefix)
+        prompt=data.get('prompt')
+        count=len(prompt) if plan['endpoint']=='completion' and isinstance(prompt,list) and prompt and not isinstance(prompt[0],int) else 1
+        output = output_fingerprint(body, evidence, control.members, request_id=prefix,expected_choices=count)
         return dict(request_ids=sorted(request_sets[0]), output_sha256=output['sha256'],
             output=output['result'], nonfinite=body.get('status') == 'NONFINITE_RESULT',
             phase=phase, profile=plan['profile'])
