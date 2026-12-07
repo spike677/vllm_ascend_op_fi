@@ -180,6 +180,31 @@ class V11ContractExtension(B3Extension):
                 return dict(ok=True,rank=runtime.rank,value=value)
             except Exception as error:
                 return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
+        if action in ('native_collective_contract_start','native_collective_contract_stop','native_collective_contract_page','native_collective_contract_bind'):
+            runtime=self._b3_runtime()
+            try:
+                from fault_injection.b3.native_collective_contracts import NativeCollectiveContracts,review,bind
+                if not hasattr(runtime,'native_collective_contracts'):
+                    runtime.native_collective_contracts=NativeCollectiveContracts(runtime)
+                p=runtime.native_collective_contracts
+                if action=='native_collective_contract_start':
+                    if not isinstance(payload,dict) or set(payload)!={'phase'}:raise ValueError('NATIVE_COLLECTIVE_PHASE_ONLY')
+                    value=p.begin(payload['phase'])
+                elif action=='native_collective_contract_page':
+                    if not isinstance(payload,dict) or set(payload)!={'index'}:raise ValueError('NATIVE_COLLECTIVE_PAGE_ONLY')
+                    value=p.page(payload['index'])
+                else:
+                    if payload not in (None,{}):raise ValueError('NATIVE_COLLECTIVE_NO_EXTERNAL_PROOFS')
+                    if action=='native_collective_contract_stop':
+                        p.stop();value=p.summary()
+                        try:
+                            proof=review(p.last_report)
+                            value['review']=dict(status='OBSERVED',sha256=proof['native_proof_sha256'],calls=len(proof['calls']))
+                        except ValueError as error:value['review']=dict(status='UNKNOWN',reason=str(error))
+                    else:value=bind(runtime)
+                return dict(ok=True,rank=runtime.rank,value=value)
+            except Exception as error:
+                return dict(ok=False,rank=runtime.rank,code=str(error),type=type(error).__name__,audit=runtime.audit())
         if action in ('collective_contract_start','collective_contract_stop','collective_contract_page','collective_contract_bind'):
             runtime=self._b3_runtime()
             try:

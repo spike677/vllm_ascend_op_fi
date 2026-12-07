@@ -35,8 +35,9 @@ class CollectiveOptions(TorchDispatchMode):
 
 
 class CollectiveCalls:
-    def __init__(self, observer, group, wrapper, original, communicator, distributed, fault, custom=None):
+    def __init__(self, observer, group, wrapper, original, communicator, distributed, fault, custom=None, native=None):
         self.o, self.group, self.fault = observer, group, fault
+        self.native = native
         self.codes = {wrapper.__code__: 'entry', original.__func__.__code__: 'original',
             communicator.__func__.__code__: 'communicator', distributed.__code__: 'distributed'}
         require(len(self.codes) == 4, 'COLLECTIVE_DISTINCT_BOUNDARIES_REQUIRED')
@@ -64,6 +65,7 @@ class CollectiveCalls:
                     with _disable_current_modes():
                         before = caller.detach().cpu().clone()
                     self.active = dict(call=o.next_id(), caller=caller, before=before, operand=None)
+                    if self.native is not None:self.active['native_offset']=self.native.offset()
                     o.append(dict(kind='collective_begin', frame=o.local.frame, call=self.active['call'],
                         inputs=o.values(caller), rows=request_rows(o.runner), members=list(self.group.ranks),
                         group_name=self.group.unique_name, custom_op=bool(self.group.use_custom_op_call),
@@ -81,7 +83,7 @@ class CollectiveCalls:
                         with _disable_current_modes():
                             actual = operand.detach().cpu()
                             expected = active['before']
-                            if self.fault:
+                            if self.fault and self.native is None:
                                 expected = reference(expected, o.reference_policy)
                             require(digest(actual) == digest(expected), 'COLLECTIVE_OPERAND_REFERENCE_DIFFER')
                         private = operand.untyped_storage()._cdata != active['caller'].untyped_storage()._cdata
@@ -114,9 +116,15 @@ class CollectiveCalls:
                     return
                 require(self.active is not None, 'COLLECTIVE_RETURN_WITHOUT_ENTRY')
                 active = self.active
+                if method == 'original' and self.native is not None:
+                    proof=self.native.collect(active['native_offset'],active['before'],fault=self.fault)
+                    o.append(dict(kind='collective_native',frame=o.local.frame,call=active['call'],proof=proof))
                 o.append(dict(kind='collective_boundary_end', frame=o.local.frame, call=active['call'],
                     boundary=begin['boundary'], method=method, outputs=o.values(arg)))
                 if method == 'entry':
+                    if self.native is not None:
+                        o.append(dict(kind='collective_native_released',frame=o.local.frame,call=active['call'],
+                            audit=self.native.released()))
                     with _disable_current_modes():
                         after = active['caller'].detach().cpu()
                         unchanged = digest(after) == digest(active['before'])
@@ -148,11 +156,11 @@ class CollectiveCalls:
 
 
 class CollectiveObserver(ReadonlyObserver):
-    def configure(self, group, wrapper, original, communicator, distributed, fault, custom=None, reference_policy='signed_zero'):
+    def configure(self, group, wrapper, original, communicator, distributed, fault, custom=None, reference_policy='signed_zero', native=None):
         require(reference_policy in ('signed_zero','positive_zero'), 'COLLECTIVE_REFERENCE_POLICY')
         self.reference_policy = reference_policy
         self.option_stack = []
-        self.calls = CollectiveCalls(self, group, wrapper, original, communicator, distributed, fault, custom)
+        self.calls = CollectiveCalls(self, group, wrapper, original, communicator, distributed, fault, custom, native)
 
     def append(self, event):
         if event['kind'] == 'operator' and event['schema'] == SCHEMA:

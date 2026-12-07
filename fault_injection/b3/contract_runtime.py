@@ -55,6 +55,8 @@ collective alone. A missing peer or exchange failure never permits a write.
         sampling_check_bound(runtime)
         from .collective_contracts import check_bound as collective_check_bound
         collective_check_bound(runtime)
+        from .native_collective_contracts import check_bound as native_collective_check_bound
+        native_collective_check_bound(runtime)
         from .kv_release_contracts import check_bound as release_check_bound
         release_check_bound(runtime)
         from .attention_binding import check_bound as attention_check_bound
@@ -142,6 +144,11 @@ def catalogue(runtime):
     from .collective_contracts import check_bound as collective_check_bound
     try:
         collective_check_bound(runtime)
+    except Exception:
+        pass
+    from .native_collective_contracts import check_bound as native_collective_check_bound
+    try:
+        native_collective_check_bound(runtime)
     except Exception:
         pass
     from .kv_release_contracts import check_bound as release_check_bound
