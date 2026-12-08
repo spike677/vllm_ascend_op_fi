@@ -27,7 +27,7 @@
 
 [65名逐项台账](a2-65-progress.json) · [fixed_layer缺口/拦截表](fixed-layer-gap-report.md) · [执行状态](implementation-state.json)。eager仅记录事实；非eager保持unknown，原因“需要 eager”。TP4/8仅CPU，不声明NPU实测。
 
-[黄区.86方案](yellow86-live-binding-plan.md)已按固定ca21拆为两个窗口：21名模块/量化、8名权重；窗口1max-num-seqs由1改8，窗口2重点核验CANN9.2.1的ACL恢复。共享恢复异常则不进入下一窗口；分别记录契约复用/修改/不可用和人工耗时。方案待负责人批准，尚未向黄区发起安装或注入。
+[黄区.86方案](yellow86-live-binding-plan.md)现已更新为固定ca63的两个窗口：21名模块/量化、8名权重；窗口1max-num-seqs由1改8，窗口2重点核验CANN9.2.1的ACL恢复。共享恢复异常则不进入下一窗口；分别记录契约复用/修改/不可用和人工耗时。方案待负责人批准，尚未向黄区发起安装或注入。
 
 分支 `codex/blue-v11-contracts-20261207`。本轮不冻结、不授予L3、不改rc1或LATEST。完整原件保留在124项目目录及本地 `.codex-tmp/contracts-evidence/`，各组报告列出SHA。
 

@@ -1,8 +1,8 @@
 # ca63 单一候选回归：29/61
 
-阶段2完成：R1 21/21、R2 8/8独立复核通过，分别3742.55秒和1641.01秒，同一ca63源码清单5cd5c745…；两窗口均已关闭，当前可开启0/65。历史各候选累计61/65。接下来准备黄区审批材料，同时回归其余32名；不打标签、不改LATEST、不授予L3。
+阶段2完成：R1 21/21、R2 8/8独立复核通过，分别3742.55秒和1641.01秒，同一ca63源码清单5cd5c745…；R1/R2均已关闭，剩余32名正在按新窗口回归，实时部署状态见执行状态。历史各候选累计61/65。黄区审批材料已准备完成；不打标签、不改LATEST、不授予L3。
 
-[R1结果](ca63-regression-r1-result.md) · [R2结果](ca63-regression-r2-result.md) · [执行状态](implementation-state.json) · [逐项台账](a2-65-progress.json) · [执行计划](ca63-single-regression-plan.md)。下面为新计划开始前的历史汇总。
+[R1结果](ca63-regression-r1-result.md) · [R2结果](ca63-regression-r2-result.md) · [执行状态](implementation-state.json) · [逐项台账](a2-65-progress.json) · [执行计划](ca63-single-regression-plan.md)。[黄区方案](yellow86-live-binding-plan.md) · [执行任务书](yellow86-ca63-execution-taskbook.md) · [准备检查](ca63-yellow86-preparation-checks.json)。准备包SHA：cd09420e9329922f6d4a8a492db5dd096e8bd4b98664ba546b3ea76c9024bf22；等待负责人批准，未发送黄区。下面为新计划开始前的历史汇总。
 
 # 最新状态：61/65，当前验证窗口已全部关闭
 

@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T03:18:36.864385+00:00",
-  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_R2_INDEPENDENTLY_PASSED",
+  "updated_at": "2026-12-08T03:23:50.811386+00:00",
+  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_logits_STARTING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1127,14 +1127,16 @@
     "binding_executed": false,
     "offline_assessor_selftest": "ca05-offline-observation-selftest.json",
     "live_plan": "yellow86-live-binding-plan.md",
-    "live_plan_status": "AWAITING_OWNER_REVIEW_NOT_SENT"
+    "live_plan_status": "READY_FOR_OWNER_APPROVAL_NOT_SENT",
+    "execution_taskbook": "yellow86-ca63-execution-taskbook.md",
+    "preparation_archive_sha256": "cd09420e9329922f6d4a8a492db5dd096e8bd4b98664ba546b3ea76c9024bf22"
   },
   "reporting_counts": {
     "a2_fault_and_recovery_passed": 61,
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 10,
-    "current_deployment": null,
+    "current_deployment": "ca63-regression-logits-w03",
     "current_deployment_open_names": 0,
     "qualification_granted": false,
     "current_deployment_bound_contracts": 0
@@ -1151,39 +1153,30 @@
         "focus": "ACL_CANN_9_2_1"
       }
     ],
-    "yellow_candidate": "ca21",
+    "yellow_candidate": "ca63",
     "approval": "PENDING_OWNER_REVIEW",
     "eager_fact": "CA23_A2_PASSED",
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca63-regression-r2-w02",
-    "group": "R2",
-    "controller_pid": 3246057,
-    "home_free_bytes": 77826883584,
+    "window": "ca63-regression-logits-w03",
+    "group": "logits",
+    "controller_pid": 3355153,
+    "home_free_bytes": 76487311360,
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
-    "closed": true,
-    "status": "INDEPENDENTLY_PASSED",
+    "closed": false,
+    "status": "STARTING",
     "open_names": 0,
     "fault_active": false,
-    "independent_review_pending": false,
-    "phase": "restored",
-    "item": "weight.precision",
-    "bound_contracts": 13,
-    "window_completed_names": [
-      "weight.requant_bias",
-      "weight.sign_corruption",
-      "lm_head.vocabulary_collapse",
-      "weight.scale_corruption",
-      "weight.bitflip_sign",
-      "weight.zero",
-      "weight.random",
-      "weight.precision"
-    ],
+    "independent_review_pending": true,
+    "phase": null,
+    "item": null,
+    "bound_contracts": 0,
+    "window_completed_names": [],
     "failed_items": [],
-    "seconds": 1641.0139931393787
+    "seconds": 191.68601244408637
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
@@ -1193,7 +1186,7 @@
     "C11 alias: 6/16 fault outputs equal c22, two repairs exhausted this round",
     "C21 in_block/cross_block: actual post-write bytes unproven, two repairs exhausted; shared dependent cross_block not run",
     "row39 unchanged per owner decision",
-    "Yellow .86 ca21 two-window plan awaits owner approval; no execution"
+    "Yellow .86 ca63 plan and executable taskbook ready for owner approval; no execution"
   ],
   "frozen_candidate": {
     "candidate": "ca63",
@@ -1211,7 +1204,7 @@
     "candidate": "ca63",
     "passed": 29,
     "total": 61,
-    "status": "R2_INDEPENDENTLY_PASSED",
+    "status": "logits_STARTING",
     "historical_passed": 61,
     "historical_total": 65,
     "windows": [
@@ -1291,16 +1284,16 @@
       "kv.misdirect.cross_block",
       "matmul.accumulation_range"
     ],
-    "yellow_approval": "NOT_REQUESTED_UNTIL_R1_R2_PASS",
+    "yellow_approval": "REQUEST_READY_R1_R2_INDEPENDENTLY_PASSED",
     "preflight": "ca63-regression-no-device.json",
     "diff": "ca21-ca63-contract-diff.json",
-    "current_window_completed_count": 8
+    "current_window_completed_count": 0
   },
   "phases_are_historical": true,
   "parallel_work": {
     "kit_a5": "ARCHIVE_AND_MANIFEST_UNCHANGED",
     "yellow86_raw_originals": "PENDING_RECEIPT_ONLY",
-    "yellow86_taskbook": "DRAFT_PENDING_R2_AND_OWNER_APPROVAL",
+    "yellow86_taskbook": "READY_FOR_OWNER_APPROVAL_NOT_SENT",
     "candidate_files_unchanged": 465
   }
 }
