@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-08T20:01:45.562029+08:00",
+  "updated_at": "2026-12-08T21:08:35.781007+08:00",
   "status": "S0_PREPARATION_S1_BLOCKED",
   "authorization_attachment": "da56ae1e-7a12-4e4d-bd8e-2adc0924cf86",
   "driver_target": "26.1.0",
   "driver_installed": false,
-  "services_stopped": false,
-  "host_rebooted": false,
+  "services_stopped": true,
+  "host_rebooted": true,
   "model_verified_files": 37,
   "dual_custody_verified_archives": 15,
   "downloads": [
@@ -63,7 +63,7 @@
     "local_tcp_443": "TIMEOUT",
     "independent_recovery_confirmed": true,
     "history_review": "s0-bmc-recovery-check-20261208.md",
-    "verification_scope": "BMC_AUTHENTICATED_MANAGEMENT_READS_ONLY",
+    "verification_scope": "SSH management, SOL login prompt, HTML5 view, virtual CD full SHA match; actual rescue boot not yet done",
     "console_recovery_drill_performed": false,
     "power_action_performed": false,
     "jump_endpoint": "123.60.231.86:2167",
@@ -76,8 +76,10 @@
     "management_services": {
       "SSH": 22,
       "HTTPS": 443,
-      "KVM": 2198
-    }
+      "KVM": 2198,
+      "VMM": 8208
+    },
+    "boot_override": "CD/DVD once"
   },
   "blockers": [
     "exact_25.5.0.b060_rollback_package",
@@ -101,8 +103,40 @@
   ],
   "materials_research": "s0-materials-research-receipt.json",
   "driver_signature": "VALIDSIG_OFFICIAL_FINGERPRINT_MATCHED",
-  "maintenance_started": false,
-  "current_directive": "READ_ONLY_FEASIBILITY_NO_UPGRADE",
+  "maintenance_started": true,
+  "current_directive": "BACKUP_AND_RESCUE_VALIDATION_NO_UPGRADE",
   "backup_rollback_review": "s0-backup-rollback-feasibility-20261208.md",
-  "backup_replaces_exact_package": false
+  "backup_replaces_exact_package": false,
+  "execution_directive": "BACKUP_AND_RESCUE_VALIDATION_NO_UPGRADE",
+  "latest_user_instruction": "先完成系统备份和救援恢复验证，核实能否只升级驱动、保持固件不变；条件满足后回报，暂不升级。",
+  "backup_progress": {
+    "online_preservation": {
+      "bytes": 1109387637,
+      "sha256": "c3d0f8259007488ae4652f8db5faa086938e7179e3a64f0a66355629a722a802",
+      "tar_exit": 0,
+      "archive_read_exit": 0,
+      "consistent_system_image": false,
+      "independent_local_sha_match": true
+    },
+    "rescue_iso": {
+      "bytes": 4003850240,
+      "sha256": "fac6be30bcbf276c08bd1ebea1ae319406d1f2e99ceb73e041fe01a91451bb0f",
+      "official_sha_match": true,
+      "independent_jump_copy_sha_match": true,
+      "virtual_cd_full_read_sha_match": true,
+      "virtual_media_protocol": "NFS; temporary read-only public ISO export restricted to 124 BMC",
+      "virtual_media_session_count": 1
+    },
+    "sol_login_prompt_seen": true,
+    "html5_console_picture_seen": true,
+    "rescue_boot_verified": false,
+    "system_restore_verified": false,
+    "driver_installed": false,
+    "isolated_archive_restore": "PASS; file-image only, not boot/NPU restore",
+    "offline_backup_tool_sha256": "34aca9c8aa653c697c86ffdc49226018e5bb92d31c84d81567f989ad5eb4458b",
+    "live_root_rejection_test": "PASS: SOURCE_MOUNTED_WRITABLE:root",
+    "pre_rescue_inventory": "pre-rescue-20261208T130412Z; all commands passed; private local copy stored",
+    "rescue_phase": "GRACEFUL_REBOOT_REQUESTED"
+  },
+  "maintenance_purpose": "RESCUE_BACKUP_ONLY_NO_UPGRADE"
 }
