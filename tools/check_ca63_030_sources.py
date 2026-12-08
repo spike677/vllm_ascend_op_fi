@@ -1,4 +1,4 @@
-"""Installed-ca63 source guards, without importing vLLM or accessing devices.
+"""Installed-ca63 source guards and bounded interface imports, without devices.
 
 Source checks cannot manufacture a model census, live binding, or a passed
 cross-environment experiment. Those unknowns remain separate in the output.
@@ -12,24 +12,26 @@ import importlib.util
 import inspect
 import json
 from pathlib import Path
+import subprocess
+import sys
 
 
 PATHS = {
-    'attention.backend': ('vllm_ascend/attention/attention_v1.py', ['C12','C16','C18','C19']),
-    'rope.attention': ('vllm_ascend/patch/worker/patch_qwen3_5.py', ['C13','C14','C15']),
-    'rope.kernel': ('vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py', ['C13','C14','C15']),
+    'attention.backend': ('vllm_ascend/attention/attention_v1.py', ['C11','C12','C16','C18','C19','C29','C31']),
+    'rope.attention': ('vllm_ascend/patch/worker/patch_qwen3_5.py', ['C13','C15']),
+    'rope.kernel': ('vllm_ascend/ops/triton/linearnorm/split_qkv_rmsnorm_mrope.py', ['C15']),
     'quant.dynamic': ('vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py', ['C04','C05','C06','C07','C32','C33','C34','C35']),
     'quant.prepared': ('vllm_ascend/quantization/prepared_linear_input.py', ['C06']),
-    'native.decoder': ('vllm_ascend/patch/worker/patch_qwen3_5.py', ['C27','C29']),
-    'native.norm': ('vllm_ascend/ops/layernorm.py', ['C28','C29']),
+    'native.decoder': ('vllm_ascend/patch/worker/patch_qwen3_5.py', ['C28','C30']),
+    'native.norm': ('vllm_ascend/ops/layernorm.py', ['C28','C30']),
     'sampling.exponential': ('vllm_ascend/sample/sampler.py', ['C22']),
     'gdn.device': ('vllm_ascend/device/device_op.py', ['C03']),
     'gdn.kernel': ('vllm_ascend/ops/triton/fused_gdn_gating.py', ['C03']),
-    'tp.parallel_state': ('vllm/distributed/parallel_state.py', ['C23']),
-    'tp.communicator': ('vllm/distributed/device_communicators/base_device_communicator.py', ['C23','C24']),
-    'mla.backend': ('vllm_ascend/attention/mla_v1.py', ['C31']),
-    'mla.rotary': ('vllm_ascend/ops/rotary_embedding.py', ['C31']),
-    'mla.model': ('vllm/model_executor/models/deepseek_v2.py', ['C31']),
+    'tp.parallel_state': ('vllm/distributed/parallel_state.py', ['C23','C24','C25']),
+    'tp.communicator': ('vllm/distributed/device_communicators/base_device_communicator.py', ['C24','C25']),
+    'mla.backend': ('vllm_ascend/attention/mla_v1.py', ['C14']),
+    'mla.rotary': ('vllm_ascend/ops/rotary_embedding.py', ['C14']),
+    'mla.model': ('vllm/model_executor/models/deepseek_v2.py', ['C14']),
 }
 
 
@@ -54,6 +56,7 @@ def main():
     from fault_injection.b3.reviewed_source_contracts import CONTRACTS
     from fault_injection.b3.reviewed_source_contracts_030 import CONTRACTS as NEW
     from fault_injection.b3.entry_contract_catalog import REGISTRY
+    from fault_injection.b3.recipes import RECIPES
     root = Path(stack.__file__).resolve().parents[2]
     installed = importlib.metadata.distribution('dcatpfi-b3-candidate')
     framework = {name: importlib.metadata.distribution(name) for name in ('vllm','vllm-ascend')}
@@ -89,7 +92,7 @@ def main():
                   else 'DRIFT_REJECTED' if observation['actual'] else 'SOURCE_MISSING')
         names = sorted({n for cid in cids for n in REGISTRY['contracts'][cid]['dependent_public_names']})
         rows.append(dict(key=key, relative_path=relative, verdict=status, contract_ids=cids,
-            affected_names=names, observation=observation, runtime_verified=False))
+            contract_dependent_names_not_guard_call_sites=names, observation=observation, runtime_verified=False))
     def declaration(relative, qualname, positional=None):
         path=resolve(relative)
         nodes=ast.parse(path.read_bytes()).body if path.is_file() else []
@@ -122,6 +125,21 @@ def main():
     distributed_interfaces={name:dict(callable=callable(getattr(dist,name,None)),
         signature=str(inspect.signature(getattr(dist,name))))
         for name in ('get_world_size','get_rank','all_gather_object')}
+    import_code='''import inspect,json
+from vllm_ascend.worker.model_runner_v1 import NPUModelRunner
+from vllm.model_executor.models.qwen3_5 import Qwen3_5ForConditionalGeneration
+from vllm.distributed.parallel_state import get_tp_group
+objects=[('execute_model',NPUModelRunner.execute_model),('sample_tokens',NPUModelRunner.sample_tokens),
+         ('compute_logits',Qwen3_5ForConditionalGeneration.compute_logits),('get_tp_group',get_tp_group)]
+print('INTERFACE_JSON='+json.dumps({n:dict(callable=callable(f),signature=str(inspect.signature(f)),module=f.__module__,qualname=f.__qualname__) for n,f in objects}))
+'''
+    try:
+        imported=subprocess.run([sys.executable,'-I','-c',import_code],capture_output=True,text=True,timeout=90)
+        actual_interfaces=dict(exit_code=imported.returncode,stdout=imported.stdout,stderr=imported.stderr,
+            methods_called=False,model_constructed=False,group_initialized=False)
+        actual_interfaces['status']='IMPORTED_NOT_EXECUTED' if imported.returncode==0 else 'IMPORT_UNPROVEN'
+    except subprocess.TimeoutExpired:
+        actual_interfaces=dict(status='IMPORT_TIMEOUT',methods_called=False,model_constructed=False,group_initialized=False)
     used=json.loads(args.r1_r2_keys.read_bytes());assert len(used)==29
     by_key={r['key']:r for r in rows}
     per_name=[]
@@ -136,6 +154,15 @@ def main():
             gdn_note='Checked globally before recipe loop; only a real opaque GDN consumer makes this an obligation, not a blanket 29-name rejection.',
             rank_evidence=evidence['rank_evidence'],reference_bootstrap_sha256=evidence['bootstrap_sha256'],
             no_direct_source_guard=not checks,enabled=False,runtime_result='NOT_TESTED'))
+    inventory_file=root/'fault_injection/b3/capability_inventory.py'
+    expected_scheme='vllm_ascend.quantization.methods.w8a8_dynamic.AscendW8A8DynamicLinearMethod'
+    candidate_scheme='vllm_ascend.quantization.methods.w8a8.w8a8_dynamic.AscendW8A8DynamicLinearMethod'
+    recognition=dict(expected_full_name=expected_scheme,declared_030_full_name=candidate_scheme,
+        expected_literal_present=expected_scheme in inventory_file.read_text(),
+        candidate_literal_present=candidate_scheme in inventory_file.read_text(),
+        inspected_inventory_sha256=digest(inventory_file),
+        actual_model_instance_loaded=False,status='SOURCE_LEVEL_FULL_NAME_MISMATCH_REQUIRES_RUNTIME_CONFIRMATION',
+        source=declaration(PATHS['quant.dynamic'][0],'AscendW8A8DynamicLinearMethod'))
     # These Engine guards are separate fixed-byte comparisons, NOT StackAdapter.
     legacy = root/'demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py'
     if not legacy.exists():
@@ -150,19 +177,30 @@ def main():
             verdict='MATCH' if actual==expected[key] else 'DRIFT_REJECTED',contract_ids=['C17','C20'],
             gate='persistent_kv_release.verify_sources / v11_kv_release.verify_worker_sources',
             foundation_c36_same_gate=False))
-    source_by_contract=collections.defaultdict(list)
-    for row in rows:
-        for cid in row['contract_ids']:source_by_contract[cid].append(row)
     capabilities=[]
     for name in sorted({r['public_name'] for r in REGISTRY['recipes'].values()}):
         definitions=[r for r in REGISTRY['recipes'].values() if r['public_name']==name]
         required=sorted({c for r in definitions for c in r['required_contract_ids']})
-        rejected=sorted({r['key'] for c in required for r in source_by_contract[c]
-                         if r['verdict'] in ('DRIFT_REJECTED','SOURCE_MISSING')})
+        called=set()
+        for internal,definition in REGISTRY['recipes'].items():
+            if definition['public_name']!=name:continue
+            recipe=RECIPES[internal];kind=recipe['kind']
+            if kind=='communication':called.update(('tp.parallel_state','tp.communicator'))
+            if kind in ('quant','input','native_input') or recipe['handler']=='weight_scale':called.add('quant.dynamic')
+            if kind in ('attention','alias','native_attention','native_kv','kv'):called.add('attention.backend')
+            if kind in ('native_input','native_attention'):called.update(('native.decoder','native.norm'))
+            if recipe['scope']=='attention.rope':called.add('rope.attention')
+            if kind=='kv' and recipe.get('scale_source')=='pre':called.update(('rope.attention','rope.kernel'))
+            if kind=='sampling':called.add('sampling.exponential')
+        rejected=sorted(k for k in called if by_key[k]['verdict'] in ('DRIFT_REJECTED','SOURCE_MISSING'))
         capabilities.append(dict(public_name=name,required_contract_ids=required,
+            qwen_reference_path_source_checks=[dict(key=k,verdict=by_key[k]['verdict']) for k in sorted(called)],
             associated_source_rejections=rejected,
             status='NOT_LIVE_VERIFIED',enabled=False,
-            note='Association is not proof every guard executes for this recipe; no model or runtime group loaded.'))
+            note='Static Runtime initialization path for Qwen reference. Conditional prepared/GDN branches and actual model metadata remain separate; no model or runtime group loaded.'))
+    for row in rows:
+        row['direct_guard_names_qwen_reference']=sorted(c['public_name'] for c in capabilities
+            if any(g['key']==row['key'] for g in c['qwen_reference_path_source_checks']))
     result=dict(schema='dcat.ca63-030-source-preflight.v1',candidate='ca63',
         source_manifest_sha256=digest(args.manifest),installed_candidate_version=installed.version,
         installed_root=str(root),installed_python_files=checked,
@@ -170,6 +208,8 @@ def main():
         reviewed_026_keys=sorted(CONTRACTS),reviewed_030_keys=sorted(NEW),
         stack_checks=rows,stack_counts=dict(collections.Counter(r['verdict'] for r in rows)),
         foundation_interfaces=foundation_interfaces,torch_distributed_interfaces=distributed_interfaces,
+        foundation_import_probe=actual_interfaces,
+        quantization_role_recognition=recognition,
         r1_r2_per_name_source_checks=per_name,r1_r2_reference_sha256=digest(args.r1_r2_keys),
         separate_engine_fixed_byte_checks=engine,capabilities=capabilities,
         foundation_verdict='RUNTIME_PROTOCOL_NOT_TESTED',

@@ -1,0 +1,761 @@
+{
+  "status": "PUBLIC_SOURCE_PRELIMINARY_NOT_IMAGE_CHECK",
+  "public_commits": {
+    "vllm": "ced6857afa0ea7b2e3f0846a62e1394e90f15607",
+    "vllm-ascend": "c09d3e20b9c45c80b34ae3781440d90904a44023"
+  },
+  "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+  "reviewed_030_keys": [
+    "attention.backend",
+    "native.decoder",
+    "native.norm",
+    "quant.dynamic",
+    "quant.prepared",
+    "rope.attention"
+  ],
+  "checks": [
+    {
+      "key": "attention.backend",
+      "verdict": "DRIFT_ACCEPTABLE",
+      "contracts": [
+        "C11",
+        "C12",
+        "C16",
+        "C18",
+        "C19",
+        "C29",
+        "C31"
+      ],
+      "observation": {
+        "key": "attention.backend",
+        "kind": "source_sha256",
+        "expected": "4ba903ee8afb23012e78870034b1280039ccf81edb41b8e16f00e6e5bbc4c076",
+        "actual": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": true,
+          "runtime_structure_required": true,
+          "actual_sha256": "bea4e410f797557e29cedbb495024147606e74b0e056d725194760ca69296eba",
+          "status": "PROBE_PASSED",
+          "reason": null,
+          "contract": "030.attention.backend",
+          "entry_observations": {
+            "AscendAttentionBackendImpl._reshape_and_cache_pcp": {
+              "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+              "decorators": [],
+              "calls": [
+                "RuntimeError",
+                "_gather_prefill_cache_inputs",
+                "get_pcp_num_replicated_tokens",
+                "len",
+                "self.reshape_and_cache"
+              ],
+              "returns": [
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"query\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"cache_key\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"cache_value\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"query\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"key\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"value\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+              ]
+            },
+            "AscendAttentionBackendImpl.forward": {
+              "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AttentionLayer\"},\"node\":\"Name\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_scale\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"output_block_scale\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+              "decorators": [],
+              "calls": [
+                "NotImplementedError",
+                "isinstance",
+                "kv_cache.dim",
+                "len",
+                "output.fill_",
+                "self._forward_encoder_attention",
+                "self._reshape_and_cache_pcp",
+                "self.forward_impl",
+                "self.reshape_and_cache"
+              ],
+              "returns": [
+                "{\"fields\":{\"args\":[{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"func\":{\"fields\":{\"attr\":\"fill_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+              ]
+            },
+            "AscendAttentionBackendImpl.forward_impl": {
+              "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+              "decorators": [],
+              "calls": [
+                "attention_transfer_window",
+                "self.forward_fused_infer_attention",
+                "self.forward_paged_attention",
+                "using_paged_attention"
+              ],
+              "returns": [
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+              ]
+            },
+            "AscendAttentionBackendImpl.reshape_and_cache": {
+              "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"query\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"key\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"value\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"tuple\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"kv_cache\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"AscendMetadata\"},\"node\":\"Name\"},\"arg\":\"attn_metadata\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+              "decorators": [],
+              "calls": [
+                "DeviceOperator.reshape_and_cache",
+                "attn_metadata.reshape_cache_event.record",
+                "len",
+                "notify_kv_cache_written",
+                "slots.to"
+              ],
+              "returns": [
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"query\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"key\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"value\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+              ]
+            }
+          },
+          "dependency_names": [
+            "AscendAttentionBackendImpl",
+            "AscendAttentionState",
+            "AscendMetadata",
+            "FIAParamProvider",
+            "FIAV2ParamProvider",
+            "PAParamProvider"
+          ]
+        },
+        "admissible": true,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\attention\\attention_v1.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "gdn.device",
+      "verdict": "DRIFT_REJECTED",
+      "contracts": [
+        "C03"
+      ],
+      "observation": {
+        "key": "gdn.device",
+        "kind": "source_sha256",
+        "expected": "9b78eaa5232b6aba526d1ab23e04955b4b932e1cef4ef8d392891b00badec827",
+        "actual": "f4392f346816c85f138d7e033a924c6b628ae684cd4fcd7a6d8818518351b5c9",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "f4392f346816c85f138d7e033a924c6b628ae684cd4fcd7a6d8818518351b5c9",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.gdn.device",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "BaseDeviceAdaptor.fused_gdn_gating": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"A_log\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"a\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"b\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"dt_bias\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"staticmethod\"},\"node\":\"Name\"}"
+                  ],
+                  "calls": [
+                    "fused_gdn_gating_patch"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"A_log\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"a\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"b\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"dt_bias\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"fused_gdn_gating_patch\"},\"node\":\"Name\"},\"keywords\":[]},\"node\":\"Call\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\device\\device_op.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "gdn.kernel",
+      "verdict": "MATCH",
+      "contracts": [
+        "C03"
+      ],
+      "observation": {
+        "key": "gdn.kernel",
+        "kind": "source_sha256",
+        "expected": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+        "actual": "5587bf3440e64eda125899f5de2d1ab609061e2b5336f847af101ada51d81058",
+        "status": "MATCH",
+        "qualified": false,
+        "reason": null,
+        "admissible": true,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\ops\\triton\\fused_gdn_gating.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "mla.backend",
+      "verdict": "DRIFT_REJECTED",
+      "contracts": [
+        "C14"
+      ],
+      "observation": {
+        "key": "mla.backend",
+        "kind": "source_sha256",
+        "expected": "67b4479cca16fd164b33b91b2fa4f48e95f2474720e484abdf3b3897a8ea1545",
+        "actual": "ccb3aa58d81a32e1468439dc4a9c28dd5d46e385488e7c701db2eb79c9513e5b",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "ccb3aa58d81a32e1468439dc4a9c28dd5d46e385488e7c701db2eb79c9513e5b",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_DEFINED"
+        },
+        "admissible": false,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\attention\\mla_v1.py",
+        "review_base": "v2-actual-source-review.json"
+      }
+    },
+    {
+      "key": "mla.model",
+      "verdict": "DRIFT_REJECTED",
+      "contracts": [
+        "C14"
+      ],
+      "observation": {
+        "key": "mla.model",
+        "kind": "source_sha256",
+        "expected": "f22d4458a604875fbc3fb194119519734b3f2b2460276ef2091419ed6988f1be",
+        "actual": "c658788dc880c5e57400f3bc59537386f24605e157d3cad5b6d5bc8f31bf2328",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "c658788dc880c5e57400f3bc59537386f24605e157d3cad5b6d5bc8f31bf2328",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_DEFINED"
+        },
+        "admissible": false,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm\\vllm\\model_executor\\models\\deepseek_v2.py",
+        "review_base": "v2-actual-source-review.json"
+      }
+    },
+    {
+      "key": "mla.rotary",
+      "verdict": "DRIFT_REJECTED",
+      "contracts": [
+        "C14"
+      ],
+      "observation": {
+        "key": "mla.rotary",
+        "kind": "source_sha256",
+        "expected": "7f041448559229932b804872dbb9d77a8a83c5c206e5aa52e30b58daf5cf4d38",
+        "actual": "403e1d0c0cac58a82898fa2596b923b60f19392d23560f4609967e4dfc8a411a",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "403e1d0c0cac58a82898fa2596b923b60f19392d23560f4609967e4dfc8a411a",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_DEFINED"
+        },
+        "admissible": false,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\ops\\rotary_embedding.py",
+        "review_base": "v2-actual-source-review.json"
+      }
+    },
+    {
+      "key": "native.decoder",
+      "verdict": "DRIFT_ACCEPTABLE",
+      "contracts": [
+        "C28",
+        "C30"
+      ],
+      "observation": {
+        "key": "native.decoder",
+        "kind": "source_sha256",
+        "expected": "b642c10eb68978ca0df25f92ea866add08b31e654d99e78eaac0195d8bc6c74b",
+        "actual": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": true,
+          "runtime_structure_required": true,
+          "actual_sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+          "status": "PROBE_PASSED",
+          "reason": null,
+          "contract": "030.native.decoder",
+          "entry_observations": {
+            "AscendQwen3_5DecoderLayer.forward": {
+              "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"hidden_states\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"object\"},\"node\":\"Name\"},\"arg\":\"kwargs\",\"type_comment\":null},\"node\":\"arg\"},\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+              "decorators": [],
+              "calls": [
+                "ValueError",
+                "_sequence_parallel_dense_mlp_forward",
+                "getattr",
+                "isinstance",
+                "len",
+                "self.attn_layer_scale.to",
+                "self.ffn_layer_scale.to",
+                "self.input_layernorm",
+                "self.linear_attn",
+                "self.mlp",
+                "self.post_attention_layernorm",
+                "self.self_attn",
+                "sp_all_gather",
+                "sp_reduce_scatter"
+              ],
+              "returns": [
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"hidden_states\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}"
+              ]
+            }
+          },
+          "dependency_names": [
+            "AscendQwen3NextAttention",
+            "AscendQwen3_5DecoderLayer",
+            "_qwen3_5_decoder_layer_init_with_dense_sp",
+            "_sequence_parallel_dense_mlp_forward",
+            "_uses_multimodal_rope"
+          ]
+        },
+        "admissible": true,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\patch\\worker\\patch_qwen3_5.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "native.norm",
+      "verdict": "DRIFT_ACCEPTABLE",
+      "contracts": [
+        "C28",
+        "C30"
+      ],
+      "observation": {
+        "key": "native.norm",
+        "kind": "source_sha256",
+        "expected": "b173bf93aa86da125c02b8e2e3b3711ae8128742b7b0a4ffb2a7232433ed6755",
+        "actual": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": true,
+          "runtime_structure_required": true,
+          "actual_sha256": "1770057c3cd170a7433910fc02db2a36bf0443eb218215a243db31761b95e4a6",
+          "status": "PROBE_PASSED",
+          "reason": null,
+          "contract": "030.native.norm",
+          "entry_observations": {
+            "AscendRMSNorm.forward_oot": {
+              "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"residual\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+              "decorators": [],
+              "calls": [
+                "enable_custom_op",
+                "torch.ops._C_ascend.npu_add_rms_norm_bias",
+                "torch_npu.npu_rms_norm",
+                "x.add_"
+              ],
+              "returns": [
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"residual\"},\"node\":\"Name\"}]},\"node\":\"Tuple\"}",
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}"
+              ]
+            }
+          },
+          "dependency_names": [
+            "AscendRMSNorm",
+            "_quant_description_has_norm_bias"
+          ]
+        },
+        "admissible": true,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\ops\\layernorm.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "quant.dynamic",
+      "verdict": "DRIFT_ACCEPTABLE",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C32",
+        "C33",
+        "C34",
+        "C35"
+      ],
+      "observation": {
+        "key": "quant.dynamic",
+        "kind": "source_sha256",
+        "expected": "ac9bd6ec05356b639665ec05ae21b19e1d0f0dc6723f7568b2f0ab70821285de",
+        "actual": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": true,
+          "runtime_structure_required": true,
+          "actual_sha256": "a67601ee596d9aa4ae72ea3638f67ff7236cd8df884564bcd19f33653a1e0910",
+          "status": "PROBE_PASSED",
+          "reason": null,
+          "contract": "030.quant.dynamic",
+          "entry_observations": {
+            "AscendW8A8DynamicLinearMethod.apply": {
+              "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"}},\"node\":\"BinOp\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"bias\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"left\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},\"op\":{\"fields\":{},\"node\":\"BitOr\"},\"right\":{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}},\"node\":\"BinOp\"},\"arg\":\"tp_rank\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"},{\"fields\":{\"kind\":null,\"value\":0},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+              "decorators": [],
+              "calls": [
+                "isinstance",
+                "output.unsqueeze",
+                "pertoken_scale.dim",
+                "pertoken_scale.squeeze",
+                "quantized_x.squeeze",
+                "torch_npu.npu_dynamic_quant",
+                "torch_npu.npu_quant_matmul"
+              ],
+              "returns": [
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"output\"},\"node\":\"Name\"}"
+              ]
+            },
+            "AscendW8A8DynamicLinearMethod.prepare_input_for_overlap": {
+              "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Module\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"nn\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"arg\":\"layer\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"x\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+              "decorators": [],
+              "calls": [
+                "PreparedLinearInput",
+                "torch_npu.npu_dynamic_quant",
+                "x.dim"
+              ],
+              "returns": [
+                "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"quantized_x\"},\"node\":\"Name\"},{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"pertoken_scale\"},\"node\":\"Name\"},{\"fields\":{\"attr\":\"dtype\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"x\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"PreparedLinearInput\"},\"node\":\"Name\"},\"keywords\":[]},\"node\":\"Call\"}",
+                "{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}"
+              ]
+            }
+          },
+          "dependency_names": [
+            "AscendW8A8DynamicLinearMethod"
+          ]
+        },
+        "admissible": true,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\quantization\\methods\\w8a8\\w8a8_dynamic.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "quant.prepared",
+      "verdict": "DRIFT_ACCEPTABLE",
+      "contracts": [
+        "C06"
+      ],
+      "observation": {
+        "key": "quant.prepared",
+        "kind": "source_sha256",
+        "expected": null,
+        "actual": "1f70a1aacdfd6c5627b22628355333646c5cefb8f62dcda28c88d8759996610e",
+        "status": "UNKNOWN",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": true,
+          "runtime_structure_required": true,
+          "actual_sha256": "1f70a1aacdfd6c5627b22628355333646c5cefb8f62dcda28c88d8759996610e",
+          "status": "PROBE_PASSED",
+          "reason": null,
+          "contract": "030.quant.prepared",
+          "entry_observations": {
+            "PreparedLinearInput": {
+              "signature": {
+                "kind": "class",
+                "bases": [],
+                "keywords": []
+              },
+              "decorators": [
+                "{\"fields\":{\"args\":[],\"func\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"dataclass\"},\"node\":\"Name\"},\"keywords\":[{\"fields\":{\"arg\":\"frozen\",\"value\":{\"fields\":{\"kind\":null,\"value\":true},\"node\":\"Constant\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}"
+              ],
+              "calls": [
+                "dataclass"
+              ],
+              "returns": []
+            }
+          },
+          "dependency_names": [
+            "PreparedLinearInput"
+          ]
+        },
+        "admissible": true,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\quantization\\prepared_linear_input.py",
+        "review_base": "v2-actual-source-review.json"
+      }
+    },
+    {
+      "key": "rope.attention",
+      "verdict": "DRIFT_ACCEPTABLE",
+      "contracts": [
+        "C13",
+        "C15"
+      ],
+      "observation": {
+        "key": "rope.attention",
+        "kind": "source_sha256",
+        "expected": "cf7ec7aae45bc83c5a08020210c22b698e8f8cd2629179a85ac7d3e1d1419127",
+        "actual": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": true,
+          "runtime_structure_required": true,
+          "actual_sha256": "d03acb92eb9f42070bb3097d4ec5536fdaa12e8fb7ab19932b83bda12bd45737",
+          "status": "PROBE_PASSED",
+          "reason": null,
+          "contract": "030.rope.attention",
+          "entry_observations": {
+            "AscendQwen3NextAttention.forward": {
+              "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"positions\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"hidden_states\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"output\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[{\"fields\":{\"kind\":null,\"value\":null},\"node\":\"Constant\"}],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+              "decorators": [],
+              "calls": [
+                "_uses_multimodal_rope",
+                "cos_sin.to",
+                "gate.reshape",
+                "k.view",
+                "positions.unsqueeze",
+                "positions.unsqueeze(0).expand",
+                "q.reshape",
+                "q.view",
+                "q_gate.view",
+                "qkv.split",
+                "self.attn",
+                "self.k_norm",
+                "self.k_norm(k.view(-1, self.num_kv_heads, self.head_dim)).view",
+                "self.o_proj",
+                "self.q_norm",
+                "self.q_norm(q.view(-1, self.num_heads, self.head_dim)).view",
+                "self.qkv_proj",
+                "self.rotary_emb",
+                "torch.chunk",
+                "torch.ops.vllm.triton_split_qkv_rmsnorm_mrope",
+                "torch.sigmoid"
+              ],
+              "returns": [
+                "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"out\"},\"node\":\"Name\"}"
+              ]
+            }
+          },
+          "dependency_names": [
+            "AscendQwen3NextAttention",
+            "AscendQwen3_5DecoderLayer",
+            "_qwen3_5_decoder_layer_init_with_dense_sp",
+            "_sequence_parallel_dense_mlp_forward",
+            "_uses_multimodal_rope"
+          ]
+        },
+        "admissible": true,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\patch\\worker\\patch_qwen3_5.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "rope.kernel",
+      "verdict": "MATCH",
+      "contracts": [
+        "C15"
+      ],
+      "observation": {
+        "key": "rope.kernel",
+        "kind": "source_sha256",
+        "expected": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+        "actual": "ba3c7e740c3a2a9c8850733d3be77fefac79bc3ed02a45b4be076b58d6f7632d",
+        "status": "MATCH",
+        "qualified": false,
+        "reason": null,
+        "admissible": true,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\ops\\triton\\linearnorm\\split_qkv_rmsnorm_mrope.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "sampling.exponential",
+      "verdict": "DRIFT_REJECTED",
+      "contracts": [
+        "C22"
+      ],
+      "observation": {
+        "key": "sampling.exponential",
+        "kind": "source_sha256",
+        "expected": "59c614b5a2264c3762bb32529e0da5a4c40fab045ad2680dfb7e7be114c0e38d",
+        "actual": "867f1770614bb594baf5ecfb858aa4a20dc413cbfbe4f94e06b3786900b581ee",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "867f1770614bb594baf5ecfb858aa4a20dc413cbfbe4f94e06b3786900b581ee",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.sampling.exponential",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "random_sample": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"probs\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"slice\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"elts\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"int\"},\"node\":\"Name\"},{\"fields\":{\"attr\":\"Generator\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}]},\"node\":\"Tuple\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"dict\"},\"node\":\"Name\"}},\"node\":\"Subscript\"},\"arg\":\"generators\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "generators.items",
+                    "global_stream",
+                    "len",
+                    "npu_stream_switch",
+                    "probs.div_",
+                    "probs.div_(q).argmax",
+                    "probs.div_(q).argmax(dim=-1).view",
+                    "q.exponential_",
+                    "q.record_stream",
+                    "q[i].exponential_",
+                    "torch.empty_like",
+                    "torch.npu.current_stream",
+                    "torch.npu.current_stream().wait_stream"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[{\"fields\":{\"op\":{\"fields\":{},\"node\":\"USub\"},\"operand\":{\"fields\":{\"kind\":null,\"value\":1},\"node\":\"Constant\"}},\"node\":\"UnaryOp\"}],\"func\":{\"fields\":{\"attr\":\"view\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"args\":[],\"func\":{\"fields\":{\"attr\":\"argmax\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"q\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"div_\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"probs\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}},\"node\":\"Attribute\"},\"keywords\":[{\"fields\":{\"arg\":\"dim\",\"value\":{\"fields\":{\"op\":{\"fields\":{},\"node\":\"USub\"},\"operand\":{\"fields\":{\"kind\":null,\"value\":1},\"node\":\"Constant\"}},\"node\":\"UnaryOp\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm-ascend\\vllm_ascend\\sample\\sampler.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "tp.communicator",
+      "verdict": "DRIFT_REJECTED",
+      "contracts": [
+        "C24",
+        "C25"
+      ],
+      "observation": {
+        "key": "tp.communicator",
+        "kind": "source_sha256",
+        "expected": "c4fafc71bbb3a7652ecdf425bf116e3a9ad203ba44baf005cbab5db88a8b8221",
+        "actual": "4a7670f12ed7c7621b25d476e2687c24ca01f3be183fff4a6a25337596fe506b",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "4a7670f12ed7c7621b25d476e2687c24ca01f3be183fff4a6a25337596fe506b",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.tp.communicator",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "DeviceCommunicatorBase.all_reduce": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"input_\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "dist.all_reduce"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm\\vllm\\distributed\\device_communicators\\base_device_communicator.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    },
+    {
+      "key": "tp.parallel_state",
+      "verdict": "DRIFT_REJECTED",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25"
+      ],
+      "observation": {
+        "key": "tp.parallel_state",
+        "kind": "source_sha256",
+        "expected": "ecfa5eeda697e9982591c93eca835fcc53463267c1c22110700819efcecee74f",
+        "actual": "d9b10ad56833ebc08a753e1a050ef0989c30d4134021b7b7b00150b7bd01adc6",
+        "status": "DRIFT",
+        "qualified": false,
+        "reason": "REVIEW_REQUIRED",
+        "source_probe": {
+          "qualified": false,
+          "admissible": false,
+          "runtime_structure_required": true,
+          "actual_sha256": "d9b10ad56833ebc08a753e1a050ef0989c30d4134021b7b7b00150b7bd01adc6",
+          "status": "UNKNOWN",
+          "reason": "SOURCE_CONTRACT_NOT_PROVEN",
+          "alternatives": [
+            {
+              "contract": "026.tp.parallel_state",
+              "reason": "SOURCE_SEMANTICS_UNREVIEWED",
+              "differences": [
+                "local_dependencies",
+                "module_context"
+              ],
+              "entry_observations": {
+                "GroupCoordinator.all_reduce": {
+                  "signature": "{\"fields\":{\"args\":[{\"fields\":{\"annotation\":null,\"arg\":\"self\",\"type_comment\":null},\"node\":\"arg\"},{\"fields\":{\"annotation\":{\"fields\":{\"attr\":\"Tensor\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"arg\":\"input_\",\"type_comment\":null},\"node\":\"arg\"}],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [
+                    "self._all_reduce_out_place",
+                    "torch.ops.vllm.all_reduce"
+                  ],
+                  "returns": [
+                    "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"_all_reduce_out_place\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"self\"},\"node\":\"Name\"}},\"node\":\"Attribute\"},\"keywords\":[]},\"node\":\"Call\"}",
+                    "{\"fields\":{\"args\":[{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}],\"func\":{\"fields\":{\"attr\":\"all_reduce\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"vllm\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"attr\":\"ops\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"torch\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"}},\"node\":\"Attribute\"},\"keywords\":[{\"fields\":{\"arg\":\"group_name\",\"value\":{\"fields\":{\"attr\":\"unique_name\",\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"value\":{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"self\"},\"node\":\"Name\"}},\"node\":\"Attribute\"}},\"node\":\"keyword\"}]},\"node\":\"Call\"}",
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"input_\"},\"node\":\"Name\"}"
+                  ]
+                },
+                "get_tp_group": {
+                  "signature": "{\"fields\":{\"args\":[],\"defaults\":[],\"kw_defaults\":[],\"kwarg\":null,\"kwonlyargs\":[],\"posonlyargs\":[],\"vararg\":null},\"node\":\"arguments\"}",
+                  "decorators": [],
+                  "calls": [],
+                  "returns": [
+                    "{\"fields\":{\"ctx\":{\"fields\":{},\"node\":\"Load\"},\"id\":\"_TP\"},\"node\":\"Name\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "admissible": false,
+        "path": "D:\\DemonCATPFI\\worktrees\\fault28-native-fa-publish\\demoncatpfi\\.codex-tmp\\v11-public030-complete\\vllm\\vllm\\distributed\\parallel_state.py",
+        "review_base": "cf6dc0ace9641661fad41982645acf390dadb2ca"
+      }
+    }
+  ],
+  "live_bindings": 0
+}

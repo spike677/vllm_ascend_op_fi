@@ -1,0 +1,287 @@
+{
+  "status": "PASSED",
+  "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+  "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
+  "bindings": "16/38",
+  "open_names": "38/65",
+  "name_states": {
+    "unavailable": 0,
+    "unknown": 27,
+    "available_unvalidated": 38,
+    "validated": 0
+  },
+  "results": {
+    "vision.compute_precision": {
+      "status": "PASSED",
+      "cases": 16,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        }
+      ],
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "inject_seconds": 4.017311019822955,
+      "clean_seconds": 0.313619589433074
+    },
+    "vision.input_quant": {
+      "status": "PASSED",
+      "cases": 16,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        }
+      ],
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "inject_seconds": 3.9507354819215834,
+      "clean_seconds": 0.3162998897023499
+    },
+    "vision.operand_quant": {
+      "status": "PASSED",
+      "cases": 16,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        }
+      ],
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "inject_seconds": 3.8763683238066733,
+      "clean_seconds": 0.31382083194330335
+    },
+    "vision.spatial_padding": {
+      "status": "PASSED",
+      "cases": 16,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        }
+      ],
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "inject_seconds": 3.0920700249262154,
+      "clean_seconds": 0.32070022402331233
+    },
+    "vision.output_gain": {
+      "status": "PASSED",
+      "cases": 16,
+      "counts": [
+        {
+          "rank": 0,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        },
+        {
+          "rank": 1,
+          "targets": 1,
+          "applied": 16,
+          "consumed": 16,
+          "failed": 0
+        }
+      ],
+      "full_logits_equal_to_c22": true,
+      "baseline_restored_equal": true,
+      "inject_seconds": 3.90250942716375,
+      "clean_seconds": 0.3153562913648784
+    }
+  },
+  "capture_proofs": {
+    "baseline": [
+      {
+        "rank": 0,
+        "calls": 1,
+        "report_sha256": "16069571ed582779b57b8483ab116c4bf427a5aff6fa5c4e89313de4eb0d7f14",
+        "counts": null
+      },
+      {
+        "rank": 1,
+        "calls": 1,
+        "report_sha256": "3239429839c334b7882fe29d1c0d980de1c58e122f19fb020c8ba605a2eda6f4",
+        "counts": null
+      }
+    ],
+    "vision.compute_precision": [
+      {
+        "rank": 0,
+        "calls": 1,
+        "report_sha256": "0b860a22738c0e0e59d269af6578d027d23ce1459947008473bbfed96e71f091",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "calls": 1,
+        "report_sha256": "6077130ab54cda6a0fc8edb41771650c204beae6bddd4e28fba0c8b1e9a4d6a8",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      }
+    ],
+    "vision.input_quant": [
+      {
+        "rank": 0,
+        "calls": 1,
+        "report_sha256": "0ca02b37a4b5039ad20e86c75f945f764ac60c2ca08ecbef34e22156eebc0125",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "calls": 1,
+        "report_sha256": "ed49a1d86e4a21f235a7775bbf4b4cf54c86f9e0aec81db418682f967cd6a2ae",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      }
+    ],
+    "vision.operand_quant": [
+      {
+        "rank": 0,
+        "calls": 1,
+        "report_sha256": "32d6ad1052c4cb28132f535609fd4cf7040efe9f142e158654cc5856b3fd1e14",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "calls": 1,
+        "report_sha256": "85b71eada55d5341c2902fc9d11e557d4e2313e80f22651092328d9a0bf25485",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      }
+    ],
+    "vision.spatial_padding": [
+      {
+        "rank": 0,
+        "calls": 1,
+        "report_sha256": "d76489719747909a61baf3ba16c508f05e6dfb19be94697952bcad96590815f8",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "calls": 1,
+        "report_sha256": "32b124629956d19b44434aa0b15aff81ae8eb0ff6171fe90201ea37427fcbbac",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      }
+    ],
+    "vision.output_gain": [
+      {
+        "rank": 0,
+        "calls": 1,
+        "report_sha256": "837ab10886dc8148e865e2b652375dd43d0b392836a3b0318c0be3c2f47a9df2",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "rank": 1,
+        "calls": 1,
+        "report_sha256": "b5adb1be63787920695b6e5999e7f33ea084de363ec23d5f5cd83df64b54cebc",
+        "counts": {
+          "visual.patch_embed.proj": [
+            2,
+            2,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "vision_scope": "ACTUAL_CONV3D_FORWARD_OOT_AND_CONSUMER",
+  "qualification_granted": false,
+  "seconds": 1111.4052792428993,
+  "baseline_wheel_sha256": "bd501c769f88b52910f0173efea769c3d2b714520f75c6cb08d6de66532000a8",
+  "external_request_order_and_parameters_equal_to_c22": true,
+  "review_orchestrator_sha256": "836c40b2c65d0cda2d106561c8eba04aae775e57837d54096e49081a7bef4231"
+}

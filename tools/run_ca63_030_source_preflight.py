@@ -36,7 +36,10 @@ find /usr/local/Ascend -maxdepth 5 -type f \\( -name version.info -o -name versi
         '-v','/home/dcat-q38-full-20261201/b2-screenshot-r2-20261205/release/wheels:/base:ro',
         '-v',str(ROOT)+':/checker:ro','-v',str(output)+':/output',IMAGE,'/output/run.sh']
     launch=dict(started_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),command=args,
-        image_id=IMAGE,devices=[],privileged=False,network='none',candidate='ca63')
+        image_id=IMAGE,devices=[],privileged=False,network='none',candidate='ca63',
+        audit_tools_sha256={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
+            for name in ('check_ca63_030_sources.py','run_ca63_030_source_preflight.py',
+                         'ca63-r1-r2-source-keys.json')})
     (output/'launch.json').write_text(json.dumps(launch,indent=2)+'\n')
     try:
         with (output/'install-and-check.log').open('w') as log:
