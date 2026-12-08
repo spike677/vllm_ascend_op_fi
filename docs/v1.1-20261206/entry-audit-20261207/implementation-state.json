@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-07T23:33:38.316401+00:00",
+  "updated_at": "2026-12-08T01:34:57.772738+00:00",
   "status": "CA62_NATIVE_TAIL_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -1166,5 +1166,35 @@
     "C21 in_block/cross_block: actual post-write bytes unproven, two repairs exhausted; shared dependent cross_block not run",
     "row39 unchanged per owner decision",
     "Yellow .86 ca21 two-window plan awaits owner approval; no execution"
-  ]
+  ],
+  "frozen_candidate": {
+    "candidate": "ca63",
+    "source_commit": "1aa0d59d5c585949a3f33d82b90e7861a00b3c19",
+    "files": 465,
+    "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+    "wheel_sha256": "c0b9c31a5e58101360bb5f4b3689de590cb36b1de63485fadefd64132e1eb574",
+    "archive_sha256": "56df22c2ba48213df08995e0d16a73f5f5f7d13d037e2dbe1c42131c14bdc5e7",
+    "frozen_for_regression": true,
+    "published_tag": false,
+    "code_changes_allowed": false,
+    "no_device_receipt": "ca63-regression-no-device.json"
+  },
+  "single_candidate_regression": {
+    "candidate": "ca63",
+    "passed": 0,
+    "total": 61,
+    "status": "STAGE1_PASSED_R1_PREPARING",
+    "historical_passed": 61,
+    "historical_total": 65,
+    "windows": [],
+    "excluded": [
+      "attention.alias_write_loss",
+      "kv.misdirect.in_block",
+      "kv.misdirect.cross_block",
+      "matmul.accumulation_range"
+    ],
+    "yellow_approval": "NOT_REQUESTED_UNTIL_R1_R2_PASS",
+    "preflight": "ca63-regression-no-device.json",
+    "diff": "ca21-ca63-contract-diff.json"
+  }
 }

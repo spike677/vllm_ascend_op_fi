@@ -1,0 +1,3605 @@
+{
+  "from_candidate": "ca21",
+  "to_candidate": "ca63",
+  "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+  "counts": {
+    "ADDED": 176,
+    "MODIFIED": 17,
+    "REMOVED": 0
+  },
+  "unchanged": 272,
+  "mapping_method": "Reviewed modified runtime diffs plus conservative family mapping for new files; not causal attribution of a future failure",
+  "rows": [
+    {
+      "path": "dcatpfi_tools/b3_contract_control.py",
+      "change": "MODIFIED",
+      "role": "host",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "增加后续各组的宿主绑定控制路由；共用控制暂停、恢复边界",
+      "ca21_sha256": "cf56d0a687a687bda4a2a31b449e0624f44a011406d5da93f4d397c3fe4551d4",
+      "ca63_sha256": "3c6d32deb9048ffc9aeef51f44b4c00fd59f053ccf6222555f045a310fe02b66"
+    },
+    {
+      "path": "dcatpfi_tools/b3_serve.py",
+      "change": "MODIFIED",
+      "role": "host",
+      "contracts": [
+        "C10",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "chat 内部验证请求准备视觉输入；文本分支不进入新增逻辑",
+      "ca21_sha256": "8ccc97e1a38a58bd6b0dadf4816387aab1ab97f5b6521afaab8cd75c1b249a04",
+      "ca63_sha256": "4df984d13d0a2b9e513794eeec4c009994b606f2ddbd2960e453026518982d78"
+    },
+    {
+      "path": "dcatpfi_tools/b3_validation_requests.py",
+      "change": "MODIFIED",
+      "role": "host",
+      "contracts": [
+        "C10",
+        "C36",
+        "C37"
+      ],
+      "core_intersection": [
+        "C36",
+        "C37"
+      ],
+      "reason": "仅chat新增enable_thinking=false白名单",
+      "ca21_sha256": "173bb76a64e7d0d68f55df9c4a2b922bcddc2dbbe8f0dd20b9d0dae3e59f2850",
+      "ca63_sha256": "0f5bd2f9ca01729f4039576c09d3da91fdc6f7ce087647c8eb5ec83598342a84"
+    },
+    {
+      "path": "dcatpfi_tools/b3_visual_validation.py",
+      "change": "ADDED",
+      "role": "host",
+      "contracts": [
+        "C10",
+        "C36",
+        "C37"
+      ],
+      "core_intersection": [
+        "C36",
+        "C37"
+      ],
+      "reason": "视觉请求与目标及图像身份关联",
+      "ca21_sha256": null,
+      "ca63_sha256": "8c7b035cb4df7cfc83a25e5f402c34831d3763bb9336c642b5c37fb10cfec670"
+    },
+    {
+      "path": "experiments/v11_20261206/build_candidate.py",
+      "change": "MODIFIED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "只改变构建归档的文件收录，不是运行时逻辑",
+      "ca21_sha256": "679b010fd88d6a83441c711334ce55f93c740ef54552896b7efb68f3900f9206",
+      "ca63_sha256": "7f0f720e3566c499896445a3f0c98e31c8508f6bd4169705942d126962ad7f89"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_collective_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "0a18c756effa34629aa7c09969bf0f7d6b5edaf0758897d0698dc41984cd347d"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_collective_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "c292b17fc1cc1f359d63e1a8bd4dc5048e21f5b9ba440f0a290615d372f5e6d0"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_logits_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C08",
+        "C09",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "5e2cdcfa5b5076902a8862ed277be93cdb00af4d3ac7a0e472833d6b4ba71a22"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_logits_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C08",
+        "C09",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "6a45be3c3248456e845508f15121909938a29122614d17c265e38fe9b7e5e8b4"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_rope_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "1f0bc73a014caca1c7f5ef1c8325fc393cb60137748c0f8c3bfff653843ccf81"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_rope_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "59f7e593eca21967dc79a27c0cc13687a711c951d5d9840080aebd2b898dee15"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_sampling_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "d30b6ae82a01b8811f8962010a2261ff64ca43429c3bf9342a2336bad4d9c050"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_sampling_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "b746e53bd9f63bcc52bcca72eca746da0e4fd84ae84adb7d407eee964a757dab"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_vision_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "25b2c4a7b8c3de59a765ad66789cfcd9656e15e3d104d521a028a283d75086ed"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_vision_originals.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "2e3f015f66f061064447838189e61f5fcf92993e761b6158a8574550cc56d94d"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_vision_validation.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "fb0dbe0401077e99b28d0319a1617fba2c89e867d35879506e3cf74ea72277cc"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_b_vision_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "b439fbd46fafcbc353f31b425e35e663c9194a881f0962796b355e3bb6b238a9"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_alias_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "d0b4984f03524fe887ac9e4e9ee974ba34e27b16077ed0ea5eb6763e1147128b"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_alias_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "9db2a3986321b5a5dcf56f0fe0b09b87a14d73ad432b794d97ee4d2a4004187a"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_attention_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "eefe85211cbff1e4c3c964ca31b6a36a0844ddc089f940ccbbd3367ee590130c"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_attention_survey_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "bfd148f3a9ddc606176bc24db6f3249457807db2422bccf2d3b7acaa9811ed9a"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_attention_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "47fcf7e1aa39b58e6257b9cee5fd45769343b59659ff3a729d4414b9930761f0"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_kv_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "ef644a7ffaae154931454718524391b0d881a78c9028ecd71e8438508d7847e6"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_kv_survey_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "598bf77bd1f6c8a71d968c1ef03566a652a574f54cb6816fb4729a9e16019fcb"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_kv_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "3b9e9a6b1d7106d6674f563548b2072722974e3ccac69bb38e2aa4da31a61260"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_misdirect_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "41e471e73fa0b70d371a1e68459af164bda4ef512fd8916fa74a9bcea85cf00f"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_misdirect_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "0804e6fabfbeffb8f00b915764c57f9bde4ad1cc1a4c1d803954eed116e86434"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_native_collective_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "ab7c5c86f9959d5eba756d6725d61a760dba41351d0ae349c33c1a59a4c3a353"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_native_collective_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "09954bbbabf6e273483dd0561719ab57129cf6fdb359ff9dcc5be0b586e16524"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_native_input_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "25f2576844a67d27cbbb8de3171a2c8c7479bb6d0dc73da633ccee5e9beac01b"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_native_input_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "3bcc69a4aa5309ee48bad2be6a05c11e18ada629819a7f6419f469abdc178007"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_native_row26_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C26",
+        "C27",
+        "C29",
+        "C30"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "76358809605713abfbc674f70a8913f0d1db9ac680a430ce2711191fa1e22640"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_native_row26_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C26",
+        "C27",
+        "C29",
+        "C30"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "cce0236527b1286a06c00e4f71a38319d70f46444bd70227ac764d6678338bdc"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_native_tail_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "39730d7f56d75e535a9d0fd77c9dcefe3216e44e73c1994a23db84f27abccba1"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_native_tail_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "c110d1ed8f193dda37a6b9fefe1284d32633bafb1c4af94b1d0ac74c53adaf4a"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_pre_rope_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4f62bf2e49fa49a4c9465ac8a035e123748b5f4bfa99494b60d2ce30566b7b26"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_pre_rope_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "39d90bc9d3cfee0c96e271bf8ac047205eb7c0179249e052880ce8ce5a841076"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_c_release_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "1cd923c9796049d145cbd18e4776e5964688849ff6121a7c8c95bc385bcf3a67"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_collective_numeric_window.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "8556e2025bd96d9e6fd2e18c6b550ba3715b3b1aee2f8369d00161be2af3ad84"
+    },
+    {
+      "path": "experiments/v11_20261206/contract_sampling_readonly.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4ddb29a1865ca31e3229c7131e373dd3e416ed17a5b9ddabee794ab20feee317"
+    },
+    {
+      "path": "experiments/v11_20261206/diagnose_collective_quant2.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "749b4b017dbc798a6894b164f4e0cfd1eb7d6999d94235334b92833568fb1283"
+    },
+    {
+      "path": "experiments/v11_20261206/test_alias_recovery_collection.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "d7d83142e2dadac4c8e86af7fe7a0032b0553a48e8bbb948e6c050439b5bd93f"
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_alias_fragment.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "2951856fa20f8fef5baf558b1faa83db82a918b766a8fa2003130c03638c4789"
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_alias_join.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "a5ed52bf45de15c07dc1e86e9a0930d555e882eb0ff17899589c1d9634154aeb"
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_alias_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "3996bdd9575c07fe0a86a4a8afd25eecc1cf3a4d05e23db224b1ee09fde939b2"
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_alias_witness.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "250bf27703ee5fe0e88be1506b4844cc63e84f37fe4b275b7f6c97d8f2eba8e0"
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_binding.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4d9be396996b255452016b4e796053f9cf603f629b22fd7344f7fc4d87e7beea"
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_contract_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "9948ad816ca9a8f0e70b78f691663e98fcf23d547241defce5a26dcc60970c35"
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_contracts.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "3a649450ccf963492f807408db06520bbf8f0c56d1e3ef931a497c3e4812ece8"
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_fia_contract.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "ee460c51d94d00f3cf850cfa8417ab5c3563246882206431a3b5d50eafd03c7f"
+    },
+    {
+      "path": "experiments/v11_20261206/test_attention_output_path.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "f624706bbd17e414140f1b1868419f6c51fc1165289a3dd7218509cc673e5512"
+    },
+    {
+      "path": "experiments/v11_20261206/test_collective_contract_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "915e6ce11f8b251e538426a99f300d6a7635913c1f82120624498c91f1848fd8"
+    },
+    {
+      "path": "experiments/v11_20261206/test_collective_contracts.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "c4b07d82a73ffc048e43a07f7b5faf0a80f841f2f7241572fe43ea0b98f2b8b4"
+    },
+    {
+      "path": "experiments/v11_20261206/test_collective_reference.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "546bbb127b31cf8dff11693b2e65ce68a8e4f6cd15f0b1dc0af347c69d8567c4"
+    },
+    {
+      "path": "experiments/v11_20261206/test_contract_c_kv_cases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "a299a4537a50c9231404e87e3faeb6ffeff2eef11ad83bed3d2f7a16bd5e3811"
+    },
+    {
+      "path": "experiments/v11_20261206/test_contract_runtime.py",
+      "change": "MODIFIED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "增加各组check_bound，查询与开启共用准入",
+      "ca21_sha256": "1db0c8d6f3d940601bf02f305b64e7e652919fffdc22ee495b5e656f2d06ba60",
+      "ca63_sha256": "ae127c0db3eaf96bb91dbff38a18aad9f54d04d219964b2ab72f24d74e39240e"
+    },
+    {
+      "path": "experiments/v11_20261206/test_contract_topology.py",
+      "change": "MODIFIED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C37"
+      ],
+      "core_intersection": [
+        "C23",
+        "C37"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": "a4f402e3cad6aa9a6afb990c018b92121e304888894ca5572367ec0b52bc9e82",
+      "ca63_sha256": "d37f9862776adf71c8a4655d88b2031a896d441124c33437f72a79a8f9dad15c"
+    },
+    {
+      "path": "experiments/v11_20261206/test_execution_mode.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C37"
+      ],
+      "core_intersection": [
+        "C37"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "dc88d0afafc026b23e40c147953d2391b499bfbab58941bae50b5083817615fc"
+    },
+    {
+      "path": "experiments/v11_20261206/test_foundation_protocol.py",
+      "change": "MODIFIED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": "7cd336c0f49a876b2916d6056028aadd994f502f6efe64740e7784d5a701f9cf",
+      "ca63_sha256": "1379967efa8ba420b4f3d8b2e23ece880d42935898bba6cd1013782abfca66d3"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_backend_binding.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "2e2f229b411134ef110936515f3d45b4f448c0af52e2448f921ac3c26f4b339a"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_backend_contracts.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "c9c4b2d9a0a3b1ef48c34880cfe73cefb461786c47212af8ffa8bbe17d361abf"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_backend_join.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "9682bc68a0b18b90440eae1c84df1c4074c4dc147943022d3844d2e94c9dba7b"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_backend_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "62472cc156e9db3c13534da95afbc91dd34731ed7d49d16574cc6509256d7cdd"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_cache_identity.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "2f7983201eccdea71c949300fb9bb32b012ee31ca83398cbf43805ce5a4ade9c"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_head_contract.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "c6d3fcfd6dd526f9e0cf4a898dd3a40702305d9ad93ad806c19713a519fa80aa"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_head_sources.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "0d4b30123d6ff66ad876d0082019283b1c9f2cccb0b441d3332dc6450a30f042"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_misdirect_binding.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "f6676ce71d23182be2a508a104d28e34ff707fe7f7ffb17b797e33f6caa2acbd"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_misdirect_fragment.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "2ab7c10432fa0eda63eaac9d00f82ba68aa2e6b96542fe467dc8b532ff3b6bd1"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_misdirect_join.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "5421c921030f1a13bac3667fff2db75c7c1386b48df1333b72d47e1fa873b2fe"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_misdirect_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "ecd83d4ec8a99410b33bb578ad2cc797529a4ed2e6534a87d8cc70e0a96cd5d4"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_reader_fragment.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "f55096024855f538a7e574f22d1eb9d7f049cc113d500bdbb7cd8dc12f15717d"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_release_contract_monitor.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "6fa035306df5655466799e6ab40e639fb7bc696990f7c70f53587d83202d0f57"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_release_contract_protocol.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "b37c50930240ae951355c4a7bfebb43b4aac611184a6832cfc5e3bc540831459"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_release_contracts.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "6b9278fa7920b3742b4e02105984af66394fc09237e44b1b6fbf06bacdd68b1e"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_route_contract.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "fa2f5631ca7ac7ac9e15d2e19cb347c9de7157b02698ba95e13ed017a1246c71"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_route_sources.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "eb7ae6c6098266a494fe4355e1c84c1ebacf8b051509ebf10d95e18d934a18c8"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_slot_contract.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "f80ff2c85c2e26f5dc0920f3592eb8ba361176d721c7c37bce2d88f78afaad6f"
+    },
+    {
+      "path": "experiments/v11_20261206/test_kv_writer_fragment.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "5a2d9241761c8d25c5c9452fd8a43f267b0994500adde01caae16312d1195307"
+    },
+    {
+      "path": "experiments/v11_20261206/test_logits_contract_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C08",
+        "C09",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "f7bb155288768c5475f10ac854c5122c15e2a8df2077df37480bc99c12db2576"
+    },
+    {
+      "path": "experiments/v11_20261206/test_logits_contracts.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C08",
+        "C09",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "ca07b0078f0d22ebf0c844cf0bdac732a5a855603adee68f89838667679a3213"
+    },
+    {
+      "path": "experiments/v11_20261206/test_logits_frame_join.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C08",
+        "C09",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "352aa4d732546884057a5ce11e22e265135cf074e1ed6b7ab7860805230a388e"
+    },
+    {
+      "path": "experiments/v11_20261206/test_misdirect_launch_validation.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "0d76211906380315836017962b4fab342c055179d23f0eeb98df6817753b1ba6"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_hccl_contract.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C23",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "516dae70a61ff4515301c6b5e0c7aabbea473b26c00cf4f85a7ba593556381b3"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_input_fragment.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "fe4e216170b9152d905e05230a011fa07dcfdcc78037f2d469b2c2619b185c61"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_input_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "84b2fc74ff231cdd907a6a8bf2aa1b219b7b62679e3343412ede6abafc709388"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_input_pair_scope.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "eb370db0408dfb7b1aa208d2e3539f138f4f5b13252de38ab91a5599cc00709e"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_input_pipeline.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "01e8688f4adcb837f50eecd2a41b47c12a21f4c099e3072a5caa985e2d977477"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_lease_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C26",
+        "C27",
+        "C28",
+        "C30",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "e3fe5e13fd76ad1f1ab1ec4aa61dcc493bec73713689db0043aefc4e24d4ad2e"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_region_probe.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C26",
+        "C27",
+        "C28",
+        "C30",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "c41f4b4a57a4191c1eeccd1f5aa20be2105a0d010bd19eae321c8f0444a451d4"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_row26_contracts.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C26",
+        "C27",
+        "C29",
+        "C30"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "3f0ed7c28437f36c2ec9faa2ea979ccb7173c650d43bd57a56f6f008c9da7d0e"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_row26_fragment.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C26",
+        "C27",
+        "C29",
+        "C30"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "e08610b2e60866edd020b9d9c6c865621ee35f9883fa4dbbac2da915ac2799c3"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_row26_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C26",
+        "C27",
+        "C29",
+        "C30"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "b0cd38db4a06a61f4f508b86dd1596c9dea2f3b956dc4ba751bf7ae96cb7e9ef"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_tail_binding.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "3386dde708e319bb06e231b134d57317b010dd8a71f3c75f9456f550ac5150dd"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_tail_fragment.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "a28020f7360a260f575ac1a10b6ec80419618de24124c50ce955a08208bcd2df"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_tail_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4f39543275408dba1396e87f2ddca84be637da2864bed04b8b92b44361cc1627"
+    },
+    {
+      "path": "experiments/v11_20261206/test_native_tail_sources.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "887b75d5d12fa65fb4dee942afbc05bb7245a2a99729bad623c43dd596530e98"
+    },
+    {
+      "path": "experiments/v11_20261206/test_pre_rope_binding.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "b4c7207bdf1a6cc3dc348b0d4b1bc2e915a98095e9c89ba018fc5802c7f48e75"
+    },
+    {
+      "path": "experiments/v11_20261206/test_pre_rope_fragment.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "f69737fdd49cd9d63bf06057e0af0eed1eb6e29eb9c3fef0088dc5f6ab05d343"
+    },
+    {
+      "path": "experiments/v11_20261206/test_pre_rope_join.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "1ce4d149968c24dc2e45235ff1267ed53f0da83f9db0539ad124f2ccb2ebf720"
+    },
+    {
+      "path": "experiments/v11_20261206/test_pre_rope_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "be79176d2e2cb185f76b08be178b8e5d8287cd357f8d4a7fa2be1c8ba88a76cb"
+    },
+    {
+      "path": "experiments/v11_20261206/test_pre_rope_rpc.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "0b27a080329bc430441515ffba957a9a1934ef6a4efbd83bb16757c5ae8fc19f"
+    },
+    {
+      "path": "experiments/v11_20261206/test_rope_contract_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "f0681452b255e90db8eac6d180108ac36bb3ae5a068a482154da4e2a17c702da"
+    },
+    {
+      "path": "experiments/v11_20261206/test_rope_contracts.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "f122f5dce7c6088a9873c06cffafdfb77de65626cd815a3ce37f89055f1a0050"
+    },
+    {
+      "path": "experiments/v11_20261206/test_sampling_contract_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4757332e3e6c95b3e4ba6c60bcaaa41b9c5b1a50a780a744a1bec47eb9f4c704"
+    },
+    {
+      "path": "experiments/v11_20261206/test_sampling_contracts.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "64c323d7c58f8e8a72f67d0f8d0493363351556c9dd72d9ef481921bdc7c394c"
+    },
+    {
+      "path": "experiments/v11_20261206/test_sampling_readonly_preparation.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "aea1ed332f6d64fedada55423adb30618e100f83ab530e095d7975ed0f0effc9"
+    },
+    {
+      "path": "experiments/v11_20261206/test_sampling_stream_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "5d3d75969615f85fd1bfb44d9132aa529b25e6ec4b93fe9f698070647b3b8319"
+    },
+    {
+      "path": "experiments/v11_20261206/test_shared_contracts.py",
+      "change": "MODIFIED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": "2fbc7f6e4d619fc35355481e2534b6da46ea5ca9dad82133d04a4e38655d94c4",
+      "ca63_sha256": "f24d86092fd81d898800d08e8da5df41aa01ea461fd607a6beed431cf35cee58"
+    },
+    {
+      "path": "experiments/v11_20261206/test_v11_kv_engine_release.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "9c05ff248777dab6435d6ef8a2c1a643dfdf06bbc45af18bcdc422d2960bc975"
+    },
+    {
+      "path": "experiments/v11_20261206/test_vision_contract_observer.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "6900e7076ebf1f391cab3696717792831ea6ba8174f5a9489980c2076a8958f9"
+    },
+    {
+      "path": "experiments/v11_20261206/test_vision_contracts.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "84ddd1a1e64dc3aa9e84f815ea12a0ce0a9d9d339a877002b4491ad1d723d48a"
+    },
+    {
+      "path": "experiments/v11_20261206/test_vision_validation_aliases.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "906d87065e994168779b75131110b816537004812bdfd54c95c63f254c5e3326"
+    },
+    {
+      "path": "experiments/v11_20261206/test_visual_validation.py",
+      "change": "ADDED",
+      "role": "test_or_controller",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "173ff2c6fa9e842ae452b12eb255494e026d8aabbe50f5155f100eccab4229a0"
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_binding.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4f8f003e36d626d3c295b1dc583ec4d58680fd501636ac277d80262ce9c7b563"
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "058a78282bff93a401f34b43f014d97cbdab1987d8a5125fa52c76b7cef7d58f"
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_fragment.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "ac2febde0faa965249d043559009aedb271a3c4dd811a3e7c61ad1d8e75ad874"
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "db5991721d533dd564051c35ea5e95ca9d4e3922709df62831a85755d7b28bbc"
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "192a4eb21e8b56adcda2a19c79f7684f4dd2f5dbd902ae464f76e145b56aa781"
+    },
+    {
+      "path": "fault_injection/b3/attention_alias_witness.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "5ac9d164618518219da0c1e3b20973d15c0eb22e7a04e379d068b1e83faef377"
+    },
+    {
+      "path": "fault_injection/b3/attention_binding.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "8d588963baa86774bca64cdcfc2bf12d4528e17add3fe9ec29a6a81c7a1a5b26"
+    },
+    {
+      "path": "fault_injection/b3/attention_contract_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "442154a75d84588a6545db71dc33b7aa8c4a1b7cd51130c40f1d9d7d8deb496a"
+    },
+    {
+      "path": "fault_injection/b3/attention_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "fa1835b804650f5137b5af48df8c94a74d7c603c9867559bac9e57031f22b8d4"
+    },
+    {
+      "path": "fault_injection/b3/attention_fia_contract.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "61218eb02e1720b2069553efeda94f0ba222595c3a901da553c9a48f66081bb8"
+    },
+    {
+      "path": "fault_injection/b3/attention_output_path.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C11",
+        "C12"
+      ],
+      "core_intersection": [
+        "C02"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "8b5f26020447daafb3e0d145bbd754703ea6e12d95213e4efd60bb518d5471e8"
+    },
+    {
+      "path": "fault_injection/b3/capability_inventory.py",
+      "change": "MODIFIED",
+      "role": "worker",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "采集eager事实，影响能力状态",
+      "ca21_sha256": "0ea4c27122f3dfb2482212da3dea30d41d52e7ae7e7d90dfc15226149f6123be",
+      "ca63_sha256": "4f5d1cd692bc6191bdb42a08d535acc5dab194a764c16a88baae37f3eac96760"
+    },
+    {
+      "path": "fault_injection/b3/collective_contract_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "beedbe869795a854c9320e1976a93ece7dea95073ce3ff42ea6ea52e0c8e46cf"
+    },
+    {
+      "path": "fault_injection/b3/collective_contract_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "b0426e42c3e602ac549e9dedae6bb76d1ef315adeec4e29b65a42ae3bb112b17"
+    },
+    {
+      "path": "fault_injection/b3/collective_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "7ab86d9c656a0181ebb1a9fbd1891fb07c204c1484c361a27215c0d09fdc173a"
+    },
+    {
+      "path": "fault_injection/b3/collective_reference.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C23",
+        "C24",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "79e78500884c4118527cb6991e77847aad9dbad52b9cf441f3e80f2218f9c8eb"
+    },
+    {
+      "path": "fault_injection/b3/contract_runtime.py",
+      "change": "MODIFIED",
+      "role": "worker",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "增加各组check_bound，查询与开启共用准入",
+      "ca21_sha256": "36ff13a64394f863262c905bb2fbe2909bed8b7ac003bdd29f1bb89c30a050b5",
+      "ca63_sha256": "b7f584caf78e4c26862f5395e037696f9d9426d975875f0024aa2538f84cd65e"
+    },
+    {
+      "path": "fault_injection/b3/contract_survey.py",
+      "change": "MODIFIED",
+      "role": "worker",
+      "contracts": [
+        "C37"
+      ],
+      "core_intersection": [
+        "C37"
+      ],
+      "reason": "读取实际model_config.enforce_eager",
+      "ca21_sha256": "73ac4bdcab87cf10d7b07a9bd7343ce931c0ccc9df8daf656829fa169696f8b4",
+      "ca63_sha256": "0391427eea585e2f5b5e4a0b2093c1cdbab6128c7d0eef58b91b5b95b8be866b"
+    },
+    {
+      "path": "fault_injection/b3/deployment_bindings.py",
+      "change": "MODIFIED",
+      "role": "worker",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "非eager保持unknown，影响所有名字的开放状态",
+      "ca21_sha256": "e8fd86c6cd86c1f5039fd350a6eed1404d1709631514e1a580bb780c4b233434",
+      "ca63_sha256": "08be435a04462ac41d7e60c7ed845acefc3269292584b02f079526d7fa8c980b"
+    },
+    {
+      "path": "fault_injection/b3/frame_evidence.py",
+      "change": "MODIFIED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C08",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "在sample_tokens完成后封口消费计数，保留owner/代际/帧身份",
+      "ca21_sha256": "9bbc010e20c5712170f0e781a2e0a6d9c96d8ab6cb43abcad1ae60967d542b5c",
+      "ca63_sha256": "823962e7a130e002d7db66847b06d835f8e8f66f93cc41160ffb4a464b74899a"
+    },
+    {
+      "path": "fault_injection/b3/kv_backend_binding.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4fc3b85456fb837aa88e883d3a64148ed5b8d1fb8a9685eebcaf545174189060"
+    },
+    {
+      "path": "fault_injection/b3/kv_backend_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+    },
+    {
+      "path": "fault_injection/b3/kv_backend_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4c30e27c034c0a4365cd8eeed071bded6c2c60eb1d438a4cc330324bd0029558"
+    },
+    {
+      "path": "fault_injection/b3/kv_backend_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "027195bd3f06bc521806b5c6a0045d3572eece114c73137d5e00a52852ce49c5"
+    },
+    {
+      "path": "fault_injection/b3/kv_cache_identity.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "18b825f99659fdb1207bba31d2a008cc357c57632373b8e1b2179240daa8f8fc"
+    },
+    {
+      "path": "fault_injection/b3/kv_head_contract.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "bc480a18c35585bbd23e435328e6cb7cbc99602a43064b3e773c3527bede7ef9"
+    },
+    {
+      "path": "fault_injection/b3/kv_head_sources.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "bbffc3083bc48e536f41fc99e20aa96e16cc2e8b86313de410339dee5535d665"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_binding.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "774599dba41732ec1868c088ccf44f0009e8e9868a414712bf6c42fcbf3cc43f"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_fragment.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "39a95beb1ad0b673512e5f928eb7d847742bc4ed4bfe5dfe2f56961354cabb35"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "e07d608596ebaefb4e10d95cfbe9bf814f0013ad91a4d4caecb4e2c05e5909e2"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4dfd4d5c27814d171d6a47940a395b26b82bd6724f5d294d0b76f3ad8be1e713"
+    },
+    {
+      "path": "fault_injection/b3/kv_misdirect_sources.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "56c4da88bb3edc80612c743e9732aaa1634b840a632625ba7c80e0b0acd1351d"
+    },
+    {
+      "path": "fault_injection/b3/kv_reader_fragment.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "58c8e3c4bce17f4d3a99c53b071d80c841c648d2b5f048ddcc5165b3a7858394"
+    },
+    {
+      "path": "fault_injection/b3/kv_release_contract_monitor.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "69486eab5c725057a3be7f6f49fd59e2ed73a366daf5529eda9c08000094f5fb"
+    },
+    {
+      "path": "fault_injection/b3/kv_release_contract_protocol.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "757f2aa200131f1f7306edf59c3b492300d5c313389ac7ecaeec6b2a9695945d"
+    },
+    {
+      "path": "fault_injection/b3/kv_release_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+    },
+    {
+      "path": "fault_injection/b3/kv_route_contract.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "1c5214b7b598b7c73a8fc4f3983fb5171e29f9935a81849531a4694bbae26078"
+    },
+    {
+      "path": "fault_injection/b3/kv_route_sources.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "91b3dd268a6f04e9ad9baa435f679115ef45cf80c83a5272a16f09f3dd504e9f"
+    },
+    {
+      "path": "fault_injection/b3/kv_slot_contract.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+    },
+    {
+      "path": "fault_injection/b3/kv_writer_fragment.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "df23d69c078b15af23b9fdedfe05d61aa754b4247253fb586842cf89963cb0b7"
+    },
+    {
+      "path": "fault_injection/b3/logits_contract_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C08",
+        "C09",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "a82f501573454f117a7c5e70c84b00f9b90e9baf64577d39a67ea3621cd8d540"
+    },
+    {
+      "path": "fault_injection/b3/logits_contract_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C08",
+        "C09",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "8e3daa70dbe36517907700121397ff0456f50e8fd62c7931479532733987c5eb"
+    },
+    {
+      "path": "fault_injection/b3/logits_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C08",
+        "C09",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+    },
+    {
+      "path": "fault_injection/b3/native_collective_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C23",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
+    },
+    {
+      "path": "fault_injection/b3/native_hccl_evidence.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C23",
+        "C25",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C38"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "b624f7dc9354dea07dc5f6a038d3b6f3916a40ab518dbfb814cbe01cb9aed82a"
+    },
+    {
+      "path": "fault_injection/b3/native_input_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "9eca44f8eec0135189b256473126e446575373f0983636d2fc0acf7675671088"
+    },
+    {
+      "path": "fault_injection/b3/native_input_fragment.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "e734215645ca140ada0f3909e1679e529b10a28b2537841589684e595ecb8d19"
+    },
+    {
+      "path": "fault_injection/b3/native_input_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "37949886bbad189cc2533bbad11046811702d716d909005c7155f29fd5afd8b7"
+    },
+    {
+      "path": "fault_injection/b3/native_input_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C04",
+        "C05",
+        "C26",
+        "C27",
+        "C28"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "58a4ca5eabecfcb5ac2d73eaf72d18aac7dbe57295aeeb0b19ca59d64f933817"
+    },
+    {
+      "path": "fault_injection/b3/native_lease_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C26",
+        "C27",
+        "C28",
+        "C30",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "76792696bbf126355b517e5019d82973549b3cb4108b3a86d7933983d984fa84"
+    },
+    {
+      "path": "fault_injection/b3/native_region_probe.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C26",
+        "C27",
+        "C28",
+        "C30",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "c5282bac85011f79c1f7fd4fceca181c91647eade6815b9a893ada0d0d44ace0"
+    },
+    {
+      "path": "fault_injection/b3/native_row26_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C26",
+        "C27",
+        "C29",
+        "C30"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4be5dec51318c413ace81231fc4d7f2ff058f9e4f5c7415f46775409d8fe0f50"
+    },
+    {
+      "path": "fault_injection/b3/native_row26_fragment.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C26",
+        "C27",
+        "C29",
+        "C30"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "821cb33a7230a778a434ddbab2ed99aad445ba9345b438a5bc2a7666058c598f"
+    },
+    {
+      "path": "fault_injection/b3/native_row26_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C26",
+        "C27",
+        "C29",
+        "C30"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "308a157be184deb6a21879614100c308c54447cf7a666782cd9b9b79893d7c9d"
+    },
+    {
+      "path": "fault_injection/b3/native_row26_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C26",
+        "C27",
+        "C29",
+        "C30"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "14e85fafb1ff99a4511a585a0b96c98610bbdf5e2d1663cde5ebd08d1bc373f4"
+    },
+    {
+      "path": "fault_injection/b3/native_tail_binding.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "3bd602ed43d57d0051cd9460383af5f05e6470fbfde806579be84d9779870c2b"
+    },
+    {
+      "path": "fault_injection/b3/native_tail_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "cc987a9bb99c79bfb882034ce62017b52ef0d1b42408ae39ed1a20467653fb98"
+    },
+    {
+      "path": "fault_injection/b3/native_tail_fragment.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "96f715aade0c44abbd1ac1a816a0ffbec9c23a91689a1a75c772e31bf12066a3"
+    },
+    {
+      "path": "fault_injection/b3/native_tail_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "09e9c1ef7903a31f95bd5676bbabf1777afd3dd3bef788c3c26ebab255798a4b"
+    },
+    {
+      "path": "fault_injection/b3/native_tail_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C26",
+        "C27",
+        "C31"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "b176b0947686b3074863ec6722b07b656616c7ed686d1f6e7764fd0fe0a672a0"
+    },
+    {
+      "path": "fault_injection/b3/parameter_contracts.py",
+      "change": "MODIFIED",
+      "role": "worker",
+      "contracts": [
+        "C08",
+        "C09",
+        "C32",
+        "C33",
+        "C34",
+        "C35"
+      ],
+      "core_intersection": [],
+      "reason": "拒绝参数观测与logits观测同时启用",
+      "ca21_sha256": "3d118e00233a141f751d5ddda34a07274d1a86844583188e8da0c50abed132f9",
+      "ca63_sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_binding.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "50db1589db87d4e6456ccf9ebd4fc6581579224fc98a2a383d6831e30193c6e5"
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_fragment.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "5866a6df5b745046bb04e2d7ed294fc136d4c647da0407999901c7520fcae5ad"
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "7f52b93e6ca527b1e50b2fe361349b1f331b7fefa6d4930f252aa9f82f0437a7"
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "3d03310803592d9793db3e0e355a1b653fda687c2d06106c75f2687049d05935"
+    },
+    {
+      "path": "fault_injection/b3/pre_rope_sources.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C13",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C20"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "0350e60a6b119e46a734db4be134b0bb7891bec541817f601d444dc6f47f8eba"
+    },
+    {
+      "path": "fault_injection/b3/rope_contract_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "bf267e340a0e52e52863fdfa7d07c36525a6dadc7ffb79dae15839bdc4528572"
+    },
+    {
+      "path": "fault_injection/b3/rope_contract_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "ff5c7e93e62777bba0bafa90848587584c13a6673f9f6c786b67197b59ff31bc"
+    },
+    {
+      "path": "fault_injection/b3/rope_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "core_intersection": [],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "5d25a1f84fb17ffdf077209c819bd352111f5a90d742239ff6fd6626807be363"
+    },
+    {
+      "path": "fault_injection/b3/runtime.py",
+      "change": "MODIFIED",
+      "role": "worker",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "初始化并接入新增scope；logits/sample封口改变；故障数学不改",
+      "ca21_sha256": "561b8dc573e168742262754dacb39058daae07c5c27fece9df48e8a7e12ed086",
+      "ca63_sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+    },
+    {
+      "path": "fault_injection/b3/sampling_contract_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "5dd4a9c29810c0f8cfcdfddb2bea111840591884ca00522d65a921c3e814527a"
+    },
+    {
+      "path": "fault_injection/b3/sampling_contract_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "8e14832dc56e003285b1c3bb08ded4d47c40940eab681b68f7dfd5f4eb0b783d"
+    },
+    {
+      "path": "fault_injection/b3/sampling_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "392d5049d281b60806d393472f58084f9b9fb3500061017363d45dfb208e0a52"
+    },
+    {
+      "path": "fault_injection/b3/sampling_stream_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C09",
+        "C22",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "2fd8f74f1e515438e87209d2e5060b05fb200ce842c60e0a1e23a2f5a238b3bf"
+    },
+    {
+      "path": "fault_injection/b3/vision_contract_join.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "9509af240893deaaf32b31c840528d9f843807cb37d99cc0d0a1c71fa38ef65e"
+    },
+    {
+      "path": "fault_injection/b3/vision_contract_observer.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "4dfb035a915e568285c2f204169a420e6a378490a6af6537255b3cd3daa21417"
+    },
+    {
+      "path": "fault_injection/b3/vision_contracts.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C02",
+        "C10",
+        "C36"
+      ],
+      "core_intersection": [
+        "C02",
+        "C36"
+      ],
+      "reason": "该组观测/绑定/测试关联（保守影响范围，不代表已证明因果）",
+      "ca21_sha256": null,
+      "ca63_sha256": "61c18e1c62658ffa510232650aeec5e3b88f707698569dba6c48725d0dfc09d4"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/b3_engine.py",
+      "change": "MODIFIED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "契约模式使用N-rank barrier、before/after释放RPC",
+      "ca21_sha256": "7f80b20a4233c95f3935108256f89fa5d192311ae859600b68093372c3589003",
+      "ca63_sha256": "e1e7c5eb406cf0aab4395ca4ff9472a9f62ff296a1467ce6874766c44cdb6249"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/v11_contract_extension.py",
+      "change": "MODIFIED",
+      "role": "worker",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22",
+        "C23",
+        "C24",
+        "C25",
+        "C26",
+        "C27",
+        "C28",
+        "C29",
+        "C30",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "core_intersection": [
+        "C02",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "reason": "新增组的RPC/绑定/观测和Engine通知；包含观测器互斥",
+      "ca21_sha256": "ca47977307820f42a3f95ba261f098aaa00cafb19915eda0d511b1d0c0d0871e",
+      "ca63_sha256": "727abdd90636efd71d1fc133fc8ee9a452c82a114a7b7bc37317f9e28d3ef3c0"
+    },
+    {
+      "path": "src/demoncat/runtime/vllm_ascend/worker_extension/v11_kv_release.py",
+      "change": "ADDED",
+      "role": "worker",
+      "contracts": [
+        "C17",
+        "C20",
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "core_intersection": [
+        "C23",
+        "C36",
+        "C38"
+      ],
+      "reason": "Engine实际页面释放与全rank回执",
+      "ca21_sha256": null,
+      "ca63_sha256": "59c04bb95f5a348f4966bc94ac321dd06878c1564c3f6464f38931fe2d2f720e"
+    }
+  ]
+}
