@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T21:08:35.781007+08:00",
+  "updated_at": "2026-12-08T21:40:46.552124+08:00",
   "status": "S0_PREPARATION_S1_BLOCKED",
   "authorization_attachment": "da56ae1e-7a12-4e4d-bd8e-2adc0924cf86",
   "driver_target": "26.1.0",
@@ -63,8 +63,8 @@
     "local_tcp_443": "TIMEOUT",
     "independent_recovery_confirmed": true,
     "history_review": "s0-bmc-recovery-check-20261208.md",
-    "verification_scope": "SSH management, SOL login prompt, HTML5 view, virtual CD full SHA match; actual rescue boot not yet done",
-    "console_recovery_drill_performed": false,
+    "verification_scope": "Official ISO boot, SOL rescue shell, production LVM visible and unmounted/read-only; normal OS return pending",
+    "console_recovery_drill_performed": true,
     "power_action_performed": false,
     "jump_endpoint": "123.60.231.86:2167",
     "jump_os_hostname": "CENT76-AI",
@@ -129,14 +129,22 @@
     },
     "sol_login_prompt_seen": true,
     "html5_console_picture_seen": true,
-    "rescue_boot_verified": false,
+    "rescue_boot_verified": true,
     "system_restore_verified": false,
     "driver_installed": false,
     "isolated_archive_restore": "PASS; file-image only, not boot/NPU restore",
     "offline_backup_tool_sha256": "34aca9c8aa653c697c86ffdc49226018e5bb92d31c84d81567f989ad5eb4458b",
     "live_root_rejection_test": "PASS: SOURCE_MOUNTED_WRITABLE:root",
     "pre_rescue_inventory": "pre-rescue-20261208T130412Z; all commands passed; private local copy stored",
-    "rescue_phase": "GRACEFUL_REBOOT_REQUESTED"
+    "rescue_phase": "COLD_PARTITION_STREAM_TO_INDEPENDENT_JUMP",
+    "rescue_shell_and_storage_verified": true,
+    "offline_stream_tool_sha256": "34ee41b65dc8426c4774dcfa0f1737e107e79c002745d104d87522f3a352ebce",
+    "cold_destination": "/home/dcat-s0-rescue-20261208/private-system-backup/cold-20261208T133949Z",
+    "cold_scope": "root 70 GiB + boot 1 GiB + EFI 600 MiB; home and NPU Flash excluded",
+    "receiver_tests": "3/3: valid data, wrong length rejected, truncated gzip rejected",
+    "source_partitions": "root/boot/EFI/home/swap unmounted, block-device read-only; /dev/sdb untouched",
+    "production_home_rw_mount": "Rejected by automatic review; never executed; replaced with SSH stream to independent jump",
+    "keyboard_issue": "Nested HTML5 KVM keys appeared as Unidentified; preset Ctrl+Alt+Del gracefully restarted rescue; second ISO boot uses rd.break=pre-pivot and serial root shell"
   },
   "maintenance_purpose": "RESCUE_BACKUP_ONLY_NO_UPGRADE"
 }
