@@ -1,0 +1,56 @@
+{
+  "schema": "dcat.launch-argument-preflight.v1",
+  "devices": false,
+  "model_loaded": false,
+  "inference_executed": false,
+  "arguments_sha256": "45d3bc9aa6b138949f6a7a28d28843c29edc22c898b265414e110d188fa0d917",
+  "status": "ARGUMENTS_PARSED_ONLY",
+  "installed_paths": {
+    "fault_injection": [
+      "/usr/local/python3.12.16/lib/python3.12/site-packages/fault_injection"
+    ],
+    "dcatpfi_tools": [
+      "/usr/local/python3.12.16/lib/python3.12/site-packages/dcatpfi_tools"
+    ],
+    "demoncat": [
+      "/usr/local/python3.12.16/lib/python3.12/site-packages/demoncat"
+    ]
+  },
+  "legacy_api_attributes": {
+    "cli_env_setup": false,
+    "FlexibleArgumentParser": false,
+    "make_arg_parser": false,
+    "validate_parsed_serve_args": false,
+    "build_app": true,
+    "run_server": true
+  },
+  "actual_app_factory": {
+    "module": "vllm.entrypoints.launchers.api_server.entry",
+    "factory_global_is_entry": true,
+    "legacy_module_is_entry": false
+  },
+  "runtime_sources": {
+    "/vllm-workspace/vllm/vllm/entrypoints/launchers/api_server/entry.py": "db689f8486e5d2c9eb59d347e03a27ce837d014f8d3d7f84d55a0e382813ca84",
+    "/vllm-workspace/vllm/vllm/entrypoints/launchers/cli_args.py": "859704a8c7d0e0769a7b92c5bdc269bbfc391cb39487c3fb579064a683bd3e34"
+  },
+  "parsed": {
+    "tensor_parallel_size": 2,
+    "dtype": "bfloat16",
+    "quantization": "ascend",
+    "enforce_eager": true,
+    "enable_prefix_caching": false,
+    "async_scheduling": false,
+    "enable_chunked_prefill": true,
+    "max_num_batched_tokens": 8192,
+    "max_model_len": 8192,
+    "max_num_seqs": 8,
+    "worker_extension_cls": "demoncat.runtime.vllm_ascend.worker_extension.v11_contract_extension.V11ContractExtension",
+    "block_size": 128,
+    "seed": 42,
+    "limit_mm_per_prompt": {
+      "image": 1,
+      "video": 0
+    }
+  },
+  "unknown_option_rejected": true
+}

@@ -1,0 +1,21 @@
+{
+  "schema": "dcat.launch-argument-preflight.v1",
+  "devices": false,
+  "model_loaded": false,
+  "inference_executed": false,
+  "arguments_sha256": "45d3bc9aa6b138949f6a7a28d28843c29edc22c898b265414e110d188fa0d917",
+  "status": "ARGUMENT_PARSING_UNPROVEN",
+  "installed_paths": {
+    "fault_injection": [
+      "/usr/local/python3.12.16/lib/python3.12/site-packages/fault_injection"
+    ],
+    "dcatpfi_tools": [
+      "/usr/local/python3.12.16/lib/python3.12/site-packages/dcatpfi_tools"
+    ],
+    "demoncat": [
+      "/usr/local/python3.12.16/lib/python3.12/site-packages/demoncat"
+    ]
+  },
+  "error": "AttributeError(\"module 'vllm.entrypoints.openai.api_server' has no attribute 'make_arg_parser'\")",
+  "traceback": "Traceback (most recent call last):\n  File \"/output/check_ca64_030_launch_arguments.py\", line 24, in main\n    parser = api_server.make_arg_parser(api_server.FlexibleArgumentParser(description='No-device launch preflight'))\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'vllm.entrypoints.openai.api_server' has no attribute 'make_arg_parser'\n"
+}
