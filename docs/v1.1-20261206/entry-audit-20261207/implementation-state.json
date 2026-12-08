@@ -1796,15 +1796,16 @@
     "after_window": "INDEPENDENT_REVIEW_THEN_PAUSE",
     "start_following_ca65_windows": false,
     "next_candidate": "ca66",
-    "product_change_approval": "PENDING_Q4_SCOPE_APPROVAL",
+    "product_change_approval": "PENDING_QWEN4_S4_SCOPE_APPROVAL",
     "decision_document": "q1-qwen4-report-20261208.md",
     "target": "QWEN4_OFFICIAL_IMAGE",
     "ca66_032_proposal": "SUPERSEDED_BEFORE_IMPLEMENTATION",
-    "current_authorized_phase": "Q1_REPORT_COMPLETE_WAIT_APPROVAL",
+    "current_authorized_phase": "S0_PREPARATION_THEN_S1_IF_ALL_GATES_PASS",
     "yellow86_87_tasks": "PAUSED_BY_OWNER",
-    "driver_upgrade_authorized": false,
-    "weight_download_authorized": false,
-    "new_npu_windows_authorized": false
+    "driver_upgrade_authorized": true,
+    "weight_download_authorized": true,
+    "new_npu_windows_authorized": "S2_S3_ONLY_AFTER_S1_GATES",
+    "driver_upgrade_conditions": "s0-upgrade-runbook-20261208.md"
   },
   "p1_supplement": {
     "updated_at": "2026-12-08T08:00:38.627907+00:00",
@@ -1828,11 +1829,7 @@
       "4762d122-7fa7-425e-bf50-20b26ffc1487",
       "4596ac78-7529-49e1-abb8-385a07dcb4aa"
     ],
-    "next_approval": [
-      "driver_upgrade",
-      "storage_changes",
-      "weight_download"
-    ],
+    "next_approval": [],
     "ca66_scope_approval": "AFTER_Q3_Q4",
     "product_changed": false,
     "updated_at": "2026-12-08T08:08:44.174543+00:00",
@@ -1841,5 +1838,11 @@
     "model_manifest": "q1-model-file-manifest.json",
     "source_guard_impact": "q1-source-guard-impact.json",
     "prediction": "q1-prediction-65.json"
+  },
+  "qwen4_s0": {
+    "state": "s0-state.json",
+    "model": "SHA_VERIFIED_COMPLETE",
+    "maintenance_started": false,
+    "updated_at": "2026-12-08T11:05:04.761144+00:00"
   }
 }

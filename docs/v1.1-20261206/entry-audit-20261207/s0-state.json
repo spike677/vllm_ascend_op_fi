@@ -1,0 +1,63 @@
+{
+  "updated_at": "2026-12-08T11:05:04.761144+00:00",
+  "status": "S0_PREPARATION_S1_BLOCKED",
+  "authorization_attachment": "da56ae1e-7a12-4e4d-bd8e-2adc0924cf86",
+  "driver_target": "26.1.0",
+  "driver_installed": false,
+  "services_stopped": false,
+  "host_rebooted": false,
+  "model_verified_files": 37,
+  "dual_custody_verified_archives": 15,
+  "downloads": [
+    {
+      "url": "https://repo.oepkgs.net/ascend/cann/aarch64/Packages/Ascend-hdk-910b-npu-driver-25.5.0-1.aarch64.rpm",
+      "sha256": "bbd8e38b22395390034eb1fbd8e1d0a40182e34809fb86747332dd2159183f78",
+      "bytes": 120074262,
+      "installed": false,
+      "info_exit": 0,
+      "check_exit": 1,
+      "files_exit": 0,
+      "scripts_exit": 0
+    },
+    {
+      "url": "https://repo.oepkgs.net/ascend/cann/aarch64/Packages/Ascend-hdk-910b-npu-driver-26.1.0-1.aarch64.rpm",
+      "sha256": "54f27a961e10514c0c08c4af2925d9f48e44c2cfd91478c90d3445d855bd2773",
+      "bytes": 128452386,
+      "installed": false,
+      "info_exit": 0,
+      "check_exit": 1,
+      "files_exit": 0,
+      "scripts_exit": 0
+    },
+    {
+      "url": "https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/Ascend%20HDK/Ascend%20HDK%2026.1.0/Ascend-hdk-910b-npu-driver_26.1.0_linux-aarch64.run.asc",
+      "path": "/home/dcat-q38-full-20261201/qwen4-s0-20261208/materials/Ascend-hdk-910b-npu-driver_26.1.0_linux-aarch64.run.asc",
+      "bytes": 490,
+      "sha256": "26b0e0b5bbd1cfe5fed93a1925e58922b6762ce0c5deb419317ac4d08b38cb29",
+      "executed": false
+    },
+    {
+      "url": "https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/Ascend%20HDK/Ascend%20HDK%2026.1.0/Ascend-hdk-910b-npu-driver_26.1.0_linux-aarch64.run",
+      "path": "/home/dcat-q38-full-20261201/qwen4-s0-20261208/materials/Ascend-hdk-910b-npu-driver_26.1.0_linux-aarch64.run",
+      "bytes": 131015111,
+      "sha256": "da22c9ebe07bb5cff8b6de02d34b32ed371f33a16f130f6c6392ef5d8ab9cd66",
+      "executed": false
+    }
+  ],
+  "bmc": {
+    "address": "51.62.9.124",
+    "local_ipmi_passed": true,
+    "local_tcp_22": "TIMEOUT",
+    "local_tcp_443": "TIMEOUT",
+    "independent_recovery_confirmed": false,
+    "history_review": "s0-bmc-recovery-check-20261208.md"
+  },
+  "blockers": [
+    "exact_25.5.0.b060_rollback_package",
+    "official_install_rollback_kernel_firmware_compatibility_evidence",
+    "independent_BMC_recovery_access"
+  ],
+  "baseline_reproduction": "DUAL_CUSTODY_VERIFIED",
+  "runbook": "s0-upgrade-runbook-20261208.md",
+  "baseline_receipt": "s0-baseline-reproduction-receipt.json"
+}
