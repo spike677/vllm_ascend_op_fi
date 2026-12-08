@@ -6,11 +6,11 @@
 
 - ca63 的 14 个窗口及 ca65 R1 共 15 个原件包，本地和 124 SHA 全部一致，见 `s0-dual-custody.json`。
 - Qwen4 固定 revision 的 37 个文件（14 个权重分片）已完整下载、逐文件 SHA 一致，见 `s0-qwen4-download-receipt.json`。下载前 /home 可用 138.04 GiB，下载耗时 937.25 秒；未执行仓库脚本，未操作 /dev/sdb。
-- 华为官方 OBS 的 26.1.0 ARM64 `.run` 及 `.asc` 已取得。驱动大小 131015111 字节，SHA256 `da22c9ebe07bb5cff8b6de02d34b32ed371f33a16f130f6c6392ef5d8ab9cd66`。只下载，未执行。签名验证待完成。
+- 华为官方 OBS 的 26.1.0 ARM64 `.run` 及 `.asc` 已取得。驱动大小 131015111 字节，SHA256 `da22c9ebe07bb5cff8b6de02d34b32ed371f33a16f130f6c6392ef5d8ab9cd66`。PGP 验证已通过，完整指纹与华为官方安全手册一致；未执行安装包，见 `s0-materials-research-20261208.md`。
 - 精确回退包 `Ascend-hdk-910b-npu-driver_25.5.0.b060_linux-aarch64.run` 尚未取得（此文件名按现有包命名规则列出，须以原包版本信息核实）。对 /home、/root、/opt、/tmp 的本地包搜索未找到 b060；找到的 25.5.2 不是目标。
 - 公开 25.5.0 RPM 内部版本 `V100R001C23SPC005B219`，当前 b060 为 `V100R001C23SPC003B219`，不能替代精确回退包。
 - 26.1.0 RPM 的 `compatible_version_fw=[7.0.0,9.9.9]` 只是包内元数据，尚不能替代固件升级要求的官方说明。当前固件 7.8.0.5.201 保持不动。
-- 910B4 + 当前实际内核的官方支持、26.1.0 安装/降级步骤、CANN 9.1 兼容说明尚需归档，不能用相近系统版本代替。
+- 910B4 + 当前实际内核的官方支持、26.1.0 安装/降级步骤、硬件专属配套说明尚需归档（官方 SDK 发布说明已确认 HDK 26.1.0 / CANN 9.1.0 配套，但不证明本机内核和固件兼容），不能用相近系统版本代替。
 - BMC `51.62.9.124` 已通过独立跳板机 `123.60.231.86:2167` 成功登录并只读核对，带外访问已确认，见 `s0-bmc-recovery-check-20261208.md`。未进行重启/控制台恢复演练。发现现存 PSU 2 输入电源 Critical 告警，维护前需评估供电状态；未操作电源或清除告警。
 
 官方包地址：<https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/Ascend%20HDK/Ascend%20HDK%2026.1.0/Ascend-hdk-910b-npu-driver_26.1.0_linux-aarch64.run>。华为要求校验软件签名的说明：<https://support.huaweicloud.com/intl/en-us/bpicg-bms/en-us_topic_0000001163456401.html>。

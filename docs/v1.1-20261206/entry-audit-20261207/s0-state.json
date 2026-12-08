@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T11:27:27.753459+00:00",
+  "updated_at": "2026-12-08T19:39:43.127305+08:00",
   "status": "S0_PREPARATION_S1_BLOCKED",
   "authorization_attachment": "da56ae1e-7a12-4e4d-bd8e-2adc0924cf86",
   "driver_target": "26.1.0",
@@ -42,6 +42,18 @@
       "bytes": 131015111,
       "sha256": "da22c9ebe07bb5cff8b6de02d34b32ed371f33a16f130f6c6392ef5d8ab9cd66",
       "executed": false
+    },
+    {
+      "url": "https://ascend-cann.obs.cn-north-4.myhuaweicloud.com/CANN/community/hccl/Ascend-hdk-910b-npu-firmware_7.8.0.5.201.run",
+      "bytes": 284302,
+      "sha256": "1f72930ff88cec6bd71586fb66a2e165f9cb4c35f2cb6ea712a0275268551ffd",
+      "executed": false
+    },
+    {
+      "url": "https://ascend-cann.obs.cn-north-4.myhuaweicloud.com/CANN/community/hccl/Ascend-hdk-910b-npu-firmware_7.8.0.5.201.run.asc",
+      "bytes": 490,
+      "sha256": "20cb573265d96424961f802c71deaae2cfedcd56c5ac0d348292a5d14a2f8efb",
+      "executed": false
     }
   ],
   "bmc": {
@@ -69,7 +81,9 @@
   },
   "blockers": [
     "exact_25.5.0.b060_rollback_package",
-    "official_install_rollback_kernel_firmware_compatibility_evidence"
+    "official_2610_install_rollback_procedure",
+    "exact_hardware_kernel_support_evidence",
+    "firmware_retention_or_official_upgrade_rollback_evidence"
   ],
   "baseline_reproduction": "DUAL_CUSTODY_VERIFIED",
   "runbook": "s0-upgrade-runbook-20261208.md",
@@ -84,5 +98,8 @@
       "intentional_single_psu_confirmed": false,
       "alarm_cleared": false
     }
-  ]
+  ],
+  "materials_research": "s0-materials-research-receipt.json",
+  "driver_signature": "VALIDSIG_OFFICIAL_FINGERPRINT_MATCHED",
+  "maintenance_started": false
 }
