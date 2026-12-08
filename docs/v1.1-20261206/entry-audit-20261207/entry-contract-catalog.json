@@ -2149,7 +2149,50 @@
       "shared_foundation_component": false,
       "dependency_ids": [
         "C20"
-      ]
+      ],
+      "fault_target": {
+        "is_fault_object": false,
+        "role": "观测：请求到 slot/page 的归属"
+      },
+      "discovery_provider": {
+        "framework_entries": [
+          "runner.input_batch.block_table",
+          "SchedulerOutput.num_scheduled_tokens",
+          "KVCacheManager.get_blocks"
+        ],
+        "operator_layer_already_used": [
+          "真实 KV 写入/读取处的 slot_mapping、block_tables、sequence_lengths 和张量布局"
+        ],
+        "engine_only_facts": [
+          "request_id 与有效 token 行顺序",
+          "请求代际及页面所有权",
+          "释放与复用时机"
+        ],
+        "reviewed_alternative": "NONE_NEW",
+        "alternative_proposal": "仅提案：关闭 prefix cache、无共享页/迁移/抢占、PCP/DCP=1 时，可研究请求行与实际 block_table 联合推出归属；必须同现有 Engine ticket 交叉核对对象、时机、消费者和恢复边界，不作为回退。",
+        "automatic_fallback": false
+      },
+      "evidence_sources": [
+        {
+          "path": "fault_injection/b3/kv_backend_observer.py",
+          "sha256": "027195bd3f06bc521806b5c6a0045d3572eece114c73137d5e00a52852ce49c5"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+          "sha256": "bfa44926a43d6508e26c36ef5aa93ee7ac7cae510e44461e33f0d8c4671abb8e"
+        }
+      ],
+      "discovery_review": {
+        "candidate": "ca63",
+        "date": "2026-12-08",
+        "documentation_only": true,
+        "fixed_layer_changed": false,
+        "runtime_verified_030": false
+      }
     },
     {
       "id": "C18",
@@ -2380,7 +2423,54 @@
       "binding_cardinality": "一份绑定内列全部实际 sites/branches/ranks；配方只引用，不复制绑定",
       "execution_layer_change": "需新配方版本、负责人批准，并标效果模拟；禁止自动跨层或默认 Native 回退",
       "shared_foundation_component": true,
-      "dependency_ids": []
+      "dependency_ids": [],
+      "fault_target": {
+        "is_fault_object": false,
+        "role": "底座：页面释放前的恢复屏障"
+      },
+      "discovery_provider": {
+        "framework_entries": [
+          "EngineCore.step",
+          "Scheduler._free_request_blocks",
+          "KVCacheManager.free",
+          "KVCacheManager.pop_blocks_for_free（当前适配器要求存在）"
+        ],
+        "operator_layer_already_used": [
+          "真实读取结束和设备同步可证明数据不再被读，不能证明页面何时归还分配器"
+        ],
+        "engine_only_facts": [
+          "请求结束和页面即将释放",
+          "真实 allocator 返回及下一代复用"
+        ],
+        "reviewed_alternative": "NONE_NEW",
+        "alternative_proposal": "无已审算子层替代。不能以最后一个 attention 算子返回代替 free 边界。",
+        "automatic_fallback": false
+      },
+      "evidence_sources": [
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/persistent_kv_release.py",
+          "sha256": "bfa44926a43d6508e26c36ef5aa93ee7ac7cae510e44461e33f0d8c4671abb8e"
+        },
+        {
+          "path": "src/demoncat/runtime/vllm_ascend/worker_extension/v11_kv_release.py",
+          "sha256": "59c04bb95f5a348f4966bc94ac321dd06878c1564c3f6464f38931fe2d2f720e"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contract_protocol.py",
+          "sha256": "757f2aa200131f1f7306edf59c3b492300d5c313389ac7ecaeec6b2a9695945d"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contract_monitor.py",
+          "sha256": "69486eab5c725057a3be7f6f49fd59e2ed73a366daf5529eda9c08000094f5fb"
+        }
+      ],
+      "discovery_review": {
+        "candidate": "ca63",
+        "date": "2026-12-08",
+        "documentation_only": true,
+        "fixed_layer_changed": false,
+        "runtime_verified_030": false
+      }
     },
     {
       "id": "C21",
@@ -2649,7 +2739,53 @@
       "binding_cardinality": "一份绑定内列全部实际 sites/branches/ranks；配方只引用，不复制绑定",
       "execution_layer_change": "需新配方版本、负责人批准，并标效果模拟；禁止自动跨层或默认 Native 回退",
       "shared_foundation_component": true,
-      "dependency_ids": []
+      "dependency_ids": [],
+      "fault_target": {
+        "is_fault_object": false,
+        "role": "底座/观测：实际 TP 组与全 rank 控制一致性"
+      },
+      "discovery_provider": {
+        "framework_entries": [
+          "vllm.distributed.parallel_state.get_tp_group",
+          "GroupCoordinator.ranks/rank_in_group/cpu_group",
+          "torch.distributed.get_world_size/get_rank/all_gather_object"
+        ],
+        "operator_layer_already_used": [
+          "torch.distributed 对实际 ProcessGroup 的大小、rank 进行独立交叉核对"
+        ],
+        "engine_only_facts": [
+          "TP、EP、PCP、DCP 的语义角色",
+          "Worker 全局 rank 到 TP local rank 的对应"
+        ],
+        "reviewed_alternative": "NONE_NEW",
+        "alternative_proposal": "现有双来源核对已经成立；单独从 collective 张量大小推断组成员不可接受。只读 survey 的源码结果和正式 foundation 的运行时协议分别报告。",
+        "automatic_fallback": false
+      },
+      "evidence_sources": [
+        {
+          "path": "fault_injection/b3/capability_inventory.py",
+          "sha256": "4f5d1cd692bc6191bdb42a08d535acc5dab194a764c16a88baae37f3eac96760"
+        },
+        {
+          "path": "fault_injection/b3/group.py",
+          "sha256": "d23040154cf0e018e478dcd2a4481d1f8bc1777382a0856f5c1f43665a8601ea"
+        },
+        {
+          "path": "fault_injection/b3/foundation_binding.py",
+          "sha256": "a98393ea0745707b21e7784e206ad5d774df60d1c6c25b75629d78e84a11cd4f"
+        },
+        {
+          "path": "fault_injection/b3/deployment_bindings.py",
+          "sha256": "08be435a04462ac41d7e60c7ed845acefc3269292584b02f079526d7fa8c980b"
+        }
+      ],
+      "discovery_review": {
+        "candidate": "ca63",
+        "date": "2026-12-08",
+        "documentation_only": true,
+        "fixed_layer_changed": false,
+        "runtime_verified_030": false
+      }
     },
     {
       "id": "C24",
@@ -3403,7 +3539,56 @@
       "binding_cardinality": "一份绑定内列全部实际 sites/branches/ranks；配方只引用，不复制绑定",
       "execution_layer_change": "需新配方版本、负责人批准，并标效果模拟；禁止自动跨层或默认 Native 回退",
       "shared_foundation_component": true,
-      "dependency_ids": []
+      "dependency_ids": [],
+      "fault_target": {
+        "is_fault_object": false,
+        "role": "底座：执行帧、请求行及采样边界"
+      },
+      "discovery_provider": {
+        "framework_entries": [
+          "runner.execute_model",
+          "runner.sample_tokens",
+          "model.compute_logits",
+          "SchedulerOutput.num_scheduled_tokens",
+          "runner.input_batch"
+        ],
+        "operator_layer_already_used": [
+          "实际 logits 张量形状、数值消费关系"
+        ],
+        "engine_only_facts": [
+          "一步的开始和结束",
+          "请求 ID/行映射",
+          "execute_model 与 sample_tokens 的跨边界关联"
+        ],
+        "reviewed_alternative": "NONE_NEW",
+        "alternative_proposal": "暂无等价算子层替代；仅看到 aten::mm 等数值调用不能重建请求 ID 或帧生命周期。",
+        "automatic_fallback": false
+      },
+      "evidence_sources": [
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        },
+        {
+          "path": "fault_injection/b3/frame_evidence.py",
+          "sha256": "823962e7a130e002d7db66847b06d835f8e8f66f93cc41160ffb4a464b74899a"
+        },
+        {
+          "path": "fault_injection/b3/foundation_protocol.py",
+          "sha256": "8e4008b5d7e1acea4234c6dbd4bdfd12b58102e0631ed625d26af18c83ad2c60"
+        },
+        {
+          "path": "fault_injection/b3/contract_observer.py",
+          "sha256": "161e3fa15519f70f6d7a31dd2b5717d88b30325896b43157d9361779b97377e2"
+        }
+      ],
+      "discovery_review": {
+        "candidate": "ca63",
+        "date": "2026-12-08",
+        "documentation_only": true,
+        "fixed_layer_changed": false,
+        "runtime_verified_030": false
+      }
     },
     {
       "id": "C37",
@@ -3575,7 +3760,51 @@
       "binding_cardinality": "一份绑定内列全部实际 sites/branches/ranks；配方只引用，不复制绑定",
       "execution_layer_change": "需新配方版本、负责人批准，并标效果模拟；禁止自动跨层或默认 Native 回退",
       "shared_foundation_component": true,
-      "dependency_ids": []
+      "dependency_ids": [],
+      "fault_target": {
+        "is_fault_object": false,
+        "role": "底座：入口互斥、绑定所有权及失效检查"
+      },
+      "discovery_provider": {
+        "framework_entries": [
+          "worker.model_runner / runner.model 身份",
+          "所包装函数的类声明和实例绑定"
+        ],
+        "operator_layer_already_used": [
+          "无需从算子层获取此控制协议"
+        ],
+        "engine_only_facts": [
+          "当前 runner/model 实例身份；操作排空与本宿主 pause/resume 的证明"
+        ],
+        "reviewed_alternative": "NONE_NEW",
+        "alternative_proposal": "不是需要搬层的数值故障；自身 hook、owner、generation、boot_id、安装字节检查继续保留。",
+        "automatic_fallback": false
+      },
+      "evidence_sources": [
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        },
+        {
+          "path": "fault_injection/b3/foundation_binding.py",
+          "sha256": "a98393ea0745707b21e7784e206ad5d774df60d1c6c25b75629d78e84a11cd4f"
+        },
+        {
+          "path": "dcatpfi_tools/b3_contract_control.py",
+          "sha256": "3c6d32deb9048ffc9aeef51f44b4c00fd59f053ccf6222555f045a310fe02b66"
+        },
+        {
+          "path": "dcatpfi_tools/b3_verified_control.py",
+          "sha256": "05ea647ee3b83e5eed94f1b9eae7ed32985bcdb5daad622fd5e1a8427a9b2dd8"
+        }
+      ],
+      "discovery_review": {
+        "candidate": "ca63",
+        "date": "2026-12-08",
+        "documentation_only": true,
+        "fixed_layer_changed": false,
+        "runtime_verified_030": false
+      }
     },
     {
       "id": "C38",
@@ -3751,7 +3980,53 @@
       "binding_cardinality": "一份绑定内列全部实际 sites/branches/ranks；配方只引用，不复制绑定",
       "execution_layer_change": "需新配方版本、负责人批准，并标效果模拟；禁止自动跨层或默认 Native 回退",
       "shared_foundation_component": true,
-      "dependency_ids": []
+      "dependency_ids": [],
+      "fault_target": {
+        "is_fault_object": false,
+        "role": "底座：标准 clean、设备 fence、资源审计"
+      },
+      "discovery_provider": {
+        "framework_entries": [
+          "Runtime.clean",
+          "Runtime.fence",
+          "Runtime.audit",
+          "torch.npu.synchronize"
+        ],
+        "operator_layer_already_used": [
+          "设备同步及实际字节恢复证明"
+        ],
+        "engine_only_facts": [
+          "固定控制边界及排空；持久 KV 的页释放另由 C20 提供"
+        ],
+        "reviewed_alternative": "NONE_NEW",
+        "alternative_proposal": "不涉及换成算子层；没有恢复证明时不得用控制命令返回成功替代。",
+        "automatic_fallback": false
+      },
+      "evidence_sources": [
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        },
+        {
+          "path": "fault_injection/b3/storage.py",
+          "sha256": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7"
+        },
+        {
+          "path": "fault_injection/b3/foundation_binding.py",
+          "sha256": "a98393ea0745707b21e7784e206ad5d774df60d1c6c25b75629d78e84a11cd4f"
+        },
+        {
+          "path": "fault_injection/b3/foundation_protocol.py",
+          "sha256": "8e4008b5d7e1acea4234c6dbd4bdfd12b58102e0631ed625d26af18c83ad2c60"
+        }
+      ],
+      "discovery_review": {
+        "candidate": "ca63",
+        "date": "2026-12-08",
+        "documentation_only": true,
+        "fixed_layer_changed": false,
+        "runtime_verified_030": false
+      }
     }
   ],
   "role_declarations": [
@@ -14171,5 +14446,6 @@
       "C20"
     ]
   },
-  "topology_revision_attachment_sha256": "1416aa6de6ea3cb1dea1c5ff53dfa24ad570cd206ee542af3ff7cec7f9b4b2b0"
+  "topology_revision_attachment_sha256": "1416aa6de6ea3cb1dea1c5ff53dfa24ad570cd206ee542af3ff7cec7f9b4b2b0",
+  "discovery_review_updated_at": "2026-12-08T03:42:05.999333+00:00"
 }
