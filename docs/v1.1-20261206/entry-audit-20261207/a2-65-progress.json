@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-08T04:04:49.298391+00:00",
+  "updated_at": "2026-12-08T04:32:48.067771+00:00",
   "cumulative_fault_recovery": 61,
   "total_public_names": 65,
-  "current_window": "ca63-regression-rope-w05",
-  "current_open_names": 0,
+  "current_window": "ca63-regression-sampling-w06",
+  "current_open_names": 41,
   "last_completed_deployment_open_names": 1,
   "rows": [
     {
@@ -1576,8 +1576,34 @@
       ],
       "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
       "qualification_granted": false,
-      "evidence": "ca28-rope-independent-review.json",
+      "evidence": "ca63-regression-rope-independent-review.json",
       "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 1488,
+            "consumed": 1488,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 1488,
+            "consumed": 1488,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 3.745056766550988,
+        "clean_seconds": 0.3150668949820101
+      },
+      "historical_evidence": "ca28-rope-independent-review.json",
+      "single_candidate_status": "INDEPENDENTLY_PASSED",
+      "historical_result": {
         "status": "PASSED",
         "cases": 16,
         "counts": [
@@ -1601,8 +1627,10 @@
         "inject_seconds": 3.6428397493436933,
         "clean_seconds": 0.30928798113018274
       },
-      "historical_evidence": "ca28-rope-independent-review.json",
-      "single_candidate_status": "PENDING"
+      "single_candidate": "ca63",
+      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+      "raw_window": "ca63-regression-rope-w05",
+      "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db"
     },
     {
       "public_name": "projection.nonfinite",
@@ -2530,8 +2558,34 @@
       ],
       "status": "A2_FAULT_RECOVERY_INDEPENDENTLY_PASSED",
       "qualification_granted": false,
-      "evidence": "ca28-rope-independent-review.json",
+      "evidence": "ca63-regression-rope-independent-review.json",
       "result": {
+        "status": "PASSED",
+        "cases": 16,
+        "counts": [
+          {
+            "rank": 0,
+            "targets": 16,
+            "applied": 1344,
+            "consumed": 1344,
+            "failed": 0
+          },
+          {
+            "rank": 1,
+            "targets": 16,
+            "applied": 1344,
+            "consumed": 1344,
+            "failed": 0
+          }
+        ],
+        "full_logits_equal_to_c22": true,
+        "baseline_restored_equal": true,
+        "inject_seconds": 4.837978676892817,
+        "clean_seconds": 0.3154740030877292
+      },
+      "historical_evidence": "ca28-rope-independent-review.json",
+      "single_candidate_status": "INDEPENDENTLY_PASSED",
+      "historical_result": {
         "status": "PASSED",
         "cases": 16,
         "counts": [
@@ -2555,8 +2609,10 @@
         "inject_seconds": 4.587185538839549,
         "clean_seconds": 0.32450420409440994
       },
-      "historical_evidence": "ca28-rope-independent-review.json",
-      "single_candidate_status": "PENDING"
+      "single_candidate": "ca63",
+      "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+      "raw_window": "ca63-regression-rope-w05",
+      "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db"
     },
     {
       "public_name": "mlp.contribution_loss",
@@ -4194,7 +4250,7 @@
   "single_candidate": {
     "candidate": "ca63",
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
-    "passed": 38,
+    "passed": 40,
     "total": 61
   }
 }

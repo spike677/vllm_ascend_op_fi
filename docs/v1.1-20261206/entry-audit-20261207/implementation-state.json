@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T04:04:49.298391+00:00",
-  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_rope_STARTING",
+  "updated_at": "2026-12-08T04:32:48.067771+00:00",
+  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_sampling_ITEM_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1144,10 +1144,10 @@
     "total_public_names": 65,
     "last_completed_deployment_open_names": 1,
     "last_completed_deployment_bound_contracts": 10,
-    "current_deployment": "ca63-regression-rope-w05",
-    "current_deployment_open_names": 0,
+    "current_deployment": "ca63-regression-sampling-w06",
+    "current_deployment_open_names": 41,
     "qualification_granted": false,
-    "current_deployment_bound_contracts": 0
+    "current_deployment_bound_contracts": 18
   },
   "latest_adjustments": {
     "attachment": "29fa39f5-c139-496f-baf2-e3c149778146",
@@ -1167,24 +1167,24 @@
     "gap_report": "fixed-layer-gap-report.md"
   },
   "current_window": {
-    "window": "ca63-regression-rope-w05",
-    "group": "rope",
-    "controller_pid": 3503288,
-    "home_free_bytes": 65783382016,
+    "window": "ca63-regression-sampling-w06",
+    "group": "sampling",
+    "controller_pid": 3565811,
+    "home_free_bytes": 48922677248,
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
     "deadline_seconds": 7200,
     "isolation_policy": "NEVER_STOP_OTHERS",
     "closed": false,
-    "status": "STARTING",
-    "open_names": 0,
+    "status": "ITEM_RUNNING",
+    "open_names": 41,
     "fault_active": false,
     "independent_review_pending": true,
-    "phase": null,
-    "item": null,
-    "bound_contracts": 0,
+    "phase": "baseline",
+    "item": "sampling.noise_bias",
+    "bound_contracts": 18,
     "window_completed_names": [],
     "failed_items": [],
-    "seconds": 112.10078249312937
+    "seconds": 700.9479372291826
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
@@ -1210,9 +1210,9 @@
   },
   "single_candidate_regression": {
     "candidate": "ca63",
-    "passed": 38,
+    "passed": 40,
     "total": 61,
-    "status": "rope_STARTING",
+    "status": "sampling_ITEM_RUNNING",
     "historical_passed": 61,
     "historical_total": 65,
     "windows": [
@@ -1333,6 +1333,28 @@
         },
         "reviewed_at": "2026-12-08T04:02:40.666754+00:00",
         "qualification_granted": false
+      },
+      {
+        "group": "rope",
+        "window": "ca63-regression-rope-w05",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "rope.position_row_swap",
+          "rope.position_clip"
+        ],
+        "seconds": 998.2731920443475,
+        "review": "ca63-regression-rope-independent-review.json",
+        "review_sha256": "f2a1cee64d835b5dc69ec00abc53a3d2210decd4f760259b01354ad5e4496669",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-rope-w05-originals.tar.gz",
+          "bytes": 62160018,
+          "sha256": "c930a485c8a63ee7cae73bd5931af31df4a29bbc4955a9cf6b1cd67c3a30f7e6",
+          "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db"
+        },
+        "reviewed_at": "2026-12-08T04:20:40.869759+00:00",
+        "qualification_granted": false
       }
     ],
     "excluded": [
@@ -1355,11 +1377,11 @@
     "v030_preflight": {
       "image": "quay.io/ascend/vllm-ascend:v0.30.0",
       "expected_image_id": "74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db",
-      "status": "IMAGE_PULL_RUNNING",
+      "status": "SOURCE_PREFLIGHT_COMPLETE_RUNTIME_INTERFACES_PARTIAL",
       "devices": false,
       "driver": "25.5.0.b060",
       "firmware": "7.8.0.5.201",
-      "compatibility": "UNPROVEN",
+      "compatibility": "CANN_METADATA_DRIVER_FAMILY_MATCH_RUNTIME_UNTESTED",
       "cross_environment_verified_names": 0,
       "ca63_code_modified": false,
       "report_split": [
@@ -1369,8 +1391,49 @@
       "reviewed_030_contract_keys": 6,
       "blanket_foundation_refusal_claim": "WITHDRAWN_NOT_SUPPORTED_BY_CODE",
       "live_binding_count": 0,
-      "new_attachment": "62ecbb30-4dde-4595-9b4d-fdb0791ee6d7"
+      "new_attachment": "62ecbb30-4dde-4595-9b4d-fdb0791ee6d7",
+      "image_id": "sha256:74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db",
+      "stack_counts": {
+        "DRIFT_ACCEPTABLE": 6,
+        "DRIFT_REJECTED": 7,
+        "MATCH": 2
+      },
+      "installed_python_files_verified": 155,
+      "report": "ca63-030-preflight-report.md",
+      "w8a8_recognition_fix": "APPROVED_MINIMAL_CA64_AND_FULL_61_REGRESSION",
+      "quantization_class_mismatch_confirmed": true
     },
-    "control_discovery_review": "DOCUMENTED_6_CONTROL_CONTRACTS_FIXED_LAYER_UNCHANGED"
+    "control_discovery_review": "DOCUMENTED_6_CONTROL_CONTRACTS_FIXED_LAYER_UNCHANGED",
+    "injection_point_map": {
+      "status": "QUEUED_AFTER_STAGE4_AND_030_PREFLIGHT",
+      "request_attachment": "d6e0e5a9-1813-427e-963f-4a2f6cc14fd6",
+      "scope": "Documentation catalog and generator only; frozen candidate unchanged",
+      "requirements": [
+        "38 contracts: write/consume/recovery lifecycle from ca63 and A2 raw evidence",
+        "impact_scope and enabled-period meaning; shared rank weights and actual vocabulary owner",
+        "retain control discovery_provider and evidence_sources",
+        "generate injection-point-map.md from catalog and a2-65-progress.json; observed positions only",
+        "unused readonly observed operators in appendix; no claimed unobserved kernel internals"
+      ],
+      "not_in_scope": [
+        "new eager gate",
+        "service lifecycle/stack architecture prose",
+        "product list/show behavior change"
+      ],
+      "product_scope_display": "SEPARATE_REVIEW_AFTER_YELLOW86_VALIDATION",
+      "no_startup_injection": true
+    },
+    "ca64": {
+      "status": "APPROVED_PENDING_IMPLEMENTATION",
+      "approved_at": "2026-12-08T04:32:51.154998+00:00",
+      "scope": [
+        "capability_inventory explicit 0.30 W8A8 full name",
+        "negative and old-path CPU tests",
+        "new candidate and all 61 A2 regressions"
+      ],
+      "development_worktree": "../blue-v11-ca64-20261208",
+      "ca63_stage4_continues": true,
+      "v030_npu_window": "SEPARATE_APPROVAL_REQUIRED"
+    }
   }
 }

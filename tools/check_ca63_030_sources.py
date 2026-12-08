@@ -116,7 +116,7 @@ def main():
         return result
     foundation_interfaces=[
         declaration('vllm_ascend/worker/model_runner_v1.py','NPUModelRunner.execute_model',2),
-        declaration('vllm_ascend/worker/model_runner_v1.py','NPUModelRunner.sample_tokens'),
+        declaration('vllm_ascend/worker/model_runner_v1.py','NPUModelRunner.sample_tokens',2),
         declaration('vllm/model_executor/models/qwen3_5.py','Qwen3_5ForConditionalGeneration'),
         declaration('vllm/model_executor/models/qwen3_vl.py','Qwen3VLForConditionalGeneration.compute_logits',2),
         declaration('vllm/distributed/parallel_state.py','get_tp_group',0),

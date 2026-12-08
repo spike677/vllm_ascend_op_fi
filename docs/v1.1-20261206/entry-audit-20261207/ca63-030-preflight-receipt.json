@@ -1,0 +1,47 @@
+{
+  "status": "SOURCE_CHECKS_COMPLETE_INTERFACE_IMPORT_PARTIAL",
+  "candidate": "ca63",
+  "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+  "image_id": "sha256:74224d25260decde6abdd26c6ebc383faadbaf792115631bdbe966793742c4db",
+  "installed_python_files_verified": 155,
+  "stack_counts": {
+    "DRIFT_ACCEPTABLE": 6,
+    "DRIFT_REJECTED": 7,
+    "MATCH": 2
+  },
+  "source_guards_sha256": "7bc8f4b56abd391a6e10882e7fb97e0621c057cb297e42f6099086abf21efffd",
+  "raw_manifest_sha256": "67873cb032b028b19e07b2fbc29751043dcd2f43b118d358c8524cffa4afacc8",
+  "device_access": false,
+  "cross_environment_verified_names": 0,
+  "runtime_binding_proven": false,
+  "unresolved": [
+    "runner/model import requires SoC query; source declarations/signatures checked, live protocol not tested",
+    "W8A8 full-name mismatch confirmed by independent real import; ca64 proposal awaits approval",
+    "CANN/driver metadata matches family; no runtime validation"
+  ],
+  "independent_interface_results": {
+    "tp_group": "IMPORTED_NOT_EXECUTED",
+    "quantization_class": "IMPORTED_NOT_EXECUTED",
+    "compute_logits": "IMPORT_UNPROVEN"
+  },
+  "quantization_class_mismatch_confirmed": true,
+  "w8a8_dependent_r1_r2_names": [
+    "projection.input_attenuation",
+    "quant.activation_requant",
+    "quant.batch_scale_crowding",
+    "quant.requant_path",
+    "quant.rounding_bias",
+    "quant.saturation",
+    "quant.scale_overestimate",
+    "quant.scale_transfer_corruption",
+    "weight.bitflip_sign",
+    "weight.precision",
+    "weight.random",
+    "weight.requant_bias",
+    "weight.scale_corruption",
+    "weight.sign_corruption",
+    "weight.zero"
+  ],
+  "proposal": "ca64-w8a8-recognition-proposal.md",
+  "interface_components_sha256": "86e353a68fde921cd1266e0022731b95d523152e77d40048412da56865dc9943"
+}
