@@ -1,7 +1,7 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T01:34:57.772738+00:00",
-  "status": "CA62_NATIVE_TAIL_RUNNING",
+  "updated_at": "2026-12-08T03:18:36.864385+00:00",
+  "status": "CA63_SINGLE_CANDIDATE_REGRESSION_R2_INDEPENDENTLY_PASSED",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
   "approval_attachment_sha256": "94ddbb757a80bd28fd6de57ee086906b702e426a1a21ae55f54dfb244002973c",
@@ -1156,7 +1156,35 @@
     "eager_fact": "CA23_A2_PASSED",
     "gap_report": "fixed-layer-gap-report.md"
   },
-  "current_window": null,
+  "current_window": {
+    "window": "ca63-regression-r2-w02",
+    "group": "R2",
+    "controller_pid": 3246057,
+    "home_free_bytes": 77826883584,
+    "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+    "deadline_seconds": 7200,
+    "isolation_policy": "NEVER_STOP_OTHERS",
+    "closed": true,
+    "status": "INDEPENDENTLY_PASSED",
+    "open_names": 0,
+    "fault_active": false,
+    "independent_review_pending": false,
+    "phase": "restored",
+    "item": "weight.precision",
+    "bound_contracts": 13,
+    "window_completed_names": [
+      "weight.requant_bias",
+      "weight.sign_corruption",
+      "lm_head.vocabulary_collapse",
+      "weight.scale_corruption",
+      "weight.bitflip_sign",
+      "weight.zero",
+      "weight.random",
+      "weight.precision"
+    ],
+    "failed_items": [],
+    "seconds": 1641.0139931393787
+  },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
   "kv_remaining_observation_plan": "kv-remaining-contract-observation-plan.md",
@@ -1181,12 +1209,82 @@
   },
   "single_candidate_regression": {
     "candidate": "ca63",
-    "passed": 0,
+    "passed": 29,
     "total": 61,
-    "status": "STAGE1_PASSED_R1_PREPARING",
+    "status": "R2_INDEPENDENTLY_PASSED",
     "historical_passed": 61,
     "historical_total": 65,
-    "windows": [],
+    "windows": [
+      {
+        "group": "R1",
+        "window": "ca63-regression-r1-w01",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "activation.swiglu_precision",
+          "mlp.contribution_loss",
+          "norm.output_gain",
+          "projection.nonfinite",
+          "norm.variance_over",
+          "norm.variance_under",
+          "activation.bitflip_sign",
+          "activation.bitflip_exponent",
+          "activation.zero",
+          "activation.random",
+          "activation.precision",
+          "activation.nan",
+          "activation.inf",
+          "projection.input_attenuation",
+          "quant.scale_overestimate",
+          "quant.activation_requant",
+          "quant.saturation",
+          "quant.requant_path",
+          "quant.scale_transfer_corruption",
+          "quant.rounding_bias",
+          "quant.batch_scale_crowding"
+        ],
+        "seconds": 3742.5523507590406,
+        "review": "ca63-regression-r1-independent-review.json",
+        "review_sha256": "3c2e320d2c8478081529031bae2e4d95f30724ff002e88e56c530a551dd2af49",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-r1-w01-originals.tar.gz",
+          "bytes": 137795776,
+          "sha256": "658bf43da0dfb54c780a477e20d03ceaa64d55b6668a07778e843b0cce4f36bc",
+          "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+        },
+        "reviewed_at": "2026-12-08T02:47:23.220664+00:00",
+        "qualification_granted": false
+      },
+      {
+        "group": "R2",
+        "window": "ca63-regression-r2-w02",
+        "candidate": "ca63",
+        "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
+        "status": "INDEPENDENTLY_PASSED",
+        "names": [
+          "weight.requant_bias",
+          "weight.sign_corruption",
+          "lm_head.vocabulary_collapse",
+          "weight.scale_corruption",
+          "weight.bitflip_sign",
+          "weight.zero",
+          "weight.random",
+          "weight.precision"
+        ],
+        "seconds": 1641.0139931393787,
+        "review": "ca63-regression-r2-independent-review.json",
+        "review_sha256": "d60234076e3d10d5a7b665764a54862cc95da885cf86fdfe97e3dedfb52efc5d",
+        "archive": {
+          "path": "/home/dcat-q38-full-20261201/b3-pilot-minimal-r1-20261205/v11-contracts-20261207/ca63-regression-r2-w02-originals.tar.gz",
+          "bytes": 101314379,
+          "sha256": "b2c0a58a8bc75962182c73e54e8311e36904a03b18b9d6e85e53e1ee8d530cbe",
+          "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+        },
+        "reviewed_at": "2026-12-08T03:18:36.864385+00:00",
+        "qualification_granted": false
+      }
+    ],
     "excluded": [
       "attention.alias_write_loss",
       "kv.misdirect.in_block",
@@ -1195,6 +1293,14 @@
     ],
     "yellow_approval": "NOT_REQUESTED_UNTIL_R1_R2_PASS",
     "preflight": "ca63-regression-no-device.json",
-    "diff": "ca21-ca63-contract-diff.json"
+    "diff": "ca21-ca63-contract-diff.json",
+    "current_window_completed_count": 8
+  },
+  "phases_are_historical": true,
+  "parallel_work": {
+    "kit_a5": "ARCHIVE_AND_MANIFEST_UNCHANGED",
+    "yellow86_raw_originals": "PENDING_RECEIPT_ONLY",
+    "yellow86_taskbook": "DRAFT_PENDING_R2_AND_OWNER_APPROVAL",
+    "candidate_files_unchanged": 465
   }
 }

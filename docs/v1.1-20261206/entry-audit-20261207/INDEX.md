@@ -1,3 +1,9 @@
+# ca63 单一候选回归：29/61
+
+阶段2完成：R1 21/21、R2 8/8独立复核通过，分别3742.55秒和1641.01秒，同一ca63源码清单5cd5c745…；两窗口均已关闭，当前可开启0/65。历史各候选累计61/65。接下来准备黄区审批材料，同时回归其余32名；不打标签、不改LATEST、不授予L3。
+
+[R1结果](ca63-regression-r1-result.md) · [R2结果](ca63-regression-r2-result.md) · [执行状态](implementation-state.json) · [逐项台账](a2-65-progress.json) · [执行计划](ca63-single-regression-plan.md)。下面为新计划开始前的历史汇总。
+
 # 最新状态：61/65，当前验证窗口已全部关闭
 
 详见[一页结果](a2-contracts-current-summary.md)、[65名台账](a2-65-progress.json)、[固定层缺口表](fixed-layer-gap-report.md)。剩余3名本轮阻塞、第39行按要求不改；黄区双窗口方案待批准。当前可开启0/65。以下保留历史节点。

@@ -33,8 +33,17 @@
 
 ## ca63 单一候选回归
 
-负责人新计划已生效：历史61/65保持历史；本轮单一候选从 **0/61** 开始。当前无服务运行，可开启0/65。固定源码提交 `1aa0d59d`，465文件；源码清单 `5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c`；wheel `c0b9c31a5e58101360bb5f4b3689de590cb36b1de63485fadefd64132e1eb574`；源码/测试包 `56df22c2ba48213df08995e0d16a73f5f5f7d13d037e2dbe1c42131c14bdc5e7`。不再修改候选代码。
+负责人新计划已生效：历史61/65保持历史；本轮单一候选从 **0/61** 开始。阶段1结束时无服务运行、可开启0/65；当前窗口及实时进度以 implementation-state.json 为准。固定源码提交 `1aa0d59d`，465文件；源码清单 `5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c`；wheel `c0b9c31a5e58101360bb5f4b3689de590cb36b1de63485fadefd64132e1eb574`；源码/测试包 `56df22c2ba48213df08995e0d16a73f5f5f7d13d037e2dbe1c42131c14bdc5e7`。不再修改候选代码。
 
 阶段1：重新无设备658/658通过，18.63秒；[回执](ca63-regression-no-device.json)。ca21→ca63新增176、修改17、同路径字节不变272；[逐文件契约影响](ca21-ca63-contract-diff.md)。接着R1模块13+量化8同一窗口，R2权重8。两窗口独立复核后更新黄区方案及任务书，提交负责人批准。剩余32名按原组窗口复测，Native三项各独立窗口。
 
 单项失败保持首次原因，标准clean/双rank审计/恢复请求及health正常才继续；共享恢复失败停止窗口和后续队列。定位到历史差异后先报告，不直接修改。新候选须负责人批准；涉及C02/C23/C36/C37/C38全部61重跑，其他影响组+R1重跑。不打标签、不改LATEST。
+
+### 已独立复核的 ca63 窗口
+
+截至 2026-12-08T03:18:36.864385+00:00：历史累计 **61/65**；单一 ca63 **29/61**。下表均为新进程、新绑定、新原件；当前部署状态以 implementation-state.json 为准。
+
+|窗口|通过名字数|失败|窗口秒数|独立复核|
+|---|---:|---:|---:|---|
+|R1|21|0|3742.55|[ca63-regression-r1-independent-review.json](ca63-regression-r1-independent-review.json)|
+|R2|8|0|1641.01|[ca63-regression-r2-independent-review.json](ca63-regression-r2-independent-review.json)|
