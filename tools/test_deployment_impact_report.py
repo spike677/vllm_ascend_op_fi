@@ -33,6 +33,30 @@ def identity():
 
 
 class ImpactReportTests(unittest.TestCase):
+    def test_hardware_identity_changes_are_reported_without_compatibility_inference(self):
+        for path, value in [('hardware.sku', '910C'),
+                            ('hardware.product_series', 'A3'),
+                            ('hardware.dies_per_card', 2),
+                            ('driver_version', 'new-driver'),
+                            ('hdk_version', 'new-hdk')]:
+            with self.subTest(path=path):
+                a, b = identity(), identity()
+                keys = path.split('.')
+                target = b if len(keys) == 1 else b[keys[0]]
+                target[keys[-1]] = value
+                result = compare(a, b, catalog())
+                self.assertIn(path, result['dimensions']['hardware']['changed_fields'])
+                self.assertIsNone(result['compatibility_decision'])
+
+    def test_product_series_dies_and_hdk_missing_are_not_inferred_from_sku(self):
+        a = identity()
+        a['hardware'].pop('product_series')
+        a['hardware'].pop('dies_per_card')
+        a.pop('hdk_version')
+        result = compare(a, a, catalog())
+        self.assertEqual(result['dimensions']['hardware']['unknown_fields'],
+                         ['hardware.product_series', 'hardware.dies_per_card', 'hdk_version'])
+
     def test_identical_facts_never_grant_admission(self):
         result = compare(identity(), identity(), catalog())
         self.assertEqual(result['affected_public_names'], {})

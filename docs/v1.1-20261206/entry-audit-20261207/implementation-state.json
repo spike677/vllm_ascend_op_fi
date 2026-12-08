@@ -1,6 +1,6 @@
 {
   "schema": "dcat.entry-contract-implementation.v1",
-  "updated_at": "2026-12-08T07:28:15.022303+00:00",
+  "updated_at": "2026-12-08T08:00:53.320875+00:00",
   "status": "CA65_SINGLE_CANDIDATE_REGRESSION_R1_ITEM_RUNNING",
   "branch": "codex/blue-v11-contracts-20261207",
   "base": "085fe653e93db77f45656b605c5200c08b54e3e4",
@@ -1177,19 +1177,31 @@
     "closed": false,
     "status": "ITEM_RUNNING",
     "open_names": 21,
-    "fault_active": true,
+    "fault_active": false,
     "independent_review_pending": true,
-    "phase": "fault",
-    "item": "norm.variance_over",
+    "phase": "restored",
+    "item": "quant.saturation",
     "bound_contracts": 9,
     "window_completed_names": [
       "activation.swiglu_precision",
       "mlp.contribution_loss",
       "norm.output_gain",
-      "projection.nonfinite"
+      "projection.nonfinite",
+      "norm.variance_over",
+      "norm.variance_under",
+      "activation.bitflip_sign",
+      "activation.bitflip_exponent",
+      "activation.zero",
+      "activation.random",
+      "activation.precision",
+      "activation.nan",
+      "activation.inf",
+      "projection.input_attenuation",
+      "quant.scale_overestimate",
+      "quant.activation_requant"
     ],
     "failed_items": [],
-    "seconds": 1166.985012815334
+    "seconds": 3106.1009678472765
   },
   "attention_cpu_preparation": "attention-observer-cpu-preparation.json",
   "attention_survey": "ca38-attention-survey-review.json",
@@ -1726,7 +1738,7 @@
     "windows": [],
     "historical_passed": 61,
     "historical_total": 65,
-    "current_window_completed_count": 4
+    "current_window_completed_count": 16
   },
   "active_candidate": "ca65",
   "active_regression_key": "ca65_regression",
@@ -1739,5 +1751,21 @@
     "next_candidate": "ca66",
     "product_change_approval": "PENDING_P1_REVIEW",
     "decision_document": "decision-qwen4-032-ca66-20261208.md"
+  },
+  "p1_supplement": {
+    "updated_at": "2026-12-08T08:00:38.627907+00:00",
+    "capability_families": "p1-capability-families-65.json",
+    "capability_names": 65,
+    "internal_recipes": 67,
+    "classification_only": true,
+    "experiment_ladder": "p1-experiment-ladder-and-hardware.md",
+    "blue_qwen4_feasibility": "WAITING_ACTUAL_YELLOW_COMBINATION",
+    "nodevice_032": "p1-032-no-device-receipt.json",
+    "nodevice_qwen4_reference": "p1-qwen4-no-device-receipt.json",
+    "source_findings": "p1-032-qwen4-no-device-findings.md",
+    "impact_report_cpu_tests": 18,
+    "candidate_product_changed": false,
+    "ca66": "PENDING_P1_SCOPE_REVIEW_AND_OWNER_APPROVAL",
+    "new_npu_windows_authorized": false
   }
 }

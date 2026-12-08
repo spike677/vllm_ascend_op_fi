@@ -76,7 +76,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 另需同一批次的真实多请求行映射。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
     },
     {
       "public_name": "quant.scale_overestimate",
@@ -148,7 +164,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
     },
     {
       "public_name": "quant.activation_requant",
@@ -220,7 +252,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
     },
     {
       "public_name": "lm_head.vocabulary_collapse",
@@ -294,7 +342,27 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
+      "capability_family": "generic_output",
+      "model_prerequisites": "非共享浮点 LM-head、实际词表分片及本 rank 目标行，零写入须有非归属证明。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.head_post",
@@ -410,7 +478,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.head_pre",
@@ -528,7 +624,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-pre-rope-w10",
-      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa"
+      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.token_post",
@@ -644,7 +768,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.key_quant.fp8_coarse.token_pre",
@@ -762,7 +914,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-pre-rope-w10",
-      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa"
+      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.key_quant.int4.head_post",
@@ -878,7 +1058,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.key_quant.int4.head_pre",
@@ -996,7 +1204,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-pre-rope-w10",
-      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa"
+      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.key_quant.int4.token_post",
@@ -1112,7 +1348,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.key_quant.int4.token_pre",
@@ -1230,7 +1494,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-pre-rope-w10",
-      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa"
+      "raw_manifest_sha256": "77571013946793a78ca28808848d8978597508eabe6169bf1ed90296f31a7efa",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "attention.alias_write_loss",
@@ -1251,7 +1543,35 @@
       "evidence": "ca44-alias-recovery-review.json",
       "recovery": "16/16 baseline/c22 exact; both ranks audit zero",
       "historical_evidence": "ca44-alias-recovery-review.json",
-      "single_candidate_status": "EXCLUDED_BY_OWNER"
+      "single_candidate_status": "EXCLUDED_BY_OWNER",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "vision.compute_precision",
@@ -1324,7 +1644,19 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f"
+      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "vision.spatial_padding",
@@ -1395,7 +1727,19 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f"
+      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "vision.output_gain",
@@ -1467,7 +1811,19 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f"
+      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "norm.output_gain",
@@ -1539,7 +1895,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "lm_head.accumulation_precision",
@@ -1610,7 +1982,27 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-logits-w03",
-      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2"
+      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2",
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "weight.sign_corruption",
@@ -1684,7 +2076,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "weight.requant_bias",
@@ -1758,7 +2166,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "projection.input_buffer_swap",
@@ -1834,7 +2258,31 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-native20-w13",
-      "raw_manifest_sha256": "25bc00333b22c2e9cd6f4826d77c1a7de6577017c6441f2be080247a03d917c4"
+      "raw_manifest_sha256": "25bc00333b22c2e9cd6f4826d77c1a7de6577017c6441f2be080247a03d917c4",
+      "capability_family": "native",
+      "model_prerequisites": "W8A8 DQ 的真实输入、同层 residual 与本地输入整行宽度相等、Native 读写租约及真实消费者。宽度属于模型/数学前提，不是硬件限制；本项不能直接套用第26行的两列宽常量。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/native.py",
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
+        },
+        {
+          "path": "fault_injection/b3/row26.py",
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
+        },
+        {
+          "path": "fault_injection/b3/native_collective_contracts.py",
+          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
+        },
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "vision.operand_quant",
@@ -1905,7 +2353,19 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f"
+      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "weight.scale_corruption",
@@ -1979,7 +2439,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "W8A8 o_proj 的 BF16 weight_scale 和 FP32 派生 scale 同步改写及恢复；不是 BF16 通用权重故障。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "rope.position_row_swap",
@@ -2050,7 +2526,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-rope-w05",
-      "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db"
+      "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "projection.nonfinite",
@@ -2122,7 +2626,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 当前角色是最后一层 MLP down_proj，不是任意专家投影。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "sampling.noise_bias",
@@ -2192,7 +2712,27 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-sampling-w06",
-      "raw_manifest_sha256": "dd18cd51577af84d531fb5d09f883353ac0da62ae5c1cb08d755cefe0b181d3a"
+      "raw_manifest_sha256": "dd18cd51577af84d531fb5d09f883353ac0da62ae5c1cb08d755cefe0b181d3a",
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "attention.destination_misdirect",
@@ -2266,7 +2806,31 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-native26-w12",
-      "raw_manifest_sha256": "02880f29919a8fdaab3c7c004d95e3e76c5194924bd78d92e184e3ea9118ffb6"
+      "raw_manifest_sha256": "02880f29919a8fdaab3c7c004d95e3e76c5194924bd78d92e184e3ea9118ffb6",
+      "capability_family": "native",
+      "model_prerequisites": "同层同一步真实 FIA 输出 3072 列、BF16 residual 5120 列、实际有效 token 行；真实 norm 消费与 Native 恢复。3072/5120 是模型维度与故障数学前提，不是硬件限制。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/native.py",
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
+        },
+        {
+          "path": "fault_injection/b3/row26.py",
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
+        },
+        {
+          "path": "fault_injection/b3/native_collective_contracts.py",
+          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
+        },
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "attention.denominator_proxy",
@@ -2337,7 +2901,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-attention-w08",
-      "raw_manifest_sha256": "f75e36709404f8d9d6555cd41b680d372f7fad49bef4f5dda36a72357c56f6c5"
+      "raw_manifest_sha256": "f75e36709404f8d9d6555cd41b680d372f7fad49bef4f5dda36a72357c56f6c5",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "activation.swiglu_precision",
@@ -2409,7 +3001,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 MoE 专家的实际激活边界须可识别；融合专家不能按普通 act_fn 假设。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "norm.variance_over",
@@ -2481,7 +3089,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "norm.variance_under",
@@ -2553,7 +3177,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "quant.requant_path",
@@ -2627,7 +3267,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
     },
     {
       "public_name": "quant.scale_transfer_corruption",
@@ -2699,7 +3355,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
     },
     {
       "public_name": "vision.input_quant",
@@ -2770,7 +3442,19 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-vision-w04",
-      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f"
+      "raw_manifest_sha256": "c21a2bf3dc63682ccf8b83c83e96081ea637ccdafe5cc3c56f0ea0a0aa33ce4f",
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "quant.rounding_bias",
@@ -2842,7 +3526,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
     },
     {
       "public_name": "comm.allreduce_quant.entry",
@@ -2912,7 +3612,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-collective-w07",
-      "raw_manifest_sha256": "a70cc5b9804e3645569c2de4380535f592aa2608cf914617044a68d10dd93337"
+      "raw_manifest_sha256": "a70cc5b9804e3645569c2de4380535f592aa2608cf914617044a68d10dd93337",
+      "capability_family": "tp_collective_entry",
+      "model_prerequisites": "真实 TP 通信入口和 N-rank 成员、实际规约张量与消费；EP 路由需另审，不能按名字推断等价。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/collective_contracts.py",
+          "sha256": "7ab86d9c656a0181ebb1a9fbd1891fb07c204c1484c361a27215c0d09fdc173a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "comm.allreduce_quant.native",
@@ -2983,7 +3699,31 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-native-hccl-w11",
-      "raw_manifest_sha256": "dddbe4d4a2aba946de9c92d23eb57b73573118d2645622c27c35da45acdcbe8e"
+      "raw_manifest_sha256": "dddbe4d4a2aba946de9c92d23eb57b73573118d2645622c27c35da45acdcbe8e",
+      "capability_family": "native",
+      "model_prerequisites": "已审 HCCL/ACL ABI、真实 TP 组、数据类型/布局和 Native collective 调用；EP 组不能代替 TP 组。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/native.py",
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
+        },
+        {
+          "path": "fault_injection/b3/row26.py",
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
+        },
+        {
+          "path": "fault_injection/b3/native_collective_contracts.py",
+          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
+        },
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "matmul.accumulation_range",
@@ -3005,7 +3745,23 @@
       "qualification_granted": false,
       "reason": "Row39 fault math not modified; not counted as new fault/recovery pass",
       "historical_evidence": null,
-      "single_candidate_status": "EXCLUDED_BY_OWNER"
+      "single_candidate_status": "EXCLUDED_BY_OWNER",
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 第39行本轮仅标注，不开发或回归。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
     },
     {
       "public_name": "kv.misdirect.cross_block",
@@ -3029,7 +3785,35 @@
       "reason": "Two repair attempts used; in_block real fault byte proof rejected, clean/audit passed; cross_block shares unproven C21 evidence path; no new pass claimed",
       "evidence": "ca53-misdirect-failure-review.json",
       "historical_evidence": "ca53-misdirect-failure-review.json",
-      "single_candidate_status": "EXCLUDED_BY_OWNER"
+      "single_candidate_status": "EXCLUDED_BY_OWNER",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.misdirect.in_block",
@@ -3053,7 +3837,35 @@
       "reason": "Two repair attempts used; in_block real fault byte proof rejected, clean/audit passed; cross_block shares unproven C21 evidence path; no new pass claimed",
       "evidence": "ca53-misdirect-failure-review.json",
       "historical_evidence": "ca53-misdirect-failure-review.json",
-      "single_candidate_status": "EXCLUDED_BY_OWNER"
+      "single_candidate_status": "EXCLUDED_BY_OWNER",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.tail_corruption",
@@ -3129,7 +3941,31 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-native41-w14",
-      "raw_manifest_sha256": "282744e7f8663c69a9f1ad8eb4e3049caeee94d484a1aa144a1c21f9f265a623"
+      "raw_manifest_sha256": "282744e7f8663c69a9f1ad8eb4e3049caeee94d484a1aa144a1c21f9f265a623",
+      "capability_family": "native",
+      "model_prerequisites": "已审注意力 KV 页面布局、真实写入与 attention 读取、Native 区域生命周期和恢复。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/native.py",
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
+        },
+        {
+          "path": "fault_injection/b3/row26.py",
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
+        },
+        {
+          "path": "fault_injection/b3/native_collective_contracts.py",
+          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
+        },
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "rope.position_clip",
@@ -3200,7 +4036,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-rope-w05",
-      "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db"
+      "raw_manifest_sha256": "212227d84af6b4fc20a889c5ce5ed3d58ef66cb6487e175c8f194edd412c54db",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "mlp.contribution_loss",
@@ -3272,7 +4136,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 MoE 的模块返回及后续消费须现场审查；不默认将所有专家逐一注入。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "projection.input_attenuation",
@@ -3344,7 +4224,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
     },
     {
       "public_name": "quant.saturation",
@@ -3416,7 +4312,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
     },
     {
       "public_name": "activation.bitflip_exponent",
@@ -3488,7 +4400,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "activation.bitflip_sign",
@@ -3560,7 +4488,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "activation.inf",
@@ -3632,7 +4576,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "activation.nan",
@@ -3704,7 +4664,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "activation.precision",
@@ -3776,7 +4752,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "activation.random",
@@ -3848,7 +4840,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "activation.zero",
@@ -3920,7 +4928,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r1-w01",
-      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811"
+      "raw_manifest_sha256": "f7a630ebfea488ded0832c54528936345eb9f9359e083615ccafdce858bbe811",
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
     },
     {
       "public_name": "kv.bitflip_exponent",
@@ -4036,7 +5060,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.bitflip_sign",
@@ -4152,7 +5204,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.nan",
@@ -4268,7 +5348,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.precision",
@@ -4384,7 +5492,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.random",
@@ -4500,7 +5636,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "kv.zero",
@@ -4616,7 +5780,35 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-kv-w09",
-      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36"
+      "raw_manifest_sha256": "7ec33fab499ed21ed585b05f030d6ea713ff6086a48ae7cd83ddcc2c91bbba36",
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "logits.inf",
@@ -4687,7 +5879,27 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-logits-w03",
-      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2"
+      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2",
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "logits.nan",
@@ -4758,7 +5970,27 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-logits-w03",
-      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2"
+      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2",
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "logits.random",
@@ -4829,7 +6061,27 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-logits-w03",
-      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2"
+      "raw_manifest_sha256": "c0fec58e1a6e36cf61063eb4244f347b23bd45f7fc5c8854db24fefcdf1f47b2",
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "weight.bitflip_sign",
@@ -4903,7 +6155,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "weight.precision",
@@ -4977,7 +6245,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "weight.random",
@@ -5051,7 +6335,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     },
     {
       "public_name": "weight.zero",
@@ -5125,7 +6425,23 @@
       "single_candidate": "ca63",
       "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
       "raw_window": "ca63-regression-r2-w02",
-      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab"
+      "raw_manifest_sha256": "979d5852850e44020b91d93b4815cc1d3cc7ff5b300af710c80ad0a6346b97ab",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "capability_annotation_source": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
     }
   ],
   "historical_cumulative_fault_recovery": 61,
@@ -5134,5 +6450,19 @@
     "source_manifest_sha256": "5cd5c745dd10f07cc69c18902b2aa49de384596da6d930280a52490cfc2d362c",
     "passed": 61,
     "total": 61
+  },
+  "capability_family_metadata": {
+    "counts": {
+      "w8a8_quantization": 9,
+      "generic_output": 6,
+      "kv_attention_rope": 20,
+      "vision": 5,
+      "generic_module_output": 13,
+      "int8_weight_and_w8a8_scale": 7,
+      "native": 4,
+      "tp_collective_entry": 1
+    },
+    "scope": "DOCUMENTATION_ONLY_NOT_ADMISSION",
+    "source_candidate": "ca63"
   }
 }

@@ -1,0 +1,3161 @@
+{
+  "schema": "dcat.p1.capability-families.v1",
+  "status": "SOURCE_REVIEWED_NOT_QWEN4_QUALIFICATION",
+  "counts": {
+    "w8a8_quantization": 9,
+    "generic_output": 6,
+    "kv_attention_rope": 20,
+    "vision": 5,
+    "generic_module_output": 13,
+    "int8_weight_and_w8a8_scale": 7,
+    "native": 4,
+    "tp_collective_entry": 1
+  },
+  "rows": [
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "internal_names": [
+        "b3.row10.batch_scale_crowding"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 另需同一批次的真实多请求行映射。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "internal_names": [
+        "b3.row10.scale_overestimate"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "internal_names": [
+        "b3.row11.activation_requant"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "contracts": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row12.vocabulary_collapse"
+      ],
+      "role_ids": [
+        "R10"
+      ],
+      "branch_contracts": [],
+      "capability_family": "generic_output",
+      "model_prerequisites": "非共享浮点 LM-head、实际词表分片及本 rank 目标行，零写入须有非归属证明。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_post"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row14.key_floating_quant.head_pre"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_post"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row14.key_floating_quant.token_pre"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_post"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row14.key_integer_quant.head_pre"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_post"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row14.key_integer_quant.token_pre"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "contracts": [
+        "C02",
+        "C11",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row15.alias_write_loss"
+      ],
+      "role_ids": [
+        "R06"
+      ],
+      "branch_contracts": [],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row16.visual_compute_precision",
+        "b3.row32.visual_compute_precision",
+        "b3.row20.visual_operand_cast"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "branch_contracts": [],
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row17.spatial_padding"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "branch_contracts": [],
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "vision.output_gain",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row17.visual_output_gain"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "norm.output_gain",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row18.norm_output"
+      ],
+      "role_ids": [
+        "R07"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "contracts": [
+        "C02",
+        "C08",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row19.accumulation_precision"
+      ],
+      "role_ids": [
+        "R10"
+      ],
+      "branch_contracts": [],
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row2.weight_bit_corruption"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "branch_contracts": [],
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.requant_bias",
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row2.weight_requant"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "branch_contracts": [],
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C26",
+        "C27",
+        "C28",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch",
+        "module",
+        "native"
+      ],
+      "internal_names": [
+        "b3.row20.input_buffer_swap"
+      ],
+      "role_ids": [
+        "R14"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "native",
+      "model_prerequisites": "W8A8 DQ 的真实输入、同层 residual 与本地输入整行宽度相等、Native 读写租约及真实消费者。宽度属于模型/数学前提，不是硬件限制；本项不能直接套用第26行的两列宽常量。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/native.py",
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
+        },
+        {
+          "path": "fault_injection/b3/row26.py",
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
+        },
+        {
+          "path": "fault_injection/b3/native_collective_contracts.py",
+          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
+        },
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row20.visual_operand_quant"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "branch_contracts": [],
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "contracts": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row21.weight_scale_corruption"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "branch_contracts": [],
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "W8A8 o_proj 的 BF16 weight_scale 和 FP32 派生 scale 同步改写及恢复；不是 BF16 通用权重故障。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "contracts": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row22.position_row_swap"
+      ],
+      "role_ids": [
+        "R09"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C13",
+            "C14"
+          ],
+          "selection": "model_family_approved_branch",
+          "rule": "只能选已审定模型族/配置分支；MLA 原白名单不放宽；执行写入层不变"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row23.nonfinite_projection"
+      ],
+      "role_ids": [
+        "R11"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 当前角色是最后一层 MLP down_proj，不是任意专家投影。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "contracts": [
+        "C22",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row24.sampling_noise_bias"
+      ],
+      "role_ids": [
+        "R16"
+      ],
+      "branch_contracts": [],
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "contracts": [
+        "C23",
+        "C26",
+        "C27",
+        "C29",
+        "C30",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "native"
+      ],
+      "internal_names": [
+        "b3.row26.attention_destination"
+      ],
+      "role_ids": [
+        "R06"
+      ],
+      "branch_contracts": [],
+      "capability_family": "native",
+      "model_prerequisites": "同层同一步真实 FIA 输出 3072 列、BF16 residual 5120 列、实际有效 token 行；真实 norm 消费与 Native 恢复。3072/5120 是模型维度与故障数学前提，不是硬件限制。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/native.py",
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
+        },
+        {
+          "path": "fault_injection/b3/row26.py",
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
+        },
+        {
+          "path": "fault_injection/b3/native_collective_contracts.py",
+          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
+        },
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "contracts": [
+        "C02",
+        "C12",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row28.attention_denominator_proxy"
+      ],
+      "role_ids": [
+        "R06"
+      ],
+      "branch_contracts": [],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row3.activation_precision"
+      ],
+      "role_ids": [
+        "R15"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 MoE 专家的实际激活边界须可识别；融合专家不能按普通 act_fn 假设。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "norm.variance_over",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row30.norm_variance_over"
+      ],
+      "role_ids": [
+        "R07"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "norm.variance_under",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row30.norm_variance_under"
+      ],
+      "role_ids": [
+        "R07"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "quant.requant_path",
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "internal_names": [
+        "b3.row31.requant_path"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "internal_names": [
+        "b3.row31.scale_transfer_corruption"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
+    },
+    {
+      "public_name": "vision.input_quant",
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row32.visual_input_quant"
+      ],
+      "role_ids": [
+        "R05"
+      ],
+      "branch_contracts": [],
+      "capability_family": "vision",
+      "model_prerequisites": "真实视觉塔 patch Conv3d、forward/forward_oot 对象、卷积参数与真实图像前向；output_gain 使用 C01，其余按各自 C10 路径核对。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/vision.py",
+          "sha256": "be0883bad24e025fb4b07da870a1981f4dbc70fdb8937b0001ec28e330f0e52a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "internal_names": [
+        "b3.row37.rounding_bias"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "contracts": [
+        "C23",
+        "C24",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row38.communication_quant.entry"
+      ],
+      "role_ids": [],
+      "branch_contracts": [],
+      "capability_family": "tp_collective_entry",
+      "model_prerequisites": "真实 TP 通信入口和 N-rank 成员、实际规约张量与消费；EP 路由需另审，不能按名字推断等价。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/collective_contracts.py",
+          "sha256": "7ab86d9c656a0181ebb1a9fbd1891fb07c204c1484c361a27215c0d09fdc173a"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "contracts": [
+        "C23",
+        "C25",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "native"
+      ],
+      "internal_names": [
+        "b3.row38.communication_quant.native"
+      ],
+      "role_ids": [],
+      "branch_contracts": [],
+      "capability_family": "native",
+      "model_prerequisites": "已审 HCCL/ACL ABI、真实 TP 组、数据类型/布局和 Native collective 调用；EP 组不能代替 TP 组。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/native.py",
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
+        },
+        {
+          "path": "fault_injection/b3/row26.py",
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
+        },
+        {
+          "path": "fault_injection/b3/native_collective_contracts.py",
+          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
+        },
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "internal_names": [
+        "b3.row39.accumulation_range"
+      ],
+      "role_ids": [
+        "R12"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 第39行本轮仅标注，不开发或回归。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row40.kv_misdirect.cross_block"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row40.kv_misdirect.in_block"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C23",
+        "C26",
+        "C27",
+        "C31",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "native"
+      ],
+      "internal_names": [
+        "b3.row41.kv_tail_corruption"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [],
+      "capability_family": "native",
+      "model_prerequisites": "已审注意力 KV 页面布局、真实写入与 attention 读取、Native 区域生命周期和恢复。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/native.py",
+          "sha256": "bfe415b1108c9a7666afd6d99ce183028e0d4f13ee15da5f03db141d218e5f81"
+        },
+        {
+          "path": "fault_injection/b3/row26.py",
+          "sha256": "2406b30aa3e7ce4621ea89ce8d485b6759a0d47115e37fc81bd50b716410d99b"
+        },
+        {
+          "path": "fault_injection/b3/native_collective_contracts.py",
+          "sha256": "9216a0e97de687db0863569a2fd94493a2927e6268adc8e05a355d09ed85ca04"
+        },
+        {
+          "path": "fault_injection/b3/communication.py",
+          "sha256": "585ba1f95dda8393e592ce0926368e454e4e536039eebdc47676272c926fe65d"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "rope.position_clip",
+      "contracts": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "internal_names": [
+        "b3.row6.position_clip"
+      ],
+      "role_ids": [
+        "R09"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C13",
+            "C14"
+          ],
+          "selection": "model_family_approved_branch",
+          "rule": "只能选已审定模型族/配置分支；MLA 原白名单不放宽；执行写入层不变"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row7.mlp_contribution_loss"
+      ],
+      "role_ids": [
+        "R13"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 MoE 的模块返回及后续消费须现场审查；不默认将所有专家逐一注入。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "b3.row7.projection_input_loss"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
+    },
+    {
+      "public_name": "quant.saturation",
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "internal_names": [
+        "b3.row9.quant_saturation"
+      ],
+      "role_ids": [
+        "R02"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C06"
+          ],
+          "selection": "prepared_branch_only",
+          "rule": "非 Prepared 不要求本契约；Prepared 必须真实 producer 关联且 handler 已支持，否则 unavailable"
+        }
+      ],
+      "capability_family": "w8a8_quantization",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/quant_contracts.py",
+          "sha256": "72b5749af893b118ae86cb3f1a11f610f455811d435770dde276330c38a2ac27"
+        },
+        {
+          "path": "fault_injection/b3/quant.py",
+          "sha256": "4bf75bfef7924077dfa74061d24cbd747ccef2f45f3b28610cd3683e1c674dba"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.bitflip_exponent",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.activation.bitflip_exponent"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.activation.bitflip_sign"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.inf",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.activation.inf"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.nan",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.activation.nan"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.precision",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.activation.precision"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.random",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.activation.random"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "activation.zero",
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.activation.zero"
+      ],
+      "role_ids": [
+        "R04"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C03"
+          ],
+          "selection": "observed_consumer_only",
+          "rule": "仅实际数据流经过 GDN 时依赖；配方本身需要 GDN 却不存在时 unavailable；不能按 kind 强绑 GDN"
+        }
+      ],
+      "capability_family": "generic_module_output",
+      "model_prerequisites": "真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        },
+        {
+          "path": "fault_injection/b3/module_contracts.py",
+          "sha256": "cd9964fe39c4b6f27f408f0adb83be1c31f085bd36931c936f426603835eaf3c"
+        },
+        {
+          "path": "fault_injection/b3/runtime.py",
+          "sha256": "3791ea20219c0fb200fef4becb186462c4e2e087aca99de59f5213ef6154b468"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.kv.bitflip_exponent"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.kv.bitflip_sign"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.nan",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.kv.nan"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.precision",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.kv.precision"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.random",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.kv.random"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "kv.zero",
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.kv.zero"
+      ],
+      "role_ids": [
+        "R01"
+      ],
+      "branch_contracts": [
+        {
+          "contract_ids": [
+            "C18",
+            "C19"
+          ],
+          "selection": "all_observed_reader_routes",
+          "rule": "实际会用到的 reader 全部绑定；只跑短请求不能排除长请求另一分支；row41 不允许选 C19"
+        }
+      ],
+      "capability_family": "kv_attention_rope",
+      "model_prerequisites": "已审 attention/FIA/PA 或 fused MRoPE 的实际路径、有效行及消费者；KV 另需写入槽位、页面归属和释放前恢复。QSA cache/稀疏读取不自动复用。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/kv_slot_contract.py",
+          "sha256": "44f42081c92767daff848ffd0a4acc27eb320cb7812f691844e1f1b0f57a09e4"
+        },
+        {
+          "path": "fault_injection/b3/kv_backend_contracts.py",
+          "sha256": "b036b0da478e1997a123949067c0131668efa63cca924dc2f1da58c42b779704"
+        },
+        {
+          "path": "fault_injection/b3/kv_release_contracts.py",
+          "sha256": "3947cbc08bc09250ac1ef45c06ca3aced16594b14663f6d2ef1550d29d6d2d8a"
+        },
+        {
+          "path": "fault_injection/b3/rope.py",
+          "sha256": "483ab69f4fe39d897cdc4d5fa0ea82c2216148c551dff2484c014552df893811"
+        },
+        {
+          "path": "fault_injection/b3/attention.py",
+          "sha256": "cd1c95d9594a0b744d7c41239c4289f9b8e4430aca953afae82853ead853a9de"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "logits.inf",
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.logits.inf"
+      ],
+      "role_ids": [
+        "R08"
+      ],
+      "branch_contracts": [],
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "logits.nan",
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.logits.nan"
+      ],
+      "role_ids": [
+        "R08"
+      ],
+      "branch_contracts": [],
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "logits.random",
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.logits.random"
+      ],
+      "role_ids": [
+        "R08"
+      ],
+      "branch_contracts": [],
+      "capability_family": "generic_output",
+      "model_prerequisites": "真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/logits_contracts.py",
+          "sha256": "c2bd11c857d69a91f58a688d596ce4c8dee2a992bdcce4c4156ab27b03275e2a"
+        },
+        {
+          "path": "fault_injection/b3/sampling.py",
+          "sha256": "9b1a8ced7912875e868fd508dfbba1b7cf6676159b890a30e93b7d38489fad6e"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.weight.bitflip_sign"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "branch_contracts": [],
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.precision",
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.weight.precision"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "branch_contracts": [],
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.random",
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.weight.random"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "branch_contracts": [],
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    },
+    {
+      "public_name": "weight.zero",
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "fixed_layer": [
+        "module"
+      ],
+      "internal_names": [
+        "generic.weight.zero"
+      ],
+      "role_ids": [
+        "R03"
+      ],
+      "branch_contracts": [],
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "model_prerequisites": "已审全注意力 o_proj 的 INT8 物理权重、布局、真实读取和 ACL 字节恢复；不支持 BF16 通用权重或 INT4 packed 替代。",
+      "source_evidence": [
+        {
+          "path": "fault_injection/b3/weights.py",
+          "sha256": "7413e70d2ab651595ce1c0e1e1109898df2ead5122f9d4b88d04b50ad1241cae"
+        },
+        {
+          "path": "fault_injection/b3/parameter_contracts.py",
+          "sha256": "7cfb84fcea923cdff09c6ce97fefc973e8014867337669971929dacd62e56d85"
+        },
+        {
+          "path": "fault_injection/b3/model_roles.py",
+          "sha256": "77e668170475af8478b95e0915c11eb90c22a22ea8be581edb8bbd5e3e64ab74"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "GDN 在 Qwen3.8 已存在，C03 是既有不透明消费者契约。",
+    "六项 weight 写 INT8 物理权重；weight.scale_corruption 写 W8A8 的 BF16/FP32 scale；均不是 BF16 通用权重能力。",
+    "65名分类包含本轮不处理的3个阻塞名和第39行，不构成开发授权。",
+    "通用族20名是实现分类，不是Qwen4可用数；共同底座C23/C36/C37/C38仍须证明。"
+  ]
+}
