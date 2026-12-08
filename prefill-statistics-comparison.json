@@ -1,0 +1,902 @@
+[
+  {
+    "rank": 0,
+    "changed_module_outputs": 743,
+    "first_changes": [
+      {
+        "module": "Module.language_model.model.layers.0.Qwen3_5DecoderLayer.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 11.75,
+            "Min": -0.7265625,
+            "Mean": 0.0003376007080078125,
+            "Norm": 21.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 28.5,
+            "Min": -1.078125,
+            "Mean": 0.003265380859375,
+            "Norm": 79.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 0.0,
+            "Min": 0.0,
+            "Mean": 0.0,
+            "Norm": 0.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 28.5,
+            "Min": -1.078125,
+            "Mean": 0.003265380859375,
+            "Norm": 79.0
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 11.75,
+            "Min": -0.7265625,
+            "Mean": 0.0003376007080078125,
+            "Norm": 21.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 28.5,
+            "Min": -1.078125,
+            "Mean": 0.003265380859375,
+            "Norm": 79.0
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.input_layernorm.AscendGemmaRMSNorm.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -3.75,
+            "Mean": 0.005218505859375,
+            "Norm": 129.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 37.25,
+            "Min": -1.6015625,
+            "Mean": 0.00360107421875,
+            "Norm": 93.5
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.5,
+            "Min": -4.46875,
+            "Mean": 0.00543212890625,
+            "Norm": 123.5
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 28.5,
+            "Min": -1.078125,
+            "Mean": 0.003265380859375,
+            "Norm": 79.0
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -3.75,
+            "Mean": 0.005218505859375,
+            "Norm": 129.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 37.25,
+            "Min": -1.6015625,
+            "Mean": 0.00360107421875,
+            "Norm": 93.5
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.in_proj_qkvz.AscendMergedColumnParallelLinear.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              8192
+            ],
+            "Max": 6.875,
+            "Min": -9.875,
+            "Mean": 0.00012302398681640625,
+            "Norm": 191.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              8192
+            ],
+            "Max": 4.9375,
+            "Min": -6.1875,
+            "Mean": 0.006072998046875,
+            "Norm": 148.0
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              8192
+            ],
+            "Max": 6.875,
+            "Min": -9.875,
+            "Mean": 0.00012302398681640625,
+            "Norm": 191.0
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.in_proj_ba.AscendMergedColumnParallelLinear.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              48
+            ],
+            "Max": 9.125,
+            "Min": -3.46875,
+            "Mean": 0.38671875,
+            "Norm": 40.25
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              48
+            ],
+            "Max": 3.71875,
+            "Min": -2.15625,
+            "Mean": 0.341796875,
+            "Norm": 28.125
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              48
+            ],
+            "Max": 9.125,
+            "Min": -3.46875,
+            "Mean": 0.38671875,
+            "Norm": 40.25
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.norm.AscendRMSNormGated.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              552,
+              128
+            ],
+            "Max": 1.953125,
+            "Min": -2.578125,
+            "Mean": 5.269050598144531e-05,
+            "Norm": 7.5625
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              552,
+              128
+            ],
+            "Max": 0.45703125,
+            "Min": -0.66015625,
+            "Mean": 3.6716461181640625e-05,
+            "Norm": 3.6875
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              552,
+              128
+            ],
+            "Max": 1.953125,
+            "Min": -2.578125,
+            "Mean": 5.269050598144531e-05,
+            "Norm": 7.5625
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.out_proj.AscendRowParallelLinear.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -1.2578125,
+            "Mean": 0.000888824462890625,
+            "Norm": 36.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 4.5,
+            "Min": -0.5546875,
+            "Mean": 0.00028228759765625,
+            "Norm": 11.5
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -1.2578125,
+            "Mean": 0.000888824462890625,
+            "Norm": 36.0
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -1.2578125,
+            "Mean": 0.000888824462890625,
+            "Norm": 36.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 4.5,
+            "Min": -0.5546875,
+            "Mean": 0.00028228759765625,
+            "Norm": 11.5
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -1.2578125,
+            "Mean": 0.000888824462890625,
+            "Norm": 36.0
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.post_attention_layernorm.AscendGemmaRMSNorm.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 4.0,
+            "Min": -1.9375,
+            "Mean": 0.00038909912109375,
+            "Norm": 46.75
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 53.25,
+            "Min": -2.65625,
+            "Mean": 0.004486083984375,
+            "Norm": 124.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 2.65625,
+            "Min": -2.390625,
+            "Mean": 0.000637054443359375,
+            "Norm": 42.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 32.5,
+            "Min": -1.546875,
+            "Mean": 0.0035552978515625,
+            "Norm": 88.0
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 4.0,
+            "Min": -1.9375,
+            "Mean": 0.00038909912109375,
+            "Norm": 46.75
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 53.25,
+            "Min": -2.65625,
+            "Mean": 0.004486083984375,
+            "Norm": 124.0
+          }
+        ],
+        "statistics_restored": true
+      }
+    ],
+    "note": "Traversal of recorded module outputs, not a claim of the first causal operator. Earlier-installed msprobe hooks may observe MLP output before injection; the consumer/decoder output reflects the changed value. Statistics equality alone is not a bitwise proof; full-logits checks are in report.json."
+  },
+  {
+    "rank": 1,
+    "changed_module_outputs": 743,
+    "first_changes": [
+      {
+        "module": "Module.language_model.model.layers.0.Qwen3_5DecoderLayer.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 11.75,
+            "Min": -0.7265625,
+            "Mean": 0.0003376007080078125,
+            "Norm": 21.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 28.5,
+            "Min": -1.078125,
+            "Mean": 0.003265380859375,
+            "Norm": 79.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 0.0,
+            "Min": 0.0,
+            "Mean": 0.0,
+            "Norm": 0.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 28.5,
+            "Min": -1.078125,
+            "Mean": 0.003265380859375,
+            "Norm": 79.0
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 11.75,
+            "Min": -0.7265625,
+            "Mean": 0.0003376007080078125,
+            "Norm": 21.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 28.5,
+            "Min": -1.078125,
+            "Mean": 0.003265380859375,
+            "Norm": 79.0
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.input_layernorm.AscendGemmaRMSNorm.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -3.75,
+            "Mean": 0.005218505859375,
+            "Norm": 129.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 37.25,
+            "Min": -1.6015625,
+            "Mean": 0.00360107421875,
+            "Norm": 93.5
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.5,
+            "Min": -4.46875,
+            "Mean": 0.00543212890625,
+            "Norm": 123.5
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 28.5,
+            "Min": -1.078125,
+            "Mean": 0.003265380859375,
+            "Norm": 79.0
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -3.75,
+            "Mean": 0.005218505859375,
+            "Norm": 129.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 37.25,
+            "Min": -1.6015625,
+            "Mean": 0.00360107421875,
+            "Norm": 93.5
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.in_proj_qkvz.AscendMergedColumnParallelLinear.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              8192
+            ],
+            "Max": 7.3125,
+            "Min": -11.0625,
+            "Mean": 0.0108642578125,
+            "Norm": 176.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              8192
+            ],
+            "Max": 5.15625,
+            "Min": -6.625,
+            "Mean": 0.0145263671875,
+            "Norm": 137.0
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              8192
+            ],
+            "Max": 7.3125,
+            "Min": -11.0625,
+            "Mean": 0.0108642578125,
+            "Norm": 176.0
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.in_proj_ba.AscendMergedColumnParallelLinear.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              48
+            ],
+            "Max": 8.875,
+            "Min": -4.34375,
+            "Mean": 0.53125,
+            "Norm": 41.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              48
+            ],
+            "Max": 4.65625,
+            "Min": -2.671875,
+            "Mean": 0.52734375,
+            "Norm": 31.375
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              48
+            ],
+            "Max": 8.875,
+            "Min": -4.34375,
+            "Mean": 0.53125,
+            "Norm": 41.0
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.norm.AscendRMSNormGated.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              552,
+              128
+            ],
+            "Max": 1.03125,
+            "Min": -1.328125,
+            "Mean": -7.581710815429688e-05,
+            "Norm": 4.96875
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              552,
+              128
+            ],
+            "Max": 0.7421875,
+            "Min": -0.546875,
+            "Mean": -3.838539123535156e-05,
+            "Norm": 3.34375
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              552,
+              128
+            ],
+            "Max": 1.03125,
+            "Min": -1.328125,
+            "Mean": -7.581710815429688e-05,
+            "Norm": 4.96875
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.out_proj.AscendRowParallelLinear.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -1.2578125,
+            "Mean": 0.000888824462890625,
+            "Norm": 36.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 4.5,
+            "Min": -0.5546875,
+            "Mean": 0.00028228759765625,
+            "Norm": 11.5
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -1.2578125,
+            "Mean": 0.000888824462890625,
+            "Norm": 36.0
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.linear_attn.QwenGatedDeltaNetAttention.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -1.2578125,
+            "Mean": 0.000888824462890625,
+            "Norm": 36.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 4.5,
+            "Min": -0.5546875,
+            "Mean": 0.00028228759765625,
+            "Norm": 11.5
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 23.25,
+            "Min": -1.2578125,
+            "Mean": 0.000888824462890625,
+            "Norm": 36.0
+          }
+        ],
+        "statistics_restored": true
+      },
+      {
+        "module": "Module.language_model.model.layers.1.post_attention_layernorm.AscendGemmaRMSNorm.forward.0",
+        "baseline": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 4.0,
+            "Min": -1.9375,
+            "Mean": 0.00038909912109375,
+            "Norm": 46.75
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 53.25,
+            "Min": -2.65625,
+            "Mean": 0.004486083984375,
+            "Norm": 124.0
+          }
+        ],
+        "fault": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 2.65625,
+            "Min": -2.390625,
+            "Mean": 0.000637054443359375,
+            "Norm": 42.0
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 32.5,
+            "Min": -1.546875,
+            "Mean": 0.0035552978515625,
+            "Norm": 88.0
+          }
+        ],
+        "restored": [
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 4.0,
+            "Min": -1.9375,
+            "Mean": 0.00038909912109375,
+            "Norm": 46.75
+          },
+          {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              23,
+              5120
+            ],
+            "Max": 53.25,
+            "Min": -2.65625,
+            "Mean": 0.004486083984375,
+            "Norm": 124.0
+          }
+        ],
+        "statistics_restored": true
+      }
+    ],
+    "note": "Traversal of recorded module outputs, not a claim of the first causal operator. Earlier-installed msprobe hooks may observe MLP output before injection; the consumer/decoder output reflects the changed value. Statistics equality alone is not a bitwise proof; full-logits checks are in report.json."
+  }
+]
