@@ -1,0 +1,1457 @@
+{
+  "schema": "dcat.p1.reference-prerequisites.v1",
+  "scope": "PUBLIC_REFERENCE_IMAGE_AND_CONFIG_ONLY",
+  "prediction_is_admission": false,
+  "semantic_equivalence_granted": false,
+  "qualified_names": 0,
+  "counts": {
+    "REFERENCE_MODEL_PREREQUISITE_NOT_MET": 17,
+    "SOURCE_ROLE_CANDIDATE_ONLY": 13,
+    "RUNTIME_CONTRACT_REVIEW_REQUIRED": 22,
+    "ROLE_ADAPTATION_REQUIRED": 12,
+    "OUT_OF_SCOPE_NOT_ASSESSED": 1
+  },
+  "by_fixed_layer": {
+    "dispatch": {
+      "REFERENCE_MODEL_PREREQUISITE_NOT_MET": 8,
+      "RUNTIME_CONTRACT_REVIEW_REQUIRED": 5,
+      "SOURCE_ROLE_CANDIDATE_ONLY": 5,
+      "OUT_OF_SCOPE_NOT_ASSESSED": 1
+    },
+    "module": {
+      "REFERENCE_MODEL_PREREQUISITE_NOT_MET": 16,
+      "SOURCE_ROLE_CANDIDATE_ONLY": 7,
+      "RUNTIME_CONTRACT_REVIEW_REQUIRED": 16,
+      "ROLE_ADAPTATION_REQUIRED": 12,
+      "OUT_OF_SCOPE_NOT_ASSESSED": 1
+    },
+    "native": {
+      "REFERENCE_MODEL_PREREQUISITE_NOT_MET": 2,
+      "SOURCE_ROLE_CANDIDATE_ONLY": 1,
+      "RUNTIME_CONTRACT_REVIEW_REQUIRED": 1
+    }
+  },
+  "source_evidence": [
+    {
+      "path": "vllm/models/qwen4_exp/amd/model.py",
+      "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e"
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/model.py",
+      "sha256": "4462fb65a5104132b998a2abcbf1dfbe32c344e545fcf085d8da8dcae3c3bc50"
+    },
+    {
+      "path": "vllm_ascend/models/qwen4_exp/qsa.py",
+      "sha256": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f"
+    }
+  ],
+  "config_evidence": "p1-qwen4-config-facts.json",
+  "rows": [
+    {
+      "public_name": "quant.batch_scale_crowding",
+      "capability_family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "quant.scale_overestimate",
+      "capability_family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "quant.activation_requant",
+      "capability_family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "lm_head.vocabulary_collapse",
+      "capability_family": "generic_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "源码存在可定位角色或调用候选；底座、部署选项、返回结构、有效行、数值消费者和恢复尚未现场证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_post",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.head_pre",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_post",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.key_quant.fp8_coarse.token_pre",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_post",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.head_pre",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_post",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.key_quant.int4.token_pre",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "attention.alias_write_loss",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C11",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "vision.compute_precision",
+      "capability_family": "vision",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "参考实现复用 Qwen3 视觉塔，仍需确认实际加载视觉塔、Conv3d/forward_oot 对象和真实图像消费；文本实例不可代替。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "vision.spatial_padding",
+      "capability_family": "vision",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "参考实现复用 Qwen3 视觉塔，仍需确认实际加载视觉塔、Conv3d/forward_oot 对象和真实图像消费；文本实例不可代替。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "vision.output_gain",
+      "capability_family": "vision",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "参考实现复用 Qwen3 视觉塔，仍需确认实际加载视觉塔、Conv3d/forward_oot 对象和真实图像消费；文本实例不可代替。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "norm.output_gain",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "lm_head.accumulation_precision",
+      "capability_family": "generic_output",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C08",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "源码存在可定位角色或调用候选；底座、部署选项、返回结构、有效行、数值消费者和恢复尚未现场证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "weight.sign_corruption",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "weight.requant_bias",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "projection.input_buffer_swap",
+      "capability_family": "native",
+      "fixed_layer": [
+        "dispatch",
+        "module",
+        "native"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C26",
+        "C27",
+        "C28",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "第20行需要 W8A8 输入与同层 input_layernorm 对应 residual 整行；参考实现改用 gated residual，原角色及宽度证明未成立。不是硬件不足。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "vision.operand_quant",
+      "capability_family": "vision",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "参考实现复用 Qwen3 视觉塔，仍需确认实际加载视觉塔、Conv3d/forward_oot 对象和真实图像消费；文本实例不可代替。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "weight.scale_corruption",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C33",
+        "C35",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "rope.position_row_swap",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "projection.nonfinite",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "最后一层 mlp 是 MoE，不能直接取得原 dense down_proj 角色。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "sampling.noise_bias",
+      "capability_family": "generic_output",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C22",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "V2 采样为 fused Gumbel 路径，旧 exponential→div 消费链不可自动复用。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "attention.destination_misdirect",
+      "capability_family": "native",
+      "fixed_layer": [
+        "native"
+      ],
+      "contracts": [
+        "C23",
+        "C26",
+        "C27",
+        "C29",
+        "C30",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "第26行要求 FIA 3072列和 residual 5120列；参考文本 hidden_size=2048 且注意力为 QSA，不能套用该模型/数学前提。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "attention.denominator_proxy",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C12",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "activation.swiglu_precision",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "专家为 fused MoE，原 act_fn 选点需要审查真实激活边界。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "norm.variance_over",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "norm.variance_under",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "quant.requant_path",
+      "capability_family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "quant.scale_transfer_corruption",
+      "capability_family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "vision.input_quant",
+      "capability_family": "vision",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C02",
+        "C10",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "参考实现复用 Qwen3 视觉塔，仍需确认实际加载视觉塔、Conv3d/forward_oot 对象和真实图像消费；文本实例不可代替。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "quant.rounding_bias",
+      "capability_family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "comm.allreduce_quant.entry",
+      "capability_family": "tp_collective_entry",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C23",
+        "C24",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "TP入口候选存在，但实际TP/EP/PCP和规约路径、消费及恢复未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "comm.allreduce_quant.native",
+      "capability_family": "native",
+      "fixed_layer": [
+        "native"
+      ],
+      "contracts": [
+        "C23",
+        "C25",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "TP HCCL 候选可独立审查；实际组、ABI、dtype、buffer归属和恢复未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "matmul.accumulation_range",
+      "capability_family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "OUT_OF_SCOPE_NOT_ASSESSED",
+      "reason": "第39行仅保留能力分类，本轮不评估适配或实测。其 R12 是本地 ColumnParallelLinear，不能套用 R02 的投影后缀限制。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.misdirect.cross_block",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.misdirect.in_block",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.tail_corruption",
+      "capability_family": "native",
+      "fixed_layer": [
+        "native"
+      ],
+      "contracts": [
+        "C17",
+        "C18",
+        "C20",
+        "C23",
+        "C26",
+        "C27",
+        "C31",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "Native KV 尾部需要真实 QSA 页面布局、读写和释放证明，旧 FIA/PA 前提不能推定。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "rope.position_clip",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "dispatch"
+      ],
+      "contracts": [
+        "C13",
+        "C14",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "mlp.contribution_loss",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "mlp 模块存在但为 fused MoE；必须审查模块输出、后续 gated residual 消费，不能直接把 dense 结果资格移入。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "projection.input_attenuation",
+      "capability_family": "w8a8_quantization",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "quant.saturation",
+      "capability_family": "w8a8_quantization",
+      "fixed_layer": [
+        "dispatch",
+        "module"
+      ],
+      "contracts": [
+        "C04",
+        "C05",
+        "C06",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "activation.bitflip_exponent",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "activation.bitflip_sign",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "activation.inf",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "activation.nan",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "activation.precision",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "activation.random",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "activation.zero",
+      "capability_family": "generic_module_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C01",
+        "C02",
+        "C03",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "ROLE_ADAPTATION_REQUIRED",
+      "reason": "当前角色要求 input_layernorm/post_attention_layernorm；参考实现为 attn_hyper_connection/mlp_hyper_connection，不能把名字相似的 norm 自动视作等价。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.bitflip_exponent",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.bitflip_sign",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.nan",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.precision",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.random",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "kv.zero",
+      "capability_family": "kv_attention_rope",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "RUNTIME_CONTRACT_REVIEW_REQUIRED",
+      "reason": "QSA 的缓存/稀疏读取、RoPE 与页面生命周期须新审；当前实际消费者和恢复顺序未证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "logits.inf",
+      "capability_family": "generic_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "源码存在可定位角色或调用候选；底座、部署选项、返回结构、有效行、数值消费者和恢复尚未现场证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "logits.nan",
+      "capability_family": "generic_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "源码存在可定位角色或调用候选；底座、部署选项、返回结构、有效行、数值消费者和恢复尚未现场证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "logits.random",
+      "capability_family": "generic_output",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C09",
+        "C23",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "SOURCE_ROLE_CANDIDATE_ONLY",
+      "reason": "源码存在可定位角色或调用候选；底座、部署选项、返回结构、有效行、数值消费者和恢复尚未现场证明。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "weight.bitflip_sign",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "weight.precision",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "weight.random",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    },
+    {
+      "public_name": "weight.zero",
+      "capability_family": "int8_weight_and_w8a8_scale",
+      "fixed_layer": [
+        "module"
+      ],
+      "contracts": [
+        "C02",
+        "C23",
+        "C32",
+        "C34",
+        "C36",
+        "C37",
+        "C38"
+      ],
+      "prediction": "REFERENCE_MODEL_PREREQUISITE_NOT_MET",
+      "reason": "参考制品中现有选点要求的 W8A8 投影或 INT8 o_proj 不成立：o_proj/GDN投影/共享专家为 FLOAT，路由专家为 W4A8；QSA q/k/v 的 W8A8 不自动进入既有角色范围。",
+      "actual_yellow_status": "PENDING_FACTS",
+      "live_verified": false,
+      "enabled": false
+    }
+  ]
+}

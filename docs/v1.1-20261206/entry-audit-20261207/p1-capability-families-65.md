@@ -42,7 +42,7 @@
 |logits.inf|generic_output|C02, C09, C23, C36, C37, C38 / R08|module|真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。|
 |logits.nan|generic_output|C02, C09, C23, C36, C37, C38 / R08|module|真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。|
 |logits.random|generic_output|C02, C09, C23, C36, C37, C38 / R08|module|真实 LM-head/logits/采样入口及消费者，词表/有效行和执行帧可对应。 MTP 是否启用是部署事实；多 token 校验/拒绝采样必须单独审查，不能仅凭 compute_logits 方法存在放行。|
-|matmul.accumulation_range|w8a8_quantization|C02, C04, C05, C06, C07, C23, C36, C37, C38 / R12|dispatch, module|已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 第39行本轮仅标注，不开发或回归。|
+|matmul.accumulation_range|w8a8_quantization|C02, C04, C05, C06, C07, C23, C36, C37, C38 / R12|dispatch, module|已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 角色为 R12 本地 ColumnParallelLinear，不与 R02 投影后缀范围混同；第39行本轮仅标注，不开发或回归。|
 |mlp.contribution_loss|generic_module_output|C01, C02, C03, C23, C36, C37, C38 / R13|module|真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 MoE 的模块返回及后续消费须现场审查；不默认将所有专家逐一注入。|
 |norm.output_gain|generic_module_output|C01, C02, C03, C23, C36, C37, C38 / R07|module|真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。|
 |norm.variance_over|generic_module_output|C01, C02, C03, C23, C36, C37, C38 / R07|module|真实语义模块的返回结构、shape/dtype、有效行和数值消费者，保留模块层执行边界。 现有选点依赖 input_layernorm/post_attention_layernorm；Qwen4 gated residual 需审查边界及语义。|

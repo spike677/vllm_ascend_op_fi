@@ -1802,7 +1802,7 @@
         }
       ],
       "capability_family": "w8a8_quantization",
-      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 第39行本轮仅标注，不开发或回归。",
+      "model_prerequisites": "已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。 角色为 R12 本地 ColumnParallelLinear，不与 R02 投影后缀范围混同；第39行本轮仅标注，不开发或回归。",
       "source_evidence": [
         {
           "path": "fault_injection/b3/model_roles.py",

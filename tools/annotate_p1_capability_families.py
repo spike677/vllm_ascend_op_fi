@@ -39,7 +39,7 @@ def annotation(row):
         family='w8a8_quantization';assert 'C04' in contracts
         reason='已审 AscendW8A8DynamicLinearMethod、INT8 DQ→QMM 配对和实际输入/scale；角色限制仍保留，W4A8 专家不能冒充 W8A8。'
         if name=='quant.batch_scale_crowding':reason+=' 另需同一批次的真实多请求行映射。'
-        if name=='matmul.accumulation_range':reason+=' 第39行本轮仅标注，不开发或回归。'
+        if name=='matmul.accumulation_range':reason+=' 角色为 R12 本地 ColumnParallelLinear，不与 R02 投影后缀范围混同；第39行本轮仅标注，不开发或回归。'
         refs=['model_roles.py','quant_contracts.py','quant.py']
     elif name.startswith(('logits.','lm_head.','sampling.')):
         family='generic_output';assert contracts & {'C08','C09','C22','C33'}
